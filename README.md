@@ -5,7 +5,7 @@
 
 <h1 align="center">ΕΚΑΒ Σπουδή</h1>
 
-<p align="center"><img src=".github/brand/ecg-monitor.svg" width="640" alt="Μόνιτορ: φλεβοκομβικός ρυθμός 75/λεπτό και καρδιά που χτυπά σε κάθε QRS" /></p>
+<p align="center"><img src=".github/brand/ecg-monitor.svg" width="640" alt="Μόνιτορ ΗΚΓ: φλεβοκομβικός ρυθμός, κολπική μαρμαρυγή, κοιλιακή ταχυκαρδία, κοιλιακή μαρμαρυγή, ασυστολία" /></p>
 
 <p align="center">
   <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/runs/48122448156"><img src="https://img.shields.io/badge/Pages-PASS-brightgreen?style=flat-square" alt="Pages: τελευταίος επαληθευμένος επιτυχής έλεγχος" /></a>
@@ -103,6 +103,8 @@
 ## ☕ Κέρασε έναν καφέ
 
 Η εφαρμογή είναι **δωρεάν για όλους** και χωρίς διαφημίσεις. Αν σε βοήθησε, κέρασε έναν καφέ από **1 €**. Δεν ξεκλειδώνει τίποτα, απλώς κρατάει το έργο ζωντανό.
+
+<p align="center"><a href="https://paypal.me/cretapsyy"><img src=".github/brand/coffee.svg" width="560" alt="Κέρασε έναν καφέ, από 1 €" /></a></p>
 
 <p align="center">
   <a href="https://paypal.me/cretapsyy/1EUR"><img src="https://img.shields.io/badge/%E2%98%95%20%CE%95%CF%83%CF%80%CF%81%CE%AD%CF%83%CE%BF-1%20%E2%82%AC-6d4c41?style=for-the-badge" alt="Εσπρέσο 1 €" /></a>

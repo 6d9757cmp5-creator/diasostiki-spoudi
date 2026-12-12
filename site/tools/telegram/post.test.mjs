@@ -10,7 +10,7 @@ import { dirname, join } from 'node:path';
 import {
   isoWeek, announceText, changesText, tipText, quizPool, quizOfDay, quizMeta, flashcardOfDay,
   introOfDay, decoratedQuestion, labelledQuestion, trueFalseOfDay, mistakeOfDay, flashcardText, statsText,
-  LIMITS, SITE, photoChapters, photoQuizOfDay, APP_LINK, BOT_COMMANDS} from './post.mjs';
+  LIMITS, SITE, photoChapters, photoQuizOfDay, APP_LINK, BOT_COMMANDS, NARROWER_SCOPES} from './post.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = f => JSON.parse(readFileSync(join(ROOT, ...f.split('/')), 'utf8'));
@@ -259,4 +259,18 @@ test('a Telegram command name is valid: lowercase letters, digits and underscore
     assert.match(c.command, /^[a-z0-9_]{1,32}$/, `μη έγκυρο όνομα εντολής: ${c.command}`);
     assert.ok(c.description.length >= 1 && c.description.length <= 256, `μη έγκυρη περιγραφή: ${c.command}`);
   }
+});
+
+/* Μια παλιά λίστα σε στενότερο σκοπό κρύβει τη νέα: μέσα στην ομάδα φαίνονταν μόνο τρεις εντολές ενώ
+   ο λογαριασμός διαχειριστή έβλεπε άλλες. Καθαρίζονται όλοι οι σκοποί που μπορούν να το κάνουν. */
+test('every scope that can hide the command list is cleared', () => {
+  const scopes = NARROWER_SCOPES(-1006059116155);
+  const types = scopes.map(s => s.type);
+  for (const type of ['all_private_chats', 'all_group_chats', 'all_chat_administrators', 'chat', 'chat_administrators']) {
+    assert.ok(types.includes(type), `ο σκοπός ${type} θα μπορούσε να κρύψει τις εντολές`);
+  }
+  for (const s of scopes.filter(s => s.type === 'chat' || s.type === 'chat_administrators')) {
+    assert.equal(s.chat_id, -1006059116155, 'ο σκοπός συνομιλίας χρειάζεται το chat_id της ομάδας');
+  }
+  assert.equal(NARROWER_SCOPES(null).some(s => 'chat_id' in s), false, 'χωρίς ομάδα, κανένας σκοπός συνομιλίας');
 });

@@ -331,6 +331,14 @@ const withApp = (text, url) => ({ inline_keyboard: [[{ text, url }], [{ text: '�
 /* is_ephemeral (Bot API 10.2): η εντολή φτάνει μόνο στο bot και δεν τη βλέπουν τα υπόλοιπα μέλη, και η
    απάντηση πάει μόνο σε όποιον ρώτησε. Έτσι μια ομάδα με πολλά άτομα δεν γεμίζει με εντολές και
    απαντήσεις. Όλες οι εντολές μας απαντούν στον ίδιο τον χρήστη, καμία δεν αφορά την παρέα. */
+/* Κάθε σκοπός που μπορεί να σκεπάσει την προεπιλεγμένη λίστα εντολών. */
+export const NARROWER_SCOPES = chat => [
+  { type: 'all_private_chats' },
+  { type: 'all_group_chats' },
+  { type: 'all_chat_administrators' },
+  ...(chat ? [{ type: 'chat', chat_id: chat }, { type: 'chat_administrators', chat_id: chat }] : []),
+];
+
 export const BOT_COMMANDS = Object.freeze([
   { command: 'app', description: 'Άνοιξε την εφαρμογή μέσα στο Telegram', is_ephemeral: true },
   { command: 'oros', description: 'Μετάφραση ιατρικού όρου, π.χ. /oros υπόταση', is_ephemeral: true },
@@ -435,8 +443,19 @@ async function main() {
   if (mode === 'commands') {
     say('commands', JSON.stringify(BOT_COMMANDS, null, 2));
     if (dry || !ready) return;
+    /* Το Telegram κρατά ξεχωριστή λίστα εντολών ανά «σκοπό», και ο στενότερος κερδίζει: πρώτα η λίστα
+       της συγκεκριμένης συνομιλίας, μετά των διαχειριστών της, μετά όλων των ομάδων, και τελευταία η
+       προεπιλεγμένη. Μια παλιά λίστα σε στενότερο σκοπό κρύβει τη νέα: μέσα στην ομάδα φαίνονταν μόνο
+       τρεις εντολές. Σβήνουμε κάθε στενότερη λίστα, ώστε παντού να ισχύει μία — η προεπιλεγμένη. */
+    for (const scope of NARROWER_SCOPES(channel)) {
+      const gone = await call('deleteMyCommands', { scope }).catch(() => null);
+      console.log(`commands: καθάρισμα ${scope.type}${scope.chat_id ? ' (' + scope.chat_id + ')' : ''} → ${gone === true ? 'ok' : 'δεν υπήρχε'}`);
+    }
     await call('setMyCommands', { commands: BOT_COMMANDS });
-    console.log('commands: το μενού /site, /quiz, /help καταχωρίστηκε στο bot.');
+    const registered = await call('getMyCommands');
+    console.log(`commands: καταχωρίστηκαν ${registered.length}: ${registered.map(c => '/' + c.command).join(' ')}`);
+    const inGroups = await call('getMyCommands', { scope: { type: 'all_group_chats' } });
+    console.log(`commands: μέσα στις ομάδες φαίνονται ${inGroups.length === 0 ? 'οι ίδιες (καμία ξεχωριστή λίστα)' : inGroups.length + ' ξεχωριστές'}`);
     return;
   }
 

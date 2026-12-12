@@ -10,7 +10,7 @@ import { dirname, join } from 'node:path';
 import {
   isoWeek, announceText, changesText, tipText, quizPool, quizOfDay, quizMeta, flashcardOfDay,
   introOfDay, decoratedQuestion, labelledQuestion, trueFalseOfDay, mistakeOfDay, flashcardText, statsText,
-  LIMITS, SITE, photoChapters, photoQuizOfDay} from './post.mjs';
+  LIMITS, SITE, photoChapters, photoQuizOfDay, APP_LINK} from './post.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = f => JSON.parse(readFileSync(join(ROOT, ...f.split('/')), 'utf8'));
@@ -226,4 +226,10 @@ test('a photo whose name is not plain ASCII is skipped, so the URL we hand Teleg
     placements: { '01-01': ['greek'], '01-02': ['plain'] },
   };
   assert.deepEqual(photoChapters(review), { '01-02': 'plain' });
+});
+
+test('the daily post carries a button that opens the app inside Telegram', () => {
+  assert.equal(APP_LINK, 'https://t.me/ekab_spoudi_bot/app');
+  assert.match(APP_LINK, /^https:\/\/t\.me\/[a-z0-9_]+\/[a-z0-9_]+$/i,
+    'a direct-link Mini App, not a plain web address, or it opens in a browser instead of in the chat');
 });

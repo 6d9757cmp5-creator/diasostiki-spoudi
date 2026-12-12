@@ -405,6 +405,12 @@ async function main() {
     const member = await call('getChatMember', { chat_id: channel, user_id: me.id });
     console.log(`Bot: ${member.status === 'administrator' && member.can_manage_topics ? 'διαχειριστής με διαχείριση υποενοτήτων' : 'ΔΕΝ είναι διαχειριστής με διαχείριση υποενοτήτων'}`);
     for (const key of ['announcements', 'quiz']) console.log(`Υποενότητα ${key}: ${topics[key] ? 'ορίστηκε' : 'ΛΕΙΠΕΙ από το topics.json'}`);
+    // What Telegram itself has registered, not what we think we sent: this is the list a student sees
+    // when they type "/". A client can show a stale copy, so the server's answer is the one that counts.
+    const registered = await call('getMyCommands');
+    console.log(`Εντολές στο Telegram (${registered.length}): ${registered.map(c => '/' + c.command + (c.is_ephemeral ? ' (ιδιωτική)' : '')).join(', ')}`);
+    const menu = await call('getChatMenuButton');
+    console.log(`Κουμπί μενού: ${menu && menu.type}${menu && menu.text ? ' — ' + menu.text : ''}`);
     const wh = await call('getWebhookInfo');
     console.log(`Webhook URL: ${wh.url || '(κενό — δεν έχει οριστεί)'}`);
     console.log(`Webhook pending: ${wh.pending_update_count ?? 0}`);

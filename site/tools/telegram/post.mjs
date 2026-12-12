@@ -339,6 +339,22 @@ export const NARROWER_SCOPES = chat => [
   ...(chat ? [{ type: 'chat', chat_id: chat }, { type: 'chat_administrators', chat_id: chat }] : []),
 ];
 
+/* Το Telegram κρατά λίστα εντολών και ανά γλώσσα συσκευής. Μια παλιά ελληνική λίστα κερδίζει σε κάθε
+   ελληνικό κινητό, όσο σωστή κι αν είναι η γενική: έτσι φαίνονταν μόνο /site /quiz /help. Καθαρίζουμε
+   κάθε γλώσσα που μπορεί να έχει μείνει, ώστε να ισχύει παντού μία λίστα. */
+export const LANGUAGES_TO_CLEAR = Object.freeze(['el', 'en', 'gr', 'de', 'fr', 'es', 'it', 'ru']);
+
+/** Κάθε συνδυασμός σκοπού και γλώσσας που πρέπει να καθαριστεί, μαζί με τον γενικό σκοπό ανά γλώσσα. */
+export function listsToClear(chat) {
+  const scopes = [undefined, ...NARROWER_SCOPES(chat)];
+  const out = [];
+  for (const scope of scopes) {
+    for (const language_code of LANGUAGES_TO_CLEAR) out.push({ ...(scope ? { scope } : {}), language_code });
+    if (scope) out.push({ scope });
+  }
+  return out;
+}
+
 export const BOT_COMMANDS = Object.freeze([
   { command: 'app', description: 'Άνοιξε την εφαρμογή μέσα στο Telegram', is_ephemeral: true },
   { command: 'oros', description: 'Μετάφραση ιατρικού όρου, π.χ. /oros υπόταση', is_ephemeral: true },
@@ -447,15 +463,18 @@ async function main() {
        της συγκεκριμένης συνομιλίας, μετά των διαχειριστών της, μετά όλων των ομάδων, και τελευταία η
        προεπιλεγμένη. Μια παλιά λίστα σε στενότερο σκοπό κρύβει τη νέα: μέσα στην ομάδα φαίνονταν μόνο
        τρεις εντολές. Σβήνουμε κάθε στενότερη λίστα, ώστε παντού να ισχύει μία — η προεπιλεγμένη. */
-    for (const scope of NARROWER_SCOPES(channel)) {
-      const gone = await call('deleteMyCommands', { scope }).catch(() => null);
-      console.log(`commands: καθάρισμα ${scope.type}${scope.chat_id ? ' (' + scope.chat_id + ')' : ''} → ${gone === true ? 'ok' : 'δεν υπήρχε'}`);
+    let cleared = 0;
+    for (const target of listsToClear(channel)) {
+      const gone = await call('deleteMyCommands', target).catch(() => null);
+      if (gone === true) cleared += 1;
     }
+    console.log(`commands: καθαρίστηκαν ${cleared} παλιές λίστες (ανά σκοπό και ανά γλώσσα)`);
     await call('setMyCommands', { commands: BOT_COMMANDS });
     const registered = await call('getMyCommands');
     console.log(`commands: καταχωρίστηκαν ${registered.length}: ${registered.map(c => '/' + c.command).join(' ')}`);
-    const inGroups = await call('getMyCommands', { scope: { type: 'all_group_chats' } });
-    console.log(`commands: μέσα στις ομάδες φαίνονται ${inGroups.length === 0 ? 'οι ίδιες (καμία ξεχωριστή λίστα)' : inGroups.length + ' ξεχωριστές'}`);
+    // Ό,τι βλέπει πραγματικά ένα ελληνικό κινητό μέσα στην ομάδα — ο μόνος έλεγχος που μετράει.
+    const inGreekGroup = await call('getMyCommands', { scope: { type: 'all_group_chats' }, language_code: 'el' });
+    console.log(`commands: σε ελληνικό κινητό μέσα σε ομάδα → ${inGreekGroup.length ? inGreekGroup.map(c => '/' + c.command).join(' ') : 'καμία ξεχωριστή λίστα, ισχύει η γενική'}`);
     return;
   }
 

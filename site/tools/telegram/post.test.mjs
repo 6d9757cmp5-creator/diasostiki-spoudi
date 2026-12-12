@@ -10,7 +10,7 @@ import { dirname, join } from 'node:path';
 import {
   isoWeek, announceText, changesText, tipText, quizPool, quizOfDay, quizMeta, flashcardOfDay,
   introOfDay, decoratedQuestion, labelledQuestion, trueFalseOfDay, mistakeOfDay, flashcardText, statsText,
-  LIMITS, SITE, photoChapters, photoQuizOfDay, APP_LINK, BOT_COMMANDS, NARROWER_SCOPES} from './post.mjs';
+  LIMITS, SITE, photoChapters, photoQuizOfDay, APP_LINK, BOT_COMMANDS, NARROWER_SCOPES, listsToClear} from './post.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = f => JSON.parse(readFileSync(join(ROOT, ...f.split('/')), 'utf8'));
@@ -273,4 +273,18 @@ test('every scope that can hide the command list is cleared', () => {
     assert.equal(s.chat_id, -1006059116155, 'ο σκοπός συνομιλίας χρειάζεται το chat_id της ομάδας');
   }
   assert.equal(NARROWER_SCOPES(null).some(s => 'chat_id' in s), false, 'χωρίς ομάδα, κανένας σκοπός συνομιλίας');
+});
+
+/* Το Telegram διαλέγει λίστα εντολών και ανά γλώσσα συσκευής. Μια παλιά ελληνική λίστα κέρδιζε σε κάθε
+   ελληνικό κινητό, γι' αυτό φαίνονταν μόνο τρεις εντολές ενώ η γενική λίστα είχε εννιά. */
+test('the cleanup covers Greek, and every scope, not just the general list', () => {
+  const targets = listsToClear(-1006059116155);
+  const greekEverywhere = targets.filter(t => t.language_code === 'el');
+  assert.ok(greekEverywhere.some(t => !t.scope), 'η γενική ελληνική λίστα');
+  for (const type of ['all_group_chats', 'all_private_chats', 'all_chat_administrators', 'chat', 'chat_administrators']) {
+    assert.ok(greekEverywhere.some(t => t.scope && t.scope.type === type), `η ελληνική λίστα για ${type}`);
+    assert.ok(targets.some(t => t.scope && t.scope.type === type && !t.language_code), `η λίστα χωρίς γλώσσα για ${type}`);
+  }
+  assert.equal(targets.some(t => !t.scope && !t.language_code), false,
+    'ποτέ δεν σβήνουμε τη γενική λίστα: αυτή είναι που θέλουμε να ισχύει');
 });

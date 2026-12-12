@@ -7,6 +7,7 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PAGE_SOURCE, readPageRoutes } from './page-layout.mjs';
 import { readAssetRoutes } from './asset-layout.mjs';
+import { withShareCard } from '../share-card/share-card.mjs';
 
 const root = realpathSync(fileURLToPath(new URL('../../', import.meta.url)));
 const arg = process.argv[2];
@@ -53,5 +54,5 @@ for (const name of ['LICENSE', 'SECURITY.md']) {
 for (const { publicPath, source } of assetRoutes) {
   copyFileSync(join(root, source), join(output, publicPath), constants.COPYFILE_EXCL | constants.COPYFILE_FICLONE);
 }
-for (const route of routes) writeFileSync(join(output, route.publicPath), route.bytes, { flag: 'wx' });
+for (const route of routes) writeFileSync(join(output, route.publicPath), withShareCard(route.bytes, route.publicPath), { flag: 'wx' });
 console.log('Prepared ' + routes.length + ' public HTML paths and ' + assetRoutes.length + ' compatible asset paths in the isolated verification tree.');

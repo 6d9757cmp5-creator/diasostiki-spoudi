@@ -339,6 +339,8 @@ export const BOT_COMMANDS = Object.freeze([
   { command: 'site', description: 'Η εφαρμογή στο πρόγραμμα περιήγησης', is_ephemeral: true },
   { command: 'ask', description: 'Πώς να γράψεις μια απορία', is_ephemeral: true },
   { command: 'help', description: 'Πώς είναι οργανωμένη η ομάδα', is_ephemeral: true },
+  { command: 'myid', description: 'Το Telegram ID σου', is_ephemeral: true },
+  { command: 'start', description: 'Ξεκίνα από την αρχή', is_ephemeral: true },
 ]);
 
 /* Telegram δεν έχει ξεχωριστή «περιγραφή» ανά υποενότητα (topic) — μόνο όνομα και εικονίδιο. Η πιο κοντινή

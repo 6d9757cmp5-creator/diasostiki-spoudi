@@ -239,8 +239,8 @@ test('the daily post carries a button that opens the app inside Telegram', () =>
 test('every command the bot answers is shown in the menu when you type /', async () => {
   const bot = await import('../../workers/answer-grader/telegram-bot.mjs');
   const shown = BOT_COMMANDS.map(c => c.command);
-  // /myid and /start are deliberately not announced: they are for setting the group up, not for students.
-  const answered = [...Object.keys(bot.REPLIES), 'oros'];
+  // Everything the bot answers is announced. A student cannot guess a command the menu does not list.
+  const answered = [...Object.keys(bot.REPLIES), 'oros', 'myid', 'start'];
   for (const command of answered) {
     assert.ok(shown.includes(command), `το /${command} απαντά αλλά δεν εμφανίζεται στο μενού`);
   }

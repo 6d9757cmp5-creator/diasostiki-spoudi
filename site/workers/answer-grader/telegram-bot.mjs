@@ -9,9 +9,11 @@
    telegram-bot.test.mjs. The Worker's fetch handler wires this into the /telegram-bot webhook path. */
 
 export const SITE = 'https://6d9757cmp5-creator.github.io/ekab-spoudi/';
+/* Direct-link Mini App: opens the app inside Telegram, in whatever chat the person is already in. */
+export const APP_LINK = 'https://t.me/ekab_spoudi_bot/app';
 
 const REPLIES = Object.freeze({
-  site: `Βέβαια! Η εφαρμογή είναι εδώ: ${SITE}\nΈχει ερωτήσεις ΣΑΕΚ και εξάσκηση. Είναι δωρεάν, χωρίς διαφημίσεις.`,
+  site: `Βέβαια! Άνοιξέ την εδώ, μέσα στο Telegram: ${APP_LINK}\nΉ στο πρόγραμμα περιήγησης: ${SITE}\nΈχει ερωτήσεις ΣΑΕΚ και εξάσκηση. Είναι δωρεάν, χωρίς διαφημίσεις.`,
   quiz: `Ωραία ιδέα. Μπορείς να εξασκηθείς εδώ: ${SITE}practice.html\nΥπάρχουν κουίζ και προσομοιώσεις ΕΟΠΠΕΠ.`,
   help: 'Τα βασικά, για να βρίσκεις γρήγορα ό,τι θες:\n' +
     '📣 Ανακοινώσεις: νέα και η συμβουλή της εβδομάδας\n' +

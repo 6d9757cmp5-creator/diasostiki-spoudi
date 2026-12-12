@@ -319,6 +319,11 @@ export function contentText(watch, read = f => JSON.parse(readFileSync(join(ROOT
 }
 
 const openButton = (text, url) => ({ inline_keyboard: [[{ text, url }]] });
+/* Direct-link Mini App. A t.me/<bot>/<app> link opens the app inside Telegram, in the chat the person is
+   already in, so the group gets the app too — an inline web_app button would not, because Telegram allows
+   those only in a private chat with the bot. */
+export const APP_LINK = 'https://t.me/ekab_spoudi_bot/app';
+const withApp = (text, url) => ({ inline_keyboard: [[{ text, url }], [{ text: 'Άνοιξε την εφαρμογή', url: APP_LINK }]] });
 
 /* The bot's command menu, hand-written and fixed: nothing here is generated. The actual reply text lives
    next to the Worker that answers it (site/workers/answer-grader/telegram-bot.mjs), so the two are kept in
@@ -571,7 +576,7 @@ async function main() {
     say(`flashcard ${f.id}, ${meta.position} of ${meta.total}`, `${text}\n${f.href}`);
     if (dry || !ready) return;
     const posted = await send('quiz', 'sendMessage', {
-      text, parse_mode: 'HTML', reply_markup: openButton('Διάβασε το κεφάλαιο', f.href),
+      text, parse_mode: 'HTML', reply_markup: withApp('Διάβασε το κεφάλαιο', f.href),
     });
     if (posted) writeState({ day, kind: 'flashcard', messageId: null });
     return;
@@ -593,7 +598,7 @@ async function main() {
     correct_option_id: q.correct,
     explanation: q.explanation,
     is_anonymous: true,
-    reply_markup: openButton('Διάβασε το κεφάλαιο', q.href),
+    reply_markup: withApp('Διάβασε το κεφάλαιο', q.href),
   });
 
   // Sunday: post weekly ranking to announcements, then clear stats for the new week.

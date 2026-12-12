@@ -161,3 +161,34 @@ test('inline search offers terms to pick, and posts nothing by itself', () => {
   assert.match(inlineResults(items, '')[0].title, /Γράψε μια ιατρική λέξη/);
   assert.match(inlineResults(items, 'ζζζζ')[0].title, /Δεν βρέθηκε/);
 });
+
+test('in a group the answer to a command goes only to the person who asked', () => {
+  const payload = replyPayload({ message: { message_id: 7, chat: { id: -100, type: 'supergroup' }, from: { id: 55, is_bot: false }, text: '/help' } });
+  assert.equal(payload.ephemeral_message_parameters.receiver_user_id, 55);
+  assert.equal('reply_to_message_id' in payload, false, 'an ephemeral answer has no message for others to reply to');
+  assert.ok(payload.text.length > 0);
+});
+
+test('in a private chat the answer stays an ordinary message', () => {
+  const payload = replyPayload({ message: { message_id: 7, chat: { id: 55, type: 'private' }, from: { id: 55, is_bot: false }, text: '/help' } });
+  assert.equal(payload.ephemeral_message_parameters, undefined);
+  assert.equal(payload.reply_to_message_id, 7);
+});
+
+test('an anonymous admin still gets a public answer, because Telegram cannot deliver to one', () => {
+  const payload = replyPayload({ message: { message_id: 7, chat: { id: -100, type: 'supergroup' }, from: { id: GROUP_ANONYMOUS_BOT_ID, is_bot: true }, text: '/help' } });
+  assert.equal(payload.ephemeral_message_parameters, undefined);
+  assert.equal(payload.reply_to_message_id, 7);
+});
+
+test('the topic is kept on a private answer, so it lands in the right place', () => {
+  const payload = replyPayload({ message: { message_id: 7, chat: { id: -100, type: 'supergroup' }, from: { id: 55, is_bot: false }, text: '/help', is_topic_message: true, message_thread_id: 2 } });
+  assert.equal(payload.message_thread_id, 2);
+  assert.equal(payload.ephemeral_message_parameters.receiver_user_id, 55);
+});
+
+test('a command nobody saw is not tidied away', () => {
+  const base = { chat: { id: -100, type: 'supergroup' }, from: { id: 55, is_bot: false }, text: '/help' };
+  assert.equal(commandToTidy({ message: { ...base, message_id: 0, ephemeral_message_id: 9 } }), null);
+  assert.deepEqual(commandToTidy({ message: { ...base, message_id: 7 } }), { chat_id: -100, message_id: 7 });
+});

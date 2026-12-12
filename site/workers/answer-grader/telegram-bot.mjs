@@ -66,7 +66,34 @@ export function replyPayload(update) {
   if (!text) return null;
   const payload = { chat_id: message.chat.id, text, reply_to_message_id: message.message_id };
   if (message.is_topic_message && message.message_thread_id) payload.message_thread_id = message.message_thread_id;
-  return payload;
+  return privately(payload, message);
+}
+
+/* Ephemeral answers (Bot API 10.2). In a group the answer to a command goes only to the person who asked:
+   nobody else sees it, so many people can ask at once without the topic filling up. Telegram gives no
+   message id for it that others could reply to, so the answer carries no reply_to_message_id. Outside a
+   group there is nothing to hide, and an anonymous admin is not a user Telegram can deliver to, so both
+   get the ordinary public answer. */
+export function ephemeralReceiver(message) {
+  const chat = message && message.chat;
+  if (!chat || chat.type === 'private') return null;
+  const from = message.from;
+  if (!from || !from.id || from.id === GROUP_ANONYMOUS_BOT_ID) return null;
+  return from.id;
+}
+
+/** The same payload, addressed privately when the chat allows it. */
+export function privately(payload, message) {
+  if (!payload) return payload;
+  const receiver = ephemeralReceiver(message);
+  if (!receiver) return payload;
+  const { reply_to_message_id: _dropped, ...rest } = payload;
+  return { ...rest, ephemeral_message_parameters: { receiver_user_id: receiver } };
+}
+
+/** True for a payload Telegram will deliver to one person only. */
+export function isPrivateAnswer(payload) {
+  return Boolean(payload && payload.ephemeral_message_parameters);
 }
 
 /** The sendMessage body for a new_chat_members service message, or null for anything else.
@@ -134,6 +161,9 @@ export function commandToTidy(update) {
   if (!message || !message.chat || message.chat.type === 'private') return null;
   if (!message.from || message.from.is_bot) return null;
   if (!commandReply(message.text, message.from.id)) return null;
+  // An ephemeral command was never shown to the group and carries no real message id, so there is
+  // nothing to tidy away: asking Telegram to delete message 0 would only fail.
+  if (!message.message_id || message.ephemeral_message_id) return null;
   return { chat_id: message.chat.id, message_id: message.message_id };
 }
 

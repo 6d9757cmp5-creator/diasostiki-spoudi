@@ -323,12 +323,15 @@ const openButton = (text, url) => ({ inline_keyboard: [[{ text, url }]] });
 /* The bot's command menu, hand-written and fixed: nothing here is generated. The actual reply text lives
    next to the Worker that answers it (site/workers/answer-grader/telegram-bot.mjs), so the two are kept in
    sync by hand — the command names and descriptions here must mean the same thing as the replies there. */
+/* is_ephemeral (Bot API 10.2): η εντολή φτάνει μόνο στο bot και δεν τη βλέπουν τα υπόλοιπα μέλη, και η
+   απάντηση πάει μόνο σε όποιον ρώτησε. Έτσι μια ομάδα με πολλά άτομα δεν γεμίζει με εντολές και
+   απαντήσεις. Όλες οι εντολές μας απαντούν στον ίδιο τον χρήστη, καμία δεν αφορά την παρέα. */
 export const BOT_COMMANDS = Object.freeze([
-  { command: 'site', description: 'Άνοιγμα της εφαρμογής ΕΚΑΒ Σπουδή' },
-  { command: 'quiz', description: 'Ερώτηση εξάσκησης, στην Εξάσκηση' },
-  { command: 'help', description: 'Πώς είναι οργανωμένη η ομάδα' },
-  { command: 'ask', description: 'Πώς να γράψεις μια απορία' },
-  { command: 'oros', description: 'Μετάφραση ιατρικού όρου, π.χ. /oros υπόταση' },
+  { command: 'site', description: 'Άνοιγμα της εφαρμογής ΕΚΑΒ Σπουδή', is_ephemeral: true },
+  { command: 'quiz', description: 'Ερώτηση εξάσκησης, στην Εξάσκηση', is_ephemeral: true },
+  { command: 'help', description: 'Πώς είναι οργανωμένη η ομάδα', is_ephemeral: true },
+  { command: 'ask', description: 'Πώς να γράψεις μια απορία', is_ephemeral: true },
+  { command: 'oros', description: 'Μετάφραση ιατρικού όρου, π.χ. /oros υπόταση', is_ephemeral: true },
 ]);
 
 /* Telegram δεν έχει ξεχωριστή «περιγραφή» ανά υποενότητα (topic) — μόνο όνομα και εικονίδιο. Η πιο κοντινή

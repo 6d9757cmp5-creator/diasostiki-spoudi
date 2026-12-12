@@ -5,6 +5,8 @@
 
 <h1 align="center">ΕΚΑΒ Σπουδή</h1>
 
+<p align="center"><img src=".github/brand/ecg-monitor.svg" width="640" alt="Μόνιτορ: φλεβοκομβικός ρυθμός 75/λεπτό και καρδιά που χτυπά σε κάθε QRS" /></p>
+
 <p align="center">
   <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/runs/48122448156"><img src="https://img.shields.io/badge/Pages-PASS-brightgreen?style=flat-square" alt="Pages: τελευταίος επαληθευμένος επιτυχής έλεγχος" /></a>
   <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/site-checks.yml"><img src="https://img.shields.io/github/actions/workflow/status/6d9757cmp5-creator/ekab-spoudi/site-checks.yml?branch=main&amp;label=Tests&amp;style=flat-square" alt="Tests: κατάσταση ελέγχου" /></a>
@@ -29,11 +31,11 @@
 Προετοιμασία για τις εξετάσεις ΕΟΠΠΕΠ, εξάσκηση με σενάρια και επανάληψη δεξιοτήτων.
 
 <p align="center">
-  <a href="site/content/eoppep/priority-questions.json"><img src="https://img.shields.io/badge/314-%CE%B5%CF%81%CF%89%CF%84%CE%AE%CF%83%CE%B5%CE%B9%CF%82%20%CE%95%CE%9F%CE%A0%CE%A0%CE%95%CE%A0-c62828?style=flat-square" alt="314 ερωτήσεις ΕΟΠΠΕΠ" /></a>
-  <a href="site/content/saek/exam-mcq.json"><img src="https://img.shields.io/badge/741-%CE%B5%CF%81%CF%89%CF%84%CE%AE%CF%83%CE%B5%CE%B9%CF%82%20%CE%A3%CE%91%CE%95%CE%9A-1565c0?style=flat-square" alt="741 ερωτήσεις ΣΑΕΚ" /></a>
-  <a href="site/content/saek/exam-bank.json"><img src="https://img.shields.io/badge/20-%CE%BC%CE%B1%CE%B8%CE%AE%CE%BC%CE%B1%CF%84%CE%B1%20%CE%A3%CE%91%CE%95%CE%9A-2e7d32?style=flat-square" alt="20 μαθήματα ΣΑΕΚ" /></a>
-  <a href="site/pages/source/mentor"><img src="https://img.shields.io/badge/6-%CE%B5%CF%81%CE%B3%CE%B1%CE%BB%CE%B5%CE%AF%CE%B1%20%CE%B4%CE%B5%CE%BE%CE%B9%CE%BF%CF%84%CE%AE%CF%84%CF%89%CE%BD-6a1b9a?style=flat-square" alt="6 εργαλεία δεξιοτήτων" /></a>
-  <a href="site/content/glossary/medical-lexicon.json"><img src="https://img.shields.io/badge/7.140-%CF%8C%CF%81%CE%BF%CE%B9%20%CE%BB%CE%B5%CE%BE%CE%B9%CE%BA%CE%BF%CF%8D-ef6c00?style=flat-square" alt="7.140 όροι λεξικού" /></a>
+  <a href="site/content/eoppep/priority-questions.json"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2F6d9757cmp5-creator.github.io%2Fekab-spoudi%2Freadme-stats.json&amp;query=%24.eoppep&amp;label=%CE%95%CE%9F%CE%A0%CE%A0%CE%95%CE%A0&amp;suffix=%20%CE%B5%CF%81%CF%89%CF%84%CE%AE%CF%83%CE%B5%CE%B9%CF%82&amp;color=c62828&amp;style=flat-square&amp;cacheSeconds=3600" alt="ΕΟΠΠΕΠ: ερωτήσεις (αυτόματη μέτρηση)" /></a>
+  <a href="site/content/saek/exam-mcq.json"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2F6d9757cmp5-creator.github.io%2Fekab-spoudi%2Freadme-stats.json&amp;query=%24.saekQuestions&amp;label=%CE%A3%CE%91%CE%95%CE%9A&amp;suffix=%20%CE%B5%CF%81%CF%89%CF%84%CE%AE%CF%83%CE%B5%CE%B9%CF%82&amp;color=1565c0&amp;style=flat-square&amp;cacheSeconds=3600" alt="ΣΑΕΚ: ερωτήσεις (αυτόματη μέτρηση)" /></a>
+  <a href="site/content/saek/exam-bank.json"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2F6d9757cmp5-creator.github.io%2Fekab-spoudi%2Freadme-stats.json&amp;query=%24.saekCourses&amp;label=%CE%A3%CE%91%CE%95%CE%9A&amp;suffix=%20%CE%BC%CE%B1%CE%B8%CE%AE%CE%BC%CE%B1%CF%84%CE%B1&amp;color=2e7d32&amp;style=flat-square&amp;cacheSeconds=3600" alt="ΣΑΕΚ: μαθήματα (αυτόματη μέτρηση)" /></a>
+  <a href="site/pages/source"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2F6d9757cmp5-creator.github.io%2Fekab-spoudi%2Freadme-stats.json&amp;query=%24.pages&amp;label=%CE%95%CF%86%CE%B1%CF%81%CE%BC%CE%BF%CE%B3%CE%AE&amp;suffix=%20%CF%83%CE%B5%CE%BB%CE%AF%CE%B4%CE%B5%CF%82&amp;color=6a1b9a&amp;style=flat-square&amp;cacheSeconds=3600" alt="Εφαρμογή: σελίδες (αυτόματη μέτρηση)" /></a>
+  <a href="site/content/glossary/medical-lexicon.json"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2F6d9757cmp5-creator.github.io%2Fekab-spoudi%2Freadme-stats.json&amp;query=%24.lexicon&amp;label=%CE%9B%CE%B5%CE%BE%CE%B9%CE%BA%CF%8C&amp;suffix=%20%CF%8C%CF%81%CE%BF%CE%B9&amp;color=ef6c00&amp;style=flat-square&amp;cacheSeconds=3600" alt="Λεξικό: όροι (αυτόματη μέτρηση)" /></a>
 </p>
 
 <p align="center"><a href="site/pages/source/project/arxitektoniki.html" title="Κάλυψη παραπομπών, όχι πλήρης επιστημονική επικύρωση"><img src="https://img.shields.io/badge/%CE%8E%CE%BB%CE%B7-%E2%9C%93%20PASS-brightgreen?style=flat-square" alt="Ύλη: κάλυψη παραπομπών στα κρίσιμα σημεία" /></a></p>
@@ -48,6 +50,7 @@
   <a href="#-ξεκίνα-σε-1-λεπτό">Ξεκίνα</a> ·
   <a href="#️-αρχιτεκτονική">Αρχιτεκτονική</a> ·
   <a href="#-κοινότητα">Κοινότητα</a> ·
+  <a href="#-ευχαριστίες">Ευχαριστίες</a> ·
   <a href="#-συνεισφορά">Συνεισφορά</a>
 </p>
 
@@ -55,16 +58,22 @@
 
 ## ✨ Τι περιέχει
 
-| | Ενότητα | Τι κάνεις |
-|:-:|---|---|
-| 📚 | **Θεωρία** | Ανατομία, φυσιολογία, εκτίμηση ασθενούς, δημόσια υγεία, νομοθεσία επαγγέλματος |
-| 💊 | **Φαρμακολογία** | Φάρμακα, δόσεις και ενδείξεις για τον διασώστη |
-| 📝 | **Εξάσκηση ΕΟΠΠΕΠ** | Ερωτήσεις ανά κεφάλαιο, προσομοίωση γραπτών και πρακτικών εξετάσεων |
-| 🚑 | **Σενάρια** | Κλινικά σενάρια βήμα-βήμα και προφορική εξέταση |
-| 🫀 | **Εργαλεία δεξιοτήτων** | ΗΚΓ, ζωτικά σημεία, ακρόαση, αεραγωγός, εξοπλισμός, παράδοση ασθενούς |
-| 🧭 | **Αλγόριθμοι και πρωτόκολλα** | Γρήγορη αναφορά στη βάρδια |
-| 🌍 | **Διεθνές πρότυπο** | Πορεία πανεπιστημιακού επιπέδου για paramedic |
-| 📈 | **Πρόοδος** | Πλάνο μελέτης, επανάληψη, παρακολούθηση προόδου |
+<p align="center">📚 Θεωρία · 💊 Φάρμακα · 📝 ΕΟΠΠΕΠ · 🚑 Σενάρια · 🫀 Δεξιότητες · 🌍 Paramedic</p>
+
+> **Πόσες από τις ερωτήσεις ΕΟΠΠΕΠ θα απαντούσες σωστά σήμερα;**
+> [Μέτρα το →](https://6d9757cmp5-creator.github.io/ekab-spoudi/)
+
+<details>
+<summary><strong>Τι άλλο κρύβει…</strong></summary>
+<br>
+
+- 🫀 Βάζεις το στηθοσκόπιο. **Τι ακούς;**
+- 📈 Ένα ΗΚΓ στην οθόνη. **Το αναγνωρίζεις;**
+- 🚑 Ο ασθενής σε περιμένει. **Θα κάνεις σωστή παράδοση;**
+- 💊 Ποιο φάρμακο, ποια δόση; **Έλεγξέ το.**
+- 🌍 Πώς σπουδάζουν οι paramedic στο εξωτερικό; **Δες τη διαφορά.**
+
+</details>
 
 ## 🚀 Ξεκίνα σε 1 λεπτό
 
@@ -84,6 +93,13 @@ flowchart LR
 ## 💬 Κοινότητα
 
 **[Μπες στην ομάδα ΕΚΑΒ Σπουδή στο Telegram](https://t.me/ekab_spoudi)**: μία ερώτηση εξάσκησης κάθε μέρα με το κεφάλαιο για διάβασμα, οι νέες ενότητες της εφαρμογής μόλις βγουν, και υποενότητες για απορίες ύλης, ΕΟΠΠΕΠ, ΣΑΕΚ και πρακτικές δεξιότητες, όπου απαντούν συμφοιτητές. Δωρεάν, χωρίς διαφημίσεις: [τι θα βρεις εκεί](site/tools/telegram/README.md).
+
+## 🙏 Ευχαριστίες
+
+- Στους **σπουδαστές και διασώστες** της [ομάδας Telegram](https://t.me/ekab_spoudi) που ρωτούν, απαντούν και στέλνουν διορθώσεις.
+- Στους δημιουργούς **ανοιχτού υλικού**: OpenStax, Wikimedia Commons, NIH 3D, BodyParts3D, PhysioNet. [Όλες οι αναφορές](site/pages/source/mentor/mentor-media-credits.html)
+
+Βοήθησες με την ύλη; Στείλε μας και θα μπεις εδώ.
 
 ## 🤝 Συνεισφορά
 

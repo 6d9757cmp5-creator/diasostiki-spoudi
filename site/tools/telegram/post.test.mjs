@@ -10,7 +10,7 @@ import { dirname, join } from 'node:path';
 import {
   isoWeek, announceText, changesText, tipText, quizPool, quizOfDay, quizMeta, flashcardOfDay,
   introOfDay, decoratedQuestion, labelledQuestion, trueFalseOfDay, mistakeOfDay, flashcardText, statsText,
-  LIMITS, SITE, photoChapters, photoQuizOfDay, APP_LINK} from './post.mjs';
+  LIMITS, SITE, photoChapters, photoQuizOfDay, APP_LINK, BOT_COMMANDS} from './post.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = f => JSON.parse(readFileSync(join(ROOT, ...f.split('/')), 'utf8'));
@@ -232,4 +232,31 @@ test('the daily post carries a button that opens the app inside Telegram', () =>
   assert.equal(APP_LINK, 'https://t.me/ekab_spoudi_bot/app');
   assert.match(APP_LINK, /^https:\/\/t\.me\/[a-z0-9_]+\/[a-z0-9_]+$/i,
     'a direct-link Mini App, not a plain web address, or it opens in a browser instead of in the chat');
+});
+
+/* When a student types "/" Telegram shows only the commands the bot has registered. A command the bot
+   answers but never announces is invisible: nobody can guess it. This keeps the two lists in step. */
+test('every command the bot answers is shown in the menu when you type /', async () => {
+  const bot = await import('../../workers/answer-grader/telegram-bot.mjs');
+  const shown = BOT_COMMANDS.map(c => c.command);
+  // /myid and /start are deliberately not announced: they are for setting the group up, not for students.
+  const answered = [...Object.keys(bot.REPLIES), 'oros'];
+  for (const command of answered) {
+    assert.ok(shown.includes(command), `το /${command} απαντά αλλά δεν εμφανίζεται στο μενού`);
+  }
+  for (const command of shown) {
+    const replies = Boolean(bot.commandReply('/' + command, 1)) || bot.termQuery('/' + command) !== null;
+    assert.ok(replies, `το /${command} εμφανίζεται στο μενού αλλά το bot δεν απαντά`);
+  }
+});
+
+test('every command in the menu answers only the person who asked', () => {
+  for (const c of BOT_COMMANDS) assert.equal(c.is_ephemeral, true, `το /${c.command} θα απαντούσε σε όλη την ομάδα`);
+});
+
+test('a Telegram command name is valid: lowercase letters, digits and underscores, 1-32 characters', () => {
+  for (const c of BOT_COMMANDS) {
+    assert.match(c.command, /^[a-z0-9_]{1,32}$/, `μη έγκυρο όνομα εντολής: ${c.command}`);
+    assert.ok(c.description.length >= 1 && c.description.length <= 256, `μη έγκυρη περιγραφή: ${c.command}`);
+  }
 });

@@ -12,7 +12,7 @@ export const SITE = 'https://6d9757cmp5-creator.github.io/ekab-spoudi/';
 /* Direct-link Mini App: opens the app inside Telegram, in whatever chat the person is already in. */
 export const APP_LINK = 'https://t.me/ekab_spoudi_bot/app';
 
-const REPLIES = Object.freeze({
+export const REPLIES = Object.freeze({
   site: `Βέβαια! Άνοιξέ την εδώ, μέσα στο Telegram: ${APP_LINK}\nΉ στο πρόγραμμα περιήγησης: ${SITE}\nΈχει ερωτήσεις ΣΑΕΚ και εξάσκηση. Είναι δωρεάν, χωρίς διαφημίσεις.`,
   quiz: `Ωραία ιδέα. Μπορείς να εξασκηθείς εδώ: ${SITE}practice.html\nΥπάρχουν κουίζ και προσομοιώσεις ΕΟΠΠΕΠ.`,
   help: 'Τα βασικά, για να βρίσκεις γρήγορα ό,τι θες:\n' +
@@ -24,6 +24,7 @@ const REPLIES = Object.freeze({
     'Γράψε /oros και μια λέξη για τη μετάφραση ενός ιατρικού όρου.\n' +
     'Αν κάτι δεν δουλεύει στην εφαρμογή, γράψε μας. Το διαβάζουμε.',
   exams: 'Οι ημερομηνίες εξετάσεων ΕΟΠΠΕΠ ανακοινώνονται από τον επίσημο φορέα. Θα τις βρεις στις Εξετάσεις / Πρακτικές, όταν επιβεβαιωθούν.',
+  app: `Η εφαρμογή ανοίγει εδώ μέσα, χωρίς να φύγεις από το Telegram: ${APP_LINK}\nΌ,τι έχει και η σελίδα: μαθήματα, εξάσκηση ΕΟΠΠΕΠ, λεξικό όρων.`,
   ask: 'Για να πάρεις γρήγορη απάντηση, γράψε στις Απορίες:\n' +
     '1. Τι ακριβώς δεν κατάλαβες\n' +
     '2. Ποιο κεφάλαιο ή ποια ερώτηση είναι\n' +

@@ -332,11 +332,13 @@ const withApp = (text, url) => ({ inline_keyboard: [[{ text, url }], [{ text: '�
    απάντηση πάει μόνο σε όποιον ρώτησε. Έτσι μια ομάδα με πολλά άτομα δεν γεμίζει με εντολές και
    απαντήσεις. Όλες οι εντολές μας απαντούν στον ίδιο τον χρήστη, καμία δεν αφορά την παρέα. */
 export const BOT_COMMANDS = Object.freeze([
-  { command: 'site', description: 'Άνοιγμα της εφαρμογής ΕΚΑΒ Σπουδή', is_ephemeral: true },
-  { command: 'quiz', description: 'Ερώτηση εξάσκησης, στην Εξάσκηση', is_ephemeral: true },
-  { command: 'help', description: 'Πώς είναι οργανωμένη η ομάδα', is_ephemeral: true },
-  { command: 'ask', description: 'Πώς να γράψεις μια απορία', is_ephemeral: true },
+  { command: 'app', description: 'Άνοιξε την εφαρμογή μέσα στο Telegram', is_ephemeral: true },
   { command: 'oros', description: 'Μετάφραση ιατρικού όρου, π.χ. /oros υπόταση', is_ephemeral: true },
+  { command: 'quiz', description: 'Ερώτηση εξάσκησης, στην Εξάσκηση', is_ephemeral: true },
+  { command: 'exams', description: 'Ημερομηνίες εξετάσεων ΕΟΠΠΕΠ', is_ephemeral: true },
+  { command: 'site', description: 'Η εφαρμογή στο πρόγραμμα περιήγησης', is_ephemeral: true },
+  { command: 'ask', description: 'Πώς να γράψεις μια απορία', is_ephemeral: true },
+  { command: 'help', description: 'Πώς είναι οργανωμένη η ομάδα', is_ephemeral: true },
 ]);
 
 /* Telegram δεν έχει ξεχωριστή «περιγραφή» ανά υποενότητα (topic) — μόνο όνομα και εικονίδιο. Η πιο κοντινή

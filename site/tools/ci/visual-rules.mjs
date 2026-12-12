@@ -124,6 +124,8 @@ const runs = await Promise.all(combos.map(async ({ scheme, vp, phone }) => {
   const ctx = await browser.newContext({ viewport: vp, colorScheme: scheme }); const page = await ctx.newPage(); const results = [];
   for (const p of PAGES) {
     await page.goto(base + '/' + p, { waitUntil: 'networkidle' }).catch(() => {}); await page.waitForTimeout(1400);
+    // The title is built by script after load; on a busy runner it can take longer than the fixed wait.
+    await page.waitForSelector('.b-page-title', { state: 'visible', timeout: 6000 }).catch(() => {});
     results.push([p, await page.evaluate(audit, [scheme, phone]).catch(e => ({ ERR: [String(e).slice(0, 80)] }))]);
   }
   await ctx.close();

@@ -478,3 +478,5 @@ html[data-theme="dark"] body.v6-page .btn:not(.ghost):not(.secondary){color:#fff
 footer{color:#5f7380}
 html[data-theme="dark"] footer{color:#aebbac}
 html[data-theme="dark"] .intro-note{color:#aebbac}
+
+.sem-open>summary{list-style:none;cursor:pointer}.sem-open>summary::-webkit-details-marker{display:none}.sem-open[open]>.b-cards{margin-top:12px}

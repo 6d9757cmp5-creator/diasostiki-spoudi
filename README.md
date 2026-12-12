@@ -43,6 +43,7 @@
 <p align="center">
   <a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><img src="https://img.shields.io/badge/%CE%86%CE%BD%CE%BF%CE%B9%CE%BE%CE%B5%20%CF%84%CE%B7%CE%BD%20%CE%B5%CF%86%CE%B1%CF%81%CE%BC%CE%BF%CE%B3%CE%AE-%E2%86%92-c62828?style=for-the-badge" alt="Άνοιξε την εφαρμογή" /></a>
   <a href="https://t.me/ekab_spoudi"><img src="https://img.shields.io/badge/Telegram-%CE%BF%CE%BC%CE%AC%CE%B4%CE%B1-26A5E4?style=for-the-badge&amp;logo=telegram&amp;logoColor=white" alt="Ομάδα στο Telegram" /></a>
+  <a href="#-κέρασε-έναν-καφέ"><img src="https://img.shields.io/badge/%CE%9A%CE%AD%CF%81%CE%B1%CF%83%CE%B5%20%CE%BA%CE%B1%CF%86%CE%AD-%CE%B1%CF%80%CF%8C%201%20%E2%82%AC-ffb300?style=for-the-badge&amp;logo=paypal&amp;logoColor=white" alt="Κέρασε έναν καφέ, από 1 €" /></a>
 </p>
 
 <p align="center">
@@ -51,6 +52,7 @@
   <a href="#️-αρχιτεκτονική">Αρχιτεκτονική</a> ·
   <a href="#-κοινότητα">Κοινότητα</a> ·
   <a href="#-ευχαριστίες">Ευχαριστίες</a> ·
+  <a href="#-κέρασε-έναν-καφέ">Κέρασε καφέ</a> ·
   <a href="#-συνεισφορά">Συνεισφορά</a>
 </p>
 
@@ -100,6 +102,17 @@ flowchart LR
 - Στους δημιουργούς **ανοιχτού υλικού**: OpenStax, Wikimedia Commons, NIH 3D, BodyParts3D, PhysioNet. [Όλες οι αναφορές](site/pages/source/mentor/mentor-media-credits.html)
 
 Βοήθησες με την ύλη; Στείλε μας και θα μπεις εδώ.
+
+## ☕ Κέρασε έναν καφέ
+
+Η εφαρμογή είναι **δωρεάν για όλους** και χωρίς διαφημίσεις. Αν σε βοήθησε, κέρασε έναν καφέ από **1 €**. Δεν ξεκλειδώνει τίποτα, απλώς κρατάει το έργο ζωντανό.
+
+<p align="center">
+  <a href="https://paypal.me/cretapsyy/1EUR"><img src="https://img.shields.io/badge/%E2%98%95%20%CE%95%CF%83%CF%80%CF%81%CE%AD%CF%83%CE%BF-1%20%E2%82%AC-6d4c41?style=for-the-badge" alt="Εσπρέσο 1 €" /></a>
+  <a href="https://paypal.me/cretapsyy/2EUR"><img src="https://img.shields.io/badge/%E2%98%95%20%CE%94%CE%B9%CF%80%CE%BB%CF%8C%CF%82%20%CE%B5%CF%83%CF%80%CF%81%CE%AD%CF%83%CE%BF-2%20%E2%82%AC-8d6e63?style=for-the-badge" alt="Διπλός εσπρέσο 2 €" /></a>
+  <a href="https://paypal.me/cretapsyy/3EUR"><img src="https://img.shields.io/badge/%E2%98%95%20%CE%A6%CF%81%CE%AD%CE%BD%CF%84%CE%BF-3%20%E2%82%AC-a1887f?style=for-the-badge" alt="Φρέντο 3 €" /></a>
+  <a href="https://paypal.me/cretapsyy/5EUR"><img src="https://img.shields.io/badge/%E2%98%95%20%CE%9A%CE%B1%CF%86%CE%AD%CF%82%20%CE%BA%CE%B1%CE%B9%20%CE%BA%CE%BF%CF%85%CE%BB%CE%BF%CF%8D%CF%81%CE%B9-5%20%E2%82%AC-ff8f00?style=for-the-badge" alt="Καφές και κουλούρι 5 €" /></a>
+</p>
 
 ## 🤝 Συνεισφορά
 

@@ -70,10 +70,11 @@ export const REPORT_SIMILAR = 0.6;
 
 /** The report text after /lathos, '' when the command came alone, or null when the message is not it. */
 export function reportQuery(text) {
-  const match = /^\/(lathos|λάθος|λαθος)(?:@(\w+))?(?:\s+([\s\S]*))?$/iu.exec(String(text || '').trim());
+  const message = String(text || '').trim();
+  const match = /^\/(?:lathos|λάθος|λαθος)(?:@(\w+))?(?=\s|$)/iu.exec(message);
   if (!match) return null;
-  if (match[2] && match[2].toLowerCase() !== 'ekab_spoudi_bot') return null;
-  return (match[3] || '').trim().slice(0, REPORT_MAX);
+  if (match[1] && match[1].toLowerCase() !== 'ekab_spoudi_bot') return null;
+  return message.slice(match[0].length).trim().slice(0, REPORT_MAX);
 }
 
 const REPORT_STOP = new Set(['και', 'του', 'της', 'των', 'τον', 'την', 'στο', 'στη', 'στην', 'στον', 'στα', 'στις', 'στους',
@@ -92,7 +93,7 @@ export function reportWords(text) {
 export function reportSimilarity(a, b) {
   const A = new Set(a), B = new Set(b);
   if (!A.size || !B.size) return 0;
-  const numbers = set => [...set].filter(w => /^\d+$/.test(w)).sort().join(',');
+  const numbers = set => [...set].filter(w => /^\d+$/.test(w)).sort((x, y) => x.localeCompare(y)).join(',');
   if (numbers(A) && numbers(B) && numbers(A) !== numbers(B)) return 0;
   let shared = 0;
   for (const w of A) if (B.has(w)) shared++;

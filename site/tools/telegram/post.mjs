@@ -447,7 +447,17 @@ async function main() {
     const wh = await call('getWebhookInfo');
     console.log(`Webhook URL: ${wh.url || '(κενό — δεν έχει οριστεί)'}`);
     console.log(`Webhook pending: ${wh.pending_update_count ?? 0}`);
-    if (wh.last_error_message) console.log(`Webhook τελευταίο σφάλμα: ${wh.last_error_message}`);
+    if (wh.last_error_message) {
+      /* Το Telegram κρατά το τελευταίο σφάλμα για πάντα, ακόμα κι όταν έχει διορθωθεί. Χωρίς την ώρα του
+         δεν ξεχωρίζεις ένα σφάλμα που συμβαίνει τώρα από ένα που λύθηκε πριν από μέρες. */
+      const when = wh.last_error_date ? new Date(wh.last_error_date * 1000) : null;
+      const hoursAgo = when ? Math.round((Date.now() - when.getTime()) / 3600000) : null;
+      const age = when ? `${when.toISOString().replace('T', ' ').slice(0, 16)} UTC, πριν από ${hoursAgo} ώρες` : 'άγνωστη ώρα';
+      const live = hoursAgo !== null && hoursAgo < 1 && wh.pending_update_count > 0;
+      console.log(`Webhook τελευταίο σφάλμα: ${wh.last_error_message} (${age}) — ${live ? 'ΣΥΜΒΑΙΝΕΙ ΤΩΡΑ' : 'παλιό, το bot απαντά κανονικά'}`);
+    } else {
+      console.log('Webhook: κανένα σφάλμα καταγεγραμμένο.');
+    }
     return;
   }
 

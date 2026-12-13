@@ -2176,6 +2176,36 @@
       {"id":"Q6","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines","section":"RCUK ALS","quote":"Give adrenaline as soon as possible"}]},
       {"id":"Q7","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/post-resuscitation-care-guidelines","section":"RCUK monitoring","quote":"the same level of care should be provided as for any other critically ill patient"}]}
     ]
+  },
+  "L5-01": {
+    "units": [
+      {"id":"T1","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE major trauma assessment","quote":"Use a systematic approach to assess people with major trauma"}]},
+      {"id":"T2","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE major trauma haemorrhage","quote":"Use a tourniquet if direct pressure has failed to control life-threatening limb bleeding"}]},
+      {"id":"T3","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE pelvic injury","quote":"Consider a pelvic binder in adults with suspected pelvic fracture"}]},
+      {"id":"T4","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE spinal injury","quote":"Assess for spinal injury using a validated tool"}]},
+      {"id":"T5","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines","section":"RCUK traumatic cardiac arrest","quote":"Treat reversible causes of traumatic cardiac arrest immediately"}]},
+      {"id":"T6","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE major trauma transfer","quote":"Transfer people with major trauma directly to a major trauma centre"}]},
+      {"id":"T7","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE major trauma reassessment","quote":"Reassess people with major trauma after any intervention"}]},
+      {"id":"T8","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines","section":"RCUK traumatic cardiac arrest","quote":"Consider the circumstances and mechanism of injury"}]},
+      {"id":"S1","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE haemorrhage control","quote":"Use direct pressure to control external haemorrhage"}]},
+      {"id":"S2","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE chest trauma","quote":"Use an occlusive dressing for an open chest wound"}]},
+      {"id":"S3","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE pelvic binder","quote":"Apply a pelvic binder if pelvic fracture is suspected"}]},
+      {"id":"S4","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE head injury","quote":"Prevent hypoxia and hypotension in people with head injury"}]},
+      {"id":"S5","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE transfer","quote":"Pre-alert the receiving major trauma service"}]},
+      {"id":"S6","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines","section":"RCUK traumatic cardiac arrest","quote":"Address catastrophic haemorrhage and airway problems"}]},
+      {"id":"R1","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE pelvic injury","quote":"Do not repeatedly assess pelvic stability by springing the pelvis"}]},
+      {"id":"R2","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE head injury","quote":"Do not routinely hyperventilate people with traumatic brain injury"}]},
+      {"id":"R3","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE femur injury","quote":"Assess associated injuries before applying a traction splint"}]},
+      {"id":"R4","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines","section":"RCUK traumatic cardiac arrest","quote":"Do not delay treatment of reversible causes"}]},
+      {"id":"P1","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE tranexamic acid","quote":"Consider tranexamic acid for people with major trauma and active bleeding"}]},
+      {"id":"P2","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE blood products","quote":"Use blood products in major haemorrhage according to local protocol"}]},
+      {"id":"Q1","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE pelvic binder","quote":"Apply a pelvic binder if pelvic fracture is suspected"}]},
+      {"id":"Q2","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE head injury","quote":"Prevent hypotension in people with head injury"}]},
+      {"id":"Q3","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE chest trauma","quote":"Use an occlusive dressing for an open chest wound"}]},
+      {"id":"Q4","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE major trauma assessment","quote":"Use a systematic approach to assess people with major trauma"}]},
+      {"id":"Q5","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE tranexamic acid","quote":"Consider tranexamic acid for people with major trauma and active bleeding"}]},
+      {"id":"Q6","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines","section":"RCUK traumatic cardiac arrest","quote":"Treat reversible causes of traumatic cardiac arrest immediately"}]}
+    ]
   }
  }
 }

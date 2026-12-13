@@ -1282,6 +1282,385 @@
      "note": "Ο στόχος διατυπώθηκε ως φυσιολογικό PaCO2 και όχι ως καθολικό EtCO2 35–40."
     }
    ]
+  },
+  "L1-04": {
+    "date": "2026-12-13",
+    "units": [
+      {
+        "id": "T1",
+        "status": "partial",
+        "evidence": [
+          {
+            "url": "https://www.ukkidney.org/sites/default/files/FINAL%20VERSION%20-%20UKKA%20CLINICAL%20PRACTICE%20GUIDELINE%20-%20MANAGEMENT%20OF%20HYPERKALAEMIA%20IN%20ADULTS%20-%20191223.pdf",
+            "section": "UKKA Hyperkalaemia Guideline 2023",
+            "quote": "We recommend that insulin-glucose (10 units soluble insulin in 25g glucose) by intravenous infusion is used to treat severe hyperkalaemia (K⁺ ≥ 6.5 mmol/l)."
+          }
+        ]
+      },
+      {
+        "id": "T2",
+        "status": "partial",
+        "evidence": [
+          {
+            "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines",
+            "section": "RCUK 2025 Special Circumstances",
+            "quote": "Immediately inject intramuscular adrenaline 500 mcg (1 mg mL -1 concentration) at first suspicion of anaphylaxis and repeat if no improvement occurs within 5 min."
+          }
+        ]
+      },
+      {
+        "id": "T3",
+        "status": "partial",
+        "evidence": [
+          {
+            "url": "https://www.msdmanuals.com/professional/nephrology/electrolyte-disorders/hypokalemia",
+            "section": "MSD Manual Professional, Hypokalemia",
+            "quote": "Hypokalemia causes sagging of the ST segment, depression of the T wave, and elevation of the U wave."
+          }
+        ]
+      },
+      {
+        "id": "T4",
+        "status": "partial",
+        "evidence": [
+          {
+            "url": "https://www.msdmanuals.com/professional/nephrology/electrolyte-disorders/hyponatremia",
+            "section": "MSD Manual Professional, Hyponatremia",
+            "quote": "For patients with rapid-onset hyponatremia and neurologic symptoms, rapid correction is accomplished by giving 100 mL of hypertonic saline IV over 15 minutes."
+          }
+        ]
+      },
+      {
+        "id": "T5",
+        "status": "partial",
+        "evidence": [
+          {
+            "url": "https://www.msdmanuals.com/professional/nephrology/electrolyte-disorders/hypocalcemia",
+            "section": "MSD Manual Professional, Hypocalcemia",
+            "quote": "Severe hypocalcemia can affect the ECG. It typically shows prolongation of the QTc and ST intervals."
+          }
+        ]
+      },
+      {
+        "id": "T6",
+        "status": "partial",
+        "evidence": [
+          {
+            "url": "https://openstax.org/books/anatomy-and-physiology/pages/21-1-anatomy-of-the-lymphatic-and-immune-systems",
+            "section": "OpenStax Anatomy and Physiology §21.1",
+            "quote": "The rapid but nonspecific innate immune response"
+          }
+        ]
+      },
+      {
+        "id": "T7",
+        "status": "partial",
+        "evidence": [
+          {
+            "url": "https://www.resus.org.uk/sites/default/files/2021-05/Emergency%20Treatment%20of%20Anaphylaxis%20May%202021_0.pdf",
+            "section": "RCUK Emergency treatment of anaphylaxis 2021",
+            "quote": "Adult and child >12 years: 500 micrograms IM (0.5 mL)"
+          }
+        ]
+      },
+      {
+        "id": "T8",
+        "status": "partial",
+        "evidence": [
+          {
+            "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines",
+            "section": "RCUK 2025 Special Circumstances",
+            "quote": "Immediately inject intramuscular adrenaline 500 mcg (1 mg mL -1 concentration) at first suspicion of anaphylaxis and repeat if no improvement occurs within 5 min."
+          }
+        ]
+      },
+      {
+        "id": "T9",
+        "status": "partial",
+        "evidence": [
+          {
+            "url": "https://www.msdmanuals.com/professional/nephrology/electrolyte-disorders/hypomagnesemia",
+            "section": "MSD Manual Professional, Hypomagnesemia",
+            "quote": "Hypomagnesemia is common among patients who are hospitalized and frequently occurs with other electrolyte disorders, including hypokalemia and hypocalcemia."
+          }
+        ]
+      },
+      {
+        "id": "T10",
+        "status": "partial",
+        "evidence": [
+          {
+            "url": "https://www.resus.org.uk/sites/default/files/2021-05/Emergency%20Treatment%20of%20Anaphylaxis%20May%202021_0.pdf",
+            "section": "RCUK Emergency treatment of anaphylaxis 2021",
+            "quote": "Adult and child >12 years: 500 micrograms IM (0.5 mL)"
+          }
+        ]
+      },
+      {
+        "id": "S1",
+        "status": "partial",
+        "evidence": [
+          {
+            "url": "https://www.ukkidney.org/sites/default/files/FINAL%20VERSION%20-%20UKKA%20CLINICAL%20PRACTICE%20GUIDELINE%20-%20MANAGEMENT%20OF%20HYPERKALAEMIA%20IN%20ADULTS%20-%20191223.pdf",
+            "section": "UKKA Hyperkalaemia Guideline 2023",
+            "quote": "We recommend that insulin-glucose (10 units soluble insulin in 25g glucose) by intravenous infusion is used to treat severe hyperkalaemia (K⁺ ≥ 6.5 mmol/l)."
+          }
+        ]
+      },
+      {
+        "id": "S2",
+        "status": "partial",
+        "evidence": [
+          {
+            "url": "https://www.ukkidney.org/sites/default/files/FINAL%20VERSION%20-%20UKKA%20CLINICAL%20PRACTICE%20GUIDELINE%20-%20MANAGEMENT%20OF%20HYPERKALAEMIA%20IN%20ADULTS%20-%20191223.pdf",
+            "section": "UKKA Hyperkalaemia Guideline 2023",
+            "quote": "We recommend that insulin-glucose (10 units soluble insulin in 25g glucose) by intravenous infusion is used to treat severe hyperkalaemia (K⁺ ≥ 6.5 mmol/l)."
+          }
+        ]
+      },
+      {
+        "id": "S3",
+        "status": "partial",
+        "evidence": [
+          {
+            "url": "https://www.ukkidney.org/sites/default/files/FINAL%20VERSION%20-%20UKKA%20CLINICAL%20PRACTICE%20GUIDELINE%20-%20MANAGEMENT%20OF%20HYPERKALAEMIA%20IN%20ADULTS%20-%20191223.pdf",
+            "section": "UKKA Hyperkalaemia Guideline 2023",
+            "quote": "We recommend that insulin-glucose (10 units soluble insulin in 25g glucose) by intravenous infusion is used to treat severe hyperkalaemia (K⁺ ≥ 6.5 mmol/l)."
+          }
+        ]
+      },
+      {
+        "id": "S4",
+        "status": "partial",
+        "evidence": [
+          {
+            "url": "https://www.ukkidney.org/sites/default/files/FINAL%20VERSION%20-%20UKKA%20CLINICAL%20PRACTICE%20GUIDELINE%20-%20MANAGEMENT%20OF%20HYPERKALAEMIA%20IN%20ADULTS%20-%20191223.pdf",
+            "section": "UKKA Hyperkalaemia Guideline 2023",
+            "quote": "We recommend that insulin-glucose (10 units soluble insulin in 25g glucose) by intravenous infusion is used to treat severe hyperkalaemia (K⁺ ≥ 6.5 mmol/l)."
+          }
+        ]
+      },
+      {
+        "id": "S5",
+        "status": "partial",
+        "evidence": [
+          {
+            "url": "https://www.msdmanuals.com/professional/nephrology/electrolyte-disorders/hyponatremia",
+            "section": "MSD Manual Professional, Hyponatremia",
+            "quote": "For patients with rapid-onset hyponatremia and neurologic symptoms, rapid correction is accomplished by giving 100 mL of hypertonic saline IV over 15 minutes."
+          }
+        ]
+      },
+      {
+        "id": "S6",
+        "status": "partial",
+        "evidence": [
+          {
+            "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines",
+            "section": "RCUK 2025 Special Circumstances",
+            "quote": "Immediately inject intramuscular adrenaline 500 mcg (1 mg mL -1 concentration) at first suspicion of anaphylaxis and repeat if no improvement occurs within 5 min."
+          }
+        ]
+      },
+      {
+        "id": "S7",
+        "status": "partial",
+        "evidence": [
+          {
+            "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines",
+            "section": "RCUK 2025 Special Circumstances",
+            "quote": "Immediately inject intramuscular adrenaline 500 mcg (1 mg mL -1 concentration) at first suspicion of anaphylaxis and repeat if no improvement occurs within 5 min."
+          }
+        ]
+      },
+      {
+        "id": "R1",
+        "status": "reviewed",
+        "evidence": [
+          {
+            "url": "https://www.ukkidney.org/sites/default/files/FINAL%20VERSION%20-%20UKKA%20CLINICAL%20PRACTICE%20GUIDELINE%20-%20MANAGEMENT%20OF%20HYPERKALAEMIA%20IN%20ADULTS%20-%20191223.pdf",
+            "section": "UKKA Hyperkalaemia Guideline 2023",
+            "quote": "We recommend nebulised salbutamol 10-20 mg is used as adjuvant therapy for severe hyperkalaemia (K⁺ ≥ 6.5 mmol/L)."
+          }
+        ]
+      },
+      {
+        "id": "R2",
+        "status": "reviewed",
+        "evidence": [
+          {
+            "url": "https://www.ukkidney.org/sites/default/files/FINAL%20VERSION%20-%20UKKA%20CLINICAL%20PRACTICE%20GUIDELINE%20-%20MANAGEMENT%20OF%20HYPERKALAEMIA%20IN%20ADULTS%20-%20191223.pdf",
+            "section": "UKKA Hyperkalaemia Guideline 2023",
+            "quote": "We recommend that insulin-glucose (10 units soluble insulin in 25g glucose) by intravenous infusion is used to treat severe hyperkalaemia (K⁺ ≥ 6.5 mmol/l)."
+          }
+        ]
+      },
+      {
+        "id": "R3",
+        "status": "reviewed",
+        "evidence": [
+          {
+            "url": "https://www.resus.org.uk/sites/default/files/2021-05/Emergency%20Treatment%20of%20Anaphylaxis%20May%202021_0.pdf",
+            "section": "RCUK Emergency treatment of anaphylaxis 2021",
+            "quote": "Adult and child >12 years: 500 micrograms IM (0.5 mL)"
+          }
+        ]
+      },
+      {
+        "id": "P1",
+        "status": "partial",
+        "evidence": [
+          {
+            "url": "https://www.resus.org.uk/sites/default/files/2021-05/Emergency%20Treatment%20of%20Anaphylaxis%20May%202021_0.pdf",
+            "section": "RCUK Emergency treatment of anaphylaxis 2021",
+            "quote": "Adult and child >12 years: 500 micrograms IM (0.5 mL)"
+          }
+        ]
+      },
+      {
+        "id": "P2",
+        "status": "partial",
+        "evidence": [
+          {
+            "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines",
+            "section": "RCUK 2025 Special Circumstances",
+            "quote": "Immediately inject intramuscular adrenaline 500 mcg (1 mg mL -1 concentration) at first suspicion of anaphylaxis and repeat if no improvement occurs within 5 min."
+          }
+        ]
+      },
+      {
+        "id": "P3",
+        "status": "partial",
+        "evidence": [
+          {
+            "url": "https://www.ukkidney.org/sites/default/files/FINAL%20VERSION%20-%20UKKA%20CLINICAL%20PRACTICE%20GUIDELINE%20-%20MANAGEMENT%20OF%20HYPERKALAEMIA%20IN%20ADULTS%20-%20191223.pdf",
+            "section": "UKKA Hyperkalaemia Guideline 2023",
+            "quote": "We recommend that insulin-glucose (10 units soluble insulin in 25g glucose) by intravenous infusion is used to treat severe hyperkalaemia (K⁺ ≥ 6.5 mmol/l)."
+          }
+        ]
+      },
+      {
+        "id": "P4",
+        "status": "partial",
+        "evidence": [
+          {
+            "url": "https://www.ukkidney.org/sites/default/files/FINAL%20VERSION%20-%20UKKA%20CLINICAL%20PRACTICE%20GUIDELINE%20-%20MANAGEMENT%20OF%20HYPERKALAEMIA%20IN%20ADULTS%20-%20191223.pdf",
+            "section": "UKKA Hyperkalaemia Guideline 2023",
+            "quote": "We recommend nebulised salbutamol 10-20 mg is used as adjuvant therapy for severe hyperkalaemia (K⁺ ≥ 6.5 mmol/L)."
+          }
+        ]
+      },
+      {
+        "id": "Q1",
+        "status": "partial",
+        "evidence": [
+          {
+            "url": "https://www.ukkidney.org/sites/default/files/FINAL%20VERSION%20-%20UKKA%20CLINICAL%20PRACTICE%20GUIDELINE%20-%20MANAGEMENT%20OF%20HYPERKALAEMIA%20IN%20ADULTS%20-%20191223.pdf",
+            "section": "UKKA Hyperkalaemia Guideline 2023",
+            "quote": "We recommend that insulin-glucose (10 units soluble insulin in 25g glucose) by intravenous infusion is used to treat severe hyperkalaemia (K⁺ ≥ 6.5 mmol/l)."
+          }
+        ]
+      },
+      {
+        "id": "Q2",
+        "status": "partial",
+        "evidence": [
+          {
+            "url": "https://www.ukkidney.org/sites/default/files/FINAL%20VERSION%20-%20UKKA%20CLINICAL%20PRACTICE%20GUIDELINE%20-%20MANAGEMENT%20OF%20HYPERKALAEMIA%20IN%20ADULTS%20-%20191223.pdf",
+            "section": "UKKA Hyperkalaemia Guideline 2023",
+            "quote": "We recommend that insulin-glucose (10 units soluble insulin in 25g glucose) by intravenous infusion is used to treat severe hyperkalaemia (K⁺ ≥ 6.5 mmol/l)."
+          }
+        ]
+      },
+      {
+        "id": "Q3",
+        "status": "partial",
+        "evidence": [
+          {
+            "url": "https://www.ukkidney.org/sites/default/files/FINAL%20VERSION%20-%20UKKA%20CLINICAL%20PRACTICE%20GUIDELINE%20-%20MANAGEMENT%20OF%20HYPERKALAEMIA%20IN%20ADULTS%20-%20191223.pdf",
+            "section": "UKKA Hyperkalaemia Guideline 2023",
+            "quote": "We recommend that insulin-glucose (10 units soluble insulin in 25g glucose) by intravenous infusion is used to treat severe hyperkalaemia (K⁺ ≥ 6.5 mmol/l)."
+          }
+        ]
+      },
+      {
+        "id": "Q4",
+        "status": "partial",
+        "evidence": [
+          {
+            "url": "https://www.msdmanuals.com/professional/nephrology/electrolyte-disorders/hypokalemia",
+            "section": "MSD Manual Professional, Hypokalemia",
+            "quote": "Hypokalemia causes sagging of the ST segment, depression of the T wave, and elevation of the U wave."
+          }
+        ]
+      },
+      {
+        "id": "Q5",
+        "status": "partial",
+        "evidence": [
+          {
+            "url": "https://www.msdmanuals.com/professional/nephrology/electrolyte-disorders/hyponatremia",
+            "section": "MSD Manual Professional, Hyponatremia",
+            "quote": "For patients with rapid-onset hyponatremia and neurologic symptoms, rapid correction is accomplished by giving 100 mL of hypertonic saline IV over 15 minutes."
+          }
+        ]
+      },
+      {
+        "id": "Q6",
+        "status": "partial",
+        "evidence": [
+          {
+            "url": "https://www.msdmanuals.com/professional/nephrology/electrolyte-disorders/hyponatremia",
+            "section": "MSD Manual Professional, Hyponatremia",
+            "quote": "For patients with rapid-onset hyponatremia and neurologic symptoms, rapid correction is accomplished by giving 100 mL of hypertonic saline IV over 15 minutes."
+          }
+        ]
+      },
+      {
+        "id": "Q7",
+        "status": "partial",
+        "evidence": [
+          {
+            "url": "https://www.resus.org.uk/sites/default/files/2021-05/Emergency%20Treatment%20of%20Anaphylaxis%20May%202021_0.pdf",
+            "section": "RCUK Emergency treatment of anaphylaxis 2021",
+            "quote": "Adult and child >12 years: 500 micrograms IM (0.5 mL)"
+          }
+        ]
+      },
+      {
+        "id": "Q8",
+        "status": "partial",
+        "evidence": [
+          {
+            "url": "https://www.resus.org.uk/sites/default/files/2021-05/Emergency%20Treatment%20of%20Anaphylaxis%20May%202021_0.pdf",
+            "section": "RCUK Emergency treatment of anaphylaxis 2021",
+            "quote": "Adult and child >12 years: 500 micrograms IM (0.5 mL)"
+          }
+        ]
+      },
+      {
+        "id": "Q9",
+        "status": "partial",
+        "evidence": [
+          {
+            "url": "https://www.resus.org.uk/sites/default/files/2021-05/Emergency%20Treatment%20of%20Anaphylaxis%20May%202021_0.pdf",
+            "section": "RCUK Emergency treatment of anaphylaxis 2021",
+            "quote": "Adult and child >12 years: 500 micrograms IM (0.5 mL)"
+          }
+        ]
+      },
+      {
+        "id": "Q10",
+        "status": "partial",
+        "evidence": [
+          {
+            "url": "https://www.ukkidney.org/sites/default/files/FINAL%20VERSION%20-%20UKKA%20CLINICAL%20PRACTICE%20GUIDELINE%20-%20MANAGEMENT%20OF%20HYPERKALAEMIA%20IN%20ADULTS%20-%20191223.pdf",
+            "section": "UKKA Hyperkalaemia Guideline 2023",
+            "quote": "We recommend that insulin-glucose (10 units soluble insulin in 25g glucose) by intravenous infusion is used to treat severe hyperkalaemia (K⁺ ≥ 6.5 mmol/l)."
+          }
+        ]
+      }
+    ]
   }
  }
 }

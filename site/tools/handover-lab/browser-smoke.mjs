@@ -30,6 +30,8 @@ try{
   assert.equal(await overflow(),'',width+': no horizontal overflow');
   assert.equal(await page.locator('#hl-topic-nav button').count(),6);
   assert.equal(await page.locator('#hl-live-qr').count(),1,'QR incident button is available');
+  assert.equal(await page.locator('#hl-live-qr').isVisible(),true,'QR incident button is visible on mobile');
+  assert.equal(await page.locator('[data-ekab-mobile-experience]').count(),1,'mobile layer loads on handover lab');
   await page.evaluate(() => window.dispatchEvent(new CustomEvent('ekab:incident-qr',{detail:{caseId:'breath',topicId:'structure'}})));
   assert.equal(await page.locator('#hl-case').inputValue(),'breath','QR incident changes case');
   assert.match(await page.locator('#hl-title').textContent(),/Δομή|ATMIST|SBAR/i,'QR incident changes topic');

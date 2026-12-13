@@ -1,0 +1,16 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { allowedEmail, exposedEmails } from './commit-emails.mjs';
+
+test('private GitHub, web and assistant addresses pass', () => {
+  for (const e of ['312213822+someone@users.noreply.github.com', '49699333+dependabot[bot]@users.noreply.github.com', 'noreply@github.com', 'noreply@anthropic.com']) assert.ok(allowedEmail(e), e);
+});
+
+test('real, relay and placeholder addresses are rejected', () => {
+  for (const e of ['someone@example.com', 'relay@test.invalid', 'automation@example.org', '', undefined]) assert.ok(!allowedEmail(e), String(e));
+});
+
+test('both author and committer are checked', () => {
+  const commits = [{ sha: 'a'.repeat(40), commit: { author: { email: 'x@users.noreply.github.com' }, committer: { email: 'me@example.com' } } }];
+  assert.deepEqual(exposedEmails(commits), ['aaaaaaaa committer: me@example.com']);
+});

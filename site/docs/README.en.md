@@ -1,14 +1,14 @@
-<p align="center"><img src=".github/brand/ekab-spoudi.svg" width="84" height="84" alt="" /></p>
+<p align="center"><img src="../../.github/brand/ekab-spoudi.svg" width="84" height="84" alt="" /></p>
 
 <h1 align="center">EKAB Spoudi</h1>
 
-<p align="center"><a href="README.md">Ελληνικά</a> · <strong>English</strong></p>
+<p align="center"><a href="../../README.md">Ελληνικά</a> · <strong>English</strong></p>
 
 <p align="center"><strong>Study and revision for prehospital emergency care in Greece</strong><br>
 A free, independent study aid for EMS students and working paramedics.<br>
 Exam prep for the national EOPPEP certification, scenario practice and skills revision.</p>
 
-<p align="center"><img src=".github/brand/ecg-monitor.svg" width="640" alt="ECG monitor: sinus rhythm, atrial fibrillation, ventricular tachycardia, ventricular fibrillation, asystole" /></p>
+<p align="center"><img src="../../.github/brand/ecg-monitor.svg" width="640" alt="ECG monitor: sinus rhythm, atrial fibrillation, ventricular tachycardia, ventricular fibrillation, asystole" /></p>
 
 <p align="center">
   <a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><strong>Open the app</strong></a> ·
@@ -27,7 +27,7 @@ Exam prep for the national EOPPEP certification, scenario practice and skills re
 
 ## ✨ What's inside
 
-<p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(max-width: 700px)" srcset=".github/brand/devices-narrow.png" /><img src=".github/brand/devices.png" width="100%" alt="The app's home screen on a projector, a desktop, a laptop and a phone" /></picture></a></p>
+<p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(max-width: 700px)" srcset="../../.github/brand/devices-narrow.png" /><img src="../../.github/brand/devices.png" width="100%" alt="The app's home screen on a projector, a desktop, a laptop and a phone" /></picture></a></p>
 
 - **Theory** for the Greek EMS school (ΣΑΕΚ) and the EOPPEP certification, with sources for every section.
 - **Practice tests**: 314 official EOPPEP questions, 121 extra multiple-choice questions, and exam simulations.
@@ -50,7 +50,7 @@ Google sign-in is optional and only syncs progress between devices. Progress, no
 
 How the material travels from source to user:
 
-<p align="center"><picture><source media="(max-width: 700px)" srcset=".github/brand/architecture-flow-narrow.svg" /><img src=".github/brand/architecture-flow.svg" width="100%" alt="Sources → Review → Material → App → Quality gates → Publishing → User" /></picture></p>
+<p align="center"><picture><source media="(max-width: 700px)" srcset="../../.github/brand/architecture-flow-narrow.svg" /><img src="../../.github/brand/architecture-flow.svg" width="100%" alt="Sources → Review → Material → App → Quality gates → Publishing → User" /></picture></p>
 
 Every change goes through privacy, security, tests, page checks, W3C HTML validation, labs in Chromium and Safari (WebKit), and code quality before it is published.
 
@@ -60,7 +60,7 @@ The [Telegram group](https://t.me/ekab_spoudi) posts one practice question a day
 
 ## 🤝 Contributing
 
-Found a mistake or have an idea? Open an [issue](https://github.com/6d9757cmp5-creator/ekab-spoudi/issues). For code or content changes, start with the [contributing rules](.github/CONTRIBUTING.md). See also [Security](SECURITY.md) and the [License](LICENSE).
+Found a mistake or have an idea? Open an [issue](https://github.com/6d9757cmp5-creator/ekab-spoudi/issues). For code or content changes, start with the [contributing rules](../../.github/CONTRIBUTING.md). See also [Security](../../SECURITY.md) and the [License](../../LICENSE).
 
 ## ☕ Buy a coffee
 
@@ -73,6 +73,6 @@ The material and tools stay **free for everyone**. If the app helped you in an e
 
 ---
 
-<p align="center"><strong>Made with <img src=".github/brand/heart-beat.svg" width="18" height="18" alt="❤️" /> for the paramedics of Greece</strong></p>
+<p align="center"><strong>Made with <img src="../../.github/brand/heart-beat.svg" width="18" height="18" alt="❤️" /> for the paramedics of Greece</strong></p>
 
 <p align="center"><a href="#ekab-spoudi">↑ Back to top</a></p>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="170" height="48" viewBox="0 0 170 48" role="img" aria-label="Android: λήψη APK">
+  <title>Android: λήψη APK</title>
+  <rect x="1" y="1" width="168" height="46" rx="23" fill="#08161b" stroke="#1f3d45" stroke-width="1.5"/>
+  <g font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif"><g transform="translate(20,24)"><path d="M1 4a8 7.5 0 0 1 16 0z" fill="#3ddc84"/><path d="M4 -5.5l-2-3M14 -5.5l2-3" stroke="#3ddc84" stroke-width="1.6" stroke-linecap="round"/><rect x="1" y="5" width="16" height="4" rx="1.5" fill="#3ddc84"/><circle cx="5.5" cy="0" r="1.2" fill="#08161b"/><circle cx="12.5" cy="0" r="1.2" fill="#08161b"/></g><text x="48" y="29.759999999999998" font-size="16" font-weight="600" fill="#eafff3">Android · APK</text></g>
+</svg>

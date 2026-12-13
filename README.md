@@ -10,47 +10,19 @@
 
 <p align="center">
   <a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><img src=".github/brand/btn-app.svg" height="48" alt="Άνοιξε την εφαρμογή" /></a>
-  <a href="https://t.me/ekab_spoudi"><img src=".github/brand/btn-telegram.svg" height="48" alt="Ομάδα Telegram" /></a>
-  <a href="#-κέρασε-έναν-καφέ"><img src=".github/brand/btn-coffee.svg" height="48" alt="Κέρασε καφέ" /></a>
+  <a href="#-ξεκίνα-σε-1-λεπτό"><img src=".github/brand/btn-iphone.svg" height="48" alt="iPhone: εγκατάσταση ως PWA" /></a>
+  <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/releases/tag/android-latest"><img src=".github/brand/btn-android.svg" height="48" alt="Android: λήψη APK" /></a>
+</p>
+
+<p align="center">
+  <a href="https://t.me/ekab_spoudi"><img src=".github/brand/btn-telegram.svg" height="40" alt="Ομάδα Telegram" /></a>
+  <a href="#-κέρασε-έναν-καφέ"><img src=".github/brand/btn-coffee.svg" height="40" alt="Κέρασε καφέ" /></a>
 </p>
 
 <p align="center">
   <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/deploy-pages.yml"><img src="https://img.shields.io/github/actions/workflow/status/6d9757cmp5-creator/ekab-spoudi/deploy-pages.yml?branch=main&amp;label=Pages&amp;style=flat-square" alt="Pages: κατάσταση δημοσίευσης" /></a>
   <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/site-checks.yml"><img src="https://img.shields.io/github/actions/workflow/status/6d9757cmp5-creator/ekab-spoudi/site-checks.yml?branch=main&amp;label=Tests&amp;style=flat-square" alt="Tests: κατάσταση ελέγχου" /></a>
   <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/repository-hygiene.yml"><img src="https://img.shields.io/github/actions/workflow/status/6d9757cmp5-creator/ekab-spoudi/repository-hygiene.yml?branch=main&amp;label=Privacy&amp;style=flat-square" alt="Privacy: κατάσταση ελέγχου" /></a>
-  <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/site-checks.yml?query=branch%3Amain"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F6d9757cmp5-creator%2Fekab-spoudi%2Fautomation%2Fstatus-badges%2Fbadges%2Fhtml.json&amp;style=flat-square&amp;cacheSeconds=300" alt="HTML: κατάσταση ελέγχου" /></a>
-  <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/site-checks.yml?query=branch%3Amain"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F6d9757cmp5-creator%2Fekab-spoudi%2Fautomation%2Fstatus-badges%2Fbadges%2Flinks.json&amp;style=flat-square&amp;cacheSeconds=300" alt="Σύνδεσμοι: κατάσταση ελέγχου" /></a>
-</p>
-
-<p align="center"><strong>Λειτουργικοί έλεγχοι εργαλείων</strong></p>
-<p align="center">
-  <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/ecg-generator-checks.yml"><img src="https://img.shields.io/github/actions/workflow/status/6d9757cmp5-creator/ekab-spoudi/ecg-generator-checks.yml?branch=main&amp;label=ECG&amp;style=flat-square" alt="ECG: κατάσταση ελέγχου" /></a>
-  <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/site-checks.yml?query=branch%3Amain"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F6d9757cmp5-creator%2Fekab-spoudi%2Fautomation%2Fstatus-badges%2Fbadges%2Fvitals.json&amp;style=flat-square&amp;cacheSeconds=300" alt="Ζωτικά σημεία: κατάσταση λειτουργικού ελέγχου" /></a>
-  <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/site-checks.yml?query=branch%3Amain"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F6d9757cmp5-creator%2Fekab-spoudi%2Fautomation%2Fstatus-badges%2Fbadges%2Fhandover.json&amp;style=flat-square&amp;cacheSeconds=300" alt="Παράδοση ασθενούς: κατάσταση λειτουργικού ελέγχου" /></a>
-  <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/site-checks.yml?query=branch%3Amain"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F6d9757cmp5-creator%2Fekab-spoudi%2Fautomation%2Fstatus-badges%2Fbadges%2Fskills.json&amp;style=flat-square&amp;cacheSeconds=300" alt="Ακρόαση, Αεραγωγός και Εξοπλισμός: κατάσταση λειτουργικού ελέγχου" /></a>
-</p>
-
-<p align="center"><strong>Μελέτη και επανάληψη στην προνοσοκομειακή φροντίδα</strong><br>
-Δωρεάν, ανεξάρτητο εκπαιδευτικό βοήθημα για σπουδαστές και εν ενεργεία διασώστες.</p>
-
-Προετοιμασία για τις εξετάσεις ΕΟΠΠΕΠ, εξάσκηση με σενάρια και επανάληψη δεξιοτήτων.
-
-<p align="center">
-  <a href="site/content/eoppep/priority-questions.json"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2F6d9757cmp5-creator.github.io%2Fekab-spoudi%2Freadme-stats.json&amp;query=%24.eoppep&amp;label=%CE%95%CE%9F%CE%A0%CE%A0%CE%95%CE%A0&amp;suffix=%20%CE%B5%CF%81%CF%89%CF%84%CE%AE%CF%83%CE%B5%CE%B9%CF%82&amp;color=c62828&amp;style=flat-square&amp;cacheSeconds=3600" alt="ΕΟΠΠΕΠ: ερωτήσεις (αυτόματη μέτρηση)" /></a>
-  <a href="site/content/saek/exam-mcq.json"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2F6d9757cmp5-creator.github.io%2Fekab-spoudi%2Freadme-stats.json&amp;query=%24.saekQuestions&amp;label=%CE%A3%CE%91%CE%95%CE%9A&amp;suffix=%20%CE%B5%CF%81%CF%89%CF%84%CE%AE%CF%83%CE%B5%CE%B9%CF%82&amp;color=1565c0&amp;style=flat-square&amp;cacheSeconds=3600" alt="ΣΑΕΚ: ερωτήσεις (αυτόματη μέτρηση)" /></a>
-  <a href="site/content/saek/exam-bank.json"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2F6d9757cmp5-creator.github.io%2Fekab-spoudi%2Freadme-stats.json&amp;query=%24.saekCourses&amp;label=%CE%A3%CE%91%CE%95%CE%9A&amp;suffix=%20%CE%BC%CE%B1%CE%B8%CE%AE%CE%BC%CE%B1%CF%84%CE%B1&amp;color=2e7d32&amp;style=flat-square&amp;cacheSeconds=3600" alt="ΣΑΕΚ: μαθήματα (αυτόματη μέτρηση)" /></a>
-  <a href="site/pages/source"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2F6d9757cmp5-creator.github.io%2Fekab-spoudi%2Freadme-stats.json&amp;query=%24.pages&amp;label=%CE%95%CF%86%CE%B1%CF%81%CE%BC%CE%BF%CE%B3%CE%AE&amp;suffix=%20%CF%83%CE%B5%CE%BB%CE%AF%CE%B4%CE%B5%CF%82&amp;color=6a1b9a&amp;style=flat-square&amp;cacheSeconds=3600" alt="Εφαρμογή: σελίδες (αυτόματη μέτρηση)" /></a>
-  <a href="site/content/glossary/medical-lexicon.json"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2F6d9757cmp5-creator.github.io%2Fekab-spoudi%2Freadme-stats.json&amp;query=%24.lexicon&amp;label=%CE%9B%CE%B5%CE%BE%CE%B9%CE%BA%CF%8C&amp;suffix=%20%CF%8C%CF%81%CE%BF%CE%B9&amp;color=ef6c00&amp;style=flat-square&amp;cacheSeconds=3600" alt="Λεξικό: όροι (αυτόματη μέτρηση)" /></a>
-</p>
-
-<p align="center"><a href="site/pages/source/project/arxitektoniki.html" title="Κάλυψη παραπομπών, όχι πλήρης επιστημονική επικύρωση"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F6d9757cmp5-creator%2Fekab-spoudi%2Fautomation%2Fstatus-badges%2Fbadges%2Fmaterial.json&amp;style=flat-square&amp;cacheSeconds=300" alt="Ύλη: κάλυψη παραπομπών στα κρίσιμα σημεία" /></a></p>
-
-<p align="center">
-  <a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><img src="https://img.shields.io/badge/%CE%86%CE%BD%CE%BF%CE%B9%CE%BE%CE%B5%20%CF%84%CE%B7%CE%BD%20%CE%B5%CF%86%CE%B1%CF%81%CE%BC%CE%BF%CE%B3%CE%AE-%E2%86%92-c62828?style=for-the-badge" alt="Άνοιξε την εφαρμογή" /></a>
-  <a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><img src="https://img.shields.io/badge/iPhone-PWA%20%CE%B4%CF%89%CF%81%CE%B5%CE%AC%CE%BD-1565c0?style=for-the-badge&amp;logo=apple&amp;logoColor=white" alt="Εγκατάσταση στο iPhone ως PWA" /></a>
-  <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/releases/download/android-latest/ekab-spoudi.apk"><img src="https://img.shields.io/badge/Android-APK%20%CE%B1%CF%80%CF%8C%20GitHub-2e7d32?style=for-the-badge&amp;logo=android&amp;logoColor=white" alt="Λήψη APK για Android" /></a>
-  <a href="https://t.me/ekab_spoudi"><img src="https://img.shields.io/badge/Telegram-%CE%BF%CE%BC%CE%AC%CE%B4%CE%B1-26A5E4?style=for-the-badge&amp;logo=telegram&amp;logoColor=white" alt="Ομάδα στο Telegram" /></a>
-  <a href="#-κέρασε-έναν-καφέ"><img src="https://img.shields.io/badge/%CE%9A%CE%AD%CF%81%CE%B1%CF%83%CE%B5%20%CE%BA%CE%B1%CF%86%CE%AD-%CE%B1%CF%80%CF%8C%201%20%E2%82%AC-ffb300?style=for-the-badge&amp;logo=paypal&amp;logoColor=white" alt="Κέρασε έναν καφέ, από 1 €" /></a>
 </p>
 
 <p align="center">
@@ -99,14 +71,12 @@
 
 <p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(max-width: 700px)" srcset=".github/brand/start-steps-narrow.svg" /><img src=".github/brand/start-steps.svg" width="100%" alt="1. Άνοιξε την εφαρμογή στον browser, χωρίς λογαριασμό. 2. Βάλ’ τη στην αρχική οθόνη: μενού του browser → Προσθήκη. 3. Διάλεξε ενότητα και ξεκίνα, χωρίς λήψη από store." /></picture></a></p>
 
+- 📱 **iPhone:** [Άνοιξε την PWA](https://6d9757cmp5-creator.github.io/ekab-spoudi/) και από το Safari επίλεξε «Κοινοποίηση → Προσθήκη στην οθόνη αφετηρίας».
+- 🤖 **Android:** [Κατέβασε το APK από GitHub](https://github.com/6d9757cmp5-creator/ekab-spoudi/releases/tag/android-latest). Οι αλλαγές της online εφαρμογής περνούν αυτόματα στο APK· νέα APK απαιτείται μόνο για native αλλαγές.
+
 ## 🆕 Τι νέο
 
 <p align="center"><picture><source media="(max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/news-narrow.svg" /><img src="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/news-wide.svg" width="100%" alt="Τι νέο: η τρέχουσα έκδοση και οι τελευταίες αλλαγές" /></picture></p>
-
-### Κουμπιά εγκατάστασης
-
-- **iPhone:** [Άνοιξε την PWA](https://6d9757cmp5-creator.github.io/ekab-spoudi/) και από το Safari επίλεξε «Κοινοποίηση → Προσθήκη στην οθόνη αφετηρίας».
-- **Android:** [Κατέβασε το APK από GitHub](https://github.com/6d9757cmp5-creator/ekab-spoudi/releases/download/android-latest/ekab-spoudi.apk). Οι αλλαγές της online εφαρμογής περνούν αυτόματα στο APK· νέα APK απαιτείται μόνο για native αλλαγές.
 
 ## 🏗️ [Αρχιτεκτονική](site/pages/source/project/arxitektoniki.html)
 

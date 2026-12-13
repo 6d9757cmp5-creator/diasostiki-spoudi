@@ -64,5 +64,8 @@ test('corrections found by the lesson check stay corrected', () => {
     ['ρίχνει το K+ κατά ~0.5–1.0', 'L1-04: unsupported fixed potassium drop removed'],
     ['Ασβέστιο 10% (10–30 mL IV σε 2–5 min', 'L1-04: calcium dose aligned to RCUK/UKKA guidance'],
     ['EpiPen 0,3 mg', 'L1-04: local scope claim and brand-specific instruction removed'],
+    ['IO = IV (ίδιες δόσεις, ισοδύναμη φαρμακοκινητική)', 'L1-05: universal IO/IV equivalence removed; route follows current protocol'],
+    ['loading dose = Vd × επιθυμητή συγκέντρωση', 'L1-05: unsupported loading-dose formula removed'],
+    ['~99%', 'L1-05: unsupported universal protein-binding percentage removed'],
   ]) assert.ok(!t.includes(bad), why);
 });

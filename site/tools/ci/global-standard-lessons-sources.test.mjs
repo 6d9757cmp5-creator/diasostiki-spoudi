@@ -43,5 +43,12 @@ test('corrections found by the lesson check stay corrected', () => {
     ['MAP ~60–160 mmHg', 'L1-01: contradictory autoregulation range'],
     ['10–12 εμφυσήσεις/λεπτό', 'L1-01: RCUK 2025 states 10 per minute'],
     ['ή κυανιούχα: το παλμικό οξύμετρο δείχνει ψευδώς', 'L1-01: the oximeter error applies to CO, not cyanide'],
+    ['36–38 μόρια ATP', 'L1-02: OpenStax review states a net 36 ATPs for aerobic respiration'],
+    ['~30–36 μόρια ATP', 'L1-02: the aerobic yield was normalized to the cited OpenStax value'],
+    ['SI ≥ 1.0 (ή Modified SI για ηλικιωμένους', 'L1-02: unsupported universal Shock Index cut-offs removed'],
+    ['TXA 1 g IV εντός ≤3 ωρών', 'L1-02: treatment dose and timing removed without a reachable open source'],
+    ['(Α6)', 'L1-02: cervical level corrected to C6'],
+    ['Φυσιολογικό < 0,7· τιμή > 0,9', 'L1-02: unsupported Shock Index thresholds removed'],
+    ['τιμές > 4 mmol/L συνδέονται με υψηλή θνητότητα', 'L1-02: unsupported lactate mortality claim removed'],
   ]) assert.ok(!t.includes(bad), why);
 });

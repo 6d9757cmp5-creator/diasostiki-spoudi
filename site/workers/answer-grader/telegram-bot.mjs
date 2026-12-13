@@ -21,8 +21,14 @@ export const REPLIES = Object.freeze({
     '💬 Απορίες: ρώτα ό,τι δεν κατάλαβες\n' +
     '📅 Εξετάσεις / Πρακτικές: ημερομηνίες και ωράρια\n' +
     '🏠 Γενικά: γνωριμίες και ομάδες μελέτης\n\n' +
-    'Γράψε /oros και μια λέξη για τη μετάφραση ενός ιατρικού όρου.\n' +
-    'Αν κάτι δεν δουλεύει στην εφαρμογή, γράψε μας. Το διαβάζουμε.',
+    'Εντολές:\n' +
+    '/app η εφαρμογή μέσα στο Telegram\n' +
+    '/site η εφαρμογή στο πρόγραμμα περιήγησης\n' +
+    '/quiz εξάσκηση\n' +
+    '/oros και μια λέξη: μετάφραση ιατρικού όρου\n' +
+    '/exams ημερομηνίες εξετάσεων\n' +
+    '/ask πώς γράφεις μια απορία\n' +
+    '/lathos και τι είδες: αναφορά λάθους στην ύλη ή στην εφαρμογή',
   exams: 'Οι ημερομηνίες εξετάσεων ΕΟΠΠΕΠ ανακοινώνονται από τον επίσημο φορέα. Θα τις βρεις στις Εξετάσεις / Πρακτικές, όταν επιβεβαιωθούν.',
   app: `Η εφαρμογή ανοίγει εδώ μέσα, χωρίς να φύγεις από το Telegram: ${APP_LINK}\nΌ,τι έχει και η σελίδα: μαθήματα, εξάσκηση ΕΟΠΠΕΠ, λεξικό όρων.`,
   ask: 'Για να πάρεις γρήγορη απάντηση, γράψε στις Απορίες:\n' +
@@ -52,6 +58,62 @@ export function termQuery(text) {
   if (match[2] && match[2].toLowerCase() !== 'ekab_spoudi_bot') return null;
   return (match[3] || '').trim();
 }
+
+/* /lathos (or /λάθος): a student reports a mistake in the material or the app, without leaving Telegram.
+   The Worker files it in the same private reports repository as the app's «Αναφορά λάθους» button, so
+   every report is in one place. Before filing, it compares the words with recent reports: a report that
+   says the same thing is added to the existing one instead of opening a second. Nothing about the sender
+   (name, username, id) is written into the report. */
+export const REPORT_MIN = 10;
+export const REPORT_MAX = 1500;
+export const REPORT_SIMILAR = 0.6;
+
+/** The report text after /lathos, '' when the command came alone, or null when the message is not it. */
+export function reportQuery(text) {
+  const match = /^\/(lathos|λάθος|λαθος)(?:@(\w+))?(?:\s+([\s\S]*))?$/iu.exec(String(text || '').trim());
+  if (!match) return null;
+  if (match[2] && match[2].toLowerCase() !== 'ekab_spoudi_bot') return null;
+  return (match[3] || '').trim().slice(0, REPORT_MAX);
+}
+
+const REPORT_STOP = new Set(['και', 'του', 'της', 'των', 'τον', 'την', 'στο', 'στη', 'στην', 'στον', 'στα', 'στις', 'στους',
+  'απο', 'για', 'με', 'σε', 'να', 'δεν', 'μια', 'ενα', 'ενας', 'που', 'οτι', 'ειναι', 'εχει', 'λεει', 'γραφει', 'the', 'and']);
+
+/** The key words of a report, for comparing reports: no accents, case, punctuation or small words.
+    Numbers are kept whole (question, chapter); other words by their first six letters, so «κεφαλαίου»
+    and «κεφάλαιο» count as the same word. */
+export function reportWords(text) {
+  const words = foldTerm(text).replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean);
+  return [...new Set(words.filter(w => /^\d+$/.test(w) || (w.length > 2 && !REPORT_STOP.has(w))).map(w => /^\d+$/.test(w) ? w : w.slice(0, 6)))];
+}
+
+/** How alike two reports are, from 0 to 1 (shared words over all words). Reports about different numbers
+    (another question or chapter) are never the same. */
+export function reportSimilarity(a, b) {
+  const A = new Set(a), B = new Set(b);
+  if (!A.size || !B.size) return 0;
+  const numbers = set => [...set].filter(w => /^\d+$/.test(w)).sort().join(',');
+  if (numbers(A) && numbers(B) && numbers(A) !== numbers(B)) return 0;
+  let shared = 0;
+  for (const w of A) if (B.has(w)) shared++;
+  return shared / (A.size + B.size - shared);
+}
+
+/** The earlier report that says the same thing, or null. */
+export function findSimilarReport(recent, words) {
+  if (!Array.isArray(recent)) return null;
+  return recent.find(r => r && Array.isArray(r.words) && reportSimilarity(r.words, words) >= REPORT_SIMILAR) || null;
+}
+
+export const REPORT_REPLIES = Object.freeze({
+  usage: 'Γράψε τι είδες μετά την εντολή, π.χ.\n/lathos Στην ερώτηση 12 του κεφαλαίου 3 η σωστή απάντηση είναι η Β\n\nΠες σελίδα ή ερώτηση και τι θα έπρεπε να λέει. Μην γράφεις προσωπικά στοιχεία.',
+  short: 'Γράψε λίγα λόγια ακόμη: πού το είδες και τι θα έπρεπε να λέει.',
+  filed: n => `Ευχαριστούμε! Η αναφορά καταχωρίστηκε (αρ. ${n}). Ελέγχεται με τις πηγές πριν από οποιαδήποτε διόρθωση.`,
+  duplicate: n => `Ευχαριστούμε! Το ίδιο το έχει ήδη αναφέρει κάποιος (αρ. ${n}). Προσθέσαμε και τη δική σου αναφορά εκεί.`,
+  limit: 'Έστειλες πολλές αναφορές σήμερα. Δοκίμασε αύριο.',
+  unavailable: 'Οι αναφορές δεν είναι διαθέσιμες αυτή τη στιγμή. Δοκίμασε αργότερα.',
+  failed: 'Δεν στάλθηκε. Δοκίμασε ξανά σε λίγο.',
+});
 
 /** The sendMessage body for a Telegram update, or null when there is nothing to answer: no message, no
     matching command, or a message Telegram marks as itself coming from a bot (never answer a bot). */
@@ -163,7 +225,8 @@ export function commandToTidy(update) {
   const message = update && update.message;
   if (!message || !message.chat || message.chat.type === 'private') return null;
   if (!message.from || message.from.is_bot) return null;
-  if (!commandReply(message.text, message.from.id)) return null;
+  // A report is removed too: the answer goes to the student only, and the group stays clean.
+  if (!commandReply(message.text, message.from.id) && reportQuery(message.text) === null) return null;
   // An ephemeral command was never shown to the group and carries no real message id, so there is
   // nothing to tidy away: asking Telegram to delete message 0 would only fail.
   if (!message.message_id || message.ephemeral_message_id) return null;

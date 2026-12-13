@@ -69,6 +69,10 @@ The [Telegram group](https://t.me/ekab_spoudi) posts one practice question a day
 
 Found a mistake or have an idea? Open an [issue](https://github.com/6d9757cmp5-creator/ekab-spoudi/issues). For code or content changes, start with the [contributing rules](../../.github/CONTRIBUTING.md). See also [Security](../../SECURITY.md) and the [License](../../LICENSE).
 
+## Why I built it
+
+When I was studying for the exams, the material was scattered: PDFs, notes, photocopies. I wanted one place with everything, that opens on a phone during a break in a shift and makes you a little better for the next call. I built it for myself and left it open for everyone. It is free and it will stay free.
+
 ## Buy a coffee
 
 The material and tools stay **free for everyone**. If the app helped you in an exam or on a shift, a coffee keeps it going: new material, fixes and new tools.

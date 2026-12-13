@@ -1,14 +1,11 @@
-<p align="center"><img src=".github/brand/ekab-spoudi.svg" width="84" height="84" alt="" /></p>
+<a id="top"></a>
 
-<h1 align="center">ΕΚΑΒ Σπουδή</h1>
+<p align="center"><picture><source media="(max-width: 700px)" srcset=".github/brand/hero-monitor-narrow.svg" /><img src=".github/brand/hero-monitor.svg" width="100%" alt="ΕΚΑΒ Σπουδή: μελέτη και επανάληψη στην προνοσοκομειακή φροντίδα" /></picture></p>
 
 <p align="center"><strong>Ελληνικά</strong> · <a href="site/docs/README.en.md">English</a></p>
 
-<p align="center"><strong>Μελέτη και επανάληψη στην προνοσοκομειακή φροντίδα</strong><br>
-Δωρεάν, ανεξάρτητο εκπαιδευτικό βοήθημα για σπουδαστές και εν ενεργεία διασώστες.<br>
+<p align="center">Δωρεάν, ανεξάρτητο εκπαιδευτικό βοήθημα για σπουδαστές και εν ενεργεία διασώστες.<br>
 Προετοιμασία για τις εξετάσεις ΕΟΠΠΕΠ, εξάσκηση με σενάρια και επανάληψη δεξιοτήτων.</p>
-
-<p align="center"><img src=".github/brand/ecg-monitor.svg" width="640" alt="Μόνιτορ ΗΚΓ: φλεβοκομβικός ρυθμός, κολπική μαρμαρυγή, κοιλιακή ταχυκαρδία, κοιλιακή μαρμαρυγή, ασυστολία" /></p>
 
 <p align="center">
   <a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><img src=".github/brand/btn-app.svg" height="48" alt="Άνοιξε την εφαρμογή" /></a>
@@ -159,6 +156,10 @@
 <p align="center"><a href="https://paypal.me/cretapsyy"><img src=".github/brand/coffee.svg" width="560" alt="Κέρασε έναν καφέ, από 1 €" /></a></p>
 
 
+## Γιατί το έφτιαξα
+
+Όταν διάβαζα για τις εξετάσεις, η ύλη ήταν σκόρπια: PDF, σημειώσεις, φωτοτυπίες. Ήθελα ένα μέρος με όλα μαζί, που ανοίγει στο κινητό σε ένα διάλειμμα της βάρδιας και σε κάνει λίγο καλύτερο για το επόμενο περιστατικό. Το έφτιαξα για μένα και το άφησα ανοιχτό για όλους. Είναι δωρεάν και θα μείνει δωρεάν.
+
 ## Συχνές ερωτήσεις
 
 <details>
@@ -212,5 +213,5 @@
 
 <p align="center"><strong>Φτιαγμένο με <img src=".github/brand/heart-beat.svg" width="18" height="18" alt="❤️" /> για τους διασώστες της Ελλάδας</strong></p>
 
-<p align="center"><a href="#εκαβ-σπουδή">↑ Επιστροφή πάνω</a></p>
+<p align="center"><a href="#top">↑ Επιστροφή πάνω</a></p>
 

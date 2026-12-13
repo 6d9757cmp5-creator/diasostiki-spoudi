@@ -29,6 +29,8 @@
 
 <p align="center">
   <a href="#-τι-περιέχει">Τι περιέχει</a> ·
+  <a href="#-σε-δράση">Σε δράση</a> ·
+  <a href="#️-δίπλα-στους-άλλους">Σύγκριση</a> ·
   <a href="#-ξεκίνα-σε-1-λεπτό">Ξεκίνα</a> ·
   <a href="#-τι-νέο">Τι νέο</a> ·
   <a href="#-συχνές-ερωτήσεις">Ερωτήσεις</a> ·
@@ -55,6 +57,18 @@
 - 🌍 Πώς σπουδάζουν οι paramedic στο εξωτερικό; **Δες τη διαφορά.** [→](https://6d9757cmp5-creator.github.io/ekab-spoudi/global-standard.html)
 
 </details>
+
+## 🎬 Σε δράση
+
+<p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><img src=".github/brand/app-demo.gif" width="300" alt="Η εφαρμογή σε χρήση: Εξάσκηση, Τεστ ΕΟΠΠΕΠ, γραπτή απάντηση και Ολοκλήρωση και αξιολόγηση με AI" /></a></p>
+
+<p align="center"><sub>Τεστ ΕΟΠΠΕΠ: γράφεις την απάντηση και την αξιολογεί το AI.</sub></p>
+
+## ⚖️ Δίπλα στους άλλους
+
+<p align="center"><picture><source media="(max-width: 700px)" srcset=".github/brand/compare-narrow.svg" /><img src=".github/brand/compare.svg" width="100%" alt="Σύγκριση: ΕΚΑΒ Σπουδή, συνήθεις εφαρμογές και υλικό, βιβλίο απαντήσεων Τράπεζας ΕΟΠΠΕΠ, Pocket Prep EMS. Δωρεάν, ελληνικά, θέματα ΕΟΠΠΕΠ, θεωρία ΣΑΕΚ, γραπτή απάντηση με AI, εργαστήρια ΗΚΓ και ακρόασης, κοινότητα, πηγές." /></picture></p>
+
+<p align="center"><sub>Πηγές: <a href="https://apps.apple.com/us/app/-/id1503584128">Pocket Prep EMS στο App Store</a> · <a href="https://www.skroutz.gr/s/32441127/Apantiseis-stin-Trapeza-THematon-tou-Eoppep-Diasostis-Pliroma-Asthenoforou.html">βιβλίο στο Skroutz</a>. «Συνήθεις»: ό,τι ισχύει τις περισσότερες φορές.</sub></p>
 
 ## 🚀 Ξεκίνα σε 1 λεπτό
 

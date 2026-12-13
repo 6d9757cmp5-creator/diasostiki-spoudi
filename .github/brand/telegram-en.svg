@@ -10,7 +10,7 @@
     @media (prefers-reduced-motion: reduce) { .plane, .ring, .pill { animation: none; } .ring { opacity: 0; } }
   </style>
   <defs><linearGradient id="tg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#37bbfe"/><stop offset="1" stop-color="#1d93d2"/></linearGradient></defs>
-  <rect x="1" y="1" width="638" height="128" rx="16" fill="#0d1117" stroke="#30363d" stroke-width="2"/>
+  <rect x="1" y="1" width="638" height="128" rx="16" fill="none"/>
   <circle class="ring" cx="96" cy="65" r="36" fill="none" stroke="#37bbfe" stroke-width="2"/>
   <circle cx="96" cy="65" r="34" fill="url(#tg)"/>
   <path class="plane" d="M78 64l34-13c1.6-.6 3 .4 2.5 2.8l-5.8 27.2c-.4 1.9-1.6 2.4-3.2 1.5l-8.8-6.5-4.3 4.1c-.5.5-.9.9-1.8.9l.6-9 16.4-14.8c.7-.6-.2-1-1.1-.4l-20.3 12.8-8.7-2.7c-1.9-.6-1.9-1.9.5-2.9z" fill="#fff"/>

@@ -1,3 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="76" height="40" viewBox="0 0 76 40" role="img" aria-label="1 €"><title>1 €</title>
-<rect x="1" y="1" width="74" height="38" rx="19" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
-<text x="38" y="25.5" text-anchor="middle" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#ffb300">1 €</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="165" height="40" viewBox="0 0 165 40" role="img" aria-label="Εσπρέσο 1 €"><title>Εσπρέσο · 1 €</title>
+<rect x="1" y="1" width="163" height="38" rx="19" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+<g transform="translate(16,20)"><path d="M0 -4h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z" fill="#e8d9c8"/><path d="M12 -2h2a3 3 0 0 1 0 6h-2" fill="none" stroke="#e8d9c8" stroke-width="1.8"/></g>
+<text x="42" y="25" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#f0f6fc">Εσπρέσο</text>
+<rect x="111" y="7" width="46" height="26" rx="13" fill="#ffb300"/>
+<text x="134" y="24.5" text-anchor="middle" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#2a1700">1 €</text></svg>

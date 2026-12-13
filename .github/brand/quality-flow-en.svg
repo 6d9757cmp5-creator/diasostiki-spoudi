@@ -11,7 +11,7 @@
     @keyframes fin { 0%, 80% { fill: #161b22; stroke: #30363d; } 83%, 92% { fill: #0f3b28; stroke: #3dfc8f; } 100% { fill: #161b22; stroke: #30363d; } }
     @media (prefers-reduced-motion: reduce) { .n rect.box, .n circle.ok, .n path.tick, .fin rect.box { animation: none; } .n path.tick { opacity: 1; } .n circle.ok { fill: #3dfc8f; } }
   </style>
-  <rect x="1" y="1" width="846" height="302" rx="18" fill="#0d1117" stroke="#30363d" stroke-width="2"/>
+  <rect x="1" y="1" width="846" height="302" rx="18" fill="none"/>
   <g font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif">
   <text x="22" y="32" font-size="13" font-weight="700" letter-spacing="1.5" fill="#3dfc8f">THE PATH OF EVERY CHANGE</text>
   <g class="n"><rect class="box" style="animation-delay:0.00s" x="22" y="54" width="181.5" height="56" rx="14" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>

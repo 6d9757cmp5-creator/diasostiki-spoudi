@@ -6,7 +6,7 @@
     .dot { animation: run 3.6s ease-in-out infinite; }
     @media (prefers-reduced-motion: reduce) { .step { animation: none; opacity: 1; } .dot { animation: none; opacity: 0; } }
   </style>
-  <rect x="1" y="1" width="418" height="234" rx="18" fill="#0d1117" stroke="#30363d" stroke-width="2"/>
+  <rect x="1" y="1" width="418" height="234" rx="18" fill="none"/>
   <g font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif"><style>@keyframes run { 0% { transform: translateY(0); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateY(140px); opacity: 0; } }</style>
   <line x1="36" y1="42" x2="36" y2="182" stroke="#30363d" stroke-width="2" stroke-dasharray="4 6"/>
   <circle class="dot" cx="36" cy="42" r="4" fill="#3dfc8f"/>

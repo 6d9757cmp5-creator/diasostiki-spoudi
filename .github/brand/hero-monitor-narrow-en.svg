@@ -13,7 +13,7 @@
     <clipPath id="g"><rect x="22" y="126" width="396" height="96"/></clipPath>
     <linearGradient id="fade" x1="0" x2="1"><stop offset="0" stop-color="#0d1117"/><stop offset=".08" stop-color="#0d1117" stop-opacity="0"/><stop offset=".92" stop-color="#0d1117" stop-opacity="0"/><stop offset="1" stop-color="#0d1117"/></linearGradient>
   </defs>
-  <rect x="1" y="1" width="438" height="234" rx="22" fill="#0d1117" stroke="#30363d" stroke-width="2"/>
+  <rect x="1" y="1" width="438" height="234" rx="22" fill="none"/>
   <g font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif">
     <text x="22" y="64" font-size="34" font-weight="700" fill="#f0f6fc" letter-spacing="-.5">EKAB Spoudi</text>
     <text x="24" y="92" font-size="12.5" fill="#8b949e">Study and review for prehospital care</text>
@@ -29,6 +29,5 @@
       <path d="M0 194 L14 194 Q22 187 30 194 L40 194 L43 198 L48 142 L53 206 L56 194 L70 194 Q82 180 94 194 L130 194 L144 194 Q152 187 160 194 L170 194 L173 198 L178 142 L183 206 L186 194 L200 194 Q212 180 224 194 L260 194 L274 194 Q282 187 290 194 L300 194 L303 198 L308 142 L313 206 L316 194 L330 194 Q342 180 354 194 L390 194 L404 194 Q412 187 420 194 L430 194 L433 198 L438 142 L443 206 L446 194 L460 194 Q472 180 484 194 L520 194 L534 194 Q542 187 550 194 L560 194 L563 198 L568 142 L573 206 L576 194 L590 194 Q602 180 614 194 L650 194 L664 194 Q672 187 680 194 L690 194 L693 198 L698 142 L703 206 L706 194 L720 194 Q732 180 744 194 L780 194 L794 194 Q802 187 810 194 L820 194 L823 198 L828 142 L833 206 L836 194 L850 194 Q862 180 874 194 L910 194 L924 194 Q932 187 940 194 L950 194 L953 198 L958 142 L963 206 L966 194 L980 194 Q992 180 1004 194 L1040 194 L1054 194 Q1062 187 1070 194 L1080 194 L1083 198 L1088 142 L1093 206 L1096 194 L1110 194 Q1122 180 1134 194 L1170 194" fill="none" stroke="#3dfc8f" stroke-width="2.2" stroke-linejoin="round"/>
     </g>
   </g>
-  <rect x="22" y="126" width="396" height="96" fill="url(#fade)"/>
   <text x="418" y="116" text-anchor="end" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e">Sinus rhythm · at rest</text>
 </svg>

@@ -1,6 +1,6 @@
 <a id="top"></a>
 
-<p align="center"><picture><source media="(max-width: 700px)" srcset="../../.github/brand/hero-monitor-narrow-en.svg" /><img src="../../.github/brand/hero-monitor-en.svg" width="100%" alt="EKAB Spoudi: study and review for prehospital care" /></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: light) and (max-width: 700px)" srcset="../../.github/brand/hero-monitor-narrow-light-en.svg" /><source media="(prefers-color-scheme: light)" srcset="../../.github/brand/hero-monitor-light-en.svg" /><source media="(max-width: 700px)" srcset="../../.github/brand/hero-monitor-narrow-en.svg" /><img src="../../.github/brand/hero-monitor-en.svg" width="100%" alt="EKAB Spoudi: study and review for prehospital care" /></picture></p>
 
 <p align="center"><a href="../../README.md">Ελληνικά</a> · <strong>English</strong></p>
 
@@ -9,7 +9,7 @@ Prep for the EOPPEP exams, practice and skills review.</p>
 
 <p align="center">
   <a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><img src="../../.github/brand/btn-app-en.svg" height="48" alt="Open the app" /></a>
-  <a href="https://t.me/ekab_spoudi"><img src="../../.github/brand/btn-telegram-en.svg" height="48" alt="Telegram group" /></a>
+  <a href="https://t.me/ekab_spoudi"><picture><source media="(prefers-color-scheme: light)" srcset="../../.github/brand/telegram-light-en.svg" /><img src="../../.github/brand/telegram-en.svg" height="48" alt="Telegram group" /></picture></a>
 </p>
 
 <p align="center">
@@ -28,7 +28,6 @@ Prep for the EOPPEP exams, practice and skills review.</p>
   <a href="#in-action">In action</a> ·
   <a href="#side-by-side">Comparison</a> ·
   <a href="#start-in-1-minute">Start</a> ·
-  <a href="#whats-new">What's new</a> ·
   <a href="#architecture">Architecture</a> ·
   <a href="#contributing">Contributing</a> ·
   <a href="#faq">FAQ</a>
@@ -38,9 +37,9 @@ Prep for the EOPPEP exams, practice and skills review.</p>
 
 ## What's inside
 
-<p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(max-width: 700px)" srcset="../../.github/brand/devices-narrow-en.png" /><img src="../../.github/brand/devices-en.png" width="100%" alt="The app's home screen on a projector, desktop, laptop and phone" /></picture></a></p>
+<p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(prefers-color-scheme: light) and (max-width: 700px)" srcset="../../.github/brand/devices-narrow-en-light.png" /><source media="(prefers-color-scheme: light)" srcset="../../.github/brand/devices-en-light.png" /><source media="(max-width: 700px)" srcset="../../.github/brand/devices-narrow-en.png" /><img src="../../.github/brand/devices-en.png" width="100%" alt="The app's home screen on a projector, desktop, laptop and phone" /></picture></a></p>
 
-<p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/stats-narrow-en.svg" /><img src="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/stats-wide-en.svg" width="100%" alt="The material in numbers: EOPPEP questions, ΣΑΕΚ questions, lessons, pages, medical terms" /></picture></a></p>
+<p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(prefers-color-scheme: light) and (max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/stats-narrow-light-en.svg" /><source media="(prefers-color-scheme: light)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/stats-wide-light-en.svg" /><source media="(max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/stats-narrow-en.svg" /><img src="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/stats-wide-en.svg" width="100%" alt="The material in numbers: EOPPEP questions, SAEK questions, lessons, pages, medical terms" /></picture></a></p>
 
 > [!NOTE]
 > **Radio for everyone.** Talk to other users like on a real radio: hold and talk. Free, with public channels and a private channel with a code, and a pseudonym instead of your name.
@@ -61,7 +60,7 @@ Prep for the EOPPEP exams, practice and skills review.</p>
 
 ## In action
 
-<p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><img src="../../.github/brand/app-demo.gif" width="300" alt="The app in use: Practice, EOPPEP test, a written answer and AI grading" /></a></p>
+<p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><img src="../../.github/brand/app-demo-en.gif" width="300" alt="The app in use: Practice, EOPPEP test, a written answer and AI grading" /></a></p>
 
 ## Side by side
 
@@ -72,7 +71,7 @@ Prep for the EOPPEP exams, practice and skills review.</p>
 | Exam simulation (graded 1–20) | ✓ | — | — | US only |
 | Practical exam simulation with a scenario | ✓ | — | — | — |
 | Grading of written answers | **With AI and an explanation** | — | — | — |
-| ΣΑΕΚ theory | **20 lessons** | ✓ | — | — |
+| SAEK theory | **20 lessons** | ✓ | — | — |
 | ECG and auscultation labs | ✓ | — | — | — |
 | International paramedic curriculum | **In development** | — | — | Questions only |
 | Radio between users | **Free, push-to-talk** | — | — | — |
@@ -83,7 +82,7 @@ Prep for the EOPPEP exams, practice and skills review.</p>
 
 ## Start in 1 minute
 
-<p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(max-width: 700px)" srcset="../../.github/brand/start-steps-narrow-en.svg" /><img src="../../.github/brand/start-steps-en.svg" width="100%" alt="1. Open the app in the browser, no account. 2. Add it to your home screen: browser menu → Add. 3. Pick a section and start, no app store download." /></picture></a></p>
+<p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(prefers-color-scheme: light) and (max-width: 700px)" srcset="../../.github/brand/start-steps-narrow-light-en.svg" /><source media="(prefers-color-scheme: light)" srcset="../../.github/brand/start-steps-light-en.svg" /><source media="(max-width: 700px)" srcset="../../.github/brand/start-steps-narrow-en.svg" /><img src="../../.github/brand/start-steps-en.svg" width="100%" alt="1. Open the app in the browser, no account. 2. Add it to your home screen: browser menu → Add. 3. Pick a section and start, no app store download." /></picture></a></p>
 
 - **iPhone:** [Open the PWA](https://6d9757cmp5-creator.github.io/ekab-spoudi/) and in Safari choose "Share → Add to Home Screen".
 - **Android:** [Download the APK from GitHub](https://github.com/6d9757cmp5-creator/ekab-spoudi/releases/download/android-latest/app-debug.apk). Changes to the online app reach the APK automatically; a new APK is only needed for native changes.
@@ -92,23 +91,19 @@ Prep for the EOPPEP exams, practice and skills review.</p>
 
 The PWA and the APK share one mobile core: install without a store, notifications and updates, offline search after the first load, resuming a PDF from the last page, sharing pages, a QR scanner where supported, a live incident with QR for the synthetic handover lab, Screen Wake Lock, haptic feedback, portrait lock, low-data mode, reconnection, Background Sync for pending AI grading, an AI quiz from study topics or a chosen personal PDF, and a debrief report download after a completed simulation. Features turn on only when the device supports them, and low-data mode does not delay the core content.
 
-## What's new
-
-<p align="center"><picture><source media="(max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/news-narrow-en.svg" /><img src="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/news-wide-en.svg" width="100%" alt="What's new: the current version and the latest changes" /></picture></p>
-
 ## [Architecture](../pages/source/project/arxitektoniki.html)
 
 How the material travels, from the source to the user:
 
-<p align="center"><picture><source media="(max-width: 700px)" srcset="../../.github/brand/architecture-flow-narrow-en.svg" /><img src="../../.github/brand/architecture-flow-en.svg" width="100%" alt="Sources → Review → Material → App → Quality gates → Release → User" /></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: light) and (max-width: 700px)" srcset="../../.github/brand/architecture-flow-narrow-light-en.svg" /><source media="(prefers-color-scheme: light)" srcset="../../.github/brand/architecture-flow-light-en.svg" /><source media="(max-width: 700px)" srcset="../../.github/brand/architecture-flow-narrow-en.svg" /><img src="../../.github/brand/architecture-flow-en.svg" width="100%" alt="Sources → Review → Material → App → Quality gates → Release → User" /></picture></p>
 
 ## Community
 
 Inside the app there is a **Radio**: push-to-talk voice between users, free and with a pseudonym, plus a count of how many people are "on shift" in each area, without names.
 
-**[Join the EKAB Spoudi group on Telegram](https://t.me/ekab_spoudi)**: one practice question every day with the chapter to read, the app's new sections as soon as they ship, and topics for questions about the material, EOPPEP, ΣΑΕΚ and practical skills, where fellow students answer. Free, no ads: [what you will find there](../tools/telegram/README.md).
+**[Join the EKAB Spoudi group on Telegram](https://t.me/ekab_spoudi)**: one practice question every day with the chapter to read, the app's new sections as soon as they ship, and topics for questions about the material, EOPPEP, SAEK and practical skills, where fellow students answer. Free, no ads: [what you will find there](../tools/telegram/README.md).
 
-<p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><img src="../../.github/brand/radio-en.svg" width="560" alt="Radio: hold and talk to other users, free" /></a></p>
+<p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(prefers-color-scheme: light)" srcset="../../.github/brand/radio-light-en.svg" /><img src="../../.github/brand/radio-en.svg" width="560" alt="Radio: hold and talk to other users, free" /></picture></a></p>
 
 <p align="center"><a href="https://t.me/ekab_spoudi"><img src="../../.github/brand/telegram-en.svg" width="560" alt="Join the EKAB Spoudi group on Telegram" /></a></p>
 
@@ -139,7 +134,7 @@ For changes to the code or the material, start with the rules:
 <summary><strong>Quality and automated checks</strong></summary>
 <br>
 
-<p align="center"><picture><source media="(max-width: 700px)" srcset="../../.github/brand/quality-flow-narrow-en.svg" /><img src="../../.github/brand/quality-flow-en.svg" width="100%" alt="The path of every change: Change (PR), Privacy, Security, Tests, Pages, W3C HTML, Chromium and Safari, Code quality, and Release only if all pass" /></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: light) and (max-width: 700px)" srcset="../../.github/brand/quality-flow-narrow-light-en.svg" /><source media="(prefers-color-scheme: light)" srcset="../../.github/brand/quality-flow-light-en.svg" /><source media="(max-width: 700px)" srcset="../../.github/brand/quality-flow-narrow-en.svg" /><img src="../../.github/brand/quality-flow-en.svg" width="100%" alt="The path of every change: Change (PR), Privacy, Security, Tests, Pages, W3C HTML, Chromium and Safari, Code quality, and Release only if all pass" /></picture></p>
 
 <p align="center">
   <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/site-checks.yml?query=branch%3Amain"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F6d9757cmp5-creator%2Fekab-spoudi%2Fautomation%2Fstatus-badges%2Fbadges%2Fhtml.json&amp;style=flat-square&amp;labelColor=0d1117&amp;cacheSeconds=300" alt="HTML: check status" /></a>
@@ -162,13 +157,15 @@ For changes to the code or the material, start with the rules:
 
 The material and the tools stay **free for everyone**. If it helped you in an exam or on a shift, a coffee keeps it going: new material, fixes, new tools.
 
-<p align="center"><a href="https://paypal.me/cretapsyy"><img src="../../.github/brand/coffee-en.svg" width="560" alt="Buy a coffee, from €1" /></a></p>
+<p align="center"><a href="https://paypal.me/cretapsyy"><picture><source media="(prefers-color-scheme: light)" srcset="../../.github/brand/coffee-light-en.svg" /><img src="../../.github/brand/coffee-en.svg" width="560" alt="Buy a coffee, from €1" /></picture></a></p>
+
+<p align="center"><sub>Pick your treat</sub></p>
 
 <p align="center">
-  <a href="https://paypal.me/cretapsyy/1EUR"><img src="../../.github/brand/tip-1.svg" height="40" alt="€1" /></a>
-  <a href="https://paypal.me/cretapsyy/2EUR"><img src="../../.github/brand/tip-2.svg" height="40" alt="€2" /></a>
-  <a href="https://paypal.me/cretapsyy/3EUR"><img src="../../.github/brand/tip-3.svg" height="40" alt="€3" /></a>
-  <a href="https://paypal.me/cretapsyy/5EUR"><img src="../../.github/brand/tip-5.svg" height="40" alt="€5" /></a>
+  <a href="https://paypal.me/cretapsyy/1EUR"><img src="../../.github/brand/tip-1-en.svg" height="40" alt="Espresso €1" /></a>
+  <a href="https://paypal.me/cretapsyy/2EUR"><img src="../../.github/brand/tip-2-en.svg" height="40" alt="Double espresso €2" /></a>
+  <a href="https://paypal.me/cretapsyy/3EUR"><img src="../../.github/brand/tip-3-en.svg" height="40" alt="Iced coffee €3" /></a>
+  <a href="https://paypal.me/cretapsyy/5EUR"><img src="../../.github/brand/tip-5-en.svg" height="40" alt="Coffee and a pastry €5" /></a>
 </p>
 
 ## Why I built it
@@ -180,7 +177,7 @@ When I was studying for the exams, the material was scattered: PDFs, notes, phot
 <details>
 <summary><strong>Is it free?</strong></summary>
 <br>
-Yes. The ΣΑΕΚ and EOPPEP material, the tests, the exam simulation and the tools are free forever. AI grading of answers has 5 free uses a day.
+Yes. The SAEK and EOPPEP material, the tests, the exam simulation and the tools are free forever. AI grading of answers has 5 free uses a day.
 </details>
 
 <details>
@@ -204,7 +201,7 @@ No. It is an independent study aid. It does not replace official protocols or cl
 <details>
 <summary><strong>What is the International standard?</strong></summary>
 <br>
-In many countries paramedics study at university. Our goal is the same knowledge in Greek, for free: a full paramedic curriculum, step by step from the basics to specialisation, with a source for every lesson. That way anyone who wants to go beyond the ΣΑΕΚ and EOPPEP material has somewhere to continue. The section is in development and keeps growing. <a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/global-standard.html">See it</a>.
+In many countries paramedics study at university. Our goal is the same knowledge in Greek, for free: a full paramedic curriculum, step by step from the basics to specialisation, with a source for every lesson. That way anyone who wants to go beyond the SAEK and EOPPEP material has somewhere to continue. The section is in development and keeps growing. <a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/global-standard.html">See it</a>.
 </details>
 
 <details>

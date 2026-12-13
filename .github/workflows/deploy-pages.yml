@@ -29,7 +29,7 @@ jobs:
       - name: Production exclusions and route catalog
         run: python3 site/tools/ci/pages-artifact.py "$RUNNER_TEMP/preview" "$RUNNER_TEMP/pages"
       - name: Material counts for the README badges
-        run: node site/tools/readme-stats/build-stats.mjs "$RUNNER_TEMP/pages/readme-stats.json"
+        run: node site/tools/readme-stats/build-stats.mjs > "$RUNNER_TEMP/pages/readme-stats.json"
       - name: Every page and its local links resolve in the published tree
         working-directory: ${{ runner.temp }}/pages
         run: |

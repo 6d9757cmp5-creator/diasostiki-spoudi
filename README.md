@@ -69,11 +69,11 @@
 <summary><strong>Τι άλλο κρύβει…</strong></summary>
 <br>
 
-- 🫀 Βάζεις το στηθοσκόπιο. **Τι ακούς;**
-- 📈 Ένα ΗΚΓ στην οθόνη. **Το αναγνωρίζεις;**
-- 🚑 Ο ασθενής σε περιμένει. **Θα κάνεις σωστή παράδοση;**
-- 💊 Ποιο φάρμακο, ποια δόση; **Έλεγξέ το.**
-- 🌍 Πώς σπουδάζουν οι paramedic στο εξωτερικό; **Δες τη διαφορά.**
+- 🫀 Βάζεις το στηθοσκόπιο. **Τι ακούς;** [→](https://6d9757cmp5-creator.github.io/ekab-spoudi/mentor-auscultation.html)
+- 📈 Ένα ΗΚΓ στην οθόνη. **Το αναγνωρίζεις;** [→](https://6d9757cmp5-creator.github.io/ekab-spoudi/mentor-ecg.html)
+- 🚑 Ο ασθενής σε περιμένει. **Θα κάνεις σωστή παράδοση;** [→](https://6d9757cmp5-creator.github.io/ekab-spoudi/mentor-handover.html)
+- 💊 Ποιο φάρμακο, ποια δόση; **Έλεγξέ το.** [→](https://6d9757cmp5-creator.github.io/ekab-spoudi/farmaka.html)
+- 🌍 Πώς σπουδάζουν οι paramedic στο εξωτερικό; **Δες τη διαφορά.** [→](https://6d9757cmp5-creator.github.io/ekab-spoudi/global-standard.html)
 
 </details>
 
@@ -81,13 +81,13 @@
 
 1. Άνοιξε την **[εφαρμογή](https://6d9757cmp5-creator.github.io/ekab-spoudi/)**.
 2. Στο κινητό: μενού του browser → **Προσθήκη στην αρχική οθόνη**.
-3. Διάλεξε ενότητα και ξεκίνα. Δεν χρειάζεται εγκατάσταση.
+3. Διάλεξε ενότητα και ξεκίνα. Δεν κατεβάζεις τίποτα από store.
 
 ## 🏗️ [Αρχιτεκτονική](site/pages/source/project/arxitektoniki.html)
 
 Η διαδρομή της ύλης, από την πηγή μέχρι τον μαθητή:
 
-<p align="center"><img src=".github/brand/architecture-flow.svg" width="100%" alt="Πηγές → Έλεγχος → Ύλη → Εφαρμογή → Πύλες ελέγχου → Δημοσίευση → Μαθητής" /></p>
+<p align="center"><picture><source media="(max-width: 700px)" srcset=".github/brand/architecture-flow-narrow.svg" /><img src=".github/brand/architecture-flow.svg" width="100%" alt="Πηγές → Έλεγχος → Ύλη → Εφαρμογή → Πύλες ελέγχου → Δημοσίευση → Μαθητής" /></picture></p>
 
 ## 💬 Κοινότητα
 

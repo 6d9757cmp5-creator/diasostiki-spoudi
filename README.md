@@ -4,8 +4,8 @@
 
 <p align="center"><strong>Ελληνικά</strong> · <a href="site/docs/README.en.md">English</a></p>
 
-<p align="center">Δωρεάν, ανεξάρτητο εκπαιδευτικό βοήθημα για σπουδαστές και εν ενεργεία διασώστες.<br>
-Προετοιμασία για τις εξετάσεις ΕΟΠΠΕΠ, εξάσκηση με σενάρια και επανάληψη δεξιοτήτων.</p>
+<p align="center">Ανεξάρτητο εκπαιδευτικό βοήθημα.<br>
+Προετοιμασία για τις εξετάσεις ΕΟΠΠΕΠ, εξάσκηση και επανάληψη δεξιοτήτων.</p>
 
 <p align="center">
   <a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><img src=".github/brand/btn-app.svg" height="48" alt="Άνοιξε την εφαρμογή" /></a>

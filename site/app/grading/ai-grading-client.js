@@ -200,9 +200,15 @@ if(response.status===402||data.code==='subscription_required'){subscriptionNeede
 }
 // Queue of answers waiting for grading (kept on this device until an AI is free).
 const QUEUE='ekab.ai.queue.v1';
+function requestBackgroundDrain(){
+ try{
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.ready.then(reg=>reg.sync?.register('ekab-ai-queue')).catch(()=>{});
+ }catch{}
+}
 const queue={
  all(){try{const q=JSON.parse(localStorage.getItem(QUEUE)||'[]');return Array.isArray(q)?q:[]}catch{return[]}},
- add(job){const q=queue.all().filter(x=>x.id!==job.id);q.push({...job,queuedAt:Date.now()});try{localStorage.setItem(QUEUE,JSON.stringify(q.slice(-20)))}catch{}},
+ add(job){const q=queue.all().filter(x=>x.id!==job.id);q.push({...job,queuedAt:Date.now()});try{localStorage.setItem(QUEUE,JSON.stringify(q.slice(-20)));requestBackgroundDrain()}catch{}},
  remove(id){try{localStorage.setItem(QUEUE,JSON.stringify(queue.all().filter(x=>x.id!==id)))}catch{}}
 };
 window.EkabAIGrade=Object.freeze({available,evaluate,evaluateBatch,queue,render,labels});

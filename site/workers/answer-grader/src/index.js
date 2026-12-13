@@ -16,6 +16,7 @@ import { checkGradingHealth, readGradingHealth, mayRunGradingHealth } from './gr
 import { replyPayload, welcomePayload, moderationAction, penaltyFor, WARNING, commandToTidy } from '../telegram-bot.mjs';
 import { verifyTelegramLogin, appwriteUserId, displayName } from '../telegram-login.mjs';
 import { termQuery, termReply, inlineResults, INLINE_CACHE_SECONDS, GROUP_ANONYMOUS_BOT_ID, privately } from '../telegram-bot.mjs';
+import { reportQuery, reportWords, findSimilarReport, REPORT_MIN, REPORT_REPLIES } from '../telegram-bot.mjs';
 
 const gradingSamples = {
   saek: { section:'saek', questionId:saekRubrics.items[0]?.id },
@@ -474,6 +475,13 @@ async fetch(request,env){
    if (msg.is_topic_message && msg.message_thread_id) payload.message_thread_id = msg.message_thread_id;
    await tgSend(privately(payload, msg));
   }
+  // /lathos files a mistake report in the private reports repository, or joins an earlier one that says the same.
+  const reported = msg && !(msg.from && msg.from.is_bot && msg.from.id !== GROUP_ANONYMOUS_BOT_ID) ? reportQuery(msg.text) : null;
+  if (reported !== null && reported !== undefined) {
+   const payload = { chat_id: msg.chat.id, text: await telegramReport(env, msg, reported), reply_to_message_id: msg.message_id };
+   if (msg.is_topic_message && msg.message_thread_id) payload.message_thread_id = msg.message_thread_id;
+   await tgSend(privately(payload, msg));
+  }
   await tgSend(replyPayload(update));
   await tgSend(welcomePayload(update));
   // The answer is posted; the command itself is removed so the group reads cleanly. Needs delete rights.
@@ -655,5 +663,55 @@ async function reportMistake(request,env,origin){
   '_Αυτόματη αναφορά από το κουμπί «Αναφορά λάθους». Ελέγχεται με το πρωτόκολλο ανεξάρτητου ελέγχου πριν από οποιαδήποτε διόρθωση._');
  const r=await issue('Αναφορά λάθους: '+(title||page),lines.join('\n'),'αναφορά λάθους');
  if(!r||!r.ok)return reply({error:'Δεν στάλθηκε. Δοκίμασε ξανά σε λίγο.'},502,origin);
+ // Remembered so a later /lathos in Telegram that says the same thing joins this report.
+ try{const n=(await r.json()).number;if(n)await rememberReport(env,n,title+' '+text)}catch{}
  return reply({ok:true},200,origin);
+}
+
+/* Recent reports (issue number and words only, no text, no sender), so the same mistake reported twice,
+   from the app or from Telegram, ends up in one issue. Kept 90 days, newest first, at most 100. */
+const RECENT_REPORTS='tgreport:recent';
+async function recentReports(env){
+ const kv=env.GRADES&&typeof env.GRADES.get==='function'?env.GRADES:null;
+ if(!kv)return [];
+ try{const list=JSON.parse(await kv.get(RECENT_REPORTS)||'[]');return Array.isArray(list)?list:[]}catch{return []}
+}
+async function rememberReport(env,issue,text){
+ const kv=env.GRADES&&typeof env.GRADES.put==='function'?env.GRADES:null;
+ if(!kv)return;
+ const list=[{issue,words:reportWords(text),at:Date.now()},...(await recentReports(env))].slice(0,100);
+ try{await kv.put(RECENT_REPORTS,JSON.stringify(list),{expirationTtl:60*60*24*90})}catch{}
+}
+function reportsApi(env,path,body){
+ const repo=env.GITHUB_REPO||'6d9757cmp5-creator/ekab-spoudi-reports';
+ return fetch('https://api.github.com/repos/'+repo+path,{method:'POST',signal:AbortSignal.timeout(8000),
+  headers:{'Authorization':'Bearer '+env.GITHUB_ISSUES_TOKEN,'Accept':'application/vnd.github+json','User-Agent':'ekab-spoudi-report','Content-Type':'application/json','X-GitHub-Api-Version':'2022-11-28'},
+  body:JSON.stringify(body)}).catch(()=>null);
+}
+
+/** /lathos from Telegram: the reply text for the student. Files a new issue or joins an earlier one. */
+async function telegramReport(env,msg,text){
+ if(!text)return REPORT_REPLIES.usage;
+ if(text.length<REPORT_MIN||reportWords(text).length<2)return REPORT_REPLIES.short;
+ if(!env.GITHUB_ISSUES_TOKEN)return REPORT_REPLIES.unavailable;
+ const kv=env.GRADES&&typeof env.GRADES.get==='function'?env.GRADES:null;
+ if(kv&&msg.from&&msg.from.id){
+  const key='tgreport:limit:'+(await sha256(String(msg.from.id))).slice(0,32)+':'+new Date().toISOString().slice(0,10);
+  let n=0;try{n=Number(await kv.get(key))||0}catch{}
+  if(n>=REPORTS_PER_DAY)return REPORT_REPLIES.limit;
+  try{await kv.put(key,String(n+1),{expirationTtl:60*60*48})}catch{}
+ }
+ const quoted=text.replace(/@/g,'@​').replace(/\r/g,'').replace(/`/g,'ʼ').split('\n').map(l=>'> '+l).join('\n');
+ const same=findSimilarReport(await recentReports(env),reportWords(text));
+ if(same){
+  const c=await reportsApi(env,'/issues/'+same.issue+'/comments',{body:'**Αναφέρθηκε ξανά από το Telegram:**\n\n'+quoted});
+  if(c&&c.ok)return REPORT_REPLIES.duplicate(same.issue);
+ }
+ const body=['**Από:** Telegram (/lathos)','','**Τι γράφει ο μαθητής:**','',quoted,'',
+  '_Αυτόματη αναφορά από το Telegram. Χωρίς στοιχεία μαθητή. Ελέγχεται με το πρωτόκολλο ανεξάρτητου ελέγχου πριν από οποιαδήποτε διόρθωση._'].join('\n');
+ const r=await reportsApi(env,'/issues',{title:('Αναφορά λάθους (Telegram): '+text.replace(/\s+/g,' ')).slice(0,120),body,labels:['αναφορά λάθους']});
+ if(!r||!r.ok)return REPORT_REPLIES.failed;
+ let n=null;try{n=(await r.json()).number}catch{}
+ if(n)await rememberReport(env,n,text);
+ return n?REPORT_REPLIES.filed(n):REPORT_REPLIES.filed('—');
 }

@@ -192,3 +192,38 @@ test('a command nobody saw is not tidied away', () => {
   assert.equal(commandToTidy({ message: { ...base, message_id: 0, ephemeral_message_id: 9 } }), null);
   assert.deepEqual(commandToTidy({ message: { ...base, message_id: 7 } }), { chat_id: -100, message_id: 7 });
 });
+
+test('/lathos is recognised in Latin or Greek, with or without text, and not for other bots', async () => {
+  const { reportQuery } = await import('./telegram-bot.mjs');
+  assert.equal(reportQuery('/lathos Λάθος δόση'), 'Λάθος δόση');
+  assert.equal(reportQuery('/λάθος λάθος δόση'), 'λάθος δόση');
+  assert.equal(reportQuery('/lathos@ekab_spoudi_bot x y'), 'x y');
+  assert.equal(reportQuery('/lathos'), '');
+  assert.equal(reportQuery('/lathos@other_bot x'), null);
+  assert.equal(reportQuery('lathos x'), null);
+});
+
+test('reports that say the same thing are found, different ones are not', async () => {
+  const { reportWords, findSimilarReport } = await import('./telegram-bot.mjs');
+  const recent = [{ issue: 7, words: reportWords('Κεφάλαιο 3, ερώτηση 12: η σωστή απάντηση είναι η Β') }];
+  assert.equal(findSimilarReport(recent, reportWords('ερώτηση 12 κεφάλαιο 3 σωστή απάντηση είναι Β'))?.issue, 7);
+  assert.equal(findSimilarReport(recent, reportWords('Η σελίδα φαρμάκων δεν ανοίγει στο κινητό')), null);
+});
+
+/* Every command in Telegram's menu is also named in /help and in the Telegram guide, so none is forgotten. */
+test('every menu command is listed in /help and in the Telegram guide', async () => {
+  const { BOT_COMMANDS } = await import('../../tools/telegram/post.mjs');
+  const { readFileSync } = await import('node:fs');
+  const guide = readFileSync(new URL('../../tools/telegram/README.md', import.meta.url), 'utf8');
+  const help = commandReply('/help');
+  for (const { command } of BOT_COMMANDS) {
+    assert.ok(guide.includes('/' + command), `/${command} missing from site/tools/telegram/README.md`);
+    if (!['help', 'myid', 'start'].includes(command)) assert.ok(help.includes('/' + command), `/${command} missing from /help`);
+  }
+});
+
+test('a report about another question or chapter is never taken for the same one', async () => {
+  const { reportWords, findSimilarReport } = await import('./telegram-bot.mjs');
+  const recent = [{ issue: 7, words: reportWords('Κεφάλαιο 3, ερώτηση 12: η σωστή απάντηση είναι η Β') }];
+  assert.equal(findSimilarReport(recent, reportWords('Κεφάλαιο 4, ερώτηση 7: η σωστή απάντηση είναι η Β')), null);
+});

@@ -8,7 +8,7 @@
     @keyframes led { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
     @media (prefers-reduced-motion: reduce) { .wave, .led { animation: none; } }
   </style>
-  <rect x="1" y="1" width="638" height="128" rx="16" fill="#0d1117" stroke="#30363d" stroke-width="2"/>
+  <rect x="1" y="1" width="638" height="128" rx="16" fill="none"/>
   <circle class="wave" cx="96" cy="65" r="34" fill="none" stroke="#3dfc8f" stroke-width="1.6"/>
   <circle class="wave w2" cx="96" cy="65" r="34" fill="none" stroke="#3dfc8f" stroke-width="1.6"/>
   <circle class="wave w3" cx="96" cy="65" r="34" fill="none" stroke="#3dfc8f" stroke-width="1.6"/>

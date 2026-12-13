@@ -14,7 +14,7 @@ const SITE = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const MONTHS = ['Ιανουαρίου', 'Φεβρουαρίου', 'Μαρτίου', 'Απριλίου', 'Μαΐου', 'Ιουνίου', 'Ιουλίου', 'Αυγούστου', 'Σεπτεμβρίου', 'Οκτωβρίου', 'Νοεμβρίου', 'Δεκεμβρίου'];
 
 const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const LABELS_EN = { eoppep: 'EOPPEP questions', saekQuestions: 'ΣΑΕΚ questions', saekCourses: 'ΣΑΕΚ lessons', pages: 'app pages', lexicon: 'medical terms' };
+const LABELS_EN = { eoppep: 'EOPPEP questions', saekQuestions: 'SAEK questions', saekCourses: 'SAEK lessons', pages: 'app pages', lexicon: 'medical terms' };
 
 const FONT = 'Segoe UI, Roboto, Helvetica, Arial, sans-serif';
 const TILES = [
@@ -24,6 +24,14 @@ const TILES = [
   ['pages', 'σελίδες εφαρμογής', '#3dfc8f'],
   ['lexicon', 'ιατρικοί όροι', '#3dfc8f'],
 ];
+
+// Οι κάρτες δεν έχουν φόντο: δένουν με τη σελίδα. Για το φωτεινό θέμα του GitHub αλλάζουν μόνο τα χρώματα.
+const LIGHT = {
+  '#f0f6fc': '#1f2328', '#e6edf3': '#1f2328', '#c9d1d9': '#424a53', '#8b949e': '#59636e',
+  '#161b22': '#f6f8fa', '#1c2128': '#eef1f4', '#21262d': '#d8dee4', '#30363d': '#d0d7de', '#3d444d': '#afb8c1',
+  '#0d1117': '#ffffff', '#3dfc8f': '#1a7f37', '#06231a': '#ffffff',
+};
+export const toLight = (svg) => svg.replace(/#[0-9a-fA-F]{6}\b/g, (c) => LIGHT[c.toLowerCase()] || c);
 
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -72,7 +80,7 @@ export function statsCard(stats, width = 848, lang = 'el') {
     <linearGradient id="sh" x1="0" x2="1"><stop offset="0" stop-color="#3dfc8f" stop-opacity="0"/><stop offset=".5" stop-color="#3dfc8f" stop-opacity=".08"/><stop offset="1" stop-color="#3dfc8f" stop-opacity="0"/></linearGradient>
     <clipPath id="card"><rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="18"/></clipPath>
   </defs>
-  <rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="18" fill="#0d1117" stroke="#30363d" stroke-width="2"/>
+  <rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="18" fill="none"/>
   <g font-family="${FONT}">
   <circle class="live" cx="${pad + 6}" cy="27" r="5" fill="#3dfc8f"/>
   <text x="${pad + 20}" y="32" font-size="13" font-weight="700" letter-spacing="1.5" fill="#3dfc8f">${en ? 'THE MATERIAL IN NUMBERS' : 'Η ΥΛΗ ΣΕ ΑΡΙΘΜΟΥΣ'}</text>
@@ -124,7 +132,7 @@ export function newsCard(version, width = 848, lang = 'el') {
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
     @media (prefers-reduced-motion: reduce) { .row, .live { animation: none; opacity: 1; transform: none; } }
   </style>
-  <rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="18" fill="#0d1117" stroke="#30363d" stroke-width="2"/>
+  <rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="18" fill="none"/>
   <g font-family="${FONT}">
   <circle class="live" cx="${pad + 6}" cy="30" r="5" fill="#3dfc8f"/>
   <text x="${pad + 20}" y="35" font-size="13" font-weight="700" letter-spacing="1.5" fill="#3dfc8f">${en ? 'WHAT’S NEW' : 'ΤΙ ΝΕΟ'}</text>
@@ -138,8 +146,9 @@ export function newsCard(version, width = 848, lang = 'el') {
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const width = process.argv[3] === 'narrow' ? 420 : 848;
   const lang = process.argv[4] === 'en' ? 'en' : 'el';
+  const light = process.argv[5] === 'light';
   const svg = process.argv[2] === 'news'
     ? newsCard(JSON.parse(readFileSync(join(SITE, 'version.json'), 'utf8')), width, lang)
     : statsCard(countStats(), width, lang);
-  process.stdout.write(svg);
+  process.stdout.write(light ? toLight(svg) : svg);
 }

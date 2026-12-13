@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="250" viewBox="0 0 900 250" role="img" aria-label="EKAB Spoudi: monitor showing sinus rhythm at rest, 72 beats per minute">
+  <title>EKAB Spoudi</title>
+  <style>
+    .tr { animation: sc 0.83s linear infinite; }
+    @keyframes sc { from { transform: translateX(0); } to { transform: translateX(-130px); } }
+    .ht { transform-origin: 776px 62px; animation: hb 0.83s ease-out infinite; }
+    @keyframes hb { 0%, 30% { transform: scale(1); } 38% { transform: scale(1.18); } 50%, 100% { transform: scale(1); } }
+    .led { animation: led 0.83s ease-out infinite; }
+    @keyframes led { 0%, 30% { opacity: .55; } 38% { opacity: 1; } 60%, 100% { opacity: .55; } }
+    @media (prefers-reduced-motion: reduce) { .tr, .ht, .led { animation: none; } }
+  </style>
+  <defs>
+    <clipPath id="g"><rect x="40" y="132" width="820" height="96"/></clipPath>
+    <linearGradient id="fade" x1="0" x2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".08" stop-color="#ffffff" stop-opacity="0"/><stop offset=".92" stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+  </defs>
+  <rect x="1" y="1" width="898" height="248" rx="22" fill="none"/>
+  <g font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+    <text x="40" y="74" font-size="46" font-weight="700" fill="#1f2328" letter-spacing="-.5">EKAB Spoudi</text>
+    <text x="42" y="104" font-size="16" fill="#59636e">Study and review for prehospital care</text>
+    <g class="ht"><path d="M776 74 l-15-14 a9 9 0 0 1 15-11 a9 9 0 0 1 15 11 z" fill="none" stroke="#ff5c6c" stroke-width="2.4" stroke-linejoin="round"/></g>
+    <text x="812" y="50" font-size="12" font-weight="700" fill="#1a7f37" letter-spacing="1">HR</text>
+    <text x="812" y="82" font-size="32" font-weight="700" fill="#1a7f37" class="led">72</text>
+    <text x="850" y="82" font-size="12" fill="#59636e">bpm</text>
+  </g>
+  <g stroke="#d8dee4" stroke-width="1"><line x1="40" y1="132" x2="40" y2="228"/><line x1="60" y1="132" x2="60" y2="228"/><line x1="80" y1="132" x2="80" y2="228"/><line x1="100" y1="132" x2="100" y2="228"/><line x1="120" y1="132" x2="120" y2="228"/><line x1="140" y1="132" x2="140" y2="228"/><line x1="160" y1="132" x2="160" y2="228"/><line x1="180" y1="132" x2="180" y2="228"/><line x1="200" y1="132" x2="200" y2="228"/><line x1="220" y1="132" x2="220" y2="228"/><line x1="240" y1="132" x2="240" y2="228"/><line x1="260" y1="132" x2="260" y2="228"/><line x1="280" y1="132" x2="280" y2="228"/><line x1="300" y1="132" x2="300" y2="228"/><line x1="320" y1="132" x2="320" y2="228"/><line x1="340" y1="132" x2="340" y2="228"/><line x1="360" y1="132" x2="360" y2="228"/><line x1="380" y1="132" x2="380" y2="228"/><line x1="400" y1="132" x2="400" y2="228"/><line x1="420" y1="132" x2="420" y2="228"/><line x1="440" y1="132" x2="440" y2="228"/><line x1="460" y1="132" x2="460" y2="228"/><line x1="480" y1="132" x2="480" y2="228"/><line x1="500" y1="132" x2="500" y2="228"/><line x1="520" y1="132" x2="520" y2="228"/><line x1="540" y1="132" x2="540" y2="228"/><line x1="560" y1="132" x2="560" y2="228"/><line x1="580" y1="132" x2="580" y2="228"/><line x1="600" y1="132" x2="600" y2="228"/><line x1="620" y1="132" x2="620" y2="228"/><line x1="640" y1="132" x2="640" y2="228"/><line x1="660" y1="132" x2="660" y2="228"/><line x1="680" y1="132" x2="680" y2="228"/><line x1="700" y1="132" x2="700" y2="228"/><line x1="720" y1="132" x2="720" y2="228"/><line x1="740" y1="132" x2="740" y2="228"/><line x1="760" y1="132" x2="760" y2="228"/><line x1="780" y1="132" x2="780" y2="228"/><line x1="800" y1="132" x2="800" y2="228"/><line x1="820" y1="132" x2="820" y2="228"/><line x1="840" y1="132" x2="840" y2="228"/><line x1="860" y1="132" x2="860" y2="228"/><line x1="40" y1="132" x2="860" y2="132"/><line x1="40" y1="148" x2="860" y2="148"/><line x1="40" y1="164" x2="860" y2="164"/><line x1="40" y1="180" x2="860" y2="180"/><line x1="40" y1="196" x2="860" y2="196"/><line x1="40" y1="212" x2="860" y2="212"/><line x1="40" y1="228" x2="860" y2="228"/></g>
+  <g clip-path="url(#g)">
+    <g class="tr" transform="translate(40,0)">
+      <path d="M0 200 L14 200 Q22 193 30 200 L40 200 L43 204 L48 148 L53 212 L56 200 L70 200 Q82 186 94 200 L130 200 L144 200 Q152 193 160 200 L170 200 L173 204 L178 148 L183 212 L186 200 L200 200 Q212 186 224 200 L260 200 L274 200 Q282 193 290 200 L300 200 L303 204 L308 148 L313 212 L316 200 L330 200 Q342 186 354 200 L390 200 L404 200 Q412 193 420 200 L430 200 L433 204 L438 148 L443 212 L446 200 L460 200 Q472 186 484 200 L520 200 L534 200 Q542 193 550 200 L560 200 L563 204 L568 148 L573 212 L576 200 L590 200 Q602 186 614 200 L650 200 L664 200 Q672 193 680 200 L690 200 L693 204 L698 148 L703 212 L706 200 L720 200 Q732 186 744 200 L780 200 L794 200 Q802 193 810 200 L820 200 L823 204 L828 148 L833 212 L836 200 L850 200 Q862 186 874 200 L910 200 L924 200 Q932 193 940 200 L950 200 L953 204 L958 148 L963 212 L966 200 L980 200 Q992 186 1004 200 L1040 200 L1054 200 Q1062 193 1070 200 L1080 200 L1083 204 L1088 148 L1093 212 L1096 200 L1110 200 Q1122 186 1134 200 L1170 200" fill="none" stroke="#1a7f37" stroke-opacity=".18" stroke-width="7" stroke-linejoin="round"/>
+      <path d="M0 200 L14 200 Q22 193 30 200 L40 200 L43 204 L48 148 L53 212 L56 200 L70 200 Q82 186 94 200 L130 200 L144 200 Q152 193 160 200 L170 200 L173 204 L178 148 L183 212 L186 200 L200 200 Q212 186 224 200 L260 200 L274 200 Q282 193 290 200 L300 200 L303 204 L308 148 L313 212 L316 200 L330 200 Q342 186 354 200 L390 200 L404 200 Q412 193 420 200 L430 200 L433 204 L438 148 L443 212 L446 200 L460 200 Q472 186 484 200 L520 200 L534 200 Q542 193 550 200 L560 200 L563 204 L568 148 L573 212 L576 200 L590 200 Q602 186 614 200 L650 200 L664 200 Q672 193 680 200 L690 200 L693 204 L698 148 L703 212 L706 200 L720 200 Q732 186 744 200 L780 200 L794 200 Q802 193 810 200 L820 200 L823 204 L828 148 L833 212 L836 200 L850 200 Q862 186 874 200 L910 200 L924 200 Q932 193 940 200 L950 200 L953 204 L958 148 L963 212 L966 200 L980 200 Q992 186 1004 200 L1040 200 L1054 200 Q1062 193 1070 200 L1080 200 L1083 204 L1088 148 L1093 212 L1096 200 L1110 200 Q1122 186 1134 200 L1170 200" fill="none" stroke="#1a7f37" stroke-width="2.2" stroke-linejoin="round"/>
+    </g>
+  </g>
+  <text x="860" y="122" text-anchor="end" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#59636e">Sinus rhythm · at rest</text>
+</svg>

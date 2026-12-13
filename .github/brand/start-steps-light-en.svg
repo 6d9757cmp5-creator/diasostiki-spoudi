@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="848" height="160" viewBox="0 0 848 160" role="img" aria-label="Start in 1 minute: 1. Open the app (In the browser, no account) 2. Add it to your home screen (Browser menu → Add) 3. Pick a section and start (No app store download)">
+  <title>Start in 1 minute: 1. Open the app (In the browser, no account) 2. Add it to your home screen (Browser menu → Add) 3. Pick a section and start (No app store download)</title>
+  <style>
+    .step { opacity: 0; animation: up .6s ease-out forwards; }
+    @keyframes up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .dot { animation: run 3.6s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) { .step { animation: none; opacity: 1; } .dot { animation: none; opacity: 0; } }
+  </style>
+  <rect x="1" y="1" width="846" height="158" rx="18" fill="none"/>
+  <g font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif"><style>@keyframes run { 0% { transform: translateX(0); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateX(544px); opacity: 0; } }</style>
+  <line x1="152" y1="58" x2="696" y2="58" stroke="#d0d7de" stroke-width="2" stroke-dasharray="4 6"/>
+  <circle class="dot" cx="152" cy="58" r="4" fill="#1a7f37"/>
+  <g class="step" style="animation-delay:0s"><circle cx="152" cy="58" r="20" fill="#1a7f37" stroke="#1a7f37" stroke-width="1.5"/><text x="152" y="64" text-anchor="middle" font-size="17" font-weight="800" fill="#ffffff">1</text>
+      <text x="152" y="104" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1f2328">Open the app</text>
+      <text x="152" y="126" text-anchor="middle" font-size="13" fill="#59636e">In the browser, no account</text></g>
+  <g class="step" style="animation-delay:0.15s"><circle cx="424" cy="58" r="20" fill="#f6f8fa" stroke="#1a7f37" stroke-width="1.5"/><text x="424" y="64" text-anchor="middle" font-size="17" font-weight="800" fill="#1a7f37">2</text>
+      <text x="424" y="104" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1f2328">Add it to your home screen</text>
+      <text x="424" y="126" text-anchor="middle" font-size="13" fill="#59636e">Browser menu → Add</text></g>
+  <g class="step" style="animation-delay:0.3s"><circle cx="696" cy="58" r="20" fill="#f6f8fa" stroke="#1a7f37" stroke-width="1.5"/><text x="696" y="64" text-anchor="middle" font-size="17" font-weight="800" fill="#1a7f37">3</text>
+      <text x="696" y="104" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1f2328">Pick a section and start</text>
+      <text x="696" y="126" text-anchor="middle" font-size="13" fill="#59636e">No app store download</text></g></g>
+</svg>

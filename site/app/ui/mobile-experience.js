@@ -15,7 +15,7 @@
     const value = Boolean(enabled);
     write(LOW_DATA, value ? '1' : '0');
     document.documentElement.dataset.lowData = value ? 'true' : 'false';
-    document.querySelectorAll('img:not([data-low-data-essential])').forEach(node => { if (value) node.loading = 'lazy'; });
+    // Never defer visible images or core lesson content: low-data must not make navigation feel slower.
     document.querySelectorAll('video:not([data-low-data-essential])').forEach(node => { if (value) { node.preload = 'none'; node.autoplay = false; } });
     window.dispatchEvent(new CustomEvent('ekab:low-data-changed', { detail: { enabled: value } }));
     return value;

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "checked_at": "2026-12-12T16:55:50.726Z",
+  "checked_at": "2026-12-13T01:50:03.465Z",
   "sources": [
     {
       "url": "https://cdn.who.int/media/docs/default-source/integrated-health-services-%28ihs%29/csy/prehospital/bap-syllabus-2025.pdf",
@@ -78,12 +78,12 @@
       "knowledge_ingestion_enabled": false,
       "ok": true,
       "http_status": 200,
-      "etag": "W/\"21e373d11a426d90dd8048e0eaf88e5b\"",
+      "etag": "W/\"88f57aa27357dbc5ed7288d135eb209d\"",
       "last_modified": "",
       "final_url": "https://github.com/Z-Anatomy/Models-of-human-anatomy",
       "reason": "",
       "last_successful_probe": true,
-      "last_successful_etag": "W/\"21e373d11a426d90dd8048e0eaf88e5b\"",
+      "last_successful_etag": "W/\"88f57aa27357dbc5ed7288d135eb209d\"",
       "last_successful_last_modified": "",
       "signal": "possible-source-update"
     },
@@ -230,12 +230,12 @@
       "ok": true,
       "http_status": 200,
       "etag": "",
-      "last_modified": "Fri, 11 Dec 2026 14:25:08 GMT",
+      "last_modified": "Fri, 11 Dec 2026 14:25:40 GMT",
       "final_url": "https://professional.diabetes.org/standards-of-care",
       "reason": "",
       "last_successful_probe": true,
       "last_successful_etag": "",
-      "last_successful_last_modified": "Fri, 11 Dec 2026 14:25:08 GMT",
+      "last_successful_last_modified": "Fri, 11 Dec 2026 14:25:40 GMT",
       "signal": "possible-source-update"
     },
     {
@@ -419,16 +419,16 @@
       "evidence_status": "source-identity-curated-content-not-reviewed",
       "clinical_approval": false,
       "knowledge_ingestion_enabled": false,
-      "ok": true,
-      "http_status": 200,
-      "etag": "\"1797091228\"",
-      "last_modified": "Sat, 12 Dec 2026 16:00:28 GMT",
+      "ok": false,
+      "http_status": 429,
+      "etag": "",
+      "last_modified": "",
       "final_url": "https://www.ecdc.europa.eu/en/publications-data",
-      "reason": "",
+      "reason": "HTTP 429",
       "last_successful_probe": true,
       "last_successful_etag": "\"1797091228\"",
       "last_successful_last_modified": "Sat, 12 Dec 2026 16:00:28 GMT",
-      "signal": "possible-source-update"
+      "signal": "unverified"
     },
     {
       "url": "https://www.ekab.gr/ekpedefsi/iek-ekav",
@@ -459,13 +459,13 @@
       "knowledge_ingestion_enabled": false,
       "ok": true,
       "http_status": 200,
-      "etag": "\"1797037642-gzip\"",
-      "last_modified": "Sat, 12 Dec 2026 01:07:22 GMT",
+      "etag": "\"1797115157\"",
+      "last_modified": "Sat, 12 Dec 2026 22:39:17 GMT",
       "final_url": "https://www.ema.europa.eu/en/medicines",
       "reason": "",
       "last_successful_probe": true,
-      "last_successful_etag": "\"1797037642-gzip\"",
-      "last_successful_last_modified": "Sat, 12 Dec 2026 01:07:22 GMT",
+      "last_successful_etag": "\"1797115157\"",
+      "last_successful_last_modified": "Sat, 12 Dec 2026 22:39:17 GMT",
       "signal": "possible-source-update"
     },
     {
@@ -503,12 +503,12 @@
       "ok": true,
       "http_status": 200,
       "etag": "",
-      "last_modified": "Thu, 17 Sep 2026 16:42:05 GMT",
+      "last_modified": "Sun, 06 Dec 2026 19:16:12 GMT",
       "final_url": "https://www.erc.edu/science-research/guidelines/guidelines-2025",
       "reason": "",
       "last_successful_probe": true,
       "last_successful_etag": "",
-      "last_successful_last_modified": "Thu, 17 Sep 2026 16:42:05 GMT",
+      "last_successful_last_modified": "Sun, 06 Dec 2026 19:16:12 GMT",
       "signal": "possible-source-update"
     },
     {
@@ -544,12 +544,12 @@
       "knowledge_ingestion_enabled": false,
       "ok": true,
       "http_status": 200,
-      "etag": "W/\"i6937jxp203tbq\"",
+      "etag": "W/\"mtxj3l3e5f3td5\"",
       "last_modified": "",
       "final_url": "https://www.hematology.org/resources/clinical-practice-guidelines",
       "reason": "",
       "last_successful_probe": true,
-      "last_successful_etag": "W/\"i6937jxp203tbq\"",
+      "last_successful_etag": "W/\"mtxj3l3e5f3td5\"",
       "last_successful_last_modified": "",
       "signal": "possible-source-update"
     },
@@ -587,14 +587,14 @@
       "knowledge_ingestion_enabled": false,
       "ok": true,
       "http_status": 200,
-      "etag": "\"cup71gwfy04q4g\"",
+      "etag": "\"16ejefog24q4g\"",
       "last_modified": "",
       "final_url": "https://www.msdmanuals.com/professional",
       "reason": "",
       "last_successful_probe": true,
-      "last_successful_etag": "\"cup71gwfy04q4g\"",
+      "last_successful_etag": "\"16ejefog24q4g\"",
       "last_successful_last_modified": "",
-      "signal": "no-confirmed-change"
+      "signal": "possible-source-update"
     },
     {
       "url": "https://www.msdmanuals.com/professional/health-topics",
@@ -608,14 +608,14 @@
       "knowledge_ingestion_enabled": false,
       "ok": true,
       "http_status": 200,
-      "etag": "\"10k24flf2p83ng7\"",
+      "etag": "\"kphubv7owq3ng7\"",
       "last_modified": "",
       "final_url": "https://www.msdmanuals.com/professional/health-topics",
       "reason": "",
       "last_successful_probe": true,
-      "last_successful_etag": "\"10k24flf2p83ng7\"",
+      "last_successful_etag": "\"kphubv7owq3ng7\"",
       "last_successful_last_modified": "",
-      "signal": "no-confirmed-change"
+      "signal": "possible-source-update"
     },
     {
       "url": "https://www.naemt.org/education/trauma-education/phtls",
@@ -714,12 +714,12 @@
       "knowledge_ingestion_enabled": false,
       "ok": true,
       "http_status": 200,
-      "etag": "\"6nqaehik5k2mno\"",
+      "etag": "\"zbumnl9xos2mno\"",
       "last_modified": "",
       "final_url": "https://www.nice.org.uk/guidance/published",
       "reason": "",
       "last_successful_probe": true,
-      "last_successful_etag": "\"6nqaehik5k2mno\"",
+      "last_successful_etag": "\"zbumnl9xos2mno\"",
       "last_successful_last_modified": "",
       "signal": "possible-source-update"
     },
@@ -823,12 +823,12 @@
       "ok": true,
       "http_status": 200,
       "etag": "",
-      "last_modified": "Sat, 12 Dec 2026 02:25:34 GMT",
+      "last_modified": "Sat, 12 Dec 2026 08:23:11 GMT",
       "final_url": "https://www.who.int/publications/who-guidelines",
       "reason": "",
       "last_successful_probe": true,
       "last_successful_etag": "",
-      "last_successful_last_modified": "Sat, 12 Dec 2026 02:25:34 GMT",
+      "last_successful_last_modified": "Sat, 12 Dec 2026 08:23:11 GMT",
       "signal": "possible-source-update"
     },
     {
@@ -892,7 +892,7 @@
       "last_successful_probe": true,
       "last_successful_etag": "",
       "last_successful_last_modified": "Fri, 11 Dec 2026 20:17:32 GMT",
-      "signal": "possible-source-update"
+      "signal": "no-confirmed-change"
     },
     {
       "url": "https://www.who.int/tools/triage",
@@ -913,7 +913,7 @@
       "last_successful_probe": true,
       "last_successful_etag": "",
       "last_successful_last_modified": "Sat, 12 Dec 2026 08:29:33 GMT",
-      "signal": "possible-source-update"
+      "signal": "no-confirmed-change"
     },
     {
       "url": "https://www.wolterskluwer.com/en/solutions/lippincott-medicine/medical-education/lippincott-connect/bates-guide-to-physical-examination",

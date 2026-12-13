@@ -23,6 +23,7 @@
 <p align="center">
   <a href="#-τι-περιέχει">Τι περιέχει</a> ·
   <a href="#-ξεκίνα-σε-1-λεπτό">Ξεκίνα</a> ·
+  <a href="#-ερώτηση-της-ημέρας">Ερώτηση ημέρας</a> ·
   <a href="#-τι-νέο">Τι νέο</a> ·
   <a href="#-συχνές-ερωτήσεις">Ερωτήσεις</a> ·
   <a href="#️-αρχιτεκτονική">Αρχιτεκτονική</a> ·
@@ -32,6 +33,8 @@
 <br>
 
 ## ✨ Τι περιέχει
+
+<p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(max-width: 700px)" srcset=".github/brand/showcase-narrow.png" /><img src=".github/brand/showcase.png" width="100%" alt="Η εφαρμογή στο κινητό: Αρχική, Πιστοποίηση ΕΟΠΠΕΠ, Φαρμακολογία, Ακρόαση" /></picture></a></p>
 
 <p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/stats-narrow.svg" /><img src="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/stats-wide.svg" width="100%" alt="Η ύλη σε αριθμούς: ερωτήσεις ΕΟΠΠΕΠ, ερωτήσεις ΣΑΕΚ, μαθήματα, σελίδες, ιατρικοί όροι" /></picture></a></p>
 
@@ -53,20 +56,6 @@
 </tr>
 </table>
 
-<p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(max-width: 700px)" srcset=".github/brand/showcase-narrow.png" /><img src=".github/brand/showcase.png" width="100%" alt="Η εφαρμογή στο κινητό: Αρχική, Πιστοποίηση ΕΟΠΠΕΠ, Φαρμακολογία, Ακρόαση" /></picture></a></p>
-
-### 🎯 Ερώτηση της ημέρας
-
-> **Πόσες από τις ερωτήσεις θα απαντούσες σωστά σήμερα;** Ξεκίνα από αυτή. Αλλάζει κάθε μέρα, η ίδια με την [ομάδα Telegram](https://t.me/ekab_spoudi).
-
-<p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/qotd-question-narrow.svg" /><img src="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/qotd-question-wide.svg" width="100%" alt="Ερώτηση της ημέρας με τέσσερις επιλογές" /></picture></a></p>
-
-<details>
-<summary><strong>👉 Δες τη σωστή απάντηση</strong></summary>
-<br>
-<p align="center"><picture><source media="(max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/qotd-answer-narrow.svg" /><img src="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/qotd-answer-wide.svg" width="100%" alt="Η σωστή απάντηση της ημέρας και το κεφάλαιο για διάβασμα" /></picture></p>
-</details>
-
 <details>
 <summary><strong>Τι άλλο κρύβει…</strong></summary>
 <br>
@@ -79,21 +68,33 @@
 
 </details>
 
+## 🎯 Ερώτηση της ημέρας
+
+> **Πόσες από τις ερωτήσεις θα απαντούσες σωστά σήμερα;** Ξεκίνα από αυτή. Αλλάζει κάθε μέρα, η ίδια με την [ομάδα Telegram](https://t.me/ekab_spoudi).
+
+<p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/qotd-question-narrow.svg" /><img src="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/qotd-question-wide.svg" width="100%" alt="Ερώτηση της ημέρας με τέσσερις επιλογές" /></picture></a></p>
+
+<details>
+<summary><strong>👉 Δες τη σωστή απάντηση</strong></summary>
+<br>
+<p align="center"><picture><source media="(max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/qotd-answer-narrow.svg" /><img src="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/qotd-answer-wide.svg" width="100%" alt="Η σωστή απάντηση της ημέρας και το κεφάλαιο για διάβασμα" /></picture></p>
+</details>
+
 ## 🚀 Ξεκίνα σε 1 λεπτό
 
 1. Άνοιξε την **[εφαρμογή](https://6d9757cmp5-creator.github.io/ekab-spoudi/)**.
 2. Στο κινητό: μενού του browser → **Προσθήκη στην αρχική οθόνη**.
 3. Διάλεξε ενότητα και ξεκίνα. Δεν κατεβάζεις τίποτα από store.
 
+## 🆕 Τι νέο
+
+<p align="center"><picture><source media="(max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/news-narrow.svg" /><img src="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/news-wide.svg" width="100%" alt="Τι νέο: η τρέχουσα έκδοση και οι τελευταίες αλλαγές" /></picture></p>
+
 ## 🏗️ [Αρχιτεκτονική](site/pages/source/project/arxitektoniki.html)
 
 Η διαδρομή της ύλης, από την πηγή μέχρι τον χρήστη:
 
 <p align="center"><picture><source media="(max-width: 700px)" srcset=".github/brand/architecture-flow-narrow.svg" /><img src=".github/brand/architecture-flow.svg" width="100%" alt="Πηγές → Έλεγχος → Ύλη → Εφαρμογή → Πύλες ελέγχου → Δημοσίευση → Χρήστης" /></picture></p>
-
-## 🆕 Τι νέο
-
-<p align="center"><picture><source media="(max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/news-narrow.svg" /><img src="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/news-wide.svg" width="100%" alt="Τι νέο: η τρέχουσα έκδοση και οι τελευταίες αλλαγές" /></picture></p>
 
 ## ❓ Συχνές ερωτήσεις
 
@@ -131,30 +132,22 @@
 
 **[Μπες στην ομάδα ΕΚΑΒ Σπουδή στο Telegram](https://t.me/ekab_spoudi)**: μία ερώτηση εξάσκησης κάθε μέρα με το κεφάλαιο για διάβασμα, οι νέες ενότητες της εφαρμογής μόλις βγουν, και υποενότητες για απορίες ύλης, ΕΟΠΠΕΠ, ΣΑΕΚ και πρακτικές δεξιότητες, όπου απαντούν συμφοιτητές. Δωρεάν, χωρίς διαφημίσεις: [τι θα βρεις εκεί](site/tools/telegram/README.md).
 
-## 🙏 Ευχαριστίες
-
-- Στους **σπουδαστές και διασώστες** της [ομάδας Telegram](https://t.me/ekab_spoudi) που ρωτούν, απαντούν και στέλνουν διορθώσεις.
-- Στους δημιουργούς **ανοιχτού υλικού**: 
-
-## ☕ Κέρασε έναν καφέ
-
-Αν σε βοήθησε, κέρασε έναν καφέ από **1 €**.
-
-<p align="center"><a href="https://paypal.me/cretapsyy"><img src=".github/brand/coffee.svg" width="560" alt="Κέρασε έναν καφέ, από 1 €" /></a></p>
-
-<p align="center">
-  <a href="https://paypal.me/cretapsyy/1EUR"><img src=".github/brand/tip-1.svg" height="40" alt="Εσπρέσο 1 €" /></a>
-  <a href="https://paypal.me/cretapsyy/2EUR"><img src=".github/brand/tip-2.svg" height="40" alt="Διπλός εσπρέσο 2 €" /></a>
-  <a href="https://paypal.me/cretapsyy/3EUR"><img src=".github/brand/tip-3.svg" height="40" alt="Φρέντο 3 €" /></a>
-  <a href="https://paypal.me/cretapsyy/5EUR"><img src=".github/brand/tip-5.svg" height="40" alt="Καφές και κουλούρι 5 €" /></a>
-</p>
-
 ## 🤝 Συνεισφορά
 
-Βρήκες λάθος στην ύλη ή έχεις ιδέα; Άνοιξε ένα [issue](https://github.com/6d9757cmp5-creator/ekab-spoudi/issues). Πριν από αλλαγή κώδικα διάβασε τους [κανόνες συνεισφοράς](.github/CONTRIBUTING.md).
+Το ΕΚΑΒ Σπουδή μεγαλώνει με όσους το χρησιμοποιούν. Δεν χρειάζεται να γράφεις κώδικα. Διάλεξε έναν τρόπο:
+
+<table>
+<tr>
+<td align="center" width="25%"><a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/issues"><b>🐞<br>Ανέφερε λάθος</b></a><br><sub><code>/λάθος</code> στο bot ή ένα issue</sub></td>
+<td align="center" width="25%"><a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/issues"><b>💡<br>Πρότεινε ιδέα</b></a><br><sub>Τι θα σε βοηθούσε στη μελέτη;</sub></td>
+<td align="center" width="25%"><a href="https://t.me/ekab_spoudi"><b>📣<br>Μοιράσου το</b></a><br><sub>Στείλε το σε έναν συμφοιτητή</sub></td>
+<td align="center" width="25%"><a href="#-κέρασε-έναν-καφέ"><b>☕<br>Κέρασε καφέ</b></a><br><sub>Από 1 €, με ένα πάτημα</sub></td>
+</tr>
+</table>
+
+Για αλλαγές στον κώδικα ή στην ύλη, ξεκίνα από τους κανόνες:
 
 <p align="center">
-  <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/issues"><img src=".github/brand/btn-issue.svg" height="44" alt="Ανέφερε λάθος" /></a>
   <a href=".github/CONTRIBUTING.md"><img src=".github/brand/btn-rules.svg" height="44" alt="Κανόνες συνεισφοράς" /></a>
   <a href="SECURITY.md"><img src=".github/brand/btn-security.svg" height="44" alt="Ασφάλεια" /></a>
   <a href="LICENSE"><img src=".github/brand/btn-license.svg" height="44" alt="Όροι χρήσης" /></a>
@@ -180,6 +173,26 @@
 <p align="center"><a href="site/pages/source/project/arxitektoniki.html" title="Κάλυψη παραπομπών, όχι πλήρης επιστημονική επικύρωση"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F6d9757cmp5-creator%2Fekab-spoudi%2Fautomation%2Fstatus-badges%2Fbadges%2Fmaterial.json&amp;style=flat-square&amp;cacheSeconds=300" alt="Ύλη: κάλυψη παραπομπών στα κρίσιμα σημεία" /></a></p>
 
 </details>
+
+## ☕ Κέρασε έναν καφέ
+
+Η ύλη και τα εργαλεία μένουν **δωρεάν για όλους**. Αν σε βοήθησε σε μια εξέταση ή σε μια βάρδια, ένας καφές στηρίζει τη συνέχεια: νέα ύλη, διορθώσεις, νέα εργαλεία.
+
+<p align="center"><a href="https://paypal.me/cretapsyy"><img src=".github/brand/coffee.svg" width="560" alt="Κέρασε έναν καφέ, από 1 €" /></a></p>
+
+<p align="center"><sub>Διάλεξε το κέρασμά σου</sub></p>
+
+<p align="center">
+  <a href="https://paypal.me/cretapsyy/1EUR"><img src=".github/brand/tip-1.svg" height="40" alt="Εσπρέσο 1 €" /></a>
+  <a href="https://paypal.me/cretapsyy/2EUR"><img src=".github/brand/tip-2.svg" height="40" alt="Διπλός εσπρέσο 2 €" /></a>
+  <a href="https://paypal.me/cretapsyy/3EUR"><img src=".github/brand/tip-3.svg" height="40" alt="Φρέντο 3 €" /></a>
+  <a href="https://paypal.me/cretapsyy/5EUR"><img src=".github/brand/tip-5.svg" height="40" alt="Καφές και κουλούρι 5 €" /></a>
+</p>
+
+## 🙏 Ευχαριστίες
+
+- Στους **σπουδαστές και διασώστες** της [ομάδας Telegram](https://t.me/ekab_spoudi) που ρωτούν, απαντούν και στέλνουν διορθώσεις.
+- Στους δημιουργούς **ανοιχτού υλικού**: 
 
 > [!IMPORTANT]
 > Εκπαιδευτικό υλικό, όχι κλινική οδηγία. 

@@ -25,10 +25,8 @@
 
 
 <p align="center"><strong>Μελέτη και επανάληψη στην προνοσοκομειακή φροντίδα</strong><br>
-Δωρεάν, ανεξάρτητο εκπαιδευτικό βοήθημα για σπουδαστές και εν ενεργεία διασώστες.</p>
-
-
-Προετοιμασία για τις εξετάσεις ΕΟΠΠΕΠ, εξάσκηση με σενάρια και επανάληψη δεξιοτήτων.
+Δωρεάν, ανεξάρτητο εκπαιδευτικό βοήθημα για σπουδαστές και εν ενεργεία διασώστες.<br>
+Προετοιμασία για τις εξετάσεις ΕΟΠΠΕΠ, εξάσκηση με σενάρια και επανάληψη δεξιοτήτων.</p>
 
 <p align="center">
   <a href="site/content/eoppep/priority-questions.json"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2F6d9757cmp5-creator.github.io%2Fekab-spoudi%2Freadme-stats.json&amp;query=%24.eoppep&amp;label=%CE%95%CE%9F%CE%A0%CE%A0%CE%95%CE%A0&amp;suffix=%20%CE%B5%CF%81%CF%89%CF%84%CE%AE%CF%83%CE%B5%CE%B9%CF%82&amp;color=c62828&amp;style=flat-square&amp;cacheSeconds=3600" alt="ΕΟΠΠΕΠ: ερωτήσεις (αυτόματη μέτρηση)" /></a>

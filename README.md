@@ -1,6 +1,6 @@
 <p align="center">
-  <img src=".github/brand/ekab-spoudi.svg" width="96" height="96" alt="Βιβλίο και παλμός" />
-  <img src=".github/brand/ekab-prehospital.svg" width="96" height="96" alt="Προνοσοκομειακή φροντίδα στην Ελλάδα" />
+
+
 </p>
 
 <h1 align="center">ΕΚΑΒ Σπουδή</h1>

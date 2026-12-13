@@ -132,7 +132,7 @@ export async function prepare(input, output=path.join(root,'.local','bundles')) 
     return {id,destination,status:manifest.status,routing:manifest.routing};
   } finally {
     await lock.close(); await rm(lockPath,{force:true});
-    if(staging) { const target=path.resolve(staging); if(!target.startsWith(output+path.sep) || !path.basename(target).startsWith('.preparing-')) throw Error('Unsafe cleanup target'); await rm(target,{recursive:true,force:true}); }
+    if(staging) { const target=path.resolve(staging); if(target.startsWith(output+path.sep) && path.basename(target).startsWith('.preparing-')) await rm(target,{recursive:true,force:true}); else { console.error('Unsafe cleanup target, left in place: '+target); process.exitCode=1; } }
   }
 }
 export async function verify(bundle) {

@@ -53,7 +53,7 @@ export function collectFacts(root = '.') {
   const flows = existsSync(workflows)
     ? readdirSync(workflows).filter(name => /\.ya?ml$/.test(name)).map(name => readFileSync(join(workflows, name), 'utf8'))
     : [];
-  const scheduled = pattern => flows.some(text => /^\s*schedule:/m.test(text) && pattern.test(text));
+  const scheduled = pattern => flows.some(text => /^[ \t]*schedule:/m.test(text) && pattern.test(text));
 
   return {
     counts: {

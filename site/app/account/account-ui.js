@@ -210,7 +210,7 @@ export function initAccountUI() {
       let deleted = false;
       try {
         const { jwt } = await account.createJWT();
-        const endpoint = String(window.EkabAIConfig?.workerUrl || '').replace(/\/+$/, '');
+        const endpoint = (url => { while (url.endsWith('/')) url = url.slice(0, -1); return url; })(String(window.EkabAIConfig?.workerUrl || ''));
         if (endpoint) { const r = await fetch(endpoint + '/account/delete', { method: 'POST', headers: { 'X-Appwrite-JWT': jwt } }); deleted = r.ok; }
       } catch {}
       if (!deleted) await account.updateStatus();
@@ -307,7 +307,7 @@ export function initAccountUI() {
     }
     if (params.has('login') || sessionHint() !== 'none') account.get().then(value => {
       sessionHint('yes');
-      user = value; paint(); attachSync();
+      user = value; paint(); void attachSync();
       if (params.get('login') === 'success') dialog.showModal();
     }).catch(error => {
       if (error?.code === 401) sessionHint('none');

@@ -160,8 +160,8 @@ function renderQuestion(host,q,onResolved){
   const btn=document.createElement('button');btn.type='button';btn.className='b-btn';btn.textContent='Έλεγξε';
   inp.addEventListener('input',()=>{err.hidden=true;err.textContent='';inp.removeAttribute('aria-invalid');});
   btn.addEventListener('click',()=>{
-   const raw=inp.value.trim().replace(',','.'),val=parseFloat(raw);
-   if(raw===''||!isFinite(val)){err.hidden=false;err.innerHTML='<span role="img" aria-label="Σφάλμα">⚠</span> Γράψε έναν αριθμό.';inp.setAttribute('aria-invalid','true');inp.focus();return;}
+   const raw=inp.value.trim().replace(',','.'),val=Number.parseFloat(raw);
+   if(raw===''||!Number.isFinite(val)){err.hidden=false;err.innerHTML='<span role="img" aria-label="Σφάλμα">⚠</span> Γράψε έναν αριθμό.';inp.setAttribute('aria-invalid','true');inp.focus();return;}
    inp.disabled=true;btn.disabled=true;
    const tol=q.tol!=null?q.tol:(q.tolPct!=null?Math.abs(q.answer)*q.tolPct/100:Math.max(Math.abs(q.answer)*0.01,1e-9));
    const correct=Math.abs(val-q.answer)<=tol;
@@ -361,7 +361,7 @@ function renderReader(id){
 function routeLearn(){const id=location.hash.slice(1);if(id&&findLesson(id))renderReader(id);else renderLearnList()}
 
 /* ---- Ερωτήσεις: pick a set, then one question at a time via runQuiz ---- */
-function unlockLevel(n){try{const k='ekab.gs.unlocked',cur=+(localStorage.getItem(k)||0);if(n>cur)localStorage.setItem(k,String(n));}catch(e){}}
+function unlockLevel(n){try{const k='ekab.gs.unlocked',cur= +(localStorage.getItem(k)||0);if(n>cur)localStorage.setItem(k,String(n));}catch(e){}}
 function renderExamPicker(){
  const root=$('exam');root.innerHTML='';
  const p=document.createElement('p');p.className='gs-h3';p.textContent='Διάλεξε σετ ερωτήσεων';root.append(p);

@@ -404,6 +404,9 @@ function api(token) {
   };
 }
 
+// What Telegram or an error sends back is printed on one line, so it cannot add fake lines to the log.
+const oneLine = value => String(value ?? '').replace(/[\r\n\u2028\u2029]+/g, ' ');
+
 async function main() {
   const [mode] = process.argv.slice(2).filter(a => !a.startsWith('--'));
   const dry = process.argv.includes('--dry-run');
@@ -427,10 +430,10 @@ async function main() {
     const me = await call('getMe');
     console.log(me.is_bot ? 'Bot: το token είναι έγκυρο.' : 'Το token δεν ανήκει σε bot.');
     const chat = await call('getChat', { chat_id: channel });
-    console.log(`Κανάλι: τύπος=${chat.type}, τίτλος=${chat.title||'—'}`);
+    console.log(`Κανάλι: τύπος=${chat.type}, τίτλος=${oneLine(chat.title||'—')}`);
     console.log(`Ομάδα: ${chat.is_forum ? 'με υποενότητες' : 'ΧΩΡΙΣ υποενότητες (Topics)'}`);
     if (chat.linked_chat_id) {
-      console.log(`Discussion group: ΣΥΝΔΕΔΕΜΕΝΗ (linked_chat_id=${chat.linked_chat_id}) ✅`);
+      console.log(`Discussion group: ΣΥΝΔΕΔΕΜΕΝΗ (linked_chat_id=${oneLine(chat.linked_chat_id)}) ✅`);
       console.log('Τα posts έχουν αυτόματα κουμπί Comments — τα σχόλια πηγαίνουν σε thread, όχι στο κανάλι.');
     } else {
       console.log('Discussion group: ΔΕΝ υπάρχει ❌');
@@ -442,12 +445,12 @@ async function main() {
     // What Telegram itself has registered, not what we think we sent: this is the list a student sees
     // when they type "/". A client can show a stale copy, so the server's answer is the one that counts.
     const registered = await call('getMyCommands');
-    console.log(`Εντολές στο Telegram (${registered.length}): ${registered.map(c => '/' + c.command + (c.is_ephemeral ? ' (ιδιωτική)' : '')).join(', ')}`);
+    console.log(oneLine(`Εντολές στο Telegram (${registered.length}): ${registered.map(c => '/' + c.command + (c.is_ephemeral ? ' (ιδιωτική)' : '')).join(', ')}`));
     const menu = await call('getChatMenuButton');
-    console.log(`Κουμπί μενού: ${menu && menu.type}${menu && menu.text ? ' — ' + menu.text : ''}`);
+    console.log(oneLine(`Κουμπί μενού: ${menu && menu.type}${menu && menu.text ? ' — ' + menu.text : ''}`));
     const wh = await call('getWebhookInfo');
-    console.log(`Webhook URL: ${wh.url || '(κενό — δεν έχει οριστεί)'}`);
-    console.log(`Webhook pending: ${wh.pending_update_count ?? 0}`);
+    console.log(`Webhook URL: ${oneLine(wh.url || '(κενό — δεν έχει οριστεί)')}`);
+    console.log(`Webhook pending: ${oneLine(wh.pending_update_count ?? 0)}`);
     if (wh.last_error_message) {
       /* Το Telegram κρατά το τελευταίο σφάλμα για πάντα, ακόμα κι όταν έχει διορθωθεί. Χωρίς την ώρα του
          δεν ξεχωρίζεις ένα σφάλμα που συμβαίνει τώρα από ένα που λύθηκε πριν από μέρες. */
@@ -455,7 +458,7 @@ async function main() {
       const hoursAgo = when ? Math.round((Date.now() - when.getTime()) / 3600000) : null;
       const age = when ? `${when.toISOString().replace('T', ' ').slice(0, 16)} UTC, πριν από ${hoursAgo} ώρες` : 'άγνωστη ώρα';
       const live = hoursAgo !== null && hoursAgo < 1 && wh.pending_update_count > 0;
-      console.log(`Webhook τελευταίο σφάλμα: ${wh.last_error_message} (${age}) — ${live ? 'ΣΥΜΒΑΙΝΕΙ ΤΩΡΑ' : 'παλιό, το bot απαντά κανονικά'}`);
+      console.log(`Webhook τελευταίο σφάλμα: ${oneLine(wh.last_error_message)} (${age}) — ${live ? 'ΣΥΜΒΑΙΝΕΙ ΤΩΡΑ' : 'παλιό, το bot απαντά κανονικά'}`);
     } else {
       console.log('Webhook: κανένα σφάλμα καταγεγραμμένο.');
     }
@@ -470,7 +473,7 @@ async function main() {
       message_thread_id: topic,
       text: '🧪 Δοκιμαστικό μήνυμα — το bot λειτουργεί! Απάντησε /help ή /site για να ελέγξεις τις εντολές.',
     });
-    console.log(r.message_id ? `✅ Στάλθηκε (message_id=${r.message_id})` : `❌ Αποτυχία: ${JSON.stringify(r)}`);
+    console.log(oneLine(r.message_id ? `✅ Στάλθηκε (message_id=${r.message_id})` : `❌ Αποτυχία: ${JSON.stringify(r)}`));
     return;
   }
 
@@ -497,7 +500,7 @@ async function main() {
       await call('setMyCommands', { commands: BOT_COMMANDS, ...(scope ? { scope } : {}) });
     }
     const registered = await call('getMyCommands');
-    console.log(`commands: καταχωρίστηκαν ${registered.length}: ${registered.map(c => '/' + c.command).join(' ')}`);
+    console.log(oneLine(`commands: καταχωρίστηκαν ${registered.length}: ${registered.map(c => '/' + c.command).join(' ')}`));
     // Ό,τι βλέπει πραγματικά ένα ελληνικό κινητό μέσα στην ομάδα — ο μόνος έλεγχος που μετράει.
     const inGreekGroup = await call('getMyCommands', { scope: { type: 'all_group_chats' }, language_code: 'el' });
     console.log(`commands: σε ελληνικό κινητό μέσα σε ομάδα → ${inGreekGroup.length ? inGreekGroup.map(c => '/' + c.command).join(' ') : 'καμία ξεχωριστή λίστα, ισχύει η γενική'}`);
@@ -510,7 +513,7 @@ async function main() {
     if (dry || !ready) { console.log('dry-run: δεν έγινε καμία αλλαγή.'); return; }
     // Διαβάζει το user_id από --user-id=<id> ή MAKE_ADMIN_USER_ID
     const userIdArg = process.argv.find(a => a.startsWith('--user-id='));
-    const userId = userIdArg ? parseInt(userIdArg.split('=')[1], 10) : parseInt(process.env.MAKE_ADMIN_USER_ID || '', 10);
+    const userId = userIdArg ? Number.parseInt(userIdArg.split('=')[1], 10) : Number.parseInt(process.env.MAKE_ADMIN_USER_ID || '', 10);
     if (!userId) {
       console.error('Χρειάζεται το Telegram user ID. Δώσε --user-id=<id> ή MAKE_ADMIN_USER_ID=<id>.');
       console.error('Για να μάθεις το ID σου: στείλε /myid στον @ekab_spoudi_bot στο Telegram.');
@@ -525,8 +528,8 @@ async function main() {
         can_invite_users: true, can_change_info: true,
       }),
     })).json();
-    if (!promote.ok) { console.error('promoteChatMember απέτυχε:', promote.description); process.exit(1); }
-    console.log(`✅ user_id=${userId} είναι τώρα διαχειριστής του καναλιού.`);
+    if (!promote.ok) { console.error('promoteChatMember απέτυχε:', oneLine(promote.description)); process.exit(1); }
+    console.log(`✅ user_id=${oneLine(userId)} είναι τώρα διαχειριστής του καναλιού.`);
     return;
   }
 
@@ -546,7 +549,7 @@ async function main() {
       body: JSON.stringify({ url: webhookUrl, secret_token: secret, allowed_updates: ['message', 'inline_query'] }),
     });
     const out = await r.json();
-    if (!out.ok) { console.error('setWebhook απέτυχε:', out.description || out.error_code); process.exit(1); }
+    if (!out.ok) { console.error('setWebhook απέτυχε:', oneLine(out.description || out.error_code)); process.exit(1); }
     console.log('webhook: καταχωρίστηκε επιτυχώς. Ο bot απαντάει τώρα ζωντανά στις /site /quiz /help.');
     return;
   }

@@ -159,9 +159,12 @@ def fallback_chapters(home):
             data, _ = get(url)
             # Extract article / entry-content rather than site navigation.
             document = data.decode("utf-8", errors="replace")
-            found = re.search(r'<(?:div|section|article)[^>]*class="[^"]*(?:entry-content|chapter-content)[^"]*"[^>]*>(.*?)(?:</(?:article|section)>|<div[^>]*class="[^"]*(?:entry-footer|chapter-footer))',document,flags=re.S|re.I)
-            if found:
-                document = found.group(1)
+            # The content starts after its opening tag and ends at the first closing article/section or footer.
+            start = re.search(r'<(?:div|section|article)\b[^<>]*\bclass="[^"<>]*(?:entry-content|chapter-content)[^"<>]*"[^<>]*>',document,flags=re.I)
+            if start:
+                end = re.compile(r'</(?:article|section)>|<div\b[^<>]*\bclass="[^"<>]*(?:entry-footer|chapter-footer)',re.I).search(document,start.end())
+                if end:
+                    document = document[start.end():end.start()]
             txt, heading = text_from_xhtml(document.encode("utf-8"))
             return (f"chapter/{i:04d}", heading or url.rsplit("/",2)[-2], txt, url)
         except Exception as e:

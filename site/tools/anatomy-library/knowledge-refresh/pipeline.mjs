@@ -17,7 +17,7 @@ export function aiEnabled(env={}){
 }
 export function extractAbstract(xml){
  const fragments=[...String(xml||'').matchAll(/<AbstractText(?:\s[^>]*)?>([\s\S]*?)<\/AbstractText>/gi)];
- const decode=s=>s.replace(/<[^>]*>/g,' ').replace(/&(?:lt|gt|amp|quot|apos|#39);/g,e=>({'&lt;':'<','&gt;':'>','&amp;':'&','&quot;':'"','&apos;':"'",'&#39;':"'"}[e]||e));
+ const decode=s=>s.replace(/<[^<>]*>/g,' ').replace(/&(?:lt|gt|amp|quot|apos|#39);/g,e=>({'&lt;':'<','&gt;':'>','&amp;':'&','&quot;':'"','&apos;':"'",'&#39;':"'"}[e]||e));
  return clean(fragments.map(f=>decode(f[1])).join(' '),2400);
 }
 /**

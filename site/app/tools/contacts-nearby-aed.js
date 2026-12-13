@@ -163,7 +163,7 @@
       }
       currentLocation = { lat, lon };
       if (loaded) render();
-      else if (!loading) loadPositions();
+      else if (!loading) void loadPositions();
     }, () => {
       button.disabled = false;
       msg('Δεν δόθηκε άδεια τοποθεσίας ή ο εντοπισμός απέτυχε. Ο χάρτης παραμένει διαθέσιμος χωρίς GPS.', true);
@@ -177,5 +177,5 @@
       if (permission.state === 'granted') locate();
     }).catch(() => {});
   }
-  loadPositions();
+  void loadPositions();
 })();

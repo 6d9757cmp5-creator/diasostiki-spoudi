@@ -9,7 +9,7 @@ export function stable(value) {
   if (value === undefined) return 'null';
   if (value === null || typeof value !== 'object') return JSON.stringify(value);
   if (Array.isArray(value)) return '[' + value.map(stable).join(',') + ']';
-  return '{' + Object.keys(value).sort().map(k => JSON.stringify(k)+':'+stable(value[k])).join(',') + '}';
+  return '{' + Object.keys(value).sort((a, b) => (a > b) - (a < b)).map(k => JSON.stringify(k)+':'+stable(value[k])).join(',') + '}';
 }
 export function validValue(key, value) {
   let match;
@@ -101,7 +101,7 @@ function mergeExam(a, b) {
 
 export function mergeEntry(key,a,b) {
   if (!a) return b;if(!b)return a;
-  const retired=[...new Set([...(a.retired||[]),...(b.retired||[])])].sort();
+  const retired=[...new Set([...(a.retired||[]),...(b.retired||[])])].sort((x,y)=>(String(x)>String(y))-(String(x)<String(y)));
   const ad=dominates(a.clock,b.clock),bd=dominates(b.clock,a.clock);
   // A device with a shorter seminar record must not erase learning already
   // present on the other device, even when its write is causally newer.
@@ -138,12 +138,12 @@ export function mergeEntry(key,a,b) {
   else if(key.startsWith('n:')&&a.v&&b.v) {
     // Distinct offline edits to the same personal note retain both texts,
     // rather than silently discarding someone's work.
-    const pieces=[...new Set([a.v.body,b.v.body].filter(Boolean).flatMap(x=>x.split(DRAFT_SEPARATOR)))].sort();
+    const pieces=[...new Set([a.v.body,b.v.body].filter(Boolean).flatMap(x=>x.split(DRAFT_SEPARATOR)))].sort((x,y)=>(x>y)-(x<y));
     const combined=pieces.join(DRAFT_SEPARATOR);
     v={...winner.v,body:combined.length<=8000?combined:winner.v.body};
   }
   else if(/:(?:draft|sosNotes|readerNotes)$/.test(key)) {
-    const parts=[...new Set([a.v,b.v].filter(x=>x!==null&&x!=='').flatMap(x=>x.split(DRAFT_SEPARATOR)))].sort();
+    const parts=[...new Set([a.v,b.v].filter(x=>x!==null&&x!=='').flatMap(x=>x.split(DRAFT_SEPARATOR)))].sort((x,y)=>(x>y)-(x<y));
     v=parts.join(DRAFT_SEPARATOR);
   } else if(key.endsWith(':reviewHistory')) {
     const events=[...(a.v||[]),...(b.v||[])];v=[...new Map(events.map(e=>[stable(e),e])).values()].sort((x,y)=>Date.parse(x.at)-Date.parse(y.at)||x.result.localeCompare(y.result)).slice(-72);

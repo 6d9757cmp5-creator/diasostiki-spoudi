@@ -75,8 +75,8 @@ export function canonicalLearnerProfile(storage,{scheduler=null,now=new Date()}=
    status:repeatedAssessmentItems?'partial-evidence':'insufficient-evidence',
    repeatedAssessmentItems,
    correctEvidenceItems,
-   eopNeedsReview:Object.freeze(eopNeedsReview.sort()),
-   saekNeedsReview:Object.freeze(saekNeedsReview.sort()),
+   eopNeedsReview:Object.freeze(eopNeedsReview.sort((a, b) => (String(a) > String(b)) - (String(a) < String(b)))),
+   saekNeedsReview:Object.freeze(saekNeedsReview.sort((a, b) => (String(a) > String(b)) - (String(a) < String(b)))),
    limitations:'Η ανάγνωση ή μεμονωμένη απάντηση δεν αποδεικνύει κατάκτηση γνώσης ή κλινικής δεξιότητας.'
   })
  });

@@ -6,7 +6,7 @@
 export function checkString(data) {
   return Object.keys(data)
     .filter(key => key !== 'hash')
-    .sort()
+    .sort((a, b) => (a > b) - (a < b)) // byte order, as Telegram signs it
     .map(key => `${key}=${data[key]}`)
     .join('\n');
 }

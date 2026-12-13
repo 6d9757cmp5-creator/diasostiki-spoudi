@@ -16,7 +16,8 @@ if(isHome||isSaek||isEop){
    const node=document.createElement(tag);if(className)node.className=className;
    if(label)node.textContent=label;return node;
   };
-  const number=v=>String(Math.max(0,Math.trunc(v||0))).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+  // 12345 → 12.345
+  const number=v=>{const s=String(Math.max(0,Math.trunc(v||0)));let out='';for(let i=0;i<s.length;i++){if(i&&(s.length-i)%3===0)out+='.';out+=s[i];}return out;};
   // Same canonical, read-only evidence view used by the ATLA assistant.
   function snapshot(){
    try{return canonicalLearnerProfile(localStorage,{scheduler:window.EkabStudyScheduler}).stats;}

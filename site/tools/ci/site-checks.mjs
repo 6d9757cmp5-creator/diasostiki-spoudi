@@ -50,7 +50,7 @@ const pages=files.filter(f=>f.endsWith('.html')&&!/(^|\/)(pr6-images-preview)\.h
 const ATTR=/\b(?:href|src)\s*=\s*["']([^"'<>{}$]+)["']/gi;
 let refs=0;
 for(const page of pages){
- const html=readFileSync(page,'utf8').replace(/<!--[\s\S]*?-->/g,'').replace(/<script\b[^>]*>(?!\s*<\/script>)[\s\S]*?<\/script>/gi,m=>/^<script[^>]*\bsrc=/i.test(m)?m.replace(/>[\s\S]*$/,'>'):'');
+ const html=readFileSync(page,'utf8').replace(/<!--[\s\S]*?-->/g,'').replace(/<script\b[^>]*>(?!\s*<\/script>)[\s\S]*?<\/script>/gi,m=>/^<script[^>]*\bsrc=/i.test(m)?m.slice(0,m.indexOf('>')+1):'');
  for(const [,url] of html.matchAll(ATTR)){
   if(/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(url))continue;      // external, data:, mailto:, anchors
   const path=decodeURI(url.split(/[?#]/)[0]);if(!path)continue;

@@ -11,7 +11,7 @@ export const client = new Client()
 export const cloudFeatures = Object.freeze({ googleLogin: true, telegramLogin: true, sync: true });
 
 let startup;
-export let connectionStatus = Object.freeze({ state: 'idle' });
+let connectionStatus = Object.freeze({ state: 'idle' });
 function report(state) {
   connectionStatus = Object.freeze({ state });
   const messages = {

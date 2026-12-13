@@ -59,20 +59,25 @@ jobs:
         run: node --test site/tools/telegram/post.test.mjs site/tools/telegram/content.test.mjs site/tools/telegram/setup.test.mjs
       - name: Load quiz state from state branch
         run: |
-          curl -sf -H "Authorization: token ${{ github.token }}" \
-            "https://api.github.com/repos/${{ github.repository }}/contents/site/tools/telegram/quiz-state.json?ref=state" \
-            | python3 -c "import sys,json,base64;d=json.load(sys.stdin);open('site/tools/telegram/quiz-state.json','wb').write(base64.b64decode(d.get('content','e30=')))" \
-          && git add site/tools/telegram/quiz-state.json || true
+          # Only data comes back: jq reads the JSON and base64 decodes the file, nothing downloaded is run.
+          if state=$(curl -sf -H "Authorization: token ${{ github.token }}" \
+            "https://api.github.com/repos/${{ github.repository }}/contents/site/tools/telegram/quiz-state.json?ref=state"); then
+            printf '%s' "$state" | jq -r '.content // "e30="' | base64 -d > site/tools/telegram/quiz-state.json && git add site/tools/telegram/quiz-state.json || true
+          fi
       - name: Load countdown state from state branch
         run: |
-          curl -sf -H "Authorization: token ${{ github.token }}" \
-            "https://api.github.com/repos/${{ github.repository }}/contents/site/tools/telegram/countdown-state.json?ref=state" \
-            | python3 -c "import sys,json,base64;d=json.load(sys.stdin);open('site/tools/telegram/countdown-state.json','wb').write(base64.b64decode(d.get('content','e30=')))" || true
+          # Only data comes back: jq reads the JSON and base64 decodes the file, nothing downloaded is run.
+          if state=$(curl -sf -H "Authorization: token ${{ github.token }}" \
+            "https://api.github.com/repos/${{ github.repository }}/contents/site/tools/telegram/countdown-state.json?ref=state"); then
+            printf '%s' "$state" | jq -r '.content // "e30="' | base64 -d > site/tools/telegram/countdown-state.json || true
+          fi
       - name: Load theme state from state branch
         run: |
-          curl -sf -H "Authorization: token ${{ github.token }}" \
-            "https://api.github.com/repos/${{ github.repository }}/contents/site/tools/telegram/theme-state.json?ref=state" \
-            | python3 -c "import sys,json,base64;d=json.load(sys.stdin);open('site/tools/telegram/theme-state.json','wb').write(base64.b64decode(d.get('content','e30=')))" || true
+          # Only data comes back: jq reads the JSON and base64 decodes the file, nothing downloaded is run.
+          if state=$(curl -sf -H "Authorization: token ${{ github.token }}" \
+            "https://api.github.com/repos/${{ github.repository }}/contents/site/tools/telegram/theme-state.json?ref=state"); then
+            printf '%s' "$state" | jq -r '.content // "e30="' | base64 -d > site/tools/telegram/theme-state.json || true
+          fi
       - name: Post
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -112,7 +117,7 @@ jobs:
             content=$(base64 -w0 site/tools/telegram/countdown-state.json)
             sha=$(curl -sf -H "Authorization: token ${{ github.token }}" \
               "https://api.github.com/repos/${{ github.repository }}/contents/site/tools/telegram/countdown-state.json?ref=state" \
-              | python3 -c "import sys,json; print(json.load(sys.stdin).get('sha',''))" 2>/dev/null || echo "")
+              | jq -r '.sha // ""' 2>/dev/null || echo "")
             body="{\"message\":\"Telegram: αντίστροφη μέτρηση [skip ci]\",\"content\":\"$content\",\"branch\":\"state\""
             [ -n "$sha" ] && body="$body,\"sha\":\"$sha\""
             body="$body}"
@@ -130,7 +135,7 @@ jobs:
             content=$(base64 -w0 site/tools/telegram/theme-state.json)
             sha=$(curl -sf -H "Authorization: token ${{ github.token }}" \
               "https://api.github.com/repos/${{ github.repository }}/contents/site/tools/telegram/theme-state.json?ref=state" \
-              | python3 -c "import sys,json; print(json.load(sys.stdin).get('sha',''))" 2>/dev/null || echo "")
+              | jq -r '.sha // ""' 2>/dev/null || echo "")
             body="{\"message\":\"Telegram: θέμα της εβδομάδας [skip ci]\",\"content\":\"$content\",\"branch\":\"state\""
             [ -n "$sha" ] && body="$body,\"sha\":\"$sha\""
             body="$body}"
@@ -148,7 +153,7 @@ jobs:
             content=$(base64 -w0 site/tools/telegram/quiz-state.json)
             sha=$(curl -sf -H "Authorization: token ${{ github.token }}" \
               "https://api.github.com/repos/${{ github.repository }}/contents/site/tools/telegram/quiz-state.json?ref=state" \
-              | python3 -c "import sys,json; print(json.load(sys.stdin).get('sha',''))" 2>/dev/null || echo "")
+              | jq -r '.sha // ""' 2>/dev/null || echo "")
             body="{\"message\":\"Telegram: η ερώτηση της ημέρας που μόλις στάλθηκε [skip ci]\",\"content\":\"$content\",\"branch\":\"state\""
             [ -n "$sha" ] && body="$body,\"sha\":\"$sha\""
             body="$body}"

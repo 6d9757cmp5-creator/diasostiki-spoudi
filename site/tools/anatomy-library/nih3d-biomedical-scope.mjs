@@ -31,7 +31,7 @@ const approvedLabels=new Set(['public domain','cc by 4.0','cc0 1.0']);
 export function biomedicalScope(entry){
   if(!entry||!Number.isSafeInteger(Number(entry.entryId??entry.id)))throw Error('Invalid NIH source identity');
   const id=Number(entry.entryId??entry.id),category=String(entry.category??'');
-  const text=String(entry.title??'')+' '+String(entry.description??'').replace(/<[^>]*>/g,' ');
+  const text=String(entry.title??'')+' '+String(entry.description??'').replace(/<[^<>]*>/g,' ');
   const signals=domainPatterns.filter(([,p])=>p.test(text)).map(([name])=>name);
   const licenseLabel=String(entry.license??entry.licenseRaw??'').trim();
   const files=Array.isArray(entry.files)?entry.files:[];

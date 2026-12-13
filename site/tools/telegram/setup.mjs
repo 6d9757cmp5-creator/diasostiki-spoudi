@@ -191,7 +191,7 @@ export async function updateCountdownPin(call, chat, examDate, date, state, exam
       return 'countdown updated';
     } catch (e) {
       // The message was deleted by hand: a new one is posted below.
-      console.log(`countdown message gone (${e.message}), posting a new one`);
+      console.log(`countdown message gone (${oneLine(e.message)}), posting a new one`);
     }
   }
   const sent = await call('sendMessage', { chat_id: chat, message_thread_id: examsThread, text, link_preview_options: { is_disabled: true }, disable_notification: true });
@@ -230,7 +230,7 @@ export async function updateThemePin(call, chat, rotation, week, state, announce
       return 'theme updated';
     } catch (e) {
       // Someone deleted it by hand: a new one is posted below.
-      console.log(`theme message gone (${e.message}), posting a new one`);
+      console.log(`theme message gone (${oneLine(e.message)}), posting a new one`);
     }
   }
   const sent = await call('sendMessage', { chat_id: chat, message_thread_id: announcementsThread, text, link_preview_options: { is_disabled: true }, disable_notification: true });
@@ -373,6 +373,9 @@ function api(token) {
   };
 }
 
+// What Telegram or an error sends back is printed on one line, so it cannot add fake lines to the log.
+const oneLine = value => String(value ?? '').replace(/[\r\n\u2028\u2029]+/g, ' ');
+
 async function main() {
   const [mode] = process.argv.slice(2).filter(a => !a.startsWith('--'));
   const dry = process.argv.includes('--dry-run');
@@ -386,8 +389,8 @@ async function main() {
   let weeklyFailed = false;
   const step = async (what, run) => {
     if (!live) return console.log(`${what}: not sent (${dry ? 'dry run' : 'no secrets'})`);
-    try { const out = await run(); console.log(`${what}: OK${out ? ' · ' + out : ''}`); }
-    catch (e) { console.log(`${what}: ΔΕΝ έγινε · ${e.message}`); if (mode === 'weekly') weeklyFailed = true; }
+    try { const out = await run(); console.log(oneLine(`${what}: OK${out ? ' · ' + out : ''}`)); }
+    catch (e) { console.log(oneLine(`${what}: ΔΕΝ έγινε · ${e.message}`)); if (mode === 'weekly') weeklyFailed = true; }
   };
 
   if (mode === 'weekly') {

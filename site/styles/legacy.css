@@ -237,7 +237,7 @@ html.b-legacy main.reader-main .reader-fold>summary .chapter-heading{display:blo
 html.b-legacy main.reader-main .b-lesson-video video{border-radius:var(--radius)}
 /* "Σημαντικό" callout instead of the SOS strip */
 html.b-legacy main.reader-main .reader-fold .lesson-sos{padding:14px 16px!important;border:0!important;border-radius:var(--radius)!important;background:var(--accent-soft)!important;color:var(--ink)!important;font-size:16px;line-height:1.5}
-html.b-legacy main.reader-main .reader-fold .lesson-sos strong{display:block;margin-bottom:2px;font-size:13px;font-weight:600;color:var(--link)!important;font-size:0}
+html.b-legacy main.reader-main .reader-fold .lesson-sos strong{display:block;margin-bottom:2px;font-weight:600;color:var(--link)!important;font-size:0}
 html.b-legacy main.reader-main .reader-fold .lesson-sos strong::before{content:"Σημαντικό";font-size:13px}
 /* one inset grouped list (iOS Settings) for 3D, explanations, self-check, practice and sources */
 html.b-legacy main.reader-main .b-group{order:6;display:block;border-radius:var(--radius);background:var(--raise);border:1px solid var(--line);box-shadow:var(--shadow);overflow:hidden}

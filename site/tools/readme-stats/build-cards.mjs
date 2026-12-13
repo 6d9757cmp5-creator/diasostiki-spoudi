@@ -42,11 +42,11 @@ export function statsCard(stats, width = 848) {
     const y = top + r * (tileH + gap);
     const cx = x + tileW / 2;
     return `<g class="tile" style="animation-delay:${(i * 0.12).toFixed(2)}s">
-    <rect x="${x}" y="${y}" width="${tileW}" height="${tileH}" rx="14" fill="#0d2228" stroke="#1f3d45" stroke-width="1.2"/>
-    <rect x="${x + 14}" y="${y + tileH - 16}" width="${tileW - 28}" height="4" rx="2" fill="#16343b"/>
+    <rect x="${x}" y="${y}" width="${tileW}" height="${tileH}" rx="14" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+    <rect x="${x + 14}" y="${y + tileH - 16}" width="${tileW - 28}" height="4" rx="2" fill="#21262d"/>
     <rect class="bar" x="${x + 14}" y="${y + tileH - 16}" width="${tileW - 28}" height="4" rx="2" fill="${color}" style="animation-delay:${(0.3 + i * 0.12).toFixed(2)}s"/>
-    <text x="${cx}" y="${y + 50}" text-anchor="middle" font-size="${narrow ? 28 : 30}" font-weight="800" fill="#eafff3">${esc(stats[key])}</text>
-    <text x="${cx}" y="${y + 74}" text-anchor="middle" font-size="13" fill="#b9d6cf">${esc(label)}</text>
+    <text x="${cx}" y="${y + 50}" text-anchor="middle" font-size="${narrow ? 28 : 30}" font-weight="800" fill="#f0f6fc">${esc(stats[key])}</text>
+    <text x="${cx}" y="${y + 74}" text-anchor="middle" font-size="13" fill="#c9d1d9">${esc(label)}</text>
   </g>`;
   }).join('\n  ');
   const label = TILES.map(([k, l]) => `${stats[k]} ${l}`).join(', ');
@@ -67,11 +67,11 @@ export function statsCard(stats, width = 848) {
     <linearGradient id="sh" x1="0" x2="1"><stop offset="0" stop-color="#3dfc8f" stop-opacity="0"/><stop offset=".5" stop-color="#3dfc8f" stop-opacity=".08"/><stop offset="1" stop-color="#3dfc8f" stop-opacity="0"/></linearGradient>
     <clipPath id="card"><rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="18"/></clipPath>
   </defs>
-  <rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="18" fill="#08161b" stroke="#1d3a42" stroke-width="2"/>
+  <rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="18" fill="#0d1117" stroke="#30363d" stroke-width="2"/>
   <g font-family="${FONT}">
   <circle class="live" cx="${pad + 6}" cy="27" r="5" fill="#3dfc8f"/>
   <text x="${pad + 20}" y="32" font-size="13" font-weight="700" letter-spacing="1.5" fill="#3dfc8f">Η ΥΛΗ ΣΕ ΑΡΙΘΜΟΥΣ</text>
-  <text x="${width - pad}" y="32" text-anchor="end" font-size="12.5" fill="#7fa8a0">${narrow ? 'μετριέται σε κάθε δημοσίευση' : 'μετριέται αυτόματα σε κάθε δημοσίευση'}</text>
+  <text x="${width - pad}" y="32" text-anchor="end" font-size="12.5" fill="#8b949e">${narrow ? 'μετριέται σε κάθε δημοσίευση' : 'μετριέται αυτόματα σε κάθε δημοσίευση'}</text>
   ${tiles}
   </g>
 </svg>
@@ -100,10 +100,10 @@ export function newsCard(version, width = 848) {
     const lines = wrap(note.text, inner - 92, 14.5);
     const h = lines.length * 21 + 22;
     parts.push(`<g class="row" style="animation-delay:${(i * 0.15).toFixed(2)}s">
-    <rect x="${pad}" y="${y}" width="${inner}" height="${h}" rx="12" fill="${i === 0 ? '#0f2f26' : '#0d2228'}" stroke="${i === 0 ? '#2e7d5b' : '#1f3d45'}" stroke-width="1.2"/>
-    <rect x="${pad + 12}" y="${y + 12}" width="66" height="22" rx="11" fill="${i === 0 ? '#3dfc8f' : '#16343b'}"/>
-    <text x="${pad + 45}" y="${y + 27.5}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${i === 0 ? '#06231a' : '#9fd8c4'}">v${note.v.split('.').pop()}</text>
-    ${lines.map((l, k) => `<text x="${pad + 90}" y="${y + 28 + k * 21}" font-size="14.5" fill="#d5e9e4">${esc(l)}</text>`).join('')}
+    <rect x="${pad}" y="${y}" width="${inner}" height="${h}" rx="12" fill="${i === 0 ? '#1c2128' : '#161b22'}" stroke="${i === 0 ? '#3d444d' : '#30363d'}" stroke-width="1.2"/>
+    <rect x="${pad + 12}" y="${y + 12}" width="66" height="22" rx="11" fill="${i === 0 ? '#3dfc8f' : '#21262d'}"/>
+    <text x="${pad + 45}" y="${y + 27.5}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${i === 0 ? '#06231a' : '#c9d1d9'}">v${note.v.split('.').pop()}</text>
+    ${lines.map((l, k) => `<text x="${pad + 90}" y="${y + 28 + k * 21}" font-size="14.5" fill="#e6edf3">${esc(l)}</text>`).join('')}
   </g>`);
     y += h + 10;
   });
@@ -118,11 +118,11 @@ export function newsCard(version, width = 848) {
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
     @media (prefers-reduced-motion: reduce) { .row, .live { animation: none; opacity: 1; transform: none; } }
   </style>
-  <rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="18" fill="#08161b" stroke="#1d3a42" stroke-width="2"/>
+  <rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="18" fill="#0d1117" stroke="#30363d" stroke-width="2"/>
   <g font-family="${FONT}">
   <circle class="live" cx="${pad + 6}" cy="30" r="5" fill="#3dfc8f"/>
   <text x="${pad + 20}" y="35" font-size="13" font-weight="700" letter-spacing="1.5" fill="#3dfc8f">ΤΙ ΝΕΟ</text>
-  <text x="${width - pad}" y="35" text-anchor="end" font-size="12.5" fill="#7fa8a0">${esc('v' + version.version + (date ? ' · ' + date : ''))}</text>
+  <text x="${width - pad}" y="35" text-anchor="end" font-size="12.5" fill="#8b949e">${esc('v' + version.version + (date ? ' · ' + date : ''))}</text>
   ${parts.join('\n  ')}
   </g>
 </svg>

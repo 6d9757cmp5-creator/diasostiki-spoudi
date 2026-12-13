@@ -6,17 +6,17 @@
     .dot { animation: run 3.6s ease-in-out infinite; }
     @media (prefers-reduced-motion: reduce) { .step { animation: none; opacity: 1; } .dot { animation: none; opacity: 0; } }
   </style>
-  <rect x="1" y="1" width="418" height="234" rx="18" fill="#08161b" stroke="#1d3a42" stroke-width="2"/>
+  <rect x="1" y="1" width="418" height="234" rx="18" fill="#0d1117" stroke="#30363d" stroke-width="2"/>
   <g font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif"><style>@keyframes run { 0% { transform: translateY(0); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateY(140px); opacity: 0; } }</style>
-  <line x1="36" y1="42" x2="36" y2="182" stroke="#1f3d45" stroke-width="2" stroke-dasharray="4 6"/>
+  <line x1="36" y1="42" x2="36" y2="182" stroke="#30363d" stroke-width="2" stroke-dasharray="4 6"/>
   <circle class="dot" cx="36" cy="42" r="4" fill="#3dfc8f"/>
   <g class="step" style="animation-delay:0s"><circle cx="36" cy="42" r="18" fill="#3dfc8f" stroke="#3dfc8f" stroke-width="1.5"/><text x="36" y="48" text-anchor="middle" font-size="16" font-weight="800" fill="#06231a">1</text>
-      <text x="70" y="39" font-size="15" font-weight="700" fill="#eafff3">Άνοιξε την εφαρμογή</text>
-      <text x="70" y="59" font-size="12.5" fill="#7fa8a0">Στον browser, χωρίς λογαριασμό</text></g>
-  <g class="step" style="animation-delay:0.15s"><circle cx="36" cy="112" r="18" fill="#0d2228" stroke="#3dfc8f" stroke-width="1.5"/><text x="36" y="118" text-anchor="middle" font-size="16" font-weight="800" fill="#3dfc8f">2</text>
-      <text x="70" y="109" font-size="15" font-weight="700" fill="#eafff3">Βάλ’ τη στην αρχική οθόνη</text>
-      <text x="70" y="129" font-size="12.5" fill="#7fa8a0">Μενού του browser → Προσθήκη</text></g>
-  <g class="step" style="animation-delay:0.3s"><circle cx="36" cy="182" r="18" fill="#0d2228" stroke="#3dfc8f" stroke-width="1.5"/><text x="36" y="188" text-anchor="middle" font-size="16" font-weight="800" fill="#3dfc8f">3</text>
-      <text x="70" y="179" font-size="15" font-weight="700" fill="#eafff3">Διάλεξε ενότητα και ξεκίνα</text>
-      <text x="70" y="199" font-size="12.5" fill="#7fa8a0">Χωρίς λήψη από store</text></g></g>
+      <text x="70" y="39" font-size="15" font-weight="700" fill="#f0f6fc">Άνοιξε την εφαρμογή</text>
+      <text x="70" y="59" font-size="12.5" fill="#8b949e">Στον browser, χωρίς λογαριασμό</text></g>
+  <g class="step" style="animation-delay:0.15s"><circle cx="36" cy="112" r="18" fill="#161b22" stroke="#3dfc8f" stroke-width="1.5"/><text x="36" y="118" text-anchor="middle" font-size="16" font-weight="800" fill="#3dfc8f">2</text>
+      <text x="70" y="109" font-size="15" font-weight="700" fill="#f0f6fc">Βάλ’ τη στην αρχική οθόνη</text>
+      <text x="70" y="129" font-size="12.5" fill="#8b949e">Μενού του browser → Προσθήκη</text></g>
+  <g class="step" style="animation-delay:0.3s"><circle cx="36" cy="182" r="18" fill="#161b22" stroke="#3dfc8f" stroke-width="1.5"/><text x="36" y="188" text-anchor="middle" font-size="16" font-weight="800" fill="#3dfc8f">3</text>
+      <text x="70" y="179" font-size="15" font-weight="700" fill="#f0f6fc">Διάλεξε ενότητα και ξεκίνα</text>
+      <text x="70" y="199" font-size="12.5" fill="#8b949e">Χωρίς λήψη από store</text></g></g>
 </svg>

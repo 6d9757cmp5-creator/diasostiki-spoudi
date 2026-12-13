@@ -67,7 +67,7 @@
 </tr>
 </table>
 
-<p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(max-width: 700px)" srcset=".github/brand/showcase-narrow.png" /><img src=".github/brand/showcase.png" width="100%" alt="Η εφαρμογή στο κινητό: Αρχική, Εργαστήριο ΗΚΓ, Φαρμακολογία, Ακρόαση" /></picture></a></p>
+<p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(max-width: 700px)" srcset=".github/brand/showcase-narrow.png" /><img src=".github/brand/showcase.png" width="100%" alt="Η εφαρμογή στο κινητό: Αρχική, Πιστοποίηση ΕΟΠΠΕΠ, Φαρμακολογία, Ακρόαση" /></picture></a></p>
 
 ### 🎯 Ερώτηση της ημέρας
 

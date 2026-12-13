@@ -44,7 +44,7 @@
 
 <p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(max-width: 700px)" srcset=".github/brand/devices-narrow.png" /><img src=".github/brand/devices.png" width="100%" alt="Η αρχική της εφαρμογής σε προβολέα, υπολογιστή, laptop και κινητό" /></picture></a></p>
 
-<p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><img src=".github/brand/stats-apple.svg" width="100%" alt="Η ύλη σε αριθμούς: ερωτήσεις ΕΟΠΠΕΠ, ερωτήσεις ΣΑΕΚ, μαθήματα, σελίδες, ιατρικοί όροι" /></picture></a></p>
+<p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(max-width: 700px)" srcset=".github/brand/stats-apple-narrow.svg" /><img src=".github/brand/stats-apple.svg" width="100%" alt="Η ύλη σε αριθμούς: ερωτήσεις ΕΟΠΠΕΠ, ερωτήσεις ΣΑΕΚ, μαθήματα, σελίδες, ιατρικοί όροι" /></picture></a></p>
 
 > [!NOTE]
 > **Ασύρματος για όλους.** Μίλα με άλλους χρήστες σαν σε πραγματικό ασύρματο: κρατάς πατημένο και μιλάς. Δωρεάν, με δημόσια κανάλια και ιδιωτικό κανάλι με κωδικό, με ψευδώνυμο αντί για όνομα.

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="163" height="48" viewBox="0 0 163 48" role="img" aria-label="Κέρασε καφέ">
+  <title>Κέρασε καφέ</title>
+  <rect x="1" y="1" width="161" height="46" rx="23" fill="#08161b" stroke="#1f3d45" stroke-width="1.5"/>
+  <g font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif"><g transform="translate(20,24)"><path d="M0 -4h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z" fill="#ffb300"/><path d="M12 -2h2a3 3 0 0 1 0 6h-2" fill="none" stroke="#ffb300" stroke-width="1.8"/></g><text x="48" y="29.759999999999998" font-size="16" font-weight="600" fill="#eafff3">Κέρασε καφέ</text></g>
+</svg>

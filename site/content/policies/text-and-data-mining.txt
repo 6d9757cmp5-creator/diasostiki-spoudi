@@ -24,7 +24,7 @@ Disallow: embedding-generation
 Disallow: redistribution
 
 # Επιτρέπεται: ανάγνωση της δημοσιευμένης εφαρμογής από άνθρωπο για μάθηση, και
-# ευρετηρίαση από μηχανές αναζήτησης ώστε να τη βρίσκουν οι μαθητές.
+# ευρετηρίαση από μηχανές αναζήτησης ώστε να τη βρίσκουν οι χρήστες.
 # Permitted: a person reading the published app to learn, and search-engine
 # indexing so that students can find it.
 Allow: search-indexing

@@ -14,7 +14,7 @@
     <linearGradient id="cup" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff8ef"/><stop offset="1" stop-color="#e9d8c4"/></linearGradient>
     <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   </defs>
-  <rect x="1" y="1" width="638" height="128" rx="16" fill="#140d08" stroke="#4a3322" stroke-width="2"/>
+  <rect x="1" y="1" width="638" height="128" rx="16" fill="#0d1117" stroke="#30363d" stroke-width="2"/>
   <path class="steam s1" d="M82 40c-6-7 6-11 0-18"/>
   <path class="steam s2" d="M96 38c-6-7 6-11 0-18"/>
   <path class="steam s3" d="M110 40c-6-7 6-11 0-18"/>

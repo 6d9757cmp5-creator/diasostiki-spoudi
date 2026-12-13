@@ -11,18 +11,18 @@
   </style>
   <defs>
     <clipPath id="g"><rect x="22" y="126" width="396" height="96"/></clipPath>
-    <linearGradient id="fade" x1="0" x2="1"><stop offset="0" stop-color="#08161b"/><stop offset=".08" stop-color="#08161b" stop-opacity="0"/><stop offset=".92" stop-color="#08161b" stop-opacity="0"/><stop offset="1" stop-color="#08161b"/></linearGradient>
+    <linearGradient id="fade" x1="0" x2="1"><stop offset="0" stop-color="#0d1117"/><stop offset=".08" stop-color="#0d1117" stop-opacity="0"/><stop offset=".92" stop-color="#0d1117" stop-opacity="0"/><stop offset="1" stop-color="#0d1117"/></linearGradient>
   </defs>
-  <rect x="1" y="1" width="438" height="234" rx="22" fill="#08161b" stroke="#1d3a42" stroke-width="2"/>
+  <rect x="1" y="1" width="438" height="234" rx="22" fill="#0d1117" stroke="#30363d" stroke-width="2"/>
   <g font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif">
-    <text x="22" y="64" font-size="34" font-weight="700" fill="#eafff3" letter-spacing="-.5">ΕΚΑΒ Σπουδή</text>
-    <text x="24" y="92" font-size="12.5" fill="#7fa8a0">Μελέτη και επανάληψη στην προνοσοκομειακή φροντίδα</text>
+    <text x="22" y="64" font-size="34" font-weight="700" fill="#f0f6fc" letter-spacing="-.5">ΕΚΑΒ Σπουδή</text>
+    <text x="24" y="92" font-size="12.5" fill="#8b949e">Μελέτη και επανάληψη στην προνοσοκομειακή φροντίδα</text>
     <g class="ht"><path d="M318 74 l-15-14 a9 9 0 0 1 15-11 a9 9 0 0 1 15 11 z" fill="none" stroke="#ff5c6c" stroke-width="2.4" stroke-linejoin="round"/></g>
     <text x="354" y="50" font-size="12" font-weight="700" fill="#3dfc8f" letter-spacing="1">HR</text>
     <text x="354" y="82" font-size="32" font-weight="700" fill="#3dfc8f" class="led">72</text>
-    <text x="392" y="82" font-size="12" fill="#7fa8a0">bpm</text>
+    <text x="392" y="82" font-size="12" fill="#8b949e">bpm</text>
   </g>
-  <g stroke="#123038" stroke-width="1"><line x1="22" y1="126" x2="22" y2="222"/><line x1="42" y1="126" x2="42" y2="222"/><line x1="62" y1="126" x2="62" y2="222"/><line x1="82" y1="126" x2="82" y2="222"/><line x1="102" y1="126" x2="102" y2="222"/><line x1="122" y1="126" x2="122" y2="222"/><line x1="142" y1="126" x2="142" y2="222"/><line x1="162" y1="126" x2="162" y2="222"/><line x1="182" y1="126" x2="182" y2="222"/><line x1="202" y1="126" x2="202" y2="222"/><line x1="222" y1="126" x2="222" y2="222"/><line x1="242" y1="126" x2="242" y2="222"/><line x1="262" y1="126" x2="262" y2="222"/><line x1="282" y1="126" x2="282" y2="222"/><line x1="302" y1="126" x2="302" y2="222"/><line x1="322" y1="126" x2="322" y2="222"/><line x1="342" y1="126" x2="342" y2="222"/><line x1="362" y1="126" x2="362" y2="222"/><line x1="382" y1="126" x2="382" y2="222"/><line x1="402" y1="126" x2="402" y2="222"/><line x1="22" y1="126" x2="418" y2="126"/><line x1="22" y1="142" x2="418" y2="142"/><line x1="22" y1="158" x2="418" y2="158"/><line x1="22" y1="174" x2="418" y2="174"/><line x1="22" y1="190" x2="418" y2="190"/><line x1="22" y1="206" x2="418" y2="206"/><line x1="22" y1="222" x2="418" y2="222"/></g>
+  <g stroke="#21262d" stroke-width="1"><line x1="22" y1="126" x2="22" y2="222"/><line x1="42" y1="126" x2="42" y2="222"/><line x1="62" y1="126" x2="62" y2="222"/><line x1="82" y1="126" x2="82" y2="222"/><line x1="102" y1="126" x2="102" y2="222"/><line x1="122" y1="126" x2="122" y2="222"/><line x1="142" y1="126" x2="142" y2="222"/><line x1="162" y1="126" x2="162" y2="222"/><line x1="182" y1="126" x2="182" y2="222"/><line x1="202" y1="126" x2="202" y2="222"/><line x1="222" y1="126" x2="222" y2="222"/><line x1="242" y1="126" x2="242" y2="222"/><line x1="262" y1="126" x2="262" y2="222"/><line x1="282" y1="126" x2="282" y2="222"/><line x1="302" y1="126" x2="302" y2="222"/><line x1="322" y1="126" x2="322" y2="222"/><line x1="342" y1="126" x2="342" y2="222"/><line x1="362" y1="126" x2="362" y2="222"/><line x1="382" y1="126" x2="382" y2="222"/><line x1="402" y1="126" x2="402" y2="222"/><line x1="22" y1="126" x2="418" y2="126"/><line x1="22" y1="142" x2="418" y2="142"/><line x1="22" y1="158" x2="418" y2="158"/><line x1="22" y1="174" x2="418" y2="174"/><line x1="22" y1="190" x2="418" y2="190"/><line x1="22" y1="206" x2="418" y2="206"/><line x1="22" y1="222" x2="418" y2="222"/></g>
   <g clip-path="url(#g)">
     <g class="tr" transform="translate(22,0)">
       <path d="M0 194 L14 194 Q22 187 30 194 L40 194 L43 198 L48 142 L53 206 L56 194 L70 194 Q82 180 94 194 L130 194 L144 194 Q152 187 160 194 L170 194 L173 198 L178 142 L183 206 L186 194 L200 194 Q212 180 224 194 L260 194 L274 194 Q282 187 290 194 L300 194 L303 198 L308 142 L313 206 L316 194 L330 194 Q342 180 354 194 L390 194 L404 194 Q412 187 420 194 L430 194 L433 198 L438 142 L443 206 L446 194 L460 194 Q472 180 484 194 L520 194 L534 194 Q542 187 550 194 L560 194 L563 198 L568 142 L573 206 L576 194 L590 194 Q602 180 614 194 L650 194 L664 194 Q672 187 680 194 L690 194 L693 198 L698 142 L703 206 L706 194 L720 194 Q732 180 744 194 L780 194 L794 194 Q802 187 810 194 L820 194 L823 198 L828 142 L833 206 L836 194 L850 194 Q862 180 874 194 L910 194 L924 194 Q932 187 940 194 L950 194 L953 198 L958 142 L963 206 L966 194 L980 194 Q992 180 1004 194 L1040 194 L1054 194 Q1062 187 1070 194 L1080 194 L1083 198 L1088 142 L1093 206 L1096 194 L1110 194 Q1122 180 1134 194 L1170 194" fill="none" stroke="#3dfc8f" stroke-opacity=".18" stroke-width="7" stroke-linejoin="round"/>
@@ -30,5 +30,5 @@
     </g>
   </g>
   <rect x="22" y="126" width="396" height="96" fill="url(#fade)"/>
-  <text x="418" y="116" text-anchor="end" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#7fa8a0">Φλεβοκομβικός ρυθμός · ηρεμία</text>
+  <text x="418" y="116" text-anchor="end" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e">Φλεβοκομβικός ρυθμός · ηρεμία</text>
 </svg>

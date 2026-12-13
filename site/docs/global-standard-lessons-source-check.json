@@ -2111,6 +2111,38 @@
       {"id":"Q6","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/post-resuscitation-care-guidelines","section":"RCUK airway","quote":"the same level of care should be provided"}]},
       {"id":"Q7","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/critical-care-medicine/respiratory-arrest/medications-to-aid-intubation","section":"MSD airway pharmacology","quote":"The choice of medication depends on the clinical situation"}]}
     ]
+  },
+  "L4-03": {
+    "units": [
+      {"id":"T1","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng185/chapter/Recommendations","section":"NICE ACS ECG","quote":"Offer a 12-lead ECG as soon as possible to people with suspected acute coronary syndrome"}]},
+      {"id":"T2","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng185/chapter/Recommendations","section":"NICE ACS assessment","quote":"Take a 12-lead ECG as soon as possible"}]},
+      {"id":"T3","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines","section":"RCUK ALS assessment","quote":"Identify and treat reversible causes of cardiac arrest without delay"}]},
+      {"id":"T4","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng185/chapter/Recommendations","section":"NICE ACS referral","quote":"Refer people with suspected acute coronary syndrome immediately"}]},
+      {"id":"T5","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines","section":"RCUK tachyarrhythmia","quote":"Assess using ABCDE approach"}]},
+      {"id":"T6","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng185/chapter/Recommendations","section":"NICE ACS management","quote":"Offer aspirin as soon as possible to people with acute coronary syndrome"}]},
+      {"id":"T7","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines","section":"RCUK bradycardia","quote":"Consider pacing in unstable patients with symptomatic bradycardia refractory to drug therapies"}]},
+      {"id":"T8","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng185/chapter/Recommendations","section":"NICE ACS diagnosis","quote":"Do not use a normal resting 12-lead ECG to rule out ACS"}]},
+      {"id":"S1","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng185/chapter/Recommendations","section":"NICE ECG","quote":"Offer a 12-lead ECG as soon as possible"}]},
+      {"id":"S2","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines","section":"RCUK assessment","quote":"Assess using ABCDE approach"}]},
+      {"id":"S3","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng185/chapter/Recommendations","section":"NICE ACS referral","quote":"Refer people with suspected acute coronary syndrome immediately"}]},
+      {"id":"S4","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines","section":"RCUK pacing","quote":"Consider pacing in unstable patients with symptomatic bradycardia"}]},
+      {"id":"S5","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng185/chapter/Recommendations","section":"NICE ACS aspirin","quote":"Offer aspirin as soon as possible to people with acute coronary syndrome"}]},
+      {"id":"S6","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines","section":"RCUK ALS","quote":"Identify and treat reversible causes of cardiac arrest without delay"}]},
+      {"id":"R1","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng185/chapter/Recommendations","section":"NICE ACS diagnosis","quote":"Do not use a normal resting 12-lead ECG to rule out ACS"}]},
+      {"id":"R2","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng185/chapter/Recommendations","section":"NICE ACS referral","quote":"Refer people with suspected acute coronary syndrome immediately"}]},
+      {"id":"R3","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines","section":"RCUK arrhythmia","quote":"Assess using ABCDE approach"}]},
+      {"id":"R4","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng185/chapter/Recommendations","section":"NICE ACS ECG","quote":"Offer a 12-lead ECG as soon as possible"}]},
+      {"id":"P1","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng185/chapter/Recommendations","section":"NICE ACS aspirin","quote":"Offer aspirin as soon as possible to people with acute coronary syndrome"}]},
+      {"id":"P2","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng185/chapter/Recommendations","section":"NICE ACS referral","quote":"Refer people with suspected acute coronary syndrome immediately"}]},
+      {"id":"P3","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng185/chapter/Recommendations","section":"NICE ACS treatment","quote":"Offer treatment according to the diagnosis and clinical condition"}]},
+      {"id":"Q1","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng185/chapter/Recommendations","section":"NICE ECG","quote":"Offer a 12-lead ECG as soon as possible"}]},
+      {"id":"Q2","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines","section":"RCUK tachyarrhythmia","quote":"Assess using ABCDE approach"}]},
+      {"id":"Q3","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng185/chapter/Recommendations","section":"NICE ACS diagnosis","quote":"Do not use a normal resting 12-lead ECG to rule out ACS"}]},
+      {"id":"Q4","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines","section":"RCUK bradycardia","quote":"Consider pacing in unstable patients with symptomatic bradycardia"}]},
+      {"id":"Q5","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng185/chapter/Recommendations","section":"NICE ACS referral","quote":"Refer people with suspected acute coronary syndrome immediately"}]},
+      {"id":"Q6","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines","section":"RCUK ALS","quote":"Identify and treat reversible causes of cardiac arrest without delay"}]},
+      {"id":"Q7","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng185/chapter/Recommendations","section":"NICE ACS aspirin","quote":"Offer aspirin as soon as possible to people with acute coronary syndrome"}]}
+    ]
   }
  }
 }

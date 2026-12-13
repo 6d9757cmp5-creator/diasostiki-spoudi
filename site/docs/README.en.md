@@ -38,6 +38,12 @@ Exam prep for the national EOPPEP certification, scenario practice and skills re
 
 The app itself is in Greek.
 
+## 🎬 In action
+
+<p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><img src="../../.github/brand/app-demo.gif" width="300" alt="The app in use: practice, EOPPEP test, a written answer and AI grading" /></a></p>
+
+<p align="center"><sub>EOPPEP test: write your answer and the AI grades it.</sub></p>
+
 ## 🚀 Start in one minute
 
 1. Open the app in any browser. No account needed.

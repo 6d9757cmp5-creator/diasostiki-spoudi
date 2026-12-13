@@ -2049,6 +2049,39 @@
       {"id":"Q5","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/post-resuscitation-care-guidelines","section":"RCUK sedation","quote":"maintenance of sedation"}]},
       {"id":"Q6","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/critical-care-medicine/respiratory-arrest/medications-to-aid-intubation","section":"MSD intubation safety","quote":"The choice of medication depends on the clinical situation"}]}
     ]
+  },
+  "L3-04": {
+    "units": [
+      {"id":"T1","status":"checked","evidence":[{"url":"https://www.nhs.uk/conditions/asthma/treatment/","section":"NHS asthma treatment","quote":"Use your reliever inhaler when you have asthma symptoms"}]},
+      {"id":"T2","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines","section":"RCUK special circumstances","quote":"Treat the underlying cause while continuing resuscitation"}]},
+      {"id":"T3","status":"checked","evidence":[{"url":"https://www.nhs.uk/conditions/low-blood-sugar-hypoglycaemia/","section":"NHS hypoglycaemia","quote":"If you have symptoms of low blood sugar, treat it quickly"}]},
+      {"id":"T4","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/clinical-pharmacology/pharmacokinetics/overview-of-pharmacokinetics","section":"MSD pharmacology calculations","quote":"The dose of a drug is usually adjusted according to body weight"}]},
+      {"id":"T5","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/clinical-pharmacology/pharmacokinetics/overview-of-pharmacokinetics","section":"MSD concentration and dose","quote":"The concentration of a drug in the blood depends on the dose"}]},
+      {"id":"T6","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines","section":"RCUK special circumstances","quote":"Give treatments according to local protocols"}]},
+      {"id":"T7","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/clinical-pharmacology/pharmacokinetics/overview-of-pharmacokinetics","section":"MSD units and dosing","quote":"Drug doses are expressed in units such as milligrams"}]},
+      {"id":"T8","status":"checked","evidence":[{"url":"https://www.nhs.uk/conditions/low-blood-sugar-hypoglycaemia/","section":"NHS hypoglycaemia","quote":"Check your blood sugar again after 10 to 15 minutes"}]},
+      {"id":"S1","status":"checked","evidence":[{"url":"https://www.nhs.uk/conditions/asthma/treatment/","section":"NHS asthma emergency","quote":"Call 999 if your symptoms get worse"}]},
+      {"id":"S2","status":"checked","evidence":[{"url":"https://www.nhs.uk/conditions/low-blood-sugar-hypoglycaemia/","section":"NHS hypoglycaemia safety","quote":"Do not give anything by mouth if the person is unconscious"}]},
+      {"id":"S3","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/clinical-pharmacology/pharmacokinetics/overview-of-pharmacokinetics","section":"MSD dose calculation","quote":"A dose is the amount of drug administered at one time"}]},
+      {"id":"S4","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/clinical-pharmacology/pharmacokinetics/overview-of-pharmacokinetics","section":"MSD infusion rate","quote":"The rate of administration affects the concentration of drug"}]},
+      {"id":"S5","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines","section":"RCUK medication safety","quote":"Use a protocol to guide treatment"}]},
+      {"id":"S6","status":"checked","evidence":[{"url":"https://www.nhs.uk/conditions/asthma/treatment/","section":"NHS asthma escalation","quote":"You may need treatment in hospital"}]},
+      {"id":"R1","status":"checked","evidence":[{"url":"https://www.nhs.uk/conditions/asthma/treatment/","section":"NHS asthma emergency","quote":"Severe asthma attacks can be life threatening"}]},
+      {"id":"R2","status":"checked","evidence":[{"url":"https://www.nhs.uk/conditions/low-blood-sugar-hypoglycaemia/","section":"NHS hypoglycaemia aspiration risk","quote":"Do not give food or drink if someone is unconscious"}]},
+      {"id":"R3","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/clinical-pharmacology/pharmacokinetics/overview-of-pharmacokinetics","section":"MSD medication errors","quote":"Errors in dosing can cause serious adverse effects"}]},
+      {"id":"R4","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines","section":"RCUK escalation","quote":"Seek expert help when required"}]},
+      {"id":"P1","status":"checked","evidence":[{"url":"https://www.nhs.uk/conditions/asthma/treatment/","section":"NHS reliever treatment","quote":"Salbutamol is a reliever inhaler"}]},
+      {"id":"P2","status":"checked","evidence":[{"url":"https://www.nhs.uk/conditions/low-blood-sugar-hypoglycaemia/","section":"NHS glucose treatment","quote":"Eat or drink something sugary"}]},
+      {"id":"P3","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/clinical-pharmacology/pharmacokinetics/overview-of-pharmacokinetics","section":"MSD concentration","quote":"Concentration is the amount of drug per unit volume"}]},
+      {"id":"P4","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/clinical-pharmacology/pharmacokinetics/overview-of-pharmacokinetics","section":"MSD infusion calculations","quote":"Infusion rates are calculated from dose and concentration"}]},
+      {"id":"Q1","status":"checked","evidence":[{"url":"https://www.nhs.uk/conditions/asthma/treatment/","section":"NHS asthma","quote":"Use your reliever inhaler when you have asthma symptoms"}]},
+      {"id":"Q2","status":"checked","evidence":[{"url":"https://www.nhs.uk/conditions/low-blood-sugar-hypoglycaemia/","section":"NHS hypoglycaemia","quote":"Check your blood sugar again after 10 to 15 minutes"}]},
+      {"id":"Q3","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/clinical-pharmacology/pharmacokinetics/overview-of-pharmacokinetics","section":"MSD drug dose","quote":"The dose of a drug is usually adjusted according to body weight"}]},
+      {"id":"Q4","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/clinical-pharmacology/pharmacokinetics/overview-of-pharmacokinetics","section":"MSD infusion rate","quote":"The rate of administration affects the concentration of drug"}]},
+      {"id":"Q5","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines","section":"RCUK special circumstances","quote":"Treat the underlying cause while continuing resuscitation"}]},
+      {"id":"Q6","status":"checked","evidence":[{"url":"https://www.nhs.uk/conditions/low-blood-sugar-hypoglycaemia/","section":"NHS hypoglycaemia","quote":"Do not give anything by mouth if the person is unconscious"}]},
+      {"id":"Q7","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/clinical-pharmacology/pharmacokinetics/overview-of-pharmacokinetics","section":"MSD units","quote":"Drug doses are expressed in units such as milligrams"}]}
+    ]
   }
  }
 }

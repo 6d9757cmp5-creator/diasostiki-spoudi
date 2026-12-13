@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
   "label": "Σύνδεσμοι",
-  "message": "FAIL",
-  "color": "red"
+  "message": "PASS",
+  "color": "brightgreen"
 }

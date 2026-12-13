@@ -70,5 +70,8 @@ test('corrections found by the lesson check stay corrected', () => {
     ['RRR 50% αλλά ARR 1%', 'L1-06: unsupported fixed evidence claim removed'],
     ['LR+ > 10 ή LR− < 0,1', 'L1-06: unsupported universal likelihood-ratio threshold removed'],
     ['CRASH-2/CRASH-3', 'L1-06: unsupported trial-specific claims removed from the lesson'],
+    ['BE-FAST ανιχνεύει ~95%', 'L2-01: unsupported screening accuracy claim removed'],
+    ['Διαφορά SBP >20 mmHg', 'L2-01: unsupported universal blood-pressure threshold removed'],
+    ['Επινεφρίνη IM / BVM / RSI', 'L2-01: unsafe universal intervention wording removed'],
   ]) assert.ok(!t.includes(bad), why);
 });

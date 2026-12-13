@@ -14,18 +14,18 @@ Exam prep for the national EOPPEP certification, scenario practice and skills re
   <a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><strong>Open the app</strong></a> ·
   <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/releases/download/android-latest/app-debug.apk">Android APK</a> ·
   <a href="https://t.me/ekab_spoudi">Telegram group</a> ·
-  <a href="#-buy-a-coffee">Buy a coffee</a>
+  <a href="#buy-a-coffee">Buy a coffee</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/deploy-pages.yml"><img src="https://img.shields.io/github/actions/workflow/status/6d9757cmp5-creator/ekab-spoudi/deploy-pages.yml?branch=main&amp;label=Pages&amp;style=flat-square" alt="Pages: deploy status" /></a>
-  <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/site-checks.yml"><img src="https://img.shields.io/github/actions/workflow/status/6d9757cmp5-creator/ekab-spoudi/site-checks.yml?branch=main&amp;label=Tests&amp;style=flat-square" alt="Tests: check status" /></a>
-  <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/repository-hygiene.yml"><img src="https://img.shields.io/github/actions/workflow/status/6d9757cmp5-creator/ekab-spoudi/repository-hygiene.yml?branch=main&amp;label=Privacy&amp;style=flat-square" alt="Privacy: check status" /></a>
+  <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/deploy-pages.yml"><img src="https://img.shields.io/github/actions/workflow/status/6d9757cmp5-creator/ekab-spoudi/deploy-pages.yml?branch=main&amp;label=Pages&amp;style=flat-square&amp;labelColor=0d2228" alt="Pages: deploy status" /></a>
+  <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/site-checks.yml"><img src="https://img.shields.io/github/actions/workflow/status/6d9757cmp5-creator/ekab-spoudi/site-checks.yml?branch=main&amp;label=Tests&amp;style=flat-square&amp;labelColor=0d2228" alt="Tests: check status" /></a>
+  <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/repository-hygiene.yml"><img src="https://img.shields.io/github/actions/workflow/status/6d9757cmp5-creator/ekab-spoudi/repository-hygiene.yml?branch=main&amp;label=Privacy&amp;style=flat-square&amp;labelColor=0d2228" alt="Privacy: check status" /></a>
 </p>
 
 <br>
 
-## ✨ What's inside
+## What's inside
 
 <p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(max-width: 700px)" srcset="../../.github/brand/devices-narrow.png" /><img src="../../.github/brand/devices.png" width="100%" alt="The app's home screen on a projector, a desktop, a laptop and a phone" /></picture></a></p>
 
@@ -38,13 +38,13 @@ Exam prep for the national EOPPEP certification, scenario practice and skills re
 
 The app itself is in Greek.
 
-## 🎬 In action
+## In action
 
 <p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><img src="../../.github/brand/app-demo.gif" width="300" alt="The app in use: practice, EOPPEP test, a written answer and AI grading" /></a></p>
 
 <p align="center"><sub>EOPPEP test: write your answer and the AI grades it.</sub></p>
 
-## 🚀 Start in one minute
+## Start in one minute
 
 1. Open the app in any browser. No account needed.
 2. On a phone, add it to the home screen from the browser menu.
@@ -52,7 +52,7 @@ The app itself is in Greek.
 
 Google sign-in is optional and only syncs progress between devices. Progress, notes and history stay on your device.
 
-## 🏗️ Architecture
+## Architecture
 
 How the material travels from source to user:
 
@@ -60,15 +60,15 @@ How the material travels from source to user:
 
 Every change goes through privacy, security, tests, page checks, W3C HTML validation, labs in Chromium and Safari (WebKit), and code quality before it is published.
 
-## 💬 Community
+## Community
 
 The [Telegram group](https://t.me/ekab_spoudi) posts one practice question a day with the chapter to read, plus new sections as they ship. Free, no ads.
 
-## 🤝 Contributing
+## Contributing
 
 Found a mistake or have an idea? Open an [issue](https://github.com/6d9757cmp5-creator/ekab-spoudi/issues). For code or content changes, start with the [contributing rules](../../.github/CONTRIBUTING.md). See also [Security](../../SECURITY.md) and the [License](../../LICENSE).
 
-## ☕ Buy a coffee
+## Buy a coffee
 
 The material and tools stay **free for everyone**. If the app helped you in an exam or on a shift, a coffee keeps it going: new material, fixes and new tools.
 

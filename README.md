@@ -30,10 +30,8 @@
   <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/site-checks.yml?query=branch%3Amain"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F6d9757cmp5-creator%2Fekab-spoudi%2Fautomation%2Fstatus-badges%2Fbadges%2Fskills.json&amp;style=flat-square&amp;cacheSeconds=300" alt="Ακρόαση, Αεραγωγός και Εξοπλισμός: κατάσταση λειτουργικού ελέγχου" /></a>
 </p>
 
-
 <p align="center"><strong>Μελέτη και επανάληψη στην προνοσοκομειακή φροντίδα</strong><br>
 Δωρεάν, ανεξάρτητο εκπαιδευτικό βοήθημα για σπουδαστές και εν ενεργεία διασώστες.</p>
-
 
 Προετοιμασία για τις εξετάσεις ΕΟΠΠΕΠ, εξάσκηση με σενάρια και επανάληψη δεξιοτήτων.
 
@@ -73,16 +71,6 @@
 
 <p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/stats-narrow.svg" /><img src="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/stats-wide.svg" width="100%" alt="Η ύλη σε αριθμούς: ερωτήσεις ΕΟΠΠΕΠ, ερωτήσεις ΣΑΕΚ, μαθήματα, σελίδες, ιατρικοί όροι" /></picture></a></p>
 
-- 📚 **[Θεωρία ΣΑΕΚ](https://6d9757cmp5-creator.github.io/ekab-spoudi/saek.html)** · 20 μαθήματα, 247 κεφάλαια
-- 📝 **[ΕΟΠΠΕΠ](https://6d9757cmp5-creator.github.io/ekab-spoudi/eoppep.html)** · 314 θεωρητικές ερωτήσεις
-- ⏱️ **[Προσομοίωση εξέτασης](https://6d9757cmp5-creator.github.io/ekab-spoudi/exam-sim.html)** · Τεστ σαν της εξέτασης
-- 💊 **[Φαρμακολογία](https://6d9757cmp5-creator.github.io/ekab-spoudi/farmaka.html)** · 76 φάρμακα, Ελληνικά ή Αγγλικά
-- 📈 **[Εργαστήριο ΗΚΓ](https://6d9757cmp5-creator.github.io/ekab-spoudi/mentor-ecg.html)** · Αναγνώριση ρυθμού
-- 🫁 **[Ακρόαση](https://6d9757cmp5-creator.github.io/ekab-spoudi/mentor-auscultation.html)** · Πραγματικοί ήχοι
-- 🚑 **[Παράδοση ασθενή](https://6d9757cmp5-creator.github.io/ekab-spoudi/mentor-handover.html)** · SBAR · ATMIST · MIST
-- 🦴 **[Ανατομία 3D](https://6d9757cmp5-creator.github.io/ekab-spoudi/tools/anatomy-3d/index.html)** · Περιστροφή και ζουμ
-- 🌍 **[Διεθνές πρότυπο](https://6d9757cmp5-creator.github.io/ekab-spoudi/global-standard.html)** · Η πορεία του paramedic
-
 <details>
 <summary><strong>Τι άλλο κρύβει…</strong></summary>
 <br>
@@ -109,9 +97,7 @@
 
 ## 🚀 Ξεκίνα σε 1 λεπτό
 
-1. Άνοιξε την **[εφαρμογή](https://6d9757cmp5-creator.github.io/ekab-spoudi/)**.
-2. Στο κινητό: μενού του browser → **Προσθήκη στην αρχική οθόνη**.
-3. Διάλεξε ενότητα και ξεκίνα. Δεν κατεβάζεις τίποτα από store.
+<p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(max-width: 700px)" srcset=".github/brand/start-steps-narrow.svg" /><img src=".github/brand/start-steps.svg" width="100%" alt="1. Άνοιξε την εφαρμογή στον browser, χωρίς λογαριασμό. 2. Βάλ’ τη στην αρχική οθόνη: μενού του browser → Προσθήκη. 3. Διάλεξε ενότητα και ξεκίνα, χωρίς λήψη από store." /></picture></a></p>
 
 ## 🆕 Τι νέο
 
@@ -163,6 +149,8 @@
 ## 💬 Κοινότητα
 
 **[Μπες στην ομάδα ΕΚΑΒ Σπουδή στο Telegram](https://t.me/ekab_spoudi)**: μία ερώτηση εξάσκησης κάθε μέρα με το κεφάλαιο για διάβασμα, οι νέες ενότητες της εφαρμογής μόλις βγουν, και υποενότητες για απορίες ύλης, ΕΟΠΠΕΠ, ΣΑΕΚ και πρακτικές δεξιότητες, όπου απαντούν συμφοιτητές. Δωρεάν, χωρίς διαφημίσεις: [τι θα βρεις εκεί](site/tools/telegram/README.md).
+
+<p align="center"><a href="https://t.me/ekab_spoudi"><img src=".github/brand/telegram.svg" width="560" alt="Μπες στην ομάδα ΕΚΑΒ Σπουδή στο Telegram" /></a></p>
 
 ## 🤝 Συνεισφορά
 
@@ -226,7 +214,7 @@
 ## 🙏 Ευχαριστίες
 
 - Στους **σπουδαστές και διασώστες** της [ομάδας Telegram](https://t.me/ekab_spoudi) που ρωτούν, απαντούν και στέλνουν διορθώσεις.
-- Στους δημιουργούς **ανοιχτού υλικού**: 
+- Στους δημιουργούς **ανοιχτού υλικού** που κάνουν την ύλη πλουσιότερη.
 
 > [!IMPORTANT]
 > Εκπαιδευτικό υλικό, όχι κλινική οδηγία. 

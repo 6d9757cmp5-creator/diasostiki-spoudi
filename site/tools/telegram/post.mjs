@@ -405,7 +405,7 @@ function api(token) {
 }
 
 // What Telegram or an error sends back is printed on one line, so it cannot add fake lines to the log.
-const oneLine = value => String(value ?? '').replace(/[\r\n\u2028\u2029]+/g, ' ');
+export const oneLine = value => String(value ?? '').replace(/[\r\n\u2028\u2029]+/g, ' ');
 
 async function main() {
   const [mode] = process.argv.slice(2).filter(a => !a.startsWith('--'));

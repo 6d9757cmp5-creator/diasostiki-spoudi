@@ -14,6 +14,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { STUDY_TECHNIQUES, SOURCES as STUDY_SOURCES } from '../../services/study-plan/plan.mjs';
+import { oneLine } from './post.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const SITE = 'https://6d9757cmp5-creator.github.io/ekab-spoudi/';
@@ -372,9 +373,6 @@ function api(token) {
     return out.result;
   };
 }
-
-// What Telegram or an error sends back is printed on one line, so it cannot add fake lines to the log.
-const oneLine = value => String(value ?? '').replace(/[\r\n\u2028\u2029]+/g, ' ');
 
 async function main() {
   const [mode] = process.argv.slice(2).filter(a => !a.startsWith('--'));

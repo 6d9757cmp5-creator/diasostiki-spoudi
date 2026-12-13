@@ -13,9 +13,8 @@
 </p>
 
 <p align="center">
-  <a href="#ξεκίνα-σε-1-λεπτό">iPhone</a> ·
-  <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/releases/download/android-latest/app-debug.apk">Android APK</a> ·
-  <a href="#κέρασε-έναν-καφέ">Κέρασε καφέ</a>
+  <a href="#ξεκίνα-σε-1-λεπτό"><img src=".github/brand/btn-ios.svg" height="40" alt="iPhone: εγκατάσταση ως εφαρμογή" /></a>
+  <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/releases/download/android-latest/app-debug.apk"><img src=".github/brand/btn-apk.svg" height="40" alt="Android: λήψη APK" /></a>
 </p>
 
 <p align="center">
@@ -64,11 +63,21 @@
 
 <p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><img src=".github/brand/app-demo.gif" width="300" alt="Η εφαρμογή σε χρήση: Εξάσκηση, Τεστ ΕΟΠΠΕΠ, γραπτή απάντηση και Ολοκλήρωση και αξιολόγηση με AI" /></a></p>
 
-<p align="center"><sub>Τεστ ΕΟΠΠΕΠ: γράφεις την απάντηση και την αξιολογεί το AI.</sub></p>
-
 ## Δίπλα στους άλλους
 
-<p align="center"><picture><source media="(max-width: 700px)" srcset=".github/brand/compare-narrow.svg" /><img src=".github/brand/compare.svg" width="100%" alt="Σύγκριση: ΕΚΑΒ Σπουδή, συνήθεις εφαρμογές και υλικό, βιβλίο απαντήσεων Τράπεζας ΕΟΠΠΕΠ, Pocket Prep EMS. Κόστος, θέματα ΕΟΠΠΕΠ, προσομοίωση εξέτασης και πρακτικής, διόρθωση γραπτής απάντησης με AI, θεωρία ΣΑΕΚ, εργαστήρια ΗΚΓ και ακρόασης, διεθνές πρόγραμμα paramedic, ασύρματος ανάμεσα στους χρήστες, ελληνικά, κοινότητα." /></picture></p>
+| | **ΕΚΑΒ Σπουδή** | Συνήθεις εφαρμογές | Βιβλίο ΕΟΠΠΕΠ | Pocket Prep EMS |
+|:--|:--:|:--:|:--:|:--:|
+| Κόστος | **Δωρεάν** | Συνδρομή ή αγορά | Αγορά | 95,99 $ τον χρόνο |
+| Θέματα ΕΟΠΠΕΠ με απαντήσεις | **314 + 121 πολλαπλής** | ✓ | ✓ | Δεν τα καλύπτει |
+| Προσομοίωση εξέτασης (1–20) | ✓ | — | — | Μόνο ΗΠΑ |
+| Προσομοίωση πρακτικής με σενάριο | ✓ | — | — | — |
+| Διόρθωση γραπτής απάντησης | **Με AI και εξήγηση** | — | — | — |
+| Θεωρία ΣΑΕΚ | **20 μαθήματα** | ✓ | — | — |
+| Εργαστήρια ΗΚΓ και ακρόασης | ✓ | — | — | — |
+| Διεθνές πρόγραμμα paramedic | **Σε ανάπτυξη** | — | — | Μόνο ερωτήσεις |
+| Ασύρματος ανάμεσα στους χρήστες | **Δωρεάν, push-to-talk** | — | — | — |
+| Στα ελληνικά | ✓ | ✓ | ✓ | Μόνο αγγλικά |
+| Κοινότητα και ερώτηση κάθε μέρα | **Ομάδα Telegram** | — | — | — |
 
 <p align="center"><sub>Πηγές: <a href="https://apps.apple.com/us/app/-/id1503584128">Pocket Prep EMS στο App Store</a> · <a href="https://www.skroutz.gr/s/32441127/Apantiseis-stin-Trapeza-THematon-tou-Eoppep-Diasostis-Pliroma-Asthenoforou.html">βιβλίο στο Skroutz</a>. «Συνήθεις»: ό,τι ισχύει τις περισσότερες φορές.</sub></p>
 
@@ -154,6 +163,13 @@
 Η ύλη και τα εργαλεία μένουν **δωρεάν για όλους**. Αν σε βοήθησε σε μια εξέταση ή σε μια βάρδια, ένας καφές στηρίζει τη συνέχεια: νέα ύλη, διορθώσεις, νέα εργαλεία.
 
 <p align="center"><a href="https://paypal.me/cretapsyy"><img src=".github/brand/coffee.svg" width="560" alt="Κέρασε έναν καφέ, από 1 €" /></a></p>
+
+<p align="center">
+  <a href="https://paypal.me/cretapsyy/1EUR"><img src=".github/brand/tip-1.svg" height="40" alt="1 €" /></a>
+  <a href="https://paypal.me/cretapsyy/2EUR"><img src=".github/brand/tip-2.svg" height="40" alt="2 €" /></a>
+  <a href="https://paypal.me/cretapsyy/3EUR"><img src=".github/brand/tip-3.svg" height="40" alt="3 €" /></a>
+  <a href="https://paypal.me/cretapsyy/5EUR"><img src=".github/brand/tip-5.svg" height="40" alt="5 €" /></a>
+</p>
 
 
 ## Γιατί το έφτιαξα

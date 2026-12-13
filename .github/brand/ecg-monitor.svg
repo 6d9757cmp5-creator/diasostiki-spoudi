@@ -52,7 +52,7 @@
     <clipPath id="screen"><rect x="90" y="10" width="600" height="130"/></clipPath>
     <filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   </defs>
-  <rect x="1" y="1" width="798" height="148" rx="16" fill="#08161b" stroke="#1d3a42" stroke-width="2"/>
+  <rect x="1" y="1" width="798" height="148" rx="16" fill="#0d1117" stroke="#30363d" stroke-width="2"/>
   <path d="M90,14V136M110,14V136M130,14V136M150,14V136M170,14V136M190,14V136M210,14V136M230,14V136M250,14V136M270,14V136M290,14V136M310,14V136M330,14V136M350,14V136M370,14V136M390,14V136M410,14V136M430,14V136M450,14V136M470,14V136M490,14V136M510,14V136M530,14V136M550,14V136M570,14V136M590,14V136M610,14V136M630,14V136M650,14V136M670,14V136M690,14V136M90,14H690M90,34H690M90,54H690M90,74H690M90,94H690M90,114H690M90,134H690" stroke="#123a33" stroke-width="1" fill="none"/>
   <g font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif">
     <text x="748" y="40" font-size="13" fill="#3dfc8f" letter-spacing="1" text-anchor="middle">HR</text>

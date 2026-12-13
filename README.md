@@ -2,7 +2,7 @@
 
 <h1 align="center">ΕΚΑΒ Σπουδή</h1>
 
-<p align="center"><strong>Ελληνικά</strong> · <a href="README.en.md">English</a></p>
+<p align="center"><strong>Ελληνικά</strong> · <a href="site/docs/README.en.md">English</a></p>
 
 <p align="center"><strong>Μελέτη και επανάληψη στην προνοσοκομειακή φροντίδα</strong><br>
 Δωρεάν, ανεξάρτητο εκπαιδευτικό βοήθημα για σπουδαστές και εν ενεργεία διασώστες.<br>

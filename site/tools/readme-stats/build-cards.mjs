@@ -15,11 +15,11 @@ const MONTHS = ['Ιανουαρίου', 'Φεβρουαρίου', 'Μαρτίο�
 
 const FONT = 'Segoe UI, Roboto, Helvetica, Arial, sans-serif';
 const TILES = [
-  ['eoppep', 'ερωτήσεις ΕΟΠΠΕΠ', '#ff5c6c'],
-  ['saekQuestions', 'ερωτήσεις ΣΑΕΚ', '#4da3ff'],
+  ['eoppep', 'ερωτήσεις ΕΟΠΠΕΠ', '#3dfc8f'],
+  ['saekQuestions', 'ερωτήσεις ΣΑΕΚ', '#3dfc8f'],
   ['saekCourses', 'μαθήματα ΣΑΕΚ', '#3dfc8f'],
-  ['pages', 'σελίδες εφαρμογής', '#b388ff'],
-  ['lexicon', 'ιατρικοί όροι', '#ffb74d'],
+  ['pages', 'σελίδες εφαρμογής', '#3dfc8f'],
+  ['lexicon', 'ιατρικοί όροι', '#3dfc8f'],
 ];
 
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -45,7 +45,7 @@ export function statsCard(stats, width = 848) {
     <rect x="${x}" y="${y}" width="${tileW}" height="${tileH}" rx="14" fill="#0d2228" stroke="#1f3d45" stroke-width="1.2"/>
     <rect x="${x + 14}" y="${y + tileH - 16}" width="${tileW - 28}" height="4" rx="2" fill="#16343b"/>
     <rect class="bar" x="${x + 14}" y="${y + tileH - 16}" width="${tileW - 28}" height="4" rx="2" fill="${color}" style="animation-delay:${(0.3 + i * 0.12).toFixed(2)}s"/>
-    <text x="${cx}" y="${y + 50}" text-anchor="middle" font-size="${narrow ? 28 : 30}" font-weight="800" fill="${color}">${esc(stats[key])}</text>
+    <text x="${cx}" y="${y + 50}" text-anchor="middle" font-size="${narrow ? 28 : 30}" font-weight="800" fill="#eafff3">${esc(stats[key])}</text>
     <text x="${cx}" y="${y + 74}" text-anchor="middle" font-size="13" fill="#b9d6cf">${esc(label)}</text>
   </g>`;
   }).join('\n  ');
@@ -68,7 +68,6 @@ export function statsCard(stats, width = 848) {
     <clipPath id="card"><rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="18"/></clipPath>
   </defs>
   <rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="18" fill="#08161b" stroke="#1d3a42" stroke-width="2"/>
-  <g clip-path="url(#card)"><rect class="sweep" x="0" y="0" width="160" height="${height}" fill="url(#sh)"/></g>
   <g font-family="${FONT}">
   <circle class="live" cx="${pad + 6}" cy="27" r="5" fill="#3dfc8f"/>
   <text x="${pad + 20}" y="32" font-size="13" font-weight="700" letter-spacing="1.5" fill="#3dfc8f">Η ΥΛΗ ΣΕ ΑΡΙΘΜΟΥΣ</text>

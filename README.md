@@ -12,13 +12,13 @@
 
 <p align="center">
   <a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><img src=".github/brand/btn-app.svg" height="48" alt="Άνοιξε την εφαρμογή" /></a>
-  <a href="#ξεκίνα-σε-1-λεπτό"><img src=".github/brand/btn-iphone.svg" height="48" alt="iPhone: εγκατάσταση ως PWA" /></a>
-  <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/releases/download/android-latest/app-debug.apk"><img src=".github/brand/btn-android.svg" height="48" alt="Android: λήψη APK" /></a>
+  <a href="https://t.me/ekab_spoudi"><img src=".github/brand/btn-telegram.svg" height="48" alt="Ομάδα Telegram" /></a>
 </p>
 
 <p align="center">
-  <a href="https://t.me/ekab_spoudi"><img src=".github/brand/btn-telegram.svg" height="40" alt="Ομάδα Telegram" /></a>
-  <a href="#κέρασε-έναν-καφέ"><img src=".github/brand/btn-coffee.svg" height="40" alt="Κέρασε καφέ" /></a>
+  <a href="#ξεκίνα-σε-1-λεπτό">iPhone</a> ·
+  <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/releases/download/android-latest/app-debug.apk">Android APK</a> ·
+  <a href="#κέρασε-έναν-καφέ">Κέρασε καφέ</a>
 </p>
 
 <p align="center">
@@ -55,11 +55,11 @@
 <summary><strong>Τι άλλο κρύβει…</strong></summary>
 <br>
 
-- Βάζεις το στηθοσκόπιο. **Τι ακούς;** [→](https://6d9757cmp5-creator.github.io/ekab-spoudi/mentor-auscultation.html)
-- Ένα ΗΚΓ στην οθόνη. **Το αναγνωρίζεις;** [→](https://6d9757cmp5-creator.github.io/ekab-spoudi/mentor-ecg.html)
-- Ο ασθενής σε περιμένει. **Θα κάνεις σωστή παράδοση;** [→](https://6d9757cmp5-creator.github.io/ekab-spoudi/mentor-handover.html)
-- Ποιο φάρμακο, ποια δόση; **Έλεγξέ το.** [→](https://6d9757cmp5-creator.github.io/ekab-spoudi/farmaka.html)
-- Πώς σπουδάζουν οι paramedic στο εξωτερικό; **Δες τη διαφορά.** [→](https://6d9757cmp5-creator.github.io/ekab-spoudi/global-standard.html)
+- [**Ακρόαση**](https://6d9757cmp5-creator.github.io/ekab-spoudi/mentor-auscultation.html): εξάσκηση σε ήχους καρδιάς και πνευμόνων.
+- [**ΗΚΓ**](https://6d9757cmp5-creator.github.io/ekab-spoudi/mentor-ecg.html): αναγνώριση ρυθμών στο μόνιτορ.
+- [**Παράδοση ασθενούς**](https://6d9757cmp5-creator.github.io/ekab-spoudi/mentor-handover.html): εξάσκηση στη δομημένη αναφορά.
+- [**Φάρμακα**](https://6d9757cmp5-creator.github.io/ekab-spoudi/farmaka.html): ενδείξεις και δόσεις.
+- [**Διεθνές πρότυπο**](https://6d9757cmp5-creator.github.io/ekab-spoudi/global-standard.html): πώς σπουδάζουν οι paramedic στο εξωτερικό.
 
 </details>
 
@@ -97,6 +97,8 @@
 Μέσα στην εφαρμογή υπάρχει **Ασύρματος**: φωνή με push-to-talk ανάμεσα στους χρήστες, δωρεάν και με ψευδώνυμο, και ένδειξη πόσοι είναι «σε βάρδια» ανά περιοχή, χωρίς ονόματα.
 
 **[Μπες στην ομάδα ΕΚΑΒ Σπουδή στο Telegram](https://t.me/ekab_spoudi)**: μία ερώτηση εξάσκησης κάθε μέρα με το κεφάλαιο για διάβασμα, οι νέες ενότητες της εφαρμογής μόλις βγουν, και υποενότητες για απορίες ύλης, ΕΟΠΠΕΠ, ΣΑΕΚ και πρακτικές δεξιότητες, όπου απαντούν συμφοιτητές. Δωρεάν, χωρίς διαφημίσεις: [τι θα βρεις εκεί](site/tools/telegram/README.md).
+
+<p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><img src=".github/brand/radio.svg" width="560" alt="Ασύρματος: κράτα πατημένο και μίλα με άλλους χρήστες, δωρεάν" /></a></p>
 
 <p align="center"><a href="https://t.me/ekab_spoudi"><img src=".github/brand/telegram.svg" width="560" alt="Μπες στην ομάδα ΕΚΑΒ Σπουδή στο Telegram" /></a></p>
 
@@ -152,14 +154,6 @@
 
 <p align="center"><a href="https://paypal.me/cretapsyy"><img src=".github/brand/coffee.svg" width="560" alt="Κέρασε έναν καφέ, από 1 €" /></a></p>
 
-<p align="center"><sub>Διάλεξε το κέρασμά σου</sub></p>
-
-<p align="center">
-  <a href="https://paypal.me/cretapsyy/1EUR"><img src=".github/brand/tip-1.svg" height="40" alt="Εσπρέσο 1 €" /></a>
-  <a href="https://paypal.me/cretapsyy/2EUR"><img src=".github/brand/tip-2.svg" height="40" alt="Διπλός εσπρέσο 2 €" /></a>
-  <a href="https://paypal.me/cretapsyy/3EUR"><img src=".github/brand/tip-3.svg" height="40" alt="Φρέντο 3 €" /></a>
-  <a href="https://paypal.me/cretapsyy/5EUR"><img src=".github/brand/tip-5.svg" height="40" alt="Καφές και κουλούρι 5 €" /></a>
-</p>
 
 ## Συχνές ερωτήσεις
 

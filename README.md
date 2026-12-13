@@ -66,7 +66,7 @@
 
 ## Δίπλα στους άλλους
 
-<p align="center"><picture><source media="(max-width: 700px)" srcset=".github/brand/compare-narrow.svg" /><img src=".github/brand/compare.svg" width="100%" alt="Σύγκριση: ΕΚΑΒ Σπουδή, συνήθεις εφαρμογές και υλικό, βιβλίο απαντήσεων Τράπεζας ΕΟΠΠΕΠ, Pocket Prep EMS. Δωρεάν, ελληνικά, θέματα ΕΟΠΠΕΠ, θεωρία ΣΑΕΚ, γραπτή απάντηση με AI, εργαστήρια ΗΚΓ και ακρόασης, κοινότητα, πηγές." /></picture></p>
+<p align="center"><picture><source media="(max-width: 700px)" srcset=".github/brand/compare-narrow.svg" /><img src=".github/brand/compare.svg" width="100%" alt="Σύγκριση: ΕΚΑΒ Σπουδή, συνήθεις εφαρμογές και υλικό, βιβλίο απαντήσεων Τράπεζας ΕΟΠΠΕΠ, Pocket Prep EMS. Κόστος, θέματα ΕΟΠΠΕΠ, προσομοίωση εξέτασης και πρακτικής, διόρθωση γραπτής απάντησης με AI, θεωρία ΣΑΕΚ, εργαστήρια ΗΚΓ και ακρόασης, ελληνικά, κοινότητα." /></picture></p>
 
 <p align="center"><sub>Πηγές: <a href="https://apps.apple.com/us/app/-/id1503584128">Pocket Prep EMS στο App Store</a> · <a href="https://www.skroutz.gr/s/32441127/Apantiseis-stin-Trapeza-THematon-tou-Eoppep-Diasostis-Pliroma-Asthenoforou.html">βιβλίο στο Skroutz</a>. «Συνήθεις»: ό,τι ισχύει τις περισσότερες φορές.</sub></p>
 

@@ -430,7 +430,7 @@ async function main() {
     const me = await call('getMe');
     console.log(me.is_bot ? 'Bot: το token είναι έγκυρο.' : 'Το token δεν ανήκει σε bot.');
     const chat = await call('getChat', { chat_id: channel });
-    console.log(`Κανάλι: τύπος=${chat.type}, τίτλος=${oneLine(chat.title||'—')}`);
+    console.log(oneLine(`Κανάλι: τύπος=${chat.type}, τίτλος=${chat.title||'—'}`));
     console.log(`Ομάδα: ${chat.is_forum ? 'με υποενότητες' : 'ΧΩΡΙΣ υποενότητες (Topics)'}`);
     if (chat.linked_chat_id) {
       console.log(`Discussion group: ΣΥΝΔΕΔΕΜΕΝΗ (linked_chat_id=${oneLine(chat.linked_chat_id)}) ✅`);

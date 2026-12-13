@@ -106,7 +106,9 @@
 
   function start() {
     document.documentElement.dataset.lowData = lowDataEnabled() ? 'true' : 'false';
-    document.addEventListener('click', event => { if (event.target.closest('[data-haptic]')) haptic(); }, { passive: true });
+    document.addEventListener('click', event => {
+      if (event.target.closest('[data-haptic]') || (navigator.maxTouchPoints > 0 && event.target.closest('button, a.btn'))) haptic();
+    }, { passive: true });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && wakeLock && !wakeLock.released) void requestWakeLock(); });
     addEventListener('offline', () => showNetworkNotice(false));
     addEventListener('online', () => showNetworkNotice(true));

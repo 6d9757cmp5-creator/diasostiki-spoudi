@@ -240,12 +240,13 @@ test('every command the bot answers is shown in the menu when you type /', async
   const bot = await import('../../workers/answer-grader/telegram-bot.mjs');
   const shown = BOT_COMMANDS.map(c => c.command);
   // Everything the bot answers is announced. A student cannot guess a command the menu does not list.
-  const answered = [...Object.keys(bot.REPLIES), 'oros', 'myid', 'start'];
+  const answered = [...Object.keys(bot.REPLIES), 'oros', 'lathos', 'myid', 'start'];
   for (const command of answered) {
     assert.ok(shown.includes(command), `το /${command} απαντά αλλά δεν εμφανίζεται στο μενού`);
   }
   for (const command of shown) {
-    const replies = Boolean(bot.commandReply('/' + command, 1)) || bot.termQuery('/' + command) !== null;
+    const replies = Boolean(bot.commandReply('/' + command, 1)) || bot.termQuery('/' + command) !== null
+      || bot.reportQuery('/' + command) !== null;
     assert.ok(replies, `το /${command} εμφανίζεται στο μενού αλλά το bot δεν απαντά`);
   }
 });

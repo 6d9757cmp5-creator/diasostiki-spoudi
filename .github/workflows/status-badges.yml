@@ -1,0 +1,72 @@
+name: README badges
+# Keeps the per-check badges of the README live. After every "Site checks" run on main, it reads the
+# result of each job and writes one small shields.io file per badge to the separate branch
+# automation/status-badges (never main, never a branch that feeds the site). It runs the trusted
+# workflow from main and never checks out pull request code.
+on:
+  workflow_run:
+    workflows: [Site checks]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: status-badges
+  cancel-in-progress: false
+jobs:
+  badges:
+    if: github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Write one badge file per check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$REPO/actions/runs/$RUN_ID/jobs?per_page=50" --jq '.jobs[] | [.name, (.conclusion // "pending")] | @tsv' > "$RUNNER_TEMP/jobs.tsv"
+          cat "$RUNNER_TEMP/jobs.tsv"
+          mkdir -p "$RUNNER_TEMP/out/badges"
+          badge() { # file label job
+            local state
+            state=$(awk -F'\t' -v j="$3" '$1 == j { print $2 }' "$RUNNER_TEMP/jobs.tsv")
+            case "$state" in
+              success) msg=PASS; color=brightgreen ;;
+              failure|timed_out|startup_failure) msg=FAIL; color=red ;;
+              *) msg="${state:-άγνωστο}"; color=lightgrey ;;
+            esac
+            jq -n --arg l "$2" --arg m "$msg" --arg c "$color" '{schemaVersion: 1, label: $l, message: $m, color: $c}' > "$RUNNER_TEMP/out/badges/$1.json"
+          }
+          badge html 'HTML' 'W3C HTML validation'
+          badge links 'Σύνδεσμοι' 'Scripts, JSON, offline cache and links'
+          badge material 'Ύλη' 'Scripts, JSON, offline cache and links'
+          badge vitals 'Ζωτικά σημεία' 'Labs and appearance rules in Chromium'
+          badge handover 'Παράδοση ασθενούς' 'Labs and appearance rules in Chromium'
+          badge skills 'Ακρόαση και δεξιότητες' 'Skills labs on the Safari engine (WebKit)'
+          cat "$RUNNER_TEMP"/out/badges/*.json
+      - name: Update the separate badge branch (never main)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/out"
+          git init -q -b automation/status-badges
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          if git ls-remote --exit-code --heads "$remote" automation/status-badges >/dev/null; then
+            git fetch -q "$remote" automation/status-badges
+            git update-ref refs/heads/automation/status-badges FETCH_HEAD
+          fi
+          git add badges
+          if git diff --cached --quiet; then echo 'Badges unchanged'; exit 0; fi
+          git commit -q -m 'Ενημέρωση badges του README'
+          git push -q "$remote" HEAD:refs/heads/automation/status-badges

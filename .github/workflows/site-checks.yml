@@ -22,11 +22,21 @@ jobs:
     name: Scripts, JSON, offline cache and links
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
+      - name: No commit makes a personal email public
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: gh api "repos/$REPO/pulls/$PR/commits?per_page=100" | node site/tools/ci/commit-emails.mjs
       - name: Enforce repository layout
         env:
           CHECK_EVENT: ${{ github.event_name }}
@@ -53,7 +63,7 @@ jobs:
           node site/tools/ci/root-guard.mjs --base FETCH_HEAD
           node --test site/tools/ci/root-guard.test.mjs
           node --test site/tools/ci/architecture-facts.test.mjs
-          node --test site/tools/ci/glossary-sources.test.mjs site/tools/ci/saek-bank-sources.test.mjs site/tools/ci/eoppep-sources.test.mjs site/tools/ci/pharmacology-sources.test.mjs site/tools/ci/global-standard-sources.test.mjs site/tools/ci/global-standard-lessons-sources.test.mjs site/tools/telegram/setup.test.mjs site/tools/readme-stats/build-stats.test.mjs site/tools/share-card/share-card.test.mjs
+          node --test site/tools/ci/glossary-sources.test.mjs site/tools/ci/saek-bank-sources.test.mjs site/tools/ci/eoppep-sources.test.mjs site/tools/ci/pharmacology-sources.test.mjs site/tools/ci/global-standard-sources.test.mjs site/tools/ci/global-standard-lessons-sources.test.mjs site/tools/telegram/setup.test.mjs site/tools/readme-stats/build-stats.test.mjs site/tools/share-card/share-card.test.mjs site/tools/ci/commit-emails.test.mjs
       - name: Verify that approved excerpts occur in their archived PDFs
         run: |
           if node -e 'process.exit(require("./site/functions/answer-grader/book-passage-reviews.json").records.some(r => ["approved-for-grading", "pending"].includes(r.decision)) ? 0 : 1)' && ! command -v pdftotext >/dev/null; then

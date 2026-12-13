@@ -1886,6 +1886,34 @@
       {"id":"Q6","status":"checked","evidence":[{"url":"https://www.nice.org.uk/Media/Default/About/what-we-do/our-programmes/developing-NICE-guidelines-the-manual.pdf#page=63","section":"NICE diagnostic accuracy guidance","quote":"This is usually reported as test parameters, such as sensitivity and specificity."}]},
       {"id":"Q7","status":"checked","evidence":[{"url":"https://www.nice.org.uk/Media/Default/About/what-we-do/our-programmes/developing-NICE-guidelines-the-manual.pdf#page=63","section":"NICE diagnostic accuracy guidance","quote":"The PICO framework can be useful when formulating review questions about diagnostic test accuracy."}]}
     ]
+  },
+  "L2-06": {
+    "units": [
+      {"id":"T1","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng253/chapter/managing-suspected-sepsis","section":"NICE NG253 evidence of hypoperfusion","quote":"For people aged 16 or over with a medium risk of severe illness or death from sepsis and evidence of hypoperfusion"}]},
+      {"id":"T2","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng158/chapter/recommendations","section":"NICE NG158 PE Wells and D-dimer","quote":"If PE is suspected, use the 2-level PE Wells score to estimate the clinical probability of PE."}]},
+      {"id":"T3","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng158/chapter/recommendations","section":"NICE NG158 likely PE","quote":"For people with a likely PE Wells score (more than 4 points)"}]},
+      {"id":"T4","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng253/chapter/managing-suspected-sepsis","section":"NICE NG253 lactate and hypoperfusion","quote":"blood gas, including glucose and lactate measurement"}]},
+      {"id":"T5","status":"checked","evidence":[{"url":"https://www.resus.org.uk/library/abcde-approach","section":"RCUK ABCDE approach","quote":"The approach to all deteriorating or critically ill patients is the same."}]},
+      {"id":"T6","status":"checked","evidence":[{"url":"https://www.resus.org.uk/library/abcde-approach","section":"RCUK ABCDE reassessment","quote":"The aim of the initial treatment is to keep the patient alive, and achieve some clinical improvement."}]},
+      {"id":"T7","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng158/chapter/recommendations","section":"NICE NG158 age-adjusted D-dimer","quote":"consider an age-adjusted D-dimer test threshold for people aged over 50"}]},
+      {"id":"T8","status":"checked","evidence":[{"url":"https://www.resus.org.uk/library/abcde-approach","section":"RCUK ABCDE escalation","quote":"Recognise when you will need extra help. Call for appropriate help early."}]},
+      {"id":"S1","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng253/chapter/managing-suspected-sepsis","section":"NICE NG253 hypoperfusion","quote":"lactate over 2 mmol/litre or evidence of acute kidney injury"}]},
+      {"id":"S2","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng158/chapter/recommendations","section":"NICE NG158 PE unlikely","quote":"For people with an unlikely PE Wells score (4 points or less)"}]},
+      {"id":"S3","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng158/chapter/recommendations","section":"NICE NG158 PE likely imaging","quote":"offer a computed tomography pulmonary angiogram (CTPA) immediately if possible"}]},
+      {"id":"S4","status":"checked","evidence":[{"url":"https://www.resus.org.uk/library/abcde-approach","section":"RCUK ABCDE approach","quote":"Treat life-threatening problems before moving to the next part of assessment."}]},
+      {"id":"S5","status":"checked","evidence":[{"url":"https://www.resus.org.uk/library/abcde-approach","section":"RCUK communication","quote":"Communicate effectively - use the Situation, Background, Assessment, Recommendation"}]},
+      {"id":"R1","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng253/chapter/managing-suspected-sepsis","section":"NICE NG253 risk and hypoperfusion","quote":"treat their condition as if they were at high risk of severe illness or death from sepsis"}]},
+      {"id":"R2","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng158/chapter/recommendations","section":"NICE NG158 negative D-dimer","quote":"If the D-dimer test result is negative"}]},
+      {"id":"R3","status":"checked","evidence":[{"url":"https://www.resus.org.uk/library/abcde-approach","section":"RCUK ABCDE escalation","quote":"Call for appropriate help early."}]},
+      {"id":"R4","status":"checked","evidence":[{"url":"https://www.resus.org.uk/library/abcde-approach","section":"RCUK reassessment","quote":"Reassess the patient regularly."}]},
+      {"id":"Q1","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng253/chapter/managing-suspected-sepsis","section":"NICE NG253 lactate","quote":"lactate over 2 mmol/litre or evidence of acute kidney injury"}]},
+      {"id":"Q2","status":"checked","evidence":[{"url":"https://www.resus.org.uk/library/abcde-approach","section":"RCUK ABCDE approach","quote":"Treat life-threatening problems before moving to the next part of assessment."}]},
+      {"id":"Q3","status":"checked","evidence":[{"url":"https://www.resus.org.uk/library/abcde-approach","section":"RCUK ABCDE approach","quote":"The approach to all deteriorating or critically ill patients is the same."}]},
+      {"id":"Q4","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng158/chapter/recommendations","section":"NICE NG158 PE Wells","quote":"use the 2-level PE Wells score to estimate the clinical probability of PE"}]},
+      {"id":"Q5","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng158/chapter/recommendations","section":"NICE NG158 quantitative D-dimer","quote":"If using a point-of-care D-dimer test, choose a fully quantitative test."}]},
+      {"id":"Q6","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng253/chapter/managing-suspected-sepsis","section":"NICE NG253 clinical assessment","quote":"blood gas, including glucose and lactate measurement"}]},
+      {"id":"Q7","status":"checked","evidence":[{"url":"https://www.resus.org.uk/library/abcde-approach","section":"RCUK ABCDE escalation","quote":"Recognise when you will need extra help. Call for appropriate help early."}]}
+    ]
   }
  }
 }

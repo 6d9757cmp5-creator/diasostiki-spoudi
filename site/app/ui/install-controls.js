@@ -29,7 +29,7 @@
   async function checkAndroidRelease() {
     if (!nativeAndroid) return;
     try {
-      const release = await fetch(new URL('android-release.json?nocache=' + Date.now(), location.href), { cache: 'no-store' }).then(response => response.ok ? response.json() : null);
+      const release = await fetch(new URL('tools/mobile/android-release.json?nocache=' + Date.now(), location.href), { cache: 'no-store' }).then(response => response.ok ? response.json() : null);
       const info = await window.Capacitor?.Plugins?.App?.getInfo?.();
       if (release?.version && release?.url && info?.version && release.version !== info.version) apkUpdate = release;
       render();

@@ -33,9 +33,9 @@
   <a href="#δίπλα-στους-άλλους">Σύγκριση</a> ·
   <a href="#ξεκίνα-σε-1-λεπτό">Ξεκίνα</a> ·
   <a href="#τι-νέο">Τι νέο</a> ·
-  <a href="#συχνές-ερωτήσεις">Ερωτήσεις</a> ·
   <a href="#αρχιτεκτονική">Αρχιτεκτονική</a> ·
-  <a href="#συνεισφορά">Συνεισφορά</a>
+  <a href="#συνεισφορά">Συνεισφορά</a> ·
+  <a href="#συχνές-ερωτήσεις">Ερωτήσεις</a>
 </p>
 
 <br>
@@ -45,6 +45,9 @@
 <p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(max-width: 700px)" srcset=".github/brand/devices-narrow.png" /><img src=".github/brand/devices.png" width="100%" alt="Η αρχική της εφαρμογής σε προβολέα, υπολογιστή, laptop και κινητό" /></picture></a></p>
 
 <p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/stats-narrow.svg" /><img src="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/stats-wide.svg" width="100%" alt="Η ύλη σε αριθμούς: ερωτήσεις ΕΟΠΠΕΠ, ερωτήσεις ΣΑΕΚ, μαθήματα, σελίδες, ιατρικοί όροι" /></picture></a></p>
+
+> [!NOTE]
+> **Σε ανάπτυξη: Διεθνές πρότυπο.** Ένα πλήρες πρόγραμμα σπουδών paramedic διεθνούς επιπέδου, στα ελληνικά και δωρεάν. [Δες πού βρίσκεται](https://6d9757cmp5-creator.github.io/ekab-spoudi/global-standard.html) · [γιατί το φτιάχνουμε](#συχνές-ερωτήσεις)
 
 <details>
 <summary><strong>Τι άλλο κρύβει…</strong></summary>
@@ -66,7 +69,7 @@
 
 ## Δίπλα στους άλλους
 
-<p align="center"><picture><source media="(max-width: 700px)" srcset=".github/brand/compare-narrow.svg" /><img src=".github/brand/compare.svg" width="100%" alt="Σύγκριση: ΕΚΑΒ Σπουδή, συνήθεις εφαρμογές και υλικό, βιβλίο απαντήσεων Τράπεζας ΕΟΠΠΕΠ, Pocket Prep EMS. Κόστος, θέματα ΕΟΠΠΕΠ, προσομοίωση εξέτασης και πρακτικής, διόρθωση γραπτής απάντησης με AI, θεωρία ΣΑΕΚ, εργαστήρια ΗΚΓ και ακρόασης, ελληνικά, κοινότητα." /></picture></p>
+<p align="center"><picture><source media="(max-width: 700px)" srcset=".github/brand/compare-narrow.svg" /><img src=".github/brand/compare.svg" width="100%" alt="Σύγκριση: ΕΚΑΒ Σπουδή, συνήθεις εφαρμογές και υλικό, βιβλίο απαντήσεων Τράπεζας ΕΟΠΠΕΠ, Pocket Prep EMS. Κόστος, θέματα ΕΟΠΠΕΠ, προσομοίωση εξέτασης και πρακτικής, διόρθωση γραπτής απάντησης με AI, θεωρία ΣΑΕΚ, εργαστήρια ΗΚΓ και ακρόασης, διεθνές πρόγραμμα paramedic, ελληνικά, κοινότητα." /></picture></p>
 
 <p align="center"><sub>Πηγές: <a href="https://apps.apple.com/us/app/-/id1503584128">Pocket Prep EMS στο App Store</a> · <a href="https://www.skroutz.gr/s/32441127/Apantiseis-stin-Trapeza-THematon-tou-Eoppep-Diasostis-Pliroma-Asthenoforou.html">βιβλίο στο Skroutz</a>. «Συνήθεις»: ό,τι ισχύει τις περισσότερες φορές.</sub></p>
 
@@ -86,38 +89,6 @@
 Η διαδρομή της ύλης, από την πηγή μέχρι τον χρήστη:
 
 <p align="center"><picture><source media="(max-width: 700px)" srcset=".github/brand/architecture-flow-narrow.svg" /><img src=".github/brand/architecture-flow.svg" width="100%" alt="Πηγές → Έλεγχος → Ύλη → Εφαρμογή → Πύλες ελέγχου → Δημοσίευση → Χρήστης" /></picture></p>
-
-## Συχνές ερωτήσεις
-
-<details>
-<summary><strong>Είναι δωρεάν;</strong></summary>
-<br>
-Ναι. Η ύλη ΣΑΕΚ και ΕΟΠΠΕΠ, τα τεστ, η προσομοίωση εξέτασης και τα εργαλεία είναι δωρεάν για πάντα. Η αξιολόγηση απαντήσεων με τεχνητή νοημοσύνη έχει 5 δωρεάν χρήσεις τη μέρα.
-</details>
-
-<details>
-<summary><strong>Χρειάζομαι λογαριασμό ή εγκατάσταση;</strong></summary>
-<br>
-Όχι. Ανοίγει στον browser. Στο κινητό μπορείς να την προσθέσεις στην αρχική οθόνη σαν εφαρμογή. Η σύνδεση με Google είναι προαιρετική, μόνο για συγχρονισμό μεταξύ κινητού και υπολογιστή.
-</details>
-
-<details>
-<summary><strong>Πού πάνε τα δεδομένα μου;</strong></summary>
-<br>
-Η πρόοδος, οι σημειώσεις και το ιστορικό μένουν στη συσκευή σου. Τίποτα δεν φεύγει χωρίς τον συγχρονισμό που επιλέγεις εσύ.
-</details>
-
-<details>
-<summary><strong>Είναι επίσημη εφαρμογή του ΕΚΑΒ;</strong></summary>
-<br>
-Όχι. Είναι ανεξάρτητο εκπαιδευτικό βοήθημα. Δεν αντικαθιστά τα επίσημα πρωτόκολλα ούτε την κλινική εκπαίδευση.
-</details>
-
-<details>
-<summary><strong>Βρήκα λάθος. Τι κάνω;</strong></summary>
-<br>
-Στείλε <code>/λάθος</code> και τι είδες στο <a href="https://t.me/ekab_spoudi_bot">bot του Telegram</a>, ή άνοιξε ένα <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/issues">issue</a>.
-</details>
 
 ## Κοινότητα
 
@@ -185,6 +156,44 @@
   <a href="https://paypal.me/cretapsyy/3EUR"><img src=".github/brand/tip-3.svg" height="40" alt="Φρέντο 3 €" /></a>
   <a href="https://paypal.me/cretapsyy/5EUR"><img src=".github/brand/tip-5.svg" height="40" alt="Καφές και κουλούρι 5 €" /></a>
 </p>
+
+## Συχνές ερωτήσεις
+
+<details>
+<summary><strong>Είναι δωρεάν;</strong></summary>
+<br>
+Ναι. Η ύλη ΣΑΕΚ και ΕΟΠΠΕΠ, τα τεστ, η προσομοίωση εξέτασης και τα εργαλεία είναι δωρεάν για πάντα. Η αξιολόγηση απαντήσεων με τεχνητή νοημοσύνη έχει 5 δωρεάν χρήσεις τη μέρα.
+</details>
+
+<details>
+<summary><strong>Χρειάζομαι λογαριασμό ή εγκατάσταση;</strong></summary>
+<br>
+Όχι. Ανοίγει στον browser. Στο κινητό μπορείς να την προσθέσεις στην αρχική οθόνη σαν εφαρμογή. Η σύνδεση με Google είναι προαιρετική, μόνο για συγχρονισμό μεταξύ κινητού και υπολογιστή.
+</details>
+
+<details>
+<summary><strong>Πού πάνε τα δεδομένα μου;</strong></summary>
+<br>
+Η πρόοδος, οι σημειώσεις και το ιστορικό μένουν στη συσκευή σου. Τίποτα δεν φεύγει χωρίς τον συγχρονισμό που επιλέγεις εσύ.
+</details>
+
+<details>
+<summary><strong>Είναι επίσημη εφαρμογή του ΕΚΑΒ;</strong></summary>
+<br>
+Όχι. Είναι ανεξάρτητο εκπαιδευτικό βοήθημα. Δεν αντικαθιστά τα επίσημα πρωτόκολλα ούτε την κλινική εκπαίδευση.
+</details>
+
+<details>
+<summary><strong>Τι είναι το Διεθνές πρότυπο;</strong></summary>
+<br>
+Σε πολλές χώρες ο paramedic σπουδάζει σε πανεπιστήμιο. Ο στόχος μας είναι να υπάρχει η ίδια γνώση στα ελληνικά, δωρεάν: ένα πλήρες πρόγραμμα σπουδών paramedic, βήμα βήμα από τα βασικά μέχρι την ειδίκευση, με πηγή σε κάθε μάθημα. Έτσι όποιος θέλει να πάει πέρα από την ύλη ΣΑΕΚ και ΕΟΠΠΕΠ έχει πού να συνεχίσει. Η ενότητα είναι σε ανάπτυξη και μεγαλώνει συνεχώς. <a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/global-standard.html">Δες το</a>.
+</details>
+
+<details>
+<summary><strong>Βρήκα λάθος. Τι κάνω;</strong></summary>
+<br>
+Στείλε <code>/λάθος</code> και τι είδες στο <a href="https://t.me/ekab_spoudi_bot">bot του Telegram</a>, ή άνοιξε ένα <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/issues">issue</a>.
+</details>
 
 ## Ευχαριστίες
 

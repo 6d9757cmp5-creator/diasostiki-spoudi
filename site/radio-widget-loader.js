@@ -2,6 +2,13 @@
   "use strict";
   const script = document.currentScript;
   const base = new URL("./", script.src);
+  if (!document.querySelector('link[data-ekab-radio-style]')) {
+    const style = document.createElement('link');
+    style.rel = 'stylesheet';
+    style.href = new URL('styles/radio.css?v=20261122-1', base).href;
+    style.dataset.ekabRadioStyle = '1';
+    document.head.append(style);
+  }
   fetch(new URL("radio-widget.html?v=20261208-2", base), { cache: "force-cache" })
     .then((response) => {
       if (!response.ok) throw new Error("radio widget unavailable");

@@ -32,6 +32,13 @@ try{
   assert.equal(await page.locator('#hl-live-qr').count(),1,'QR incident button is available');
   assert.equal(await page.locator('#hl-live-qr').isVisible(),true,'QR incident button is visible on mobile');
   assert.equal(await page.locator('[data-ekab-mobile-experience]').count(),1,'mobile layer loads on handover lab');
+  const radio=page.locator('#radioLaunch');
+  assert.equal(await radio.count(),1,'radio launcher is available on the page');
+  assert.equal(await radio.isVisible(),true,'radio launcher is visible on mobile');
+  assert.equal(await radio.evaluate(e=>getComputedStyle(e).position),'fixed','radio launcher stays floating');
+  await radio.click();
+  assert.equal(await radio.getAttribute('aria-expanded'),'true','radio launcher opens its panel');
+  await radio.click();
   await page.evaluate(() => window.dispatchEvent(new CustomEvent('ekab:incident-qr',{detail:{caseId:'breath',topicId:'structure'}})));
   assert.equal(await page.locator('#hl-case').inputValue(),'breath','QR incident changes case');
   assert.match(await page.locator('#hl-title').textContent(),/Δομή|ATMIST|SBAR/i,'QR incident changes topic');

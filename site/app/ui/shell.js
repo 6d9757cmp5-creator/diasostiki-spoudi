@@ -586,6 +586,7 @@ const BELL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 
 function paintBell(){
  const b=document.querySelector('.b-top .b-bell');if(!b)return;
  const n=readNotices().filter(x=>!x.read&&!x.resolved).length;
+ window.EkabMobileExperience?.setBadge?.(n);
  const badge=b.querySelector('.b-bell-n');badge.textContent=n>9?'9+':String(n);badge.hidden=!n;
  b.setAttribute('aria-label',n?`Ειδοποιήσεις: ${n} νέες`:'Ειδοποιήσεις');
 }

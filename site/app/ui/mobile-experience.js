@@ -64,6 +64,20 @@
           const codes = await detector.detect(video);
           const value = codes[0]?.rawValue;
           if (value) {
+            let incident = null;
+            try {
+              const parsed = new URL(value);
+              if (parsed.protocol === 'ekab-incident:') {
+                const caseId = parsed.hostname || parsed.pathname.replace(/^\/+/, '');
+                const topicId = parsed.searchParams.get('topic') || 'capture';
+                if (/^[a-z0-9-]+$/i.test(caseId) && /^[a-z0-9-]+$/i.test(topicId)) incident = { caseId, topicId, raw: value };
+              }
+            } catch {}
+            if (incident) {
+              finish();
+              window.dispatchEvent(new CustomEvent('ekab:incident-qr', { detail: incident }));
+              return;
+            }
             let target; try { target = new URL(value, location.href); } catch { target = null; }
             if (target && ['http:', 'https:'].includes(target.protocol)) { finish(); location.href = target.href; return; }
           }

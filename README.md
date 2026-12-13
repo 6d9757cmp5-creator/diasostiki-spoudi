@@ -9,7 +9,7 @@
 
 <p align="center">
   <a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><img src=".github/brand/btn-app.svg" height="48" alt="Άνοιξε την εφαρμογή" /></a>
-  <a href="https://t.me/ekab_spoudi"><picture><source media="(prefers-color-scheme: light)" srcset=".github/brand/telegram-light.svg" /><img src=".github/brand/telegram.svg" height="48" alt="Ομάδα Telegram" /></picture></a>
+  <a href="https://t.me/ekab_spoudi"><img src=".github/brand/btn-telegram.svg" height="48" alt="Ομάδα Telegram" /></a>
 </p>
 
 <p align="center">
@@ -114,7 +114,7 @@
 
 <p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(prefers-color-scheme: light)" srcset=".github/brand/radio-light.svg" /><img src=".github/brand/radio.svg" width="560" alt="Ασύρματος: κράτα πατημένο και μίλα με άλλους χρήστες, δωρεάν" /></picture></a></p>
 
-<p align="center"><a href="https://t.me/ekab_spoudi"><img src=".github/brand/telegram.svg" width="560" alt="Μπες στην ομάδα ΕΚΑΒ Σπουδή στο Telegram" /></a></p>
+<p align="center"><a href="https://t.me/ekab_spoudi"><picture><source media="(prefers-color-scheme: light)" srcset=".github/brand/telegram-light.svg" /><img src=".github/brand/telegram.svg" width="560" alt="Μπες στην ομάδα ΕΚΑΒ Σπουδή στο Telegram" /></picture></a></p>
 
 ## Συνεισφορά
 

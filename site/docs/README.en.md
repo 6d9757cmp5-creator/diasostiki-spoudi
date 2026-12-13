@@ -9,7 +9,7 @@ Prep for the EOPPEP exams, practice and skills review.</p>
 
 <p align="center">
   <a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><img src="../../.github/brand/btn-app-en.svg" height="48" alt="Open the app" /></a>
-  <a href="https://t.me/ekab_spoudi"><picture><source media="(prefers-color-scheme: light)" srcset="../../.github/brand/telegram-light-en.svg" /><img src="../../.github/brand/telegram-en.svg" height="48" alt="Telegram group" /></picture></a>
+  <a href="https://t.me/ekab_spoudi"><img src="../../.github/brand/btn-telegram-en.svg" height="48" alt="Telegram group" /></a>
 </p>
 
 <p align="center">
@@ -109,7 +109,7 @@ Inside the app there is a **Radio**: push-to-talk voice between users, free and 
 
 <p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(prefers-color-scheme: light)" srcset="../../.github/brand/radio-light-en.svg" /><img src="../../.github/brand/radio-en.svg" width="560" alt="Radio: hold and talk to other users, free" /></picture></a></p>
 
-<p align="center"><a href="https://t.me/ekab_spoudi"><img src="../../.github/brand/telegram-en.svg" width="560" alt="Join the EKAB Spoudi group on Telegram" /></a></p>
+<p align="center"><a href="https://t.me/ekab_spoudi"><picture><source media="(prefers-color-scheme: light)" srcset="../../.github/brand/telegram-light-en.svg" /><img src="../../.github/brand/telegram-en.svg" width="560" alt="Join the EKAB Spoudi group on Telegram" /></picture></a></p>
 
 ## Contributing
 

@@ -63,7 +63,7 @@
 <p align="center">📚 Θεωρία · 💊 Φάρμακα · 📝 ΕΟΠΠΕΠ · 🚑 Σενάρια · 🫀 Δεξιότητες · 🌍 Paramedic</p>
 
 > **Πόσες από τις ερωτήσεις ΕΟΠΠΕΠ θα απαντούσες σωστά σήμερα;**
-> [Μέτρα το →](https://6d9757cmp5-creator.github.io/ekab-spoudi/)
+>
 
 <details>
 <summary><strong>Τι άλλο κρύβει…</strong></summary>
@@ -96,9 +96,9 @@
 ## 🙏 Ευχαριστίες
 
 - Στους **σπουδαστές και διασώστες** της [ομάδας Telegram](https://t.me/ekab_spoudi) που ρωτούν, απαντούν και στέλνουν διορθώσεις.
-- Στους δημιουργούς **ανοιχτού υλικού**: OpenStax, Wikimedia Commons, NIH 3D, BodyParts3D, PhysioNet. [Όλες οι αναφορές](site/pages/source/mentor/mentor-media-credits.html)
+- Στους δημιουργούς **ανοιχτού υλικού**: 
 
-Βοήθησες με την ύλη; Στείλε μας και θα μπεις εδώ.
+
 
 ## ☕ Κέρασε έναν καφέ
 

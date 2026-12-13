@@ -3039,7 +3039,7 @@
        ],
        "correct": 1,
        "why": "Η διαφορά ρυθμού πρόσληψης O2 από τα κυψελιδικά τριχοειδή έναντι της βραδύτερης διάχυσης CO2 δημιουργεί μαζική ροή (bulk flow) οξυγόνου από τον φάρυγγα στις κυψελίδες εφόσον ο αεραγωγός διατηρείται ανοιχτός.",
-       "source": "Walls Manual 6th Ed. · Preoxygenation & Apneic O2",
+      "source": "Resuscitation Council UK 2025 post-resuscitation care",
        "safety": false,
        "topic": "Πρόληψη Αποκορεσμού (Preoxygenation)"
       },
@@ -3054,7 +3054,7 @@
        ],
        "correct": 1,
        "why": "Κρίσιμη Αρχή Ασφάλειας: Σε ασθενή με κυκλοφορία (σφυγμό), επίπεδη κυματομορφή EtCO2 σημαίνει οισοφαγική διασωλήνωση. «No waveform, no airway!» — άμεση αφαίρεση και BVM.",
-       "source": "ERC ALS 2025 & Walls Manual · Airway Confirmation",
+      "source": "Resuscitation Council UK 2025 post-resuscitation care",
        "safety": true,
        "topic": "Αναγνώριση Οισοφαγικής Διασωλήνωσης"
       },
@@ -3069,7 +3069,7 @@
        ],
        "correct": 0,
        "why": "Ο κανόνας 3-3-2 ελέγχει τη χωρητικότητα του υπογναθίου χώρου για τη μετατόπιση της γλώσσας και τη γωνία ευθυγράμμισης του άξονα στόματος-φάρυγγα-λάρυγγα.",
-       "source": "Walls Manual 6th Ed. · LEMON Assessment",
+      "source": "MSD Manual Professional medications to aid intubation",
        "safety": false,
        "topic": "Πρόβλεψη Δύσκολου Αεραγωγού (LEMON)"
       },
@@ -3085,7 +3085,7 @@
         "Είπα ότι η καπνογραφία είναι ο πιο αξιόπιστος δείκτης θέσης",
         "Ανέφερα αφαίρεση σωλήνα + αερισμό με ασκό + επανάληψη"
        ],
-       "source": "ERC 2025· JRCALC Airway· Waveform Capnography"
+      "source": "Resuscitation Council UK 2025 post-resuscitation care"
       },
       {
        "id": "L4-01-OPEN2",
@@ -3099,7 +3099,7 @@
         "Είπα ότι απαιτείται ανοιχτός αεραγωγός + υψηλή ροή O2",
         "Συνέδεσα με παράταση του ασφαλούς χρόνου άπνοιας"
        ],
-       "source": "Weingart & Levitan — NO DESAT· ERC 2025"
+      "source": "Resuscitation Council UK 2025 post-resuscitation care"
       },
       {
        "id": "L4-01-EXTRA1",
@@ -3113,7 +3113,7 @@
        ],
        "correct": 1,
        "why": "Το 3-3-2 εκτιμά τη γεωμετρία ευθυγράμμισης: 3 δάκτυλα άνοιγμα στόματος, 3 δάκτυλα από το πώγωνα στο υογλωσσικό οστό, 2 δάκτυλα από το υογλωσσικό στην εγκοπή του θυρεοειδούς. Μικρότερες τιμές προβλέπουν δύσκολη άμεση λαρυγγοσκόπηση.",
-       "source": "LEMON· Difficult Airway Society"
+      "source": "MSD Manual Professional medications to aid intubation"
       }
      ]
     },

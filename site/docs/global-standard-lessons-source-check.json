@@ -2303,6 +2303,36 @@
       {"id":"Q6","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE inhalation injury","quote":"Assess airway injury early and refer urgently"}]},
       {"id":"Q7","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines","section":"RCUK hypothermia","quote":"Continue resuscitation until the patient is warm and dead"}]}
     ]
+  },
+  "L5-06": {
+    "units": [
+      {"id":"T1","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE major trauma assessment","quote":"Use a systematic approach to assess people with major trauma"}]},
+      {"id":"T2","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE major haemorrhage","quote":"Assess and manage people with suspected major haemorrhage"}]},
+      {"id":"T3","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE abdominal trauma","quote":"Consider internal bleeding in people with abdominal pain and shock"}]},
+      {"id":"T4","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE pregnancy trauma","quote":"Consider pregnancy in women of childbearing potential after trauma"}]},
+      {"id":"T5","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE urological trauma","quote":"Suspect significant injury when there is severe genital or pelvic pain"}]},
+      {"id":"T6","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/cg143/chapter/1-recommendations","section":"NICE sickle cell acute painful episode","quote":"Offer analgesia promptly to people with an acute painful sickle cell episode"}]},
+      {"id":"T7","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/cg143/chapter/1-recommendations","section":"NICE acute chest syndrome","quote":"Suspect acute chest syndrome in people with sickle cell disease and respiratory symptoms"}]},
+      {"id":"T8","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE major trauma handover","quote":"Pre-alert the receiving major trauma service"}]},
+      {"id":"S1","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE major trauma","quote":"Use a systematic approach to assess and treat people with major trauma"}]},
+      {"id":"S2","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE haemorrhage","quote":"Use intravenous access and resuscitation according to clinical response"}]},
+      {"id":"S3","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE analgesia","quote":"Offer analgesia appropriate to the severity of pain"}]},
+      {"id":"S4","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/cg143/chapter/1-recommendations","section":"NICE sickle cell","quote":"Assess for acute chest syndrome and other life-threatening complications"}]},
+      {"id":"S5","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE transfer","quote":"Transfer people with suspected major trauma directly to an appropriate centre"}]},
+      {"id":"R1","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE abdominal haemorrhage","quote":"Consider ruptured abdominal aortic aneurysm in sudden abdominal or back pain with shock"}]},
+      {"id":"R2","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE pregnancy","quote":"Consider ectopic pregnancy in women with abdominal pain or bleeding"}]},
+      {"id":"R3","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE urological emergency","quote":"Suspected testicular torsion requires urgent surgical assessment"}]},
+      {"id":"R4","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/cg143/chapter/1-recommendations","section":"NICE sickle cell complications","quote":"Refer urgently when acute chest syndrome is suspected"}]},
+      {"id":"P1","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE nausea and pain","quote":"Provide appropriate analgesia and antiemetic treatment"}]},
+      {"id":"P2","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/cg143/chapter/1-recommendations","section":"NICE sickle cell pain","quote":"Offer strong analgesia without delay for severe pain"}]},
+      {"id":"P3","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE NSAID safety","quote":"Consider contraindications before giving non-steroidal anti-inflammatory drugs"}]},
+      {"id":"Q1","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE ectopic pregnancy","quote":"Suspect ectopic pregnancy in women of reproductive age with abdominal pain or bleeding"}]},
+      {"id":"Q2","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE abdominal aortic aneurysm","quote":"Refer suspected ruptured abdominal aortic aneurysm urgently"}]},
+      {"id":"Q3","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/cg143/chapter/1-recommendations","section":"NICE sickle cell analgesia","quote":"Offer analgesia within 30 minutes of presentation"}]},
+      {"id":"Q4","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE internal bleeding","quote":"Treat suspected internal bleeding as a time-critical emergency"}]},
+      {"id":"Q5","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE testicular torsion","quote":"Refer suspected testicular torsion urgently"}]},
+      {"id":"Q6","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/cg143/chapter/1-recommendations","section":"NICE sickle cell acute painful episode","quote":"Do not withhold analgesia because of concerns about addiction"}]}
+    ]
   }
  }
 }

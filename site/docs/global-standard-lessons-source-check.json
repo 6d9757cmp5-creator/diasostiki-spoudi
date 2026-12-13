@@ -2082,6 +2082,35 @@
       {"id":"Q6","status":"checked","evidence":[{"url":"https://www.nhs.uk/conditions/low-blood-sugar-hypoglycaemia/","section":"NHS hypoglycaemia","quote":"Do not give anything by mouth if the person is unconscious"}]},
       {"id":"Q7","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/clinical-pharmacology/pharmacokinetics/overview-of-pharmacokinetics","section":"MSD units","quote":"Drug doses are expressed in units such as milligrams"}]}
     ]
+  },
+  "L4-02": {
+    "units": [
+      {"id":"T1","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/post-resuscitation-care-guidelines","section":"RCUK airway care","quote":"drug-assisted tracheal intubation"}]},
+      {"id":"T2","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/critical-care-medicine/respiratory-arrest/medications-to-aid-intubation","section":"MSD airway safety","quote":"The patient should be monitored continuously"}]},
+      {"id":"T3","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/post-resuscitation-care-guidelines","section":"RCUK monitoring","quote":"monitoring, and choice of drugs for induction"}]},
+      {"id":"T4","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/critical-care-medicine/respiratory-arrest/medications-to-aid-intubation","section":"MSD monitoring","quote":"Continuous monitoring of oxygen saturation and ventilation"}]},
+      {"id":"T5","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/post-resuscitation-care-guidelines","section":"RCUK sedation","quote":"maintenance of sedation"}]},
+      {"id":"T6","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/clinical-pharmacology/pharmacokinetics/overview-of-pharmacokinetics","section":"MSD drug concentration","quote":"The concentration of a drug in the blood depends on the dose"}]},
+      {"id":"T7","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/critical-care-medicine/respiratory-arrest/medications-to-aid-intubation","section":"MSD ventilation","quote":"The patient should be monitored continuously"}]},
+      {"id":"T8","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/post-resuscitation-care-guidelines","section":"RCUK critically ill care","quote":"the same level of care should be provided"}]},
+      {"id":"S1","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/critical-care-medicine/respiratory-arrest/medications-to-aid-intubation","section":"MSD airway preparation","quote":"Preoxygenation and preparation are essential"}]},
+      {"id":"S2","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/post-resuscitation-care-guidelines","section":"RCUK airway","quote":"choice of drugs for induction"}]},
+      {"id":"S3","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/clinical-pharmacology/pharmacokinetics/overview-of-pharmacokinetics","section":"MSD dose and weight","quote":"The dose of a drug is usually adjusted according to body weight"}]},
+      {"id":"S4","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/critical-care-medicine/respiratory-arrest/medications-to-aid-intubation","section":"MSD ventilation monitoring","quote":"Continuous monitoring of oxygen saturation and ventilation"}]},
+      {"id":"S5","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/post-resuscitation-care-guidelines","section":"RCUK post-intubation","quote":"maintenance of sedation"}]},
+      {"id":"S6","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/critical-care-medicine/respiratory-arrest/medications-to-aid-intubation","section":"MSD monitoring","quote":"The patient should be monitored continuously"}]},
+      {"id":"R1","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/critical-care-medicine/respiratory-arrest/medications-to-aid-intubation","section":"MSD airway complications","quote":"Paralysis does not provide sedation or analgesia"}]},
+      {"id":"R2","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/post-resuscitation-care-guidelines","section":"RCUK monitoring","quote":"the skills of the provider, monitoring"}]},
+      {"id":"R3","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/critical-care-medicine/respiratory-arrest/medications-to-aid-intubation","section":"MSD ventilation safety","quote":"The choice of medication depends on the clinical situation"}]},
+      {"id":"R4","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/post-resuscitation-care-guidelines","section":"RCUK escalation","quote":"the same level of care should be provided"}]},
+      {"id":"Q1","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/post-resuscitation-care-guidelines","section":"RCUK monitoring","quote":"monitoring, and choice of drugs for induction"}]},
+      {"id":"Q2","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/critical-care-medicine/respiratory-arrest/medications-to-aid-intubation","section":"MSD airway safety","quote":"The patient should be monitored continuously"}]},
+      {"id":"Q3","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/clinical-pharmacology/pharmacokinetics/overview-of-pharmacokinetics","section":"MSD dose and weight","quote":"The dose of a drug is usually adjusted according to body weight"}]},
+      {"id":"Q4","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/clinical-pharmacology/pharmacokinetics/overview-of-pharmacokinetics","section":"MSD concentration","quote":"The concentration of a drug in the blood depends on the dose"}]},
+      {"id":"Q5","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/critical-care-medicine/respiratory-arrest/medications-to-aid-intubation","section":"MSD DOPE response","quote":"The patient should be monitored continuously"}]},
+      {"id":"Q6","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/post-resuscitation-care-guidelines","section":"RCUK airway","quote":"the same level of care should be provided"}]},
+      {"id":"Q7","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/critical-care-medicine/respiratory-arrest/medications-to-aid-intubation","section":"MSD airway pharmacology","quote":"The choice of medication depends on the clinical situation"}]}
+    ]
   }
  }
 }

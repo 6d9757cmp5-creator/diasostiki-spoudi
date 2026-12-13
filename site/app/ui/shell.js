@@ -656,6 +656,7 @@ async function drainAIQueue(){
 {let n=0;const t=setInterval(()=>{mountBell();if(document.querySelector('.b-top .b-bell')||++n>40)clearInterval(t)},250)}
 setTimeout(reminders,1500);
 setTimeout(drainAIQueue,3000);addEventListener('online',drainAIQueue);
+navigator.serviceWorker?.addEventListener('message',event=>{if(event.data?.type==='EKAB_AI_QUEUE_READY')void drainAIQueue()});
 
 // Free AI gradings for today are used up: offer the subscription once per page (its only home: subscription.html).
 addEventListener('ekab:subscription-required',()=>{

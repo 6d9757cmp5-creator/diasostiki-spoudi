@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
   "label": "Ύλη",
-  "message": "FAIL",
-  "color": "red"
+  "message": "PASS",
+  "color": "brightgreen"
 }

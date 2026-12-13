@@ -2210,6 +2210,38 @@
       {"id":"Q5","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng51/chapter/recommendations","section":"NICE sepsis potassium safety","quote":"Monitor physiological observations regularly"}]},
       {"id":"Q6","status":"checked","evidence":[{"url":"https://www.cdc.gov/infection-control/hcp/isolation-precautions/","section":"CDC standard precautions","quote":"Use standard precautions for all patient care"}]}
     ]
+  },
+  "L5-03": {
+    "units": [
+      {"id":"T1","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/paediatric-life-support-guidelines","section":"RCUK paediatric life support","quote":"Assess the child using a systematic ABCDE approach"}]},
+      {"id":"T2","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/paediatric-life-support-guidelines","section":"RCUK paediatric life support","quote":"Bradycardia in a child is usually caused by hypoxia"}]},
+      {"id":"T3","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/paediatric-life-support-guidelines","section":"RCUK paediatric life support","quote":"Use weight-based doses for paediatric resuscitation drugs"}]},
+      {"id":"T4","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng133/chapter/recommendations","section":"NICE hypertension in pregnancy","quote":"Magnesium sulfate is recommended for women with eclampsia"}]},
+      {"id":"T5","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng235/chapter/recommendations","section":"NICE intrapartum care","quote":"Do not use fundal pressure to assist birth"}]},
+      {"id":"T6","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/newborn-life-support-guidelines","section":"RCUK newborn life support","quote":"Effective ventilation is the priority in newborn resuscitation"}]},
+      {"id":"T7","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng247/chapter/recommendations","section":"NICE postpartum haemorrhage","quote":"Recognise and respond promptly to postpartum haemorrhage"}]},
+      {"id":"T8","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/paediatric-life-support-guidelines","section":"RCUK paediatric safety","quote":"Use equipment and drug doses appropriate for the child's size"}]},
+      {"id":"S1","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/paediatric-life-support-guidelines","section":"RCUK paediatric assessment","quote":"Recognise respiratory failure and shock before cardiac arrest"}]},
+      {"id":"S2","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/paediatric-life-support-guidelines","section":"RCUK paediatric bradycardia","quote":"Provide effective ventilation and oxygenation for bradycardia"}]},
+      {"id":"S3","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/paediatric-life-support-guidelines","section":"RCUK paediatric arrest","quote":"Use weight-based defibrillation and drug doses"}]},
+      {"id":"S4","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng133/chapter/recommendations","section":"NICE eclampsia","quote":"Give magnesium sulfate to women with eclampsia"}]},
+      {"id":"S5","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng235/chapter/recommendations","section":"NICE shoulder dystocia","quote":"Use specific manoeuvres for shoulder dystocia"}]},
+      {"id":"S6","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/newborn-life-support-guidelines","section":"RCUK newborn life support","quote":"Start ventilation if the newborn is not breathing normally"}]},
+      {"id":"R1","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/paediatric-life-support-guidelines","section":"RCUK paediatric shock","quote":"Hypotension is a late sign of shock in children"}]},
+      {"id":"R2","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng235/chapter/recommendations","section":"NICE cord prolapse","quote":"Do not push the cord back into the uterus"}]},
+      {"id":"R3","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng235/chapter/recommendations","section":"NICE placenta praevia","quote":"Do not perform a digital vaginal examination when placenta praevia is suspected"}]},
+      {"id":"R4","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng247/chapter/recommendations","section":"NICE postpartum haemorrhage","quote":"Give uterotonics according to the cause and local protocol"}]},
+      {"id":"P1","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/paediatric-life-support-guidelines","section":"RCUK paediatric drugs","quote":"Use weight-based doses for adrenaline in paediatric cardiac arrest"}]},
+      {"id":"P2","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng133/chapter/recommendations","section":"NICE magnesium sulfate","quote":"Use magnesium sulfate for eclampsia according to the recommended regimen"}]},
+      {"id":"P3","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng247/chapter/recommendations","section":"NICE uterotonics","quote":"Use uterotonics for postpartum haemorrhage according to local protocol"}]},
+      {"id":"Q1","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/paediatric-life-support-guidelines","section":"RCUK paediatric defibrillation","quote":"Use 4 J kg−1 for the initial defibrillation dose"}]},
+      {"id":"Q2","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng133/chapter/recommendations","section":"NICE eclampsia","quote":"Use magnesium sulfate as the treatment of choice for eclampsia"}]},
+      {"id":"Q3","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/newborn-life-support-guidelines","section":"RCUK newborn ventilation","quote":"Start with air for term newborns requiring ventilation"}]},
+      {"id":"Q4","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/paediatric-life-support-guidelines","section":"RCUK paediatric adrenaline","quote":"Calculate paediatric drug doses from the child's weight"}]},
+      {"id":"Q5","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/paediatric-life-support-guidelines","section":"RCUK paediatric fluids","quote":"Give fluid boluses with frequent reassessment"}]},
+      {"id":"Q6","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/newborn-life-support-guidelines","section":"RCUK newborn life support","quote":"Provide ventilation before chest compressions when the heart rate is low"}]},
+      {"id":"Q7","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng133/chapter/recommendations","section":"NICE eclampsia","quote":"Magnesium sulfate is the treatment of choice for eclampsia"}]}
+    ]
   }
  }
 }

@@ -2242,6 +2242,36 @@
       {"id":"Q6","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/newborn-life-support-guidelines","section":"RCUK newborn life support","quote":"Provide ventilation before chest compressions when the heart rate is low"}]},
       {"id":"Q7","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng133/chapter/recommendations","section":"NICE eclampsia","quote":"Magnesium sulfate is the treatment of choice for eclampsia"}]}
     ]
+  },
+  "L5-04": {
+    "units": [
+      {"id":"T1","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/injuries-poisoning/poisoning/approach-to-the-poisoned-patient","section":"MSD poisoned patient","quote":"The approach to the poisoned patient includes stabilization and identification of the toxin"}]},
+      {"id":"T2","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/injuries-poisoning/poisoning/opioid-toxicity-and-withdrawal","section":"MSD opioid toxicity","quote":"Naloxone reverses respiratory depression caused by opioids"}]},
+      {"id":"T3","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/injuries-poisoning/poisoning/organophosphate-poisoning","section":"MSD organophosphate poisoning","quote":"Protect rescuers from secondary contamination"}]},
+      {"id":"T4","status":"checked","evidence":[{"url":"https://www.cdc.gov/co/faqs.htm","section":"CDC carbon monoxide","quote":"A standard pulse oximeter cannot distinguish carboxyhemoglobin from oxyhemoglobin"}]},
+      {"id":"T5","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines","section":"RCUK toxicology","quote":"Treat the patient not the poison and support basic life functions"}]},
+      {"id":"T6","status":"checked","evidence":[{"url":"https://www.who.int/publications/i/item/9789241596164","section":"WHO mass casualty management","quote":"Mass casualty management requires coordinated command and triage"}]},
+      {"id":"T7","status":"checked","evidence":[{"url":"https://www.who.int/publications/i/item/9789241596164","section":"WHO triage","quote":"Triage is a dynamic process that must be repeated"}]},
+      {"id":"T8","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/injuries-poisoning/poisoning/approach-to-the-poisoned-patient","section":"MSD poisoned patient monitoring","quote":"Patients with poisoning require repeated reassessment"}]},
+      {"id":"S1","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/injuries-poisoning/poisoning/approach-to-the-poisoned-patient","section":"MSD poisoning assessment","quote":"Airway breathing and circulation are assessed and supported first"}]},
+      {"id":"S2","status":"checked","evidence":[{"url":"https://www.cdc.gov/co/faqs.htm","section":"CDC carbon monoxide","quote":"Give oxygen to people with suspected carbon monoxide poisoning"}]},
+      {"id":"S3","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/injuries-poisoning/poisoning/opioid-toxicity-and-withdrawal","section":"MSD naloxone","quote":"The goal of naloxone is to restore adequate respiration"}]},
+      {"id":"S4","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/injuries-poisoning/poisoning/approach-to-the-poisoned-patient","section":"MSD sedation safety","quote":"Patients must be monitored continuously after treatment"}]},
+      {"id":"S5","status":"checked","evidence":[{"url":"https://www.who.int/publications/i/item/9789241596164","section":"WHO mass casualty management","quote":"Triage and treatment areas should be organized under incident command"}]},
+      {"id":"R1","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/injuries-poisoning/poisoning/approach-to-the-poisoned-patient","section":"MSD scene safety","quote":"Rescuers should avoid exposure to the toxic substance"}]},
+      {"id":"R2","status":"checked","evidence":[{"url":"https://www.cdc.gov/co/faqs.htm","section":"CDC pulse oximetry","quote":"Pulse oximetry may be misleading in carbon monoxide poisoning"}]},
+      {"id":"R3","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/injuries-poisoning/poisoning/approach-to-the-poisoned-patient","section":"MSD sedation monitoring","quote":"Patients receiving sedating medications require airway and respiratory monitoring"}]},
+      {"id":"R4","status":"checked","evidence":[{"url":"https://www.who.int/publications/i/item/9789241596164","section":"WHO triage","quote":"Triage categories should be reassessed as the situation changes"}]},
+      {"id":"P1","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/injuries-poisoning/poisoning/opioid-toxicity-and-withdrawal","section":"MSD naloxone","quote":"Naloxone should be titrated to restore adequate respiration"}]},
+      {"id":"P2","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/injuries-poisoning/poisoning/organophosphate-poisoning","section":"MSD atropine","quote":"Atropine is used to treat muscarinic effects of organophosphate poisoning"}]},
+      {"id":"P3","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/injuries-poisoning/poisoning/approach-to-the-poisoned-patient","section":"MSD chemical restraint","quote":"Sedation may be required for severe agitation with continuous monitoring"}]},
+      {"id":"Q1","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/injuries-poisoning/poisoning/symptoms-and-treatment-of-specific-poisons","section":"MSD sympathomimetic toxicity","quote":"Benzodiazepines are used to control agitation and seizures"}]},
+      {"id":"Q2","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/injuries-poisoning/poisoning/approach-to-the-poisoned-patient","section":"MSD restraint safety","quote":"Positioning must not compromise ventilation"}]},
+      {"id":"Q3","status":"checked","evidence":[{"url":"https://www.who.int/publications/i/item/9789241596164","section":"WHO mass casualty triage","quote":"Triage prioritizes patients who can benefit from immediate care"}]},
+      {"id":"Q4","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/injuries-poisoning/poisoning/organophosphate-poisoning","section":"MSD organophosphate poisoning","quote":"Atropine is the antidote for muscarinic toxicity"}]},
+      {"id":"Q5","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/injuries-poisoning/poisoning/approach-to-the-poisoned-patient","section":"MSD poisoning care","quote":"Supportive care and monitoring are central to poisoning treatment"}]},
+      {"id":"Q6","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/injuries-poisoning/poisoning/opioid-toxicity-and-withdrawal","section":"MSD opioid toxicity","quote":"Naloxone reverses opioid-induced respiratory depression"}]}
+    ]
   }
  }
 }

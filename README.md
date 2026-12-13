@@ -30,7 +30,6 @@
 <p align="center">
   <a href="#-τι-περιέχει">Τι περιέχει</a> ·
   <a href="#-ξεκίνα-σε-1-λεπτό">Ξεκίνα</a> ·
-  <a href="#-ερώτηση-της-ημέρας">Ερώτηση ημέρας</a> ·
   <a href="#-τι-νέο">Τι νέο</a> ·
   <a href="#-συχνές-ερωτήσεις">Ερωτήσεις</a> ·
   <a href="#️-αρχιτεκτονική">Αρχιτεκτονική</a> ·
@@ -55,18 +54,6 @@
 - 💊 Ποιο φάρμακο, ποια δόση; **Έλεγξέ το.** [→](https://6d9757cmp5-creator.github.io/ekab-spoudi/farmaka.html)
 - 🌍 Πώς σπουδάζουν οι paramedic στο εξωτερικό; **Δες τη διαφορά.** [→](https://6d9757cmp5-creator.github.io/ekab-spoudi/global-standard.html)
 
-</details>
-
-## 🎯 Ερώτηση της ημέρας
-
-> **Πόσες από τις ερωτήσεις θα απαντούσες σωστά σήμερα;** Ξεκίνα από αυτή. Αλλάζει κάθε μέρα, η ίδια με την [ομάδα Telegram](https://t.me/ekab_spoudi).
-
-<p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/qotd-question-narrow.svg" /><img src="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/qotd-question-wide.svg" width="100%" alt="Ερώτηση της ημέρας με τέσσερις επιλογές" /></picture></a></p>
-
-<details>
-<summary><strong>👉 Δες τη σωστή απάντηση</strong></summary>
-<br>
-<p align="center"><picture><source media="(max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/qotd-answer-narrow.svg" /><img src="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/qotd-answer-wide.svg" width="100%" alt="Η σωστή απάντηση της ημέρας και το κεφάλαιο για διάβασμα" /></picture></p>
 </details>
 
 ## 🚀 Ξεκίνα σε 1 λεπτό

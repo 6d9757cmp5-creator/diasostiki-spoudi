@@ -13,6 +13,16 @@ const root = realpathSync(fileURLToPath(new URL('../../', import.meta.url)));
 const arg = process.argv[2];
 if (!arg || process.argv.length !== 3) throw Error('Usage: node tools/ci/prepare-site.mjs /path/to/empty/output');
 const output = resolve(arg);
+const RADIO_WIDGET = '<link rel="stylesheet" href="styles/radio.css?v=20261122-1" data-ekab-radio-style><script src="app/radio/radio-config.js?v=20261122-1" defer data-ekab-radio-config></script><script src="radio-widget-loader.js?v=20261208-2" defer data-ekab-radio-global></script>';
+function withGlobalRadio(bytes, publicPath) {
+  if (publicPath === 'radio-widget.html') return bytes;
+  const html = Buffer.isBuffer(bytes) ? bytes.toString('utf8') : String(bytes);
+  if (/radio-widget-loader\.js/i.test(html)) return bytes;
+  const marker = /<\/head>/i;
+  if (!marker.test(html)) return bytes;
+  const out = html.replace(marker, RADIO_WIDGET + '</head>');
+  return Buffer.isBuffer(bytes) ? Buffer.from(out, 'utf8') : out;
+}
 function insideRepo(path) {
   const rel = relative(root, path);
   return !rel || (!isAbsolute(rel) && rel !== '..' && !rel.startsWith('..' + sep));
@@ -54,5 +64,8 @@ for (const name of ['LICENSE', 'SECURITY.md']) {
 for (const { publicPath, source } of assetRoutes) {
   copyFileSync(join(root, source), join(output, publicPath), constants.COPYFILE_EXCL | constants.COPYFILE_FICLONE);
 }
-for (const route of routes) writeFileSync(join(output, route.publicPath), withShareCard(route.bytes, route.publicPath), { flag: 'wx' });
+for (const route of routes) {
+  const shared = withShareCard(route.bytes, route.publicPath);
+  writeFileSync(join(output, route.publicPath), withGlobalRadio(shared, route.publicPath), { flag: 'wx' });
+}
 console.log('Prepared ' + routes.length + ' public HTML paths and ' + assetRoutes.length + ' compatible asset paths in the isolated verification tree.');

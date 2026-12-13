@@ -65,6 +65,8 @@
 
 ## Σύγκριση
 
+<div align="center">
+
 | | **ΕΚΑΒ Σπουδή** | Συνήθεις εφαρμογές | Βιβλίο ΕΟΠΠΕΠ | Pocket Prep EMS |
 |:--|:--:|:--:|:--:|:--:|
 | Κόστος | **Δωρεάν** | Συνδρομή ή αγορά | Αγορά | 95,99 $ τον χρόνο |
@@ -78,6 +80,8 @@
 | Ασύρματος ανάμεσα στους χρήστες | **Δωρεάν, push-to-talk** | — | — | — |
 | Στα ελληνικά | ✓ | ✓ | ✓ | Μόνο αγγλικά |
 | Κοινότητα και ερώτηση κάθε μέρα | **Ομάδα Telegram** | — | — | — |
+
+</div>
 
 <p align="center"><sub>Πηγές: <a href="https://apps.apple.com/us/app/-/id1503584128">Pocket Prep EMS στο App Store</a> · <a href="https://www.skroutz.gr/s/32441127/Apantiseis-stin-Trapeza-THematon-tou-Eoppep-Diasostis-Pliroma-Asthenoforou.html">βιβλίο στο Skroutz</a>. «Συνήθεις»: ό,τι ισχύει τις περισσότερες φορές.</sub></p>
 
@@ -114,8 +118,9 @@
 
 ## Συνεισφορά
 
-Το ΕΚΑΒ Σπουδή μεγαλώνει με όσους το χρησιμοποιούν. Δεν χρειάζεται να γράφεις κώδικα. Διάλεξε έναν τρόπο:
+<p align="center">Το ΕΚΑΒ Σπουδή μεγαλώνει με όσους το χρησιμοποιούν. Δεν χρειάζεται να γράφεις κώδικα. Διάλεξε έναν τρόπο:</p>
 
+<div align="center">
 <table>
 <tr>
 <td align="center" width="50%"><a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/issues"><b>Ανέφερε λάθος</b></a><br><sub><code>/λάθος</code> στο bot ή ένα issue</sub></td>
@@ -126,8 +131,9 @@
 <td align="center" width="50%"><a href="#υποστήριξη"><b>Κέρασε καφέ</b></a><br><sub>Από 1 €, με ένα πάτημα</sub></td>
 </tr>
 </table>
+</div>
 
-Για αλλαγές στον κώδικα ή στην ύλη, ξεκίνα από τους κανόνες:
+<p align="center">Για αλλαγές στον κώδικα ή στην ύλη, ξεκίνα από τους κανόνες:</p>
 
 <p align="center">
   <a href=".github/CONTRIBUTING.md"><img src=".github/brand/btn-rules.svg" height="44" alt="Κανόνες συνεισφοράς" /></a>

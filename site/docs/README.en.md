@@ -64,6 +64,8 @@ Prep for the EOPPEP exams, practice and skills review.</p>
 
 ## Comparison
 
+<div align="center">
+
 | | **EKAB Spoudi** | Typical apps | EOPPEP book | Pocket Prep EMS |
 |:--|:--:|:--:|:--:|:--:|
 | Cost | **Free** | Subscription or purchase | Purchase | $95.99 a year |
@@ -77,6 +79,8 @@ Prep for the EOPPEP exams, practice and skills review.</p>
 | Radio between users | **Free, push-to-talk** | — | — | — |
 | In Greek | ✓ | ✓ | ✓ | English only |
 | Community and a question every day | **Telegram group** | — | — | — |
+
+</div>
 
 <p align="center"><sub>Sources: <a href="https://apps.apple.com/us/app/-/id1503584128">Pocket Prep EMS on the App Store</a> · <a href="https://www.skroutz.gr/s/32441127/Apantiseis-stin-Trapeza-THematon-tou-Eoppep-Diasostis-Pliroma-Asthenoforou.html">the book on Skroutz</a>. "Typical": what holds most of the time.</sub></p>
 
@@ -109,8 +113,9 @@ Inside the app there is a **Radio**: push-to-talk voice between users, free and 
 
 ## Contributing
 
-EKAB Spoudi grows with the people who use it. You don't need to write code. Pick a way:
+<p align="center">EKAB Spoudi grows with the people who use it. You don't need to write code. Pick a way:</p>
 
+<div align="center">
 <table>
 <tr>
 <td align="center" width="50%"><a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/issues"><b>Report a mistake</b></a><br><sub><code>/λάθος</code> in the bot, or an issue</sub></td>
@@ -121,8 +126,9 @@ EKAB Spoudi grows with the people who use it. You don't need to write code. Pick
 <td align="center" width="50%"><a href="#support"><b>Buy a coffee</b></a><br><sub>From €1, in one tap</sub></td>
 </tr>
 </table>
+</div>
 
-For changes to the code or the material, start with the rules:
+<p align="center">For changes to the code or the material, start with the rules:</p>
 
 <p align="center">
   <a href="../../.github/CONTRIBUTING.md"><img src="../../.github/brand/btn-rules-en.svg" height="44" alt="Contributing rules" /></a>

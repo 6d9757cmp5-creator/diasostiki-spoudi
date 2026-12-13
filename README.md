@@ -85,7 +85,7 @@
 
 ## 🏗️ [Αρχιτεκτονική](site/pages/source/project/arxitektoniki.html)
 
-Η διαδρομή της ύλης, από την πηγή μέχρι τον μαθητή:
+Η διαδρομή της ύλης, από την πηγή μέχρι τον χρήστη:
 
 <p align="center"><picture><source media="(max-width: 700px)" srcset=".github/brand/architecture-flow-narrow.svg" /><img src=".github/brand/architecture-flow.svg" width="100%" alt="Πηγές → Έλεγχος → Ύλη → Εφαρμογή → Πύλες ελέγχου → Δημοσίευση → Χρήστης" /></picture></p>
 

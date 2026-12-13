@@ -47,6 +47,8 @@
 <p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/stats-narrow.svg" /><img src="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/stats-wide.svg" width="100%" alt="Η ύλη σε αριθμούς: ερωτήσεις ΕΟΠΠΕΠ, ερωτήσεις ΣΑΕΚ, μαθήματα, σελίδες, ιατρικοί όροι" /></picture></a></p>
 
 > [!NOTE]
+> **Ασύρματος για όλους.** Μίλα με άλλους χρήστες σαν σε πραγματικό ασύρματο: κρατάς πατημένο και μιλάς. Δωρεάν, με δημόσια κανάλια και ιδιωτικό κανάλι με κωδικό, με ψευδώνυμο αντί για όνομα.
+>
 > **Σε ανάπτυξη: Διεθνές πρότυπο.** Ένα πλήρες πρόγραμμα σπουδών paramedic διεθνούς επιπέδου, στα ελληνικά και δωρεάν. [Δες πού βρίσκεται](https://6d9757cmp5-creator.github.io/ekab-spoudi/global-standard.html) · [γιατί το φτιάχνουμε](#συχνές-ερωτήσεις)
 
 <details>
@@ -69,7 +71,7 @@
 
 ## Δίπλα στους άλλους
 
-<p align="center"><picture><source media="(max-width: 700px)" srcset=".github/brand/compare-narrow.svg" /><img src=".github/brand/compare.svg" width="100%" alt="Σύγκριση: ΕΚΑΒ Σπουδή, συνήθεις εφαρμογές και υλικό, βιβλίο απαντήσεων Τράπεζας ΕΟΠΠΕΠ, Pocket Prep EMS. Κόστος, θέματα ΕΟΠΠΕΠ, προσομοίωση εξέτασης και πρακτικής, διόρθωση γραπτής απάντησης με AI, θεωρία ΣΑΕΚ, εργαστήρια ΗΚΓ και ακρόασης, διεθνές πρόγραμμα paramedic, ελληνικά, κοινότητα." /></picture></p>
+<p align="center"><picture><source media="(max-width: 700px)" srcset=".github/brand/compare-narrow.svg" /><img src=".github/brand/compare.svg" width="100%" alt="Σύγκριση: ΕΚΑΒ Σπουδή, συνήθεις εφαρμογές και υλικό, βιβλίο απαντήσεων Τράπεζας ΕΟΠΠΕΠ, Pocket Prep EMS. Κόστος, θέματα ΕΟΠΠΕΠ, προσομοίωση εξέτασης και πρακτικής, διόρθωση γραπτής απάντησης με AI, θεωρία ΣΑΕΚ, εργαστήρια ΗΚΓ και ακρόασης, διεθνές πρόγραμμα paramedic, ασύρματος ανάμεσα στους χρήστες, ελληνικά, κοινότητα." /></picture></p>
 
 <p align="center"><sub>Πηγές: <a href="https://apps.apple.com/us/app/-/id1503584128">Pocket Prep EMS στο App Store</a> · <a href="https://www.skroutz.gr/s/32441127/Apantiseis-stin-Trapeza-THematon-tou-Eoppep-Diasostis-Pliroma-Asthenoforou.html">βιβλίο στο Skroutz</a>. «Συνήθεις»: ό,τι ισχύει τις περισσότερες φορές.</sub></p>
 
@@ -95,6 +97,8 @@
 <p align="center"><picture><source media="(max-width: 700px)" srcset=".github/brand/architecture-flow-narrow.svg" /><img src=".github/brand/architecture-flow.svg" width="100%" alt="Πηγές → Έλεγχος → Ύλη → Εφαρμογή → Πύλες ελέγχου → Δημοσίευση → Χρήστης" /></picture></p>
 
 ## Κοινότητα
+
+Μέσα στην εφαρμογή υπάρχει **Ασύρματος**: φωνή με push-to-talk ανάμεσα στους χρήστες, δωρεάν και με ψευδώνυμο, και ένδειξη πόσοι είναι «σε βάρδια» ανά περιοχή, χωρίς ονόματα.
 
 **[Μπες στην ομάδα ΕΚΑΒ Σπουδή στο Telegram](https://t.me/ekab_spoudi)**: μία ερώτηση εξάσκησης κάθε μέρα με το κεφάλαιο για διάβασμα, οι νέες ενότητες της εφαρμογής μόλις βγουν, και υποενότητες για απορίες ύλης, ΕΟΠΠΕΠ, ΣΑΕΚ και πρακτικές δεξιότητες, όπου απαντούν συμφοιτητές. Δωρεάν, χωρίς διαφημίσεις: [τι θα βρεις εκεί](site/tools/telegram/README.md).
 

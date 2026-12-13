@@ -33,6 +33,7 @@ Exam prep for the national EOPPEP certification, scenario practice and skills re
 - **Practice tests**: 314 official EOPPEP questions, 121 extra multiple-choice questions, and exam simulations.
 - **AI grading** of written answers, 5 free grades a day.
 - **Skills labs**: ECG recognition, auscultation, patient handover, vital signs, airway and equipment.
+- **Radio**: free push-to-talk voice between users, with public channels, a private channel with a code, and pseudonyms instead of names.
 - **Pharmacology, legislation and a medical glossary.**
 - **International standard**: how paramedics train abroad, mapped to the Greek curriculum.
 

@@ -25,7 +25,7 @@
   <path class="heart" d="M96 93l-1.2-1.1c-4.3-3.9-7.2-6.5-7.2-9.7 0-2.6 2-4.6 4.6-4.6 1.4 0 2.8.7 3.8 1.8 1-1.1 2.4-1.8 3.8-1.8 2.6 0 4.6 2 4.6 4.6 0 3.2-2.9 5.8-7.2 9.7z" fill="#e53935"/>
   <g font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif">
     <text x="176" y="60" font-size="26" font-weight="700" fill="#ffe7cc">Κέρασε έναν καφέ</text>
-    <text x="176" y="88" font-size="14" fill="#c9a98a">Η εφαρμογή μένει δωρεάν για όλους.</text>
+    <text x="176" y="88" font-size="14" fill="#c9a98a">Κάθε καφές κρατάει το έργο ζωντανό.</text>
     <g class="pill" filter="url(#glow)">
       <rect x="490" y="44" width="116" height="42" rx="21" fill="#ffb300"/>
       <text x="548" y="71" font-size="17" font-weight="700" fill="#2a1c12" text-anchor="middle">από 1 €</text>

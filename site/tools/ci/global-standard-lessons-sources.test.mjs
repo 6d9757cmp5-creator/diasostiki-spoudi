@@ -67,5 +67,8 @@ test('corrections found by the lesson check stay corrected', () => {
     ['IO = IV (ίδιες δόσεις, ισοδύναμη φαρμακοκινητική)', 'L1-05: universal IO/IV equivalence removed; route follows current protocol'],
     ['loading dose = Vd × επιθυμητή συγκέντρωση', 'L1-05: unsupported loading-dose formula removed'],
     ['~99%', 'L1-05: unsupported universal protein-binding percentage removed'],
+    ['RRR 50% αλλά ARR 1%', 'L1-06: unsupported fixed evidence claim removed'],
+    ['LR+ > 10 ή LR− < 0,1', 'L1-06: unsupported universal likelihood-ratio threshold removed'],
+    ['CRASH-2/CRASH-3', 'L1-06: unsupported trial-specific claims removed from the lesson'],
   ]) assert.ok(!t.includes(bad), why);
 });

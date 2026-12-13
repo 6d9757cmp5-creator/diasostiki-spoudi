@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /** Count the study material and write readme-stats.json for the README badges. */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readPageRoutes } from '../ci/page-layout.mjs';
@@ -23,9 +23,6 @@ export function countStats() {
   return Object.fromEntries(Object.entries(raw).map(([key, value]) => [key, greek(value)]));
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const out = process.argv[2];
-  const stats = countStats();
-  const text = JSON.stringify(stats, null, 2) + '\n';
-  if (out) writeFileSync(out, text); else process.stdout.write(text);
-}
+// Prints the counts; the publish workflow redirects them into readme-stats.json. No path is taken from
+// the command line, so the script can never write anywhere else.
+if (process.argv[1] === fileURLToPath(import.meta.url)) process.stdout.write(JSON.stringify(countStats(), null, 2) + '\n');

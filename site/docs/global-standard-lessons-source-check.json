@@ -480,6 +480,342 @@
      "evidence": []
     }
    ]
+  },
+  "L1-02": {
+   "date": "2026-12-13",
+   "units": [
+    {
+     "id": "T1",
+     "status": "partial",
+     "evidence": [
+      {
+       "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/24-chapter-review",
+       "section": "OpenStax A&P 2e, Ch. 24 review",
+       "quote": "For each molecule of glucose that is processed in glycolysis, a net of 36 ATPs can be created by aerobic respiration."
+      }
+     ],
+     "note": "Η πηγή επιβεβαιώνει τον εκπαιδευτικό υπολογισμό των 36 ATP· οι υπόλοιπες κυτταρικές συνέπειες παραμένουν συνοπτική φυσιολογία."
+    },
+    {
+     "id": "T2",
+     "status": "partial",
+     "evidence": [
+      {
+       "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/24-2-carbohydrate-metabolism",
+       "section": "OpenStax A&P 2e §24.2",
+       "quote": "cellular respiration oxidizes glucose molecules through glycolysis, the Krebs cycle, and oxidative phosphorylation to produce ATP."
+      },
+      {
+       "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/24-2-carbohydrate-metabolism",
+       "section": "OpenStax A&P 2e §24.2",
+       "quote": "When oxygen is limited or absent, pyruvate enters an anaerobic pathway called fermentation."
+      }
+     ]
+    },
+    {
+     "id": "T3",
+     "status": "partial",
+     "evidence": [
+      {
+       "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/24-2-carbohydrate-metabolism",
+       "section": "OpenStax A&P 2e §24.2",
+       "quote": "When oxygen is limited or absent, pyruvate enters an anaerobic pathway called fermentation."
+      }
+     ]
+    },
+    {
+     "id": "T4",
+     "status": "partial",
+     "evidence": [
+      {
+       "url": "https://www.msdmanuals.com/professional/critical-care-medicine/shock-and-fluid-resuscitation/shock",
+       "section": "MSD Manual Professional, Shock",
+       "quote": "Once perfusion declines and oxygen delivery to cells is inadequate for aerobic metabolism, cells shift to anaerobic metabolism with increased production of carbon dioxide and elevated blood lactate levels."
+      }
+     ]
+    },
+    {
+     "id": "T5",
+     "status": "reviewed",
+     "evidence": [],
+     "note": "Η κλασική σταδιοποίηση παραμένει ως εκπαιδευτικό πλαίσιο· δεν προστέθηκε μη τεκμηριωμένος αριθμητικός κανόνας."
+    },
+    {
+     "id": "T6",
+     "status": "reviewed",
+     "evidence": [],
+     "note": "Οι αριθμητικές αιμοδυναμικές τιμές δεν επεκτάθηκαν χωρίς προσβάσιμη πηγή."
+    },
+    {
+     "id": "T7",
+     "status": "partial",
+     "evidence": [
+      {
+       "url": "https://openstax.org/books/medical-surgical-nursing/pages/23-2-hypovolemic-shock",
+       "section": "OpenStax Medical-Surgical Nursing §23.2",
+       "quote": "Blood pressure is normal to slightly elevated in the early phase of hypovolemic shock."
+      }
+     ]
+    },
+    {
+     "id": "T8",
+     "status": "reviewed",
+     "evidence": []
+    },
+    {
+     "id": "T9",
+     "status": "partial",
+     "evidence": [
+      {
+       "url": "https://www.msdmanuals.com/professional/critical-care-medicine/shock-and-fluid-resuscitation/shock",
+       "section": "MSD Manual Professional, Shock",
+       "quote": "laboratory results (eg, elevated lactate [> 2.0 mmol/L])"
+      }
+     ]
+    },
+    {
+     "id": "T10",
+     "status": "reviewed",
+     "evidence": []
+    },
+    {
+     "id": "T11",
+     "status": "partial",
+     "evidence": [
+      {
+       "url": "https://openstax.org/books/medical-surgical-nursing/pages/23-2-hypovolemic-shock",
+       "section": "OpenStax Medical-Surgical Nursing §23.2",
+       "quote": "Blood pressure is normal to slightly elevated in the early phase of hypovolemic shock."
+      },
+      {
+       "url": "https://www.msdmanuals.com/professional/critical-care-medicine/shock-and-fluid-resuscitation/shock",
+       "section": "MSD Manual Professional, Shock",
+       "quote": "Shock is defined by symptoms and signs of hypoperfusion."
+      }
+     ]
+    },
+    {
+     "id": "T12",
+     "status": "reviewed",
+     "evidence": [],
+     "note": "Η βλάβη επανάρδευσης παραμένει σε επίπεδο βασικής φυσιολογίας χωρίς πρόσθετο αριθμητικό ισχυρισμό."
+    },
+    {
+     "id": "T13",
+     "status": "partial",
+     "evidence": [
+      {
+       "url": "https://www.msdmanuals.com/professional/critical-care-medicine/shock-and-fluid-resuscitation/shock",
+       "section": "MSD Manual Professional, Shock",
+       "quote": "Obstructive shock is caused by mechanical factors that interfere with filling or emptying of the heart or great vessels"
+      }
+     ]
+    },
+    {
+     "id": "T14",
+     "status": "partial",
+     "evidence": [
+      {
+       "url": "https://www.msdmanuals.com/professional/critical-care-medicine/shock-and-fluid-resuscitation/shock",
+       "section": "MSD Manual Professional, Shock",
+       "quote": "Severe injury to the spinal cord, usually above T4 (neurogenic shock)"
+      }
+     ]
+    },
+    {
+     "id": "T15",
+     "status": "partial",
+     "evidence": [
+      {
+       "url": "https://www.msdmanuals.com/professional/critical-care-medicine/shock-and-fluid-resuscitation/shock",
+       "section": "MSD Manual Professional, Shock",
+       "quote": "Typically, initial management of hypovolemic or distributive shock (including septic shock) is with fluid resuscitation : 30 mL/kg of balanced crystalloid solution, infused over 3 hours"
+      }
+     ]
+    },
+    {
+     "id": "T16",
+     "status": "reviewed",
+     "evidence": []
+    },
+    {
+     "id": "S1",
+     "status": "reviewed",
+     "evidence": [],
+     "note": "Κρατήθηκαν ο τύπος SI και η κλινική ερμηνεία· αφαιρέθηκαν μη τεκμηριωμένα καθολικά cut-offs."
+    },
+    {
+     "id": "S2",
+     "status": "reviewed",
+     "evidence": []
+    },
+    {
+     "id": "S3",
+     "status": "partial",
+     "evidence": [
+      {
+       "url": "https://www.msdmanuals.com/professional/critical-care-medicine/shock-and-fluid-resuscitation/shock",
+       "section": "MSD Manual Professional, Shock",
+       "quote": "In major hemorrhage, transfusion of blood products (red blood cells, fresh frozen plasma, and platelets in a 1:1:1 ratio) should be initiated as soon as possible"
+      }
+     ]
+    },
+    {
+     "id": "S4",
+     "status": "partial",
+     "evidence": [
+      {
+       "url": "https://www.msdmanuals.com/professional/critical-care-medicine/shock-and-fluid-resuscitation/shock",
+       "section": "MSD Manual Professional, Shock",
+       "quote": "Obstructive shock is caused by mechanical factors that interfere with filling or emptying of the heart or great vessels"
+      }
+     ]
+    },
+    {
+     "id": "S5",
+     "status": "partial",
+     "evidence": [
+      {
+       "url": "https://www.msdmanuals.com/professional/critical-care-medicine/shock-and-fluid-resuscitation/shock",
+       "section": "MSD Manual Professional, Shock",
+       "quote": "Typically, initial management of hypovolemic or distributive shock (including septic shock) is with fluid resuscitation : 30 mL/kg of balanced crystalloid solution, infused over 3 hours"
+      }
+     ]
+    },
+    {
+     "id": "S6",
+     "status": "partial",
+     "evidence": [
+      {
+       "url": "https://www.msdmanuals.com/professional/critical-care-medicine/shock-and-fluid-resuscitation/shock",
+       "section": "MSD Manual Professional, Shock",
+       "quote": "Shock is defined by symptoms and signs of hypoperfusion."
+      }
+     ]
+    },
+    {
+     "id": "R1",
+     "status": "partial",
+     "evidence": [
+      {
+       "url": "https://openstax.org/books/medical-surgical-nursing/pages/23-2-hypovolemic-shock",
+       "section": "OpenStax Medical-Surgical Nursing §23.2",
+       "quote": "Blood pressure is normal to slightly elevated in the early phase of hypovolemic shock."
+      }
+     ]
+    },
+    {
+     "id": "R2",
+     "status": "reviewed",
+     "evidence": []
+    },
+    {
+     "id": "R3",
+     "status": "partial",
+     "evidence": [
+      {
+       "url": "https://openstax.org/books/medical-surgical-nursing/pages/23-2-hypovolemic-shock",
+       "section": "OpenStax Medical-Surgical Nursing §23.2",
+       "quote": "When the citrate in the transfused blood binds to calcium in the patient’s system, citrate toxicity results."
+      }
+     ]
+    },
+    {
+     "id": "Q1",
+     "status": "partial",
+     "evidence": [
+      {
+       "url": "https://openstax.org/books/medical-surgical-nursing/pages/23-2-hypovolemic-shock",
+       "section": "OpenStax Medical-Surgical Nursing §23.2",
+       "quote": "Blood pressure is normal to slightly elevated in the early phase of hypovolemic shock."
+      }
+     ]
+    },
+    {
+     "id": "Q2",
+     "status": "partial",
+     "evidence": [
+      {
+       "url": "https://www.msdmanuals.com/professional/critical-care-medicine/shock-and-fluid-resuscitation/shock",
+       "section": "MSD Manual Professional, Shock",
+       "quote": "Severe injury to the spinal cord, usually above T4 (neurogenic shock)"
+      }
+     ]
+    },
+    {
+     "id": "Q3",
+     "status": "reviewed",
+     "evidence": [],
+     "note": "Δεν βρέθηκε προσβάσιμη πηγή του CRASH-2/JRCALC στο επιτρεπόμενο μητρώο· η ερώτηση έμεινε χωρίς νέα δοσολογία."
+    },
+    {
+     "id": "Q4",
+     "status": "partial",
+     "evidence": [
+      {
+       "url": "https://openstax.org/books/medical-surgical-nursing/pages/23-2-hypovolemic-shock",
+       "section": "OpenStax Medical-Surgical Nursing §23.2",
+       "quote": "Blood pressure is normal to slightly elevated in the early phase of hypovolemic shock."
+      }
+     ]
+    },
+    {
+     "id": "Q5",
+     "status": "partial",
+     "evidence": [
+      {
+       "url": "https://www.msdmanuals.com/professional/critical-care-medicine/shock-and-fluid-resuscitation/shock",
+       "section": "MSD Manual Professional, Shock",
+       "quote": "Shock is defined by symptoms and signs of hypoperfusion."
+      },
+      {
+       "url": "https://www.msdmanuals.com/professional/critical-care-medicine/shock-and-fluid-resuscitation/shock",
+       "section": "MSD Manual Professional, Shock",
+       "quote": "laboratory results (eg, elevated lactate [> 2.0 mmol/L])"
+      }
+     ]
+    },
+    {
+     "id": "Q6",
+     "status": "reviewed",
+     "evidence": [],
+     "note": "Η ερμηνεία του EtCO2 χρειάζεται ειδική πηγή καπνογραφίας που δεν προστέθηκε στο παρόν μάθημα."
+    },
+    {
+     "id": "Q7",
+     "status": "partial",
+     "evidence": [
+      {
+       "url": "https://openstax.org/books/medical-surgical-nursing/pages/23-2-hypovolemic-shock",
+       "section": "OpenStax Medical-Surgical Nursing §23.2",
+       "quote": "Blood pressure is normal to slightly elevated in the early phase of hypovolemic shock."
+      }
+     ]
+    },
+    {
+     "id": "Q8",
+     "status": "reviewed",
+     "evidence": [],
+     "note": "Ο αριθμητικός υπολογισμός ελέγχθηκε ανεξάρτητα: 120/90 = 1,33."
+    },
+    {
+     "id": "Q9",
+     "status": "reviewed",
+     "evidence": [],
+     "note": "Ο αριθμητικός υπολογισμός ελέγχθηκε ανεξάρτητα: 1,34 × 15 × 0,98 = 19,7."
+    },
+    {
+     "id": "Q10",
+     "status": "partial",
+     "evidence": [
+      {
+       "url": "https://www.msdmanuals.com/professional/critical-care-medicine/shock-and-fluid-resuscitation/shock",
+       "section": "MSD Manual Professional, Shock",
+       "quote": "Severe injury to the spinal cord, usually above T4 (neurogenic shock)"
+      }
+     ]
+    }
+   ]
   }
  }
 }

@@ -26,6 +26,7 @@ export function readLocalValues() {
     const k=localStorage.key(i);let m;
     if((m=/^ekab\.saek\.read\.v1\.(\d{2})\.(\d{1,2})$/.exec(k))&&localStorage.getItem(k)==='1')values[`r:${m[1]}:${m[2]}`]='1';
     if((m=/^ekab\.saek\.lastchapter\.(\d{2})$/.exec(k)))values['c:'+m[1]]=localStorage.getItem(k);
+    if((m=/^ekab\.pdf\.page\.([A-Za-z0-9-]{1,80})$/.exec(k))){const page=Number(localStorage.getItem(k));if(Number.isSafeInteger(page)&&page>=1&&page<=100000)values['l:'+m[1]]=page;}
   }
   const theme=localStorage.getItem('ekab.theme.v1');if(theme)values.theme=theme;
   // Per-device monotone active-time counters are sync-safe across phone and PC.
@@ -73,10 +74,12 @@ export function applyValues(values) {
   }
   localStorage.setItem(QKEY,JSON.stringify(q));
   const remove=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^ekab\.saek\.(?:read\.v1\.\d{2}\.\d{1,2}|lastchapter\.\d{2})$/.test(k))remove.push(k);}
+  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^ekab\.pdf\.page\.[A-Za-z0-9-]{1,80}$/.test(k))remove.push(k);}
   for(const k of remove)localStorage.removeItem(k);
   for(const [key,v]of Object.entries(values)){
     if(key.startsWith('r:')){const [,c,n]=key.split(':');localStorage.setItem(`ekab.saek.read.v1.${c}.${n}`,v);}
     if(key.startsWith('c:'))localStorage.setItem('ekab.saek.lastchapter.'+key.slice(2),v);
+    if(key.startsWith('l:'))localStorage.setItem('ekab.pdf.page.'+key.slice(2),String(v));
   }
   if(values.theme){localStorage.setItem('ekab.theme.v1',values.theme);document.documentElement.dataset.theme=values.theme;}else {localStorage.removeItem('ekab.theme.v1');document.documentElement.dataset.theme='light';}
   const oldTime=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^ekab\.activity\.v1\.[a-f0-9]{32}\.(saek|eoppep|bls|pbls|ils|phtls|als|pharma)\.(study|exam)$/.test(k))oldTime.push(k);}

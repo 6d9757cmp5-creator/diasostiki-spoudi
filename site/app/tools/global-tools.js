@@ -18,7 +18,17 @@ if(!document.querySelector('[data-ekab-notice-js]')){
 
 const normalize=value=>String(value||'').replace(/₂/g,'2').replace(/₃/g,'3').replace(/₄/g,'4').replace(/µ/g,'μ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('el').replace(/ς/g,'σ').trim();
 const el=(tag,cls,content)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(content!==undefined)n.textContent=content;return n};
-const fetchJson=async url=>{const r=await fetch(url,{cache:'no-cache'});if(!r.ok)throw Error(url+' HTTP '+r.status);return r.json()};
+const fetchJson=async url=>{
+ try{
+  const r=await fetch(url,{cache:'no-cache'});if(!r.ok)throw Error(url+' HTTP '+r.status);
+  const data=await r.json();
+  if('caches' in window)void caches.open('ekab-search-index-v1').then(c=>c.put(new Request(url),new Response(JSON.stringify(data),{headers:{'Content-Type':'application/json'}}))).catch(()=>{});
+  return data;
+ }catch(error){
+  if('caches' in window){const cached=await caches.match(new Request(url)).catch(()=>null);if(cached)return cached.json();}
+  throw error;
+ }
+};
 let searchCache=null,glossaryCache=null;
 const FILES=['saek-search-A.json','saek-search-B.json','saek-search-C.json','saek-search-D.json','official_questions.json','app-pages-search-1.json','app-pages-search-2.json','app-pages-search-3.json','extra-exercises-search.json','farmaka-search.json'];
 const LEXICON_CATEGORY='Υγιεινή και επιδημιολογία';

@@ -1,4 +1,5 @@
 import {CATEGORIES,TOPICS} from './protocols-data.mjs';
+import {openAiQuiz} from './ai-quiz.mjs';
 const $=id=>document.getElementById(id);
 const safeText=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('el');
 let current='all';
@@ -32,6 +33,7 @@ function renderTopics(){
   const category=document.createElement('p');category.textContent=categoryFor(t.category);
   const desc=document.createElement('p');desc.textContent=t.focus.charAt(0).toUpperCase()+t.focus.slice(1)+'.';
   const actions=document.createElement('div');actions.className='actions';
+  const quiz=document.createElement('button');quiz.type='button';quiz.className='b-topic-link';quiz.textContent='AI quiz';quiz.addEventListener('click',()=>openAiQuiz({title:t.name,text:`Θέμα: ${t.name}\nΣενάριο: ${t.scenario}\nΕκπαιδευτική εστίαση: ${t.focus}`,sourceType:'protocol'}));actions.append(quiz);
   const topic=encodeURIComponent(t.id);
   if(MATERIAL[t.id])appendLink(actions,'Στην ύλη ›','search.html?q='+encodeURIComponent(MATERIAL[t.id]),'b-topic-link');
   card.append(title,category,desc,actions);list.append(card);

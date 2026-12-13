@@ -586,6 +586,7 @@ const BELL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 
 function paintBell(){
  const b=document.querySelector('.b-top .b-bell');if(!b)return;
  const n=readNotices().filter(x=>!x.read&&!x.resolved).length;
+ window.EkabMobileExperience?.setBadge?.(n);
  const badge=b.querySelector('.b-bell-n');badge.textContent=n>9?'9+':String(n);badge.hidden=!n;
  b.setAttribute('aria-label',n?`Ειδοποιήσεις: ${n} νέες`:'Ειδοποιήσεις');
 }
@@ -655,6 +656,7 @@ async function drainAIQueue(){
 {let n=0;const t=setInterval(()=>{mountBell();if(document.querySelector('.b-top .b-bell')||++n>40)clearInterval(t)},250)}
 setTimeout(reminders,1500);
 setTimeout(drainAIQueue,3000);addEventListener('online',drainAIQueue);
+navigator.serviceWorker?.addEventListener('message',event=>{if(event.data?.type==='EKAB_AI_QUEUE_READY')void drainAIQueue()});
 
 // Free AI gradings for today are used up: offer the subscription once per page (its only home: subscription.html).
 addEventListener('ekab:subscription-required',()=>{

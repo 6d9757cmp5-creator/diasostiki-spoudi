@@ -22,6 +22,7 @@ export function validValue(key, value) {
   }
   if (/^r:(0[1-9]|1\d|20):([1-9]|1\d|20)$/.test(key)) return value===null || value==='1';
   if (/^c:(0[1-9]|1\d|20)$/.test(key)) return value===null || typeof value==='string' && /^([1-9]|[12]\d|3[0-2])$/.test(value);
+  if (/^l:[A-Za-z0-9-]{1,80}$/.test(key)) return value===null || Number.isSafeInteger(value)&&value>=1&&value<=100000;
   if (/^t:[a-f0-9]{32}:(saek|eoppep|bls|pbls|ils|phtls|als|pharma):(study|exam)$/.test(key))
     return value===null || Number.isSafeInteger(value)&&value>=0&&value<=315360000;
   if (key==='x:saek-exams') {

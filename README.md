@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><img src=".github/brand/btn-app.svg" height="48" alt="Άνοιξε την εφαρμογή" /></a>
-  <a href="#ξεκίνα-σε-1-λεπτό"><img src=".github/brand/btn-iphone.svg" height="48" alt="iPhone: εγκατάσταση ως PWA" /></a>
+  <a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><img src=".github/brand/btn-iphone.svg" height="48" alt="iPhone: εγκατάσταση ως PWA" /></a>
   <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/releases/download/android-latest/app-debug.apk"><img src=".github/brand/btn-android.svg" height="48" alt="Android: λήψη APK" /></a>
 </p>
 
@@ -77,8 +77,12 @@
 
 <p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(max-width: 700px)" srcset=".github/brand/start-steps-narrow.svg" /><img src=".github/brand/start-steps.svg" width="100%" alt="1. Άνοιξε την εφαρμογή στον browser, χωρίς λογαριασμό. 2. Βάλ’ τη στην αρχική οθόνη: μενού του browser → Προσθήκη. 3. Διάλεξε ενότητα και ξεκίνα, χωρίς λήψη από store." /></picture></a></p>
 
-- **iPhone:** [Άνοιξε την PWA](https://6d9757cmp5-creator.github.io/ekab-spoudi/) και από το Safari επίλεξε «Κοινοποίηση → Προσθήκη στην οθόνη αφετηρίας».
-- **Android:** [Κατέβασε το APK από GitHub](https://github.com/6d9757cmp5-creator/ekab-spoudi/releases/download/android-latest/app-debug.apk). Οι αλλαγές της online σελίδας φορτώνουν αυτόματα μέσα στο APK. Όταν υπάρχει νέα έκδοση APK, η εφαρμογή εμφανίζει ειδοποίηση και ο χρήστης πατά «Ενημέρωση APK».
+- 📱 **iPhone:** [Άνοιξε την PWA](https://6d9757cmp5-creator.github.io/ekab-spoudi/) και από το Safari επίλεξε «Κοινοποίηση → Προσθήκη στην οθόνη αφετηρίας».
+- 🤖 **Android:** [Κατέβασε το APK από GitHub](https://github.com/6d9757cmp5-creator/ekab-spoudi/releases/download/android-latest/app-debug.apk). Οι αλλαγές της online εφαρμογής περνούν αυτόματα στο APK· νέα APK απαιτείται μόνο για native αλλαγές.
+
+### 📱 Mobile λειτουργίες
+
+Η PWA και το APK υποστηρίζουν κοινό mobile πυρήνα: εγκατάσταση χωρίς store, ειδοποιήσεις/ενημερώσεις, offline αναζήτηση μετά την πρώτη φόρτωση, συνέχιση PDF από την τελευταία σελίδα, κοινοποίηση σελίδων, QR scanner όπου υποστηρίζεται, Screen Wake Lock, haptic feedback, portrait lock, low-data mode, επανασύνδεση, Background Sync για εκκρεμή AI αξιολόγηση και AI quiz από εκπαιδευτικά θέματα ή επιλεγμένο προσωπικό PDF. Οι δυνατότητες ενεργοποιούνται μόνο όταν υποστηρίζονται από τη συσκευή και το low-data δεν καθυστερεί το βασικό περιεχόμενο.
 
 ## Τι νέο
 

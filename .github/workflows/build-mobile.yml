@@ -51,6 +51,8 @@ jobs:
         with:
           name: ekab-spoudi-android-apk
           path: dist
+      - name: Set public APK filename
+        run: mv dist/app-debug.apk dist/ekab-spoudi.apk
       - name: Publish latest APK release
         uses: softprops/action-gh-release@v2
         with:

@@ -11,8 +11,8 @@
 <p align="center"><img src=".github/brand/ecg-monitor.svg" width="640" alt="Μόνιτορ ΗΚΓ: φλεβοκομβικός ρυθμός, κολπική μαρμαρυγή, κοιλιακή ταχυκαρδία, κοιλιακή μαρμαρυγή, ασυστολία" /></p>
 
 <p align="center">
-  <a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><img src=".github/brand/btn-app.svg" height="48" alt="Άνοιξε την εφαρμογή" /></a>
-  <a href="https://t.me/ekab_spoudi"><img src=".github/brand/btn-telegram.svg" height="48" alt="Ομάδα Telegram" /></a>
+  <a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><img src=".github/brand/btn-app-apple.svg" height="48" alt="Άνοιξε την εφαρμογή" /></a>
+  <a href="https://t.me/ekab_spoudi"><img src=".github/brand/btn-telegram-apple.svg" height="48" alt="Ομάδα Telegram" /></a>
 </p>
 
 <p align="center">
@@ -44,7 +44,7 @@
 
 <p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(max-width: 700px)" srcset=".github/brand/devices-narrow.png" /><img src=".github/brand/devices.png" width="100%" alt="Η αρχική της εφαρμογής σε προβολέα, υπολογιστή, laptop και κινητό" /></picture></a></p>
 
-<p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/stats-narrow.svg" /><img src="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/stats-wide.svg" width="100%" alt="Η ύλη σε αριθμούς: ερωτήσεις ΕΟΠΠΕΠ, ερωτήσεις ΣΑΕΚ, μαθήματα, σελίδες, ιατρικοί όροι" /></picture></a></p>
+<p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><img src=".github/brand/stats-apple.svg" width="100%" alt="Η ύλη σε αριθμούς: ερωτήσεις ΕΟΠΠΕΠ, ερωτήσεις ΣΑΕΚ, μαθήματα, σελίδες, ιατρικοί όροι" /></picture></a></p>
 
 > [!NOTE]
 > **Ασύρματος για όλους.** Μίλα με άλλους χρήστες σαν σε πραγματικό ασύρματο: κρατάς πατημένο και μιλάς. Δωρεάν, με δημόσια κανάλια και ιδιωτικό κανάλι με κωδικό, με ψευδώνυμο αντί για όνομα.
@@ -102,9 +102,9 @@
 
 **[Μπες στην ομάδα ΕΚΑΒ Σπουδή στο Telegram](https://t.me/ekab_spoudi)**: μία ερώτηση εξάσκησης κάθε μέρα με το κεφάλαιο για διάβασμα, οι νέες ενότητες της εφαρμογής μόλις βγουν, και υποενότητες για απορίες ύλης, ΕΟΠΠΕΠ, ΣΑΕΚ και πρακτικές δεξιότητες, όπου απαντούν συμφοιτητές. Δωρεάν, χωρίς διαφημίσεις: [τι θα βρεις εκεί](site/tools/telegram/README.md).
 
-<p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><img src=".github/brand/radio.svg" width="560" alt="Ασύρματος: κράτα πατημένο και μίλα με άλλους χρήστες, δωρεάν" /></a></p>
+<p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><img src=".github/brand/radio-apple.svg" width="560" alt="Ασύρματος: κράτα πατημένο και μίλα με άλλους χρήστες, δωρεάν" /></a></p>
 
-<p align="center"><a href="https://t.me/ekab_spoudi"><img src=".github/brand/telegram.svg" width="560" alt="Μπες στην ομάδα ΕΚΑΒ Σπουδή στο Telegram" /></a></p>
+<p align="center"><a href="https://t.me/ekab_spoudi"><img src=".github/brand/telegram-apple.svg" width="560" alt="Μπες στην ομάδα ΕΚΑΒ Σπουδή στο Telegram" /></a></p>
 
 ## Συνεισφορά
 
@@ -156,7 +156,7 @@
 
 Η ύλη και τα εργαλεία μένουν **δωρεάν για όλους**. Αν σε βοήθησε σε μια εξέταση ή σε μια βάρδια, ένας καφές στηρίζει τη συνέχεια: νέα ύλη, διορθώσεις, νέα εργαλεία.
 
-<p align="center"><a href="https://paypal.me/cretapsyy"><img src=".github/brand/coffee.svg" width="560" alt="Κέρασε έναν καφέ, από 1 €" /></a></p>
+<p align="center"><a href="https://paypal.me/cretapsyy"><img src=".github/brand/coffee-apple.svg" width="560" alt="Κέρασε έναν καφέ, από 1 €" /></a></p>
 
 
 ## Συχνές ερωτήσεις

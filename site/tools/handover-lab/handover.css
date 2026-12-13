@@ -3,6 +3,7 @@
 #hl-topic-nav button{text-align:left;min-height:44px;padding:8px 12px;border:1px solid #cadace;border-radius:10px;background:#fff;font:inherit;cursor:pointer}
 #hl-topic-nav button[aria-current="true"]{background:#204f2c;border-color:#204f2c;color:#fff;font-weight:700}
 .hl-narrative{margin:10px 0 14px;padding:12px 14px 12px 34px;background:#f5f8f6;border-radius:10px;line-height:1.55}
+.vs-qr-action{margin-top:12px}.vs-qr-action button{min-height:44px;padding:10px 14px;border:1px solid #f2f9f455;border-radius:10px;background:#ffffff1c;color:#fff;font:inherit;font-size:.88rem;font-weight:700;cursor:pointer}.vs-qr-action button:focus-visible{outline:3px solid #b1f6e7;outline-offset:2px}
 .hl-narrative time{font-variant-numeric:tabular-nums;font-weight:700;color:#204f2c}
 .hl-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:10px 0}
 .hl-fields label,.hl-wide{display:flex;flex-direction:column;gap:4px;font-weight:600}

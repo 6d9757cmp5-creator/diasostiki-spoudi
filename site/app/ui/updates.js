@@ -32,6 +32,7 @@ const EKAB_UPDATE_ASSETS=Object.freeze({
  navigationStyle:'styles/navigation.css?v=4',
  navigation:'navigation.js?v=20261208-2',
  classroomImages:'app/media/classroom-images.js?v=2'
+ ,installControls:'app/ui/install-controls.js?v=1'
 });
 function ekabUpdateAsset(name){
  const base=EKAB_UPDATES_BASE;
@@ -102,6 +103,7 @@ function showBrandVersion(){
  version.title='Έκδοση εφαρμογής v'+CURRENT;
  version.setAttribute('aria-label','Έκδοση εφαρμογής v'+CURRENT);
 }
+if(!document.querySelector('script[data-ekab-install-controls]')){const s=document.createElement('script');s.src=ekabUpdateAsset('installControls');s.defer=true;s.dataset.ekabInstallControls='1';document.head.append(s)}
 async function start(){
 showBrandVersion();
 const theme=$('themeToggle');if(theme){const sync=()=>{const dark=document.documentElement.dataset.theme==='dark';theme.setAttribute('aria-label',dark?'Ενεργοποίηση φωτεινού θέματος':'Ενεργοποίηση σκοτεινού θέματος');theme.setAttribute('title',dark?'Φωτεινό θέμα':'Σκούρο θέμα');theme.setAttribute('aria-pressed',String(dark));document.querySelector('meta[name="theme-color"]')?.setAttribute('content',dark?'#0c1a29':'#153c54')};theme.onclick=()=>{const next=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=next;try{localStorage.setItem('ekab.theme.v1',next);window.dispatchEvent(new Event('ekab:progress-changed'))}catch{}sync()};sync();window.addEventListener('ekab:cloud-applied',sync);}

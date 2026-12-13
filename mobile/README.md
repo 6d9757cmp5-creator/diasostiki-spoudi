@@ -1,0 +1,11 @@
+# ΕΚΑΒ Σπουδή Android APK
+
+The Android wrapper loads the deployed PWA, so the existing GPS, PDF and study features stay in one codebase.
+
+## Android
+
+The `Build mobile packages` workflow produces a debug APK artifact. It is suitable for direct testing and GitHub Releases. A public release APK should later be signed with a dedicated Android keystore.
+
+The APK is built by GitHub Actions and published to the `android-latest` GitHub release. Website changes update inside the APK automatically; a new APK is needed only for native changes.
+
+For in-place Android updates, keep one signing keystore in the GitHub Actions secrets. Without a stable signing key, Android may require uninstalling the previous debug build before installing a newer build.

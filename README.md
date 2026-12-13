@@ -1,6 +1,6 @@
 <a id="top"></a>
 
-<p align="center"><picture><source media="(max-width: 700px)" srcset=".github/brand/hero-monitor-narrow.svg" /><img src=".github/brand/hero-monitor.svg" width="100%" alt="ΕΚΑΒ Σπουδή: μελέτη και επανάληψη στην προνοσοκομειακή φροντίδα" /></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: light) and (max-width: 700px)" srcset=".github/brand/hero-monitor-narrow-light.svg" /><source media="(prefers-color-scheme: light)" srcset=".github/brand/hero-monitor-light.svg" /><source media="(max-width: 700px)" srcset=".github/brand/hero-monitor-narrow.svg" /><img src=".github/brand/hero-monitor.svg" width="100%" alt="ΕΚΑΒ Σπουδή: μελέτη και επανάληψη στην προνοσοκομειακή φροντίδα" /></picture></p>
 
 <p align="center"><strong>Ελληνικά</strong> · <a href="site/docs/README.en.md">English</a></p>
 
@@ -9,7 +9,7 @@
 
 <p align="center">
   <a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><img src=".github/brand/btn-app.svg" height="48" alt="Άνοιξε την εφαρμογή" /></a>
-  <a href="https://t.me/ekab_spoudi"><img src=".github/brand/btn-telegram.svg" height="48" alt="Ομάδα Telegram" /></a>
+  <a href="https://t.me/ekab_spoudi"><picture><source media="(prefers-color-scheme: light)" srcset=".github/brand/telegram-light.svg" /><img src=".github/brand/telegram.svg" height="48" alt="Ομάδα Telegram" /></picture></a>
 </p>
 
 <p align="center">
@@ -38,9 +38,9 @@
 
 ## Τι περιέχει
 
-<p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(max-width: 700px)" srcset=".github/brand/devices-narrow.png" /><img src=".github/brand/devices.png" width="100%" alt="Η αρχική της εφαρμογής σε προβολέα, υπολογιστή, laptop και κινητό" /></picture></a></p>
+<p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(prefers-color-scheme: light) and (max-width: 700px)" srcset=".github/brand/devices-narrow-light.png" /><source media="(prefers-color-scheme: light)" srcset=".github/brand/devices-light.png" /><source media="(max-width: 700px)" srcset=".github/brand/devices-narrow.png" /><img src=".github/brand/devices.png" width="100%" alt="Η αρχική της εφαρμογής σε προβολέα, υπολογιστή, laptop και κινητό" /></picture></a></p>
 
-<p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/stats-narrow.svg" /><img src="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/stats-wide.svg" width="100%" alt="Η ύλη σε αριθμούς: ερωτήσεις ΕΟΠΠΕΠ, ερωτήσεις ΣΑΕΚ, μαθήματα, σελίδες, ιατρικοί όροι" /></picture></a></p>
+<p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(prefers-color-scheme: light) and (max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/stats-narrow-light.svg" /><source media="(prefers-color-scheme: light)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/stats-wide-light.svg" /><source media="(max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/stats-narrow.svg" /><img src="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/stats-wide.svg" width="100%" alt="Η ύλη σε αριθμούς: ερωτήσεις ΕΟΠΠΕΠ, ερωτήσεις ΣΑΕΚ, μαθήματα, σελίδες, ιατρικοί όροι" /></picture></a></p>
 
 > [!NOTE]
 > **Ασύρματος για όλους.** Μίλα με άλλους χρήστες σαν σε πραγματικό ασύρματο: κρατάς πατημένο και μιλάς. Δωρεάν, με δημόσια κανάλια και ιδιωτικό κανάλι με κωδικό, με ψευδώνυμο αντί για όνομα.
@@ -83,7 +83,7 @@
 
 ## Ξεκίνα σε 1 λεπτό
 
-<p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(max-width: 700px)" srcset=".github/brand/start-steps-narrow.svg" /><img src=".github/brand/start-steps.svg" width="100%" alt="1. Άνοιξε την εφαρμογή στον browser, χωρίς λογαριασμό. 2. Βάλ’ τη στην αρχική οθόνη: μενού του browser → Προσθήκη. 3. Διάλεξε ενότητα και ξεκίνα, χωρίς λήψη από store." /></picture></a></p>
+<p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(prefers-color-scheme: light) and (max-width: 700px)" srcset=".github/brand/start-steps-narrow-light.svg" /><source media="(prefers-color-scheme: light)" srcset=".github/brand/start-steps-light.svg" /><source media="(max-width: 700px)" srcset=".github/brand/start-steps-narrow.svg" /><img src=".github/brand/start-steps.svg" width="100%" alt="1. Άνοιξε την εφαρμογή στον browser, χωρίς λογαριασμό. 2. Βάλ’ τη στην αρχική οθόνη: μενού του browser → Προσθήκη. 3. Διάλεξε ενότητα και ξεκίνα, χωρίς λήψη από store." /></picture></a></p>
 
 - **iPhone:** [Άνοιξε την PWA](https://6d9757cmp5-creator.github.io/ekab-spoudi/) και από το Safari επίλεξε «Κοινοποίηση → Προσθήκη στην οθόνη αφετηρίας».
 - **Android:** [Κατέβασε το APK από GitHub](https://github.com/6d9757cmp5-creator/ekab-spoudi/releases/download/android-latest/app-debug.apk). Οι αλλαγές της online εφαρμογής περνούν αυτόματα στο APK· νέα APK απαιτείται μόνο για native αλλαγές.
@@ -94,13 +94,13 @@
 
 ## Τι νέο
 
-<p align="center"><picture><source media="(max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/news-narrow.svg" /><img src="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/news-wide.svg" width="100%" alt="Τι νέο: η τρέχουσα έκδοση και οι τελευταίες αλλαγές" /></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: light) and (max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/news-narrow-light.svg" /><source media="(prefers-color-scheme: light)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/news-wide-light.svg" /><source media="(max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/news-narrow.svg" /><img src="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/news-wide.svg" width="100%" alt="Τι νέο: η τρέχουσα έκδοση και οι τελευταίες αλλαγές" /></picture></p>
 
 ## [Αρχιτεκτονική](site/pages/source/project/arxitektoniki.html)
 
 Η διαδρομή της ύλης, από την πηγή μέχρι τον χρήστη:
 
-<p align="center"><picture><source media="(max-width: 700px)" srcset=".github/brand/architecture-flow-narrow.svg" /><img src=".github/brand/architecture-flow.svg" width="100%" alt="Πηγές → Έλεγχος → Ύλη → Εφαρμογή → Πύλες ελέγχου → Δημοσίευση → Χρήστης" /></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: light) and (max-width: 700px)" srcset=".github/brand/architecture-flow-narrow-light.svg" /><source media="(prefers-color-scheme: light)" srcset=".github/brand/architecture-flow-light.svg" /><source media="(max-width: 700px)" srcset=".github/brand/architecture-flow-narrow.svg" /><img src=".github/brand/architecture-flow.svg" width="100%" alt="Πηγές → Έλεγχος → Ύλη → Εφαρμογή → Πύλες ελέγχου → Δημοσίευση → Χρήστης" /></picture></p>
 
 ## Κοινότητα
 
@@ -108,7 +108,7 @@
 
 **[Μπες στην ομάδα ΕΚΑΒ Σπουδή στο Telegram](https://t.me/ekab_spoudi)**: μία ερώτηση εξάσκησης κάθε μέρα με το κεφάλαιο για διάβασμα, οι νέες ενότητες της εφαρμογής μόλις βγουν, και υποενότητες για απορίες ύλης, ΕΟΠΠΕΠ, ΣΑΕΚ και πρακτικές δεξιότητες, όπου απαντούν συμφοιτητές. Δωρεάν, χωρίς διαφημίσεις: [τι θα βρεις εκεί](site/tools/telegram/README.md).
 
-<p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><img src=".github/brand/radio.svg" width="560" alt="Ασύρματος: κράτα πατημένο και μίλα με άλλους χρήστες, δωρεάν" /></a></p>
+<p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(prefers-color-scheme: light)" srcset=".github/brand/radio-light.svg" /><img src=".github/brand/radio.svg" width="560" alt="Ασύρματος: κράτα πατημένο και μίλα με άλλους χρήστες, δωρεάν" /></picture></a></p>
 
 <p align="center"><a href="https://t.me/ekab_spoudi"><img src=".github/brand/telegram.svg" width="560" alt="Μπες στην ομάδα ΕΚΑΒ Σπουδή στο Telegram" /></a></p>
 
@@ -139,7 +139,7 @@
 <summary><strong>Ποιότητα και αυτόματοι έλεγχοι</strong></summary>
 <br>
 
-<p align="center"><picture><source media="(max-width: 700px)" srcset=".github/brand/quality-flow-narrow.svg" /><img src=".github/brand/quality-flow.svg" width="100%" alt="Η διαδρομή κάθε αλλαγής: Αλλαγή (PR), Ιδιωτικότητα, Ασφάλεια, Τεστ, Σελίδες, W3C HTML, Chromium και Safari, Ποιότητα κώδικα, και Δημοσίευση μόνο αν περάσουν όλα" /></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: light) and (max-width: 700px)" srcset=".github/brand/quality-flow-narrow-light.svg" /><source media="(prefers-color-scheme: light)" srcset=".github/brand/quality-flow-light.svg" /><source media="(max-width: 700px)" srcset=".github/brand/quality-flow-narrow.svg" /><img src=".github/brand/quality-flow.svg" width="100%" alt="Η διαδρομή κάθε αλλαγής: Αλλαγή (PR), Ιδιωτικότητα, Ασφάλεια, Τεστ, Σελίδες, W3C HTML, Chromium και Safari, Ποιότητα κώδικα, και Δημοσίευση μόνο αν περάσουν όλα" /></picture></p>
 
 <p align="center">
   <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/site-checks.yml?query=branch%3Amain"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F6d9757cmp5-creator%2Fekab-spoudi%2Fautomation%2Fstatus-badges%2Fbadges%2Fhtml.json&amp;style=flat-square&amp;labelColor=0d1117&amp;cacheSeconds=300" alt="HTML: κατάσταση ελέγχου" /></a>
@@ -162,13 +162,15 @@
 
 Η ύλη και τα εργαλεία μένουν **δωρεάν για όλους**. Αν σε βοήθησε σε μια εξέταση ή σε μια βάρδια, ένας καφές στηρίζει τη συνέχεια: νέα ύλη, διορθώσεις, νέα εργαλεία.
 
-<p align="center"><a href="https://paypal.me/cretapsyy"><img src=".github/brand/coffee.svg" width="560" alt="Κέρασε έναν καφέ, από 1 €" /></a></p>
+<p align="center"><a href="https://paypal.me/cretapsyy"><picture><source media="(prefers-color-scheme: light)" srcset=".github/brand/coffee-light.svg" /><img src=".github/brand/coffee.svg" width="560" alt="Κέρασε έναν καφέ, από 1 €" /></picture></a></p>
+
+<p align="center"><sub>Διάλεξε το κέρασμά σου</sub></p>
 
 <p align="center">
-  <a href="https://paypal.me/cretapsyy/1EUR"><img src=".github/brand/tip-1.svg" height="40" alt="1 €" /></a>
-  <a href="https://paypal.me/cretapsyy/2EUR"><img src=".github/brand/tip-2.svg" height="40" alt="2 €" /></a>
-  <a href="https://paypal.me/cretapsyy/3EUR"><img src=".github/brand/tip-3.svg" height="40" alt="3 €" /></a>
-  <a href="https://paypal.me/cretapsyy/5EUR"><img src=".github/brand/tip-5.svg" height="40" alt="5 €" /></a>
+  <a href="https://paypal.me/cretapsyy/1EUR"><img src=".github/brand/tip-1.svg" height="40" alt="Εσπρέσο 1 €" /></a>
+  <a href="https://paypal.me/cretapsyy/2EUR"><img src=".github/brand/tip-2.svg" height="40" alt="Διπλός εσπρέσο 2 €" /></a>
+  <a href="https://paypal.me/cretapsyy/3EUR"><img src=".github/brand/tip-3.svg" height="40" alt="Φρέντο 3 €" /></a>
+  <a href="https://paypal.me/cretapsyy/5EUR"><img src=".github/brand/tip-5.svg" height="40" alt="Καφές και κουλούρι 5 €" /></a>
 </p>
 
 

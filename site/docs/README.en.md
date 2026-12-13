@@ -78,8 +78,6 @@ Prep for the EOPPEP exams, practice and skills review.</p>
 | In Greek | ✓ | ✓ | ✓ | English only |
 | Community and a question every day | **Telegram group** | — | — | — |
 
-<p align="center"><sub>Sources: <a href="https://apps.apple.com/us/app/-/id1503584128">Pocket Prep EMS on the App Store</a> · <a href="https://www.skroutz.gr/s/32441127/Apantiseis-stin-Trapeza-THematon-tou-Eoppep-Diasostis-Pliroma-Asthenoforou.html">the book on Skroutz</a>. "Typical": what holds most of the time.</sub></p>
-
 ## Start in 1 minute
 
 <p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(prefers-color-scheme: light) and (max-width: 700px)" srcset="../../.github/brand/start-steps-narrow-light-en.svg" /><source media="(prefers-color-scheme: light)" srcset="../../.github/brand/start-steps-light-en.svg" /><source media="(max-width: 700px)" srcset="../../.github/brand/start-steps-narrow-en.svg" /><img src="../../.github/brand/start-steps-en.svg" width="100%" alt="1. Open the app in the browser, no account. 2. Add it to your home screen: browser menu → Add. 3. Pick a section and start, no app store download." /></picture></a></p>
@@ -92,8 +90,6 @@ Prep for the EOPPEP exams, practice and skills review.</p>
 The PWA and the APK share one mobile core: install without a store, notifications and updates, offline search after the first load, resuming a PDF from the last page, sharing pages, a QR scanner where supported, a live incident with QR for the synthetic handover lab, Screen Wake Lock, haptic feedback, portrait lock, low-data mode, reconnection, Background Sync for pending AI grading, an AI quiz from study topics or a chosen personal PDF, and a debrief report download after a completed simulation. Features turn on only when the device supports them, and low-data mode does not delay the core content.
 
 ## [Architecture](../pages/source/project/arxitektoniki.html)
-
-How the material travels, from the source to the user:
 
 <p align="center"><picture><source media="(prefers-color-scheme: light) and (max-width: 700px)" srcset="../../.github/brand/architecture-flow-narrow-light-en.svg" /><source media="(prefers-color-scheme: light)" srcset="../../.github/brand/architecture-flow-light-en.svg" /><source media="(max-width: 700px)" srcset="../../.github/brand/architecture-flow-narrow-en.svg" /><img src="../../.github/brand/architecture-flow-en.svg" width="100%" alt="Sources → Review → Material → App → Quality gates → Release → User" /></picture></p>
 

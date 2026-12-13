@@ -84,7 +84,6 @@ export function statsCard(stats, width = 848, lang = 'el') {
   <g font-family="${FONT}">
   <circle class="live" cx="${pad + 6}" cy="27" r="5" fill="#3dfc8f"/>
   <text x="${pad + 20}" y="32" font-size="13" font-weight="700" letter-spacing="1.5" fill="#3dfc8f">${en ? 'THE MATERIAL IN NUMBERS' : 'Η ΥΛΗ ΣΕ ΑΡΙΘΜΟΥΣ'}</text>
-  <text x="${width - pad}" y="32" text-anchor="end" font-size="12.5" fill="#8b949e">${en ? (narrow ? 'counted on every release' : 'counted automatically on every release') : (narrow ? 'μετριέται σε κάθε δημοσίευση' : 'μετριέται αυτόματα σε κάθε δημοσίευση')}</text>
   ${tiles}
   </g>
 </svg>

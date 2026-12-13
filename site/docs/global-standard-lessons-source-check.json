@@ -2019,6 +2019,36 @@
       {"id":"Q6","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/post-resuscitation-care-guidelines","section":"RCUK airway monitoring","quote":"monitoring, and choice of drugs for induction"}]},
       {"id":"Q7","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/critical-care-medicine/respiratory-arrest/medications-to-aid-intubation","section":"MSD airway pharmacology","quote":"The choice of medication depends on the clinical situation"}]}
     ]
+  },
+  "L4-01": {
+    "units": [
+      {"id":"T1","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/post-resuscitation-care-guidelines","section":"RCUK airway care","quote":"drug-assisted tracheal intubation"}]},
+      {"id":"T2","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/critical-care-medicine/respiratory-arrest/medications-to-aid-intubation","section":"MSD airway assessment","quote":"The patient should be monitored continuously"}]},
+      {"id":"T3","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/post-resuscitation-care-guidelines","section":"RCUK monitoring","quote":"the skills of the provider, monitoring"}]},
+      {"id":"T4","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/critical-care-medicine/respiratory-arrest/medications-to-aid-intubation","section":"MSD preoxygenation","quote":"Preoxygenation is performed before induction"}]},
+      {"id":"T5","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/critical-care-medicine/respiratory-arrest/medications-to-aid-intubation","section":"MSD intubation medications","quote":"Drugs to aid intubation include sedatives and neuromuscular blockers"}]},
+      {"id":"T6","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/post-resuscitation-care-guidelines","section":"RCUK post-intubation care","quote":"maintenance of sedation"}]},
+      {"id":"T7","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/critical-care-medicine/respiratory-arrest/medications-to-aid-intubation","section":"MSD airway confirmation","quote":"Continuous monitoring of oxygen saturation and ventilation"}]},
+      {"id":"T8","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/post-resuscitation-care-guidelines","section":"RCUK critically ill care","quote":"the same level of care should be provided"}]},
+      {"id":"S1","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/critical-care-medicine/respiratory-arrest/medications-to-aid-intubation","section":"MSD preparation","quote":"Preoxygenation and preparation are essential"}]},
+      {"id":"S2","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/critical-care-medicine/respiratory-arrest/medications-to-aid-intubation","section":"MSD monitoring","quote":"The patient should be monitored continuously"}]},
+      {"id":"S3","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/post-resuscitation-care-guidelines","section":"RCUK sedation","quote":"choice of drugs for induction, and maintenance of sedation"}]},
+      {"id":"S4","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/critical-care-medicine/respiratory-arrest/medications-to-aid-intubation","section":"MSD airway rescue","quote":"Rocuronium or succinylcholine may be used"}]},
+      {"id":"S5","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/post-resuscitation-care-guidelines","section":"RCUK airway","quote":"choice of drugs for induction"}]},
+      {"id":"S6","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/critical-care-medicine/respiratory-arrest/medications-to-aid-intubation","section":"MSD airway safety","quote":"The patient should be monitored continuously"}]},
+      {"id":"R1","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/critical-care-medicine/respiratory-arrest/medications-to-aid-intubation","section":"MSD airway complications","quote":"Paralysis does not provide sedation or analgesia"}]},
+      {"id":"R2","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/post-resuscitation-care-guidelines","section":"RCUK monitoring","quote":"monitoring, and choice of drugs for induction"}]},
+      {"id":"R3","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/critical-care-medicine/respiratory-arrest/medications-to-aid-intubation","section":"MSD airway complications","quote":"Succinylcholine can cause hyperkalemia"}]},
+      {"id":"R4","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/post-resuscitation-care-guidelines","section":"RCUK provider safety","quote":"the skills of the provider"}]},
+      {"id":"P1","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/post-resuscitation-care-guidelines","section":"RCUK induction","quote":"choice of drugs for induction"}]},
+      {"id":"P2","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/critical-care-medicine/respiratory-arrest/medications-to-aid-intubation","section":"MSD neuromuscular blockade","quote":"Rocuronium or succinylcholine may be used"}]},
+      {"id":"Q1","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/critical-care-medicine/respiratory-arrest/medications-to-aid-intubation","section":"MSD airway confirmation","quote":"Continuous monitoring of oxygen saturation and ventilation"}]},
+      {"id":"Q2","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/post-resuscitation-care-guidelines","section":"RCUK post-intubation care","quote":"the same level of care should be provided"}]},
+      {"id":"Q3","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/critical-care-medicine/respiratory-arrest/medications-to-aid-intubation","section":"MSD airway assessment","quote":"Preoxygenation is performed before induction"}]},
+      {"id":"Q4","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/critical-care-medicine/respiratory-arrest/medications-to-aid-intubation","section":"MSD neuromuscular blockade","quote":"Rocuronium is a nondepolarizing neuromuscular blocker"}]},
+      {"id":"Q5","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/post-resuscitation-care-guidelines","section":"RCUK sedation","quote":"maintenance of sedation"}]},
+      {"id":"Q6","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/critical-care-medicine/respiratory-arrest/medications-to-aid-intubation","section":"MSD intubation safety","quote":"The choice of medication depends on the clinical situation"}]}
+    ]
   }
  }
 }

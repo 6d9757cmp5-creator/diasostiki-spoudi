@@ -816,6 +816,472 @@
      ]
     }
    ]
+  },
+  "L1-03": {
+   "date": "2026-12-13",
+   "units": [
+    {
+     "id": "T1",
+     "status": "partial",
+     "evidence": [
+      {
+       "url": "https://openstax.org/books/medical-surgical-nursing/pages/10-4-acid-base-imbalance",
+       "section": "OpenStax Medical-Surgical Nursing §10.4",
+       "quote": "Metabolic acidosis is characterized by a pH level below 7.35 and an HCO3 level below 22 mEq/L."
+      },
+      {
+       "url": "https://openstax.org/books/medical-surgical-nursing/pages/35-3-respiratory-concerns",
+       "section": "OpenStax Medical-Surgical Nursing §35.3",
+       "quote": "Bicarbonate (HCO 3 − ) 22–26 mEq/L"
+      }
+     ],
+     "note": "Αφαιρέθηκαν μη τεκμηριωμένα αριθμητικά όρια σοβαρής οξυαιμίας και κρατήθηκαν οι βασικές φυσιολογικές αρχές."
+    },
+    {
+     "id": "T2",
+     "status": "partial",
+     "evidence": [
+      {
+       "url": "https://openstax.org/books/medical-surgical-nursing/pages/10-4-acid-base-imbalance",
+       "section": "OpenStax Medical-Surgical Nursing §10.4",
+       "quote": "A simple way to remember how to interpret ABGs is the acronym ROME, which stands for Respiratory Opposite, Metabolic Equal."
+      }
+     ]
+    },
+    {
+     "id": "T3",
+     "status": "partial",
+     "evidence": [
+      {
+       "url": "https://www.msdmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/acid-base-disorders",
+       "section": "MSD Manual Professional, Acid-Base Disorders",
+       "quote": "predicted P co 2 = 1.5 [HCO 3 − ] + 8 ± 2; if P co 2 is higher, there is also a primary respiratory acidosis—if lower, respiratory alkalosis"
+      },
+      {
+       "url": "https://www.msdmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/acid-base-disorders",
+       "section": "MSD Manual Professional, Acid-Base Disorders",
+       "quote": "Acute: 1–2 mEq/L (1–2 mmol/L) increase in HCO 3 − for every 10-mm Hg increase in P co 2 Chronic: 3–4 mEq/L (3–4 mmol/L) increase"
+      }
+     ]
+    },
+    {
+     "id": "T4",
+     "status": "partial",
+     "evidence": [
+      {
+       "url": "https://www.msdmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/acid-base-disorders",
+       "section": "MSD Manual Professional, Acid-Base Disorders",
+       "quote": "The anion gap should always be calculated; elevation almost always indicates a metabolic acidosis."
+      }
+     ]
+    },
+    {
+     "id": "T5",
+     "status": "partial",
+     "evidence": [
+      {
+       "url": "https://openstax.org/books/medical-surgical-nursing/pages/35-3-respiratory-concerns",
+       "section": "OpenStax Medical-Surgical Nursing §35.3",
+       "quote": "PaO 2 80–100 mm Hg The pressure of oxygen dissolved in the blood"
+      },
+      {
+       "url": "https://openstax.org/books/medical-surgical-nursing/pages/35-3-respiratory-concerns",
+       "section": "OpenStax Medical-Surgical Nursing §35.3",
+       "quote": "Bicarbonate (HCO 3 − ) 22–26 mEq/L"
+      }
+     ]
+    },
+    {
+     "id": "T6",
+     "status": "reviewed",
+     "evidence": [],
+     "note": "Η σχέση EtCO2–ABG και η επιλογή υγρών διατυπώθηκαν χωρίς μη τεκμηριωμένες καθολικές δοσολογίες ή προϋποθέσεις συσκευής."
+    },
+    {
+     "id": "T7",
+     "status": "partial",
+     "evidence": [
+      {
+       "url": "https://www.msdmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/acid-base-disorders",
+       "section": "MSD Manual Professional, Acid-Base Disorders",
+       "quote": "If metabolic acidosis is present, delta gap is calculated to identify concomitant metabolic alkalosis, and Winters formula is applied to determine whether respiratory compensation is appropriate"
+      }
+     ]
+    },
+    {
+     "id": "T8",
+     "status": "partial",
+     "evidence": [
+      {
+       "url": "https://www.msdmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/acid-base-disorders",
+       "section": "MSD Manual Professional, Acid-Base Disorders",
+       "quote": "predicted P co 2 = 1.5 [HCO 3 − ] + 8 ± 2; if P co 2 is higher, there is also a primary respiratory acidosis—if lower, respiratory alkalosis"
+      }
+     ]
+    },
+    {
+     "id": "T9",
+     "status": "partial",
+     "evidence": [
+      {
+       "url": "https://openstax.org/books/medical-surgical-nursing/pages/35-3-respiratory-concerns",
+       "section": "OpenStax Medical-Surgical Nursing §35.3",
+       "quote": "Base deficit indicates metabolic acidosis"
+      },
+      {
+       "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines",
+       "section": "RCUK 2025 Adult ALS",
+       "quote": "A sudden decrease in ETCO 2 may indicate a cardiac arrest or a very low cardiac output state."
+      }
+     ]
+    },
+    {
+     "id": "T10",
+     "status": "partial",
+     "evidence": [
+      {
+       "url": "https://openstax.org/books/medical-surgical-nursing/pages/10-4-acid-base-imbalance",
+       "section": "OpenStax Medical-Surgical Nursing §10.4",
+       "quote": "A simple way to remember how to interpret ABGs is the acronym ROME, which stands for Respiratory Opposite, Metabolic Equal."
+      }
+     ]
+    },
+    {
+     "id": "T11",
+     "status": "partial",
+     "evidence": [
+      {
+       "url": "https://www.msdmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/acid-base-disorders",
+       "section": "MSD Manual Professional, Acid-Base Disorders",
+       "quote": "The anion gap should always be calculated; elevation almost always indicates a metabolic acidosis."
+      },
+      {
+       "url": "https://www.msdmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/acid-base-disorders",
+       "section": "MSD Manual Professional, Acid-Base Disorders",
+       "quote": "predicted P co 2 = 1.5 [HCO 3 − ] + 8 ± 2; if P co 2 is higher, there is also a primary respiratory acidosis—if lower, respiratory alkalosis"
+      }
+     ]
+    },
+    {
+     "id": "T12",
+     "status": "partial",
+     "evidence": [
+      {
+       "url": "https://www.msdmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/acid-base-disorders",
+       "section": "MSD Manual Professional, Acid-Base Disorders",
+       "quote": "predicted P co 2 = 1.5 [HCO 3 − ] + 8 ± 2; if P co 2 is higher, there is also a primary respiratory acidosis—if lower, respiratory alkalosis"
+      }
+     ]
+    },
+    {
+     "id": "T13",
+     "status": "partial",
+     "evidence": [
+      {
+       "url": "https://openstax.org/books/medical-surgical-nursing/pages/35-3-respiratory-concerns",
+       "section": "OpenStax Medical-Surgical Nursing §35.3",
+       "quote": "Base deficit indicates metabolic acidosis"
+      }
+     ]
+    },
+    {
+     "id": "T14",
+     "status": "corrected",
+     "evidence": [
+      {
+       "url": "https://www.msdmanuals.com/professional/injuries-poisoning/traumatic-brain-injury-tbi/traumatic-brain-injury-tbi",
+       "section": "MSD Manual Professional, Traumatic Brain Injury",
+       "quote": "The goal is a normal PaCO 2 level (38 to 42 mm Hg). Prophylactic hyperventilation (PaCO 2 25 to 35 mm Hg) is not recommended."
+      },
+      {
+       "url": "https://www.msdmanuals.com/professional/injuries-poisoning/traumatic-brain-injury-tbi/traumatic-brain-injury-tbi",
+       "section": "MSD Manual Professional, Traumatic Brain Injury",
+       "quote": "The lower PaCO 2 reduces ICP by causing cerebral vasoconstriction, but this vasoconstriction also decreases cerebral perfusion, thus potentiating ischemia."
+      }
+     ],
+     "note": "Ο προφυλακτικός υπεραερισμός ευθυγραμμίστηκε με MSD: PaCO2 38–42 και όχι καθολικός στόχος EtCO2 35–40."
+    },
+    {
+     "id": "T15",
+     "status": "partial",
+     "evidence": [
+      {
+       "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines",
+       "section": "RCUK 2025 Adult ALS",
+       "quote": "A sudden decrease in ETCO 2 may indicate a cardiac arrest or a very low cardiac output state."
+      }
+     ]
+    },
+    {
+     "id": "T16",
+     "status": "partial",
+     "evidence": [
+      {
+       "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines",
+       "section": "RCUK 2025 Adult ALS",
+       "quote": "A sudden decrease in ETCO 2 may indicate a cardiac arrest or a very low cardiac output state."
+      },
+      {
+       "url": "https://www.msdmanuals.com/professional/injuries-poisoning/traumatic-brain-injury-tbi/traumatic-brain-injury-tbi",
+       "section": "MSD Manual Professional, Traumatic Brain Injury",
+       "quote": "The goal is a normal PaCO 2 level (38 to 42 mm Hg). Prophylactic hyperventilation (PaCO 2 25 to 35 mm Hg) is not recommended."
+      }
+     ]
+    },
+    {
+     "id": "S1",
+     "status": "partial",
+     "evidence": [
+      {
+       "url": "https://www.msdmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/acid-base-disorders",
+       "section": "MSD Manual Professional, Acid-Base Disorders",
+       "quote": "If metabolic acidosis is present, delta gap is calculated to identify concomitant metabolic alkalosis, and Winters formula is applied to determine whether respiratory compensation is appropriate"
+      }
+     ],
+     "note": "Η πενταβηματική διαδικασία διατηρήθηκε, με σαφή διάκριση ότι το EtCO2 δεν αντικαθιστά την ABG."
+    },
+    {
+     "id": "S2",
+     "status": "corrected",
+     "evidence": [],
+     "note": "Αφαιρέθηκαν οι μη τεκμηριωμένες καθολικές ρυθμίσεις MV 20–28/min και VT 6–8 mL/kg· η ρύθμιση πρέπει να εξατομικεύεται με συνεχή επανεκτίμηση."
+    },
+    {
+     "id": "S3",
+     "status": "partial",
+     "evidence": [
+      {
+       "url": "https://www.msdmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/acid-base-disorders",
+       "section": "MSD Manual Professional, Acid-Base Disorders",
+       "quote": "If metabolic acidosis is present, delta gap is calculated to identify concomitant metabolic alkalosis, and Winters formula is applied to determine whether respiratory compensation is appropriate"
+      }
+     ]
+    },
+    {
+     "id": "S4",
+     "status": "corrected",
+     "evidence": [
+      {
+       "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines",
+       "section": "RCUK 2025 Adult ALS",
+       "quote": "Do not routinely give calcium, sodium bicarbonate or corticosteroids during cardiac arrest."
+      },
+      {
+       "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines",
+       "section": "RCUK 2025 Special Circumstances",
+       "quote": "hyperkalaemic cardiac arrest: administer 10 mL 10% calcium chloride IV and 50 mmol sodium bicarbonate IV, through separate lines or with a flush in between."
+      },
+      {
+       "url": "https://www.msdmanuals.com/professional/injuries-poisoning/poisoning/symptoms-and-treatment-of-specific-poisons",
+       "section": "MSD Manual Professional, Symptoms and Treatment of Specific Poisons",
+       "quote": "Sodium bicarbonate as a rapid IV injection (0.5–2 mEq/kg [0.5–2 mmol/L]), repeated periodically to narrow the QRS, prevent arrhythmias, and maintain blood pH > 7.45"
+      }
+     ],
+     "note": "Το NaHCO3 διατυπώθηκε ως θεραπεία ειδικών ενδείξεων και όχι ρουτίνα."
+    },
+    {
+     "id": "S5",
+     "status": "partial",
+     "evidence": [
+      {
+       "url": "https://www.msdmanuals.com/professional/critical-care-medicine/shock-and-fluid-resuscitation/shock",
+       "section": "MSD Manual Professional, Shock",
+       "quote": "Typically, initial management of hypovolemic or distributive shock (including septic shock) is with fluid resuscitation : 30 mL/kg of balanced crystalloid solution, infused over 3 hours"
+      }
+     ]
+    },
+    {
+     "id": "R1",
+     "status": "partial",
+     "evidence": [
+      {
+       "url": "https://openstax.org/books/medical-surgical-nursing/pages/10-4-acid-base-imbalance",
+       "section": "OpenStax Medical-Surgical Nursing §10.4",
+       "quote": "Metabolic acidosis is characterized by a pH level below 7.35 and an HCO3 level below 22 mEq/L."
+      }
+     ]
+    },
+    {
+     "id": "R2",
+     "status": "corrected",
+     "evidence": [
+      {
+       "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines",
+       "section": "RCUK 2025 Special Circumstances",
+       "quote": "hyperkalaemic cardiac arrest: administer 10 mL 10% calcium chloride IV and 50 mmol sodium bicarbonate IV, through separate lines or with a flush in between."
+      }
+     ],
+     "note": "Αφαιρέθηκε ο μη τεκμηριωμένος ισχυρισμός περί αδρανοποίησης κατεχολαμινών και κρατήθηκε ο κανόνας ξεχωριστής γραμμής/έκπλυσης."
+    },
+    {
+     "id": "R3",
+     "status": "corrected",
+     "evidence": [
+      {
+       "url": "https://www.msdmanuals.com/professional/injuries-poisoning/traumatic-brain-injury-tbi/traumatic-brain-injury-tbi",
+       "section": "MSD Manual Professional, Traumatic Brain Injury",
+       "quote": "The goal is a normal PaCO 2 level (38 to 42 mm Hg). Prophylactic hyperventilation (PaCO 2 25 to 35 mm Hg) is not recommended."
+      },
+      {
+       "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines",
+       "section": "RCUK 2025 Adult ALS",
+       "quote": "A sudden decrease in ETCO 2 may indicate a cardiac arrest or a very low cardiac output state."
+      }
+     ],
+     "note": "Διορθώθηκαν οι καθολικοί στόχοι EtCO2 και διαχωρίστηκε η TBI από την ΚΑΡΠΑ."
+    },
+    {
+     "id": "P1",
+     "status": "corrected",
+     "evidence": [
+      {
+       "url": "https://www.msdmanuals.com/professional/injuries-poisoning/poisoning/symptoms-and-treatment-of-specific-poisons",
+       "section": "MSD Manual Professional, Symptoms and Treatment of Specific Poisons",
+       "quote": "Sodium bicarbonate as a rapid IV injection (0.5–2 mEq/kg [0.5–2 mmol/L]), repeated periodically to narrow the QRS, prevent arrhythmias, and maintain blood pH > 7.45"
+      },
+      {
+       "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines",
+       "section": "RCUK 2025 Special Circumstances",
+       "quote": "hyperkalaemic cardiac arrest: administer 10 mL 10% calcium chloride IV and 50 mmol sodium bicarbonate IV, through separate lines or with a flush in between."
+      }
+     ],
+     "note": "Η δόση και οι ενδείξεις συνδέθηκαν με ειδικό πρωτόκολλο και όχι με γενική χρήση σε οξέωση."
+    },
+    {
+     "id": "Q1",
+     "status": "corrected",
+     "evidence": [
+      {
+       "url": "https://www.msdmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/acid-base-disorders",
+       "section": "MSD Manual Professional, Acid-Base Disorders",
+       "quote": "predicted P co 2 = 1.5 [HCO 3 − ] + 8 ± 2; if P co 2 is higher, there is also a primary respiratory acidosis—if lower, respiratory alkalosis"
+      },
+      {
+       "url": "https://www.msdmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/acid-base-disorders",
+       "section": "MSD Manual Professional, Acid-Base Disorders",
+       "quote": "The anion gap should always be calculated; elevation almost always indicates a metabolic acidosis."
+      }
+     ],
+     "note": "Η PaCO2 24 είναι πάνω από το Winter 18–22, άρα υπάρχει συνυπάρχουσα αναπνευστική οξέωση."
+    },
+    {
+     "id": "Q2",
+     "status": "corrected",
+     "evidence": [],
+     "note": "Αφαιρέθηκε το απόλυτο αριθμητικό όριο pH <6.9 και η απάντηση περιγράφει την κρίσιμη επιδείνωση της οξυαιμίας."
+    },
+    {
+     "id": "Q3",
+     "status": "corrected",
+     "evidence": [
+      {
+       "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines",
+       "section": "RCUK 2025 Adult ALS",
+       "quote": "Do not routinely give calcium, sodium bicarbonate or corticosteroids during cardiac arrest."
+      },
+      {
+       "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines",
+       "section": "RCUK 2025 Special Circumstances",
+       "quote": "hyperkalaemic cardiac arrest: administer 10 mL 10% calcium chloride IV and 50 mmol sodium bicarbonate IV, through separate lines or with a flush in between."
+      },
+      {
+       "url": "https://www.msdmanuals.com/professional/injuries-poisoning/poisoning/symptoms-and-treatment-of-specific-poisons",
+       "section": "MSD Manual Professional, Symptoms and Treatment of Specific Poisons",
+       "quote": "Sodium bicarbonate as a rapid IV injection (0.5–2 mEq/kg [0.5–2 mmol/L]), repeated periodically to narrow the QRS, prevent arrhythmias, and maintain blood pH > 7.45"
+      }
+     ],
+     "note": "Η σωστή απάντηση περιορίστηκε σε ειδικές ενδείξεις και όχι σε ρουτίνα ανακοπής."
+    },
+    {
+     "id": "Q4",
+     "status": "partial",
+     "evidence": [
+      {
+       "url": "https://www.msdmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/acid-base-disorders",
+       "section": "MSD Manual Professional, Acid-Base Disorders",
+       "quote": "predicted P co 2 = 1.5 [HCO 3 − ] + 8 ± 2; if P co 2 is higher, there is also a primary respiratory acidosis—if lower, respiratory alkalosis"
+      }
+     ]
+    },
+    {
+     "id": "Q5",
+     "status": "partial",
+     "evidence": [
+      {
+       "url": "https://www.msdmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/acid-base-disorders",
+       "section": "MSD Manual Professional, Acid-Base Disorders",
+       "quote": "The anion gap should always be calculated; elevation almost always indicates a metabolic acidosis."
+      }
+     ]
+    },
+    {
+     "id": "Q6",
+     "status": "corrected",
+     "evidence": [
+      {
+       "url": "https://www.msdmanuals.com/professional/injuries-poisoning/traumatic-brain-injury-tbi/traumatic-brain-injury-tbi",
+       "section": "MSD Manual Professional, Traumatic Brain Injury",
+       "quote": "The goal is a normal PaCO 2 level (38 to 42 mm Hg). Prophylactic hyperventilation (PaCO 2 25 to 35 mm Hg) is not recommended."
+      },
+      {
+       "url": "https://www.msdmanuals.com/professional/injuries-poisoning/traumatic-brain-injury-tbi/traumatic-brain-injury-tbi",
+       "section": "MSD Manual Professional, Traumatic Brain Injury",
+       "quote": "The lower PaCO 2 reduces ICP by causing cerebral vasoconstriction, but this vasoconstriction also decreases cerebral perfusion, thus potentiating ischemia."
+      }
+     ],
+     "note": "Η πηγή και ο στόχος υπεραερισμού ευθυγραμμίστηκαν με MSD."
+    },
+    {
+     "id": "Q7",
+     "status": "reviewed",
+     "evidence": [],
+     "note": "Ο υπολογισμός ελέγχθηκε ανεξάρτητα: 140 − (104 + 10) = 26."
+    },
+    {
+     "id": "Q8",
+     "status": "partial",
+     "evidence": [
+      {
+       "url": "https://www.msdmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/acid-base-disorders",
+       "section": "MSD Manual Professional, Acid-Base Disorders",
+       "quote": "predicted P co 2 = 1.5 [HCO 3 − ] + 8 ± 2; if P co 2 is higher, there is also a primary respiratory acidosis—if lower, respiratory alkalosis"
+      }
+     ]
+    },
+    {
+     "id": "Q9",
+     "status": "partial",
+     "evidence": [
+      {
+       "url": "https://openstax.org/books/medical-surgical-nursing/pages/10-4-acid-base-imbalance",
+       "section": "OpenStax Medical-Surgical Nursing §10.4",
+       "quote": "A simple way to remember how to interpret ABGs is the acronym ROME, which stands for Respiratory Opposite, Metabolic Equal."
+      },
+      {
+       "url": "https://www.msdmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/acid-base-disorders",
+       "section": "MSD Manual Professional, Acid-Base Disorders",
+       "quote": "predicted P co 2 = 1.5 [HCO 3 − ] + 8 ± 2; if P co 2 is higher, there is also a primary respiratory acidosis—if lower, respiratory alkalosis"
+      }
+     ]
+    },
+    {
+     "id": "Q10",
+     "status": "corrected",
+     "evidence": [
+      {
+       "url": "https://www.msdmanuals.com/professional/injuries-poisoning/traumatic-brain-injury-tbi/traumatic-brain-injury-tbi",
+       "section": "MSD Manual Professional, Traumatic Brain Injury",
+       "quote": "The goal is a normal PaCO 2 level (38 to 42 mm Hg). Prophylactic hyperventilation (PaCO 2 25 to 35 mm Hg) is not recommended."
+      },
+      {
+       "url": "https://www.msdmanuals.com/professional/injuries-poisoning/traumatic-brain-injury-tbi/traumatic-brain-injury-tbi",
+       "section": "MSD Manual Professional, Traumatic Brain Injury",
+       "quote": "The lower PaCO 2 reduces ICP by causing cerebral vasoconstriction, but this vasoconstriction also decreases cerebral perfusion, thus potentiating ischemia."
+      }
+     ],
+     "note": "Ο στόχος διατυπώθηκε ως φυσιολογικό PaCO2 και όχι ως καθολικό EtCO2 35–40."
+    }
+   ]
   }
  }
 }

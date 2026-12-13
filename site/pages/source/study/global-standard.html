@@ -311,6 +311,14 @@ function renderMaster(root){
  form.append(inp,go);m.append(tog,form,msg);root.append(m);
 }
 function findLesson(id){for(const lv of DATA.levels)for(const l of lv.lessons)if(l.id===id)return {l,lv};return null}
+function renderPharmacologyItem(item){
+ if(typeof item==='string')return `<li>${esc(item)}</li>`;
+ if(!item||typeof item!=='object')return `<li>${esc(String(item??''))}</li>`;
+ const labels={dose:'Δόση',route:'Οδός',indication:'Ένδειξη',contraindications:'Προφυλάξεις / αντενδείξεις'};
+ const title=item.drug?`<strong>${esc(item.drug)}</strong>`:'';
+ const details=Object.entries(labels).filter(([key])=>item[key]).map(([key,label])=>`<div class="gs-pharm-detail"><b>${label}:</b> ${esc(item[key])}</div>`).join('');
+ return `<li>${title}${details}</li>`;
+}
 function renderReader(id){
  const hit=findLesson(id);if(!hit){location.hash='';return}
  const {l,lv}=hit,root=$('learn');
@@ -330,7 +338,7 @@ function renderReader(id){
   html+=`<p class="gs-h3">Κλινικό πρωτόκολλο</p><div class="gs-card">`;
   if(l.protocol.summary)html+=`<p>${esc(l.protocol.summary)}</p>`;
   if(l.protocol.steps&&l.protocol.steps.length)html+=`<ol class="gs-steps">${l.protocol.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`;
-  if(l.protocol.pharmacology&&l.protocol.pharmacology.length)html+=`<p class="gs-h3">Φαρμακολογία</p><ul class="gs-pharm">${l.protocol.pharmacology.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`;
+  if(l.protocol.pharmacology&&l.protocol.pharmacology.length)html+=`<p class="gs-h3">Φαρμακολογία</p><ul class="gs-pharm">${l.protocol.pharmacology.map(renderPharmacologyItem).join('')}</ul>`;
   html+=`</div>`;
   if(l.protocol.redFlags&&l.protocol.redFlags.length)html+=`<p class="gs-h3 gs-red-h">Κρίσιμα σημεία</p><ul class="gs-red">${l.protocol.redFlags.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`;
  }

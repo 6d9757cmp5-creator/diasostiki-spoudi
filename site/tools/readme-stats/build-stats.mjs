@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /** Count the study material and write readme-stats.json for the README badges. */
 import { readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readPageRoutes } from '../ci/page-layout.mjs';
 
@@ -27,5 +27,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const out = process.argv[2];
   const stats = countStats();
   const text = JSON.stringify(stats, null, 2) + '\n';
-  if (out) writeFileSync(out, text); else process.stdout.write(text);
+  // Only ever a file named readme-stats.json, so a mistyped argument cannot overwrite anything else.
+  if (out && basename(resolve(out)) !== 'readme-stats.json') throw Error('The output must be a readme-stats.json file');
+  if (out) writeFileSync(resolve(out), text); else process.stdout.write(text);
 }

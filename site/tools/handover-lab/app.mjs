@@ -185,6 +185,22 @@ function boot(){
  sel.addEventListener('change',()=>{state.case=sel.value;render();});
  document.getElementById('hl-reset').addEventListener('click',()=>{state.right=0;state.total=0;document.getElementById('hl-score').textContent='Σωστά σημεία: 0 / 0';render();});
  document.getElementById('hl-title').tabIndex=-1;
+  const qrStatus=document.getElementById('hl-qr-status');
+  const qrButton=document.getElementById('hl-live-qr');
+  const showQrStatus=(text)=>{if(qrStatus){qrStatus.textContent=text;qrStatus.hidden=false;}};
+  window.addEventListener('ekab:incident-qr',event=>{
+    const detail=event.detail||{};
+    const nextCase=getCase(detail.caseId),nextTopic=getTopic(detail.topicId);
+    if(!nextCase||!nextTopic){showQrStatus('Το QR δεν αντιστοιχεί σε γνωστό εκπαιδευτικό περιστατικό.');return;}
+    state.case=nextCase.id;state.topic=nextTopic.id;sel.value=state.case;render();
+    showQrStatus(`Άνοιξε το συνθετικό περιστατικό «${nextCase.title}» · ${nextTopic.title}.`);
+  },{once:false});
+  qrButton?.addEventListener('click',async()=>{
+    if(!window.EkabMobileExperience?.scanQr){showQrStatus('Η σάρωση QR δεν είναι διαθέσιμη σε αυτή τη συσκευή ή σε αυτόν τον browser.');return;}
+    showQrStatus('Στόχευσε το QR του εκπαιδευτικού περιστατικού. Δεν χρησιμοποιούνται πραγματικά δεδομένα ασθενών.');
+    const opened=await window.EkabMobileExperience.scanQr();
+    if(!opened)showQrStatus('Δεν άνοιξε η κάμερα. Έλεγξε την άδεια κάμερας και ξαναδοκίμασε.');
+  });
  render();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();

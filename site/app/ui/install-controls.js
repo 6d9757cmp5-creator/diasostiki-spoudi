@@ -49,10 +49,36 @@
     if (!nativeAndroid) parts.push(pwaAction());
     if (nativeAndroid && apkUpdate) parts.push(`<p>Υπάρχει νέα έκδοση APK <b>v${apkUpdate.version}</b>.</p><a href="${apkUpdate.url}" target="_blank" rel="noopener">Ενημέρωση APK</a>`);
     if (nativeAndroid && !apkUpdate) parts.push('<p>Η online εφαρμογή ενημερώνεται αυτόματα. Θα εμφανιστεί εδώ ειδοποίηση όταν υπάρχει νέα native έκδοση APK.</p>');
+    if (window.EkabMobileExperience) {
+      const low = window.EkabMobileExperience.lowDataEnabled();
+      const caps = window.EkabMobileExperience.capabilityStatus?.() || {};
+      const mark = value => value === true ? '✓' : value === 'granted' ? '✓' : value === 'denied' ? 'Κλειστή' : '—';
+      parts.push('<hr><p><b>Εργαλεία συσκευής</b></p>');
+      parts.push(`<details class="ekab-permissions"><summary>Κατάσταση δυνατοτήτων</summary><p class="small">Ειδοποιήσεις: ${mark(caps.notifications)} · GPS: ${mark(caps.gps)} · Κάμερα/QR: ${mark(caps.camera && caps.qr)} · Offline: ${mark(caps.offline)} · Κοινή χρήση: ${mark(caps.share)}</p><p class="small">Οι ειδοποιήσεις ενεργοποιούνται από τις ρυθμίσεις υπενθύμισης του λογαριασμού.</p></details>`);
+      parts.push('<button class="ekab-secondary" id="ekabSharePage" data-haptic>Κοινοποίηση αυτής της σελίδας</button>');
+      if (navigator.wakeLock?.request) parts.push('<button class="ekab-secondary" id="ekabWakeLock" data-haptic>Κράτησε την οθόνη ανοιχτή</button>');
+      if ('BarcodeDetector' in window && navigator.mediaDevices?.getUserMedia) parts.push('<button class="ekab-secondary" id="ekabScanQr" data-haptic>Σάρωση QR</button>');
+      if (screen.orientation?.lock) parts.push('<button class="ekab-secondary" id="ekabPortrait" data-haptic>Κλείδωμα portrait</button>');
+      parts.push(`<label style="display:block;margin-top:10px"><input id="ekabLowData" type="checkbox" ${low ? 'checked' : ''}> Λειτουργία χαμηλών δεδομένων</label>`);
+    }
     parts.push('<button class="ekab-secondary" id="ekabCloseInstall">Κλείσιμο</button>');
     panel.innerHTML = parts.join('');
     panel.querySelector('#ekabApplyUpdate')?.addEventListener('click', () => document.getElementById('applyUpdate')?.click());
     panel.querySelector('#ekabInstallPwa')?.addEventListener('click', async () => { deferredPrompt?.prompt(); await deferredPrompt?.userChoice; deferredPrompt = null; render(); });
+    panel.querySelector('#ekabSharePage')?.addEventListener('click', async () => { await window.EkabMobileExperience?.share({ title: document.title, url: location.href }); });
+    panel.querySelector('#ekabWakeLock')?.addEventListener('click', async event => {
+      const ok = await window.EkabMobileExperience?.requestWakeLock();
+      event.currentTarget.textContent = ok ? 'Η οθόνη θα παραμείνει ανοιχτή ✓' : 'Δεν υποστηρίζεται σε αυτή τη συσκευή';
+    });
+    panel.querySelector('#ekabScanQr')?.addEventListener('click', async () => {
+      const ok = await window.EkabMobileExperience?.scanQr();
+      if (!ok) window.EkabBell?.add?.({ id: 'mobile:qr-unsupported', title: 'Το QR scanner δεν είναι διαθέσιμο', body: 'Χρησιμοποίησε την κάμερα της συσκευής ή άνοιξε τον σύνδεσμο χειροκίνητα.' });
+    });
+    panel.querySelector('#ekabPortrait')?.addEventListener('click', async event => {
+      const ok = await window.EkabMobileExperience?.lockOrientation('portrait-primary');
+      event.currentTarget.textContent = ok ? 'Portrait ενεργό ✓' : 'Δεν υποστηρίζεται εδώ';
+    });
+    panel.querySelector('#ekabLowData')?.addEventListener('change', event => { window.EkabMobileExperience?.setLowData(event.currentTarget.checked); });
     panel.querySelector('#ekabCloseInstall')?.addEventListener('click', () => { panel.hidden = true; fab.setAttribute('aria-expanded', 'false'); });
   }
   const observer = new MutationObserver(render);

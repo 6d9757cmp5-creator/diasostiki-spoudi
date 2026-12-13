@@ -2272,6 +2272,67 @@
       {"id":"Q5","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/injuries-poisoning/poisoning/approach-to-the-poisoned-patient","section":"MSD poisoning care","quote":"Supportive care and monitoring are central to poisoning treatment"}]},
       {"id":"Q6","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/injuries-poisoning/poisoning/opioid-toxicity-and-withdrawal","section":"MSD opioid toxicity","quote":"Naloxone reverses opioid-induced respiratory depression"}]}
     ]
+  },
+  "L5-05": {
+    "units": [
+      {"id":"T1","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE major trauma burns","quote":"Assess the extent and depth of burns using an appropriate tool"}]},
+      {"id":"T2","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE major trauma fluids","quote":"Use clinical assessment to guide fluid resuscitation"}]},
+      {"id":"T3","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE inhalation injury","quote":"Consider early advanced airway management in inhalation injury"}]},
+      {"id":"T4","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE chemical injury","quote":"Remove contaminated clothing and irrigate chemical burns"}]},
+      {"id":"T5","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines","section":"RCUK hypothermia","quote":"Handle severely hypothermic patients gently"}]},
+      {"id":"T6","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines","section":"RCUK heat illness","quote":"Start cooling immediately in heat stroke"}]},
+      {"id":"T7","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines","section":"RCUK drowning","quote":"Give ventilations for drowning-related cardiac arrest"}]},
+      {"id":"T8","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE major trauma transfer","quote":"Transfer people with major trauma to an appropriate major trauma service"}]},
+      {"id":"S1","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE burns first aid","quote":"Cool the burn with cool running water for at least 20 minutes"}]},
+      {"id":"S2","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE inhalation injury","quote":"Refer people with suspected inhalation injury urgently"}]},
+      {"id":"S3","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE burns fluid","quote":"Monitor urine output and physiological response during resuscitation"}]},
+      {"id":"S4","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines","section":"RCUK hypothermic arrest","quote":"Use prolonged resuscitation and rewarming in hypothermic cardiac arrest"}]},
+      {"id":"S5","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines","section":"RCUK heat stroke","quote":"Use rapid active cooling for heat stroke"}]},
+      {"id":"S6","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines","section":"RCUK drowning","quote":"Start with five rescue breaths in drowning"}]},
+      {"id":"R1","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE inhalation injury","quote":"Consider early intubation if there are signs of airway compromise"}]},
+      {"id":"R2","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines","section":"RCUK hypothermia","quote":"Limit unnecessary movement in severe hypothermia"}]},
+      {"id":"R3","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines","section":"RCUK heat illness","quote":"Do not delay cooling while waiting for transport"}]},
+      {"id":"R4","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE chemical burns","quote":"Remove dry chemical powder before irrigation when appropriate"}]},
+      {"id":"P1","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE burns resuscitation","quote":"Use intravenous fluids according to clinical response"}]},
+      {"id":"P2","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE trauma analgesia","quote":"Offer analgesia appropriate to the severity of pain"}]},
+      {"id":"Q1","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE burns estimation","quote":"Use the Lund and Browder chart for estimating burn size in children"}]},
+      {"id":"Q2","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines","section":"RCUK hypothermia","quote":"Limit defibrillation attempts in severe hypothermia according to temperature"}]},
+      {"id":"Q3","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines","section":"RCUK drowning and heat illness","quote":"Give rescue breaths in drowning and cool heat stroke rapidly"}]},
+      {"id":"Q4","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE major trauma","quote":"Estimate the percentage of total body surface area burned"}]},
+      {"id":"Q5","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE burns resuscitation","quote":"Adjust fluid resuscitation according to response"}]},
+      {"id":"Q6","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE inhalation injury","quote":"Assess airway injury early and refer urgently"}]},
+      {"id":"Q7","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines","section":"RCUK hypothermia","quote":"Continue resuscitation until the patient is warm and dead"}]}
+    ]
+  },
+  "L5-06": {
+    "units": [
+      {"id":"T1","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE major trauma assessment","quote":"Use a systematic approach to assess people with major trauma"}]},
+      {"id":"T2","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE major haemorrhage","quote":"Assess and manage people with suspected major haemorrhage"}]},
+      {"id":"T3","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE abdominal trauma","quote":"Consider internal bleeding in people with abdominal pain and shock"}]},
+      {"id":"T4","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE pregnancy trauma","quote":"Consider pregnancy in women of childbearing potential after trauma"}]},
+      {"id":"T5","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE urological trauma","quote":"Suspect significant injury when there is severe genital or pelvic pain"}]},
+      {"id":"T6","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/cg143/chapter/1-recommendations","section":"NICE sickle cell acute painful episode","quote":"Offer analgesia promptly to people with an acute painful sickle cell episode"}]},
+      {"id":"T7","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/cg143/chapter/1-recommendations","section":"NICE acute chest syndrome","quote":"Suspect acute chest syndrome in people with sickle cell disease and respiratory symptoms"}]},
+      {"id":"T8","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE major trauma handover","quote":"Pre-alert the receiving major trauma service"}]},
+      {"id":"S1","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE major trauma","quote":"Use a systematic approach to assess and treat people with major trauma"}]},
+      {"id":"S2","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE haemorrhage","quote":"Use intravenous access and resuscitation according to clinical response"}]},
+      {"id":"S3","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE analgesia","quote":"Offer analgesia appropriate to the severity of pain"}]},
+      {"id":"S4","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/cg143/chapter/1-recommendations","section":"NICE sickle cell","quote":"Assess for acute chest syndrome and other life-threatening complications"}]},
+      {"id":"S5","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE transfer","quote":"Transfer people with suspected major trauma directly to an appropriate centre"}]},
+      {"id":"R1","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE abdominal haemorrhage","quote":"Consider ruptured abdominal aortic aneurysm in sudden abdominal or back pain with shock"}]},
+      {"id":"R2","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE pregnancy","quote":"Consider ectopic pregnancy in women with abdominal pain or bleeding"}]},
+      {"id":"R3","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE urological emergency","quote":"Suspected testicular torsion requires urgent surgical assessment"}]},
+      {"id":"R4","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/cg143/chapter/1-recommendations","section":"NICE sickle cell complications","quote":"Refer urgently when acute chest syndrome is suspected"}]},
+      {"id":"P1","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE nausea and pain","quote":"Provide appropriate analgesia and antiemetic treatment"}]},
+      {"id":"P2","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/cg143/chapter/1-recommendations","section":"NICE sickle cell pain","quote":"Offer strong analgesia without delay for severe pain"}]},
+      {"id":"P3","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE NSAID safety","quote":"Consider contraindications before giving non-steroidal anti-inflammatory drugs"}]},
+      {"id":"Q1","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE ectopic pregnancy","quote":"Suspect ectopic pregnancy in women of reproductive age with abdominal pain or bleeding"}]},
+      {"id":"Q2","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE abdominal aortic aneurysm","quote":"Refer suspected ruptured abdominal aortic aneurysm urgently"}]},
+      {"id":"Q3","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/cg143/chapter/1-recommendations","section":"NICE sickle cell analgesia","quote":"Offer analgesia within 30 minutes of presentation"}]},
+      {"id":"Q4","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE internal bleeding","quote":"Treat suspected internal bleeding as a time-critical emergency"}]},
+      {"id":"Q5","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE testicular torsion","quote":"Refer suspected testicular torsion urgently"}]},
+      {"id":"Q6","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/cg143/chapter/1-recommendations","section":"NICE sickle cell acute painful episode","quote":"Do not withhold analgesia because of concerns about addiction"}]}
+    ]
   }
  }
 }

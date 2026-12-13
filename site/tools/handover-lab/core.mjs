@@ -89,7 +89,7 @@ export function gradeCapture(caseId,answers){
  return {correct:rows.filter(r=>r.ok).length,total:rows.length,rows};
 }
 
-/** Κλειστός κύκλος: ποια κρίσιμα στοιχεία λείπουν από την επανάληψη του μαθητή. */
+/** Κλειστός κύκλος: ποια κρίσιμα στοιχεία λείπουν από την επανάληψη του χρήστη. */
 export function gradeReadback(caseId,text){
  const c=getCase(caseId);if(!c)throw Error('unknown-case');
  const said=' '+norm(text).replace(/[^\p{L}\p{N} ]/gu,' ')+' ';

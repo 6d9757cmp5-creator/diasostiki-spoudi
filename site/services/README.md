@@ -5,6 +5,6 @@
 
 - [Notes](notes/), [Sync](sync/): πραγματική μεταφορά του βασικού κώδικα και συμβατά re-export.
 - [AI Grading](ai-grading/), [Progress](progress/), [Notifications](notifications/), [Search](search/), [Educational Media](educational-media/): ιδιοκτησία με υπάρχουσα ενεργή υλοποίηση στις αρχικές διαδρομές για να μη διαταραχθούν οι λειτουργίες.
-- Τα [εργαλεία](../tools/) είναι χωριστές μαθητικές λειτουργίες, αλλά χρησιμοποιούν αυτές τις υπηρεσίες.
+- Τα [εργαλεία](../tools/) είναι χωριστές λειτουργίες για τον χρήστη, αλλά χρησιμοποιούν αυτές τις υπηρεσίες.
 
 **Συμβατότητα:** Όλα τα `ekab.*` storage keys, Appwrite IDs, worker routes, root HTML URLs και ο κώδικας σύνδεσης παραμένουν αμετάβλητα.

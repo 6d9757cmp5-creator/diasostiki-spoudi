@@ -133,7 +133,7 @@ functions/mentor-api/  # NEW backend; never modify answer-grader as dependency
 - **UI**: «Αποστολή / Μνήμη / Διαδρομή», μητρώο ικανοτήτων ανά γνώση (π.χ. ABCDE, αεραγωγός, ΗΚΓ), θεματικές διαδρομές ΣΑΕΚ→ΕΟΠΠΕΠ→Advanced theory.
 - **Mastery**: εκτιμήσεις από *ATLA-only* response events, πολλαπλά ανεξάρτητα τεκμήρια, recency, confidence, spaced retrieval; **διάβασα κεφάλαιο ≠ γνωρίζω**.
 - **Legacy adapter**: read-only view των \`ekab.saek.read.v1.*\`, \`ekab.saek.exams.v1\`, \`ekab-eoppep-official-v15\` και events, με ρητά provenance flags. Όχι αντιγραφή/επανερμηνεία ως επίσημη βαθμολογία.
-- **Acceptance**: μαθητής μπορεί να δει γιατί έγινε μια σύσταση, να διορθώσει στόχους, να εξάγει ή να διαγράψει ξεχωριστά δεδομένα ATLA· cloud/device merge tests χωρίς διαγραφή παλιών δεδομένων.
+- **Acceptance**: χρήστης μπορεί να δει γιατί έγινε μια σύσταση, να διορθώσει στόχους, να εξάγει ή να διαγράψει ξεχωριστά δεδομένα ATLA· cloud/device merge tests χωρίς διαγραφή παλιών δεδομένων.
 
 ## 5. Γνώση βιβλίων: έλεγχος → RAG → απάντηση
 
@@ -148,7 +148,7 @@ functions/mentor-api/  # NEW backend; never modify answer-grader as dependency
 
 Προτεινόμενα νέα endpoints (σε **ανεξάρτητη** υπηρεσία, όχι στον grader):
 - \`GET /mentor/v1/content/status\` — αριθμός approved sources + versions.
-- \`POST /mentor/v1/consult\` — ερώτηση μαθητή + περιορισμένο provenance context, επιστρέφει structured \`answer, citations, uncertainty, scope\`.
+- \`POST /mentor/v1/consult\` — ερώτηση χρήστη + περιορισμένο provenance context, επιστρέφει structured \`answer, citations, uncertainty, scope\`.
 - \`POST /mentor/v1/cases/{caseId}/action\` — \`sessionId, version, actionId, idempotencyKey\`; deterministic next-state.
 - \`POST /mentor/v1/faculty\` — evidence-linked multidisciplinary analysis.
 - \`POST /mentor/v1/oral/transcribe\` — opt-in audio-to-text, strict size limits.

@@ -15,6 +15,8 @@
     const value = Boolean(enabled);
     write(LOW_DATA, value ? '1' : '0');
     document.documentElement.dataset.lowData = value ? 'true' : 'false';
+    document.querySelectorAll('img:not([data-low-data-essential])').forEach(node => { if (value) node.loading = 'lazy'; });
+    document.querySelectorAll('video:not([data-low-data-essential])').forEach(node => { if (value) { node.preload = 'none'; node.autoplay = false; } });
     window.dispatchEvent(new CustomEvent('ekab:low-data-changed', { detail: { enabled: value } }));
     return value;
   }
@@ -106,6 +108,7 @@
 
   function start() {
     document.documentElement.dataset.lowData = lowDataEnabled() ? 'true' : 'false';
+    if (lowDataEnabled()) setLowData(true);
     document.addEventListener('click', event => {
       if (event.target.closest('[data-haptic]') || (navigator.maxTouchPoints > 0 && event.target.closest('button, a.btn'))) haptic();
     }, { passive: true });

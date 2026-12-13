@@ -39,7 +39,7 @@
 
 ## ✨ Τι περιέχει
 
-<p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(max-width: 700px)" srcset=".github/brand/showcase-narrow.png" /><img src=".github/brand/showcase.png" width="100%" alt="Η εφαρμογή στο κινητό: Αρχική, Πιστοποίηση ΕΟΠΠΕΠ, Φαρμακολογία, Ακρόαση" /></picture></a></p>
+<p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(max-width: 700px)" srcset=".github/brand/devices-narrow.png" /><img src=".github/brand/devices.png" width="100%" alt="Η αρχική της εφαρμογής σε προβολέα, υπολογιστή, laptop και κινητό" /></picture></a></p>
 
 <p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/stats-narrow.svg" /><img src="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/stats-wide.svg" width="100%" alt="Η ύλη σε αριθμούς: ερωτήσεις ΕΟΠΠΕΠ, ερωτήσεις ΣΑΕΚ, μαθήματα, σελίδες, ιατρικοί όροι" /></picture></a></p>
 
@@ -148,6 +148,8 @@
 <details>
 <summary><strong>🧪 Ποιότητα και αυτόματοι έλεγχοι</strong></summary>
 <br>
+
+<p align="center"><picture><source media="(max-width: 700px)" srcset=".github/brand/quality-flow-narrow.svg" /><img src=".github/brand/quality-flow.svg" width="100%" alt="Η διαδρομή κάθε αλλαγής: Αλλαγή (PR), Ιδιωτικότητα, Ασφάλεια, Τεστ, Σελίδες, W3C HTML, Chromium και Safari, Ποιότητα κώδικα, και Δημοσίευση μόνο αν περάσουν όλα" /></picture></p>
 
 <p align="center">
   <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/site-checks.yml?query=branch%3Amain"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F6d9757cmp5-creator%2Fekab-spoudi%2Fautomation%2Fstatus-badges%2Fbadges%2Fhtml.json&amp;style=flat-square&amp;cacheSeconds=300" alt="HTML: κατάσταση ελέγχου" /></a>

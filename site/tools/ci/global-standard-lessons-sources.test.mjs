@@ -50,5 +50,14 @@ test('corrections found by the lesson check stay corrected', () => {
     ['(Α6)', 'L1-02: cervical level corrected to C6'],
     ['Φυσιολογικό < 0,7· τιμή > 0,9', 'L1-02: unsupported Shock Index thresholds removed'],
     ['τιμές > 4 mmol/L συνδέονται με υψηλή θνητότητα', 'L1-02: unsupported lactate mortality claim removed'],
+    ['σε pH < 7.15 μειώνεται απότομα η ευαισθησία', 'L1-03: unsupported severe-acidemia mechanism removed'],
+    ['EtCO2 ~35–40 στην ανακοπή/ΚΕΚ', 'L1-03: no universal EtCO2 target across CPR and TBI'],
+    ['υψηλή συχνότητα 20–28/min', 'L1-03: unsafe universal post-intubation ventilation rate removed'],
+    ['θανατηφόρα επίπεδα (<6.9)', 'L1-03: unsupported absolute pH claim removed'],
+    ['αδρανοποιεί τις κατεχολαμίνες', 'L1-03: unsupported compatibility claim removed'],
+    ['καθιζάνει με Ασβέστιο & Κατεχολαμίνες', 'L1-03: unsupported compatibility claim removed from pharmacology route'],
+    ['Στόχος φυσιολογικού EtCO2 ~35–40 mmHg στη διασωληνωμένη κρανιοεγκεφαλική κάκωση.', 'L1-03: TBI target aligned to MSD PaCO2 38–42'],
+    ['ο προφυλακτικός υπεραερισμός απαγορεύεται', 'L1-03: wording aligned to MSD: not recommended, with limited rescue use'],
+    ['στόχος EtCO2 ~35–40', 'L1-03: TBI target aligned to MSD PaCO2 38–42'],
   ]) assert.ok(!t.includes(bad), why);
 });

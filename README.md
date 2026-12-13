@@ -23,13 +23,7 @@
 Δωρεάν, ανεξάρτητο εκπαιδευτικό βοήθημα για σπουδαστές και εν ενεργεία διασώστες.<br>
 Προετοιμασία για τις εξετάσεις ΕΟΠΠΕΠ, εξάσκηση με σενάρια και επανάληψη δεξιοτήτων.</p>
 
-<p align="center">
-  <a href="site/content/eoppep/priority-questions.json"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2F6d9757cmp5-creator.github.io%2Fekab-spoudi%2Freadme-stats.json&amp;query=%24.eoppep&amp;label=%CE%95%CE%9F%CE%A0%CE%A0%CE%95%CE%A0&amp;suffix=%20%CE%B5%CF%81%CF%89%CF%84%CE%AE%CF%83%CE%B5%CE%B9%CF%82&amp;color=c62828&amp;style=flat-square&amp;cacheSeconds=3600" alt="ΕΟΠΠΕΠ: ερωτήσεις (αυτόματη μέτρηση)" /></a>
-  <a href="site/content/saek/exam-mcq.json"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2F6d9757cmp5-creator.github.io%2Fekab-spoudi%2Freadme-stats.json&amp;query=%24.saekQuestions&amp;label=%CE%A3%CE%91%CE%95%CE%9A&amp;suffix=%20%CE%B5%CF%81%CF%89%CF%84%CE%AE%CF%83%CE%B5%CE%B9%CF%82&amp;color=1565c0&amp;style=flat-square&amp;cacheSeconds=3600" alt="ΣΑΕΚ: ερωτήσεις (αυτόματη μέτρηση)" /></a>
-  <a href="site/content/saek/exam-bank.json"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2F6d9757cmp5-creator.github.io%2Fekab-spoudi%2Freadme-stats.json&amp;query=%24.saekCourses&amp;label=%CE%A3%CE%91%CE%95%CE%9A&amp;suffix=%20%CE%BC%CE%B1%CE%B8%CE%AE%CE%BC%CE%B1%CF%84%CE%B1&amp;color=2e7d32&amp;style=flat-square&amp;cacheSeconds=3600" alt="ΣΑΕΚ: μαθήματα (αυτόματη μέτρηση)" /></a>
-  <a href="site/pages/source"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2F6d9757cmp5-creator.github.io%2Fekab-spoudi%2Freadme-stats.json&amp;query=%24.pages&amp;label=%CE%95%CF%86%CE%B1%CF%81%CE%BC%CE%BF%CE%B3%CE%AE&amp;suffix=%20%CF%83%CE%B5%CE%BB%CE%AF%CE%B4%CE%B5%CF%82&amp;color=6a1b9a&amp;style=flat-square&amp;cacheSeconds=3600" alt="Εφαρμογή: σελίδες (αυτόματη μέτρηση)" /></a>
-  <a href="site/content/glossary/medical-lexicon.json"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2F6d9757cmp5-creator.github.io%2Fekab-spoudi%2Freadme-stats.json&amp;query=%24.lexicon&amp;label=%CE%9B%CE%B5%CE%BE%CE%B9%CE%BA%CF%8C&amp;suffix=%20%CF%8C%CF%81%CE%BF%CE%B9&amp;color=ef6c00&amp;style=flat-square&amp;cacheSeconds=3600" alt="Λεξικό: όροι (αυτόματη μέτρηση)" /></a>
-</p>
+<p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/stats-narrow.svg" /><img src="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/stats-wide.svg" width="100%" alt="Η ύλη σε αριθμούς: ερωτήσεις ΕΟΠΠΕΠ, ερωτήσεις ΣΑΕΚ, μαθήματα, σελίδες, ιατρικοί όροι" /></picture></a></p>
 
 <p align="center"><a href="site/pages/source/project/arxitektoniki.html" title="Κάλυψη παραπομπών, όχι πλήρης επιστημονική επικύρωση"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F6d9757cmp5-creator%2Fekab-spoudi%2Fautomation%2Fstatus-badges%2Fbadges%2Fmaterial.json&amp;style=flat-square&amp;cacheSeconds=300" alt="Ύλη: κάλυψη παραπομπών στα κρίσιμα σημεία" /></a></p>
 
@@ -43,6 +37,8 @@
   <a href="#-τι-περιέχει">Τι περιέχει</a> ·
   <a href="#-ξεκίνα-σε-1-λεπτό">Ξεκίνα</a> ·
   <a href="#️-αρχιτεκτονική">Αρχιτεκτονική</a> ·
+  <a href="#-τι-νέο">Τι νέο</a> ·
+  <a href="#-συχνές-ερωτήσεις">Ερωτήσεις</a> ·
   <a href="#-κοινότητα">Κοινότητα</a> ·
   <a href="#-ευχαριστίες">Ευχαριστίες</a> ·
   <a href="#-κέρασε-έναν-καφέ">Κέρασε καφέ</a> ·
@@ -53,7 +49,23 @@
 
 ## ✨ Τι περιέχει
 
-<p align="center">📚 Θεωρία · 💊 Φάρμακα · 📝 ΕΟΠΠΕΠ · 🚑 Σενάρια · 🫀 Δεξιότητες · 🌍 Paramedic</p>
+<table>
+<tr>
+<td align="center" width="33%"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/saek.html"><b>📚 Θεωρία ΣΑΕΚ</b></a><br><sub>20 μαθήματα, 247 κεφάλαια</sub></td>
+<td align="center" width="33%"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/eoppep.html"><b>📝 ΕΟΠΠΕΠ</b></a><br><sub>314 θεωρητικές ερωτήσεις</sub></td>
+<td align="center" width="33%"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/exam-sim.html"><b>⏱️ Προσομοίωση εξέτασης</b></a><br><sub>Τεστ σαν της εξέτασης</sub></td>
+</tr>
+<tr>
+<td align="center" width="33%"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/farmaka.html"><b>💊 Φαρμακολογία</b></a><br><sub>76 φάρμακα, Ελληνικά ή Αγγλικά</sub></td>
+<td align="center" width="33%"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/mentor-ecg.html"><b>📈 Εργαστήριο ΗΚΓ</b></a><br><sub>Αναγνώριση ρυθμού</sub></td>
+<td align="center" width="33%"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/mentor-auscultation.html"><b>🫁 Ακρόαση</b></a><br><sub>Πραγματικοί ήχοι</sub></td>
+</tr>
+<tr>
+<td align="center" width="33%"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/mentor-handover.html"><b>🚑 Παράδοση ασθενή</b></a><br><sub>SBAR · ATMIST · MIST</sub></td>
+<td align="center" width="33%"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/tools/anatomy-3d/index.html"><b>🦴 Ανατομία 3D</b></a><br><sub>Περιστροφή και ζουμ</sub></td>
+<td align="center" width="33%"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/global-standard.html"><b>🌍 Διεθνές πρότυπο</b></a><br><sub>Η πορεία του paramedic</sub></td>
+</tr>
+</table>
 
 <p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(max-width: 700px)" srcset=".github/brand/showcase-narrow.png" /><img src=".github/brand/showcase.png" width="100%" alt="Η εφαρμογή στο κινητό: Αρχική, Εργαστήριο ΗΚΓ, Φαρμακολογία, Ακρόαση" /></picture></a></p>
 
@@ -92,6 +104,42 @@
 Η διαδρομή της ύλης, από την πηγή μέχρι τον χρήστη:
 
 <p align="center"><picture><source media="(max-width: 700px)" srcset=".github/brand/architecture-flow-narrow.svg" /><img src=".github/brand/architecture-flow.svg" width="100%" alt="Πηγές → Έλεγχος → Ύλη → Εφαρμογή → Πύλες ελέγχου → Δημοσίευση → Χρήστης" /></picture></p>
+
+## 🆕 Τι νέο
+
+<p align="center"><picture><source media="(max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/news-narrow.svg" /><img src="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/news-wide.svg" width="100%" alt="Τι νέο: η τρέχουσα έκδοση και οι τελευταίες αλλαγές" /></picture></p>
+
+## ❓ Συχνές ερωτήσεις
+
+<details>
+<summary><strong>Είναι δωρεάν;</strong></summary>
+<br>
+Ναι. Η ύλη ΣΑΕΚ και ΕΟΠΠΕΠ, τα τεστ, η προσομοίωση εξέτασης και τα εργαλεία είναι δωρεάν για πάντα. Η αξιολόγηση απαντήσεων με τεχνητή νοημοσύνη έχει 5 δωρεάν χρήσεις τη μέρα.
+</details>
+
+<details>
+<summary><strong>Χρειάζομαι λογαριασμό ή εγκατάσταση;</strong></summary>
+<br>
+Όχι. Ανοίγει στον browser. Στο κινητό μπορείς να την προσθέσεις στην αρχική οθόνη σαν εφαρμογή. Η σύνδεση με Google είναι προαιρετική, μόνο για συγχρονισμό μεταξύ κινητού και υπολογιστή.
+</details>
+
+<details>
+<summary><strong>Πού πάνε τα δεδομένα μου;</strong></summary>
+<br>
+Η πρόοδος, οι σημειώσεις και το ιστορικό μένουν στη συσκευή σου. Τίποτα δεν φεύγει χωρίς τον συγχρονισμό που επιλέγεις εσύ.
+</details>
+
+<details>
+<summary><strong>Είναι επίσημη εφαρμογή του ΕΚΑΒ;</strong></summary>
+<br>
+Όχι. Είναι ανεξάρτητο εκπαιδευτικό βοήθημα. Δεν αντικαθιστά τα επίσημα πρωτόκολλα ούτε την κλινική εκπαίδευση.
+</details>
+
+<details>
+<summary><strong>Βρήκα λάθος. Τι κάνω;</strong></summary>
+<br>
+Στείλε <code>/λάθος</code> και τι είδες στο <a href="https://t.me/ekab_spoudi_bot">bot του Telegram</a>, ή άνοιξε ένα <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/issues">issue</a>.
+</details>
 
 ## 💬 Κοινότητα
 

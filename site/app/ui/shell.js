@@ -429,13 +429,7 @@ function pagedReading(){
  }
 }
 
-/* The student radio button lives in the top bar next to search (it never covers content); its panel opens
-   under the bar. app/radio/radio.js finds the button by id, so moving it keeps its behaviour. */
-{
- const dock=()=>{const r=document.getElementById('radioLaunch'),t=document.querySelector('.b-top .b-tools');
-  if(!r||!t)return false;if(r.parentNode!==t){t.insertBefore(r,t.querySelector('[data-theme-toggle]'));r.classList.add('b-icon')}return true};
- let n=0;const iv=setInterval(()=>{if(dock()||++n>60)clearInterval(iv)},250);
-}
+/* The radio launcher stays fixed above the content so it remains reachable from every view. */
 
 /* Seminar theory reads like a lesson: one column, caption "BLS/AED · Θέμα 3 από 12", a "Θέματα" button that
    opens the list of topics, ‹ › at the bottom. */

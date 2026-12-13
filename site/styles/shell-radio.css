@@ -1,5 +1,5 @@
 /* Radio widget in the beta look: same markup and behaviour as styles/radio.css, neutral surfaces and system type. */
-.radio-launch{right:16px;bottom:16px;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);color:var(--ink);font:600 15px/1 inherit;box-shadow:0 4px 16px rgba(0,0,0,.08);transition:transform .15s ease-out,box-shadow .15s ease-out}
+.radio-launch{right:16px;bottom:16px;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);color:var(--ink);font-weight:600;font-size:15px;line-height:1;font-family:inherit;box-shadow:0 4px 16px rgba(0,0,0,.08);transition:transform .15s ease-out,box-shadow .15s ease-out}
 .radio-launch::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
 .radio-launch:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,0,0,.12)}
 .radio-launch.is-connected{border-color:var(--line);background:var(--glass)}
@@ -84,7 +84,7 @@ html body .channel-head-tools>button.channel-icon-control,html body .channel-hea
 html body .channel-head-tools .channel-icon-control:hover{background:rgba(118,118,128,.12);color:var(--ink);border:0}
 html body .channel-head-tools .channel-exit-btn.channel-icon-control:hover{background:rgba(255,59,48,.12);color:#d70015}
 html body .channel-quick{padding:8px 16px;gap:8px;background:none;border-bottom:1px solid var(--line)}
-html body .channel-quick button{min-height:44px;border:0;border-radius:var(--radius-in);background:rgba(118,118,128,.12);color:var(--ink);font:600 15px/1 inherit;box-shadow:none;transition:background .15s ease-out}
+html body .channel-quick button{min-height:44px;border:0;border-radius:var(--radius-in);background:rgba(118,118,128,.12);color:var(--ink);font-weight:600;font-size:15px;line-height:1;font-family:inherit;box-shadow:none;transition:background .15s ease-out}
 html body .channel-quick button:hover{transform:none;background:rgba(118,118,128,.2);box-shadow:none;border:0}
 html body .channel-quick button.is-active{background:var(--accent);color:#fff;box-shadow:none}
 html body .channel-quick button span{font-size:13px}

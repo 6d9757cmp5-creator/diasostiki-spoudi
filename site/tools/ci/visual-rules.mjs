@@ -51,7 +51,7 @@ function audit([scheme, phone]) {
   // D2/D3 title
   const main = document.querySelector('main') || document.body;
   const titles = [...main.querySelectorAll('.b-page-title')].filter(vis);
-  const bigOthers = [...main.querySelectorAll('h1,h2,h3')].filter(e => vis(e) && !e.classList.contains('b-page-title') && parseFloat(getComputedStyle(e).fontSize) >= 24);
+  const bigOthers = [...main.querySelectorAll('h1,h2,h3')].filter(e => vis(e) && !e.classList.contains('b-page-title') && Number.parseFloat(getComputedStyle(e).fontSize) >= 24);
   if (titles.length !== 1) bad('D2', titles.length + ' τίτλοι σελίδας');
   for (const e of bigOthers) bad('D2', e);
   const h1s = titles;
@@ -92,7 +92,8 @@ function audit([scheme, phone]) {
     const e = n.parentElement; const t = n.textContent.trim(); if (!e || !t || !vis(e) || e.closest('script,style,svg,canvas,iframe,code,kbd,.monitor,textarea,option')) continue;
     if (/\p{Extended_Pictographic}/u.test(t) && !/^[✓✗→←↗›‹·•–—…+−×÷=≥≤±°⌕⌖◈↻⟲⛶]+$/u.test(t)) bad('H1', e);
     const s = getComputedStyle(e), shown = s.textTransform === 'uppercase' ? t.toUpperCase() : t;
-    if (/[Α-ΩΆ-Ώ]{4,}[\s·,]+[Α-ΩΆ-Ώ]{4,}/.test(shown) && !/^(ΣΑΕΚ|ΕΟΠΠΕΠ|ΕΚΑΒ|ΠΑΓΝΗ|ΚΑΡΠΑ|ΗΚΓ|ΤΕΠ|ΑΕΑ|ΦΕΚ|ΥΠΕ|ΑΠ|ΜΑΠ|ΣΑΕΚ ΕΚΑΒ|ΕΟΠΠΕΠ ΣΑΕΚ|ΕΟΠΠΕΠ ↔ ΣΑΕΚ)$/.test(shown.match(/[Α-ΩΆ-Ώ]{4,}[\s·,]+[Α-ΩΆ-Ώ]{4,}/)[0])) bad('H2', e);
+    const caps = shown.match(/(?<![Α-ΩΆ-Ώ])[Α-ΩΆ-Ώ]{4,}[\s·,]+[Α-ΩΆ-Ώ]{4,}/);
+    if (caps && !/^(ΣΑΕΚ|ΕΟΠΠΕΠ|ΕΚΑΒ|ΠΑΓΝΗ|ΚΑΡΠΑ|ΗΚΓ|ΤΕΠ|ΑΕΑ|ΦΕΚ|ΥΠΕ|ΑΠ|ΜΑΠ|ΣΑΕΚ ΕΚΑΒ|ΕΟΠΠΕΠ ΣΑΕΚ|ΕΟΠΠΕΠ ↔ ΣΑΕΚ)$/.test(caps[0])) bad('H2', e);
     if (+s.opacity < 0.3) continue; const bg = bgOf(e); if (!bg) continue;
     const L1 = lum(rgb(s.color)), L2 = lum(bg), cr = (Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05); if (cr < 3 && e.getBoundingClientRect().width > 4) bad('H3', e.tagName.toLowerCase() + ' "' + t.slice(0, 24) + '" ' + cr.toFixed(1));
   }
@@ -103,7 +104,7 @@ function audit([scheme, phone]) {
     if (!vis(e) || e.closest(SEMANTIC)) continue; const st = getComputedStyle(e), r = e.getBoundingClientRect();
     if (r.width >= 120 && r.height >= 30 && greenish(st.backgroundColor)) bad('H4', e);
     else if (e.childElementCount === 0 && e.textContent.trim() && greenish(st.color) && rgb(st.color)[1] - Math.min(rgb(st.color)[0], rgb(st.color)[2]) >= 15) bad('H4', e);
-    else if (r.width >= 120 && greenish(st.borderLeftColor) && parseFloat(st.borderLeftWidth) >= 3) bad('H4', e);
+    else if (r.width >= 120 && greenish(st.borderLeftColor) && Number.parseFloat(st.borderLeftWidth) >= 3) bad('H4', e);
   }
   for (const e of main.querySelectorAll('*')) {
     if (!vis(e) || e.getBoundingClientRect().width < 60 || e.getBoundingClientRect().height < 24) continue;

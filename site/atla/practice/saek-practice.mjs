@@ -27,7 +27,7 @@ export function installSaekPractice(root=document){
   const uid='atlas-practice-'+file.replace(/[^a-z0-9]/gi,'-')+'-'+chapter.id;
   label.htmlFor=uid;answer.id=uid;
   const controls=$('div','atlas-practice-actions');
-  const compare=$('button','atlas-practice-btn','','');compare.textContent='Σύγκριση με SOS';compare.type='button';
+  const compare=$('button','atlas-practice-btn','');compare.textContent='Σύγκριση με SOS';compare.type='button';
   const reference=$('p','atlas-practice-reference');
   reference.hidden=true;reference.textContent=chapter.querySelector('.lesson-sos')?.textContent?.trim()||'Δεν υπάρχει συνοπτικό SOS γι’ αυτό το κεφάλαιο.';
   compare.addEventListener('click',()=>{reference.hidden=!reference.hidden;compare.textContent=reference.hidden?'Σύγκριση με SOS':'Απόκρυψη SOS';});

@@ -75,7 +75,7 @@ function anatomy(){
  const observer=new MutationObserver(update);
  observer.observe(name,{subtree:true,childList:true,characterData:true});
  observer.observe(card,{attributes:true,attributeFilter:['hidden']});
- update();
+ void update();
  window.addEventListener('pagehide',()=>observer.disconnect(),{once:true});
  return true;
 }

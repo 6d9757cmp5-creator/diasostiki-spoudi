@@ -57,7 +57,7 @@ export function isSimpleTermQuestion(question,item){
  if(!item)return false;
  let q=normalize(question).replace(/[;?!.,:«»"“”]/g," ").replace(/\s+/g," ").trim();
  q=q.replace(/^(?:(?:πες μου\s+)?τι\s+(?:ειναι|σημαινει|θα πει)|εξηγησε\s+(?:μου\s+)?τι\s+ειναι|δωσε\s+(?:μου\s+)?(?:τον\s+)?ορισμο\s+(?:του|τησ|για)?|ορισμοσ)\s+/, "");
- q=q.replace(/^(?:ο|η|το|τον|την|του|τησ)\s+/,"").replace(/\s+με απλα λογια$/,"").trim();
+ q=q.replace(/^(?:ο|η|το|τον|την|του|τησ)\s+/,"").replace(/\sμε απλα λογια$/,"").trim();
  return namesFor(item).some(({value})=>valid(value)&&q===normalize(value));
 }
 export function answerStudyQuestion(question,{items=[],overview=null}={}){

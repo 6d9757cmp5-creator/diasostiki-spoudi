@@ -25,6 +25,7 @@ try {
   console.log('PASS tampered bundle rejected');
 } finally {
   const target=path.resolve(temp);
-  if(!target.startsWith(path.resolve(os.tmpdir())+path.sep) || !path.basename(target).startsWith('ekab-bundle-check-')) throw Error('Unsafe test cleanup');
-  await rm(target,{recursive:true,force:true});
+  // Only our own temporary folder is ever removed; anything else is left alone and reported.
+  if(target.startsWith(path.resolve(os.tmpdir())+path.sep) && path.basename(target).startsWith('ekab-bundle-check-')) await rm(target,{recursive:true,force:true});
+  else { console.error('Unsafe test cleanup, left in place: '+target); process.exitCode=1; }
 }

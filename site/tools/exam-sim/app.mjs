@@ -59,8 +59,8 @@ function exam(){
  area.addEventListener('input',()=>{s.answers[s.at]=area.value;save(s);$('#simNums').children[s.at]?.classList.toggle('done',!!area.value.trim())});
  $('#simNums').addEventListener('click',e=>{const b=e.target.closest('button');if(b){s.at=+b.dataset.i;save(s);show();area.focus()}});
  $('#simPrev').onclick=()=>{s.at--;save(s);show()};$('#simNext').onclick=()=>{s.at++;save(s);show()};
- $('#simEnd').onclick=()=>{const empty=s.answers.filter(a=>!a.trim()).length;if(empty&&!confirm('Έχεις '+empty+' θέματα χωρίς απάντηση. Παράδοση;'))return;finish()};
- const tick=()=>{const left=remaining(s.startedAt,F.minutes);$('#simTime').textContent=clock(left);if(!left)finish()};
+ $('#simEnd').onclick=()=>{const empty=s.answers.filter(a=>!a.trim()).length;if(empty&&!confirm('Έχεις '+empty+' θέματα χωρίς απάντηση. Παράδοση;'))return;void finish()};
+ const tick=()=>{const left=remaining(s.startedAt,F.minutes);$('#simTime').textContent=clock(left);if(!left)void finish()};
  clearInterval(timer);timer=setInterval(tick,1000);tick();show();
 }
 async function finish(){
@@ -96,13 +96,13 @@ function result(){
  s.topics.forEach((t,i)=>{const box=root.querySelector(`[data-ai="${i}"]`);if(box&&window.EkabAIGrade?.render)try{window.EkabAIGrade.render(box,res[t.id])}catch{}});
  if(complete)shareButton($('#simShare'),`Πήρα ${g.grade}/20 στην προσομοίωση εξέτασης ${type==='saek'?'ΣΑΕΚ':'ΕΟΠΠΕΠ'} στο ΕΚΑΒ Σπουδή.`);
  $('#simNew').onclick=()=>{state=null;try{localStorage.removeItem(KEY)}catch{}setup()};
- $('#simRetry')?.addEventListener('click',()=>{delete s.error;finish()});
+ $('#simRetry')?.addEventListener('click',()=>{delete s.error;void finish()});
 }
 // The practical exam has its own flow (practical.mjs).
-if(new URLSearchParams(location.search).get('type')==='practical')import('./practical.mjs?v=5').then(m=>m.start());
+if(new URLSearchParams(location.search).get('type')==='practical')void import('./practical.mjs?v=5').then(m=>m.start());
 else{
  document.querySelector('#simTitle').textContent='Προσομοίωση εξέτασης '+F.label;
  document.title='Προσομοίωση εξέτασης '+F.label+' — ΕΚΑΒ Σπουδή';
  // A finished exam opens on its results; an exam in progress continues (its time keeps running).
- if(state?.done)result();else if(state&&remaining(state.startedAt,F.minutes)===0)finish();else setup();
+ if(state?.done)result();else if(state&&remaining(state.startedAt,F.minutes)===0)void finish();else setup();
 }

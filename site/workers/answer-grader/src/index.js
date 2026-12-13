@@ -387,6 +387,13 @@ async function lexiconItems(site){
  return lexiconCache;
 }
 
+/** The request path without trailing slashes, so /report and /report/ are the same route. */
+function routePath(url) {
+  let path = new URL(url).pathname;
+  while (path.endsWith('/')) path = path.slice(0, -1);
+  return path;
+}
+
 export default {
 async scheduled(event,env,ctx){ctx.waitUntil(sendReminders(env).catch(()=>0));
  ctx.waitUntil(telegramBoard(env).catch(()=>0));
@@ -515,12 +522,12 @@ async fetch(request,env){
   'Access-Control-Allow-Methods':'POST, OPTIONS','Vary':'Origin','Access-Control-Max-Age':'600'
  }}):reply({error:'Forbidden'},403);
  if(request.method!=='POST')return reply({error:'Μόνο POST'},405,origin);
- if(origin===ALLOWED_ORIGIN&&new URL(request.url).pathname.replace(/\/+$/,'')==='/report')return reportMistake(request,env,origin);
+ if(origin===ALLOWED_ORIGIN&&routePath(request.url)==='/report')return reportMistake(request,env,origin);
  if(origin!==ALLOWED_ORIGIN)return reply({error:'Forbidden'},403);
  const jwt=request.headers.get('X-Appwrite-JWT')||'';
  // Account deletion from «Λογαριασμός»: needs the APPWRITE_API_KEY secret (users.write). Without it the page
  // blocks the account itself, so this answers 503 and changes nothing.
- if(new URL(request.url).pathname.replace(/\/+$/,'')==='/account/delete'){
+ if(routePath(request.url)==='/account/delete'){
   if(!env.APPWRITE_API_KEY)return reply({error:'unavailable'},503,origin);
   let who;try{who=await authenticate(jwt,env)}catch{who=null}
   if(!who)return reply({error:'Απαιτείται σύνδεση λογαριασμού'},401,origin);
@@ -535,7 +542,7 @@ async fetch(request,env){
  }
  // Telegram login: the browser sends what the Telegram widget signed. We check that signature with the bot
  // token, then hand back a one-time Appwrite token. A browser can never assert who it is on its own.
- if(new URL(request.url).pathname.replace(/\/+$/,'')==='/telegram-login'){
+ if(routePath(request.url)==='/telegram-login'){
   if(!env.APPWRITE_API_KEY||!env.TELEGRAM_BOT_TOKEN)return reply({error:'unavailable'},503,origin);
   let data;try{data=await request.json()}catch{return reply({error:'Μη έγκυρα δεδομένα'},400,origin);}
   let ok=false;try{ok=await verifyTelegramLogin(data,env.TELEGRAM_BOT_TOKEN)}catch{ok=false}
@@ -556,7 +563,7 @@ async fetch(request,env){
   return reply({userId,secret:body.secret},200,origin);
  }
  // Community: daily reminder by push (no account) and the opt-in leaderboard with study groups (account).
- path=new URL(request.url).pathname.replace(/\/+$/,'');
+ path=routePath(request.url);
  if(path==='/site-rating/status'||path==='/site-rating/rate'||path==='/site-rating/like'){
    let who;try{who=await authenticate(jwt,env)}catch{who=null}
    if(!who)return reply({error:'Απαιτείται σύνδεση λογαριασμού'},401,origin);

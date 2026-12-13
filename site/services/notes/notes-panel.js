@@ -75,7 +75,7 @@ function loadSos(){
     const idx=item.searchText.indexOf('SOS ·');
     if(idx<0)continue;
     let body=item.searchText.slice(idx+5);
-    const stop=body.search(/\s+(?:Περισσότερη εξήγηση|Ερώτηση αυτοελέγχου|Αναλυτική κατανόηση|Συμπληρωματική σημείωση)/);
+    const stop=body.search(/\s(?:Περισσότερη εξήγηση|Ερώτηση αυτοελέγχου|Αναλυτική κατανόηση|Συμπληρωματική σημείωση)/);
     body=(stop>=0?body.slice(0,stop):body.slice(0,450)).trim().slice(0,550);
     if(!body)continue;
     result.push({id:'saek-sos:'+item.courseId+':'+item.chapter,kind:'sos',
@@ -252,11 +252,11 @@ function removeVisibleNote(item){
   if(!removed){
    if(!editor.hidden)setEditor(null);
    actionStatus.textContent='Η σημείωση δεν υπάρχει πλέον.';
-   render();return;
+   void render();return;
   }
   emit();
   if(!editor.hidden)setEditor(null);
-  render();
+  void render();
   actionStatus.textContent='Η σημείωση διαγράφηκε.';
   if(dialog?.open)search.focus();
  }catch{
@@ -280,7 +280,7 @@ function saveNote(e){
   all[id]={title:title.slice(0,140),body:body.slice(0,8000),section:sectionInput.value,
    context:contextInput.value.slice(0,180),href:draft.href||'',updatedAt:Date.now()};
   writeNotes(all);
-  emit();mode='mine';setEditor(null);render();
+  emit();mode='mine';setEditor(null);void render();
  }catch{$('ekabNotesEditStatus').textContent='Δεν αποθηκεύτηκε. Έλεγξε τον διαθέσιμο χώρο και την αποθήκευση.'}
 }
 function safeLink(href){
@@ -329,7 +329,7 @@ async function render(){
  more.hidden=list.length<=limit;more.textContent='Εμφάνιση περισσότερων ('+Math.min(30,list.length-limit)+')';
 }
 function setMode(next){
- mode=next;limit=30;render();
+ mode=next;limit=30;void render();
 }
 function open(options={}){
  if(!dialog)return;
@@ -340,7 +340,7 @@ function open(options={}){
   restorePosition(dialog,NOTES_WINDOW_POSITION);
  }
  if(options?.prefill)newNote(options.prefill);
- else{setEditor(null);render();search.focus()}
+ else{setEditor(null);void render();search.focus()}
 }
 function addChapterButtons(){
  const course=/saek-course-(\d{2})\.html$/.exec(location.pathname)?.[1];
@@ -348,7 +348,7 @@ function addChapterButtons(){
  for(const chapter of document.querySelectorAll('details.reader-fold[id^="lesson-"]')){
   const n=Number(chapter.id.slice(7)),sos=chapter.querySelector('.lesson-sos');
   if(!sos||!Number.isInteger(n)||n<1||n>32||chapter.querySelector('.ekab-notes-chapter'))continue;
-  const chapterName=chapter.querySelector('summary')?.textContent?.replace(/\s+/g,' ').replace(/^\s*\d{1,2}\s*/,'').replace(/\s*(?:Δεν ολοκληρώθηκε|Ολοκληρώθηκε)\s*$/i,'').trim().slice(0,75)||'Κεφάλαιο '+n;
+  const chapterName=chapter.querySelector('summary')?.textContent?.replace(/\s+/g,' ').replace(/^\s*\d{1,2}\s*/,'').replace(/(?:Δεν ολοκληρώθηκε|Ολοκληρώθηκε)\s*$/i,'').trim().slice(0,75)||'Κεφάλαιο '+n;
   const btn=button('📝 Προσωπική σημείωση',()=>open({prefill:{
    title:'Σημείωση · '+chapterName,section:'saek',
    context:'ΣΑΕΚ · Μάθημα '+Number(course)+' · Κεφάλαιο '+n,
@@ -419,22 +419,22 @@ function install(){
   const value=btn.dataset.ekabNotesTab;tabButtons[value]=btn;btn.addEventListener('click',()=>setMode(value));
  }
  let debounce=null;
- search.addEventListener('input',()=>{clearTimeout(debounce);debounce=setTimeout(()=>{limit=30;render()},120)});
+ search.addEventListener('input',()=>{clearTimeout(debounce);debounce=setTimeout(()=>{limit=30;void render()},120)});
  $('ekabNotesNew').addEventListener('click',()=>newNote());
  $('ekabNotesClose').addEventListener('click',close);
  $('ekabNotesHideFloating').addEventListener('click',()=>{setFloatingHidden(true,true);visibilityToggle?.focus()});
  $('ekabNotesResetPosition').addEventListener('click',resetFloatingPositions);
- $('ekabNotesCancel').addEventListener('click',()=>{setEditor(null);render()});
+ $('ekabNotesCancel').addEventListener('click',()=>{setEditor(null);void render()});
  $('ekabNotesRemove').addEventListener('click',removeNote);
  form.addEventListener('submit',saveNote);
- more.addEventListener('click',()=>{limit+=30;render()});
+ more.addEventListener('click',()=>{limit+=30;void render()});
  dialog.addEventListener('click',e=>{if(e.target===dialog)close()});
  dialog.addEventListener('close',()=>{trigger.setAttribute('aria-expanded','false');setEditor(null);returnFocus?.focus?.();returnFocus=null});
- window.addEventListener('ekab:notes-changed',()=>{if(dialog.open)render()});
- window.addEventListener('ekab:cloud-applied',()=>{if(dialog.open)render()});
+ window.addEventListener('ekab:notes-changed',()=>{if(dialog.open)void render()});
+ window.addEventListener('ekab:cloud-applied',()=>{if(dialog.open)void render()});
  window.addEventListener('storage',e=>{
   if(e.key===NOTES_FAB_HIDDEN_KEY)setFloatingHidden(isFloatingHidden());
-  if(dialog.open&&[EOP_KEY,SEM_KEY,'ekab.personal-notes.v1'].includes(e.key))render();
+  if(dialog.open&&[EOP_KEY,SEM_KEY,'ekab.personal-notes.v1'].includes(e.key))void render();
  });
  window.EkabNotes=Object.freeze({open});
 

@@ -59,7 +59,7 @@ function resetPrompt(item){
  box.append($('p','',stage===1?'Να μηδενιστεί μόνο η πρόοδος '+item.label+';':'Θα μηδενιστούν τα διαβασμένα και τα αποτελέσματα εξάσκησης της ενότητας '+item.label+'. Οι υπόλοιπες ενότητες και το ιστορικό ενεργού χρόνου θα παραμείνουν.'));
  const buttons=$('div','progress-panel-confirm-actions');
  buttons.append(action('Ακύρωση',()=>{reset=null;render()},'progress-panel-cancel'));
- buttons.append(action(stage===1?'Συνέχεια':'Οριστικός μηδενισμός',()=>{if(stage===1){reset={id:item.id,step:2};render();return}clearSection(item.id);},'progress-panel-danger'));
+ buttons.append(action(stage===1?'Συνέχεια':'Οριστικός μηδενισμός',()=>{if(stage===1){reset={id:item.id,step:2};render();return}void clearSection(item.id);},'progress-panel-danger'));
  box.append(buttons);return box;
 }
 async function clearSection(id){

@@ -84,7 +84,7 @@ $('#ai-grade').addEventListener('click',async()=>{
 });
 fetch('old_type_written.json').then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json();}).then(data=>{
  items=data;
- for(const c of [...new Set(items.map(x=>x.category))].sort()){
+ for(const c of [...new Set(items.map(x=>x.category))].sort((a,b)=>(String(a)>String(b))-(String(a)<String(b)))){
   const o=document.createElement('option');o.textContent=c;o.value=c;$('#category').append(o);
  }
  next();

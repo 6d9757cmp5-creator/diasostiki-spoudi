@@ -27,9 +27,11 @@ function newFileHome(path) {
   return 'the existing owning feature, service, worker, function, or tool folder under site/';
 }
 
+const byText = (a, b) => (a > b) - (a < b);
+
 function validatePolicy(policy) {
   const sections = ['rootFiles', 'rootGroups', 'siteFiles', 'siteGroups'];
-  if (!policy || Object.keys(policy).sort().join() !== [...sections].sort().join()) {
+  if (!policy || Object.keys(policy).sort(byText).join() !== [...sections].sort(byText).join()) {
     throw new Error('Invalid layout policy: expected exactly rootFiles, rootGroups, siteFiles and siteGroups');
   }
   for (const section of sections) {

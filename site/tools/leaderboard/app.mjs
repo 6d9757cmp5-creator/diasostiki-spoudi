@@ -61,7 +61,7 @@ document.addEventListener('click', async e => {
  const t = e.target.closest('button'); if (!t) return;
  if (t.dataset.view !== undefined && t.closest('#lbSeg')) { view = t.dataset.view; return load(); }
  if (t.hasAttribute('data-signin')) return document.querySelector('[data-account-open]')?.click();
- if (t.hasAttribute('data-leave')) { if (!confirm('Να αφαιρεθεί το ψευδώνυμό σου από την κατάταξη;')) return; t.disabled = true; try { await leave(); load(); } catch (x) { t.disabled = false; err($('#lbMe'), x); } return; }
+ if (t.hasAttribute('data-leave')) { if (!confirm('Να αφαιρεθεί το ψευδώνυμό σου από την κατάταξη;')) return; t.disabled = true; try { await leave(); void load(); } catch (x) { t.disabled = false; err($('#lbMe'), x); } return; }
  if (t.dataset.quit) { await setGroups(groups().filter(g => g.code !== t.dataset.quit)).catch(() => {}); paintGroups(); return load(); }
  if (t.dataset.telegram) {
   // The study group stays a study group: this only carries its code into a Telegram chat the student
@@ -100,4 +100,4 @@ document.addEventListener('submit', async e => {
 paintGroups();
 const shared = cleanCode(new URLSearchParams(location.search).get('group'));
 if (shared && !groups().some(g => g.code === shared)) { const i = $('#lbCode'); if (i) i.value = shared; }
-load();
+void load();

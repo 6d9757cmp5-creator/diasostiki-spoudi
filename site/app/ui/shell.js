@@ -58,7 +58,7 @@ export const svg=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${icon[n]}</svg
 const NAV=[['index.html','home','Αρχική'],['study.html','book','Μελέτη'],['practice.html','target','Εξάσκηση'],['tools.html','tools','Εργαλεία'],['progress-v6.html','chart','Εσύ']];
 // Pages that sit inside a section light up that section in the menu and the tab bar.
 const SECTION={'global-standard.html':'progress-v6.html','supplementary_practice.html':'practice.html','mentor-oral.html':'practice.html','mentor-airway.html':'practice.html','mentor-vitals.html':'practice.html','mentor-auscultation.html':'practice.html','mentor-equipment.html':'practice.html','mentor-handover.html':'practice.html','theory.html':'study.html','written_exam.html':'practice.html','exam_focus.html':'practice.html','study_map.html':'study.html','eoppep.html':'study.html','seminar-prep.html':'study.html','profession-law.html':'tools.html','mentor-library.html':'study.html','pdf-library.html':'study.html','eclass.html':'study.html','manual.html':'study.html','ui-tools/anatomy-3d/index.html':'tools.html','mentor-ecg.html':'practice.html','courses.html':'study.html','chapter.html':'study.html','saek.html':'study.html','saek-videos.html':'study.html','saek-images.html':'study.html',
- 'saek-exams.html':'practice.html','practical_exam.html':'study.html','mentor-oral.html':'practice.html',
+ 'saek-exams.html':'practice.html','practical_exam.html':'study.html',
  'farmaka.html':'tools.html','protocols.html':'study.html','contacts.html':'tools.html',
  'study-plan.html':'tools.html','subscription.html':'progress-v6.html','legal.html':'progress-v6.html','exam-sim.html':'practice.html','algorithms.html':'study.html','leaderboard.html':'progress-v6.html'};
 
@@ -218,7 +218,7 @@ export function shell(current,opts={}){
  top.querySelector('.b-search-cancel').addEventListener('click',closeSearch);
  q.addEventListener('keydown',e=>{if(e.key==='Escape')closeSearch()});
  q.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(run,120)});
- q.addEventListener('focus',()=>{if(q.value.trim().length>1)run()});
+ q.addEventListener('focus',()=>{if(q.value.trim().length>1)void run()});
  q.addEventListener('keydown',e=>{
   const opts=[...res.querySelectorAll('a')];
   if(e.key==='Escape'){close();return}
@@ -359,7 +359,7 @@ function introButton(cid,name){
  const b=document.createElement('button');b.type='button';b.className='b-intro';
  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Εισαγωγή';
  b.setAttribute('aria-label','Εισαγωγικό βίντεο: '+name);
- b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();playIntro(cid,name)});
+ b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();void playIntro(cid,name)});
  return b;
 }
 function courseIntros(){

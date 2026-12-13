@@ -654,7 +654,7 @@ a.w:active{transform:scale(.98)}
  .b-search{display:none}
  .b-search-btn{display:grid}
  .b-tools{margin-left:auto}
- .b-top.b-searching .b-search{display:block;position:absolute;inset:0;z-index:2;display:flex;align-items:center;gap:8px;padding:0 8px 0 12px;background:var(--raise)}
+ .b-top.b-searching .b-search{position:absolute;inset:0;z-index:2;display:flex;align-items:center;gap:8px;padding:0 8px 0 12px;background:var(--raise)}
  .b-top.b-searching .b-search svg{left:24px;top:auto}
  .b-top.b-searching .b-search input{flex:1;padding-left:36px!important;padding-right:12px!important}
  .b-top.b-searching .b-search-cancel{display:block;min-height:44px;padding:0 8px;border:0;background:none;color:var(--link);font-size:16px;cursor:pointer}

@@ -49,7 +49,7 @@
   return {p,lo:clamp(mid-half,0,1),hi:clamp(mid+half,0,1),n};
  }
  /** obs: [{b, s, n, w?}] → {theta, se, n}. w = evidence weight (recency). */
- function fitAbility(obs,prior={mu:0,sd:1}){
+ function fitAbility(obs,prior){prior=prior||{mu:0,sd:1};
   const v=1/(prior.sd*prior.sd);let theta=prior.mu,h=-v,total=0;
   for(const o of obs)total+=o.n||0;
   for(let it=0;it<40;it++){

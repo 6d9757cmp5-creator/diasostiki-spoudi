@@ -38,23 +38,15 @@
 
 <p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/stats-narrow.svg" /><img src="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/stats-wide.svg" width="100%" alt="Η ύλη σε αριθμούς: ερωτήσεις ΕΟΠΠΕΠ, ερωτήσεις ΣΑΕΚ, μαθήματα, σελίδες, ιατρικοί όροι" /></picture></a></p>
 
-<table>
-<tr>
-<td align="center" width="33%"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/saek.html"><b>📚 Θεωρία ΣΑΕΚ</b></a><br><sub>20 μαθήματα, 247 κεφάλαια</sub></td>
-<td align="center" width="33%"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/eoppep.html"><b>📝 ΕΟΠΠΕΠ</b></a><br><sub>314 θεωρητικές ερωτήσεις</sub></td>
-<td align="center" width="33%"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/exam-sim.html"><b>⏱️ Προσομοίωση εξέτασης</b></a><br><sub>Τεστ σαν της εξέτασης</sub></td>
-</tr>
-<tr>
-<td align="center" width="33%"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/farmaka.html"><b>💊 Φαρμακολογία</b></a><br><sub>76 φάρμακα, Ελληνικά ή Αγγλικά</sub></td>
-<td align="center" width="33%"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/mentor-ecg.html"><b>📈 Εργαστήριο ΗΚΓ</b></a><br><sub>Αναγνώριση ρυθμού</sub></td>
-<td align="center" width="33%"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/mentor-auscultation.html"><b>🫁 Ακρόαση</b></a><br><sub>Πραγματικοί ήχοι</sub></td>
-</tr>
-<tr>
-<td align="center" width="33%"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/mentor-handover.html"><b>🚑 Παράδοση ασθενή</b></a><br><sub>SBAR · ATMIST · MIST</sub></td>
-<td align="center" width="33%"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/tools/anatomy-3d/index.html"><b>🦴 Ανατομία 3D</b></a><br><sub>Περιστροφή και ζουμ</sub></td>
-<td align="center" width="33%"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/global-standard.html"><b>🌍 Διεθνές πρότυπο</b></a><br><sub>Η πορεία του paramedic</sub></td>
-</tr>
-</table>
+- 📚 **[Θεωρία ΣΑΕΚ](https://6d9757cmp5-creator.github.io/ekab-spoudi/saek.html)** · 20 μαθήματα, 247 κεφάλαια
+- 📝 **[ΕΟΠΠΕΠ](https://6d9757cmp5-creator.github.io/ekab-spoudi/eoppep.html)** · 314 θεωρητικές ερωτήσεις
+- ⏱️ **[Προσομοίωση εξέτασης](https://6d9757cmp5-creator.github.io/ekab-spoudi/exam-sim.html)** · Τεστ σαν της εξέτασης
+- 💊 **[Φαρμακολογία](https://6d9757cmp5-creator.github.io/ekab-spoudi/farmaka.html)** · 76 φάρμακα, Ελληνικά ή Αγγλικά
+- 📈 **[Εργαστήριο ΗΚΓ](https://6d9757cmp5-creator.github.io/ekab-spoudi/mentor-ecg.html)** · Αναγνώριση ρυθμού
+- 🫁 **[Ακρόαση](https://6d9757cmp5-creator.github.io/ekab-spoudi/mentor-auscultation.html)** · Πραγματικοί ήχοι
+- 🚑 **[Παράδοση ασθενή](https://6d9757cmp5-creator.github.io/ekab-spoudi/mentor-handover.html)** · SBAR · ATMIST · MIST
+- 🦴 **[Ανατομία 3D](https://6d9757cmp5-creator.github.io/ekab-spoudi/tools/anatomy-3d/index.html)** · Περιστροφή και ζουμ
+- 🌍 **[Διεθνές πρότυπο](https://6d9757cmp5-creator.github.io/ekab-spoudi/global-standard.html)** · Η πορεία του paramedic
 
 <details>
 <summary><strong>Τι άλλο κρύβει…</strong></summary>
@@ -138,10 +130,12 @@
 
 <table>
 <tr>
-<td align="center" width="25%"><a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/issues"><b>🐞<br>Ανέφερε λάθος</b></a><br><sub><code>/λάθος</code> στο bot ή ένα issue</sub></td>
-<td align="center" width="25%"><a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/issues"><b>💡<br>Πρότεινε ιδέα</b></a><br><sub>Τι θα σε βοηθούσε στη μελέτη;</sub></td>
-<td align="center" width="25%"><a href="https://t.me/ekab_spoudi"><b>📣<br>Μοιράσου το</b></a><br><sub>Στείλε το σε έναν συμφοιτητή</sub></td>
-<td align="center" width="25%"><a href="#-κέρασε-έναν-καφέ"><b>☕<br>Κέρασε καφέ</b></a><br><sub>Από 1 €, με ένα πάτημα</sub></td>
+<td align="center" width="50%"><a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/issues"><b>🐞<br>Ανέφερε λάθος</b></a><br><sub><code>/λάθος</code> στο bot ή ένα issue</sub></td>
+<td align="center" width="50%"><a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/issues"><b>💡<br>Πρότεινε ιδέα</b></a><br><sub>Τι θα σε βοηθούσε στη μελέτη;</sub></td>
+</tr>
+<tr>
+<td align="center" width="50%"><a href="https://t.me/ekab_spoudi"><b>📣<br>Μοιράσου το</b></a><br><sub>Στείλε το σε έναν συμφοιτητή</sub></td>
+<td align="center" width="50%"><a href="#-κέρασε-έναν-καφέ"><b>☕<br>Κέρασε καφέ</b></a><br><sub>Από 1 €, με ένα πάτημα</sub></td>
 </tr>
 </table>
 

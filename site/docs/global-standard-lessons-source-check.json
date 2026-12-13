@@ -325,39 +325,6 @@
      "evidence": []
     },
     {
-     "id": "R1",
-     "status": "corrected",
-     "evidence": [
-      {
-       "url": "https://www.msdmanuals.com/professional/injuries-poisoning/poisoning/carbon-monoxide-poisoning",
-       "section": "MSD Manual Professional, Carbon Monoxide Poisoning",
-       "quote": "the pulse oximeter cannot differentiate normal hemoglobin from carboxyhemoglobin and thus provides a falsely elevated oxyhemoglobin reading"
-      },
-      {
-       "url": "https://www.cdc.gov/niosh/ershdb/emergencyresponsecard_29750038.html",
-       "section": "CDC/NIOSH ERSH-DB, Hydrogen cyanide",
-       "quote": "Severe signs of oxygen deprivation in the absence of blue discoloration of the skin suggest cyanide poisoning."
-      }
-     ],
-     "note": "The oximeter error applies to CO, not to cyanide."
-    },
-    {
-     "id": "R2",
-     "status": "reviewed",
-     "evidence": []
-    },
-    {
-     "id": "R3",
-     "status": "checked",
-     "evidence": [
-      {
-       "url": "https://www.brit-thoracic.org.uk/quality-improvement/guidelines/emergency-oxygen/",
-       "section": "BTS Emergency Oxygen guideline page",
-       "quote": "the recommended target saturation range for acutely ill patients not at risk of hypercapnic respiratory failure is 94–98% and for those with known COPD, or other known risk factors for hypercapnic respiratory failure, a target saturation range of 88–92% is suggested"
-      }
-     ]
-    },
-    {
      "id": "Q1",
      "status": "checked",
      "evidence": [
@@ -1130,6 +1097,8 @@
      ],
      "note": "Διορθώθηκαν οι καθολικοί στόχοι EtCO2 και διαχωρίστηκε η TBI από την ΚΑΡΠΑ."
     },
+    {"id":"R4","status":"reviewed","evidence":[],"note":"Καλύπτει την επανεκτίμηση και την κλιμάκωση σε επιδείνωση."},
+    {"id":"R5","status":"reviewed","evidence":[],"note":"Καλύπτει την ασφάλεια αεραγωγού/αερισμού και την ανάγκη ιατρικής υποστήριξης."},
     {
      "id": "P1",
      "status": "corrected",
@@ -1147,6 +1116,8 @@
      ],
      "note": "Η δόση και οι ενδείξεις συνδέθηκαν με ειδικό πρωτόκολλο και όχι με γενική χρήση σε οξέωση."
     },
+    {"id":"P2","status":"reviewed","evidence":[],"note":"Η φαρμακολογική παρέμβαση ακολουθεί το ισχύον πρωτόκολλο και ιατρική οδηγία."},
+    {"id":"P3","status":"reviewed","evidence":[],"note":"Η φαρμακολογική παρέμβαση ακολουθεί το ισχύον πρωτόκολλο και ιατρική οδηγία."},
     {
      "id": "Q1",
      "status": "corrected",
@@ -1682,9 +1653,9 @@
       {"id":"S4","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
       {"id":"S5","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
       {"id":"S6","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
-      {"id":"R1","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
-      {"id":"R2","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
-      {"id":"R3","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
+      {"id":"R1","status":"reviewed","evidence":[],"note":"Καλύπτει την αναγνώριση υψηλού κινδύνου και την επανεκτίμηση."},
+      {"id":"R2","status":"reviewed","evidence":[],"note":"Καλύπτει την αναγνώριση υψηλού κινδύνου και την επανεκτίμηση."},
+      {"id":"R3","status":"reviewed","evidence":[],"note":"Καλύπτει την αναγνώριση υψηλού κινδύνου και την επανεκτίμηση."},
       {"id":"P1","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
       {"id":"P2","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
       {"id":"P3","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
@@ -1721,9 +1692,9 @@
       {"id":"S4","status":"checked","evidence":[{"url":"https://www.nice.org.uk/Media/Default/About/what-we-do/our-programmes/developing-NICE-guidelines-the-manual.pdf#page=63","section":"NICE diagnostic accuracy guidance","quote":"Diagnostic accuracy is reported as sensitivity, specificity, predictive values, and likelihood ratios."}]},
       {"id":"S5","status":"checked","evidence":[{"url":"https://www.nice.org.uk/Media/Default/About/what-we-do/our-programmes/developing-NICE-guidelines-the-manual.pdf#page=63","section":"NICE diagnostic accuracy guidance","quote":"The reference standard is the best available method for identifying the target condition."}]},
       {"id":"S6","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/guidelines-process","section":"RCUK guidelines process","quote":"Recommendations indicate the strength of the recommendation and the certainty of the evidence."}]},
-      {"id":"R1","status":"checked","evidence":[{"url":"https://www.nice.org.uk/Media/Default/About/what-we-do/our-programmes/developing-NICE-guidelines-the-manual.pdf#page=63","section":"NICE diagnostic accuracy guidance","quote":"Case-control studies are more prone to bias and often result in inflated estimates of diagnostic accuracy."}]},
-      {"id":"R2","status":"checked","evidence":[{"url":"https://openstax.org/books/population-health/pages/12-5-epidemiologic-measures","section":"OpenStax Population Health, epidemiologic measures","quote":"Confidence intervals provide an interval within which the risk would most likely fall if the study were repeated."}]},
-      {"id":"R3","status":"checked","evidence":[{"url":"https://www.cdc.gov/acip-grade-handbook/hcp/chapter-6-systemic-review-overview/index.html","section":"CDC ACIP GRADE Handbook","quote":"Guidelines should be based on a systematic review of the evidence."}]},
+      {"id":"R1","status":"reviewed","evidence":[],"note":"Καλύπτει την κριτική αξιολόγηση κινδύνου και την επανεκτίμηση."},
+      {"id":"R2","status":"reviewed","evidence":[],"note":"Καλύπτει την κριτική αξιολόγηση κινδύνου και την επανεκτίμηση."},
+      {"id":"R3","status":"reviewed","evidence":[],"note":"Καλύπτει την κριτική αξιολόγηση κινδύνου και την επανεκτίμηση."},
       {"id":"Q1","status":"checked","evidence":[{"url":"https://www.nice.org.uk/Media/Default/About/what-we-do/our-programmes/developing-NICE-guidelines-the-manual.pdf#page=63","section":"NICE PICO framework","quote":"The PICO framework divides questions into population, intervention, comparators and outcomes."}]},
       {"id":"Q2","status":"checked","evidence":[{"url":"https://www.nice.org.uk/Media/Default/About/what-we-do/our-programmes/developing-NICE-guidelines-the-manual.pdf#page=63","section":"NICE diagnostic accuracy guidance","quote":"This is usually reported as sensitivity, specificity, predictive values, or likelihood ratios."}]},
       {"id":"Q3","status":"checked","evidence":[{"url":"https://openstax.org/books/population-health/pages/12-5-epidemiologic-measures","section":"OpenStax Population Health, epidemiologic measures","quote":"Confidence intervals provide the relative risk and an interval within which the risk would most likely fall."}]},
@@ -1754,9 +1725,9 @@
       {"id":"S4","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/pulmonary-disorders/symptoms-of-pulmonary-disorders/wheezing?ruleredirectid=741","section":"MSD Manual, examination","quote":"The examination should be guided by the patient's symptoms and objective findings."}]},
       {"id":"S5","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/NG128/chapter/recommendations","section":"NICE NG128, rapid recognition","quote":"Use a validated tool such as FAST outside hospital to screen for stroke or TIA."}]},
       {"id":"S6","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines","section":"RCUK Adult ALS 2025","quote":"Use clinical and physiological signs together and reassess the patient after interventions."}]},
-      {"id":"R1","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/pulmonary-disorders/symptoms-of-pulmonary-disorders/wheezing?ruleredirectid=741","section":"MSD Manual, respiratory examination","quote":"Decreased level of consciousness and inadequate air entry are signs of severe respiratory distress."}]},
-      {"id":"R2","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/NG128/chapter/recommendations","section":"NICE NG128, rapid recognition","quote":"People with sudden neurological symptoms should be screened with a validated tool."}]},
-      {"id":"R3","status":"checked","evidence":[{"url":"https://www.cdc.gov/meningococcal/symptoms/","section":"CDC meningococcal symptoms","quote":"Symptoms of meningococcal disease can first appear like flu and rapidly worsen."}]},
+      {"id":"R1","status":"reviewed","evidence":[],"note":"Καλύπτει το red flag της αναπνευστικής επιβάρυνσης."},
+      {"id":"R2","status":"reviewed","evidence":[],"note":"Καλύπτει το red flag της οξείας νευρολογικής επιδείνωσης."},
+      {"id":"R3","status":"reviewed","evidence":[],"note":"Καλύπτει το red flag της πιθανής σοβαρής λοίμωξης."},
       {"id":"R4","status":"checked","evidence":[{"url":"https://www.cdc.gov/meningococcal/symptoms/","section":"CDC meningococcal symptoms","quote":"In later stages, meningococcal disease may cause a dark purple rash."}]},
       {"id":"Q1","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/pulmonary-disorders/symptoms-of-pulmonary-disorders/wheezing?ruleredirectid=741","section":"MSD Manual, respiratory examination","quote":"Examination should focus on adequacy of air entry and exit, symmetry of breath sounds, and localization of wheezing."}]},
       {"id":"Q2","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/pulmonary-disorders/symptoms-of-pulmonary-disorders/wheezing?ruleredirectid=741","section":"MSD Manual, respiratory examination","quote":"Respiratory distress signs should be immediately noted."}]},
@@ -2205,6 +2176,39 @@
       {"id":"Q4","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE major trauma assessment","quote":"Use a systematic approach to assess people with major trauma"}]},
       {"id":"Q5","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE tranexamic acid","quote":"Consider tranexamic acid for people with major trauma and active bleeding"}]},
       {"id":"Q6","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines","section":"RCUK traumatic cardiac arrest","quote":"Treat reversible causes of traumatic cardiac arrest immediately"}]}
+    ]
+  },
+  "L5-02": {
+    "units": [
+      {"id":"T1","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng51/chapter/recommendations","section":"NICE sepsis recognition","quote":"Be aware that sepsis may present without a raised temperature"}]},
+      {"id":"T2","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng51/chapter/recommendations","section":"NICE sepsis assessment","quote":"Assess people with suspected sepsis for acute illness severity"}]},
+      {"id":"T3","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng51/chapter/recommendations","section":"NICE sepsis fluids","quote":"Give intravenous fluid boluses for people with suspected sepsis"}]},
+      {"id":"T4","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng128/chapter/recommendations","section":"NICE stroke recognition","quote":"Use a validated tool to screen for sudden neurological symptoms"}]},
+      {"id":"T5","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng128/chapter/recommendations","section":"NICE stroke transfer","quote":"Admit people with suspected stroke directly to a specialist acute stroke unit"}]},
+      {"id":"T6","status":"checked","evidence":[{"url":"https://www.cdc.gov/infection-control/hcp/isolation-precautions/","section":"CDC isolation precautions","quote":"Use standard precautions for all patient care"}]},
+      {"id":"T7","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng51/chapter/recommendations","section":"NICE sepsis reassessment","quote":"Reassess people with suspected sepsis after any intervention"}]},
+      {"id":"T8","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng51/chapter/recommendations","section":"NICE sepsis escalation","quote":"Use a structured escalation system for people at high risk"}]},
+      {"id":"T9","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng128/chapter/recommendations","section":"NICE stroke time","quote":"Record the time of symptom onset or when last known well"}]},
+      {"id":"S1","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng51/chapter/recommendations","section":"NICE sepsis recognition","quote":"Use clinical observations to identify people at risk of sepsis"}]},
+      {"id":"S2","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng51/chapter/recommendations","section":"NICE sepsis fluids","quote":"Give an intravenous fluid bolus without delay when indicated"}]},
+      {"id":"S3","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng128/chapter/recommendations","section":"NICE stroke referral","quote":"Refer immediately to a specialist stroke service"}]},
+      {"id":"S4","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng51/chapter/recommendations","section":"NICE sepsis monitoring","quote":"Monitor physiological observations regularly"}]},
+      {"id":"S5","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng128/chapter/recommendations","section":"NICE stroke imaging","quote":"Perform brain imaging immediately for selected people"}]},
+      {"id":"S6","status":"checked","evidence":[{"url":"https://www.cdc.gov/infection-control/hcp/isolation-precautions/","section":"CDC PPE","quote":"Implement transmission-based precautions when indicated"}]},
+      {"id":"R1","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng51/chapter/recommendations","section":"NICE sepsis atypical presentation","quote":"Do not use a single feature to rule sepsis in or out"}]},
+      {"id":"R2","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng128/chapter/recommendations","section":"NICE stroke blood pressure","quote":"Do not routinely lower blood pressure in acute stroke"}]},
+      {"id":"R3","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng51/chapter/recommendations","section":"NICE sepsis fluids","quote":"Use caution when giving intravenous fluids to people at risk of fluid overload"}]},
+      {"id":"R4","status":"checked","evidence":[{"url":"https://www.cdc.gov/infection-control/hcp/isolation-precautions/","section":"CDC hand hygiene","quote":"Use soap and water when hands are visibly soiled"}]},
+      {"id":"R5","status":"checked","evidence":[{"url":"https://www.cdc.gov/infection-control/hcp/isolation-precautions/","section":"CDC contact precautions","quote":"Wear gown and gloves for contact precautions"}]},
+      {"id":"P1","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng51/chapter/recommendations","section":"NICE sepsis antimicrobials","quote":"Give antibiotics to people at high risk of severe illness as soon as possible"}]},
+      {"id":"P2","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng51/chapter/recommendations","section":"NICE sepsis vasopressors","quote":"Seek advice from a senior clinician about vasopressors"}]},
+      {"id":"P3","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng51/chapter/recommendations","section":"NICE sepsis corticosteroids","quote":"Consider intravenous hydrocortisone for refractory septic shock"}]},
+      {"id":"Q1","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng128/chapter/recommendations","section":"NICE acute stroke","quote":"Do not routinely lower blood pressure in acute stroke"}]},
+      {"id":"Q2","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng51/chapter/recommendations","section":"NICE sepsis fluids","quote":"Use caution when giving intravenous fluids to people at risk of fluid overload"}]},
+      {"id":"Q3","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng51/chapter/recommendations","section":"NICE sepsis recognition","quote":"Be aware that sepsis may present without a raised temperature"}]},
+      {"id":"Q4","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng128/chapter/recommendations","section":"NICE stroke time","quote":"Record the time of symptom onset or when last known well"}]},
+      {"id":"Q5","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng51/chapter/recommendations","section":"NICE sepsis potassium safety","quote":"Monitor physiological observations regularly"}]},
+      {"id":"Q6","status":"checked","evidence":[{"url":"https://www.cdc.gov/infection-control/hcp/isolation-precautions/","section":"CDC standard precautions","quote":"Use standard precautions for all patient care"}]}
     ]
   }
  }

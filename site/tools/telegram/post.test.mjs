@@ -10,7 +10,7 @@ import { dirname, join } from 'node:path';
 import {
   isoWeek, announceText, changesText, tipText, quizPool, quizOfDay, quizMeta, flashcardOfDay,
   introOfDay, decoratedQuestion, labelledQuestion, trueFalseOfDay, mistakeOfDay, flashcardText, statsText,
-  LIMITS, SITE, photoChapters, photoQuizOfDay, APP_LINK, BOT_COMMANDS, NARROWER_SCOPES, listsToClear} from './post.mjs';
+  LIMITS, SITE, photoChapters, photoQuizOfDay, APP_LINK, BOT_COMMANDS, NARROWER_SCOPES, listsToClear, SCOPES_TO_SET} from './post.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = f => JSON.parse(readFileSync(join(ROOT, ...f.split('/')), 'utf8'));
@@ -287,4 +287,19 @@ test('the cleanup covers Greek, and every scope, not just the general list', () 
   }
   assert.equal(targets.some(t => !t.scope && !t.language_code), false,
     'ποτέ δεν σβήνουμε τη γενική λίστα: αυτή είναι που θέλουμε να ισχύει');
+});
+
+test('the same list is written to every scope, so no scope can show a different one', () => {
+  const set = SCOPES_TO_SET(-1006059116155);
+  assert.ok(set.some(s => s === undefined), 'και η γενική λίστα');
+  for (const type of ['all_private_chats', 'all_group_chats', 'all_chat_administrators', 'chat']) {
+    assert.ok(set.some(s => s && s.type === type), `λείπει ο σκοπός ${type}`);
+  }
+  // Κάθε σκοπός στον οποίο γράφουμε πρέπει να είναι και στους σκοπούς που καθαρίζουμε πρώτα,
+  // αλλιώς θα έμενε παλιά λίστα σε κάποια γλώσσα του.
+  const cleared = listsToClear(-1006059116155);
+  for (const scope of set.filter(Boolean)) {
+    assert.ok(cleared.some(t => t.scope && t.scope.type === scope.type),
+      `ο σκοπός ${scope.type} γράφεται αλλά δεν καθαρίζεται ανά γλώσσα`);
+  }
 });

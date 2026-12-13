@@ -339,6 +339,15 @@ export const NARROWER_SCOPES = chat => [
   ...(chat ? [{ type: 'chat', chat_id: chat }, { type: 'chat_administrators', chat_id: chat }] : []),
 ];
 
+/* Οι σκοποί στους οποίους γράφουμε την ίδια λίστα, ώστε κάθε συσκευή να ειδοποιηθεί και να ανανεώσει. */
+export const SCOPES_TO_SET = chat => [
+  undefined,
+  { type: 'all_private_chats' },
+  { type: 'all_group_chats' },
+  { type: 'all_chat_administrators' },
+  ...(chat ? [{ type: 'chat', chat_id: chat }] : []),
+];
+
 /* Το Telegram κρατά λίστα εντολών και ανά γλώσσα συσκευής. Μια παλιά ελληνική λίστα κερδίζει σε κάθε
    ελληνικό κινητό, όσο σωστή κι αν είναι η γενική: έτσι φαίνονταν μόνο /site /quiz /help. Καθαρίζουμε
    κάθε γλώσσα που μπορεί να έχει μείνει, ώστε να ισχύει παντού μία λίστα. */
@@ -469,7 +478,13 @@ async function main() {
       if (gone === true) cleared += 1;
     }
     console.log(`commands: καθαρίστηκαν ${cleared} παλιές λίστες (ανά σκοπό και ανά γλώσσα)`);
-    await call('setMyCommands', { commands: BOT_COMMANDS });
+    /* Το σβήσιμο μιας λίστας δεν ειδοποιεί τις συσκευές· η καταχώριση ναι. Γι' αυτό, αφού καθαρίσουμε,
+       γράφουμε ρητά την ίδια λίστα σε κάθε σκοπό: έτσι κάθε client παίρνει ειδοποίηση και ανανεώνει το
+       αντίγραφό του, αντί να δείχνει μια παλιά λίστα για μέρες. Είναι παντού η ίδια, οπότε δεν μπορεί
+       καμία να σκεπάσει κάποια άλλη με διαφορετικό περιεχόμενο. */
+    for (const scope of SCOPES_TO_SET(channel)) {
+      await call('setMyCommands', { commands: BOT_COMMANDS, ...(scope ? { scope } : {}) });
+    }
     const registered = await call('getMyCommands');
     console.log(`commands: καταχωρίστηκαν ${registered.length}: ${registered.map(c => '/' + c.command).join(' ')}`);
     // Ό,τι βλέπει πραγματικά ένα ελληνικό κινητό μέσα στην ομάδα — ο μόνος έλεγχος που μετράει.

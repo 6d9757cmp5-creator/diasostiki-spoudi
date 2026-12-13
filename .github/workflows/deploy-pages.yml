@@ -41,6 +41,7 @@ jobs:
           done; done
           for card in stats news; do for width in wide narrow; do
             node site/tools/readme-stats/build-cards.mjs "$card" "$width" > "$RUNNER_TEMP/pages/readme/$card-$width.svg"
+            node site/tools/readme-stats/build-cards.mjs "$card" "$width" en > "$RUNNER_TEMP/pages/readme/$card-$width-en.svg"
           done; done
       - name: Every page and its local links resolve in the published tree
         working-directory: ${{ runner.temp }}/pages

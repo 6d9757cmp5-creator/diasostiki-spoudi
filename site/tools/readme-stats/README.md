@@ -15,3 +15,11 @@
 - **Χρήση:** `node site/tools/readme-stats/build-qotd.mjs question|answer wide|narrow > κάρτα.svg` (τυπώνει την κάρτα· δεν δέχεται διαδρομή).
 - **Δημοσίευση:** το «Publish site» γράφει τις τέσσερις κάρτες στο `readme/` και τρέχει κάθε μέρα λίγο μετά τα μεσάνυχτα UTC.
 - **Έλεγχος:** `node --test site/tools/readme-stats/build-qotd.test.mjs`.
+
+## Κάρτες αριθμών και «Τι νέο»
+
+`build-cards.mjs` φτιάχνει δύο ζωντανές κάρτες SVG: `stats` (οι ίδιοι αριθμοί με το `readme-stats.json`) και `news` (έκδοση και οι τρεις τελευταίες αλλαγές από το `site/version.json`, αυτούσιες).
+
+- **Χρήση:** `node site/tools/readme-stats/build-cards.mjs stats|news wide|narrow > κάρτα.svg`.
+- **Δημοσίευση:** το «Publish site» τις γράφει στο `readme/` μαζί με την Ερώτηση της ημέρας.
+- **Έλεγχος:** `node --test site/tools/readme-stats/build-cards.test.mjs`.

@@ -29,6 +29,11 @@ try{
   await open('capture');
   assert.equal(await overflow(),'',width+': no horizontal overflow');
   assert.equal(await page.locator('#hl-topic-nav button').count(),6);
+  assert.equal(await page.locator('#hl-live-qr').count(),1,'QR incident button is available');
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent('ekab:incident-qr',{detail:{caseId:'breath',topicId:'structure'}})));
+  assert.equal(await page.locator('#hl-case').inputValue(),'breath','QR incident changes case');
+  assert.match(await page.locator('#hl-title').textContent(),/Δομή|ATMIST|SBAR/i,'QR incident changes topic');
+  await open('capture');
   for(const f of c.capture){const el=page.locator(`[data-field="${f.id}"]`);if(f.kind==='choice')await el.selectOption(f.answer);else await el.fill(f.answer);}
   await page.locator('.hl-check').click();
   assert.match(await verdict(),new RegExp(`Σωστά ${c.capture.length} από ${c.capture.length}`));

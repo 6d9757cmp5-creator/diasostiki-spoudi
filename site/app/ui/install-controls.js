@@ -51,7 +51,10 @@
     if (nativeAndroid && !apkUpdate) parts.push('<p>Η online εφαρμογή ενημερώνεται αυτόματα. Θα εμφανιστεί εδώ ειδοποίηση όταν υπάρχει νέα native έκδοση APK.</p>');
     if (window.EkabMobileExperience) {
       const low = window.EkabMobileExperience.lowDataEnabled();
+      const caps = window.EkabMobileExperience.capabilityStatus?.() || {};
+      const mark = value => value === true ? '✓' : value === 'granted' ? '✓' : value === 'denied' ? 'Κλειστή' : '—';
       parts.push('<hr><p><b>Εργαλεία συσκευής</b></p>');
+      parts.push(`<details class="ekab-permissions"><summary>Κατάσταση δυνατοτήτων</summary><p class="small">Ειδοποιήσεις: ${mark(caps.notifications)} · GPS: ${mark(caps.gps)} · Κάμερα/QR: ${mark(caps.camera && caps.qr)} · Offline: ${mark(caps.offline)} · Κοινή χρήση: ${mark(caps.share)}</p><p class="small">Οι ειδοποιήσεις ενεργοποιούνται από τις ρυθμίσεις υπενθύμισης του λογαριασμού.</p></details>`);
       parts.push('<button class="ekab-secondary" id="ekabSharePage" data-haptic>Κοινοποίηση αυτής της σελίδας</button>');
       if (navigator.wakeLock?.request) parts.push('<button class="ekab-secondary" id="ekabWakeLock" data-haptic>Κράτησε την οθόνη ανοιχτή</button>');
       if ('BarcodeDetector' in window && navigator.mediaDevices?.getUserMedia) parts.push('<button class="ekab-secondary" id="ekabScanQr" data-haptic>Σάρωση QR</button>');

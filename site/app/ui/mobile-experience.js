@@ -102,8 +102,22 @@
   function handleSharedContent() {
     const query = new URLSearchParams(location.search);
     const shared = query.get('shared-title') || query.get('title') || query.get('text') || query.get('url');
-    if (!shared || !window.EkabBell?.add) return;
-    window.EkabBell.add({ id: 'share:' + Date.now(), title: 'Περιεχόμενο από κοινοποίηση', body: [query.get('title'), query.get('text'), query.get('url')].filter(Boolean).join(' · ').slice(0, 260), href: query.get('url') || '' });
+    if (!shared) return;
+    const add = () => { if (!window.EkabBell?.add) return false; window.EkabBell.add({ id: 'share:' + Date.now(), title: 'Περιεχόμενο από κοινοποίηση', body: [query.get('title'), query.get('text'), query.get('url')].filter(Boolean).join(' · ').slice(0, 260), href: query.get('url') || '' }); return true; };
+    if (!add()) setTimeout(add, 1200);
+  }
+
+  function capabilityStatus() {
+    return {
+      notifications: 'Notification' in window ? Notification.permission : 'unsupported',
+      push: 'serviceWorker' in navigator && 'PushManager' in window,
+      gps: 'geolocation' in navigator,
+      camera: Boolean(navigator.mediaDevices?.getUserMedia),
+      qr: 'BarcodeDetector' in window,
+      wakeLock: Boolean(navigator.wakeLock?.request),
+      share: Boolean(navigator.share || navigator.clipboard?.writeText),
+      offline: 'serviceWorker' in navigator && 'caches' in window
+    };
   }
 
   function start() {
@@ -118,6 +132,6 @@
     handleSharedContent();
   }
 
-  window.EkabMobileExperience = Object.freeze({ lowDataEnabled, setLowData, haptic, requestWakeLock, releaseWakeLock, lockOrientation, scanQr, share, setBadge });
+  window.EkabMobileExperience = Object.freeze({ lowDataEnabled, setLowData, haptic, requestWakeLock, releaseWakeLock, lockOrientation, scanQr, share, setBadge, capabilityStatus });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true }); else start();
 })();

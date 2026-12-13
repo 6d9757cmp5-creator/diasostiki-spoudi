@@ -7,3 +7,11 @@
 - **Δημοσίευση:** το workflow «Publish site» γράφει το αρχείο στη ρίζα του site.
 - **Έλεγχος:** `node --test site/tools/readme-stats/build-stats.test.mjs`.
 - **Δεν ανήκει εδώ:** οτιδήποτε αλλάζει την ύλη.
+
+## Ερώτηση της ημέρας
+
+`build-qotd.mjs` φτιάχνει την κάρτα SVG του README με την ίδια ερώτηση που στέλνει το Telegram εκείνη τη μέρα (`quizPool`/`quizOfDay`). Η κάρτα «answer» δείχνει τη σωστή επιλογή και το κεφάλαιο.
+
+- **Χρήση:** `node site/tools/readme-stats/build-qotd.mjs question|answer wide|narrow > κάρτα.svg` (τυπώνει την κάρτα· δεν δέχεται διαδρομή).
+- **Δημοσίευση:** το «Publish site» γράφει τις τέσσερις κάρτες στο `readme/` και τρέχει κάθε μέρα λίγο μετά τα μεσάνυχτα UTC.
+- **Έλεγχος:** `node --test site/tools/readme-stats/build-qotd.test.mjs`.

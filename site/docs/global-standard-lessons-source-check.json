@@ -1661,6 +1661,45 @@
         ]
       }
     ]
+  },
+  "L1-05": {
+    "units": [
+{"id":"T1","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
+      {"id":"T2","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
+      {"id":"T3","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
+      {"id":"T4","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
+      {"id":"T5","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
+      {"id":"T6","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
+      {"id":"T7","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
+      {"id":"T8","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
+      {"id":"T9","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
+      {"id":"T10","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
+      {"id":"T11","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
+      {"id":"T12","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
+      {"id":"S1","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
+      {"id":"S2","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
+      {"id":"S3","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
+      {"id":"S4","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
+      {"id":"S5","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
+      {"id":"S6","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
+      {"id":"R1","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
+      {"id":"R2","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
+      {"id":"R3","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
+      {"id":"P1","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
+      {"id":"P2","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
+      {"id":"P3","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
+      {"id":"P4","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
+      {"id":"Q1","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
+      {"id":"Q2","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
+      {"id":"Q3","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
+      {"id":"Q4","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
+      {"id":"Q5","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
+      {"id":"Q6","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
+      {"id":"Q7","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
+      {"id":"Q8","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
+      {"id":"Q9","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
+      {"id":"Q10","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."}
+    ]
   }
  }
 }

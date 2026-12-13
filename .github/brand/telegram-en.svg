@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="130" viewBox="0 0 640 130" role="img" aria-label="Join the EKAB Spoudi group on Telegram: a question every day, new sections, discussion">
+  <title>EKAB Spoudi group on Telegram</title>
+  <style>
+    .plane { animation: fly 3.2s ease-in-out infinite; transform-origin: 96px 65px; }
+    @keyframes fly { 0%, 100% { transform: translate(0, 0) rotate(0deg); } 50% { transform: translate(3px, -4px) rotate(-4deg); } }
+    .ring { animation: ring 3.2s ease-out infinite; transform-origin: 96px 65px; }
+    @keyframes ring { 0% { transform: scale(.85); opacity: .5; } 100% { transform: scale(1.35); opacity: 0; } }
+    .pill { animation: nudge 2.4s ease-in-out infinite; transform-origin: 556px 65px; }
+    @keyframes nudge { 0%, 70%, 100% { transform: scale(1); } 80% { transform: scale(1.06); } 90% { transform: scale(.98); } }
+    @media (prefers-reduced-motion: reduce) { .plane, .ring, .pill { animation: none; } .ring { opacity: 0; } }
+  </style>
+  <defs><linearGradient id="tg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#37bbfe"/><stop offset="1" stop-color="#1d93d2"/></linearGradient></defs>
+  <rect x="1" y="1" width="638" height="128" rx="16" fill="#0d1117" stroke="#30363d" stroke-width="2"/>
+  <circle class="ring" cx="96" cy="65" r="36" fill="none" stroke="#37bbfe" stroke-width="2"/>
+  <circle cx="96" cy="65" r="34" fill="url(#tg)"/>
+  <path class="plane" d="M78 64l34-13c1.6-.6 3 .4 2.5 2.8l-5.8 27.2c-.4 1.9-1.6 2.4-3.2 1.5l-8.8-6.5-4.3 4.1c-.5.5-.9.9-1.8.9l.6-9 16.4-14.8c.7-.6-.2-1-1.1-.4l-20.3 12.8-8.7-2.7c-1.9-.6-1.9-1.9.5-2.9z" fill="#fff"/>
+  <g font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+    <text x="160" y="60" font-size="24" font-weight="700" fill="#f0f6fc">Join the group</text>
+    <text x="160" y="88" font-size="14" fill="#8b949e">A question every day · New sections · Discussion</text>
+    <g class="pill"><rect x="500" y="44" width="112" height="42" rx="21" fill="#37bbfe"/><text x="556" y="70.5" text-anchor="middle" font-size="15" font-weight="700" fill="#03263a">Telegram →</text></g>
+  </g>
+</svg>

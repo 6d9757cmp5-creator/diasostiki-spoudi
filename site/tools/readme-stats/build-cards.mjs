@@ -13,6 +13,9 @@ import { wrap } from './build-qotd.mjs';
 const SITE = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const MONTHS = ['Ιανουαρίου', 'Φεβρουαρίου', 'Μαρτίου', 'Απριλίου', 'Μαΐου', 'Ιουνίου', 'Ιουλίου', 'Αυγούστου', 'Σεπτεμβρίου', 'Οκτωβρίου', 'Νοεμβρίου', 'Δεκεμβρίου'];
 
+const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const LABELS_EN = { eoppep: 'EOPPEP questions', saekQuestions: 'ΣΑΕΚ questions', saekCourses: 'ΣΑΕΚ lessons', pages: 'app pages', lexicon: 'medical terms' };
+
 const FONT = 'Segoe UI, Roboto, Helvetica, Arial, sans-serif';
 const TILES = [
   ['eoppep', 'ερωτήσεις ΕΟΠΠΕΠ', '#3dfc8f'],
@@ -24,7 +27,8 @@ const TILES = [
 
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-export function statsCard(stats, width = 848) {
+export function statsCard(stats, width = 848, lang = 'el') {
+  const en = lang === 'en';
   const narrow = width < 600;
   const cols = narrow ? 2 : 5;
   const pad = narrow ? 16 : 22;
@@ -34,7 +38,8 @@ export function statsCard(stats, width = 848) {
   const rows = Math.ceil(TILES.length / cols);
   const top = 50;
   const height = top + rows * tileH + (rows - 1) * gap + pad;
-  const tiles = TILES.map(([key, label, color], i) => {
+  const tiles = TILES.map(([key, label0, color], i) => {
+    const label = en ? LABELS_EN[key] : label0;
     const c = i % cols, r = Math.floor(i / cols);
     // Στο στενό, το τελευταίο μόνο του κεντράρεται.
     const lastAlone = narrow && i === TILES.length - 1 && TILES.length % cols === 1;
@@ -50,8 +55,8 @@ export function statsCard(stats, width = 848) {
   </g>`;
   }).join('\n  ');
   const label = TILES.map(([k, l]) => `${stats[k]} ${l}`).join(', ');
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc('Η ύλη σε αριθμούς: ' + label)}">
-  <title>${esc('Η ύλη σε αριθμούς: ' + label)}</title>
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc((en ? 'The material in numbers: ' : 'Η ύλη σε αριθμούς: ') + label)}">
+  <title>${esc((en ? 'The material in numbers: ' : 'Η ύλη σε αριθμούς: ') + label)}</title>
   <style>
     .tile { opacity: 0; animation: up .7s ease-out forwards; }
     @keyframes up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
@@ -70,8 +75,8 @@ export function statsCard(stats, width = 848) {
   <rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="18" fill="#0d1117" stroke="#30363d" stroke-width="2"/>
   <g font-family="${FONT}">
   <circle class="live" cx="${pad + 6}" cy="27" r="5" fill="#3dfc8f"/>
-  <text x="${pad + 20}" y="32" font-size="13" font-weight="700" letter-spacing="1.5" fill="#3dfc8f">Η ΥΛΗ ΣΕ ΑΡΙΘΜΟΥΣ</text>
-  <text x="${width - pad}" y="32" text-anchor="end" font-size="12.5" fill="#8b949e">${narrow ? 'μετριέται σε κάθε δημοσίευση' : 'μετριέται αυτόματα σε κάθε δημοσίευση'}</text>
+  <text x="${pad + 20}" y="32" font-size="13" font-weight="700" letter-spacing="1.5" fill="#3dfc8f">${en ? 'THE MATERIAL IN NUMBERS' : 'Η ΥΛΗ ΣΕ ΑΡΙΘΜΟΥΣ'}</text>
+  <text x="${width - pad}" y="32" text-anchor="end" font-size="12.5" fill="#8b949e">${en ? (narrow ? 'counted on every release' : 'counted automatically on every release') : (narrow ? 'μετριέται σε κάθε δημοσίευση' : 'μετριέται αυτόματα σε κάθε δημοσίευση')}</text>
   ${tiles}
   </g>
 </svg>
@@ -88,12 +93,13 @@ export function latestNotes(version, count = 3) {
     .reverse();
 }
 
-export function newsCard(version, width = 848) {
+export function newsCard(version, width = 848, lang = 'el') {
+  const en = lang === 'en';
   const narrow = width < 600;
   const pad = narrow ? 16 : 24;
   const inner = width - pad * 2;
   const [y0, m0, d0] = String(version.build || '').split('-').map(Number);
-  const date = d0 ? `${d0} ${MONTHS[m0 - 1]} ${y0}` : '';
+  const date = d0 ? (en ? `${d0} ${MONTHS_EN[m0 - 1]} ${y0}` : `${d0} ${MONTHS[m0 - 1]} ${y0}`) : '';
   const parts = [];
   let y = 66;
   latestNotes(version).forEach((note, i) => {
@@ -108,7 +114,7 @@ export function newsCard(version, width = 848) {
     y += h + 10;
   });
   const height = Math.ceil(y + pad - 10);
-  const title = `Τι νέο: έκδοση ${version.version}${date ? ', ' + date : ''}`;
+  const title = `${en ? "What's new: version" : 'Τι νέο: έκδοση'} ${version.version}${date ? ', ' + date : ''}`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(title + '. ' + latestNotes(version).map((n) => n.text).join(' '))}">
   <title>${esc(title)}</title>
   <style>
@@ -121,7 +127,7 @@ export function newsCard(version, width = 848) {
   <rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="18" fill="#0d1117" stroke="#30363d" stroke-width="2"/>
   <g font-family="${FONT}">
   <circle class="live" cx="${pad + 6}" cy="30" r="5" fill="#3dfc8f"/>
-  <text x="${pad + 20}" y="35" font-size="13" font-weight="700" letter-spacing="1.5" fill="#3dfc8f">ΤΙ ΝΕΟ</text>
+  <text x="${pad + 20}" y="35" font-size="13" font-weight="700" letter-spacing="1.5" fill="#3dfc8f">${en ? 'WHAT’S NEW' : 'ΤΙ ΝΕΟ'}</text>
   <text x="${width - pad}" y="35" text-anchor="end" font-size="12.5" fill="#8b949e">${esc('v' + version.version + (date ? ' · ' + date : ''))}</text>
   ${parts.join('\n  ')}
   </g>
@@ -131,8 +137,9 @@ export function newsCard(version, width = 848) {
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const width = process.argv[3] === 'narrow' ? 420 : 848;
+  const lang = process.argv[4] === 'en' ? 'en' : 'el';
   const svg = process.argv[2] === 'news'
-    ? newsCard(JSON.parse(readFileSync(join(SITE, 'version.json'), 'utf8')), width)
-    : statsCard(countStats(), width);
+    ? newsCard(JSON.parse(readFileSync(join(SITE, 'version.json'), 'utf8')), width, lang)
+    : statsCard(countStats(), width, lang);
   process.stdout.write(svg);
 }

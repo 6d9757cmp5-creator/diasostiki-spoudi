@@ -95,7 +95,7 @@ export function mergeCandidates(previous,found,now,excluded=[]){
    source_quality:'unassessed',
    independent_review:'required',
    source_url:'https://pubmed.ncbi.nlm.nih.gov/'+pmid+'/',
-   topic_ids:[...new Set([...(old?.topic_ids||[]),item.topic_id])].sort(),
+   topic_ids:[...new Set([...(old?.topic_ids||[]),item.topic_id])].sort((a, b) => (String(a) > String(b)) - (String(a) < String(b))),
    first_detected:old?.first_detected||now,
    last_detected:now,
    status:'pending-review',
@@ -135,7 +135,7 @@ export function screenPubMedLinkedCorrections(xml,expectedIds){
   const links=[...citation.matchAll(/<CommentsCorrections\b([^>]*)>/gi)]
    .map(([,attrs])=>attrs.match(/\bRefType\s*=\s*["']([^"']+)["']/i)?.[1]||'');
   const types=[...citation.matchAll(/<PublicationType(?:\s[^>]*)?>([\s\S]*?)<\/PublicationType>/gi)]
-   .map(([,value])=>value.replace(/<[^>]+>/g,' ').trim());
+   .map(([,value])=>value.replace(/<[^<>]+>/g,' ').trim());
   const flagged=links.some(x=>/^(RetractionIn|RetractionOf|ExpressionOfConcernIn|ExpressionOfConcernFor|RetractedandRepublishedIn)$/i.test(x))||
    types.some(x=>/^(Retracted Publication|Retraction Notice|Retraction of Publication|Expression of Concern)$/i.test(x));
   seen.set(pmid,{pmid,flagged});

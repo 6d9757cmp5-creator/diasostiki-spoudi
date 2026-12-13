@@ -440,5 +440,5 @@ function applyExplore(request){
 window.addEventListener('atla:explore-structure',event=>{invalidatePreview();applyExplore(event.detail)});
 $('source-atlas-closeup')?.addEventListener('click',()=>window.dispatchEvent(new CustomEvent('atla:atlas-closeup')));
 dataset.addEventListener('change',loadDataset);
-loadDataset().then(()=>{if(window.ATLA_EXPLORE_REQUEST)applyExplore(window.ATLA_EXPLORE_REQUEST)});
+void loadDataset().then(()=>{if(window.ATLA_EXPLORE_REQUEST)applyExplore(window.ATLA_EXPLORE_REQUEST)});
 window.addEventListener('pagehide',()=>{dispose();cancelAnimationFrame(raf);controls?.dispose();draco?.dispose();renderer?.dispose();renderer=null});

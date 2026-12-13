@@ -66,7 +66,7 @@ export const EXAM_TYPES=Object.freeze({
 export function daysUntil(examDate,today=new Date()){
  const a=new Date(today);a.setHours(0,0,0,0);
  const b=new Date(examDate+'T00:00:00');
- return Number.isFinite(b.getTime())?Math.round((b-a)/DAY):NaN;
+ return Number.isFinite(b.getTime())?Math.round((b-a)/DAY):Number.NaN;
 }
 /** Review gap (days) for the time left, after Cepeda et al. (2008): about 10–20% of it. */
 export function reviewGap(daysLeft){

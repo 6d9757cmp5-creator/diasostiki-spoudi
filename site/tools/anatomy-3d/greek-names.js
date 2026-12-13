@@ -72,7 +72,7 @@ const CORE={
  'mammary lobe':'Μαστικός λοβός','lactiferous sinus':'Γαλακτοφόρος κόλπος',
  'main lactiferous duct':'Κύριος γαλακτοφόρος πόρος',
  'suspensory ligament':'Κρεμαστήριος σύνδεσμος',
- 'mammary gland':'Μαστικός αδένας','mammary duct':'Μαστικός πόρος',
+ 'mammary duct':'Μαστικός πόρος',
  'lactiferous duct':'Γαλακτοφόρος πόρος',
  // Renal and abdominal landmarks.
  'renal papilla':'Νεφρική θηλή','renal pyramid':'Νεφρική πυραμίδα',
@@ -289,14 +289,14 @@ function lexiconGreek(raw){
  // Sided rib numbering must be complete. Do not render a bare "πλευρά"
  // for the anatomically different sixth, eighth etc.
  let m=base.match(/^(left|right)\s+(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|\d+(?:st|nd|rd|th)?)\s+rib$/);
- if(m){let n=NUMS[m[2]]||parseInt(m[2],10);if(n>=1&&n<=12)return (m[1]==='left'?'Αριστερή':'Δεξιά')+' '+ordinal(n,true)+' πλευρά';}
+ if(m){let n=NUMS[m[2]]||Number.parseInt(m[2],10);if(n>=1&&n<=12)return (m[1]==='left'?'Αριστερή':'Δεξιά')+' '+ordinal(n,true)+' πλευρά';}
  m=base.match(/^(left|right)\s+(upper|lower)\s+(first|second|third|fourth|fifth|sixth|seventh|eighth|\d+(?:st|nd|rd|th)?)\s+(primary|secondary|deciduous|permanent)\s+(incisor|canine|premolar|molar)\s+tooth$/);
- if(m){const n=NUMS[m[3]]||parseInt(m[3],10),kind=WORDS[m[5]];if(n>=1&&n<=8)return (m[1]==='left'?'Αριστερός':'Δεξιός')+' '+(m[2]==='upper'?'άνω':'κάτω')+' '+n+'ος '+(m[4]==='primary'||m[4]==='deciduous'?'νεογιλός':'μόνιμος')+' '+kind;}
+ if(m){const n=NUMS[m[3]]||Number.parseInt(m[3],10),kind=WORDS[m[5]];if(n>=1&&n<=8)return (m[1]==='left'?'Αριστερός':'Δεξιός')+' '+(m[2]==='upper'?'άνω':'κάτω')+' '+n+'ος '+(m[4]==='primary'||m[4]==='deciduous'?'νεογιλός':'μόνιμος')+' '+kind;}
  m=base.match(/^(left|right)\s+(upper|lower)\s+(first|second|third|fourth|fifth|sixth|seventh|eighth|\d+(?:st|nd|rd|th)?)\s+(incisor|canine|premolar|molar)\s+tooth$/);
- if(m){const n=NUMS[m[3]]||parseInt(m[3],10);if(n>=1&&n<=8)return (m[1]==='left'?'Αριστερός':'Δεξιός')+' '+(m[2]==='upper'?'άνω':'κάτω')+' '+n+'ος '+WORDS[m[4]];}
+ if(m){const n=NUMS[m[3]]||Number.parseInt(m[3],10);if(n>=1&&n<=8)return (m[1]==='left'?'Αριστερός':'Δεξιός')+' '+(m[2]==='upper'?'άνω':'κάτω')+' '+n+'ος '+WORDS[m[4]];}
  if(CORE[base])return CORE[base]; // full phrase may contain internal laterality
  let side=null;
- m=base.match(/^(left|right)\s+(.+)$/);
+ m=base.match(/^(left|right)\s+(\S.*)$/);
  if(m){side=m[1];base=m[2];}
  if(CORE[base])return prefix(side,CORE[base]);
  // Strict standalone names only: no substring match ("rib" is not enough for

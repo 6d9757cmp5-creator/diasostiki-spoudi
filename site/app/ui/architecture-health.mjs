@@ -325,15 +325,15 @@ export function mountArchitectureHealth(section) {
   document.querySelector('#arch3d')?.addEventListener('architecture:selection', updateCard);
   refresh.addEventListener('click', () => {
     if (!dialog.open) dialog.showModal();
-    loadGrading();
-    run();
+    void loadGrading();
+    void run();
   });
   window.addEventListener('online', run);
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && (!report || Date.now() - Date.parse(report.checkedAt) > 60000)) run();
+    if (!document.hidden && (!report || Date.now() - Date.parse(report.checkedAt) > 60000)) void run();
   });
-  setInterval(() => { if (!document.hidden) { loadGrading(); run(); } }, 60000);
-  loadGrading();
-  run();
+  setInterval(() => { if (!document.hidden) { void loadGrading(); void run(); } }, 60000);
+  void loadGrading();
+  void run();
 }
 

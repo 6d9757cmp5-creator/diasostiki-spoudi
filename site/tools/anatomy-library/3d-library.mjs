@@ -100,4 +100,4 @@ async function boot(){
  if(wanted)search.value=wanted.slice(0,80);
  render();
 }
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else void boot();

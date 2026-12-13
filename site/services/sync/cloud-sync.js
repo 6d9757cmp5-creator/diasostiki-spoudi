@@ -13,7 +13,7 @@ const randomId=()=>crypto.randomUUID().replaceAll('-','');
 const hash=async blob=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer()))].map(x=>x.toString(16).padStart(2,'0')).join('');
 const nameFor=device=>'ekab-state-'+device+'.json';
 function privatePermissions(userId){return ['read','update','delete'].map(x=>`${x}("user:${userId}")`);}
-function privateTo(file,userId){return stable([...(file.$permissions||[])].sort())===stable(privatePermissions(userId).sort());}
+function privateTo(file,userId){return stable([...(file.$permissions||[])].sort((a,b)=>(a>b)-(a<b)))===stable(privatePermissions(userId).sort((a,b)=>(a>b)-(a<b)));}
 async function binary(fileId){return client.call('GET',new URL(storage.getFileDownload({bucketId:BUCKET,fileId})),{'X-Appwrite-Project':client.config.project},{},'arrayBuffer');}
 async function listStates(userId){
   const files=[];let after;

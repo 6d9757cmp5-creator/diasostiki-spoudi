@@ -297,8 +297,8 @@ function renderSections(saekStore, eopStore) {
   const sim = SEC.examSimSummary(json('ekab.examsim.history.v1', []));
   $('youSimLine').textContent = sim.runs ? `Προσομοιώσεις εξετάσεων: ${fmt(sim.runs)} · πέρασες ${fmt(sim.passed)}` + (sim.avgGrade !== null ? ` · μέσος βαθμός ${sim.avgGrade.toFixed(1).replace('.', ',')}/20` : '') : 'Προσομοιώσεις εξετάσεων: καμία ακόμη';
 }
-document.addEventListener('click', e => { const b = e.target.closest('[data-pass]'); if (!b) return; try { localStorage.setItem(PASS_KEY, b.dataset.pass); } catch {} renderModel(); });
-renderModel();
+document.addEventListener('click', e => { const b = e.target.closest('[data-pass]'); if (!b) return; try { localStorage.setItem(PASS_KEY, b.dataset.pass); } catch {} void renderModel(); });
+void renderModel();
 const _again2 = () => { clearTimeout(window.__youModelT); window.__youModelT = setTimeout(renderModel, 150); };
 window.addEventListener('storage', e => { if (!e.key || e.key.startsWith('ekab')) _again2(); });
 window.addEventListener('ekab:cloud-applied', _again2);

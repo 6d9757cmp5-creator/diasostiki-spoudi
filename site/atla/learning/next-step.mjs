@@ -47,7 +47,7 @@ export function analyseLearning({eopRecords={},saekReadKeys=[],saekHistory={},re
   if(Number(value.incorrect)>0)examMistakes.push(id);
  }
  due.sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id));
- examMistakes.sort();
+ examMistakes.sort((a, b) => (String(a) > String(b)) - (String(a) < String(b)));
  const target=readDestination(resume);
  const saekResume=target?.href.startsWith('saek-course-')?target:null;
  const eopResume=target?.href.startsWith('theory.html')?target:null;

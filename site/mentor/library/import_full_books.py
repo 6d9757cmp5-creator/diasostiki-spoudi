@@ -159,9 +159,20 @@ def fallback_chapters(home):
             data, _ = get(url)
             # Extract article / entry-content rather than site navigation.
             document = data.decode("utf-8", errors="replace")
-            found = re.search(r'<(?:div|section|article)[^>]*class="[^"]*(?:entry-content|chapter-content)[^"]*"[^>]*>(.*?)(?:</(?:article|section)>|<div[^>]*class="[^"]*(?:entry-footer|chapter-footer))',document,flags=re.S|re.I)
-            if found:
-                document = found.group(1)
+            # The content starts after its opening tag and ends at the first closing article/section or footer.
+            lower = document.lower()
+            mark = min((p for p in (lower.find("entry-content"), lower.find("chapter-content")) if p >= 0), default=-1)
+            tag_start = lower.rfind("<", 0, mark) if mark >= 0 else -1
+            tag_end = lower.find(">", mark) if mark >= 0 else -1
+            if tag_start >= 0 and tag_end > 0 and lower.startswith(("<div", "<section", "<article"), tag_start):
+                ends = [p for p in (lower.find("</article>", tag_end), lower.find("</section>", tag_end),
+                                    lower.find("entry-footer", tag_end), lower.find("chapter-footer", tag_end)) if p >= 0]
+                if ends:
+                    stop = min(ends)
+                    if lower[stop] != "<":  # a footer class: cut at the start of its tag
+                        stop = lower.rfind("<", tag_end, stop)
+                    if stop > tag_end:
+                        document = document[tag_end + 1:stop]
             txt, heading = text_from_xhtml(document.encode("utf-8"))
             return (f"chapter/{i:04d}", heading or url.rsplit("/",2)[-2], txt, url)
         except Exception as e:

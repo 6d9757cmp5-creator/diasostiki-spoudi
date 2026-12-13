@@ -18,7 +18,7 @@ function questionInView(){
 // The page's own title: the first visible heading outside the top bar, else the <title> without the app name.
 function pageTitle(){
  const h=[...document.querySelectorAll('h1,h2')].find(n=>!n.closest('header,.b-top,nav,dialog,.brand')&&n.getClientRects().length);
- return ((h?.textContent)||document.title.replace(/\s*[—·-]\s*ΕΚΑΒ Σπουδή.*$/,'')||'').trim().replace(/\s+/g,' ').slice(0,120)}
+ return ((h?.textContent)||(t=>{const i=t.search(/[—·-]\s*ΕΚΑΒ Σπουδή/);return i<0?t:t.slice(0,i)})(document.title)||'').trim().replace(/\s+/g,' ').slice(0,120)}
 export function openReport(){
  let d=document.getElementById('reportSheet');
  if(!d){

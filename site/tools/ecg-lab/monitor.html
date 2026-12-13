@@ -102,7 +102,7 @@ html[data-theme="dark"] button{background:#3d704b;color:#fff}
           <span id="monitor-settings-label">Σχηματική κλίμακα · 25 mm/s · 10 mm/mV</span>
           <button id="fullscreen-monitor" type="button" aria-label="Προβολή monitor σε πλήρη οθόνη">Πλήρης οθόνη</button>
         </div>
-        <canvas id="trace" role="img" aria-label="Μεγάλη κυλιόμενη εκπαιδευτική συνθετική κυματομορφή απαγωγής II"></canvas>
+        <canvas id="trace">Μεγάλη κυλιόμενη εκπαιδευτική συνθετική κυματομορφή απαγωγής II</canvas>
         <div class="monitor-readout" aria-live="off">
           <span><strong id="monitor-rate">--</strong> /min · ενδεικτικός ρυθμός</span>
           <span>ΕΚΠΑΙΔΕΥΤΙΚΗ ΠΡΟΣΟΜΟΙΩΣΗ — ΟΧΙ ΠΡΑΓΜΑΤΙΚΟ ΣΗΜΑ</span>
@@ -137,7 +137,7 @@ html[data-theme="dark"] button{background:#3d704b;color:#fff}
     </section>
     <p role="status" id="status">Επίλεξε καταγραφή 10 δευτερολέπτων.</p>
     
-    <section id="paper" tabindex="0" aria-label="Χαρτί ηλεκτροκαρδιογραφήματος. Σε μικρή οθόνη κύλιση οριζόντια για όλες τις απαγωγές" hidden></section>
+    <section id="paper" aria-label="Χαρτί ηλεκτροκαρδιογραφήματος. Σε μικρή οθόνη κύλιση οριζόντια για όλες τις απαγωγές" hidden></section>
     <p id="paper-tip">Σε κινητό ή μικρή οθόνη, σύρε οριζόντια στο χαρτί για να δεις και τις 12 απαγωγές.</p>
   </main>
   <script type="module">

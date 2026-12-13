@@ -54,7 +54,7 @@ function filesUnder(root) {
     }
   }
   walk(root);
-  return files.sort();
+  return files.sort((a, b) => (a > b) - (a < b));
 }
 
 export function scanRepository(root) {
@@ -68,7 +68,7 @@ export function scanRepository(root) {
     const digest = createHash('sha256').update(data).digest('hex');
     if (data.length >= 200 && exact.has(digest)) duplicateFiles.push({ first: exact.get(digest), second: path });
     else exact.set(digest, path);
-    if (extname(path) === '.json' && /[\t ]+$/m.test(data)) {
+    if (extname(path) === '.json' && /[\t ]$/m.test(data)) {
       try { JSON.parse(data); safeJsonCandidates.push(path); } catch { /* not a valid JSON target */ }
     }
     if (!SOURCE_EXT.has(extname(path)) || /(?:\.min\.|\.test\.|\.spec\.)/.test(path)) continue;

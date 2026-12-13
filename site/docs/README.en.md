@@ -13,7 +13,7 @@ Prep for the EOPPEP exams, practice and skills review.</p>
 </p>
 
 <p align="center">
-  <a href="#start-in-1-minute"><img src="../../.github/brand/btn-ios-en.svg" height="40" alt="iPhone: install as an app" /></a>
+  <a href="#install"><img src="../../.github/brand/btn-ios-en.svg" height="40" alt="iPhone: install as an app" /></a>
   <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/releases/download/android-latest/app-debug.apk"><img src="../../.github/brand/btn-apk-en.svg" height="40" alt="Android: download the APK" /></a>
 </p>
 
@@ -24,10 +24,10 @@ Prep for the EOPPEP exams, practice and skills review.</p>
 </p>
 
 <p align="center">
-  <a href="#whats-inside">What's inside</a> ·
-  <a href="#in-action">In action</a> ·
-  <a href="#side-by-side">Comparison</a> ·
-  <a href="#start-in-1-minute">Start</a> ·
+  <a href="#the-app">The app</a> ·
+  <a href="#in-use">In use</a> ·
+  <a href="#comparison">Comparison</a> ·
+  <a href="#install">Install</a> ·
   <a href="#architecture">Architecture</a> ·
   <a href="#contributing">Contributing</a> ·
   <a href="#faq">FAQ</a>
@@ -35,7 +35,7 @@ Prep for the EOPPEP exams, practice and skills review.</p>
 
 <br>
 
-## What's inside
+## The app
 
 <p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(prefers-color-scheme: light) and (max-width: 700px)" srcset="../../.github/brand/devices-narrow-en-light.png" /><source media="(prefers-color-scheme: light)" srcset="../../.github/brand/devices-en-light.png" /><source media="(max-width: 700px)" srcset="../../.github/brand/devices-narrow-en.png" /><img src="../../.github/brand/devices-en.png" width="100%" alt="The app's home screen on a projector, desktop, laptop and phone" /></picture></a></p>
 
@@ -58,11 +58,11 @@ Prep for the EOPPEP exams, practice and skills review.</p>
 
 </details>
 
-## In action
+## In use
 
 <p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><img src="../../.github/brand/app-demo-en.gif" width="300" alt="The app in use: Practice, EOPPEP test, a written answer and AI grading" /></a></p>
 
-## Side by side
+## Comparison
 
 | | **EKAB Spoudi** | Typical apps | EOPPEP book | Pocket Prep EMS |
 |:--|:--:|:--:|:--:|:--:|
@@ -80,14 +80,14 @@ Prep for the EOPPEP exams, practice and skills review.</p>
 
 <p align="center"><sub>Sources: <a href="https://apps.apple.com/us/app/-/id1503584128">Pocket Prep EMS on the App Store</a> · <a href="https://www.skroutz.gr/s/32441127/Apantiseis-stin-Trapeza-THematon-tou-Eoppep-Diasostis-Pliroma-Asthenoforou.html">the book on Skroutz</a>. "Typical": what holds most of the time.</sub></p>
 
-## Start in 1 minute
+## Install
 
 <p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(prefers-color-scheme: light) and (max-width: 700px)" srcset="../../.github/brand/start-steps-narrow-light-en.svg" /><source media="(prefers-color-scheme: light)" srcset="../../.github/brand/start-steps-light-en.svg" /><source media="(max-width: 700px)" srcset="../../.github/brand/start-steps-narrow-en.svg" /><img src="../../.github/brand/start-steps-en.svg" width="100%" alt="1. Open the app in the browser, no account. 2. Add it to your home screen: browser menu → Add. 3. Pick a section and start, no app store download." /></picture></a></p>
 
 - **iPhone:** [Open the PWA](https://6d9757cmp5-creator.github.io/ekab-spoudi/) and in Safari choose "Share → Add to Home Screen".
 - **Android:** [Download the APK from GitHub](https://github.com/6d9757cmp5-creator/ekab-spoudi/releases/download/android-latest/app-debug.apk). Changes to the online app reach the APK automatically; a new APK is only needed for native changes.
 
-### Mobile features
+### On your phone
 
 The PWA and the APK share one mobile core: install without a store, notifications and updates, offline search after the first load, resuming a PDF from the last page, sharing pages, a QR scanner where supported, a live incident with QR for the synthetic handover lab, Screen Wake Lock, haptic feedback, portrait lock, low-data mode, reconnection, Background Sync for pending AI grading, an AI quiz from study topics or a chosen personal PDF, and a debrief report download after a completed simulation. Features turn on only when the device supports them, and low-data mode does not delay the core content.
 
@@ -118,7 +118,7 @@ EKAB Spoudi grows with the people who use it. You don't need to write code. Pick
 </tr>
 <tr>
 <td align="center" width="50%"><a href="https://t.me/ekab_spoudi"><b>Share it</b></a><br><sub>Send it to a fellow student</sub></td>
-<td align="center" width="50%"><a href="#buy-a-coffee"><b>Buy a coffee</b></a><br><sub>From €1, in one tap</sub></td>
+<td align="center" width="50%"><a href="#support"><b>Buy a coffee</b></a><br><sub>From €1, in one tap</sub></td>
 </tr>
 </table>
 
@@ -153,7 +153,7 @@ For changes to the code or the material, start with the rules:
 
 </details>
 
-## Buy a coffee
+## Support
 
 The material and the tools stay **free for everyone**. If it helped you in an exam or on a shift, a coffee keeps it going: new material, fixes, new tools.
 
@@ -168,7 +168,7 @@ The material and the tools stay **free for everyone**. If it helped you in an ex
   <a href="https://paypal.me/cretapsyy/5EUR"><img src="../../.github/brand/tip-5-en.svg" height="40" alt="Coffee and a pastry €5" /></a>
 </p>
 
-## Why I built it
+## The story
 
 When I was studying for the exams, the material was scattered: PDFs, notes, photocopies. I wanted one place with everything, that opens on a phone during a break in a shift and makes you a little better for the next call. I built it for myself and left it open for everyone. It is free and it will stay free.
 

@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="#ξεκίνα-σε-1-λεπτό"><img src=".github/brand/btn-ios.svg" height="40" alt="iPhone: εγκατάσταση ως εφαρμογή" /></a>
+  <a href="#εγκατάσταση"><img src=".github/brand/btn-ios.svg" height="40" alt="iPhone: εγκατάσταση ως εφαρμογή" /></a>
   <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/releases/download/android-latest/app-debug.apk"><img src=".github/brand/btn-apk.svg" height="40" alt="Android: λήψη APK" /></a>
 </p>
 
@@ -24,11 +24,11 @@
 </p>
 
 <p align="center">
-  <a href="#τι-περιέχει">Τι περιέχει</a> ·
-  <a href="#σε-δράση">Σε δράση</a> ·
-  <a href="#δίπλα-στους-άλλους">Σύγκριση</a> ·
-  <a href="#ξεκίνα-σε-1-λεπτό">Ξεκίνα</a> ·
-  <a href="#τι-νέο">Τι νέο</a> ·
+  <a href="#η-εφαρμογή">Η εφαρμογή</a> ·
+  <a href="#σε-χρήση">Σε χρήση</a> ·
+  <a href="#σύγκριση">Σύγκριση</a> ·
+  <a href="#εγκατάσταση">Εγκατάσταση</a> ·
+  <a href="#τελευταίες-αλλαγές">Αλλαγές</a> ·
   <a href="#αρχιτεκτονική">Αρχιτεκτονική</a> ·
   <a href="#συνεισφορά">Συνεισφορά</a> ·
   <a href="#συχνές-ερωτήσεις">Ερωτήσεις</a>
@@ -36,7 +36,7 @@
 
 <br>
 
-## Τι περιέχει
+## Η εφαρμογή
 
 <p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(prefers-color-scheme: light) and (max-width: 700px)" srcset=".github/brand/devices-narrow-light.png" /><source media="(prefers-color-scheme: light)" srcset=".github/brand/devices-light.png" /><source media="(max-width: 700px)" srcset=".github/brand/devices-narrow.png" /><img src=".github/brand/devices.png" width="100%" alt="Η αρχική της εφαρμογής σε προβολέα, υπολογιστή, laptop και κινητό" /></picture></a></p>
 
@@ -59,11 +59,11 @@
 
 </details>
 
-## Σε δράση
+## Σε χρήση
 
 <p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><img src=".github/brand/app-demo.gif" width="300" alt="Η εφαρμογή σε χρήση: Εξάσκηση, Τεστ ΕΟΠΠΕΠ, γραπτή απάντηση και Ολοκλήρωση και αξιολόγηση με AI" /></a></p>
 
-## Δίπλα στους άλλους
+## Σύγκριση
 
 | | **ΕΚΑΒ Σπουδή** | Συνήθεις εφαρμογές | Βιβλίο ΕΟΠΠΕΠ | Pocket Prep EMS |
 |:--|:--:|:--:|:--:|:--:|
@@ -81,18 +81,18 @@
 
 <p align="center"><sub>Πηγές: <a href="https://apps.apple.com/us/app/-/id1503584128">Pocket Prep EMS στο App Store</a> · <a href="https://www.skroutz.gr/s/32441127/Apantiseis-stin-Trapeza-THematon-tou-Eoppep-Diasostis-Pliroma-Asthenoforou.html">βιβλίο στο Skroutz</a>. «Συνήθεις»: ό,τι ισχύει τις περισσότερες φορές.</sub></p>
 
-## Ξεκίνα σε 1 λεπτό
+## Εγκατάσταση
 
 <p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(prefers-color-scheme: light) and (max-width: 700px)" srcset=".github/brand/start-steps-narrow-light.svg" /><source media="(prefers-color-scheme: light)" srcset=".github/brand/start-steps-light.svg" /><source media="(max-width: 700px)" srcset=".github/brand/start-steps-narrow.svg" /><img src=".github/brand/start-steps.svg" width="100%" alt="1. Άνοιξε την εφαρμογή στον browser, χωρίς λογαριασμό. 2. Βάλ’ τη στην αρχική οθόνη: μενού του browser → Προσθήκη. 3. Διάλεξε ενότητα και ξεκίνα, χωρίς λήψη από store." /></picture></a></p>
 
 - **iPhone:** [Άνοιξε την PWA](https://6d9757cmp5-creator.github.io/ekab-spoudi/) και από το Safari επίλεξε «Κοινοποίηση → Προσθήκη στην οθόνη αφετηρίας».
 - **Android:** [Κατέβασε το APK από GitHub](https://github.com/6d9757cmp5-creator/ekab-spoudi/releases/download/android-latest/app-debug.apk). Οι αλλαγές της online εφαρμογής περνούν αυτόματα στο APK· νέα APK απαιτείται μόνο για native αλλαγές.
 
-### Mobile λειτουργίες
+### Στο κινητό
 
 Η PWA και το APK υποστηρίζουν κοινό mobile πυρήνα: εγκατάσταση χωρίς store, ειδοποιήσεις/ενημερώσεις, offline αναζήτηση μετά την πρώτη φόρτωση, συνέχιση PDF από την τελευταία σελίδα, κοινοποίηση σελίδων, QR scanner όπου υποστηρίζεται, Live περιστατικό με QR για το συνθετικό εργαστήριο παράδοσης, Screen Wake Lock, haptic feedback, portrait lock, low-data mode, επανασύνδεση, Background Sync για εκκρεμή AI αξιολόγηση, AI quiz από εκπαιδευτικά θέματα ή επιλεγμένο προσωπικό PDF και λήψη αναφοράς debrief από ολοκληρωμένη προσομοίωση. Οι δυνατότητες ενεργοποιούνται μόνο όταν υποστηρίζονται από τη συσκευή και το low-data δεν καθυστερεί το βασικό περιεχόμενο.
 
-## Τι νέο
+## Τελευταίες αλλαγές
 
 <p align="center"><picture><source media="(prefers-color-scheme: light) and (max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/news-narrow-light.svg" /><source media="(prefers-color-scheme: light)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/news-wide-light.svg" /><source media="(max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/news-narrow.svg" /><img src="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/news-wide.svg" width="100%" alt="Τι νέο: η τρέχουσα έκδοση και οι τελευταίες αλλαγές" /></picture></p>
 
@@ -123,7 +123,7 @@
 </tr>
 <tr>
 <td align="center" width="50%"><a href="https://t.me/ekab_spoudi"><b>Μοιράσου το</b></a><br><sub>Στείλε το σε έναν συμφοιτητή</sub></td>
-<td align="center" width="50%"><a href="#κέρασε-έναν-καφέ"><b>Κέρασε καφέ</b></a><br><sub>Από 1 €, με ένα πάτημα</sub></td>
+<td align="center" width="50%"><a href="#υποστήριξη"><b>Κέρασε καφέ</b></a><br><sub>Από 1 €, με ένα πάτημα</sub></td>
 </tr>
 </table>
 
@@ -158,7 +158,7 @@
 
 </details>
 
-## Κέρασε έναν καφέ
+## Υποστήριξη
 
 Η ύλη και τα εργαλεία μένουν **δωρεάν για όλους**. Αν σε βοήθησε σε μια εξέταση ή σε μια βάρδια, ένας καφές στηρίζει τη συνέχεια: νέα ύλη, διορθώσεις, νέα εργαλεία.
 
@@ -174,7 +174,7 @@
 </p>
 
 
-## Γιατί το έφτιαξα
+## Η ιστορία
 
 Όταν διάβαζα για τις εξετάσεις, η ύλη ήταν σκόρπια: PDF, σημειώσεις, φωτοτυπίες. Ήθελα ένα μέρος με όλα μαζί, που ανοίγει στο κινητό σε ένα διάλειμμα της βάρδιας και σε κάνει λίγο καλύτερο για το επόμενο περιστατικό. Το έφτιαξα για μένα και το άφησα ανοιχτό για όλους. Είναι δωρεάν και θα μείνει δωρεάν.
 

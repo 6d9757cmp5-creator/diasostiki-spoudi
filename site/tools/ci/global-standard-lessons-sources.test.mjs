@@ -9,7 +9,7 @@ const reg = JSON.parse(readFileSync(new URL('../../docs/global-standard-lessons-
 const lessons = new Map(data.levels.flatMap(l => l.lessons.map(x => [x.id, x])));
 const STATUS = new Set(['checked', 'partial', 'corrected', 'reviewed']);
 const TRUSTED = new Set(['openstax.org', 'www.msdmanuals.com', 'www.nice.org.uk', 'www.resus.org.uk', 'www.cdc.gov',
-  'www.brit-thoracic.org.uk', 'medlineplus.gov', 'www.who.int', 'www.nhs.uk', 'www.erc.edu']);
+  'www.brit-thoracic.org.uk', 'www.ukkidney.org', 'medlineplus.gov', 'www.who.int', 'www.nhs.uk', 'www.erc.edu']);
 
 function unitIds(l) {
   const p = l.protocol || {};
@@ -59,5 +59,10 @@ test('corrections found by the lesson check stay corrected', () => {
     ['Στόχος φυσιολογικού EtCO2 ~35–40 mmHg στη διασωληνωμένη κρανιοεγκεφαλική κάκωση.', 'L1-03: TBI target aligned to MSD PaCO2 38–42'],
     ['ο προφυλακτικός υπεραερισμός απαγορεύεται', 'L1-03: wording aligned to MSD: not recommended, with limited rescue use'],
     ['στόχος EtCO2 ~35–40', 'L1-03: TBI target aligned to MSD PaCO2 38–42'],
+    ['μετατόπιση έως 35% του ενδαγγειακού όγκου', 'L1-04: unsupported fixed capillary-leak percentage removed'],
+    ['έως 72 ώρες', 'L1-04: unsupported universal biphasic-observation window removed'],
+    ['ρίχνει το K+ κατά ~0.5–1.0', 'L1-04: unsupported fixed potassium drop removed'],
+    ['Ασβέστιο 10% (10–30 mL IV σε 2–5 min', 'L1-04: calcium dose aligned to RCUK/UKKA guidance'],
+    ['EpiPen 0,3 mg', 'L1-04: local scope claim and brand-specific instruction removed'],
   ]) assert.ok(!t.includes(bad), why);
 });

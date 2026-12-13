@@ -1,0 +1,19 @@
+{
+  "about": "Τα μόνα αρχεία του docs/ που δημοσιεύονται στο site, γιατί τα χρησιμοποιεί η εφαρμογή. Όλα τα άλλα (σημειώσεις, έλεγχοι, σχέδια) μένουν μόνο στο αποθετήριο. Έλεγχος: site/tools/ci/public-docs.test.mjs.",
+  "public": [
+    "docs/architecture-2026.md",
+    "docs/archive/mentor-validation-2026-10.md",
+    "docs/atla-ai-knowledge-acquisition-2026-11-02.md",
+    "docs/atla-mentor-unification-decisions-2026-11-01.md",
+    "docs/atlas-ai-grading-and-mock-architecture-2026-11-01.md",
+    "docs/design-rules.md",
+    "docs/educational-animation-engine/README.md",
+    "docs/not-verified.md",
+    "docs/primary-source-crosscheck-2026-10-28/followup-2026-11-01.md",
+    "docs/primary-source-crosscheck-2026-10-28/report.md",
+    "docs/saek-bank-source-check-2026-12-10.json",
+    "docs/saek-second-ai-video-review.md",
+    "docs/saek-source-hierarchy-2026.md",
+    "docs/security-and-clinical-verification.md"
+  ]
+}

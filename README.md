@@ -8,19 +8,19 @@
 <p align="center"><img src=".github/brand/ecg-monitor.svg" width="640" alt="Μόνιτορ ΗΚΓ: φλεβοκομβικός ρυθμός, κολπική μαρμαρυγή, κοιλιακή ταχυκαρδία, κοιλιακή μαρμαρυγή, ασυστολία" /></p>
 
 <p align="center">
-  <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/runs/48122448156"><img src="https://img.shields.io/badge/Pages-PASS-brightgreen?style=flat-square" alt="Pages: τελευταίος επαληθευμένος επιτυχής έλεγχος" /></a>
+  <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/deploy-pages.yml"><img src="https://img.shields.io/github/actions/workflow/status/6d9757cmp5-creator/ekab-spoudi/deploy-pages.yml?branch=main&amp;label=Pages&amp;style=flat-square" alt="Pages: κατάσταση δημοσίευσης" /></a>
   <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/site-checks.yml"><img src="https://img.shields.io/github/actions/workflow/status/6d9757cmp5-creator/ekab-spoudi/site-checks.yml?branch=main&amp;label=Tests&amp;style=flat-square" alt="Tests: κατάσταση ελέγχου" /></a>
   <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/repository-hygiene.yml"><img src="https://img.shields.io/github/actions/workflow/status/6d9757cmp5-creator/ekab-spoudi/repository-hygiene.yml?branch=main&amp;label=Privacy&amp;style=flat-square" alt="Privacy: κατάσταση ελέγχου" /></a>
-  <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/runs/48126778518/job/147691817630"><img src="https://img.shields.io/badge/HTML-PASS-brightgreen?style=flat-square" alt="HTML: τελευταίος επαληθευμένος επιτυχής έλεγχος" /></a>
-  <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/runs/48126778518/job/147691818482"><img src="https://img.shields.io/badge/%CE%A3%CF%8D%CE%BD%CE%B4%CE%B5%CF%83%CE%BC%CE%BF%CE%B9-PASS-brightgreen?style=flat-square" alt="Σύνδεσμοι: τελευταίος επαληθευμένος επιτυχής έλεγχος" /></a>
+  <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/site-checks.yml?query=branch%3Amain"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F6d9757cmp5-creator%2Fekab-spoudi%2Fautomation%2Fstatus-badges%2Fbadges%2Fhtml.json&amp;style=flat-square" alt="HTML: κατάσταση ελέγχου" /></a>
+  <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/site-checks.yml?query=branch%3Amain"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F6d9757cmp5-creator%2Fekab-spoudi%2Fautomation%2Fstatus-badges%2Fbadges%2Flinks.json&amp;style=flat-square" alt="Σύνδεσμοι: κατάσταση ελέγχου" /></a>
 </p>
 
 <p align="center"><strong>Λειτουργικοί έλεγχοι εργαλείων</strong></p>
 <p align="center">
   <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/ecg-generator-checks.yml"><img src="https://img.shields.io/github/actions/workflow/status/6d9757cmp5-creator/ekab-spoudi/ecg-generator-checks.yml?branch=main&amp;label=ECG&amp;style=flat-square" alt="ECG: κατάσταση ελέγχου" /></a>
-  <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/runs/48111606933/job/147637842720"><img src="https://img.shields.io/badge/%CE%96%CF%89%CF%84%CE%B9%CE%BA%CE%AC%20%CF%83%CE%B7%CE%BC%CE%B5%CE%AF%CE%B1-PASS-brightgreen?style=flat-square" alt="Ζωτικά σημεία: επιτυχής λειτουργικός έλεγχος σε Chromium" /></a>
-  <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/runs/48111606933/job/147637842720"><img src="https://img.shields.io/badge/%CE%A0%CE%B1%CF%81%CE%AC%CE%B4%CE%BF%CF%83%CE%B7%20%CE%B1%CF%83%CE%B8%CE%B5%CE%BD%CE%BF%CF%8D%CF%82-PASS-brightgreen?style=flat-square" alt="Παράδοση ασθενούς: επιτυχής λειτουργικός έλεγχος σε Chromium" /></a>
-  <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/runs/48130670406/job/147705680144"><img src="https://img.shields.io/badge/%CE%91%CE%BA%CF%81%CF%8C%CE%B1%CF%83%CE%B7%20%CE%BA%CE%B1%CE%B9%20%CE%B4%CE%B5%CE%BE%CE%B9%CF%8C%CF%84%CE%B7%CF%84%CE%B5%CF%82-PASS-brightgreen?style=flat-square" alt="Ακρόαση, Αεραγωγός και Εξοπλισμός: επιτυχής λειτουργικός έλεγχος σε WebKit" /></a>
+  <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/site-checks.yml?query=branch%3Amain"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F6d9757cmp5-creator%2Fekab-spoudi%2Fautomation%2Fstatus-badges%2Fbadges%2Fvitals.json&amp;style=flat-square" alt="Ζωτικά σημεία: κατάσταση λειτουργικού ελέγχου" /></a>
+  <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/site-checks.yml?query=branch%3Amain"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F6d9757cmp5-creator%2Fekab-spoudi%2Fautomation%2Fstatus-badges%2Fbadges%2Fhandover.json&amp;style=flat-square" alt="Παράδοση ασθενούς: κατάσταση λειτουργικού ελέγχου" /></a>
+  <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/site-checks.yml?query=branch%3Amain"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F6d9757cmp5-creator%2Fekab-spoudi%2Fautomation%2Fstatus-badges%2Fbadges%2Fskills.json&amp;style=flat-square" alt="Ακρόαση, Αεραγωγός και Εξοπλισμός: κατάσταση λειτουργικού ελέγχου" /></a>
 </p>
 
 
@@ -38,7 +38,7 @@
   <a href="site/content/glossary/medical-lexicon.json"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2F6d9757cmp5-creator.github.io%2Fekab-spoudi%2Freadme-stats.json&amp;query=%24.lexicon&amp;label=%CE%9B%CE%B5%CE%BE%CE%B9%CE%BA%CF%8C&amp;suffix=%20%CF%8C%CF%81%CE%BF%CE%B9&amp;color=ef6c00&amp;style=flat-square&amp;cacheSeconds=3600" alt="Λεξικό: όροι (αυτόματη μέτρηση)" /></a>
 </p>
 
-<p align="center"><a href="site/pages/source/project/arxitektoniki.html" title="Κάλυψη παραπομπών, όχι πλήρης επιστημονική επικύρωση"><img src="https://img.shields.io/badge/%CE%8E%CE%BB%CE%B7-%E2%9C%93%20PASS-brightgreen?style=flat-square" alt="Ύλη: κάλυψη παραπομπών στα κρίσιμα σημεία" /></a></p>
+<p align="center"><a href="site/pages/source/project/arxitektoniki.html" title="Κάλυψη παραπομπών, όχι πλήρης επιστημονική επικύρωση"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F6d9757cmp5-creator%2Fekab-spoudi%2Fautomation%2Fstatus-badges%2Fbadges%2Fmaterial.json&amp;style=flat-square" alt="Ύλη: κάλυψη παραπομπών στα κρίσιμα σημεία" /></a></p>
 
 <p align="center">
   <a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><img src="https://img.shields.io/badge/%CE%86%CE%BD%CE%BF%CE%B9%CE%BE%CE%B5%20%CF%84%CE%B7%CE%BD%20%CE%B5%CF%86%CE%B1%CF%81%CE%BC%CE%BF%CE%B3%CE%AE-%E2%86%92-c62828?style=for-the-badge" alt="Άνοιξε την εφαρμογή" /></a>

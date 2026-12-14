@@ -105,7 +105,20 @@ test('telegram filter: important only, dedupe, stale out, six per Athens day', (
 
 test('telegram text carries label, source and Πάμε link', () => {
   const text = telegramText(post({ action: { label: 'Πάμε', url: 'eoppep.html' } }));
-  assert.match(text, /^Ενημέρωση · Νέα ΕΚΑΒ/);
-  assert.match(text, /Πηγή: ΕΚΑΒ — https:\/\/www\.ekab\.gr\//);
-  assert.match(text, /Πάμε: https:\/\/6d9757cmp5-creator\.github\.io\/ekab-spoudi\/eoppep\.html/);
+  assert.match(text, /<b>Νέα ΕΚΑΒ<\/b>/);
+  assert.match(text, /Πηγή: <a href=/);
+  assert.doesNotMatch(text, /Πάμε: https/);
+});
+
+test('detail and image are optional; image must be official with alt and caption', () => {
+  const bare = post({ id: 'bare-post' }); delete bare.detail;
+  const withImage = post({ id: 'image-post', image: {
+    url: 'https://www.ekab.gr/photo.jpg', alt: 'Ασθενοφόρο ΕΚΑΒ σε δράση',
+    caption: 'Φωτογραφία: ΕΚΑΒ' } });
+  const badImage = post({ id: 'bad-image', image: {
+    url: 'https://example.com/x.jpg', alt: 'Τυχαία εικόνα', caption: 'Άγνωστη' } });
+  const { posts, errors } = validateFeed({ posts: [bare, withImage, badImage] });
+  assert.deepEqual(posts.map(item => item.id), ['bare-post', 'image-post']);
+  assert.equal(errors.length, 1);
+  assert.doesNotMatch(telegramText(bare), /blockquote/);
 });

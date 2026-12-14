@@ -141,21 +141,27 @@ export function bootEnimerosi(root = document.querySelector('[data-enimerosi]'))
     article.dataset.postId = post.id;
 
     article.dataset.kind = post.kind || 'news';
-    const hero = el('div', 'enimerosi-hero');
-    hero.append(svgIcon(ICONS[post.kind] || ICONS.news));
-    const heroText = el('div', 'enimerosi-hero-text');
-    heroText.append(el('span', 'enimerosi-topic', post.topic));
-    heroText.append(el('span', 'enimerosi-hero-source', post.source.name));
-    hero.append(heroText);
-    if (isPinned(post)) hero.append(el('span', 'enimerosi-pin', 'Σημαντικό'));
-    article.append(hero);
+    const top = el('div', 'enimerosi-card-top');
+    top.append(svgIcon(ICONS[post.kind] || ICONS.news));
+    top.append(el('span', 'enimerosi-topic', post.topic));
+    if (isPinned(post)) top.append(el('span', 'enimerosi-pin', 'Σημαντικό'));
+    article.append(top);
 
     article.append(el('h3', '', post.title));
     article.append(textWithSource(post));
-
-    const detail = el('div', 'enimerosi-detail');
-    detail.append(el('b', '', post.detail.label), el('span', '', post.detail.value));
-    article.append(detail);
+    if (post.image) {
+      const figure = el('figure', 'enimerosi-figure');
+      const img = el('img');
+      img.src = post.image.url; img.alt = post.image.alt;
+      img.loading = 'lazy'; img.decoding = 'async';
+      figure.append(img, el('figcaption', '', post.image.caption));
+      article.append(figure);
+    }
+    if (post.detail) {
+      const detail = el('div', 'enimerosi-detail');
+      detail.append(el('b', '', post.detail.label), el('span', '', post.detail.value));
+      article.append(detail);
+    }
 
     const sourcePanel = el('div', 'enimerosi-source');
     sourcePanel.hidden = true;
@@ -163,7 +169,7 @@ export function bootEnimerosi(root = document.querySelector('[data-enimerosi]'))
       post.publishedAt + 'T12:00:00+02:00' : post.publishedAt)
       .toLocaleDateString('el-GR', { day: 'numeric', month: 'long', year: 'numeric' });
     sourcePanel.append(el('b', '', 'Πηγή: ' + post.source.name + ' · ' + published));
-    const sourceLink = el('a', '', post.source.url);
+    const sourceLink = el('a', '', 'Άνοιγμα πηγής: ' + post.source.name);
     sourceLink.href = post.source.url;
     if (/^https:/.test(post.source.url)) {
       sourceLink.target = '_blank';

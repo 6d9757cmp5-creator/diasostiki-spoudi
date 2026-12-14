@@ -95,8 +95,14 @@ export function validateFeed(data) {
     if (!post.action || post.action.label !== 'Πάμε' || !allowedUrl(post.action.url)) {
       fail('action must be «Πάμε» to an official or app page'); continue;
     }
-    if (!post.detail || !textOk(post.detail.label, 2, 42) || !textOk(post.detail.value, 2, 90)) {
-      fail('detail label/value is missing'); continue;
+    if (post.detail !== undefined &&
+        (!post.detail || !textOk(post.detail.label, 2, 42) || !textOk(post.detail.value, 2, 90))) {
+      fail('detail label/value is invalid'); continue;
+    }
+    if (post.image !== undefined &&
+        (!post.image || !allowedUrl(post.image.url) || /^https:/.test(post.image.url) === false ||
+         !textOk(post.image.alt, 4, 160) || !textOk(post.image.caption, 2, 120))) {
+      fail('image needs official https url, alt and caption'); continue;
     }
     if (!['normal', 'high', 'sos'].includes(post.importance || 'normal')) {
       fail('invalid importance'); continue;
@@ -261,17 +267,22 @@ export const absoluteUrl = value =>
   INTERNAL_RE.test(value) ? SITE_URL + value : value;
 
 /** Same post, Telegram shape: label, title, short text, detail, source, «Πάμε». */
+const escHtml = s => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+const KIND_EMOJI = { event: '🚑', news: '📰', protocol: '📋', announcement: '📣', drug: '💊', question: '❓', lesson: '🎓', diagram: '🫀' };
+/* Κάρτα feed στο Telegram: ετικέτα, τίτλος, κείμενο, λεπτομέρεια, πηγή με όνομα.
+   Κανένα γυμνό link στο κείμενο· το «Πάμε» είναι κουμπί και η φωτογραφία έρχεται
+   από την προεπισκόπηση της πηγής πάνω από το κείμενο. */
 export function telegramText(post) {
-  const text = post.text.replaceAll('{source}', post.source.name);
+  const text = escHtml(post.text).replaceAll('{source}',
+    `<a href="${escHtml(absoluteUrl(post.source.url))}">${escHtml(post.source.name)}</a>`);
   return [
-    'Ενημέρωση · ' + post.topic,
+    `${KIND_EMOJI[post.kind] || '📰'} <b>${escHtml(post.topic)}</b>`,
     '',
-    post.title,
+    `<b>${escHtml(post.title)}</b>`,
     '',
     text,
     '',
-    post.detail.label + ': ' + post.detail.value,
-    'Πηγή: ' + post.source.name + ' — ' + absoluteUrl(post.source.url),
-    'Πάμε: ' + absoluteUrl(post.action.url)
+    ...(post.detail ? [`<blockquote>${escHtml(post.detail.label)}: ${escHtml(post.detail.value)}</blockquote>`] : []),
+    `Πηγή: <a href="${escHtml(absoluteUrl(post.source.url))}">${escHtml(post.source.name)}</a>`
   ].join('\n').slice(0, 4096);
 }

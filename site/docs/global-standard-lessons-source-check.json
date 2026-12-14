@@ -15097,6 +15097,18 @@
           {"url": "https://www.ekab.gr/drastiriotites-ipiresies-mesa/kinites-iatrikes-monades/", "section": "Greek EKAB service context", "quote": "Greek service material provides operational context and coordination but does not independently authorize every international advanced intervention for every crew."}
         ],
         "units": ["L5-09:T9", "L5-09:T10", "L5-09:T11", "L5-09:T12", "L5-09:T13", "L5-09:T14", "L5-09:T15", "L5-09:T16", "L5-09:T17", "L5-09:T18", "L5-09:T19", "L5-09:T20", "L5-09:T21", "L5-09:T22", "L5-09:T23", "L5-09:T24", "L5-09:T25", "L5-09:T26", "L5-09:T27", "L5-09:T28"]
+      },
+      {
+        "id": "SP-01-critical-care-transport-hemodynamics-competency",
+        "scope": "The 20 remaining SP-01 critical-care transport and invasive-haemodynamics competency units T9–T28 were read individually; Q9 was already covered by the baseline completed review. Preparation, escort competency, continuous monitoring, ventilator/capnography, invasive lines, vasoactive infusions, ECMO/IABP safety, transport deterioration and handover were checked against the Intensive Care Society 2026 transfer guidance, NREMT clinical judgment and Greek/EKAB scope. Fixed thresholds, universal staffing and device-specific actions were normalized as source-labelled, service-dependent decisions.",
+        "evidence": [
+          {"url": "https://ics.ac.uk/static/d7f672d0-aa36-4b24-b17a8b0d55749943/The-Transfer-Of-The-Critically-Ill-Adultedition52026v21.pdf#page=13", "section": "Intensive Care Society critical care transfer 2026", "quote": "Transfer requires standardized preparation/checklists, continuous monitoring, secure equipment and a documented record of observations and events."},
+          {"url": "https://ics.ac.uk/static/d7f672d0-aa36-4b24-b17a8b0d55749943/The-Transfer-Of-The-Critically-Ill-Adultedition52026v21.pdf#page=48", "section": "ICS monitoring during transfer", "quote": "Monitoring during transfer should match the level expected in the critical care environment; ventilatory support requires airway pressures and waveform capnography."},
+          {"url": "https://www.england.nhs.uk/long-read/national-framework-for-inter-facility-transfers/", "section": "NHS England inter-facility transfers", "quote": "The clinical staff responsible for the patient determine whether transfer is clinically necessary and the required level of response."},
+          {"url": "https://www.nremt.org/getmedia/1f27af23-e889-4edc-8041-55d1854d66ed/Paramedic-Test-Plan_1July2024.pdf", "section": "NREMT clinical judgment", "quote": "Recognize and analyze cues, define a hypothesis, generate solutions, take action, evaluate, and re-evaluate as the setting changes."},
+          {"url": "https://www.ekab.gr/drastiriotites-ipiresies-mesa/kinites-iatrikes-monades/", "section": "Greek EKAB service context", "quote": "Greek service material provides operational context and coordination but does not independently authorize every international advanced intervention for every crew."}
+        ],
+        "units": ["SP-01:T9", "SP-01:T10", "SP-01:T11", "SP-01:T12", "SP-01:T13", "SP-01:T14", "SP-01:T15", "SP-01:T16", "SP-01:T17", "SP-01:T18", "SP-01:T19", "SP-01:T20", "SP-01:T21", "SP-01:T22", "SP-01:T23", "SP-01:T24", "SP-01:T25", "SP-01:T26", "SP-01:T27", "SP-01:T28"]
       }
     ]
   }

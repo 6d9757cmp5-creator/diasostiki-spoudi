@@ -14,7 +14,7 @@ permalink: /global-standard.html
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="styles/shell.css?v=69">
-<link rel="stylesheet" href="styles/global-standard.css?v=9">
+<link rel="stylesheet" href="styles/global-standard.css?v=10">
 <link rel="stylesheet" href="styles/sources-ui.css?v=27.1.73">
 </head>
 <body>
@@ -361,6 +361,13 @@ function renderVisualSummary(l){
  const more=steps.length>3?`<p class="gs-visual-note">Ο αλγόριθμος ακολουθεί τα βήματα του κλινικού πρωτοκόλλου της ενότητας.</p>`:'';
  return `<figure class="gs-visual-summary" aria-label="Οπτική σύνοψη κλινικής ροής"><figcaption>Οπτική σύνοψη και αλγόριθμος</figcaption><div class="gs-flow" role="img" aria-label="${esc(labels.join(' → '))}">${nodes}</div>${more}</figure>`;
 }
+function skillStore(){try{const v=JSON.parse(localStorage.getItem('ekab.gs.skills.v1')||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch(e){return {}}}
+function wireSkillPortfolio(root,l){
+ const saved=skillStore();root.querySelectorAll('[data-skill-id]').forEach(input=>{
+  input.checked=saved[input.dataset.skillId]===1;
+  input.addEventListener('change',()=>{try{const next=skillStore();if(input.checked)next[input.dataset.skillId]=1;else delete next[input.dataset.skillId];localStorage.setItem('ekab.gs.skills.v1',JSON.stringify(next));}catch(e){}});
+ });
+}
 function renderReader(id){
  const hit=findLesson(id);if(!hit){location.hash='';return}
  const {l,lv}=hit,root=$('learn');
@@ -387,9 +394,10 @@ function renderReader(id){
   if(l.protocol.redFlags&&l.protocol.redFlags.length)html+=`<p class="gs-h3 gs-red-h">Κρίσιμα σημεία</p><ul class="gs-red">${l.protocol.redFlags.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`;
  }
  if(l.eoppep)html+=`<p class="gs-h3">Σύνδεση με ΕΟΠΠΕΠ / ΣΑΕΚ</p><div class="gs-card"><p>${esc(l.eoppep)}</p></div>`;
-  if(l.skills&&l.skills.length)html+=`<details class="gs-subsection"><summary>Πρακτικές δεξιότητες</summary><div class="gs-card"><ul class="gs-steps">${l.skills.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div></details>`;
+  if(l.skills&&l.skills.length)html+=`<details class="gs-subsection"><summary>Πρακτικές δεξιότητες και portfolio</summary><div class="gs-card"><ul class="gs-steps gs-skill-list">${l.skills.map((s,i)=>`<li><label><input type="checkbox" data-skill-id="${esc(`${l.id}-skill-${i+1}`)}"><span>${esc(s)}</span></label></li>`).join('')}</ul><p class="gs-visual-note">Τσέκαρε μια δεξιότητα μόνο όταν την έχεις εξασκήσει ή αξιολογήσει με εκπαιδευτή.</p></div></details>`;
   if(l.osce){html+=`<details class="gs-subsection"><summary>OSCE station</summary><div class="gs-card"><p><strong>${esc(l.osce.station||'Σταθμός αξιολόγησης')}</strong></p>${l.osce.scenario?`<p>${esc(l.osce.scenario)}</p>`:''}${l.osce.critical&&l.osce.critical.length?`<ul class="gs-red">${l.osce.critical.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:''}</div></details>`;}
  art.innerHTML=html;
+ wireSkillPortfolio(art,l);
  if(l.quiz&&l.quiz.length){
   const qh=document.createElement('p');qh.className='gs-h3';qh.textContent='Έλεγξε τον εαυτό σου';art.append(qh);
   const qroot=document.createElement('div');art.append(qroot);

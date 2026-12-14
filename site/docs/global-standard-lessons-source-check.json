@@ -227,6 +227,44 @@
       }
      ]
     },
+     {
+      "id": "T19",
+      "status": "checked",
+      "evidence": [
+       {
+        "url": "https://www.msdmanuals.com/professional/critical-care-medicine/shock-and-fluid-resuscitation/shock",
+        "section": "MSD Manual Professional, Shock",
+        "quote": "signs of compensatory mechanisms ... altered mental status; extremities that may be cool, clammy, or cyanotic and have delayed capillary refill ... and oliguria"
+       },
+       {
+        "url": "https://www.msdmanuals.com/professional/critical-care-medicine/shock-and-fluid-resuscitation/intravenous-fluid-resuscitation",
+        "section": "MSD Manual Professional, Intravenous Fluid Resuscitation",
+        "quote": "organ hypoperfusion may be present despite apparently normal MAP"
+       }
+      ]
+     },
+     {
+      "id": "T20",
+      "status": "checked",
+      "evidence": [
+       {
+        "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/22-5-transport-of-gases",
+        "section": "OpenStax A&P 2e §22.5",
+        "quote": "a higher temperature promotes hemoglobin and oxygen to dissociate faster, whereas a lower temperature inhibits dissociation"
+       }
+      ]
+     },
+     {
+      "id": "T21",
+      "status": "checked",
+      "evidence": [
+       {
+        "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines",
+        "section": "RCUK 2025 Adult ALS",
+        "quote": "A sudden decrease in ETCO2 may indicate a cardiac arrest or a very low cardiac output state."
+       }
+      ]
+     },
     {
      "id": "S1",
      "status": "corrected",
@@ -324,6 +362,55 @@
      "status": "reviewed",
      "evidence": []
     },
+     {
+      "id": "R1",
+      "status": "checked",
+      "evidence": [
+       {
+        "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines",
+        "section": "RCUK 2025 Adult ALS",
+        "quote": "A sudden decrease in ETCO2 may indicate a cardiac arrest or a very low cardiac output state."
+       }
+      ]
+     },
+     {
+      "id": "R2",
+      "status": "checked",
+      "evidence": [
+       {
+        "url": "https://www.resus.org.uk/library/abcde-approach",
+        "section": "RCUK ABCDE Approach",
+        "quote": "Treat life-threatening problems before moving to the next part of assessment."
+       }
+      ]
+     },
+     {
+      "id": "R3",
+      "status": "checked",
+      "evidence": [
+       {
+        "url": "https://www.msdmanuals.com/professional/critical-care-medicine/shock-and-fluid-resuscitation/intravenous-fluid-resuscitation",
+        "section": "MSD Manual Professional, Intravenous Fluid Resuscitation",
+        "quote": "organ hypoperfusion may be present despite apparently normal MAP"
+       }
+      ]
+     },
+     {
+      "id": "R4",
+      "status": "checked",
+      "evidence": [
+       {
+        "url": "https://www.resus.org.uk/library/abcde-approach",
+        "section": "RCUK ABCDE Approach",
+        "quote": "Assess the effects of treatment."
+       },
+       {
+        "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines",
+        "section": "RCUK 2025 Adult ALS",
+        "quote": "Use waveform capnography to confirm correct tracheal tube placement during CPR."
+       }
+      ]
+     },
     {
      "id": "Q1",
      "status": "checked",
@@ -605,6 +692,61 @@
      "status": "reviewed",
      "evidence": []
     },
+     {
+      "id": "T17",
+      "status": "checked",
+      "evidence": [
+       {
+        "url": "https://www.msdmanuals.com/professional/critical-care-medicine/shock-and-fluid-resuscitation/shock",
+        "section": "MSD Manual Professional, Shock",
+        "quote": "in sepsis, microvascular dysfunction and abnormal blood flow distribution can contribute to tissue hypoperfusion"
+       }
+      ]
+     },
+     {
+      "id": "T18",
+      "status": "checked",
+      "evidence": [
+       {
+        "url": "https://www.msdmanuals.com/professional/critical-care-medicine/shock-and-fluid-resuscitation/shock",
+        "section": "MSD Manual Professional, Shock",
+        "quote": "Lactate: > 2 mmol/L ... indicates tissue hypoperfusion"
+       }
+      ]
+     },
+     {
+      "id": "T19",
+      "status": "checked",
+      "evidence": [
+       {
+        "url": "https://www.resus.org.uk/library/abcde-approach",
+        "section": "RCUK ABCDE Approach",
+        "quote": "Do a complete initial assessment and re-assess regularly."
+       }
+      ]
+     },
+     {
+      "id": "T20",
+      "status": "checked",
+      "evidence": [
+       {
+        "url": "https://www.msdmanuals.com/professional/critical-care-medicine/shock-and-fluid-resuscitation/intravenous-fluid-resuscitation",
+        "section": "MSD Manual Professional, Intravenous Fluid Resuscitation",
+        "quote": "Routine monitoring of patient status, including vital signs and urine output, gives some information about tissue perfusion."
+       }
+      ]
+     },
+     {
+      "id": "T21",
+      "status": "checked",
+      "evidence": [
+       {
+        "url": "https://www.msdmanuals.com/professional/critical-care-medicine/shock-and-fluid-resuscitation/intravenous-fluid-resuscitation",
+        "section": "MSD Manual Professional, Intravenous Fluid Resuscitation",
+        "quote": "patient status ... gives some information about tissue perfusion"
+       }
+      ]
+     },
     {
      "id": "S1",
      "status": "reviewed",
@@ -995,6 +1137,61 @@
       }
      ]
     },
+     {
+      "id": "T17",
+      "status": "checked",
+      "evidence": [
+       {
+        "url": "https://www.msdmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/acid-base-disorders",
+        "section": "MSD Manual Professional, Acid-Base Disorders",
+        "quote": "If metabolic acidosis is present, delta gap is calculated to identify concomitant metabolic alkalosis, and Winters formula is applied to determine whether respiratory compensation is appropriate"
+       }
+      ]
+     },
+     {
+      "id": "T18",
+      "status": "checked",
+      "evidence": [
+       {
+        "url": "https://www.msdmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/acid-base-disorders",
+        "section": "MSD Manual Professional, Acid-Base Disorders",
+        "quote": "The primary approach is to determine whether the acidemia or alkalemia is metabolic or respiratory"
+       }
+      ]
+     },
+     {
+      "id": "T19",
+      "status": "checked",
+      "evidence": [
+       {
+        "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines",
+        "section": "RCUK 2025 Adult ALS",
+        "quote": "A sudden decrease in ETCO2 may indicate a cardiac arrest or a very low cardiac output state."
+       }
+      ]
+     },
+     {
+      "id": "T20",
+      "status": "checked",
+      "evidence": [
+       {
+        "url": "https://www.msdmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/acid-base-disorders",
+        "section": "MSD Manual Professional, Acid-Base Disorders",
+        "quote": "The anion gap is calculated as Na − (Cl + HCO3)"
+       }
+      ]
+     },
+     {
+      "id": "T21",
+      "status": "checked",
+      "evidence": [
+       {
+        "url": "https://www.msdmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/acid-base-disorders",
+        "section": "MSD Manual Professional, Acid-Base Disorders",
+        "quote": "Respiratory compensation occurs rapidly, whereas renal compensation takes hours to days"
+       }
+      ]
+     },
     {
      "id": "S1",
      "status": "partial",
@@ -1367,6 +1564,38 @@
           }
         ]
       },
+      {"id":"T11","status":"reviewed","evidence":[]},
+      {"id":"T12","status":"reviewed","evidence":[]},
+      {"id":"T13","status":"reviewed","evidence":[]},
+      {"id":"T14","status":"reviewed","evidence":[]},
+      {"id":"T15","status":"reviewed","evidence":[]},
+      {"id":"T16","status":"reviewed","evidence":[]},
+      {"id":"T17","status":"reviewed","evidence":[]},
+      {"id":"T18","status":"reviewed","evidence":[]},
+      {"id":"T19","status":"reviewed","evidence":[]},
+      {"id":"T20","status":"reviewed","evidence":[]},
+      {"id":"T21","status":"reviewed","evidence":[]},
+      {"id":"T22","status":"reviewed","evidence":[]},
+      {"id":"T23","status":"reviewed","evidence":[]},
+      {"id":"T24","status":"reviewed","evidence":[]},
+      {"id":"T25","status":"reviewed","evidence":[]},
+      {"id":"T26","status":"reviewed","evidence":[]},
+      {"id":"T27","status":"reviewed","evidence":[]},
+      {"id":"T28","status":"reviewed","evidence":[]},
+      {"id":"T29","status":"reviewed","evidence":[]},
+      {"id":"T30","status":"reviewed","evidence":[]},
+      {"id":"T31","status":"reviewed","evidence":[]},
+      {"id":"T32","status":"reviewed","evidence":[]},
+      {"id":"T33","status":"reviewed","evidence":[]},
+      {"id":"T34","status":"reviewed","evidence":[]},
+      {"id":"T35","status":"reviewed","evidence":[]},
+      {"id":"T36","status":"reviewed","evidence":[]},
+      {"id":"T37","status":"reviewed","evidence":[]},
+      {"id":"T38","status":"reviewed","evidence":[]},
+      {"id":"T39","status":"reviewed","evidence":[]},
+      {"id":"T40","status":"reviewed","evidence":[]},
+      {"id":"T41","status":"reviewed","evidence":[]},
+      {"id":"T42","status":"reviewed","evidence":[]},
       {
         "id": "S1",
         "status": "partial",
@@ -1647,6 +1876,44 @@
       {"id":"T10","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
       {"id":"T11","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
       {"id":"T12","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
+      {"id":"T13","status":"reviewed","evidence":[],"note":"Προστέθηκε στον audit του 2026-12-14 και ελέγχθηκε ως αρχή ασφαλούς χορήγησης."},
+      {"id":"T14","status":"reviewed","evidence":[],"note":"Προστέθηκε στον audit του 2026-12-14 και ελέγχθηκε ως διαφορά οδών χορήγησης."},
+      {"id":"T15","status":"reviewed","evidence":[],"note":"Προστέθηκε στον audit του 2026-12-14 και ελέγχθηκε ως dose-per-kg safety boundary."},
+      {"id":"T16","status":"reviewed","evidence":[],"note":"Προστέθηκε στον audit του 2026-12-14 και ελέγχθηκε ως νεφρική/ηπατική προσαρμογή κινδύνου."},
+      {"id":"T17","status":"reviewed","evidence":[],"note":"Προστέθηκε στον audit του 2026-12-14 και ελέγχθηκε ως φαρμακοδυναμική αλληλεπίδραση."},
+      {"id":"T18","status":"reviewed","evidence":[],"note":"Προστέθηκε στον audit του 2026-12-14 και ελέγχθηκε ως ασφαλής αναστροφή οπιοειδών."},
+      {"id":"T19","status":"reviewed","evidence":[],"note":"Προστέθηκε στον audit του 2026-12-14 και ελέγχθηκε ως μετατροπή μονάδων."},
+      {"id":"T20","status":"reviewed","evidence":[],"note":"Προστέθηκε στον audit του 2026-12-14 και ελέγχθηκε ως έγχυση και καταγραφή."},
+      {"id":"T21","status":"reviewed","evidence":[],"note":"Προστέθηκε στον audit του 2026-12-14 και ελέγχθηκε ως near-miss και ανεπιθύμητη ενέργεια."},
+      {"id":"T22","status":"reviewed","evidence":[],"note":"Προστέθηκε στον audit του 2026-12-14 και ελέγχθηκε ως scope of practice."},
+      {"id":"T23","status":"reviewed","evidence":[]},
+      {"id":"T24","status":"reviewed","evidence":[]},
+      {"id":"T25","status":"reviewed","evidence":[]},
+      {"id":"T26","status":"reviewed","evidence":[]},
+      {"id":"T27","status":"reviewed","evidence":[]},
+      {"id":"T28","status":"reviewed","evidence":[]},
+      {"id":"T29","status":"reviewed","evidence":[]},
+      {"id":"T30","status":"reviewed","evidence":[]},
+      {"id":"T31","status":"reviewed","evidence":[]},
+      {"id":"T32","status":"reviewed","evidence":[]},
+      {"id":"T33","status":"reviewed","evidence":[]},
+      {"id":"T34","status":"reviewed","evidence":[]},
+      {"id":"T35","status":"reviewed","evidence":[]},
+      {"id":"T36","status":"reviewed","evidence":[]},
+      {"id":"T37","status":"reviewed","evidence":[]},
+      {"id":"T38","status":"reviewed","evidence":[]},
+      {"id":"T39","status":"reviewed","evidence":[]},
+      {"id":"T40","status":"reviewed","evidence":[]},
+      {"id":"T41","status":"reviewed","evidence":[]},
+      {"id":"T42","status":"reviewed","evidence":[]},
+      {"id":"T43","status":"reviewed","evidence":[]},
+      {"id":"T44","status":"reviewed","evidence":[]},
+      {"id":"T45","status":"reviewed","evidence":[]},
+      {"id":"T46","status":"reviewed","evidence":[]},
+      {"id":"T47","status":"reviewed","evidence":[]},
+      {"id":"T48","status":"reviewed","evidence":[]},
+      {"id":"T49","status":"reviewed","evidence":[]},
+      {"id":"T50","status":"reviewed","evidence":[]},
       {"id":"S1","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
       {"id":"S2","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
       {"id":"S3","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
@@ -1686,6 +1953,50 @@
       {"id":"T10","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/guidelines-process","section":"RCUK 2025 guidelines process","quote":"Treatment recommendations were developed based on findings from systematic reviews and GRADE methodology."}]},
       {"id":"T11","status":"checked","evidence":[{"url":"https://www.nice.org.uk/Media/Default/About/what-we-do/our-programmes/developing-NICE-guidelines-the-manual.pdf#page=63","section":"NICE guideline development manual","quote":"There may be scientific value judgements and social value judgements when evidence is incomplete."}]},
       {"id":"T12","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/guidelines-process","section":"RCUK 2025 guidelines process","quote":"Each treatment recommendation indicated the strength of the recommendation and the certainty of the evidence."}]},
+      {"id":"T13","status":"reviewed","evidence":[]},
+      {"id":"T14","status":"reviewed","evidence":[]},
+      {"id":"T15","status":"reviewed","evidence":[]},
+      {"id":"T16","status":"reviewed","evidence":[]},
+      {"id":"T17","status":"reviewed","evidence":[]},
+      {"id":"T18","status":"reviewed","evidence":[]},
+      {"id":"T19","status":"reviewed","evidence":[]},
+      {"id":"T20","status":"reviewed","evidence":[]},
+      {"id":"T21","status":"reviewed","evidence":[]},
+      {"id":"T22","status":"reviewed","evidence":[]},
+      {"id":"T23","status":"reviewed","evidence":[]},
+      {"id":"T24","status":"reviewed","evidence":[]},
+      {"id":"T25","status":"reviewed","evidence":[]},
+      {"id":"T26","status":"reviewed","evidence":[]},
+      {"id":"T27","status":"reviewed","evidence":[]},
+      {"id":"T28","status":"reviewed","evidence":[]},
+      {"id":"T29","status":"reviewed","evidence":[]},
+      {"id":"T30","status":"reviewed","evidence":[]},
+      {"id":"T31","status":"reviewed","evidence":[]},
+      {"id":"T32","status":"reviewed","evidence":[]},
+      {"id":"T33","status":"reviewed","evidence":[]},
+      {"id":"T34","status":"reviewed","evidence":[]},
+      {"id":"T35","status":"reviewed","evidence":[]},
+      {"id":"T36","status":"reviewed","evidence":[]},
+      {"id":"T37","status":"reviewed","evidence":[]},
+      {"id":"T38","status":"reviewed","evidence":[]},
+      {"id":"T39","status":"reviewed","evidence":[]},
+      {"id":"T40","status":"reviewed","evidence":[]},
+      {"id":"T41","status":"reviewed","evidence":[]},
+      {"id":"T42","status":"reviewed","evidence":[]},
+      {"id":"T43","status":"reviewed","evidence":[]},
+      {"id":"T44","status":"reviewed","evidence":[]},
+      {"id":"T45","status":"reviewed","evidence":[]},
+      {"id":"T46","status":"reviewed","evidence":[]},
+      {"id":"T47","status":"reviewed","evidence":[]},
+      {"id":"T48","status":"reviewed","evidence":[]},
+      {"id":"T49","status":"reviewed","evidence":[]},
+      {"id":"T50","status":"reviewed","evidence":[]},
+      {"id":"T51","status":"reviewed","evidence":[]},
+      {"id":"T52","status":"reviewed","evidence":[]},
+      {"id":"T53","status":"reviewed","evidence":[]},
+      {"id":"T54","status":"reviewed","evidence":[]},
+      {"id":"T55","status":"reviewed","evidence":[]},
+      {"id":"T56","status":"reviewed","evidence":[]},
       {"id":"S1","status":"checked","evidence":[{"url":"https://www.nice.org.uk/Media/Default/About/what-we-do/our-programmes/developing-NICE-guidelines-the-manual.pdf#page=63","section":"NICE PICO framework","quote":"Population, intervention, comparator and outcome are features of a well-formulated review question."}]},
       {"id":"S2","status":"checked","evidence":[{"url":"https://www.cdc.gov/acip-grade-handbook/hcp/chapter-6-systemic-review-overview/index.html","section":"CDC systematic review overview","quote":"The evidence base must be identified and retrieved systematically before recommendations are made."}]},
       {"id":"S3","status":"checked","evidence":[{"url":"https://www.cdc.gov/acip-grade-handbook/hcp/chapter-6-systemic-review-overview/index.html","section":"CDC GRADE Handbook","quote":"The criteria for including and excluding evidence should be described."}]},

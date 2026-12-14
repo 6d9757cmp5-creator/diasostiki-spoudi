@@ -9,6 +9,13 @@
     style.dataset.ekabRadioStyle = '1';
     document.head.append(style);
   }
+  if (!document.querySelector('link[data-ekab-radio-channels-style]')) {
+    const style = document.createElement('link');
+    style.rel = 'stylesheet';
+    style.href = new URL('styles/radio-channels.css?v=20261122-1', base).href;
+    style.dataset.ekabRadioChannelsStyle = '1';
+    document.head.append(style);
+  }
   fetch(new URL("radio-widget.html?v=20261214-1", base), { cache: "force-cache" })
     .then((response) => {
       if (!response.ok) throw new Error("radio widget unavailable");
@@ -27,6 +34,7 @@
         Promise.resolve()
       );
     })
+    .then(() => window.dispatchEvent(new Event("ekab-radio-ready")))
     .catch(() => {
       const status = document.createElement("p");
       status.className = "radio-load-error";

@@ -14842,6 +14842,85 @@
           }
         ],
         "units": ["L5-02:T9", "L5-02:T10", "L5-02:T11", "L5-02:T12", "L5-02:T13", "L5-02:T14", "L5-02:T15", "L5-02:T16", "L5-02:T17", "L5-02:T18", "L5-02:T19", "L5-02:T20", "L5-02:T21", "L5-02:T22", "L5-02:T23", "L5-02:T24", "L5-02:T25", "L5-02:T26"]
+      },
+      {
+        "id": "L5-03-pediatric-obstetric-neonatal-competency",
+        "scope": "The 21 remaining L5-03 pediatric, obstetric and neonatal competency units T9–T29 were read individually. Pediatric deterioration and resuscitation claims were checked against current RCUK paediatric guidance; pregnancy hypertension/eclampsia against NICE NG133; intrapartum emergencies against NICE NG235; postpartum haemorrhage first-response principles against WHO/FIGO/ICM 2025; and clinical-judgment/scope statements against NREMT and Greek/EKAB context. Any weight-based dose, oxygen setting, fluid volume, uterotonic, TXA, magnesium or advanced airway action remains source-labelled, protocol-dependent and not independently authorized by an international guideline for a Greek crew.",
+        "evidence": [
+          {
+            "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/paediatric-life-support-guidelines",
+            "section": "RCUK Paediatric Life Support 2025",
+            "quote": "Paediatric deterioration and resuscitation require age/size-appropriate assessment, effective ventilation, compressions/defibrillation when indicated and algorithm-specific escalation; local training and system protocols govern implementation."
+          },
+          {
+            "url": "https://www.resus.org.uk/sites/default/files/2026-03/RCUK%20G2025%20NEO%20NLS%20Mar%20V4.1.pdf",
+            "section": "RCUK Newborn Life Support 2025",
+            "quote": "Newborn support is structured around temperature, airway, breathing and heart-rate assessment; ventilation effectiveness is reassessed before escalation to compressions or medication."
+          },
+          {
+            "url": "https://www.nice.org.uk/guidance/ng133/chapter/Recommendations",
+            "section": "NICE NG133 hypertension in pregnancy",
+            "quote": "Magnesium sulfate is recommended for eclampsia in the specified clinical context; antihypertensive choice and timing require clinical assessment, monitoring and the relevant service pathway."
+          },
+          {
+            "url": "https://www.nice.org.uk/guidance/NG235/chapter/recommendations",
+            "section": "NICE NG235 intrapartum care",
+            "quote": "Intrapartum complications require appropriate escalation and transfer; routine fundal pressure is not recommended and third-stage/uterotonic practice follows the defined pathway."
+          },
+          {
+            "url": "https://www.ncbi.nlm.nih.gov/books/NBK619233/table/ch3.tab33/",
+            "section": "WHO/FIGO/ICM postpartum haemorrhage 2025",
+            "quote": "First-response postpartum haemorrhage care combines objective blood-loss assessment, uterotonic treatment, tranexamic acid, IV fluids, examination and escalation as a coordinated bundle."
+          },
+          {
+            "url": "https://nremt.org/getmedia/1f27af23-e889-4edc-8041-55d1854d66ed/Paramedic-Test-Plan_1July2024.pdf",
+            "section": "NREMT clinical judgment",
+            "quote": "Recognize and analyze cues, define a hypothesis, generate solutions, take action, evaluate, and re-evaluate as the setting changes."
+          },
+          {
+            "url": "https://www.ekab.gr/drastiriotites-ipiresies-mesa/kinites-iatrikes-monades/",
+            "section": "Greek EKAB service context",
+            "quote": "Greek service material provides operational context and coordination but does not independently authorize every international advanced intervention for every crew."
+          }
+        ],
+        "units": ["L5-03:T9", "L5-03:T10", "L5-03:T11", "L5-03:T12", "L5-03:T13", "L5-03:T14", "L5-03:T15", "L5-03:T16", "L5-03:T17", "L5-03:T18", "L5-03:T19", "L5-03:T20", "L5-03:T21", "L5-03:T22", "L5-03:T23", "L5-03:T24", "L5-03:T25", "L5-03:T26", "L5-03:T27", "L5-03:T28", "L5-03:T29"]
+      },
+      {
+        "id": "L5-04-toxicology-psychiatry-mci-competency",
+        "scope": "The 20 remaining L5-04 toxicology, behavioural-emergency and mass-casualty competency units T9–T28 were read individually. Toxidromes were treated as pattern-recognition hypotheses; antidotes, naloxone, decontamination, carbon-monoxide assessment, chemical restraint, acute agitation, METHANE and START/SALT/JumpSTART were checked against current poison-centre, CDC, RCEM and CHEMM evidence. Fixed doses, universal contraindications and triage rules were removed or source-labelled; international guidance does not independently authorize Greek/EKAB medication, restraint or MCI practice.",
+        "evidence": [
+          {
+            "url": "https://www.poison.org/articles/what-is-naloxone",
+            "section": "Poison Control naloxone guidance",
+            "quote": "Naloxone is used to reverse opioid respiratory depression; response does not remove the need for medical evaluation and observation for recurrent toxicity."
+          },
+          {
+            "url": "https://www.cdc.gov/carbon-monoxide/hcp/clinical-guidance/",
+            "section": "CDC carbon monoxide clinical guidance",
+            "quote": "Conventional pulse oximetry is not accurate when carboxyhaemoglobin is present; exposure history and clinical assessment remain important."
+          },
+          {
+            "url": "https://rcem.ac.uk/wp-content/uploads/2023/04/Mental_Health_Toolkit_April_2023_v1.pdf#page=21",
+            "section": "RCEM agitation, restraint and rapid tranquilisation",
+            "quote": "Severe agitation requires de-escalation, trained proportional restraint and monitoring; acute behavioural disturbance should prompt parallel assessment for medical and toxicological causes."
+          },
+          {
+            "url": "https://chemm.hhs.gov/incident-primer/triage/salt-triage",
+            "section": "CHEMM SALT mass-casualty triage",
+            "quote": "SALT sorts, assesses, applies lifesaving interventions and then treats/transports; categories depend on mobility, breathing, perfusion, mental status, resources and repeated assessment."
+          },
+          {
+            "url": "https://www.nremt.org/getmedia/1f27af23-e889-4edc-8041-55d1854d66ed/Paramedic-Test-Plan_1July2024.pdf",
+            "section": "NREMT clinical judgment",
+            "quote": "Recognize and analyze cues, define a hypothesis, generate solutions, take action, evaluate, and re-evaluate as the setting changes."
+          },
+          {
+            "url": "https://www.ekab.gr/drastiriotites-ipiresies-mesa/kinites-iatrikes-monades/",
+            "section": "Greek EKAB service context",
+            "quote": "Greek service material provides operational context and coordination but does not independently authorize every international advanced intervention for every crew."
+          }
+        ],
+        "units": ["L5-04:T9", "L5-04:T10", "L5-04:T11", "L5-04:T12", "L5-04:T13", "L5-04:T14", "L5-04:T15", "L5-04:T16", "L5-04:T17", "L5-04:T18", "L5-04:T19", "L5-04:T20", "L5-04:T21", "L5-04:T22", "L5-04:T23", "L5-04:T24", "L5-04:T25", "L5-04:T26", "L5-04:T27", "L5-04:T28"]
       }
     ]
   }

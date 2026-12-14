@@ -318,7 +318,7 @@ test('enimerosi goes to Ανακοινώσεις thread 5, important only, once,
   const sent = { sent: Object.fromEntries(picked.map(post => [post.id, { sentAt: now.toISOString() }])) };
   assert.deepEqual(enimerosiSelection(data, sent, now), []);
   const text = enimerosiText(picked[0]);
-  assert.match(text, /^Ενημέρωση · /);
+  assert.match(text, /<b>.+<\/b>/);
   assert.match(text, /Πηγή: /);
-  assert.match(text, /Πάμε: https:\/\//);
+  assert.doesNotMatch(text, /Πάμε: https:\/\//); assert.doesNotMatch(text, / — https:\/\//);
 });

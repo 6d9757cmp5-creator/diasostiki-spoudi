@@ -12,29 +12,25 @@
 .enimerosi-preview-open{display:none}
 
 /* Ίδια μορφή και ίδιο ύψος για κάθε κάρτα, όποιο κι αν είναι το είδος. */
-.enimerosi-card{position:relative;display:flex;flex-direction:column;height:340px;margin:0 0 14px;
-  padding:0 16px 16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--raise);
+.enimerosi-card{position:relative;display:flex;flex-direction:column;margin:0 0 12px;
+  padding:14px 16px 10px;border:1px solid var(--line);border-radius:var(--radius);background:var(--raise);
   box-shadow:var(--shadow);overflow:hidden}
 .enimerosi-card-top{display:flex;align-items:center;gap:8px;min-height:28px;margin:0 0 8px}
 .enimerosi-icon{display:grid;place-items:center;width:28px;height:28px;flex:none;border-radius:8px;
   background:var(--accent-soft);color:var(--accent)}
 .enimerosi-icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;
   stroke-linecap:round;stroke-linejoin:round}
-.enimerosi-topic{font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap;
-  overflow:hidden;text-overflow:ellipsis}
+.enimerosi-topic{font-size:13px;font-weight:600;color:var(--muted);overflow-wrap:anywhere}
 .enimerosi-pin{margin-left:auto;flex:none;font-size:12px;font-weight:600;color:var(--accent);
   background:var(--accent-soft);border-radius:999px;padding:3px 8px}
-.enimerosi-card h3{margin:0 0 6px;font-size:17px;line-height:1.3;font-weight:650;
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.enimerosi-text{margin:0;font-size:14.5px;line-height:1.45;color:var(--muted);
-  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.enimerosi-card h3{margin:0 0 6px;font-size:17px;line-height:1.3;font-weight:650;overflow-wrap:anywhere}
+.enimerosi-text{margin:0;font-size:14.5px;line-height:1.45;color:var(--muted);overflow-wrap:anywhere}
 .enimerosi-text a{color:var(--link);text-decoration:none;font-weight:550}
-.enimerosi-detail{display:flex;flex-direction:column;justify-content:center;height:48px;margin:10px 0 0;
+.enimerosi-detail{display:flex;flex-direction:column;justify-content:center;margin:10px 0 0;
   padding:7px 10px;border-radius:var(--radius-in);background:var(--surface);overflow:hidden}
-.enimerosi-detail b{font-size:13px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.enimerosi-detail span{font-size:13px;line-height:1.3;color:var(--muted);white-space:nowrap;
-  overflow:hidden;text-overflow:ellipsis}
-.enimerosi-actions{display:flex;align-items:center;gap:6px;height:44px;margin-top:auto;padding-top:8px}
+.enimerosi-detail b{font-size:13px;line-height:1.3;overflow-wrap:anywhere}
+.enimerosi-detail span{font-size:13px;line-height:1.3;color:var(--muted);overflow-wrap:anywhere}
+.enimerosi-actions{display:flex;align-items:center;gap:6px;margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
 .enimerosi-heart,.enimerosi-info{display:inline-flex;align-items:center;gap:5px;min-width:44px;height:44px;
   padding:0 8px;border:0;border-radius:var(--radius-in);background:none;color:var(--muted);
   font:inherit;font-size:14px;cursor:pointer}
@@ -55,11 +51,11 @@
 
 /* Υπολογιστής: στήλη δεξιά, μονοκόμματη από πάνω ως κάτω, χωρίς όρια. */
 @media (min-width:1101px){
-  .b-home .b-main{margin-right:352px}
-  .enimerosi{position:fixed;top:0;right:0;bottom:0;width:352px;z-index:15;overflow-y:auto;
-    overscroll-behavior:contain;background:var(--bg);padding:calc(var(--top) + 24px) 20px 32px;
+  .b-home .b-main{margin-right:336px}
+  .enimerosi{position:fixed;top:0;right:0;bottom:0;width:336px;z-index:15;overflow-y:auto;
+    overscroll-behavior:contain;background:var(--bg);padding:calc(var(--top) + 16px) 16px 32px;
     scrollbar-width:thin}
-  .enimerosi-head{position:sticky;top:calc(var(--top) + 24px);z-index:3;background:var(--bg);
+  .enimerosi-head{position:sticky;top:calc(var(--top) + 16px);z-index:3;background:var(--bg);
     padding:8px 0 12px;margin:0 0 16px;box-shadow:0 12px 12px -12px var(--bg)}
   .enimerosi-open,.enimerosi-close{display:none}
 }
@@ -71,11 +67,10 @@
 /* Κινητό και μικρή οθόνη: μικρό παράθυρο στην αρχική. */
 @media (max-width:1100px){
   .enimerosi{position:relative;margin:0 0 32px}
-  .enimerosi:not([data-open="true"]) .enimerosi-list{max-height:392px;overflow:hidden}
-  .enimerosi:not([data-open="true"]) .enimerosi-card{pointer-events:none}
-  .enimerosi:not([data-open="true"]) .enimerosi-preview-open{display:block;position:absolute;
-    left:0;right:0;top:60px;height:392px;width:100%;border:0;background:none;cursor:pointer;
-    color:var(--ink);font-size:0}
+  .enimerosi:not([data-open="true"]) .enimerosi-card:nth-child(n+4){display:none}
+  .enimerosi:not([data-open="true"]) .enimerosi-preview-open{display:block;width:100%;
+    min-height:48px;margin:4px 0 0;border:1px solid var(--line);border-radius:var(--radius-in);
+    background:var(--raise);color:var(--accent);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
   .enimerosi-preview-open:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
   .enimerosi-close{display:none}
   .enimerosi[data-open="true"]{position:fixed;inset:0;z-index:80;overflow-y:auto;
@@ -89,48 +84,21 @@
   body.enimerosi-lock{overflow:hidden}
 }
 @media (max-width:720px){
-  .enimerosi-card{height:288px;padding:15px}
+  .enimerosi-card{padding:14px 15px 10px}
   .enimerosi-time{font-size:12.5px}
 }
 @media (prefers-reduced-motion:reduce){
   .enimerosi *{transition:none!important;animation:none!important}
 }
 
-/* Κάρτα σαν ροή: χρωματιστή κορυφή ανά είδος, μεγάλο εικονίδιο, πηγή. */
-.enimerosi-hero{display:flex;align-items:center;gap:12px;margin:0 -16px 14px;padding:18px 16px;
-  color:#fff;background:linear-gradient(135deg,#0057b8,#3634a3)}
-.enimerosi-card[data-kind="event"] .enimerosi-hero{background:linear-gradient(135deg,#b25e00,#c9184a)}
-.enimerosi-card[data-kind="protocol"] .enimerosi-hero{background:linear-gradient(135deg,#0b6e7d,#0057b8)}
-.enimerosi-card[data-kind="drug"] .enimerosi-hero{background:linear-gradient(135deg,#7d2ae8,#c9184a)}
-.enimerosi-card[data-kind="question"] .enimerosi-hero{background:linear-gradient(135deg,#0b6e7d,#095e6b)}
-.enimerosi-card[data-kind="lesson"] .enimerosi-hero{background:linear-gradient(135deg,#1c7c3c,#0b6e7d)}
-.enimerosi-card[data-kind="announcement"] .enimerosi-hero{background:linear-gradient(135deg,#a85b00,#c92a1d)}
-.enimerosi-card[data-kind="diagram"] .enimerosi-hero{background:linear-gradient(135deg,#c9184a,#7d2ae8)}
-.enimerosi-hero .enimerosi-icon{width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,.22);color:#fff}
-.enimerosi-hero .enimerosi-icon svg{width:30px;height:30px}
-.enimerosi-hero-text{display:flex;flex-direction:column;gap:2px;min-width:0}
-.enimerosi-hero .enimerosi-topic{font-size:16px;font-weight:700;color:#fff;white-space:normal}
-.enimerosi-hero-source{font-size:13px;color:#fff}
-.enimerosi-hero .enimerosi-pin{background:rgba(255,255,255,.25);color:#fff}
-.enimerosi-card h3{font-size:19px}
-@media (max-width:720px){
-  /* Στο κινητό η Ενημέρωση είναι καρτέλα κάτω, όχι κουτί στην αρχική. */
-  .enimerosi:not([data-open="true"]){display:none}
-  .enimerosi[data-open="true"]{z-index:900;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
-  .enimerosi-card{height:352px}
-}
 
-/* Κανονικό feed: μεγάλη εικόνα-κορυφή, τίτλος, περίληψη, λεπτομέρεια, ενέργειες. */
-.enimerosi-hero{min-height:104px;align-items:flex-end;position:relative;overflow:hidden}
-.enimerosi-hero::after{content:"";position:absolute;right:-24px;top:-24px;width:130px;height:130px;
-  border-radius:50%;background:rgba(255,255,255,.16)}
-.enimerosi-hero .enimerosi-icon{width:64px;height:64px;border-radius:18px;z-index:1}
-.enimerosi-hero .enimerosi-icon svg{width:38px;height:38px}
-.enimerosi-hero-text{z-index:1;padding-bottom:4px}
-.enimerosi-hero .enimerosi-topic{font-size:17px;letter-spacing:.01em}
-.enimerosi-card h3{font-size:20px;line-height:1.25}
-.enimerosi-text{font-size:15px;line-height:1.5;-webkit-line-clamp:4}
-.enimerosi-detail{border-left:4px solid var(--accent)}
-.enimerosi-actions{border-top:1px solid var(--line)}
-.enimerosi-card{height:392px;border-radius:20px}
-@media (max-width:720px){.enimerosi-card{height:404px}.enimerosi-hero{min-height:116px}}
+/* Συμπαγής κάρτα feed, ίδια γλώσσα με τη σελίδα. */
+.enimerosi-head{background:var(--bg);border-bottom:1px solid var(--line);padding-bottom:10px}
+.enimerosi-figure{margin:12px 0 0}
+.enimerosi-figure img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;
+  border-radius:var(--radius-in);background:var(--surface)}
+.enimerosi-figure figcaption{margin-top:6px;font-size:12.5px;color:var(--muted)}
+.enimerosi-detail{border-left:3px solid var(--accent)}
+@media (max-width:720px){
+  .enimerosi[data-open="true"]{z-index:900;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+}

@@ -288,6 +288,130 @@
       },
       "importance": "normal",
       "telegram": false
+    },
+    {
+      "id": "ecdc-anapnefstikoi-ioi-2026-w49",
+      "topic": "Επιδημίες / λοιμώξεις",
+      "kind": "news",
+      "title": "ECDC: άνοδος γρίπης και αναπνευστικών ιών στην Ευρώπη",
+      "text": "Η δραστηριότητα γρίπης ανεβαίνει στις περισσότερες χώρες ΕΕ/ΕΟΧ, η COVID-19 μένει αυξημένη και ο RSV αυξάνεται σταδιακά, κυρίως σε παιδιά 0–4 ετών, σύμφωνα με το {source}.",
+      "publishedAt": "2026-12-11",
+      "source": {
+        "name": "ECDC",
+        "url": "https://www.ecdc.europa.eu/en/publications-data/weekly-respiratory-virus-update-week-49-december-2026"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.ecdc.europa.eu/en/publications-data/weekly-respiratory-virus-update-week-49-december-2026"
+      },
+      "importance": "high",
+      "telegram": true,
+      "detail": {
+        "label": "Εβδομάδα 49/2026",
+        "value": "Γρίπη ↑ · COVID-19 αυξημένη · RSV σταδιακή άνοδος"
+      }
+    },
+    {
+      "id": "who-trauma-kits-oukraia-2026",
+      "topic": "Μαζικές απώλειες",
+      "kind": "news",
+      "title": "ΠΟΥ: πάνω από 1.100 κιτ τραύματος σε νοσοκομεία της Ουκρανίας",
+      "text": "Ο {source} παραδίδει κιτ τραύματος και επείγουσας χειρουργικής σε βασικές δομές υγείας, για περίθαλψη πάνω από 27.000 τραυματιών σε συμβάντα μαζικών απωλειών.",
+      "publishedAt": "2026-12-11",
+      "source": {
+        "name": "ΠΟΥ",
+        "url": "https://www.who.int/europe/news/item/11-12-2026-who-delivers-trauma-kits-to-support-hospitals-in-ukraine-amid-a-sharp-rise-in-civilian-casualties"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.who.int/europe/news/item/11-12-2026-who-delivers-trauma-kits-to-support-hospitals-in-ukraine-amid-a-sharp-rise-in-civilian-casualties"
+      },
+      "importance": "normal",
+      "telegram": false,
+      "detail": {
+        "label": "Κιτ τραύματος",
+        "value": "Κάθε τυπικό κιτ στηρίζει 25 νοσηλευόμενους τραυματίες"
+      }
+    },
+    {
+      "id": "moh-tep-eyaggelismos-2026",
+      "topic": "ΕΣΥ / νοσοκομεία",
+      "kind": "news",
+      "title": "Εγκαίνια νέου ΤΕΠ στον «Ευαγγελισμό»",
+      "text": "Το πλήρως ανακαινισμένο Τμήμα Επειγόντων Περιστατικών του Γ.Ν.Α. «Ο Ευαγγελισμός – Πολυκλινική» εγκαινιάστηκε στις 10 Δεκεμβρίου 2026, σύμφωνα με το {source}.",
+      "publishedAt": "2026-12-10",
+      "source": {
+        "name": "Υπουργείο Υγείας",
+        "url": "https://www.moh.gov.gr/articles/ministry/grafeio-typoy/press-releases/15038-egkainia-toy-neoy-tmhmatos-epeigontwn-peristatikwn-toy-g-n-a-laquo-o-eyaggelismos-raquo"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.moh.gov.gr/articles/ministry/grafeio-typoy/press-releases/15038-egkainia-toy-neoy-tmhmatos-epeigontwn-peristatikwn-toy-g-n-a-laquo-o-eyaggelismos-raquo"
+      },
+      "importance": "normal",
+      "telegram": false
+    },
+    {
+      "id": "ekab-erasmus-era-2026",
+      "topic": "Εκπαίδευση ΕΚΑΒ / ΚΕΚ",
+      "kind": "event",
+      "title": "Διασώστες ΣΑΕΚ ΕΚΑΒ σε εκπαίδευση στη Γερμανία με Erasmus+",
+      "text": "Εννέα εκπαιδευόμενοι διασώστες από Θεσσαλονίκη και Ηράκλειο εκπαιδεύτηκαν στο Ανόβερο σε προνοσοκομειακή φροντίδα, τραύμα, διάσωση και τηλεϊατρική, σύμφωνα με το {source}.",
+      "publishedAt": "2026-09-17",
+      "source": {
+        "name": "ΕΚΑΒ",
+        "url": "https://www.ekab.gr/files/2026/09/PRESS-RELEASE-ERASMUS.pdf"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.ekab.gr/files/2026/09/PRESS-RELEASE-ERASMUS.pdf"
+      },
+      "importance": "normal",
+      "telegram": false,
+      "detail": {
+        "label": "Έργο ERA",
+        "value": "21 Σεπτεμβρίου – 2 Οκτωβρίου 2026, Ανόβερο"
+      }
+    },
+    {
+      "id": "aha-guidelines-2025",
+      "topic": "Οδηγίες AHA",
+      "kind": "protocol",
+      "title": "Οδηγίες AHA 2025: πνιγμονή, οπιοειδή και αλυσίδα επιβίωσης",
+      "text": "Η πρώτη πλήρης αναθεώρηση από το 2020 φέρνει νέα καθοδήγηση για πνιγμονή και ύποπτη υπερδοσολογία οπιοειδών και μία ενιαία αλυσίδα επιβίωσης, σύμφωνα με την {source}.",
+      "publishedAt": "2025-10-22",
+      "source": {
+        "name": "AHA",
+        "url": "https://newsroom.heart.org/news/updated-cpr-guidelines-tackle-choking-response-opioid-related-emergencies-and-a-revised-chain-of-survival"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://newsroom.heart.org/news/updated-cpr-guidelines-tackle-choking-response-opioid-related-emergencies-and-a-revised-chain-of-survival"
+      },
+      "importance": "normal",
+      "telegram": false,
+      "detail": {
+        "label": "Αλλαγές",
+        "value": "5 χτυπήματα πλάτης + 5 κοιλιακές ωθήσεις στην πνιγμονή"
+      }
+    },
+    {
+      "id": "ema-farmakeftiki-nomothesia-2026",
+      "topic": "Φάρμακα",
+      "kind": "news",
+      "title": "EMA: νέα φαρμακευτική νομοθεσία ΕΕ, ισχυρότερα εργαλεία για ελλείψεις",
+      "text": "Η νομοθεσία εκσυγχρονίζει ανάπτυξη και έγκριση φαρμάκων, με ισχυρότερη πρόληψη ελλείψεων και κίνητρα κατά της μικροβιακής αντοχής, σύμφωνα με τον {source}.",
+      "publishedAt": "2026-12-03",
+      "source": {
+        "name": "EMA",
+        "url": "https://www.ema.europa.eu/en/news/ema-welcomes-publication-new-eu-pharmaceutical-legislation"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.ema.europa.eu/en/news/ema-welcomes-publication-new-eu-pharmaceutical-legislation"
+      },
+      "importance": "normal",
+      "telegram": false
     }
   ]
 }

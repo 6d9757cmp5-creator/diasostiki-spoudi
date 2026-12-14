@@ -49,6 +49,9 @@ jobs:
           badge vitals 'Ζωτικά σημεία' 'Labs and appearance rules in Chromium'
           badge handover 'Παράδοση ασθενούς' 'Labs and appearance rules in Chromium'
           badge skills 'Ακρόαση και δεξιότητες' 'Skills labs on the Safari engine (WebKit)'
+          badge pages 'Σελίδες' 'Every page opens without JavaScript errors'
+          badge chromium 'Chromium' 'Labs and appearance rules in Chromium'
+          badge safari 'Safari' 'Skills labs on the Safari engine (WebKit)'
           cat "$RUNNER_TEMP"/out/badges/*.json
       - name: Update the separate badge branch (never main)
         env:

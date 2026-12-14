@@ -10,7 +10,7 @@
   <g font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif"><style>@keyframes run { 0% { transform: translateY(0); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateY(140px); opacity: 0; } }</style>
   <line x1="36" y1="42" x2="36" y2="182" stroke="#d0d7de" stroke-width="2" stroke-dasharray="4 6"/>
   <circle class="dot" cx="36" cy="42" r="4" fill="#1a7f37"/>
-  <g class="step" style="animation-delay:0s"><circle cx="36" cy="42" r="18" fill="#1a7f37" stroke="#1a7f37" stroke-width="1.5"/><text x="36" y="48" text-anchor="middle" font-size="16" font-weight="800" fill="#ffffff">1</text>
+  <g class="step" style="animation-delay:0s"><circle cx="36" cy="42" r="18" fill="#f6f8fa" stroke="#1a7f37" stroke-width="1.5"/><text x="36" y="48" text-anchor="middle" font-size="16" font-weight="800" fill="#1a7f37">1</text>
       <text x="70" y="39" font-size="15" font-weight="700" fill="#1f2328">Open the app</text>
       <text x="70" y="59" font-size="12.5" fill="#59636e">In the browser, no account</text></g>
   <g class="step" style="animation-delay:0.15s"><circle cx="36" cy="112" r="18" fill="#f6f8fa" stroke="#1a7f37" stroke-width="1.5"/><text x="36" y="118" text-anchor="middle" font-size="16" font-weight="800" fill="#1a7f37">2</text>

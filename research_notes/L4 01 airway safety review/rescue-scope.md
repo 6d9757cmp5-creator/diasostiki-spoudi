@@ -72,7 +72,7 @@ Airway rescue must account for the cause of failure: blood/vomit/secretions, fac
 - The accessible WHO protocol resource is a general operational template and does not define the Greek EKAB medication/device list or exact surgical-airway technique. The project must defer device choice, medications and procedure authorization to current EKAB/Greek law, medical direction and local SOP.
 - No authoritative public Greek source located in this search fully specifies airway management in maxillofacial trauma, suspected cervical-spine injury, aspiration or paediatric difficult airway for all EKAB crew types. These must remain explicit local-verification items.
 
-## 4. Human factors, quality oversight, training and clinical governance
+### 4. Human factors, quality oversight, training and clinical governance
 
 ### Takeaway
 Airway safety is a system property. RSI/DAAM and invasive rescue require documented education, supervised competency, performance measurement, continuing practice, equipment readiness, medical oversight and quality improvement. Team communication, role assignment, closed-loop confirmation, cognitive forcing against fixation and a shared rescue plan are required learning outcomes.
@@ -96,7 +96,7 @@ Airway safety is a system property. RSI/DAAM and invasive rescue require documen
 - The accessible sources do not provide EKAB-specific audit thresholds, named medical-control pathways, required simulation frequency or a public national definition of paramedic-level first-pass success. These must be confirmed from current EKAB SOPs, Greek legislation, medical director policy and local training governance.
 - No independent Greek clinician sign-off was obtained for this research note. It is a source review and curriculum-design input, not authorization to perform invasive procedures.
 
-## 5. Unit map T23–T27 and scope boundaries
+### 5. Unit map T23–T27 and scope boundaries
 
 ### Takeaway
 The five units should be balanced at the same academic level and should teach recognition, mechanism, assessment, rescue sequence, complications, human factors, documentation and competency assessment. The curriculum can teach the international evidence and simulation decision-making, but every invasive procedure, medication, device and provider-level claim must be labelled as subject to current Greek EKAB protocol, applicable law, medical direction, credentialing and local equipment.

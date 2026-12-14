@@ -14686,6 +14686,48 @@
           }
         ],
         "units": ["L4-03:T9", "L4-03:T10", "L4-03:T11", "L4-03:T12", "L4-03:T13", "L4-03:T14", "L4-03:T15", "L4-03:T16", "L4-03:T17", "L4-03:T18", "L4-03:T19", "L4-03:T20", "L4-03:T21", "L4-03:T22", "L4-03:T23", "L4-03:T24", "L4-03:T25", "L4-03:T26", "L4-03:T27", "L4-03:T28"]
+      },
+      {
+        "id": "L4-04-als-defibrillation-pacing-competency",
+        "scope": "The 20 remaining L4-04 ALS, defibrillation, refractory VF, post-ROSC, synchronized cardioversion, bradycardia, transcutaneous pacing, pediatric energy, medication-safety, documentation, OSCE, and Greek-scope competency units T9–T28 were read individually. Claims were normalized as rhythm-, perfusion-, device-, protocol-, and scope-dependent decisions. RCUK/ERC and AHA/AAP support the educational algorithms; NHTSA/NREMT support competency and clinical judgment; none independently authorizes Greek EKAB practice.",
+        "evidence": [
+          {
+            "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines",
+            "section": "RCUK/ERC Adult ALS 2025",
+            "quote": "Prioritize high-quality CPR, prompt defibrillation for VF/pVT, adrenaline timing by rhythm, and rhythm- and stability-dependent electrical treatment."
+          },
+          {
+            "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/post-resuscitation-care-guidelines",
+            "section": "RCUK post-resuscitation care 2025",
+            "quote": "After ROSC, use ABCDE, reliable oxygenation and ventilation monitoring, haemodynamic support, ECG/cause assessment and temperature management with source-labelled targets."
+          },
+          {
+            "url": "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-advanced-life-support",
+            "section": "AHA Adult Advanced Life Support 2025",
+            "quote": "Electrical therapy, refractory VF strategies and antiarrhythmic decisions depend on rhythm, patient status, evidence boundaries and the treating system."
+          },
+          {
+            "url": "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/pediatric-advanced-life-support/",
+            "section": "AHA/AAP Pediatric Advanced Life Support 2025",
+            "quote": "Pediatric arrest defibrillation and cardioversion use weight- and rhythm-dependent pathways distinct from adult algorithms."
+          },
+          {
+            "url": "https://nremt.org/getmedia/1f27af23-e889-4edc-8041-55d1854d66ed/Paramedic-Test-Plan_1July2024.pdf",
+            "section": "Paramedic clinical judgment",
+            "quote": "Recognize and analyze cues, define a hypothesis, generate solutions, take action, evaluate, and re-evaluate as the setting changes."
+          },
+          {
+            "url": "https://www.ems.gov/assets/Paramedic_Instructional_Guidelines.pdf",
+            "section": "NHTSA paramedic competency",
+            "quote": "Paramedic education includes defibrillation, cardioversion, pacing, medication safety, monitoring, reassessment and communication; education standards do not replace local scope or medical control."
+          },
+          {
+            "url": "https://www.ekab.gr/drastiriotites-ipiresies-mesa/kinites-iatrikes-monades/",
+            "section": "Greek/EKAB service context",
+            "quote": "Public EKAB service material establishes operational context and coordination but does not by itself authorize every advanced intervention for every ambulance crew."
+          }
+        ],
+        "units": ["L4-04:T9", "L4-04:T10", "L4-04:T11", "L4-04:T12", "L4-04:T13", "L4-04:T14", "L4-04:T15", "L4-04:T16", "L4-04:T17", "L4-04:T18", "L4-04:T19", "L4-04:T20", "L4-04:T21", "L4-04:T22", "L4-04:T23", "L4-04:T24", "L4-04:T25", "L4-04:T26", "L4-04:T27", "L4-04:T28"]
       }
     ]
   }

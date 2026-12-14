@@ -144,7 +144,7 @@ export function bootEnimerosi(root = document.querySelector('[data-enimerosi]'))
     const top = el('div', 'enimerosi-card-top');
     top.append(svgIcon(ICONS[post.kind] || ICONS.news));
     top.append(el('span', 'enimerosi-topic', post.topic));
-    if (isPinned(post)) top.append(el('span', 'enimerosi-pin', '📌 Σημαντικό'));
+    if (isPinned(post)) top.append(el('span', 'enimerosi-pin', 'Σημαντικό'));
     article.append(top);
 
     article.append(el('h3', '', post.title));

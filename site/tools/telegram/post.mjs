@@ -619,8 +619,8 @@ async function main() {
       say(`Ενημέρωση (thread ${topics.enimerosi}) · ${post.id}`, text);
       if (dry || !ready) continue;
       const posted = await send('enimerosi', 'sendMessage', {
-        text, reply_markup: openButton('Πάμε', absoluteUrl(post.action.url)),
-        link_preview_options: { is_disabled: true }
+        text, parse_mode: 'HTML', reply_markup: openButton('Πάμε', absoluteUrl(post.action.url)),
+        link_preview_options: { url: absoluteUrl(post.source.url), prefer_large_media: true, show_above_text: true }
       });
       if (!posted) return;
       state.sent[post.id] = { sentAt: new Date().toISOString(), messageId: posted.message_id };

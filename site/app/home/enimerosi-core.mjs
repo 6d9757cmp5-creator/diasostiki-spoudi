@@ -261,17 +261,22 @@ export const absoluteUrl = value =>
   INTERNAL_RE.test(value) ? SITE_URL + value : value;
 
 /** Same post, Telegram shape: label, title, short text, detail, source, «Πάμε». */
+const escHtml = s => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+const KIND_EMOJI = { event: '🚑', news: '📰', protocol: '📋', announcement: '📣', drug: '💊', question: '❓', lesson: '🎓', diagram: '🫀' };
+/* Κάρτα feed στο Telegram: ετικέτα, τίτλος, κείμενο, λεπτομέρεια, πηγή με όνομα.
+   Κανένα γυμνό link στο κείμενο· το «Πάμε» είναι κουμπί και η φωτογραφία έρχεται
+   από την προεπισκόπηση της πηγής πάνω από το κείμενο. */
 export function telegramText(post) {
-  const text = post.text.replaceAll('{source}', post.source.name);
+  const text = escHtml(post.text).replaceAll('{source}',
+    `<a href="${escHtml(absoluteUrl(post.source.url))}">${escHtml(post.source.name)}</a>`);
   return [
-    'Ενημέρωση · ' + post.topic,
+    `${KIND_EMOJI[post.kind] || '📰'} <b>${escHtml(post.topic)}</b>`,
     '',
-    post.title,
+    `<b>${escHtml(post.title)}</b>`,
     '',
     text,
     '',
-    post.detail.label + ': ' + post.detail.value,
-    'Πηγή: ' + post.source.name + ' — ' + absoluteUrl(post.source.url),
-    'Πάμε: ' + absoluteUrl(post.action.url)
+    `<blockquote>${escHtml(post.detail.label)}: ${escHtml(post.detail.value)}</blockquote>`,
+    `Πηγή: <a href="${escHtml(absoluteUrl(post.source.url))}">${escHtml(post.source.name)}</a>`
   ].join('\n').slice(0, 4096);
 }

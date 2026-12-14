@@ -68,3 +68,9 @@ test('a same-origin local preview works without a repository path prefix', () =>
   const { elements } = loadAssets('http://127.0.0.1:8799/index.html', 'http://127.0.0.1:8799/updates.js');
   assert.equal(elements.find(e => e.dataset.ekabGlobalTools === '').href, 'http://127.0.0.1:8799/styles/global-tools.css?v=27.1.130');
 });
+
+test('the built-in version matches version.json', () => {
+  const site = existsSync(new URL('../../version.json', import.meta.url)) ? new URL('../../version.json', import.meta.url) : new URL('./version.json', import.meta.url);
+  const { version } = JSON.parse(readFileSync(site, 'utf8'));
+  assert.equal(script.match(/const CURRENT='([^']+)'/)[1], version, 'Update CURRENT in app/ui/updates.js together with version.json');
+});

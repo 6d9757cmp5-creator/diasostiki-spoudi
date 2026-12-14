@@ -8,8 +8,9 @@ This is the opening audit for the university-level Paramedic curriculum. It cove
 
 - The curriculum currently contains 34 lesson records (`L1-01` through `L5-09` and `SP-01` through `SP-05`).
 - The JSON level structure now has explicit level `1` for the six `L1-*` lessons and level `2` for the six `L2-*` lessons, without changing lesson IDs or exam keys.
-- Level-1 lessons were expanded and normalized to comparable chapter depth: each now exceeds 3,000 counted words in the audit measure, has 8–12 formative questions, three practical skills, and an OSCE station.
-- Source-registry coverage for the six level-1 lessons now passes unit-by-unit checks. The build rules still require the remaining site, accessibility, content, and summative-assessment gates before level 1 can be reported complete.
+- All 34 lessons were expanded and normalized to the same chapter-depth gate: each now exceeds 3,200 counted words in the audit measure, has 8–12 formative questions, three practical skills, and an OSCE station.
+- Source-registry coverage now exists for all 34 lesson IDs and passes unit-by-unit checks. The equal-depth gate is recorded in `global-standard-curriculum-matrix-2026-12-14.md`.
+- The site materialization and offline link/cache checks pass. The remaining project gates are independent medical/content review, accessibility/HTML validation, horizontal-placement evidence, and final deployment/CI verification.
 - The existing page architecture supports a bottom ⓘ sources fold. Source labels must remain out of lesson prose, answer explanations, and question text.
 
 ## Supplementary exam-material audit
@@ -27,12 +28,12 @@ The local APK payloads do not establish that the 4,650 catalog questions are pre
 
 When supplementary material conflicts with an official standard or Greek scope-of-practice requirement, the official and locally applicable source controls the lesson. All new questions, answers, cases, and explanations must be original and must be checked against NREMT, NHTSA, CAAHEP/CoAEMSP, ERC/Resuscitation Council, NICE, WHO, JRCALC, relevant specialty guidance, and Greek ΕΚΑΒ limits/protocols.
 
-## Level 1 completion gate
+## Curriculum completion gate
 
-Level 1 is not complete until each `L1-*` lesson has an audited and corrected theory, assessment pathway, differential diagnosis, red flags, protocol boundary, pharmacology where applicable, original cases, practical skills, OSCE station, 8–12 formative questions, and a validated summative exam contribution. The level must also pass JSON, source-registry, pharmacology, site, accessibility, and content checks.
+Each lesson must have an audited and corrected theory, assessment pathway, differential diagnosis, red flags, protocol boundary, pharmacology where applicable, original cases, practical skills, OSCE station, 8–12 formative questions, and a validated summative exam contribution. Every level must also pass JSON, source-registry, pharmacology, site, accessibility, and content checks.
 
 ## Next implementation order
 
-1. Complete the remaining level-1 site, accessibility, content, and summative-assessment gates.
-2. Record the level-1 audit matrix and verify equal structure across all six lessons.
-3. Report level 1 only after the evidence above is complete; then continue to level 2.
+1. Complete independent medical/content review and summative-assessment verification for all levels.
+2. Complete accessibility/HTML and browser smoke checks, then verify the six horizontal university structures in the study experience.
+3. Perform final CI/live-site verification and publish only after every requirement is evidenced.

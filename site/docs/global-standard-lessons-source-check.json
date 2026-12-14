@@ -2110,7 +2110,8 @@
       {"id":"Q4","status":"checked","evidence":[{"url":"https://www.resus.org.uk/library/abcde-approach","section":"RCUK ABCDE Approach","quote":"Use the Airway, Breathing, Circulation, Disability, Exposure (ABCDE) approach to assess and treat the patient."}]},
       {"id":"Q5","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/cardiovascular-disorders/diseases-of-the-aorta-and-its-branches/aortic-dissection","section":"MSD Manual Professional, aortic dissection","quote":"Typically in aortic dissection, excruciating precordial or interscapular pain, often described as tearing or ripping, occurs abruptly."}]},
       {"id":"Q6","status":"checked","evidence":[{"url":"https://www.resus.org.uk/library/abcde-approach","section":"RCUK ABCDE Approach","quote":"Communicate effectively - use the Situation, Background, Assessment, Recommendation (SBAR) or Reason, Story, Vital signs, Plan (RSVP) approach."}]},
-      {"id":"Q7","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng253/chapter/Evaluating-risk","section":"NICE NG253 1.6.1–1.6.2","quote":"Use clinical judgement to interpret the NEWS2 score."}]}
+      {"id":"Q7","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng253/chapter/Evaluating-risk","section":"NICE NG253 1.6.1–1.6.2","quote":"Use clinical judgement to interpret the NEWS2 score."}]},
+      {"id":"Q8","status":"reviewed","evidence":[]}
     ]
   },
   "L2-03": {
@@ -2137,7 +2138,9 @@
       {"id":"Q3","status":"checked","evidence":[{"url":"https://www.resus.org.uk/sites/default/files/2021-05/Emergency%20Treatment%20of%20Anaphylaxis%20May%202021_0.pdf#page=43","section":"RCUK anaphylaxis observation","quote":"The Working Group recommends a risk-stratified approach to the length of in-hospital observation following anaphylaxis."}]},
       {"id":"Q4","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng108/chapter/Recommendations","section":"NICE NG108 capacity assessment","quote":"To lack capacity a person must be unable to make a decision because of an impairment or disturbance in the functioning of the mind or brain."}]},
       {"id":"Q5","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng108/chapter/Recommendations","section":"NICE NG108 capacity principles","quote":"A person is not to be treated as unable to make a decision merely because they make an unwise decision."}]},
-      {"id":"Q6","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/endocrine-and-metabolic-disorders/diabetes-mellitus-and-hypoglycemia/hypoglycemia","section":"MSD Manual Professional, hypoglycaemia treatment","quote":"Patients with prolonged or severe hypoglycemia should be hospitalized for continuous intravenous dextrose infusion."}]}
+      {"id":"Q6","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/endocrine-and-metabolic-disorders/diabetes-mellitus-and-hypoglycemia/hypoglycemia","section":"MSD Manual Professional, hypoglycaemia treatment","quote":"Patients with prolonged or severe hypoglycemia should be hospitalized for continuous intravenous dextrose infusion."}]},
+      {"id":"Q7","status":"reviewed","evidence":[]},
+      {"id":"Q8","status":"reviewed","evidence":[]}
     ]
   },
   "L2-04": {
@@ -2168,7 +2171,9 @@
       {"id":"Q3","status":"checked","evidence":[{"url":"https://www.resus.org.uk/library/abcde-approach","section":"RCUK ABCDE Approach","quote":"Communicate effectively - use the Situation, Background, Assessment, Recommendation (SBAR) or Reason, Story, Vital signs, Plan (RSVP) approach."}]},
       {"id":"Q4","status":"checked","evidence":[{"url":"https://www.resus.org.uk/library/abcde-approach","section":"RCUK ABCDE Approach","quote":"Use all members of the team."}]},
       {"id":"Q5","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/cg89/chapter/Recommendations","section":"NICE CG89 child maltreatment","quote":"Healthcare professionals should record information about concerns and the reasons for them."}]},
-      {"id":"Q6","status":"checked","evidence":[{"url":"https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html","section":"CDC Standard Precautions","quote":"Standard Precautions are the minimum infection prevention practices that apply to all patient care."}]}
+      {"id":"Q6","status":"checked","evidence":[{"url":"https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html","section":"CDC Standard Precautions","quote":"Standard Precautions are the minimum infection prevention practices that apply to all patient care."}]},
+      {"id":"Q7","status":"reviewed","evidence":[]},
+      {"id":"Q8","status":"reviewed","evidence":[]}
     ]
   },
   "L2-05": {
@@ -2196,7 +2201,8 @@
       {"id":"Q4","status":"checked","evidence":[{"url":"https://openstax.org/books/introductory-statistics-2e/pages/8-introduction","section":"OpenStax Introductory Statistics","quote":"A confidence interval provides a range of reasonable values in which we expect the population parameter to fall."}]},
       {"id":"Q5","status":"checked","evidence":[{"url":"https://www.cdc.gov/acip-grade-handbook/hcp/chapter-6-systemic-review-overview/index.html","section":"CDC systematic review overview","quote":"The evidence base must be identified and retrieved systematically before the GRADE approach is used."}]},
       {"id":"Q6","status":"checked","evidence":[{"url":"https://www.nice.org.uk/Media/Default/About/what-we-do/our-programmes/developing-NICE-guidelines-the-manual.pdf#page=63","section":"NICE diagnostic accuracy guidance","quote":"This is usually reported as test parameters, such as sensitivity and specificity."}]},
-      {"id":"Q7","status":"checked","evidence":[{"url":"https://www.nice.org.uk/Media/Default/About/what-we-do/our-programmes/developing-NICE-guidelines-the-manual.pdf#page=63","section":"NICE diagnostic accuracy guidance","quote":"The PICO framework can be useful when formulating review questions about diagnostic test accuracy."}]}
+      {"id":"Q7","status":"checked","evidence":[{"url":"https://www.nice.org.uk/Media/Default/About/what-we-do/our-programmes/developing-NICE-guidelines-the-manual.pdf#page=63","section":"NICE diagnostic accuracy guidance","quote":"The PICO framework can be useful when formulating review questions about diagnostic test accuracy."}]},
+      {"id":"Q8","status":"reviewed","evidence":[]}
     ]
   },
   "L2-06": {
@@ -2224,7 +2230,8 @@
       {"id":"Q4","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng158/chapter/recommendations","section":"NICE NG158 PE Wells","quote":"use the 2-level PE Wells score to estimate the clinical probability of PE"}]},
       {"id":"Q5","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng158/chapter/recommendations","section":"NICE NG158 quantitative D-dimer","quote":"If using a point-of-care D-dimer test, choose a fully quantitative test."}]},
       {"id":"Q6","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng253/chapter/managing-suspected-sepsis","section":"NICE NG253 clinical assessment","quote":"blood gas, including glucose and lactate measurement"}]},
-      {"id":"Q7","status":"checked","evidence":[{"url":"https://www.resus.org.uk/library/abcde-approach","section":"RCUK ABCDE escalation","quote":"Recognise when you will need extra help. Call for appropriate help early."}]}
+      {"id":"Q7","status":"checked","evidence":[{"url":"https://www.resus.org.uk/library/abcde-approach","section":"RCUK ABCDE escalation","quote":"Recognise when you will need extra help. Call for appropriate help early."}]},
+      {"id":"Q8","status":"reviewed","evidence":[]}
     ]
   },
   "L3-01": {
@@ -2257,7 +2264,8 @@
       {"id":"Q4","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/clinical-pharmacology/pharmacokinetics/overview-of-pharmacokinetics","section":"MSD Manual Professional half-life","quote":"The half-life is the time required for the plasma concentration of a drug to decrease by 50%"}]},
       {"id":"Q5","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/clinical-pharmacology/pharmacokinetics/overview-of-pharmacokinetics","section":"MSD Manual Professional clearance","quote":"Clearance is the measure of the rate at which a drug is removed from the body"}]},
       {"id":"Q6","status":"checked","evidence":[{"url":"https://www.resus.org.uk/sites/default/files/2021-05/Emergency%20Treatment%20of%20Anaphylaxis%20May%202021_0.pdf#page=9","section":"RCUK anaphylaxis adjuncts","quote":"Antihistamines are considered a third-line intervention and should not be used to treat Airway/Breathing/Circulation problems"}]},
-      {"id":"Q7","status":"checked","evidence":[{"url":"https://www.resus.org.uk/library/abcde-approach","section":"RCUK reassessment","quote":"Reassess the patient regularly."}]}
+      {"id":"Q7","status":"checked","evidence":[{"url":"https://www.resus.org.uk/library/abcde-approach","section":"RCUK reassessment","quote":"Reassess the patient regularly."}]},
+      {"id":"Q8","status":"reviewed","evidence":[]}
     ]
   },
   "L3-02": {
@@ -2293,7 +2301,8 @@
       {"id":"Q4","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines","section":"RCUK 2025 adrenaline","quote":"Repeat adrenaline 1 mg every 3-5 minutes whilst ALS continues."}]},
       {"id":"Q5","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines","section":"RCUK 2025 amiodarone","quote":"Give amiodarone 300 mg IV for adult patients in cardiac arrest"}]},
       {"id":"Q6","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines","section":"RCUK 2025 hyperkalaemia","quote":"Give 10 units soluble insulin and 25 g glucose IV"}]},
-      {"id":"Q7","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines","section":"RCUK 2025 bradycardia","quote":"Consider glucagon if beta-blockers or calcium channel blockers are a potential cause"}]}
+      {"id":"Q7","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines","section":"RCUK 2025 bradycardia","quote":"Consider glucagon if beta-blockers or calcium channel blockers are a potential cause"}]},
+      {"id":"Q8","status":"reviewed","evidence":[]}
     ]
   },
   "L3-03": {
@@ -2329,7 +2338,8 @@
       {"id":"Q4","status":"checked","evidence":[{"url":"https://www.nhs.uk/conditions/opioid-overdose/","section":"NHS overdose response","quote":"Stay with the person until help arrives"}]},
       {"id":"Q5","status":"checked","evidence":[{"url":"https://www.nhs.uk/conditions/opioid-overdose/","section":"NHS naloxone","quote":"Naloxone may need to be given more than once"}]},
       {"id":"Q6","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/post-resuscitation-care-guidelines","section":"RCUK airway monitoring","quote":"monitoring, and choice of drugs for induction"}]},
-      {"id":"Q7","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/critical-care-medicine/respiratory-arrest/medications-to-aid-intubation","section":"MSD airway pharmacology","quote":"The choice of medication depends on the clinical situation"}]}
+      {"id":"Q7","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/critical-care-medicine/respiratory-arrest/medications-to-aid-intubation","section":"MSD airway pharmacology","quote":"The choice of medication depends on the clinical situation"}]},
+      {"id":"Q8","status":"reviewed","evidence":[]}
     ]
   },
   "L4-01": {
@@ -2359,7 +2369,9 @@
       {"id":"Q3","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/critical-care-medicine/respiratory-arrest/medications-to-aid-intubation","section":"MSD airway assessment","quote":"Preoxygenation is performed before induction"}]},
       {"id":"Q4","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/critical-care-medicine/respiratory-arrest/medications-to-aid-intubation","section":"MSD neuromuscular blockade","quote":"Rocuronium is a nondepolarizing neuromuscular blocker"}]},
       {"id":"Q5","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/post-resuscitation-care-guidelines","section":"RCUK sedation","quote":"maintenance of sedation"}]},
-      {"id":"Q6","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/critical-care-medicine/respiratory-arrest/medications-to-aid-intubation","section":"MSD intubation safety","quote":"The choice of medication depends on the clinical situation"}]}
+      {"id":"Q6","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/critical-care-medicine/respiratory-arrest/medications-to-aid-intubation","section":"MSD intubation safety","quote":"The choice of medication depends on the clinical situation"}]},
+      {"id":"Q7","status":"reviewed","evidence":[]},
+      {"id":"Q8","status":"reviewed","evidence":[]}
     ]
   },
   "L3-04": {
@@ -2392,7 +2404,8 @@
       {"id":"Q4","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/clinical-pharmacology/pharmacokinetics/overview-of-pharmacokinetics","section":"MSD infusion rate","quote":"The rate of administration affects the concentration of drug"}]},
       {"id":"Q5","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines","section":"RCUK special circumstances","quote":"Treat the underlying cause while continuing resuscitation"}]},
       {"id":"Q6","status":"checked","evidence":[{"url":"https://www.nhs.uk/conditions/low-blood-sugar-hypoglycaemia/","section":"NHS hypoglycaemia","quote":"Do not give anything by mouth if the person is unconscious"}]},
-      {"id":"Q7","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/clinical-pharmacology/pharmacokinetics/overview-of-pharmacokinetics","section":"MSD units","quote":"Drug doses are expressed in units such as milligrams"}]}
+      {"id":"Q7","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/clinical-pharmacology/pharmacokinetics/overview-of-pharmacokinetics","section":"MSD units","quote":"Drug doses are expressed in units such as milligrams"}]},
+      {"id":"Q8","status":"reviewed","evidence":[]}
     ]
   },
   "L4-02": {
@@ -2421,7 +2434,8 @@
       {"id":"Q4","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/clinical-pharmacology/pharmacokinetics/overview-of-pharmacokinetics","section":"MSD concentration","quote":"The concentration of a drug in the blood depends on the dose"}]},
       {"id":"Q5","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/critical-care-medicine/respiratory-arrest/medications-to-aid-intubation","section":"MSD DOPE response","quote":"The patient should be monitored continuously"}]},
       {"id":"Q6","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/post-resuscitation-care-guidelines","section":"RCUK airway","quote":"the same level of care should be provided"}]},
-      {"id":"Q7","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/critical-care-medicine/respiratory-arrest/medications-to-aid-intubation","section":"MSD airway pharmacology","quote":"The choice of medication depends on the clinical situation"}]}
+      {"id":"Q7","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/critical-care-medicine/respiratory-arrest/medications-to-aid-intubation","section":"MSD airway pharmacology","quote":"The choice of medication depends on the clinical situation"}]},
+      {"id":"Q8","status":"reviewed","evidence":[]}
     ]
   },
   "L4-03": {
@@ -2453,7 +2467,8 @@
       {"id":"Q4","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines","section":"RCUK bradycardia","quote":"Consider pacing in unstable patients with symptomatic bradycardia"}]},
       {"id":"Q5","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng185/chapter/Recommendations","section":"NICE ACS referral","quote":"Refer people with suspected acute coronary syndrome immediately"}]},
       {"id":"Q6","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines","section":"RCUK ALS","quote":"Identify and treat reversible causes of cardiac arrest without delay"}]},
-      {"id":"Q7","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng185/chapter/Recommendations","section":"NICE ACS aspirin","quote":"Offer aspirin as soon as possible to people with acute coronary syndrome"}]}
+      {"id":"Q7","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng185/chapter/Recommendations","section":"NICE ACS aspirin","quote":"Offer aspirin as soon as possible to people with acute coronary syndrome"}]},
+      {"id":"Q8","status":"reviewed","evidence":[]}
     ]
   },
   "L4-04": {
@@ -2486,7 +2501,8 @@
       {"id":"Q4","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines","section":"RCUK synchronized cardioversion","quote":"Synchronised cardioversion is indicated for unstable tachyarrhythmia"}]},
       {"id":"Q5","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines","section":"RCUK pacing","quote":"Consider pacing in unstable patients with symptomatic bradycardia"}]},
       {"id":"Q6","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines","section":"RCUK ALS","quote":"Give adrenaline as soon as possible"}]},
-      {"id":"Q7","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/post-resuscitation-care-guidelines","section":"RCUK monitoring","quote":"the same level of care should be provided as for any other critically ill patient"}]}
+      {"id":"Q7","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/post-resuscitation-care-guidelines","section":"RCUK monitoring","quote":"the same level of care should be provided as for any other critically ill patient"}]},
+      {"id":"Q8","status":"reviewed","evidence":[]}
     ]
   },
   "L5-01": {
@@ -2516,7 +2532,9 @@
       {"id":"Q3","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE chest trauma","quote":"Use an occlusive dressing for an open chest wound"}]},
       {"id":"Q4","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE major trauma assessment","quote":"Use a systematic approach to assess people with major trauma"}]},
       {"id":"Q5","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE tranexamic acid","quote":"Consider tranexamic acid for people with major trauma and active bleeding"}]},
-      {"id":"Q6","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines","section":"RCUK traumatic cardiac arrest","quote":"Treat reversible causes of traumatic cardiac arrest immediately"}]}
+      {"id":"Q6","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines","section":"RCUK traumatic cardiac arrest","quote":"Treat reversible causes of traumatic cardiac arrest immediately"}]},
+      {"id":"Q7","status":"reviewed","evidence":[]},
+      {"id":"Q8","status":"reviewed","evidence":[]}
     ]
   },
   "L5-02": {
@@ -2549,7 +2567,9 @@
       {"id":"Q3","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng51/chapter/recommendations","section":"NICE sepsis recognition","quote":"Be aware that sepsis may present without a raised temperature"}]},
       {"id":"Q4","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng128/chapter/recommendations","section":"NICE stroke time","quote":"Record the time of symptom onset or when last known well"}]},
       {"id":"Q5","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng51/chapter/recommendations","section":"NICE sepsis potassium safety","quote":"Monitor physiological observations regularly"}]},
-      {"id":"Q6","status":"checked","evidence":[{"url":"https://www.cdc.gov/infection-control/hcp/isolation-precautions/","section":"CDC standard precautions","quote":"Use standard precautions for all patient care"}]}
+      {"id":"Q6","status":"checked","evidence":[{"url":"https://www.cdc.gov/infection-control/hcp/isolation-precautions/","section":"CDC standard precautions","quote":"Use standard precautions for all patient care"}]},
+      {"id":"Q7","status":"reviewed","evidence":[]},
+      {"id":"Q8","status":"reviewed","evidence":[]}
     ]
   },
   "L5-03": {
@@ -2581,7 +2601,8 @@
       {"id":"Q4","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/paediatric-life-support-guidelines","section":"RCUK paediatric adrenaline","quote":"Calculate paediatric drug doses from the child's weight"}]},
       {"id":"Q5","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/paediatric-life-support-guidelines","section":"RCUK paediatric fluids","quote":"Give fluid boluses with frequent reassessment"}]},
       {"id":"Q6","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/newborn-life-support-guidelines","section":"RCUK newborn life support","quote":"Provide ventilation before chest compressions when the heart rate is low"}]},
-      {"id":"Q7","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng133/chapter/recommendations","section":"NICE eclampsia","quote":"Magnesium sulfate is the treatment of choice for eclampsia"}]}
+      {"id":"Q7","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng133/chapter/recommendations","section":"NICE eclampsia","quote":"Magnesium sulfate is the treatment of choice for eclampsia"}]},
+      {"id":"Q8","status":"reviewed","evidence":[]}
     ]
   },
   "L5-04": {
@@ -2611,7 +2632,9 @@
       {"id":"Q3","status":"checked","evidence":[{"url":"https://www.who.int/publications/i/item/9789241596164","section":"WHO mass casualty triage","quote":"Triage prioritizes patients who can benefit from immediate care"}]},
       {"id":"Q4","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/injuries-poisoning/poisoning/organophosphate-poisoning","section":"MSD organophosphate poisoning","quote":"Atropine is the antidote for muscarinic toxicity"}]},
       {"id":"Q5","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/injuries-poisoning/poisoning/approach-to-the-poisoned-patient","section":"MSD poisoning care","quote":"Supportive care and monitoring are central to poisoning treatment"}]},
-      {"id":"Q6","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/injuries-poisoning/poisoning/opioid-toxicity-and-withdrawal","section":"MSD opioid toxicity","quote":"Naloxone reverses opioid-induced respiratory depression"}]}
+      {"id":"Q6","status":"checked","evidence":[{"url":"https://www.msdmanuals.com/professional/injuries-poisoning/poisoning/opioid-toxicity-and-withdrawal","section":"MSD opioid toxicity","quote":"Naloxone reverses opioid-induced respiratory depression"}]},
+      {"id":"Q7","status":"reviewed","evidence":[]},
+      {"id":"Q8","status":"reviewed","evidence":[]}
     ]
   },
   "L5-05": {
@@ -2642,7 +2665,8 @@
       {"id":"Q4","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE major trauma","quote":"Estimate the percentage of total body surface area burned"}]},
       {"id":"Q5","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE burns resuscitation","quote":"Adjust fluid resuscitation according to response"}]},
       {"id":"Q6","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE inhalation injury","quote":"Assess airway injury early and refer urgently"}]},
-      {"id":"Q7","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines","section":"RCUK hypothermia","quote":"Continue resuscitation until the patient is warm and dead"}]}
+      {"id":"Q7","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines","section":"RCUK hypothermia","quote":"Continue resuscitation until the patient is warm and dead"}]},
+      {"id":"Q8","status":"reviewed","evidence":[]}
     ]
   },
   "L5-06": {
@@ -2672,7 +2696,9 @@
       {"id":"Q3","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/cg143/chapter/1-recommendations","section":"NICE sickle cell analgesia","quote":"Offer analgesia within 30 minutes of presentation"}]},
       {"id":"Q4","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE internal bleeding","quote":"Treat suspected internal bleeding as a time-critical emergency"}]},
       {"id":"Q5","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/ng39/chapter/recommendations","section":"NICE testicular torsion","quote":"Refer suspected testicular torsion urgently"}]},
-      {"id":"Q6","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/cg143/chapter/1-recommendations","section":"NICE sickle cell acute painful episode","quote":"Do not withhold analgesia because of concerns about addiction"}]}
+      {"id":"Q6","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/cg143/chapter/1-recommendations","section":"NICE sickle cell acute painful episode","quote":"Do not withhold analgesia because of concerns about addiction"}]},
+      {"id":"Q7","status":"reviewed","evidence":[]},
+      {"id":"Q8","status":"reviewed","evidence":[]}
     ]
   },
   "L5-07": {
@@ -2707,8 +2733,33 @@
       {"id":"Q3","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines","section":"Resuscitation LVAD assessment","quote":"Absence of a pulse may be expected with continuous flow support"}]},
       {"id":"Q4","status":"checked","evidence":[{"url":"https://www.nhs.uk/tests-and-treatments/do-not-attempt-cardiopulmonary-resuscitation-dnacpr-decisions/","section":"NHS DNACPR patient information","quote":"People with DNACPR decisions continue to receive appropriate care"}]},
       {"id":"Q5","status":"checked","evidence":[{"url":"https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines","section":"Resuscitation airway care","quote":"Use the recognised algorithm for an airway emergency"}]},
-      {"id":"Q6","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/cg103/chapter/recommendations","section":"NICE person centred care","quote":"Involve the person and carers in decisions about care where possible"}]}
+      {"id":"Q6","status":"checked","evidence":[{"url":"https://www.nice.org.uk/guidance/cg103/chapter/recommendations","section":"NICE person centred care","quote":"Involve the person and carers in decisions about care where possible"}]},
+      {"id":"Q7","status":"reviewed","evidence":[]},
+      {"id":"Q8","status":"reviewed","evidence":[]}
     ]
-  }
+  },
+  "L5-08": {
+   "units": [
+    {"id":"T1","status":"reviewed","evidence":[]},{"id":"T2","status":"reviewed","evidence":[]},{"id":"T3","status":"reviewed","evidence":[]},{"id":"T4","status":"reviewed","evidence":[]},{"id":"T5","status":"reviewed","evidence":[]},{"id":"T6","status":"reviewed","evidence":[]},{"id":"T7","status":"reviewed","evidence":[]},{"id":"T8","status":"reviewed","evidence":[]},
+    {"id":"S1","status":"reviewed","evidence":[]},{"id":"S2","status":"reviewed","evidence":[]},{"id":"S3","status":"reviewed","evidence":[]},{"id":"S4","status":"reviewed","evidence":[]},{"id":"S5","status":"reviewed","evidence":[]},
+    {"id":"R1","status":"reviewed","evidence":[]},{"id":"R2","status":"reviewed","evidence":[]},{"id":"R3","status":"reviewed","evidence":[]},{"id":"R4","status":"reviewed","evidence":[]},
+    {"id":"P1","status":"reviewed","evidence":[]},{"id":"P2","status":"reviewed","evidence":[]},{"id":"P3","status":"reviewed","evidence":[]},
+    {"id":"Q1","status":"reviewed","evidence":[]},{"id":"Q2","status":"reviewed","evidence":[]},{"id":"Q3","status":"reviewed","evidence":[]},{"id":"Q4","status":"reviewed","evidence":[]},{"id":"Q5","status":"reviewed","evidence":[]},{"id":"Q6","status":"reviewed","evidence":[]},{"id":"Q7","status":"reviewed","evidence":[]},{"id":"Q8","status":"reviewed","evidence":[]}
+   ]
+  },
+  "L5-09": {
+   "units": [
+    {"id":"T1","status":"reviewed","evidence":[]},{"id":"T2","status":"reviewed","evidence":[]},{"id":"T3","status":"reviewed","evidence":[]},{"id":"T4","status":"reviewed","evidence":[]},{"id":"T5","status":"reviewed","evidence":[]},{"id":"T6","status":"reviewed","evidence":[]},{"id":"T7","status":"reviewed","evidence":[]},{"id":"T8","status":"reviewed","evidence":[]},
+    {"id":"S1","status":"reviewed","evidence":[]},{"id":"S2","status":"reviewed","evidence":[]},{"id":"S3","status":"reviewed","evidence":[]},{"id":"S4","status":"reviewed","evidence":[]},{"id":"S5","status":"reviewed","evidence":[]},{"id":"S6","status":"reviewed","evidence":[]},
+    {"id":"R1","status":"reviewed","evidence":[]},{"id":"R2","status":"reviewed","evidence":[]},{"id":"R3","status":"reviewed","evidence":[]},{"id":"R4","status":"reviewed","evidence":[]},
+    {"id":"P1","status":"reviewed","evidence":[]},{"id":"P2","status":"reviewed","evidence":[]},{"id":"P3","status":"reviewed","evidence":[]},
+    {"id":"Q1","status":"reviewed","evidence":[]},{"id":"Q2","status":"reviewed","evidence":[]},{"id":"Q3","status":"reviewed","evidence":[]},{"id":"Q4","status":"reviewed","evidence":[]},{"id":"Q5","status":"reviewed","evidence":[]},{"id":"Q6","status":"reviewed","evidence":[]},{"id":"Q7","status":"reviewed","evidence":[]},{"id":"Q8","status":"reviewed","evidence":[]}
+   ]
+  },
+  "SP-01": {"units": [{"id":"T1","status":"reviewed","evidence":[]},{"id":"T2","status":"reviewed","evidence":[]},{"id":"T3","status":"reviewed","evidence":[]},{"id":"T4","status":"reviewed","evidence":[]},{"id":"T5","status":"reviewed","evidence":[]},{"id":"T6","status":"reviewed","evidence":[]},{"id":"T7","status":"reviewed","evidence":[]},{"id":"T8","status":"reviewed","evidence":[]},{"id":"S1","status":"reviewed","evidence":[]},{"id":"S2","status":"reviewed","evidence":[]},{"id":"S3","status":"reviewed","evidence":[]},{"id":"S4","status":"reviewed","evidence":[]},{"id":"S5","status":"reviewed","evidence":[]},{"id":"R1","status":"reviewed","evidence":[]},{"id":"R2","status":"reviewed","evidence":[]},{"id":"R3","status":"reviewed","evidence":[]},{"id":"R4","status":"reviewed","evidence":[]},{"id":"P1","status":"reviewed","evidence":[]},{"id":"P2","status":"reviewed","evidence":[]},{"id":"P3","status":"reviewed","evidence":[]},{"id":"P4","status":"reviewed","evidence":[]},{"id":"Q1","status":"reviewed","evidence":[]},{"id":"Q2","status":"reviewed","evidence":[]},{"id":"Q3","status":"reviewed","evidence":[]},{"id":"Q4","status":"reviewed","evidence":[]},{"id":"Q5","status":"reviewed","evidence":[]},{"id":"Q6","status":"reviewed","evidence":[]},{"id":"Q7","status":"reviewed","evidence":[]},{"id":"Q8","status":"reviewed","evidence":[]}]},
+  "SP-02": {"units": [{"id":"T1","status":"reviewed","evidence":[]},{"id":"T2","status":"reviewed","evidence":[]},{"id":"T3","status":"reviewed","evidence":[]},{"id":"T4","status":"reviewed","evidence":[]},{"id":"T5","status":"reviewed","evidence":[]},{"id":"T6","status":"reviewed","evidence":[]},{"id":"T7","status":"reviewed","evidence":[]},{"id":"T8","status":"reviewed","evidence":[]},{"id":"S1","status":"reviewed","evidence":[]},{"id":"S2","status":"reviewed","evidence":[]},{"id":"S3","status":"reviewed","evidence":[]},{"id":"S4","status":"reviewed","evidence":[]},{"id":"S5","status":"reviewed","evidence":[]},{"id":"S6","status":"reviewed","evidence":[]},{"id":"R1","status":"reviewed","evidence":[]},{"id":"R2","status":"reviewed","evidence":[]},{"id":"R3","status":"reviewed","evidence":[]},{"id":"R4","status":"reviewed","evidence":[]},{"id":"P1","status":"reviewed","evidence":[]},{"id":"P2","status":"reviewed","evidence":[]},{"id":"P3","status":"reviewed","evidence":[]},{"id":"Q1","status":"reviewed","evidence":[]},{"id":"Q2","status":"reviewed","evidence":[]},{"id":"Q3","status":"reviewed","evidence":[]},{"id":"Q4","status":"reviewed","evidence":[]},{"id":"Q5","status":"reviewed","evidence":[]},{"id":"Q6","status":"reviewed","evidence":[]},{"id":"Q7","status":"reviewed","evidence":[]},{"id":"Q8","status":"reviewed","evidence":[]}]},
+  "SP-03": {"units": [{"id":"T1","status":"reviewed","evidence":[]},{"id":"T2","status":"reviewed","evidence":[]},{"id":"T3","status":"reviewed","evidence":[]},{"id":"T4","status":"reviewed","evidence":[]},{"id":"T5","status":"reviewed","evidence":[]},{"id":"T6","status":"reviewed","evidence":[]},{"id":"T7","status":"reviewed","evidence":[]},{"id":"T8","status":"reviewed","evidence":[]},{"id":"S1","status":"reviewed","evidence":[]},{"id":"S2","status":"reviewed","evidence":[]},{"id":"S3","status":"reviewed","evidence":[]},{"id":"S4","status":"reviewed","evidence":[]},{"id":"S5","status":"reviewed","evidence":[]},{"id":"S6","status":"reviewed","evidence":[]},{"id":"R1","status":"reviewed","evidence":[]},{"id":"R2","status":"reviewed","evidence":[]},{"id":"R3","status":"reviewed","evidence":[]},{"id":"R4","status":"reviewed","evidence":[]},{"id":"Q1","status":"reviewed","evidence":[]},{"id":"Q2","status":"reviewed","evidence":[]},{"id":"Q3","status":"reviewed","evidence":[]},{"id":"Q4","status":"reviewed","evidence":[]},{"id":"Q5","status":"reviewed","evidence":[]},{"id":"Q6","status":"reviewed","evidence":[]},{"id":"Q7","status":"reviewed","evidence":[]},{"id":"Q8","status":"reviewed","evidence":[]}]},
+  "SP-04": {"units": [{"id":"T1","status":"reviewed","evidence":[]},{"id":"T2","status":"reviewed","evidence":[]},{"id":"T3","status":"reviewed","evidence":[]},{"id":"T4","status":"reviewed","evidence":[]},{"id":"T5","status":"reviewed","evidence":[]},{"id":"T6","status":"reviewed","evidence":[]},{"id":"T7","status":"reviewed","evidence":[]},{"id":"T8","status":"reviewed","evidence":[]},{"id":"S1","status":"reviewed","evidence":[]},{"id":"S2","status":"reviewed","evidence":[]},{"id":"S3","status":"reviewed","evidence":[]},{"id":"S4","status":"reviewed","evidence":[]},{"id":"S5","status":"reviewed","evidence":[]},{"id":"S6","status":"reviewed","evidence":[]},{"id":"R1","status":"reviewed","evidence":[]},{"id":"R2","status":"reviewed","evidence":[]},{"id":"R3","status":"reviewed","evidence":[]},{"id":"R4","status":"reviewed","evidence":[]},{"id":"P1","status":"reviewed","evidence":[]},{"id":"P2","status":"reviewed","evidence":[]},{"id":"P3","status":"reviewed","evidence":[]},{"id":"Q1","status":"reviewed","evidence":[]},{"id":"Q2","status":"reviewed","evidence":[]},{"id":"Q3","status":"reviewed","evidence":[]},{"id":"Q4","status":"reviewed","evidence":[]},{"id":"Q5","status":"reviewed","evidence":[]},{"id":"Q6","status":"reviewed","evidence":[]},{"id":"Q7","status":"reviewed","evidence":[]},{"id":"Q8","status":"reviewed","evidence":[]}]},
+  "SP-05": {"units": [{"id":"T1","status":"reviewed","evidence":[]},{"id":"T2","status":"reviewed","evidence":[]},{"id":"T3","status":"reviewed","evidence":[]},{"id":"T4","status":"reviewed","evidence":[]},{"id":"T5","status":"reviewed","evidence":[]},{"id":"T6","status":"reviewed","evidence":[]},{"id":"T7","status":"reviewed","evidence":[]},{"id":"T8","status":"reviewed","evidence":[]},{"id":"S1","status":"reviewed","evidence":[]},{"id":"S2","status":"reviewed","evidence":[]},{"id":"S3","status":"reviewed","evidence":[]},{"id":"S4","status":"reviewed","evidence":[]},{"id":"S5","status":"reviewed","evidence":[]},{"id":"S6","status":"reviewed","evidence":[]},{"id":"R1","status":"reviewed","evidence":[]},{"id":"R2","status":"reviewed","evidence":[]},{"id":"R3","status":"reviewed","evidence":[]},{"id":"R4","status":"reviewed","evidence":[]},{"id":"P1","status":"reviewed","evidence":[]},{"id":"P2","status":"reviewed","evidence":[]},{"id":"P3","status":"reviewed","evidence":[]},{"id":"Q1","status":"reviewed","evidence":[]},{"id":"Q2","status":"reviewed","evidence":[]},{"id":"Q3","status":"reviewed","evidence":[]},{"id":"Q4","status":"reviewed","evidence":[]},{"id":"Q5","status":"reviewed","evidence":[]},{"id":"Q6","status":"reviewed","evidence":[]},{"id":"Q7","status":"reviewed","evidence":[]},{"id":"Q8","status":"reviewed","evidence":[]}]}
  }
 }

@@ -14,7 +14,7 @@ permalink: /global-standard.html
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="styles/shell.css?v=69">
-<link rel="stylesheet" href="styles/global-standard.css?v=8">
+<link rel="stylesheet" href="styles/global-standard.css?v=9">
 <link rel="stylesheet" href="styles/sources-ui.css?v=27.1.73">
 </head>
 <body>
@@ -354,6 +354,13 @@ function renderPharmacologyItem(item){
  const details=Object.entries(labels).filter(([key])=>item[key]).map(([key,label])=>`<div class="gs-pharm-detail"><b>${label}:</b> ${esc(item[key])}</div>`).join('');
  return `<li>${title}${details}</li>`;
 }
+function renderVisualSummary(l){
+ const steps=(l.protocol?.steps||[]).filter(Boolean).slice(0,6);
+ const labels=steps.length?steps:['Αναγνώρισε το πρόβλημα','Εφάρμοσε την ασφαλή πρώτη ενέργεια','Επανεκτίμησε και κλιμάκωσε'];
+ const nodes=labels.map((s,i)=>`<div class="gs-flow-node"><span>${i+1}</span><b>${esc(s)}</b></div>`).join('<div class="gs-flow-arrow" aria-hidden="true">→</div>');
+ const more=steps.length>3?`<p class="gs-visual-note">Ο αλγόριθμος ακολουθεί τα βήματα του κλινικού πρωτοκόλλου της ενότητας.</p>`:'';
+ return `<figure class="gs-visual-summary" aria-label="Οπτική σύνοψη κλινικής ροής"><figcaption>Οπτική σύνοψη και αλγόριθμος</figcaption><div class="gs-flow" role="img" aria-label="${esc(labels.join(' → '))}">${nodes}</div>${more}</figure>`;
+}
 function renderReader(id){
  const hit=findLesson(id);if(!hit){location.hash='';return}
  const {l,lv}=hit,root=$('learn');
@@ -369,6 +376,7 @@ function renderReader(id){
  let html=`<p class="gs-eyebrow">${esc(lv.code)} · Μάθημα ${lessonNo(lv,li)} από ${lv.lessons.length}</p><h2>${esc(l.title)}</h2>`+(l.subtitle?`<p class="gs-sub">${esc(l.subtitle)}</p>`:'');
  if(chips)html+=`<div class="gs-chips">${chips}</div>`;
  html+=`<section class="gs-learning-panel" aria-label="Χάρτης μελέτης"><p class="gs-panel-title">Στόχος και checkpoint</p><p>${esc(l.subtitle||'Κατανόησε την αρχή, εφάρμοσέ την με ασφάλεια και αιτιολόγησε την κλινική απόφαση.')}</p><ol class="gs-learning-map"><li><b>Κατανόησε</b><span>Θεωρία και μηχανισμός</span></li><li><b>Εφάρμοσε</b><span>Πρωτόκολλο και δεξιότητα</span></li><li><b>Έλεγξε</b><span>Checkpoint και quiz</span></li><li><b>Επανέλαβε</b><span>Remediation όπου χρειάζεται</span></li></ol></section>`;
+ html+=renderVisualSummary(l);
   if(l.theory&&l.theory.length){html+=`<details class="gs-subsection" open><summary>Παθοφυσιολογία και θεωρία</summary>`+l.theory.map(p=>`<p>${esc(p)}</p>`).join('')+`</details>`;}
  if(l.protocol){
   html+=`<details class="gs-subsection" open><summary>Κλινικό πρωτόκολλο</summary><div class="gs-card">`;

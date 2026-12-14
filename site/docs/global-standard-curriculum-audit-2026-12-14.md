@@ -8,7 +8,8 @@ This is the opening audit for the university-level Paramedic curriculum. It cove
 
 - The curriculum currently contains 34 lesson records (`L1-01` through `L5-09` and `SP-01` through `SP-05`).
 - The JSON level structure now has explicit level `1` for the six `L1-*` lessons and level `2` for the six `L2-*` lessons, without changing lesson IDs or exam keys.
-- All 34 lessons were expanded and normalized to the same chapter-depth gate: each now exceeds 3,200 counted words in the audit measure, has 8–12 formative questions, three practical skills, and an OSCE station.
+- All 34 lessons were expanded and normalized to the same chapter-depth gate: each now exceeds 3,200 counted words in the audit measure, has 9–13 formative questions, three practical skills, and an OSCE station.
+- The assessment model now explicitly covers case-based questions, multiple-response questions, open-answer questions, and calculation items across every lesson; the equal-depth CI gate checks these modes rather than assuming that a list of multiple-choice items is sufficient.
 - Source-registry coverage now exists for all 34 lesson IDs and passes unit-by-unit checks. The equal-depth gate is recorded in `global-standard-curriculum-matrix-2026-12-14.md`.
 - The site materialization and offline link/cache checks pass. The remaining project gates are independent medical/content review, accessibility/HTML validation, horizontal-placement evidence, and final deployment/CI verification.
 - The existing page architecture supports a bottom ⓘ sources fold. Source labels must remain out of lesson prose, answer explanations, and question text.

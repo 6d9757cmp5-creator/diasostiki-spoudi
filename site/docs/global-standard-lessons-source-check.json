@@ -14540,6 +14540,58 @@
           }
         ],
         "units": ["L3-04:T9", "L3-04:T10", "L3-04:T11", "L3-04:T12", "L3-04:T13", "L3-04:T14", "L3-04:T15", "L3-04:T16", "L3-04:T17", "L3-04:T18", "L3-04:T19", "L3-04:T20", "L3-04:T21", "L3-04:T22", "L3-04:T23", "L3-04:T24", "L3-04:T25", "L3-04:T26", "L3-04:T27"]
+      },
+      {
+        "id": "L4-01-airway-eti-rsi-difficult-airway-competency",
+        "scope": "The 19 remaining L4-01 ETI, RSI, difficult-airway, rescue, airway-confirmation, monitoring, medication-safety, human-factors, and Greek-scope competency units T9–T27 were read individually. The separate Q9 unit was already cleared in the original clinical-judgment question review above. Claims about airway assessment, preoxygenation, physiologic optimization, first-pass success, device selection, waveform EtCO₂, failed-airway rescue, surgical-airway boundaries, post-intubation care, quality oversight, and scope were checked against the evidence below; current Greek law, ΕΚΑΒ/service protocol, medical control, product information, credentialing, and provider competence remain controlling.",
+        "evidence": [
+          {
+            "url": "https://www.ems.gov/assets/Evidence-Based-Guideline-for-Prehospital-Airway-Management.pdf#page=9",
+            "section": "Prehospital airway safety and physiologic optimization",
+            "quote": "Proper pre-oxygenation and blood pressure support before beginning placement attempts, together with continuous physiologic monitoring and first-pass success, are central airway-safety themes."
+          },
+          {
+            "url": "https://www.ems.gov/assets/Evidence-Based-Guideline-for-Prehospital-Airway-Management.pdf#page=14",
+            "section": "Airway choices, drug-assisted airway management, and quality oversight",
+            "quote": "Drug-assisted airway management should be performed by clinicians in agencies with active quality oversight, airway education, measurement, and quality-improvement processes; airway choices should be guided by clinical status, assessment, monitoring, transport, and environment."
+          },
+          {
+            "url": "https://www.ems.gov/assets/EMS_Education_Standards_2021_Updated2_24_25forEO.pdf#page=37",
+            "section": "Paramedic airway, respiration, and ventilation education",
+            "quote": "Paramedic education includes airway anatomy, airway assessment, techniques to assure a patent airway, ventilation, oxygenation, and assessment and management of inadequate respiration and ventilation."
+          },
+          {
+            "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines",
+            "section": "Adult advanced life support 2025",
+            "quote": "Tracheal intubation should only be attempted by rescuers with a high success rate and continuous waveform capnography should be used to confirm and monitor tube placement."
+          },
+          {
+            "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/post-resuscitation-care-guidelines",
+            "section": "Post-resuscitation airway care 2025",
+            "quote": "Where experienced intubation personnel are absent, it is reasonable to retain or insert a supraglottic airway or maintain basic airway techniques until skilled personnel are available."
+          },
+          {
+            "url": "https://iris.who.int/bitstream/handle/10665/382772/9789240114067-eng.pdf?sequence=1#page=96",
+            "section": "WHO prehospital operational guidance",
+            "quote": "Prehospital protocols should be adapted to local regulations, customs, and practices, including the scope of practice of basic and advanced providers; training, medical oversight, equipment, and quality improvement are required."
+          },
+          {
+            "url": "https://nremt.org/getmedia/1f27af23-e889-4edc-8041-55d1854d66ed/Paramedic-Test-Plan_1July2024.pdf#page=2",
+            "section": "Paramedic clinical judgment",
+            "quote": "The clinician recognizes and analyzes cues, defines a hypothesis, generates solutions, takes action, evaluates, and re-evaluates as the setting changes."
+          },
+          {
+            "url": "https://www.who.int/publications/i/item/WHO-UHC-SDS-2019.10",
+            "section": "Medication safety in high-risk situations",
+            "quote": "Medication safety requires standardisation, management of high-risk situations, and learning from medication-related incidents."
+          },
+          {
+            "url": "https://www.ekab.gr/eclass/modules/document/index.php?course=173&download=%2F67ee99b7DgDN%2F6842d25604SA.pdf#page=2",
+            "section": "ΕΚΑΒ/ελληνική εκπαιδευτική ύλη",
+            "quote": "Greek prehospital educational material is used for local airway and emergency-care context; international paramedic guidance does not itself establish authorization for every Greek crew, provider, or setting."
+          }
+        ],
+        "units": ["L4-01:T9", "L4-01:T10", "L4-01:T11", "L4-01:T12", "L4-01:T13", "L4-01:T14", "L4-01:T15", "L4-01:T16", "L4-01:T17", "L4-01:T18", "L4-01:T19", "L4-01:T20", "L4-01:T21", "L4-01:T22", "L4-01:T23", "L4-01:T24", "L4-01:T25", "L4-01:T26", "L4-01:T27"]
       }
     ]
   }

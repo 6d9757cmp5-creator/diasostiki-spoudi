@@ -14,6 +14,7 @@ This is the opening audit for the university-level Paramedic curriculum. It cove
 - A summative blueprint now maps every level exam to its lesson coverage and planned item allocation; the final core assessment covers all 29 lessons in Levels 1–5 plus six integrative items.
 - The site materialization and offline link/cache checks pass. The remaining project gates are independent medical/content review, accessibility/HTML validation, horizontal-placement evidence, and final deployment/CI verification.
 - The existing page architecture supports a bottom ⓘ sources fold. Source labels must remain out of lesson prose, answer explanations, and question text.
+- Focused safety audits have now been completed for Level 1, Level 2, Level 3, Level 4, Level 5, and Specialist. Each audit has its own record and CI test; these are meaningful content corrections but do not replace independent medical sign-off.
 
 ## Supplementary exam-material audit
 
@@ -33,6 +34,15 @@ When supplementary material conflicts with an official standard or Greek scope-o
 ## Curriculum completion gate
 
 Each lesson must have an audited and corrected theory, assessment pathway, differential diagnosis, red flags, protocol boundary, pharmacology where applicable, original cases, practical skills, OSCE station, 9–13 formative questions, and a validated summative exam contribution. Every level must also pass JSON, source-registry, pharmacology, site, accessibility, and content checks.
+
+## Focused audit records
+
+- `global-standard-level1-clinical-audit-2026-12-14.md`
+- `global-standard-level2-clinical-audit-2026-12-14.md`
+- `global-standard-level3-clinical-audit-2026-12-14.md`
+- `global-standard-level4-clinical-audit-2026-12-14.md`
+- `global-standard-level5-clinical-audit-2026-12-14.md`
+- `global-standard-specialist-clinical-audit-2026-12-14.md`
 
 ## Next implementation order
 

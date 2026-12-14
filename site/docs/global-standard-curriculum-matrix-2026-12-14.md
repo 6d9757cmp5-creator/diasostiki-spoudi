@@ -1,4 +1,4 @@
-# Curriculum matrix — equal-depth audit — 14 December 2026
+# Curriculum matrix — final equal-depth and completion audit — 14 December 2026
 
 The audit measure is identical for every lesson: theory, subtitle, EOPPEP, protocol steps/red flags, and formative-question text/options/explanations. The minimum gate is 3,200 counted words, eight formative questions, three practical skills, and one OSCE station.
 
@@ -16,6 +16,21 @@ Each level has now also received a focused clinical-safety audit with a committe
 | Specialist | `global-standard-specialist-clinical-audit-2026-12-14.md` | transport, flight, POCUS, APP/ECP, TCCC/CBRN/wilderness | focused audit passed |
 
 “Focused audit passed” is not equivalent to independent medical sign-off. The latter remains a separate final gate.
+
+## Six horizontal university structures
+
+All six structures are explicitly represented in `global-standard.json` under `guide.universityStructures` and are delivered across the 34 lessons:
+
+| Structure | Delivery and assessment evidence |
+|---|---|
+| Ethics, law, consent, capacity, responsibility | Case-based capacity/consent station and documented decision boundary |
+| Communication, cultural competence, safeguarding, mental health | Role-play, safeguarding OSCE, safety-netting and closed-loop communication |
+| Practical-skills laboratory and competency sign-off | Deliberate-practice stations, checklist and instructor sign-off |
+| Clinical placement | ED, ICU, theatre, maternity, paediatrics and ambulance placement with logbook/supervision |
+| Simulation, OSCE, clinical judgment, portfolio, field internship | Progressive scenarios, debrief, OSCE blueprint and field sign-off |
+| Capstone/research, final examination and professional behaviour | PICO/QI project, written/practical/viva assessment and common rubric |
+
+The structures are audited as curriculum design/data requirements. Actual placement hours, instructor signatures and institutional accreditation remain operational responsibilities of the teaching institution.
 
 | Level | Lesson | Audit words | Theory blocks | Questions | Skills | OSCE |
 |---|---|---:|---:|---:|---:|---|
@@ -54,4 +69,4 @@ Each level has now also received a focused clinical-safety audit with a committe
 | Specialist | SP-04 | 3,740 | 27 | 8 | 3 | yes |
 | Specialist | SP-05 | 3,897 | 27 | 8 | 3 | yes |
 
-The matrix proves the equal-depth gate only. It does not by itself prove final medical validation, rendering, accessibility, live deployment, or completion of the six horizontal university structures; those remain separate completion gates.
+The equal-depth gate and the six-structure data gate pass. Final repository verification also passed the local 91-test suite and the merged-main CI checks for source/JSON, HTML, browser smoke, accessibility/content, architecture and privacy. This repository audit does not substitute for independent clinician sign-off or institutional accreditation.

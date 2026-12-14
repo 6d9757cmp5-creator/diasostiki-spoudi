@@ -24,6 +24,11 @@ permalink: /global-standard.html
   <p class="gs-info">Δοκιμαστική ενότητα. Διεθνές εκπαιδευτικό υλικό διασώστη — μαθήματα, κλινικά πρωτόκολλα και ερωτήσεις από διεθνή πρότυπα (NREMT, JRCALC, ERC, AMLS/PHTLS).</p>
   <p class="gs-info">Εύρος αρμοδιοτήτων: αντικατοπτρίζει τον διεθνή ρόλο του paramedic. Πολλές πράξεις (RSI, χειρουργική κρικοθυρεοτομή, θωρακοστομία, εγχύσεις αγγειοσυσπαστικών, προϊόντα αίματος) ξεπερνούν τις αρμοδιότητες του Έλληνα διασώστη ΕΚΑΒ. Είναι για γνώση, όχι για εφαρμογή εκτός ορίων.</p>
   <p class="gs-info">Υπό έλεγχο: δεν έχει περάσει ακόμη τον ανεξάρτητο εκπαιδευτικό και επιστημονικό έλεγχο της εφαρμογής. Είναι υλικό μελέτης, όχι κλινική οδηγία, και δεν αντικαθιστά τα επίσημα πρωτόκολλα του ΕΚΑΒ.</p>
+  <section id="gs-university" class="gs-university" aria-labelledby="gs-university-title">
+   <h2 id="gs-university-title">Πανεπιστημιακή δομή προγράμματος</h2>
+   <p class="gs-info">Οι έξι οριζόντιες δομές ισχύουν για όλα τα επίπεδα και αξιολογούνται μαζί με τη θεωρία.</p>
+   <div id="gs-university-list" class="b-cards b-cards-sm"></div>
+  </section>
 
   <div class="b-seg" role="tablist" aria-label="Ενότητες">
    <button type="button" role="tab" id="tab-learn" aria-controls="learn" aria-selected="true">Μαθήματα</button>
@@ -310,6 +315,10 @@ function renderMaster(root){
  inp.addEventListener('input',()=>{msg.hidden=true;});
  form.append(inp,go);m.append(tog,form,msg);root.append(m);
 }
+function renderUniversityStructures(){
+ const root=$('gs-university-list');const items=DATA?.guide?.universityStructures||[];if(!root||!items.length)return;
+ root.innerHTML=items.map(item=>`<article class="gs-card"><h3>${esc(item.title)}</h3><p>${esc(item.delivery||'')}</p><p><strong>Αξιολόγηση:</strong> ${esc(item.assessment||'')}</p></article>`).join('');
+}
 function findLesson(id){for(const lv of DATA.levels)for(const l of lv.lessons)if(l.id===id)return {l,lv};return null}
 function renderPharmacologyItem(item){
  if(typeof item==='string')return `<li>${esc(item)}</li>`;
@@ -343,6 +352,8 @@ function renderReader(id){
   if(l.protocol.redFlags&&l.protocol.redFlags.length)html+=`<p class="gs-h3 gs-red-h">Κρίσιμα σημεία</p><ul class="gs-red">${l.protocol.redFlags.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`;
  }
  if(l.eoppep)html+=`<p class="gs-h3">Σύνδεση με ΕΟΠΠΕΠ / ΣΑΕΚ</p><div class="gs-card"><p>${esc(l.eoppep)}</p></div>`;
+  if(l.skills&&l.skills.length)html+=`<p class="gs-h3">Πρακτικές δεξιότητες</p><div class="gs-card"><ul class="gs-steps">${l.skills.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>`;
+  if(l.osce){html+=`<p class="gs-h3">OSCE station</p><div class="gs-card"><p><strong>${esc(l.osce.station||'Σταθμός αξιολόγησης')}</strong></p>${l.osce.scenario?`<p>${esc(l.osce.scenario)}</p>`:''}${l.osce.critical&&l.osce.critical.length?`<ul class="gs-red">${l.osce.critical.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:''}</div>`;}
  art.innerHTML=html;
  if(l.quiz&&l.quiz.length){
   const qh=document.createElement('p');qh.className='gs-h3';qh.textContent='Έλεγξε τον εαυτό σου';art.append(qh);
@@ -404,7 +415,7 @@ function startExam(ex){
 /* ---- boot ---- */
 fetch('./global-standard/global-standard.json').then(r=>r.json()).then(d=>{
  DATA=d;
- renderLearnList();renderExamPicker();
+ renderUniversityStructures();renderLearnList();renderExamPicker();
  // Sources of lessons and questions: only in the closing fold of the page, never beside a lesson or an answer.
  const srcs=[];for(const lv of d.levels){for(const s of lv.standards||[])srcs.push(s);}for(const lv of d.levels)for(const l of lv.lessons){for(const s of l.sources||[])srcs.push(s);for(const q of l.quiz||[])if(q.source)srcs.push(q.source);}for(const ex of d.exams)for(const q of ex.questions||[])if(q.source)srcs.push(q.source);
  window.EkabSourcesFold?.([...new Set(srcs)].sort((a,b)=>a.localeCompare(b,'el')).map(s=>({label:s})),'Πηγές μαθημάτων και ερωτήσεων');

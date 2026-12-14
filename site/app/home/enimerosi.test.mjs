@@ -105,7 +105,7 @@ test('telegram filter: important only, dedupe, stale out, six per Athens day', (
 
 test('telegram text carries label, source and Πάμε link', () => {
   const text = telegramText(post({ action: { label: 'Πάμε', url: 'eoppep.html' } }));
-  assert.match(text, /^Ενημέρωση · Νέα ΕΚΑΒ/);
-  assert.match(text, /Πηγή: ΕΚΑΒ — https:\/\/www\.ekab\.gr\//);
-  assert.match(text, /Πάμε: https:\/\/6d9757cmp5-creator\.github\.io\/ekab-spoudi\/eoppep\.html/);
+  assert.match(text, /<b>Νέα ΕΚΑΒ<\/b>/);
+  assert.match(text, /Πηγή: <a href=/);
+  assert.doesNotMatch(text, /Πάμε: https/);
 });

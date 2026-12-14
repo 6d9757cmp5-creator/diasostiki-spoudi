@@ -7,9 +7,9 @@ This is the opening audit for the university-level Paramedic curriculum. It cove
 ## Current structural findings
 
 - The curriculum currently contains 34 lesson records (`L1-01` through `L5-09` and `SP-01` through `SP-05`).
-- The first JSON level currently contains both the six `L1-*` lessons and the six `L2-*` lessons. Its title is only «Βασικές Ιατρικές Επιστήμες».
-- The exam registry already contains a separate exam key `2`. The level structure therefore needs an explicit level 2 object for «Κλινική Εκτίμηση και EMS» before the curriculum can be presented as six coherent levels plus specialist material.
-- Existing lessons vary substantially in depth and formative-question count. The build rules require chapter-depth theory and 8–12 formative questions per lesson; this must be checked and corrected lesson by lesson.
+- The JSON level structure now has explicit level `1` for the six `L1-*` lessons and level `2` for the six `L2-*` lessons, without changing lesson IDs or exam keys.
+- Level-1 lessons were expanded and normalized to comparable chapter depth: each now exceeds 3,000 counted words in the audit measure, has 8–12 formative questions, three practical skills, and an OSCE station.
+- Source-registry coverage for the six level-1 lessons now passes unit-by-unit checks. The build rules still require the remaining site, accessibility, content, and summative-assessment gates before level 1 can be reported complete.
 - The existing page architecture supports a bottom ⓘ sources fold. Source labels must remain out of lesson prose, answer explanations, and question text.
 
 ## Supplementary exam-material audit
@@ -33,7 +33,6 @@ Level 1 is not complete until each `L1-*` lesson has an audited and corrected th
 
 ## Next implementation order
 
-1. Split the JSON level structure so level 1 and level 2 are explicit without changing lesson IDs or exam keys.
-2. Complete the six level-1 lessons in order, preserving legacy material for review and recording every material correction.
-3. Run the level-1 audit and CI gates.
-4. Report level 1 only after the evidence above is complete; then continue to level 2.
+1. Complete the remaining level-1 site, accessibility, content, and summative-assessment gates.
+2. Record the level-1 audit matrix and verify equal structure across all six lessons.
+3. Report level 1 only after the evidence above is complete; then continue to level 2.

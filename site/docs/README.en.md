@@ -91,9 +91,9 @@ Prep for the EOPPEP exams and skills practice.</p>
 ### On your phone
 
 <details>
-<summary>Notifications, offline search after the first load, PDFs that pick up where you stopped, QR scanning, a screen that stays on, haptic feedback and a low-data mode.</summary>
+<summary>Notifications, offline search after the first load, PDFs that pick up where you stopped…</summary>
 
-AI grading is sent as soon as there is a connection. Each feature turns on only if the device supports it.
+…QR scanning, a screen that stays on, haptic feedback and a low-data mode. AI grading is sent as soon as there is a connection. Each feature turns on only if the device supports it.
 
 </details>
 
@@ -106,9 +106,9 @@ AI grading is sent as soon as there is a connection. Each feature turns on only 
 <p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(prefers-color-scheme: light)" srcset="../../.github/brand/radio-light-en.svg" /><img src="../../.github/brand/radio-en.svg" width="560" alt="Radio: hold and talk to other users, free" /></picture></a></p>
 
 <details>
-<summary>In the <b>Telegram</b> group: one practice question every day, with the chapter to read.</summary>
+<summary>In the <b>Telegram</b> group: one practice question every day, with the chapter to read. New…</summary>
 
-New sections of the app show up there first. There are also topics for questions about the material, EOPPEP, SAEK and practical skills, where fellow students answer. No ads: [what you will find there](../tools/telegram/README.md).
+…sections of the app show up there first. There are also topics for questions about the material, EOPPEP, SAEK and practical skills, where fellow students answer. No ads: [what you will find there](../tools/telegram/README.md).
 
 </details>
 
@@ -180,9 +180,9 @@ If it helped you in an exam or on a shift, a coffee keeps it going: new material
 ## The story
 
 <details>
-<summary>When I was studying for the exams, the material was scattered: PDFs, notes, photocopies.</summary>
+<summary>When I was studying for the exams, the material was scattered: PDFs, notes, photocopies. I…</summary>
 
-I wanted one place with everything, that opens on a phone during a break in a shift and makes you a little better for the next call. I built it for myself and left it open for everyone. It is free and it will stay free.
+…wanted one place with everything, that opens on a phone during a break in a shift and makes you a little better for the next call. I built it for myself and left it open for everyone. It is free and it will stay free.
 
 </details>
 

@@ -78,6 +78,7 @@
 .gs-subsection>summary::marker{color:var(--accent)}
 .gs-subsection>p,.gs-subsection>.gs-card,.gs-subsection>.gs-red{margin-left:18px;margin-right:18px}
 .gs-subsection>p:first-of-type{margin-top:4px}
+.gs-skill-list{list-style:none;padding-left:0}.gs-skill-list li{margin:0 0 8px}.gs-skill-list label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}.gs-skill-list input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--accent);flex:0 0 auto}
 .gs-study-tools{margin:18px 0 0;padding-top:16px;border-top:1px solid var(--line)}
 .gs-tool-links{display:flex;flex-wrap:wrap;gap:8px}.gs-tool-links .b-btn{min-height:40px;text-decoration:none}
 @media (max-width:650px){.gs-learning-map{grid-template-columns:repeat(2,minmax(0,1fr))}.gs-tool-links{flex-direction:column}.gs-tool-links .b-btn{width:100%;justify-content:center}}

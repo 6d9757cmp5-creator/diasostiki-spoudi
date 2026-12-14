@@ -98,9 +98,25 @@ import {parseExams,nextExam,daysUntil,EXAM_TYPES,STORAGE_KEY} from './services/s
 shell();
 
 const total=COURSES.reduce((n,c)=>n+c.chapters,0);
+// The line under «Καλή μελέτη» rotates through all the material; numbers come from the published readme-stats.json.
+const LEAD={first:'',rest:['Διεθνές πρότυπο: πρόγραμμα σπουδών paramedic, σε ανάπτυξη.','Εργαστήρια ΗΚΓ, ακρόασης και παράδοσης ασθενούς.','Φάρμακα: ενδείξεις και δόσεις.'],i:0,timer:0};
+fetch(new URL('readme-stats.json',document.baseURI),{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(s=>{if(!s)return;
+ LEAD.rest=[`ΕΟΠΠΕΠ: ${s.eoppep} θέματα με απαντήσεις και προσομοίωση εξέτασης.`,`${s.saekQuestions} ερωτήσεις ΣΑΕΚ για εξάσκηση.`,...LEAD.rest,`Λεξικό: ${s.lexicon} ιατρικοί όροι.`];}).catch(()=>{});
+function lead(first){
+ const el=document.getElementById('summary');if(!el)return;
+ LEAD.first=first;if(!LEAD.timer)el.textContent=first;
+ if(LEAD.timer||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ el.style.transition='opacity .35s ease';
+ LEAD.timer=setInterval(()=>{
+  if(document.hidden)return;
+  const all=[LEAD.first,...LEAD.rest];LEAD.i=(LEAD.i+1)%all.length;
+  el.style.opacity='0';
+  setTimeout(()=>{el.textContent=all[LEAD.i];el.style.opacity='1'},350);
+ },4000);
+}
 const paint=()=>{
  const done=COURSES.reduce((n,c)=>n+readCount(c),0);
- document.getElementById('summary').textContent=done?`Έχεις διαβάσει ${done} από ${total} κεφάλαια ΣΑΕΚ.`:`${COURSES.length} μαθήματα, ${total} κεφάλαια. Ξεκίνα από όποιο θέλεις.`;
+ lead(done?`Έχεις διαβάσει ${done} από ${total} κεφάλαια ΣΑΕΚ.`:`ΣΑΕΚ: ${COURSES.length} μαθήματα, ${total} κεφάλαια.`);
 
  // Last chapter opened here; otherwise the first unread chapter of a started course; otherwise the very first.
  let c=null,ch=1,kind='Συνέχισε από εκεί που έμεινες';

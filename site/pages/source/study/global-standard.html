@@ -29,6 +29,11 @@ permalink: /global-standard.html
    <p class="gs-info">Οι έξι οριζόντιες δομές ισχύουν για όλα τα επίπεδα και αξιολογούνται μαζί με τη θεωρία.</p>
    <div id="gs-university-list" class="b-cards b-cards-sm"></div>
   </section>
+  <section id="gs-blueprint" class="gs-university" aria-labelledby="gs-blueprint-title">
+   <h2 id="gs-blueprint-title">Blueprint τελικών αξιολογήσεων</h2>
+   <p class="gs-info">Κάθε τεστ έχει δηλωμένη κάλυψη μαθημάτων και κατανομή ερωτήσεων· η τελική εξέταση περιλαμβάνει όλα τα βασικά μαθήματα και integrative items.</p>
+   <div id="gs-blueprint-list" class="b-cards b-cards-sm"></div>
+  </section>
 
   <div class="b-seg" role="tablist" aria-label="Ενότητες">
    <button type="button" role="tab" id="tab-learn" aria-controls="learn" aria-selected="true">Μαθήματα</button>
@@ -343,6 +348,14 @@ function renderUniversityStructures(){
  const root=$('gs-university-list');const items=DATA?.guide?.universityStructures||[];if(!root||!items.length)return;
  root.innerHTML=items.map(item=>`<article class="gs-card"><h3>${esc(item.title)}</h3><p>${esc(item.delivery||'')}</p><p><strong>Αξιολόγηση:</strong> ${esc(item.assessment||'')}</p></article>`).join('');
 }
+function renderAssessmentBlueprint(){
+ const root=$('gs-blueprint-list');const items=DATA?.guide?.assessmentBlueprint?.assessments||[];if(!root||!items.length)return;
+ root.innerHTML=items.map(item=>{
+  const allocation=Object.entries(item.plannedItemsPerLesson||{}).map(([id,n])=>`${id}: ${n}`).join(' · ');
+  const extra=item.integrativeItems?` · ${item.integrativeItems} integrative` : '';
+  return `<article class="gs-card"><h3>${esc(item.title)} · ${esc(item.itemCount)} ερωτήσεις</h3><p>${esc(item.purpose||'')}</p><p><strong>Κάλυψη:</strong> ${esc(item.lessonIds.join(', '))}</p><p><strong>Κατανομή:</strong> ${esc(allocation)}${esc(extra)}</p></article>`;
+ }).join('');
+}
 function findLesson(id){for(const lv of DATA.levels)for(const l of lv.lessons)if(l.id===id)return {l,lv};return null}
 function renderPharmacologyItem(item){
  if(typeof item==='string')return `<li>${esc(item)}</li>`;
@@ -439,7 +452,7 @@ function startExam(ex){
 /* ---- boot ---- */
 fetch('./global-standard/global-standard.json').then(r=>r.json()).then(d=>{
  DATA=d;
- renderUniversityStructures();renderLearnList();renderExamPicker();
+ renderUniversityStructures();renderAssessmentBlueprint();renderLearnList();renderExamPicker();
  // Sources of lessons and questions: only in the closing fold of the page, never beside a lesson or an answer.
  const srcs=[];for(const lv of d.levels){for(const s of lv.standards||[])srcs.push(s);}for(const lv of d.levels)for(const l of lv.lessons){for(const s of l.sources||[])srcs.push(s);for(const q of l.quiz||[])if(q.source)srcs.push(q.source);}for(const ex of d.exams)for(const q of ex.questions||[])if(q.source)srcs.push(q.source);
  window.EkabSourcesFold?.([...new Set(srcs)].sort((a,b)=>a.localeCompare(b,'el')).map(s=>({label:s})),'Πηγές μαθημάτων και ερωτήσεων');

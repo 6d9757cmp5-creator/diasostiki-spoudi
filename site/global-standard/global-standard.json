@@ -12899,6 +12899,209 @@
         "ukJrcalc": "Θεσμοθετημένη κλινική αυτονομία (Treat & Refer / Community Referral)",
         "europeErcNotfall": "Επιλεκτικά πρωτόκολλα παραπομπής σε ορισμένα κράτη/υπηρεσίες"
       }
-    ]
+    ],
+    "assessmentBlueprint": {
+      "version": "2026-12-14",
+      "rule": "A summative set is unlocked only after the lesson quizzes and required practical evidence for its level; the final set includes one planned item per core lesson plus integrative items.",
+      "assessments": [
+        {
+          "examKey": "1",
+          "title": "Επίπεδο 1",
+          "purpose": "Summative level assessment after all lesson quizzes and practical sign-offs.",
+          "lessonIds": [
+            "L1-01",
+            "L1-02",
+            "L1-03",
+            "L1-04",
+            "L1-05",
+            "L1-06"
+          ],
+          "plannedItemsPerLesson": {
+            "L1-01": 4,
+            "L1-02": 4,
+            "L1-03": 3,
+            "L1-04": 3,
+            "L1-05": 3,
+            "L1-06": 3
+          },
+          "itemCount": 20
+        },
+        {
+          "examKey": "2",
+          "title": "Επίπεδο 2",
+          "purpose": "Summative level assessment after all lesson quizzes and practical sign-offs.",
+          "lessonIds": [
+            "L2-01",
+            "L2-02",
+            "L2-03",
+            "L2-04",
+            "L2-05",
+            "L2-06"
+          ],
+          "plannedItemsPerLesson": {
+            "L2-01": 4,
+            "L2-02": 4,
+            "L2-03": 4,
+            "L2-04": 4,
+            "L2-05": 3,
+            "L2-06": 3
+          },
+          "itemCount": 22
+        },
+        {
+          "examKey": "3",
+          "title": "Επίπεδο 3",
+          "purpose": "Summative level assessment after all lesson quizzes and practical sign-offs.",
+          "lessonIds": [
+            "L3-01",
+            "L3-02",
+            "L3-03",
+            "L3-04"
+          ],
+          "plannedItemsPerLesson": {
+            "L3-01": 6,
+            "L3-02": 6,
+            "L3-03": 6,
+            "L3-04": 6
+          },
+          "itemCount": 24
+        },
+        {
+          "examKey": "4",
+          "title": "Επίπεδο 4",
+          "purpose": "Summative level assessment after all lesson quizzes and practical sign-offs.",
+          "lessonIds": [
+            "L4-01",
+            "L4-02",
+            "L4-03",
+            "L4-04"
+          ],
+          "plannedItemsPerLesson": {
+            "L4-01": 6,
+            "L4-02": 6,
+            "L4-03": 6,
+            "L4-04": 6
+          },
+          "itemCount": 24
+        },
+        {
+          "examKey": "5",
+          "title": "Επίπεδο 5",
+          "purpose": "Summative level assessment after all lesson quizzes and practical sign-offs.",
+          "lessonIds": [
+            "L5-01",
+            "L5-02",
+            "L5-03",
+            "L5-04",
+            "L5-05",
+            "L5-06",
+            "L5-07",
+            "L5-08",
+            "L5-09"
+          ],
+          "plannedItemsPerLesson": {
+            "L5-01": 3,
+            "L5-02": 3,
+            "L5-03": 3,
+            "L5-04": 3,
+            "L5-05": 3,
+            "L5-06": 3,
+            "L5-07": 3,
+            "L5-08": 3,
+            "L5-09": 2
+          },
+          "itemCount": 26
+        },
+        {
+          "examKey": "specialist",
+          "title": "Ειδικότητες",
+          "purpose": "Summative level assessment after all lesson quizzes and practical sign-offs.",
+          "lessonIds": [
+            "SP-01",
+            "SP-02",
+            "SP-03",
+            "SP-04",
+            "SP-05"
+          ],
+          "plannedItemsPerLesson": {
+            "SP-01": 4,
+            "SP-02": 4,
+            "SP-03": 4,
+            "SP-04": 4,
+            "SP-05": 4
+          },
+          "itemCount": 20
+        },
+        {
+          "examKey": "final",
+          "title": "Τελική",
+          "purpose": "Integrative final assessment across the five core levels before specialist progression.",
+          "lessonIds": [
+            "L1-01",
+            "L1-02",
+            "L1-03",
+            "L1-04",
+            "L1-05",
+            "L1-06",
+            "L2-01",
+            "L2-02",
+            "L2-03",
+            "L2-04",
+            "L2-05",
+            "L2-06",
+            "L3-01",
+            "L3-02",
+            "L3-03",
+            "L3-04",
+            "L4-01",
+            "L4-02",
+            "L4-03",
+            "L4-04",
+            "L5-01",
+            "L5-02",
+            "L5-03",
+            "L5-04",
+            "L5-05",
+            "L5-06",
+            "L5-07",
+            "L5-08",
+            "L5-09"
+          ],
+          "plannedItemsPerLesson": {
+            "L1-01": 1,
+            "L1-02": 1,
+            "L1-03": 1,
+            "L1-04": 1,
+            "L1-05": 1,
+            "L1-06": 1,
+            "L2-01": 1,
+            "L2-02": 1,
+            "L2-03": 1,
+            "L2-04": 1,
+            "L2-05": 1,
+            "L2-06": 1,
+            "L3-01": 1,
+            "L3-02": 1,
+            "L3-03": 1,
+            "L3-04": 1,
+            "L4-01": 1,
+            "L4-02": 1,
+            "L4-03": 1,
+            "L4-04": 1,
+            "L5-01": 1,
+            "L5-02": 1,
+            "L5-03": 1,
+            "L5-04": 1,
+            "L5-05": 1,
+            "L5-06": 1,
+            "L5-07": 1,
+            "L5-08": 1,
+            "L5-09": 1
+          },
+      "integrativeItems": 6,
+          "itemCount": 35
+        }
+      ]
+    }
   }
 }

@@ -588,7 +588,7 @@ a.w:active{transform:scale(.98)}
 /* Phone tab bar: the five sections at the bottom */
 .b-tabbar{display:none}
 @media (max-width:720px){
- .b-tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border-top:1px solid var(--line)}
+ .b-tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(6,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border-top:1px solid var(--line)}
  .b-tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:48px;border-radius:var(--radius-in);color:var(--muted);text-decoration:none;font-size:11px;font-weight:500}
  .b-tabbar svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
  .b-tabbar a[aria-current="page"]{color:var(--link)}
@@ -596,7 +596,7 @@ a.w:active{transform:scale(.98)}
  .radio-launch{bottom:calc(76px + env(safe-area-inset-bottom))!important}
  html body .channel-hub{bottom:calc(132px + env(safe-area-inset-bottom))!important}
 }
-@media (max-width:720px){.b-tabbar span{font-size:12px}}
+@media (max-width:720px){.b-tabbar span{font-size:10.5px;white-space:nowrap}}
 
 /* Section hub pages (Μελέτη, Εξάσκηση, Εργαλεία) */
 .b-jump{position:sticky;top:calc(var(--top) + 8px);z-index:10;display:flex;gap:8px;overflow-x:auto;margin:-8px 0 24px;padding:4px;width:fit-content;max-width:100%;border-radius:999px;background:var(--glass);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid var(--line);scrollbar-width:none}
@@ -1275,7 +1275,7 @@ html main .b-you :is(#_,.b-form){margin:0 0 24px!important}
 /* Weekly question on the home page (services/report/weekly.mjs). */
 .b-weekly-card{padding:20px 24px;border-radius:var(--radius);background:var(--raise);box-shadow:var(--shadow);border:1px solid var(--line)}
 .b-weekly-card h2{margin:0 0 14px;font-size:17px;line-height:1.35}
-.b-weekly-rate{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:3px;border-radius:12px;background:rgba(118,118,128,.12);max-width:420px}
+.b-weekly-rate{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;padding:3px;border-radius:12px;background:rgba(118,118,128,.12);max-width:420px}
 .b-weekly-rate button{min-height:40px;border:0;border-radius:9px;background:none;color:var(--ink);font:inherit;font-size:16px;font-weight:500;cursor:pointer}
 .b-weekly-rate button[aria-checked="true"]{background:var(--seg-on,#fff);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .b-weekly-ends{display:flex;justify-content:space-between;max-width:420px;margin:4px 0 0;font-size:13px;color:var(--muted)}

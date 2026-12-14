@@ -4,10 +4,10 @@
    - release  A new hand-written "announce" in version.json, or else the new lines of "notes" as a short
               list of small changes: the Ανακοινώσεις topic.
    - content  A watched content file grew: one line with the number measured in the file, Ανακοινώσεις.
-   - tip      Monday: the tip of the week from tips.json, Ανακοινώσεις.
+   - tip      Monday: the tip of the week from tips.json, Καθημερινή Πρόκληση.
    - enimerosi Important «Ενημέρωση» posts only (content/enimerosi/posts.json), Ανακοινώσεις,
               at most six per Athens day, each post once (enimerosi-state.json on the state branch).
-   - quiz     Every day: one quiz question from the ΣΑΕΚ self-check bank, Ερώτηση της ημέρας.
+   - quiz     Every day: one game from the ΣΑΕΚ self-check bank, Καθημερινή Πρόκληση.
    - check    Says what the setup still lacks: token, group, topics, admin rights.
 
    Two deliberate limits (project-standards.md, sections 4 and 10):
@@ -378,8 +378,8 @@ export function listsToClear(chat) {
 export const BOT_COMMANDS = Object.freeze([
   { command: 'app', description: 'Άνοιξε την εφαρμογή μέσα στο Telegram', is_ephemeral: true },
   { command: 'oros', description: 'Μετάφραση ιατρικού όρου, π.χ. /oros υπόταση', is_ephemeral: true },
-  { command: 'quiz', description: 'Ερώτηση εξάσκησης, στην Εξάσκηση', is_ephemeral: true },
-  { command: 'exams', description: 'Ημερομηνίες εξετάσεων ΕΟΠΠΕΠ', is_ephemeral: true },
+  { command: 'quiz', description: 'Παιχνίδι εξάσκησης, στην Καθημερινή Πρόκληση', is_ephemeral: true },
+  { command: 'exams', description: 'Ημερομηνίες εξετάσεων, στην Ενημέρωση', is_ephemeral: true },
   { command: 'site', description: 'Η εφαρμογή στο πρόγραμμα περιήγησης', is_ephemeral: true },
   { command: 'ask', description: 'Πώς να γράψεις μια απορία', is_ephemeral: true },
   { command: 'lathos', description: 'Αναφορά λάθους, π.χ. /lathos τι είδες και πού', is_ephemeral: true },
@@ -392,11 +392,11 @@ export const BOT_COMMANDS = Object.freeze([
    πραγματική ισοδυναμία είναι ένα καρφιτσωμένο μήνυμα στην κορυφή κάθε υποενότητας, δικό της, αντί για την
    ενιαία περιγραφή της ομάδας που φαίνεται ίδια παντού. Κείμενο γραμμένο με το χέρι, ένα ανά υποενότητα. */
 export const TOPIC_DESCRIPTIONS = Object.freeze({
-  announcements: 'Νέες ενότητες και εργαλεία της εφαρμογής, μικρότερες αλλαγές, η συμβουλή της Δευτέρας και η κατάταξη της Κυριακής. Γράφει μόνο η εφαρμογή.',
-  quiz: 'Μία ερώτηση από την τράπεζα αυτοελέγχου της ΣΑΕΚ κάθε απόγευμα, τις περισσότερες μέρες ως κουίζ και κάποιες ως quick-card με κρυμμένη απάντηση, με το κεφάλαιο για διάβασμα. Γράφει μόνο η εφαρμογή.',
-  disputes: 'Ό,τι δεν κατάλαβες: ανατομία, φυσιολογία, πρωτόκολλα, μαθήματα ΣΑΕΚ, εξετάσεις ΕΟΠΠΕΠ, πρακτικές δεξιότητες, ή κάτι δεν δουλεύει στην εφαρμογή. Εκπαιδευτικό υλικό, δεν αντικαθιστά τα επίσημα πρωτόκολλα του ΕΚΑΒ.',
-  examsAndPractical: 'Ημερομηνίες και ωράρια εξετάσεων ΣΑΕΚ, ΕΟΠΠΕΠ και πρακτικών ασκήσεων. Γράφει μόνο διαχειριστής, με το χέρι.',
-  general: 'Γνωριμίες, ομάδες μελέτης και ό,τι άλλο δεν έχει δική του υποενότητα.',
+  enimerosi: '📰 Ενημέρωση\n\nΕιδήσεις από επίσημες πηγές: ΕΚΑΒ, ΣΑΕΚ, ΕΟΠΠΕΠ, Υπουργείο Υγείας. Εδώ και οι ημερομηνίες εξετάσεων, πρακτικών και προθεσμιών — καρφιτσωμένες στην κορυφή, με αντίστροφη μέτρηση. Κάθε πληροφορία μία φορά. Γράφει μόνο η εφαρμογή.',
+  announcements: '📣 Ανακοινώσεις\n\nΜόνο νέα της εφαρμογής: νέες ενότητες, εργαλεία και αλλαγές. Τίποτα άλλο εδώ. Γράφει μόνο η εφαρμογή.',
+  quiz: '🎯 Καθημερινή Πρόκληση\n\nΈνα παιχνίδι κάθε μέρα από την ύλη: κουίζ, σωστό/λάθος, κάρτα με κρυμμένη απάντηση, βρες το λάθος, ερώτηση με φωτογραφία. Συμβουλή Δευτέρας, κατάταξη Κυριακής. Γράφει μόνο η εφαρμογή.',
+  disputes: '🙋 Απορίες\n\nΌ,τι δεν κατάλαβες: μαθήματα ΣΑΕΚ, πρωτόκολλα, εξετάσεις ΕΟΠΠΕΠ, πρακτικές δεξιότητες, ή κάτι δεν δουλεύει στην εφαρμογή. Εκπαιδευτικό υλικό, δεν αντικαθιστά τα επίσημα πρωτόκολλα του ΕΚΑΒ.',
+  general: '💬 Γενικά\n\nΓνωριμίες και ομάδες μελέτης. Για ομάδα στην περιοχή σου γράψε με ετικέτα περιφέρειας: #Αττική #Θεσσαλονίκη #Κρήτη #Πάτρα #Λάρισα #Ιωάννινα #Καβάλα #Αλεξανδρούπολη #Λαμία #Τρίπολη #Μυτιλήνη #Ρόδος. Πάτα την ετικέτα και βλέπεις όλους της περιοχής.',
 });
 
 /* ---------- Telegram ---------- */
@@ -452,7 +452,7 @@ async function main() {
     }
     const member = await call('getChatMember', { chat_id: channel, user_id: me.id });
     console.log(`Bot: ${member.status === 'administrator' && member.can_manage_topics ? 'διαχειριστής με διαχείριση υποενοτήτων' : 'ΔΕΝ είναι διαχειριστής με διαχείριση υποενοτήτων'}`);
-    for (const key of ['announcements', 'quiz']) console.log(`Υποενότητα ${key}: ${topics[key] ? 'ορίστηκε' : 'ΛΕΙΠΕΙ από το topics.json'}`);
+    for (const key of ['enimerosi', 'announcements', 'quiz']) console.log(`Υποενότητα ${key}: ${topics[key] ? 'ορίστηκε' : 'ΛΕΙΠΕΙ από το topics.json'}`);
     // What Telegram itself has registered, not what we think we sent: this is the list a student sees
     // when they type "/". A client can show a stale copy, so the server's answer is the one that counts.
     const registered = await call('getMyCommands');
@@ -603,7 +603,8 @@ async function main() {
     if (!text) return console.log(`${mode}: nothing to say, posted nothing`);
     say(mode, text);
     if (dry || !ready) return;
-    return send('announcements', 'sendMessage', { text, reply_markup: openButton('Άνοιγμα', SITE) });
+    // Ανακοινώσεις only the app; the Monday tip belongs to the Καθημερινή Πρόκληση.
+    return send(mode === 'tip' ? 'quiz' : 'announcements', 'sendMessage', { text, reply_markup: openButton('Άνοιγμα', SITE) });
   }
 
   if (mode === 'enimerosi') {
@@ -615,9 +616,9 @@ async function main() {
     if (!picked.length) return console.log('enimerosi: nothing important and unsent, posted nothing');
     for (const post of picked) {
       const text = telegramText(post);
-      say(`Ανακοινώσεις (thread ${topics.announcements}) · ${post.id}`, text);
+      say(`Ενημέρωση (thread ${topics.enimerosi}) · ${post.id}`, text);
       if (dry || !ready) continue;
-      const posted = await send('announcements', 'sendMessage', {
+      const posted = await send('enimerosi', 'sendMessage', {
         text, reply_markup: openButton('Πάμε', absoluteUrl(post.action.url)),
         link_preview_options: { is_disabled: true }
       });
@@ -711,7 +712,7 @@ async function main() {
     reply_markup: withApp('Διάβασε το κεφάλαιο', q.href),
   });
 
-  // Sunday: post weekly ranking to announcements, then clear stats for the new week.
+  // Sunday: post weekly ranking to the Καθημερινή Πρόκληση, then clear stats for the new week.
   const isSunday = new Date(day * 86400000).getUTCDay() === 0;
   let clearedWeekly = false;
   if (isSunday && weeklyStats.length) {
@@ -719,7 +720,7 @@ async function main() {
     if (rankText) {
       say('weekly ranking', rankText);
       try {
-        await call('sendMessage', { chat_id: channel, message_thread_id: topics.announcements, text: rankText });
+        await call('sendMessage', { chat_id: channel, message_thread_id: topics.quiz, text: rankText });
         console.log('quiz: posted weekly ranking');
         clearedWeekly = true;
       } catch (e) { console.log(`quiz: could not post weekly ranking, ${logSafe(e)}`); }

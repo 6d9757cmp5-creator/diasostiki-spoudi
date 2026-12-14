@@ -57,7 +57,7 @@
 @media (min-width:1101px){
   .b-home .b-main{margin-right:352px}
   .enimerosi{position:fixed;top:0;right:0;bottom:0;width:352px;z-index:15;overflow-y:auto;
-    overscroll-behavior:contain;background:var(--bg);padding:calc(var(--top) + 24px) 20px 32px;
+    overscroll-behavior:contain;background:var(--bg);padding:calc(var(--top) + 76px) 20px 32px;
     scrollbar-width:thin}
   .enimerosi-head{position:sticky;top:calc(var(--top) + 24px);z-index:3;background:var(--bg);
     padding:8px 0 12px;margin:0 0 16px;box-shadow:0 12px 12px -12px var(--bg)}

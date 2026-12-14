@@ -36,15 +36,21 @@ test('the source registry exposes pending source-by-source work instead of hidin
   const completed = sourceRegistry.completedSourceReviews;
   const registeredIds = new Set(Object.entries(sourceRegistry.lessons).flatMap(([lessonId, lesson]) =>
     (lesson.units ?? []).map(unit => `${lessonId}:${unit.id}`)));
-  const completedIds = completed.units;
+  const completedIds = [
+    ...completed.units,
+    ...completed.batches.flatMap(batch => batch.units)
+  ];
   assert.equal(units.length, 1689);
   assert.equal(pendingNotes.length, 596);
-  assert.equal(completedIds.length, 35);
-  assert.equal(new Set(completedIds).size, 35);
+  assert.equal(completed.units.length, 35);
+  assert.equal(completed.batches.length, 1);
+  assert.equal(completed.batches[0].units.length, 11);
+  assert.equal(completedIds.length, 46);
+  assert.equal(new Set(completedIds).size, 46);
   for (const id of completedIds) assert(registeredIds.has(id), `completed review is not registered: ${id}`);
-  assert.equal(pendingNotes.length - completedIds.length, 561);
+  assert.equal(pendingNotes.length - completedIds.length, 550);
   assert.equal(completed.evidence.length, 3);
   assert.match(fs.readFileSync(path.join(root, 'docs/global-standard-curriculum-audit-2026-12-14.md'), 'utf8'), /596 carry an explicit note/);
-  assert.match(fs.readFileSync(path.join(root, 'docs/global-standard-curriculum-audit-2026-12-14.md'), 'utf8'), /leaving 561 units pending/);
-  assert.match(fs.readFileSync(path.join(root, 'docs/global-standard-clinical-judgment-source-review-2026-12-14.md'), 'utf8'), /35 units/);
+  assert.match(fs.readFileSync(path.join(root, 'docs/global-standard-curriculum-audit-2026-12-14.md'), 'utf8'), /leaving 550 units pending/);
+  assert.match(fs.readFileSync(path.join(root, 'docs/global-standard-clinical-judgment-source-review-2026-12-14.md'), 'utf8'), /46 units/);
 });

@@ -17,6 +17,6 @@ The lesson-specific topic does not change those two claims. The question wording
 
 ## Result
 
-The 35 units are now independently source-reviewed as a group of equivalent clinical-judgment items. This reduces the explicit pending source-review count from 596 to 561. The remaining 561 units are still pending and are not represented as clinically signed off.
+The 35 units are now independently source-reviewed as a group of equivalent clinical-judgment items. In addition, the 11 remaining horizontal safety/competency units in L1-01 (T22–T32) were read individually against the medication-safety, communication, documentation, ethics, capacity, scope, and clinical-judgment evidence above. Together these 46 units reduce the explicit pending source-review count from 596 to 550. The remaining 550 units are still pending and are not represented as clinically signed off.
 
 This review does not validate the underlying topic-specific theory, medication dose, protocol, or specialist procedure in each lesson. Those claims remain in the focused level audits and the pending source-by-source queue until independently checked.

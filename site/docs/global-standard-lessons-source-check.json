@@ -14785,6 +14785,63 @@
           }
         ],
         "units": ["L5-01:T9", "L5-01:T10", "L5-01:T11", "L5-01:T12", "L5-01:T13", "L5-01:T14", "L5-01:T15", "L5-01:T16", "L5-01:T17", "L5-01:T18", "L5-01:T19", "L5-01:T20", "L5-01:T21", "L5-01:T22", "L5-01:T23", "L5-01:T24", "L5-01:T25", "L5-01:T26", "L5-01:T27"]
+      },
+      {
+        "id": "L5-02-critical-medical-emergencies-competency",
+        "scope": "The 18 remaining L5-02 sepsis, DKA/HHS, acute-stroke, pulmonary-embolism, infectious-disease, medication-safety, reassessment, OSCE and Greek-scope competency units T9–T26 were read individually. Claims were normalized as recognition and escalation decisions rather than diagnosis by score; fluid, insulin, potassium, vasopressor, antibiotic, blood-pressure, thrombolysis and PPE statements were made source-labelled and protocol-dependent. qSOFA/NEWS2 are not stand-alone rule-in/rule-out tests; DKA/HHS therapy is not a field prescription without laboratory and medical support; stroke type and reperfusion eligibility require the receiving pathway; PE treatment is hemodynamic- and protocol-dependent; CDC infection-control measures do not independently authorize Greek practice.",
+        "evidence": [
+          {
+            "url": "https://www.sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-2026",
+            "section": "Surviving Sepsis Campaign 2026",
+            "quote": "Initial IV crystalloid bolus and vasopressor support are suggested according to the patient's response; dose, duration and access route are not a universal field order."
+          },
+          {
+            "url": "https://www.nice.org.uk/guidance/ng253/chapter/Managing-suspected-sepsis",
+            "section": "NICE NG253 suspected sepsis",
+            "quote": "Use clinical assessment and structured observations together; a single feature or score should not be used to rule sepsis in or out."
+          },
+          {
+            "url": "https://abcd.care/resource/current/jbds-02-management-diabetic-ketoacidosis-adults",
+            "section": "JBDS DKA 2023",
+            "quote": "Total body potassium is depleted and serum potassium can fall rapidly after insulin; fluids, insulin and potassium require monitored protocolized care."
+          },
+          {
+            "url": "https://www.ahajournals.org/doi/10.1161/STR.0000000000000513",
+            "section": "AHA/ASA acute ischemic stroke 2026",
+            "quote": "Prehospital stroke assessment, glucose, last-known-well documentation and hospital prenotification are recommended; intensive field blood-pressure control is not beneficial."
+          },
+          {
+            "url": "https://www.nice.org.uk/guidance/ng158/chapter/recommendations",
+            "section": "NICE NG158 pulmonary embolism",
+            "quote": "PE assessment combines history, examination and validated pathways; treatment and further investigation depend on clinical probability and risk."
+          },
+          {
+            "url": "https://www.jacc.org/doi/full/10.1016/j.jacc.2025.11.005",
+            "section": "2026 acute pulmonary embolism guideline",
+            "quote": "In acute PE, volume administration should be cautious; small boluses may be considered in selected patients and indiscriminate loading should be avoided."
+          },
+          {
+            "url": "https://www.cdc.gov/c-diff/hcp/clinical-overview/",
+            "section": "CDC C. difficile infection control",
+            "quote": "Gloves are important because alcohol hand sanitizer does not kill C. difficile spores; environmental cleaning is required."
+          },
+          {
+            "url": "https://www.cdc.gov/tb-healthcare-settings/hcp/infection-control/",
+            "section": "CDC tuberculosis infection control",
+            "quote": "TB infection control includes prompt detection, airborne precautions and respiratory protection for healthcare personnel."
+          },
+          {
+            "url": "https://nremt.org/getmedia/1f27af23-e889-4edc-8041-55d1854d66ed/Paramedic-Test-Plan_1July2024.pdf",
+            "section": "NREMT clinical judgment",
+            "quote": "Recognize and analyze cues, define a hypothesis, generate solutions, take action, evaluate, and re-evaluate as the setting changes."
+          },
+          {
+            "url": "https://www.ekab.gr/drastiriotites-ipiresies-mesa/kinites-iatrikes-monades/",
+            "section": "Greek EKAB service context",
+            "quote": "Greek service material provides operational context and coordination but does not independently authorize every international advanced intervention for every crew."
+          }
+        ],
+        "units": ["L5-02:T9", "L5-02:T10", "L5-02:T11", "L5-02:T12", "L5-02:T13", "L5-02:T14", "L5-02:T15", "L5-02:T16", "L5-02:T17", "L5-02:T18", "L5-02:T19", "L5-02:T20", "L5-02:T21", "L5-02:T22", "L5-02:T23", "L5-02:T24", "L5-02:T25", "L5-02:T26"]
       }
     ]
   }

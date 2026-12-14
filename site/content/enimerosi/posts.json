@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "updatedAt": "2026-12-14",
-  "description": "Αναρτήσεις «Ενημέρωσης» αρχικής σελίδας και Telegram Ανακοινώσεων. Μόνο επίσημες πηγές ή ύλη εφαρμογής, με σύνδεσμο πηγής. Προτεραιότητα σε προκηρύξεις και νέες οδηγίες. Σημαντικές για Telegram μόνο με telegram=true και importance high/sos ή pinReason, μέχρι 6 την ημέρα.",
+  "description": "Ειδησεογραφική στήλη: μόνο ειδήσεις από επίσημες πηγές Ελλάδας και διεθνείς οργανισμούς. Όχι καθημερινή ύλη.",
   "topics": [
     "ΚΑΡΠΑ/ΑΕΑ",
     "Απινίδωση",
@@ -165,6 +165,34 @@
     {
       "name": "Πολιτική Προστασία ΕΕ",
       "domain": "ec.europa.eu"
+    },
+    {
+      "name": "ΑΣΕΠ",
+      "url": "https://www.asep.gr/"
+    },
+    {
+      "name": "112",
+      "url": "https://www.civilprotection.gr/"
+    },
+    {
+      "name": "Πολιτική Προστασία",
+      "url": "https://www.civilprotection.gr/"
+    },
+    {
+      "name": "Πυροσβεστική",
+      "url": "https://www.fireservice.gr/"
+    },
+    {
+      "name": "ΕΟΠΥΥ",
+      "url": "https://www.eopyy.gov.gr/"
+    },
+    {
+      "name": "ΔΥΠΑ",
+      "url": "https://www.dypa.gov.gr/"
+    },
+    {
+      "name": "ΕΜΥ",
+      "url": "http://www.emy.gr/"
     }
   ],
   "posts": [
@@ -262,50 +290,6 @@
       "telegram": false
     },
     {
-      "id": "erotisi-imeras-eoppep",
-      "topic": "Ερώτηση της ημέρας",
-      "kind": "question",
-      "title": "Ερώτηση της ημέρας από την τράπεζα ΕΟΠΠΕΠ",
-      "text": "Μία ερώτηση, με ανάπτυξη και κρίσιμα σημεία, από την ύλη πιστοποίησης της εφαρμογής. Η απάντηση δίνεται στο τεστ, όχι μέσα στην Ενημέρωση.",
-      "publishedAt": "2026-12-14",
-      "source": {
-        "name": "ΕΚΑΒ Σπουδή",
-        "url": "eoppep.html"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "eoppep.html"
-      },
-      "detail": {
-        "label": "Εξάσκηση",
-        "value": "Θεωρία ΕΟΠΠΕΠ με ανάπτυξη απάντησης"
-      },
-      "importance": "normal",
-      "telegram": false
-    },
-    {
-      "id": "farmaka-prosorini-ypotasi",
-      "topic": "Φάρμακα",
-      "kind": "drug",
-      "title": "Φαρμακολογία: δόση, οδός και πότε δίνεται, σε ένα σημείο",
-      "text": "Η φαρμακολογία της εφαρμογής συγκεντρώνει ενδείξεις, δόσεις, προφυλάξεις και αυτοέλεγχο για την προνοσοκομειακή φροντίδα. Πάντα με έλεγχο στο επίσημο πρωτόκολλο.",
-      "publishedAt": "2026-12-13",
-      "source": {
-        "name": "ΕΚΑΒ Σπουδή",
-        "url": "farmaka.html"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "farmaka.html"
-      },
-      "detail": {
-        "label": "Κάρτα φαρμάκου",
-        "value": "Δόση, οδός, ένδειξη, προφυλάξεις, αυτοέλεγχος"
-      },
-      "importance": "normal",
-      "telegram": false
-    },
-    {
       "id": "protokolla-epigonon",
       "topic": "Πρωτόκολλα",
       "kind": "protocol",
@@ -323,28 +307,6 @@
       "detail": {
         "label": "Μορφή",
         "value": "Αριθμημένα βήματα με σύντομη εξήγηση"
-      },
-      "importance": "normal",
-      "telegram": false
-    },
-    {
-      "id": "saek-anatomia-kefalaio-1",
-      "topic": "ΣΑΕΚ μαθήματα",
-      "kind": "lesson",
-      "title": "Ανατομία, Κεφάλαιο 1: ξεκίνα ή συνέχισε τη μελέτη",
-      "text": "Το πρώτο κεφάλαιο της Ανατομίας είναι η βάση για τα επόμενα μαθήματα ΣΑΕΚ. Διάβασέ το και σημείωσε τι έμεινε για επανάληψη.",
-      "publishedAt": "2026-12-11",
-      "source": {
-        "name": "ΕΚΑΒ Σπουδή",
-        "url": "saek-course-01.html"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "saek-course-01.html#lesson-1"
-      },
-      "detail": {
-        "label": "Μάθημα",
-        "value": "Ανατομία · Κεφάλαιο 1"
       },
       "importance": "normal",
       "telegram": false

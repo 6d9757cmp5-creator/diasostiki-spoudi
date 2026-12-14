@@ -15120,6 +15120,18 @@
           {"url": "https://www.ekab.gr/drastiriotites-ipiresies-mesa/kinites-iatrikes-monades/", "section": "Greek EKAB service context", "quote": "Greek service material provides operational context and coordination but does not independently authorize every international advanced intervention for every crew."}
         ],
         "units": ["SP-02:T9", "SP-02:T10", "SP-02:T11", "SP-02:T12", "SP-02:T13", "SP-02:T14", "SP-02:T15", "SP-02:T16", "SP-02:T17", "SP-02:T18", "SP-02:T19", "SP-02:T20", "SP-02:T21", "SP-02:T22", "SP-02:T23", "SP-02:T24", "SP-02:T25", "SP-02:T26", "SP-02:T27"]
+      },
+      {
+        "id": "SP-03-pocus-competency",
+        "scope": "The 19 remaining SP-03 prehospital POCUS competency units T9–T27 were read individually; Q9 was already covered by the baseline completed review. eFAST, lung, cardiac, RUSH, image acquisition, interpretation limits, intra-arrest ultrasound, interruptions to CPR, governance, documentation and training were checked against ACEP ultrasound guidance, RCUK/ERC 2025 ALS/special-circumstances guidance, NREMT and Greek/EKAB scope. Fixed diagnostic claims and termination rules were normalized as skilled-operator, context- and protocol-dependent decisions.",
+        "evidence": [
+          {"url": "https://www.acep.org/siteassets/sites/acep/media/ultrasound/pointofcareultrasound-guidelines.pdf?language%3Aen%7Clanguage%3A7d2da0a9fc754533b091fa6886a51c0d%2Csiteid%3A3f8e28e9-ff05-45b3-977a-68a85dcc834a%7Csiteid%3A84bfaf5c52a349a0bc61a9ffb6983a66=#page=18", "section": "ACEP emergency/point-of-care ultrasound guidelines", "quote": "Emergency ultrasound includes resuscitation, diagnostic, symptom-based, procedural and monitoring applications; scope and competency must match the application."},
+          {"url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines", "section": "RCUK 2025 adult ALS", "quote": "Only skilled operators should use intra-arrest POCUS, and it must not interfere with chest compressions; ultrasound can help identify reversible causes."},
+          {"url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/ethics-guidelines", "section": "RCUK 2025 ethics", "quote": "Cardiac ultrasound and other ancillary findings should not be used alone as the basis for terminating resuscitation."},
+          {"url": "https://www.nremt.org/getmedia/1f27af23-e889-4edc-8041-55d1854d66ed/Paramedic-Test-Plan_1July2024.pdf", "section": "NREMT clinical judgment", "quote": "Recognize and analyze cues, define a hypothesis, generate solutions, take action, evaluate, and re-evaluate as the setting changes."},
+          {"url": "https://www.ekab.gr/drastiriotites-ipiresies-mesa/kinites-iatrikes-monades/", "section": "Greek EKAB service context", "quote": "Greek service material provides operational context and coordination but does not independently authorize every international advanced intervention for every crew."}
+        ],
+        "units": ["SP-03:T9", "SP-03:T10", "SP-03:T11", "SP-03:T12", "SP-03:T13", "SP-03:T14", "SP-03:T15", "SP-03:T16", "SP-03:T17", "SP-03:T18", "SP-03:T19", "SP-03:T20", "SP-03:T21", "SP-03:T22", "SP-03:T23", "SP-03:T24", "SP-03:T25", "SP-03:T26", "SP-03:T27"]
       }
     ]
   }

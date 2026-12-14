@@ -67,10 +67,12 @@
   const setLauncherPosition = (left, top, persist = true) => {
     const rect = launch.getBoundingClientRect();
     const margin = 8;
+    const topBar = document.querySelector(".b-top");
+    const topLimit = topBar && !topBar.hidden ? Math.max(margin, topBar.getBoundingClientRect().bottom + margin) : margin;
     const maxLeft = Math.max(margin, window.innerWidth - rect.width - margin);
     const maxTop = Math.max(margin, window.innerHeight - rect.height - margin);
     const nextLeft = Math.min(Math.max(margin, left), maxLeft);
-    const nextTop = Math.min(Math.max(margin, top), maxTop);
+    const nextTop = Math.min(Math.max(topLimit, top), maxTop);
     launch.dataset.radioPosition = "custom";
     launch.style.setProperty("--radio-left", `${Math.round(nextLeft)}px`);
     launch.style.setProperty("--radio-top", `${Math.round(nextTop)}px`);
@@ -86,7 +88,7 @@
   };
   try {
     const saved = JSON.parse(localStorage.getItem(launcherPositionKey) || "null");
-    if (Number.isFinite(saved?.left) && Number.isFinite(saved?.top)) setLauncherPosition(saved.left, saved.top, false);
+    if (Number.isFinite(saved?.left) && Number.isFinite(saved?.top)) setLauncherPosition(saved.left, saved.top, true);
   } catch { /* Ignore malformed or unavailable storage. */ }
   window.addEventListener("resize", () => {
     if (launch.dataset.radioPosition !== "custom") return;

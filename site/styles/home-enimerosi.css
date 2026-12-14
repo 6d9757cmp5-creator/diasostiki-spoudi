@@ -12,8 +12,8 @@
 .enimerosi-preview-open{display:none}
 
 /* Ίδια μορφή και ίδιο ύψος για κάθε κάρτα, όποιο κι αν είναι το είδος. */
-.enimerosi-card{position:relative;display:flex;flex-direction:column;height:288px;margin:0 0 12px;
-  padding:16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--raise);
+.enimerosi-card{position:relative;display:flex;flex-direction:column;height:340px;margin:0 0 14px;
+  padding:0 16px 16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--raise);
   box-shadow:var(--shadow);overflow:hidden}
 .enimerosi-card-top{display:flex;align-items:center;gap:8px;min-height:28px;margin:0 0 8px}
 .enimerosi-icon{display:grid;place-items:center;width:28px;height:28px;flex:none;border-radius:8px;
@@ -94,4 +94,28 @@
 }
 @media (prefers-reduced-motion:reduce){
   .enimerosi *{transition:none!important;animation:none!important}
+}
+
+/* Κάρτα σαν ροή: χρωματιστή κορυφή ανά είδος, μεγάλο εικονίδιο, πηγή. */
+.enimerosi-hero{display:flex;align-items:center;gap:12px;margin:0 -16px 14px;padding:18px 16px;
+  color:#fff;background:linear-gradient(135deg,#0a84ff,#5e5ce6)}
+.enimerosi-card[data-kind="event"] .enimerosi-hero{background:linear-gradient(135deg,#ff9500,#ff2d55)}
+.enimerosi-card[data-kind="protocol"] .enimerosi-hero{background:linear-gradient(135deg,#30b0c7,#0a84ff)}
+.enimerosi-card[data-kind="drug"] .enimerosi-hero{background:linear-gradient(135deg,#bf5af2,#ff375f)}
+.enimerosi-card[data-kind="question"] .enimerosi-hero{background:linear-gradient(135deg,#64d2ff,#30b0c7)}
+.enimerosi-card[data-kind="lesson"] .enimerosi-hero{background:linear-gradient(135deg,#34c759,#30b0c7)}
+.enimerosi-card[data-kind="announcement"] .enimerosi-hero{background:linear-gradient(135deg,#ff9f0a,#ff453a)}
+.enimerosi-card[data-kind="diagram"] .enimerosi-hero{background:linear-gradient(135deg,#ff375f,#bf5af2)}
+.enimerosi-hero .enimerosi-icon{width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,.22);color:#fff}
+.enimerosi-hero .enimerosi-icon svg{width:30px;height:30px}
+.enimerosi-hero-text{display:flex;flex-direction:column;gap:2px;min-width:0}
+.enimerosi-hero .enimerosi-topic{font-size:16px;font-weight:700;color:#fff;white-space:normal}
+.enimerosi-hero-source{font-size:13px;color:rgba(255,255,255,.85)}
+.enimerosi-hero .enimerosi-pin{background:rgba(255,255,255,.25);color:#fff}
+.enimerosi-card h3{font-size:19px}
+@media (max-width:720px){
+  /* Στο κινητό η Ενημέρωση είναι καρτέλα κάτω, όχι κουτί στην αρχική. */
+  .enimerosi:not([data-open="true"]){display:none}
+  .enimerosi[data-open="true"]{z-index:900;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  .enimerosi-card{height:352px}
 }

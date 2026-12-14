@@ -98,19 +98,19 @@
 
 /* Κάρτα σαν ροή: χρωματιστή κορυφή ανά είδος, μεγάλο εικονίδιο, πηγή. */
 .enimerosi-hero{display:flex;align-items:center;gap:12px;margin:0 -16px 14px;padding:18px 16px;
-  color:#fff;background:linear-gradient(135deg,#0a84ff,#5e5ce6)}
-.enimerosi-card[data-kind="event"] .enimerosi-hero{background:linear-gradient(135deg,#ff9500,#ff2d55)}
-.enimerosi-card[data-kind="protocol"] .enimerosi-hero{background:linear-gradient(135deg,#30b0c7,#0a84ff)}
-.enimerosi-card[data-kind="drug"] .enimerosi-hero{background:linear-gradient(135deg,#bf5af2,#ff375f)}
-.enimerosi-card[data-kind="question"] .enimerosi-hero{background:linear-gradient(135deg,#64d2ff,#30b0c7)}
-.enimerosi-card[data-kind="lesson"] .enimerosi-hero{background:linear-gradient(135deg,#34c759,#30b0c7)}
-.enimerosi-card[data-kind="announcement"] .enimerosi-hero{background:linear-gradient(135deg,#ff9f0a,#ff453a)}
-.enimerosi-card[data-kind="diagram"] .enimerosi-hero{background:linear-gradient(135deg,#ff375f,#bf5af2)}
+  color:#fff;background:linear-gradient(135deg,#0057b8,#3634a3)}
+.enimerosi-card[data-kind="event"] .enimerosi-hero{background:linear-gradient(135deg,#b25e00,#c9184a)}
+.enimerosi-card[data-kind="protocol"] .enimerosi-hero{background:linear-gradient(135deg,#0b6e7d,#0057b8)}
+.enimerosi-card[data-kind="drug"] .enimerosi-hero{background:linear-gradient(135deg,#7d2ae8,#c9184a)}
+.enimerosi-card[data-kind="question"] .enimerosi-hero{background:linear-gradient(135deg,#0b6e7d,#095e6b)}
+.enimerosi-card[data-kind="lesson"] .enimerosi-hero{background:linear-gradient(135deg,#1c7c3c,#0b6e7d)}
+.enimerosi-card[data-kind="announcement"] .enimerosi-hero{background:linear-gradient(135deg,#a85b00,#c92a1d)}
+.enimerosi-card[data-kind="diagram"] .enimerosi-hero{background:linear-gradient(135deg,#c9184a,#7d2ae8)}
 .enimerosi-hero .enimerosi-icon{width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,.22);color:#fff}
 .enimerosi-hero .enimerosi-icon svg{width:30px;height:30px}
 .enimerosi-hero-text{display:flex;flex-direction:column;gap:2px;min-width:0}
 .enimerosi-hero .enimerosi-topic{font-size:16px;font-weight:700;color:#fff;white-space:normal}
-.enimerosi-hero-source{font-size:13px;color:rgba(255,255,255,.85)}
+.enimerosi-hero-source{font-size:13px;color:#fff}
 .enimerosi-hero .enimerosi-pin{background:rgba(255,255,255,.25);color:#fff}
 .enimerosi-card h3{font-size:19px}
 @media (max-width:720px){

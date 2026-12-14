@@ -21,7 +21,7 @@ export const SITE = 'https://6d9757cmp5-creator.github.io/ekab-spoudi/';
 
 export const DESCRIPTION = 'ΕΚΑΒ Σπουδή · Διασώστες, ΣΑΕΚ, ΕΟΠΠΕΠ\n' +
   '📰 Ενημέρωση · 📣 Ανακοινώσεις · 🎯 Καθημερινή Πρόκληση · 🙋 Απορίες · 💬 Γενικά\n' +
-  'Δωρεάν, χωρίς διαφημίσεις. Εφαρμογή: /site';
+  'Δωρεάν, χωρίς διαφημίσεις. Εφαρμογή: https://6d9757cmp5-creator.github.io/ekab-spoudi/';
 
 export const TAGS = Object.freeze(['συμβουλή', 'κουίζ', 'όρος', 'οδηγός', 'νέα', 'χαλαρά']);
 export const tag = (name, group = 'ekab_spoudi') => `#${name}@${group}`;

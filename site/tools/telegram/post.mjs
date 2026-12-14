@@ -619,7 +619,7 @@ async function main() {
       say(`Ενημέρωση (thread ${topics.enimerosi}) · ${post.id}`, text);
       if (dry || !ready) continue;
       const posted = await send('enimerosi', 'sendMessage', {
-        text, parse_mode: 'HTML', reply_markup: openButton('Πάμε', absoluteUrl(post.action.url)),
+        text, parse_mode: 'HTML', reply_markup: openButton('Πάμε', SITE + 'index.html#enimerosi'),
         link_preview_options: { url: absoluteUrl(post.source.url), prefer_large_media: true, show_above_text: true }
       });
       if (!posted) return;

@@ -95,8 +95,14 @@ export function validateFeed(data) {
     if (!post.action || post.action.label !== 'Πάμε' || !allowedUrl(post.action.url)) {
       fail('action must be «Πάμε» to an official or app page'); continue;
     }
-    if (!post.detail || !textOk(post.detail.label, 2, 42) || !textOk(post.detail.value, 2, 90)) {
-      fail('detail label/value is missing'); continue;
+    if (post.detail !== undefined &&
+        (!post.detail || !textOk(post.detail.label, 2, 42) || !textOk(post.detail.value, 2, 90))) {
+      fail('detail label/value is invalid'); continue;
+    }
+    if (post.image !== undefined &&
+        (!post.image || !allowedUrl(post.image.url) || /^https:/.test(post.image.url) === false ||
+         !textOk(post.image.alt, 4, 160) || !textOk(post.image.caption, 2, 120))) {
+      fail('image needs official https url, alt and caption'); continue;
     }
     if (!['normal', 'high', 'sos'].includes(post.importance || 'normal')) {
       fail('invalid importance'); continue;
@@ -276,7 +282,7 @@ export function telegramText(post) {
     '',
     text,
     '',
-    `<blockquote>${escHtml(post.detail.label)}: ${escHtml(post.detail.value)}</blockquote>`,
+    ...(post.detail ? [`<blockquote>${escHtml(post.detail.label)}: ${escHtml(post.detail.value)}</blockquote>`] : []),
     `Πηγή: <a href="${escHtml(absoluteUrl(post.source.url))}">${escHtml(post.source.name)}</a>`
   ].join('\n').slice(0, 4096);
 }

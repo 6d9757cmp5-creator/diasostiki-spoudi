@@ -14963,6 +14963,43 @@
           }
         ],
         "units": ["L5-05:T9", "L5-05:T10", "L5-05:T11", "L5-05:T12", "L5-05:T13", "L5-05:T14", "L5-05:T15", "L5-05:T16", "L5-05:T17", "L5-05:T18", "L5-05:T19", "L5-05:T20", "L5-05:T21", "L5-05:T22", "L5-05:T23", "L5-05:T24", "L5-05:T25", "L5-05:T26"]
+      },
+      {
+        "id": "L5-06-gi-gu-gyn-haematology-competency",
+        "scope": "The 19 remaining L5-06 gastrointestinal, genitourinary, gynaecological and haematological competency units T9–T27 were read individually. GI bleeding, abdominal vascular catastrophe, ectopic pregnancy, ovarian/testicular torsion, renal obstruction and colic, sickle-cell vaso-occlusive crisis, acute chest syndrome, splenic sequestration, analgesia and transport were checked against NICE CG141/NG126/NG148, WHO sickle-cell guidance, NREMT and Greek/EKAB context. Fixed blood-pressure, age, time-window, fluid, transfusion, oxygen and analgesic orders were normalized as source-labelled, protocol-dependent decisions.",
+        "evidence": [
+          {
+            "url": "https://www.nice.org.uk/guidance/cg141/chapter/Recommendations",
+            "section": "NICE acute upper gastrointestinal bleeding CG141",
+            "quote": "Acute GI bleeding requires clinical assessment and resuscitation; transfusion and haemostatic decisions are based on the full clinical picture and local protocols rather than a single field threshold."
+          },
+          {
+            "url": "https://www.nice.org.uk/guidance/NG126/chapter/diagnosis-of-viable-intrauterine-pregnancy-and-of-tubal-ectopic-pregnancy",
+            "section": "NICE NG126 ectopic pregnancy",
+            "quote": "Suspected ectopic pregnancy requires structured assessment and appropriate early-pregnancy/acute-care referral; ultrasound and treatment decisions require qualified clinical pathways."
+          },
+          {
+            "url": "https://www.nice.org.uk/guidance/ng148/chapter/Recommendations",
+            "section": "NICE NG148 acute kidney injury",
+            "quote": "Acute kidney injury assessment includes identifying the cause, urinalysis and urgent evaluation when obstruction or pyonephrosis is suspected; obstructive complications require specialist referral."
+          },
+          {
+            "url": "https://www.who.int/publications/i/item/9789240122666",
+            "section": "WHO childhood sickle-cell disease guideline",
+            "quote": "Sickle-cell complications such as acute chest syndrome and sequestration require recognition, escalation and coordinated hospital management; treatment is not reduced to a universal prehospital dose."
+          },
+          {
+            "url": "https://www.nremt.org/getmedia/1f27af23-e889-4edc-8041-55d1854d66ed/Paramedic-Test-Plan_1July2024.pdf",
+            "section": "NREMT clinical judgment",
+            "quote": "Recognize and analyze cues, define a hypothesis, generate solutions, take action, evaluate, and re-evaluate as the setting changes."
+          },
+          {
+            "url": "https://www.ekab.gr/drastiriotites-ipiresies-mesa/kinites-iatrikes-monades/",
+            "section": "Greek EKAB service context",
+            "quote": "Greek service material provides operational context and coordination but does not independently authorize every international advanced intervention for every crew."
+          }
+        ],
+        "units": ["L5-06:T9", "L5-06:T10", "L5-06:T11", "L5-06:T12", "L5-06:T13", "L5-06:T14", "L5-06:T15", "L5-06:T16", "L5-06:T17", "L5-06:T18", "L5-06:T19", "L5-06:T20", "L5-06:T21", "L5-06:T22", "L5-06:T23", "L5-06:T24", "L5-06:T25", "L5-06:T26", "L5-06:T27"]
       }
     ]
   }

@@ -22,5 +22,6 @@ The 35 units are now independently source-reviewed as a group of equivalent clin
 All explicit pending-note units in Level 1, L2-01 through L2-06, L3-01 through L3-04, L4-01, L4-02, L4-03, L4-04, L5-01, L5-02, L5-03, L5-04 and L5-05 are now covered by either an existing evidence record or one of the completed source-review batches above; those effective source-review queues are therefore zero. This does not claim that every clinical statement has independent clinician sign-off; it records only the evidence status of the units in this registry.
 
 Audit-count correction: the L5-06 batch adds 19 units, making the authoritative focused-review total 444 completed and 152 pending; the preceding interim total remains as historical context.
+Audit-count correction: the L5-07 batch adds 19 units, making the authoritative focused-review total 463 completed and 133 pending; the preceding interim total remains as historical context.
 
 This review does not validate the underlying topic-specific theory, medication dose, protocol, or specialist procedure in each lesson. Those claims remain in the focused level audits and the pending source-by-source queue until independently checked.

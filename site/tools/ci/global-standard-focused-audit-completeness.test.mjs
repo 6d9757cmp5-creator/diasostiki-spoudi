@@ -56,7 +56,7 @@ test('the source registry exposes pending source-by-source work instead of hidin
   assert.equal(completed.batches[10].units.length, 18);
   assert.equal(completed.batches[11].units.length, 17);
   assert.equal(completed.batches[12].units.length, 19);
-  assert.equal(completed.batches.length, 23);
+  assert.equal(completed.batches.length, 24);
   assert.equal(completed.batches[13].units.length, 19);
   assert.equal(completed.batches[14].units.length, 18);
   assert.equal(completed.batches[15].units.length, 20);
@@ -67,10 +67,11 @@ test('the source registry exposes pending source-by-source work instead of hidin
   assert.equal(completed.batches[20].units.length, 20);
   assert.equal(completed.batches[21].units.length, 18);
   assert.equal(completed.batches[22].units.length, 19);
-  assert.equal(completedIds.length, 444);
-  assert.equal(new Set(completedIds).size, 444);
+  assert.equal(completed.batches[23].units.length, 19);
+  assert.equal(completedIds.length, 463);
+  assert.equal(new Set(completedIds).size, 463);
   for (const id of completedIds) assert(registeredIds.has(id), `completed review is not registered: ${id}`);
-  assert.equal(pendingNotes.length - completedIds.length, 152);
+  assert.equal(pendingNotes.length - completedIds.length, 133);
   const completedSet = new Set(completedIds);
   const unresolvedPendingIds = Object.entries(sourceRegistry.lessons).flatMap(([lessonId, lesson]) =>
     (lesson.units ?? [])
@@ -99,8 +100,9 @@ test('the source registry exposes pending source-by-source work instead of hidin
   assert.equal(unresolvedPendingIds.filter(id => id.startsWith('L5-04:')).length, 0);
   assert.equal(unresolvedPendingIds.filter(id => id.startsWith('L5-05:')).length, 0);
   assert.equal(unresolvedPendingIds.filter(id => id.startsWith('L5-06:')).length, 0);
+  assert.equal(unresolvedPendingIds.filter(id => id.startsWith('L5-07:')).length, 0);
   assert.equal(completed.evidence.length, 3);
   assert.match(fs.readFileSync(path.join(root, 'docs/global-standard-curriculum-audit-2026-12-14.md'), 'utf8'), /596 carry an explicit note/);
-  assert.match(fs.readFileSync(path.join(root, 'docs/global-standard-curriculum-audit-2026-12-14.md'), 'utf8'), /152 \(444 completed/);
-  assert.match(fs.readFileSync(path.join(root, 'docs/global-standard-clinical-judgment-source-review-2026-12-14.md'), 'utf8'), /444 completed/);
+  assert.match(fs.readFileSync(path.join(root, 'docs/global-standard-curriculum-audit-2026-12-14.md'), 'utf8'), /133 \(463 completed/);
+  assert.match(fs.readFileSync(path.join(root, 'docs/global-standard-clinical-judgment-source-review-2026-12-14.md'), 'utf8'), /463 completed/);
 });

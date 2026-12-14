@@ -2,6 +2,21 @@
 
 The audit measure is identical for every lesson: theory, subtitle, EOPPEP, protocol steps/red flags, and formative-question text/options/explanations. The minimum gate is 3,200 counted words, eight formative questions, three practical skills, and one OSCE station.
 
+## Content-safety audit status
+
+Each level has now also received a focused clinical-safety audit with a committed audit record and CI test:
+
+| Level | Audit record | Scope | Status |
+|---|---|---|---|
+| 1 | `global-standard-level1-clinical-audit-2026-12-14.md` | oxygen, shock, ABG, electrolytes, pharmacology, evidence practice | focused audit passed |
+| 2 | `global-standard-level2-clinical-audit-2026-12-14.md` | assessment, differential, Treat-and-Refer, EMS safety, POCT | focused audit passed |
+| 3 | `global-standard-level3-clinical-audit-2026-12-14.md` | medication, RSI, asthma, hypoglycaemia, dose safety | focused audit passed |
+| 4 | `global-standard-level4-clinical-audit-2026-12-14.md` | airway, ventilation, ECG, ALS, pacing | focused audit passed |
+| 5 | `global-standard-level5-clinical-audit-2026-12-14.md` | trauma, critical illness, special populations, toxicology, burns | focused audit passed |
+| Specialist | `global-standard-specialist-clinical-audit-2026-12-14.md` | transport, flight, POCUS, APP/ECP, TCCC/CBRN/wilderness | focused audit passed |
+
+“Focused audit passed” is not equivalent to independent medical sign-off. The latter remains a separate final gate.
+
 | Level | Lesson | Audit words | Theory blocks | Questions | Skills | OSCE |
 |---|---|---:|---:|---:|---:|---|
 | 1 | L1-01 | 4,450 | 32 | 12 | 3 | yes |

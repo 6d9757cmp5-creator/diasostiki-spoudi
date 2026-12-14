@@ -14483,6 +14483,63 @@
           }
         ],
         "units": ["L3-03:T10", "L3-03:T11", "L3-03:T12", "L3-03:T13", "L3-03:T14", "L3-03:T15", "L3-03:T16", "L3-03:T17", "L3-03:T18", "L3-03:T19", "L3-03:T20", "L3-03:T21", "L3-03:T22", "L3-03:T23", "L3-03:T24", "L3-03:T25", "L3-03:T26"]
+      },
+      {
+        "id": "L3-04-respiratory-metabolic-dose-competency",
+        "scope": "The 19 remaining L3-04 respiratory, metabolic, clinical-assessment, medication-safety, and dose-calculation competency units T9–T27 were read individually. The separate Q9 unit was already cleared in the original clinical-judgment question review above. Claims about oxygenation versus ventilation, asthma, COPD, pulmonary oedema, acute respiratory failure, glucose disorders, escalation, dose/concentration/unit conversion, weight-based calculation, infusion safety, paediatric and organ-function modifiers, reassessment, documentation, and scope boundaries were checked against the evidence below; current Greek law, ΕΚΑΒ/service protocol, medical control, product information, and the provider's actual scope remain controlling.",
+        "evidence": [
+          {
+            "url": "https://www.ems.gov/assets/EMS_Education_Standards_2021_Updated2_24_25forEO.pdf#page=46",
+            "section": "Respiratory education standards",
+            "quote": "Paramedic education includes respiratory distress, respiratory failure, respiratory arrest, asthma, COPD, and pulmonary oedema."
+          },
+          {
+            "url": "https://www.ems.gov/assets/National-Model-EMS-Clinical-Guidelines-September-2017.pdf#page=8",
+            "section": "Universal care and respiratory monitoring",
+            "quote": "Respiratory assessment includes rate, breath sounds, accessory-muscle use, retractions, pulse oximetry, cardiac monitoring, and waveform capnography where available."
+          },
+          {
+            "url": "https://www.resus.org.uk/library/abcde-approach",
+            "section": "Breathing and ABCDE reassessment",
+            "quote": "Complete the initial assessment, reassess regularly, treat life-threatening problems first, assess treatment effects, and call for help early."
+          },
+          {
+            "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines",
+            "section": "Life-threatening asthma",
+            "quote": "Life-threatening asthma requires immediate treatment of hypoxia, consideration of pneumothorax and anaphylaxis, and escalation according to local protocol."
+          },
+          {
+            "url": "https://www.nice.org.uk/guidance/NG115/chapter/Recommendations",
+            "section": "COPD oxygen, blood gases, and NIV",
+            "quote": "Pulse oximetry gives no information about PaCO2 or pH; persistent acidotic hypercapnic ventilatory failure may require NIV in an appropriately monitored setting."
+          },
+          {
+            "url": "https://www.who.int/docs/default-source/coronaviruse/clinical-management-of-covid-19_acute-hypoxaemic-respiratory-failure-and-covid-19.pdf?download=true#page=16",
+            "section": "Escalation of oxygen therapy and advanced respiratory support",
+            "quote": "Emergency signs and refractory hypoxaemia, hypercapnia, haemodynamic instability, or need for airway protection require urgent escalation and should not be delayed by an unmonitored NIV trial."
+          },
+          {
+            "url": "https://www.ems.gov/assets/Paramedic_Instructional_Guidelines.pdf#page=86",
+            "section": "Medication administration and calculation",
+            "quote": "Medication administration requires the right patient, medication, route, dose and time, with desired dose, concentration and volume calculations."
+          },
+          {
+            "url": "https://www.who.int/publications/i/item/WHO-UHC-SDS-2019.10",
+            "section": "Medication safety in high-risk situations",
+            "quote": "Medication safety requires standardisation, management of high-risk situations, and learning from medication-related incidents."
+          },
+          {
+            "url": "https://www.nremt.org/getmedia/1f27af23-e889-4edc-8041-55d1854d66ed/Paramedic-Test-Plan_1July2024.pdf#page=2",
+            "section": "Clinical judgment",
+            "quote": "The clinician recognizes and analyzes cues, defines a hypothesis, generates solutions, takes action, evaluates, and re-evaluates as the setting changes."
+          },
+          {
+            "url": "https://www.ekab.gr/files/2024/10/%CE%9F%CE%B4%CE%B7%CE%B3%CF%8C%CF%82_%CE%9A%CE%B1%CF%84%CE%AC%CF%81%CF%84%CE%B9%CF%83%CE%B7%CF%82_%CE%94%CE%B9%CE%B1%CF%83%CF%8E%CF%83%CF%84%CE%B7%CF%82_%CF%81%CE%B9%CE%B1%20%CE%A0%CE%BB%CE%AE%CF%81%CF%89%CE%BC%CE%B1%20%CE%91%CF%83%CE%B8%CE%B5%CE%BD%CE%BF%CF%86%CF% ό CF% 81%CE%BF%CF%85-%CE%A3%CE%B5%CF%80%CF%84-2024.pdf#page=21",
+            "section": "ΕΚΑΒ training and role boundaries",
+            "quote": "Greek ambulance-crew training describes assessment, stabilisation and urgent transport; international paramedic standards do not by themselves establish Greek scope."
+          }
+        ],
+        "units": ["L3-04:T9", "L3-04:T10", "L3-04:T11", "L3-04:T12", "L3-04:T13", "L3-04:T14", "L3-04:T15", "L3-04:T16", "L3-04:T17", "L3-04:T18", "L3-04:T19", "L3-04:T20", "L3-04:T21", "L3-04:T22", "L3-04:T23", "L3-04:T24", "L3-04:T25", "L3-04:T26", "L3-04:T27"]
       }
     ]
   }

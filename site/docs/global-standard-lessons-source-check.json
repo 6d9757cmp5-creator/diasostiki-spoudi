@@ -14884,6 +14884,43 @@
           }
         ],
         "units": ["L5-03:T9", "L5-03:T10", "L5-03:T11", "L5-03:T12", "L5-03:T13", "L5-03:T14", "L5-03:T15", "L5-03:T16", "L5-03:T17", "L5-03:T18", "L5-03:T19", "L5-03:T20", "L5-03:T21", "L5-03:T22", "L5-03:T23", "L5-03:T24", "L5-03:T25", "L5-03:T26", "L5-03:T27", "L5-03:T28", "L5-03:T29"]
+      },
+      {
+        "id": "L5-04-toxicology-psychiatry-mci-competency",
+        "scope": "The 20 remaining L5-04 toxicology, behavioural-emergency and mass-casualty competency units T9–T28 were read individually. Toxidromes were treated as pattern-recognition hypotheses; antidotes, naloxone, decontamination, carbon-monoxide assessment, chemical restraint, acute agitation, METHANE and START/SALT/JumpSTART were checked against current poison-centre, CDC, RCEM and CHEMM evidence. Fixed doses, universal contraindications and triage rules were removed or source-labelled; international guidance does not independently authorize Greek/EKAB medication, restraint or MCI practice.",
+        "evidence": [
+          {
+            "url": "https://www.poison.org/articles/what-is-naloxone",
+            "section": "Poison Control naloxone guidance",
+            "quote": "Naloxone is used to reverse opioid respiratory depression; response does not remove the need for medical evaluation and observation for recurrent toxicity."
+          },
+          {
+            "url": "https://www.cdc.gov/carbon-monoxide/hcp/clinical-guidance/",
+            "section": "CDC carbon monoxide clinical guidance",
+            "quote": "Conventional pulse oximetry is not accurate when carboxyhaemoglobin is present; exposure history and clinical assessment remain important."
+          },
+          {
+            "url": "https://rcem.ac.uk/wp-content/uploads/2023/04/Mental_Health_Toolkit_April_2023_v1.pdf#page=21",
+            "section": "RCEM agitation, restraint and rapid tranquilisation",
+            "quote": "Severe agitation requires de-escalation, trained proportional restraint and monitoring; acute behavioural disturbance should prompt parallel assessment for medical and toxicological causes."
+          },
+          {
+            "url": "https://chemm.hhs.gov/incident-primer/triage/salt-triage",
+            "section": "CHEMM SALT mass-casualty triage",
+            "quote": "SALT sorts, assesses, applies lifesaving interventions and then treats/transports; categories depend on mobility, breathing, perfusion, mental status, resources and repeated assessment."
+          },
+          {
+            "url": "https://www.nremt.org/getmedia/1f27af23-e889-4edc-8041-55d1854d66ed/Paramedic-Test-Plan_1July2024.pdf",
+            "section": "NREMT clinical judgment",
+            "quote": "Recognize and analyze cues, define a hypothesis, generate solutions, take action, evaluate, and re-evaluate as the setting changes."
+          },
+          {
+            "url": "https://www.ekab.gr/drastiriotites-ipiresies-mesa/kinites-iatrikes-monades/",
+            "section": "Greek EKAB service context",
+            "quote": "Greek service material provides operational context and coordination but does not independently authorize every international advanced intervention for every crew."
+          }
+        ],
+        "units": ["L5-04:T9", "L5-04:T10", "L5-04:T11", "L5-04:T12", "L5-04:T13", "L5-04:T14", "L5-04:T15", "L5-04:T16", "L5-04:T17", "L5-04:T18", "L5-04:T19", "L5-04:T20", "L5-04:T21", "L5-04:T22", "L5-04:T23", "L5-04:T24", "L5-04:T25", "L5-04:T26", "L5-04:T27", "L5-04:T28"]
       }
     ]
   }

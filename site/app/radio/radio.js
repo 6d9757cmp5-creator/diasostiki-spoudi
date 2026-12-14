@@ -125,6 +125,10 @@
     if (open) close.focus({ preventScroll: true });
     else launch.focus({ preventScroll: true });
   };
+  window.EKAB_RADIO_OPEN = () => {
+    if (window.EKAB_CHANNEL_HUB?.show) window.EKAB_CHANNEL_HUB.show();
+    else setPanel(true);
+  };
   launch.addEventListener("pointerdown", (event) => {
     if (event.button !== 0) return;
     const rect = launch.getBoundingClientRect();
@@ -193,13 +197,13 @@
     }
     if (window.EKAB_CHANNEL_HUB?.show) {
       if (window.EKAB_CHANNEL_HUB.isOpen?.()) window.EKAB_CHANNEL_HUB.minimize?.();
-      else window.EKAB_CHANNEL_HUB.show();
+      else window.EKAB_RADIO_OPEN();
     }
     else setPanel(panel.hidden);
   });
   close.addEventListener("click", () => setPanel(false));
   if (openFromInvitation) window.addEventListener("load", () => {
-    if (window.EKAB_CHANNEL_HUB?.show) window.EKAB_CHANNEL_HUB.show();
+    if (window.EKAB_CHANNEL_HUB?.show) window.EKAB_RADIO_OPEN();
     else setPanel(true);
   });
 

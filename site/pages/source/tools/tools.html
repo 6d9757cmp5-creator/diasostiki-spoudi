@@ -39,8 +39,9 @@ permalink: /tools.html
 <script type="module">
 import {shell} from './shell.js?v=20261210-1';
 shell();
-// Ασύρματος opens the same player as the radio button in the top bar.
-document.querySelector('[data-radio]').addEventListener('click',e=>{e.preventDefault();const r=document.getElementById('radioLaunch');if(r)r.click()});
+// Ασύρματος opens the same player as the floating radio button, even if it is still loading.
+const openRadio=()=>{if(window.EKAB_RADIO_OPEN){window.EKAB_RADIO_OPEN();return}window.addEventListener('ekab-radio-ready',openRadio,{once:true})};
+document.querySelector('[data-radio]').addEventListener('click',e=>{e.preventDefault();openRadio()});
 </script>
 <script src="./app/radio/radio-config.js?v=20261122-1" defer></script>
 <script src="./radio-widget-loader.js?v=20261214-1" defer></script>

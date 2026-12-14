@@ -81,7 +81,7 @@ jobs:
           fi
       - name: Load enimerosi state from state branch
         run: |
-          # Dedupe for «Ενημέρωση»: which important posts already went to Ανακοινώσεις.
+          # Dedupe for «Ενημέρωση»: which important posts already went to the Ενημέρωση topic.
           if state=$(curl -sf -H "Authorization: token ${{ github.token }}" \
             "https://api.github.com/repos/${{ github.repository }}/contents/site/tools/telegram/enimerosi-state.json?ref=state"); then
             printf '%s' "$state" | jq -r '.content // "e30="' | base64 -d > site/tools/telegram/enimerosi-state.json || true
@@ -130,73 +130,81 @@ jobs:
         if: steps.post.outputs.mode == 'weekly'
         run: |
           if [ -f site/tools/telegram/countdown-state.json ]; then
-            content=$(base64 -w0 site/tools/telegram/countdown-state.json)
-            sha=$(curl -sf -H "Authorization: token ${{ github.token }}" \
-              "https://api.github.com/repos/${{ github.repository }}/contents/site/tools/telegram/countdown-state.json?ref=state" \
-              | jq -r '.sha // ""' 2>/dev/null || echo "")
-            body="{\"message\":\"Telegram: αντίστροφη μέτρηση [skip ci]\",\"content\":\"$content\",\"branch\":\"state\""
-            [ -n "$sha" ] && body="$body,\"sha\":\"$sha\""
-            body="$body}"
-            curl -sf -X PUT \
-              -H "Authorization: token ${{ github.token }}" \
-              -H "Content-Type: application/json" \
-              "https://api.github.com/repos/${{ github.repository }}/contents/site/tools/telegram/countdown-state.json" \
-              -d "$body"
+            save_state() {
+              content=$(base64 -w0 site/tools/telegram/countdown-state.json)
+              sha=$(curl -s -H "Authorization: token ${{ github.token }}" \
+                "https://api.github.com/repos/${{ github.repository }}/contents/site/tools/telegram/countdown-state.json?ref=state" \
+                | jq -r '.sha // ""' 2>/dev/null || echo "")
+              body=$(jq -cn --arg m "Telegram: αντίστροφη μέτρηση [skip ci]" --arg c "$content" --arg s "$sha" \
+                '{message:$m,content:$c,branch:"state"} + (if $s=="" then {} else {sha:$s} end)')
+              code=$(curl -s -o /tmp/state-save.json -w "%{http_code}" -X PUT \
+                -H "Authorization: token ${{ github.token }}" -H "Content-Type: application/json" \
+                "https://api.github.com/repos/${{ github.repository }}/contents/site/tools/telegram/countdown-state.json" -d "$body")
+              echo "state save countdown-state.json: HTTP $code"
+              [ "$code" = "200" ] || [ "$code" = "201" ]
+            }
+            save_state || { cat /tmp/state-save.json; echo "retrying with fresh sha"; save_state; }
             echo "countdown-state.json saved to state branch"
           fi
       - name: Save theme message id, so next week's theme edits the same pinned message
         if: steps.post.outputs.mode == 'weekly'
         run: |
           if [ -f site/tools/telegram/theme-state.json ]; then
-            content=$(base64 -w0 site/tools/telegram/theme-state.json)
-            sha=$(curl -sf -H "Authorization: token ${{ github.token }}" \
-              "https://api.github.com/repos/${{ github.repository }}/contents/site/tools/telegram/theme-state.json?ref=state" \
-              | jq -r '.sha // ""' 2>/dev/null || echo "")
-            body="{\"message\":\"Telegram: θέμα της εβδομάδας [skip ci]\",\"content\":\"$content\",\"branch\":\"state\""
-            [ -n "$sha" ] && body="$body,\"sha\":\"$sha\""
-            body="$body}"
-            curl -sf -X PUT \
-              -H "Authorization: token ${{ github.token }}" \
-              -H "Content-Type: application/json" \
-              "https://api.github.com/repos/${{ github.repository }}/contents/site/tools/telegram/theme-state.json" \
-              -d "$body"
+            save_state() {
+              content=$(base64 -w0 site/tools/telegram/theme-state.json)
+              sha=$(curl -s -H "Authorization: token ${{ github.token }}" \
+                "https://api.github.com/repos/${{ github.repository }}/contents/site/tools/telegram/theme-state.json?ref=state" \
+                | jq -r '.sha // ""' 2>/dev/null || echo "")
+              body=$(jq -cn --arg m "Telegram: θέμα της εβδομάδας [skip ci]" --arg c "$content" --arg s "$sha" \
+                '{message:$m,content:$c,branch:"state"} + (if $s=="" then {} else {sha:$s} end)')
+              code=$(curl -s -o /tmp/state-save.json -w "%{http_code}" -X PUT \
+                -H "Authorization: token ${{ github.token }}" -H "Content-Type: application/json" \
+                "https://api.github.com/repos/${{ github.repository }}/contents/site/tools/telegram/theme-state.json" -d "$body")
+              echo "state save theme-state.json: HTTP $code"
+              [ "$code" = "200" ] || [ "$code" = "201" ]
+            }
+            save_state || { cat /tmp/state-save.json; echo "retrying with fresh sha"; save_state; }
             echo "theme-state.json saved to state branch"
           fi
       - name: Save which poll is open, so tomorrow's quiz can close it
         if: steps.post.outputs.mode == 'quiz'
         run: |
           if ! git diff --quiet -- site/tools/telegram/quiz-state.json; then
-            content=$(base64 -w0 site/tools/telegram/quiz-state.json)
-            sha=$(curl -sf -H "Authorization: token ${{ github.token }}" \
-              "https://api.github.com/repos/${{ github.repository }}/contents/site/tools/telegram/quiz-state.json?ref=state" \
-              | jq -r '.sha // ""' 2>/dev/null || echo "")
-            body="{\"message\":\"Telegram: η ερώτηση της ημέρας που μόλις στάλθηκε [skip ci]\",\"content\":\"$content\",\"branch\":\"state\""
-            [ -n "$sha" ] && body="$body,\"sha\":\"$sha\""
-            body="$body}"
-            curl -sf -X PUT \
-              -H "Authorization: token ${{ github.token }}" \
-              -H "Content-Type: application/json" \
-              "https://api.github.com/repos/${{ github.repository }}/contents/site/tools/telegram/quiz-state.json" \
-              -d "$body"
+            save_state() {
+              content=$(base64 -w0 site/tools/telegram/quiz-state.json)
+              sha=$(curl -s -H "Authorization: token ${{ github.token }}" \
+                "https://api.github.com/repos/${{ github.repository }}/contents/site/tools/telegram/quiz-state.json?ref=state" \
+                | jq -r '.sha // ""' 2>/dev/null || echo "")
+              body=$(jq -cn --arg m "Telegram: η ερώτηση της ημέρας που μόλις στάλθηκε [skip ci]" --arg c "$content" --arg s "$sha" \
+                '{message:$m,content:$c,branch:"state"} + (if $s=="" then {} else {sha:$s} end)')
+              code=$(curl -s -o /tmp/state-save.json -w "%{http_code}" -X PUT \
+                -H "Authorization: token ${{ github.token }}" -H "Content-Type: application/json" \
+                "https://api.github.com/repos/${{ github.repository }}/contents/site/tools/telegram/quiz-state.json" -d "$body")
+              echo "state save quiz-state.json: HTTP $code"
+              [ "$code" = "200" ] || [ "$code" = "201" ]
+            }
+            save_state || { cat /tmp/state-save.json; echo "retrying with fresh sha"; save_state; }
             echo "quiz-state.json saved to state branch"
           fi
+
       - name: Save which enimerosi posts were sent, so none goes twice
         # always(): even if sending failed part-way, posts already sent must not go again.
         if: always() && steps.post.outputs.mode == 'enimerosi' && inputs.dry_run != true
         run: |
           if [ -f site/tools/telegram/enimerosi-state.json ]; then
-            content=$(base64 -w0 site/tools/telegram/enimerosi-state.json)
-            sha=$(curl -sf -H "Authorization: token ${{ github.token }}" \
-              "https://api.github.com/repos/${{ github.repository }}/contents/site/tools/telegram/enimerosi-state.json?ref=state" \
-              | jq -r '.sha // ""' 2>/dev/null || echo "")
-            body="{\"message\":\"Telegram: ενημέρωση που στάλθηκε [skip ci]\",\"content\":\"$content\",\"branch\":\"state\"}"
-            [ -n "$sha" ] && body="$body,\"sha\":\"$sha\""
-            body="$body}"
-            curl -sf -X PUT \
-              -H "Authorization: token ${{ github.token }}" \
-              -H "Content-Type: application/json" \
-              "https://api.github.com/repos/${{ github.repository }}/contents/site/tools/telegram/enimerosi-state.json" \
-              -d "$body"
+            save_state() {
+              content=$(base64 -w0 site/tools/telegram/enimerosi-state.json)
+              sha=$(curl -s -H "Authorization: token ${{ github.token }}" \
+                "https://api.github.com/repos/${{ github.repository }}/contents/site/tools/telegram/enimerosi-state.json?ref=state" \
+                | jq -r '.sha // ""' 2>/dev/null || echo "")
+              body=$(jq -cn --arg m "Telegram: ενημέρωση που στάλθηκε [skip ci]" --arg c "$content" --arg s "$sha" \
+                '{message:$m,content:$c,branch:"state"} + (if $s=="" then {} else {sha:$s} end)')
+              code=$(curl -s -o /tmp/state-save.json -w "%{http_code}" -X PUT \
+                -H "Authorization: token ${{ github.token }}" -H "Content-Type: application/json" \
+                "https://api.github.com/repos/${{ github.repository }}/contents/site/tools/telegram/enimerosi-state.json" -d "$body")
+              echo "state save enimerosi-state.json: HTTP $code"
+              [ "$code" = "200" ] || [ "$code" = "201" ]
+            }
+            save_state || { cat /tmp/state-save.json; echo "retrying with fresh sha"; save_state; }
             echo "enimerosi-state.json saved to state branch"
           fi
-        

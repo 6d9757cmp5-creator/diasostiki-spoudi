@@ -14379,6 +14379,58 @@
           }
         ],
         "units": ["L3-01:T10", "L3-01:T11", "L3-01:T12", "L3-01:T13", "L3-01:T14", "L3-01:T15", "L3-01:T16", "L3-01:T17", "L3-01:T18", "L3-01:T19", "L3-01:T20", "L3-01:T21", "L3-01:T22", "L3-01:T23", "L3-01:T24", "L3-01:T25", "L3-01:T26", "L3-01:T27"]
+      },
+      {
+        "id": "L3-02-cardiovascular-vasoactive-antiarrhythmic-competency",
+        "scope": "The 18 remaining L3-02 cardiovascular, vasoactive, antiarrhythmic, rhythm-assessment, and medication-safety competency units T10–T27 were read individually. The separate Q9 unit was already cleared in the original clinical-judgment question review above. Claims about haemodynamic assessment, rhythm classification, drug selection, contraindications, monitoring, reassessment, pacing/cardioversion boundaries, and scope were checked against the evidence below; local Greek law, ΕΚΑΒ protocol, medical control, product information, and the provider's actual scope remain controlling.",
+        "evidence": [
+          {
+            "url": "https://www.ems.gov/assets/Paramedic_Instructional_Guidelines.pdf#page=181",
+            "section": "Management of the patient with an arrhythmia",
+            "quote": "Arrhythmia management includes assessment of symptoms, hypotension, hypoperfusion, and mechanical effects, followed by appropriately selected pharmacological interventions."
+          },
+          {
+            "url": "https://www.ems.gov/assets/Paramedic_Instructional_Guidelines.pdf#page=88",
+            "section": "Emergency Medications",
+            "quote": "Paramedics must know medication mechanism, indications, contraindications, complications, routes, side effects, interactions, dose, and administration considerations."
+          },
+          {
+            "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines",
+            "section": "Adult Advanced Life Support 2025",
+            "quote": "Adult ALS guidance covers unstable bradycardia, tachyarrhythmia, antiarrhythmic treatment, vasopressor use, and pacing when drug therapy is ineffective."
+          },
+          {
+            "url": "https://www.resus.org.uk/sites/default/files/2025-10/Adult%20ALS%20algorithm%202025.pdf#page=1",
+            "section": "Adult ALS algorithm 2025",
+            "quote": "The ALS algorithm combines high-quality CPR, defibrillation, adrenaline or amiodarone where indicated, and treatment of reversible causes."
+          },
+          {
+            "url": "https://www.heart.org/en/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-ACLS-Tachycardia-250514.pdf#page=1",
+            "section": "Adult Tachyarrhythmia With a Pulse Algorithm",
+            "quote": "Tachyarrhythmia management includes cardiac monitoring, blood-pressure and oximetry assessment, synchronized cardioversion when indicated, and protocol-defined antiarrhythmic infusion."
+          },
+          {
+            "url": "https://www.ems.gov/assets/Paramedic_Instructional_Guidelines.pdf#page=133",
+            "section": "Medication administration",
+            "quote": "Medication administration includes the rights of administration and calculations using desired dose, concentration, volume, weight, and infusion rate."
+          },
+          {
+            "url": "https://iris.who.int/bitstream/handle/10665/325131/WHO-UHC-SDS-2019.10-eng.pdf?ua=#page=25",
+            "section": "Medication Safety",
+            "quote": "Medication safety includes risks associated with the medicine, dose, duration, and administration."
+          },
+          {
+            "url": "https://www.resus.org.uk/library/abcde-approach",
+            "section": "Underlying principles of the ABCDE approach",
+            "quote": "Complete the initial assessment, reassess regularly, treat life-threatening problems first, assess treatment effects, and call for help early."
+          },
+          {
+            "url": "https://nremt.org/getmedia/1f27af23-e889-4edc-8041-55d1854d66ed/Paramedic-Test-Plan_1July2024#page=2",
+            "section": "Clinical Judgment",
+            "quote": "The clinician recognizes and analyzes cues, defines a hypothesis, generates solutions, takes action, evaluates, and re-evaluates as the setting changes."
+          }
+        ],
+        "units": ["L3-02:T10", "L3-02:T11", "L3-02:T12", "L3-02:T13", "L3-02:T14", "L3-02:T15", "L3-02:T16", "L3-02:T17", "L3-02:T18", "L3-02:T19", "L3-02:T20", "L3-02:T21", "L3-02:T22", "L3-02:T23", "L3-02:T24", "L3-02:T25", "L3-02:T26", "L3-02:T27"]
       }
     ]
   }

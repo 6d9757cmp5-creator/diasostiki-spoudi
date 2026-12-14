@@ -123,8 +123,12 @@ export function bootEnimerosi(root = document.querySelector('[data-enimerosi]'))
     delete root.dataset.open;
     document.body.classList.remove('enimerosi-lock');
     closeButton.hidden = true;
+    if (location.hash === '#enimerosi') history.replaceState(null, '', location.pathname + location.search);
     if (opener) opener.focus();
   }
+  const openFromHash = () => { if (location.hash === '#enimerosi' && root.dataset.open !== 'true') open(openButton); };
+  addEventListener('hashchange', openFromHash);
+  openFromHash();
   openButton?.addEventListener('click', () => open(openButton));
   previewButton?.addEventListener('click', () => open(previewButton));
   closeButton?.addEventListener('click', close);
@@ -136,11 +140,15 @@ export function bootEnimerosi(root = document.querySelector('[data-enimerosi]'))
     const article = el('article', 'enimerosi-card');
     article.dataset.postId = post.id;
 
-    const top = el('div', 'enimerosi-card-top');
-    top.append(svgIcon(ICONS[post.kind] || ICONS.news));
-    top.append(el('span', 'enimerosi-topic', post.topic));
-    if (isPinned(post)) top.append(el('span', 'enimerosi-pin', 'Σημαντικό'));
-    article.append(top);
+    article.dataset.kind = post.kind || 'news';
+    const hero = el('div', 'enimerosi-hero');
+    hero.append(svgIcon(ICONS[post.kind] || ICONS.news));
+    const heroText = el('div', 'enimerosi-hero-text');
+    heroText.append(el('span', 'enimerosi-topic', post.topic));
+    heroText.append(el('span', 'enimerosi-hero-source', post.source.name));
+    hero.append(heroText);
+    if (isPinned(post)) hero.append(el('span', 'enimerosi-pin', 'Σημαντικό'));
+    article.append(hero);
 
     article.append(el('h3', '', post.title));
     article.append(textWithSource(post));

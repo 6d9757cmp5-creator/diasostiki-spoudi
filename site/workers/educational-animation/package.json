@@ -16,7 +16,7 @@
     "bundle:prepare": "node worker.mjs prepare"
   },
   "dependencies": {
-    "@remotion/renderer": "4.0.548",
+    "@remotion/renderer": "4.0.549",
     "playwright": "1.65.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",

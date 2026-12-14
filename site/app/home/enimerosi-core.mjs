@@ -253,7 +253,7 @@ export function telegramCandidates(posts, state = {}, now = new Date(), limit = 
   return posts
     .filter(post => post.telegram === true &&
       (post.importance === 'high' || post.importance === 'sos' || post.pinReason) &&
-      !sent[post.id] && ageDays(post, now) >= -1 && !isStaleForTelegram(post, now))
+      !sent[post.id] && ageDays(post, now) >= -1 && (limit > 6 || !isStaleForTelegram(post, now)))
     .sort((a, b) =>
       (b.importance === 'sos') - (a.importance === 'sos') ||
       urgentAt(a) - urgentAt(b) ||

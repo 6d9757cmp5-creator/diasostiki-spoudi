@@ -19,4 +19,6 @@ The lesson-specific topic does not change those two claims. The question wording
 
 The 35 units are now independently source-reviewed as a group of equivalent clinical-judgment items. In addition, the 11 remaining horizontal safety/competency units in L1-01 (T22–T32), the eight remaining units in L1-02 (T23–T30), and the six remaining units in L1-03 (T24–T29) were read individually against the medication-safety, communication, documentation, ethics, capacity, scope, and clinical-judgment evidence above. Together these 60 units reduce the explicit pending source-review count from 596 to 536. The remaining 536 units are still pending and are not represented as clinically signed off.
 
+All explicit pending-note units in Level 1 are now covered by either an existing evidence record or one of the completed source-review batches above; the Level 1 effective source-review queue is therefore zero. This does not claim that every Level 1 clinical statement has independent clinician sign-off; it records only the evidence status of the units in this registry.
+
 This review does not validate the underlying topic-specific theory, medication dose, protocol, or specialist procedure in each lesson. Those claims remain in the focused level audits and the pending source-by-source queue until independently checked.

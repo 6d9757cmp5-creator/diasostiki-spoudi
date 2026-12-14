@@ -15,6 +15,7 @@ This is the opening audit for the university-level Paramedic curriculum. It cove
 - The site materialization and offline link/cache checks pass. The remaining project gates are independent medical/content review, accessibility/HTML validation, horizontal-placement evidence, and final deployment/CI verification.
 - The existing page architecture supports a bottom ⓘ sources fold. Source labels must remain out of lesson prose, answer explanations, and question text.
 - Focused safety audits have now been completed for Level 1, Level 2, Level 3, Level 4, Level 5, and Specialist. Each audit has its own record and CI test; these are meaningful content corrections but do not replace independent medical sign-off.
+- The effective source-review queue for all six Level 1 lessons is now zero: every Level 1 unit with an explicit pending note is covered by an evidence record or a completed source-review batch. This is a registry result, not a claim of independent clinician sign-off for every clinical statement.
 
 ## Source-registry status snapshot
 

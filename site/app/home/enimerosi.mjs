@@ -32,7 +32,7 @@ function deviceId() {
   if (!id || !/^[0-9a-f-]{36}$/i.test(id)) {
     id = crypto.randomUUID ? crypto.randomUUID() :
       'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
-        const r = Math.random() * 16 | 0;
+        const r = Math.trunc(Math.random() * 16);
         return (c === 'x' ? r : (r & 3 | 8)).toString(16);
       });
     store.set(DEVICE_KEY, id);
@@ -236,7 +236,7 @@ export function bootEnimerosi(root = document.querySelector('[data-enimerosi]'))
     }
   }
 
-  (async () => {
+  void (async () => {
     try {
       const response = await fetch(new URL('content/enimerosi/posts.json', document.baseURI),
         { cache: 'no-cache' });

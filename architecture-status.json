@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "checkedAt": "2026-12-14T22:41:02.254Z",
+  "checkedAt": "2026-12-14T23:04:57.320Z",
   "routeCounts": {
     "ok": 92,
     "error": 0,
@@ -8,7 +8,7 @@
   },
   "inventoryVerified": true,
   "grading": {
-    "checkedAt": "2026-12-14T16:21:26.190Z",
+    "checkedAt": "2026-12-14T23:01:30.716Z",
     "sections": {
       "saek": "available",
       "eoppep": "available",
@@ -38,7 +38,7 @@
       "sourceScan": true
     },
     "version": "27.1.345",
-    "commit": "8a96dd3"
+    "commit": "7ffc1fd"
   },
   "gates": {
     "siteChecks": {
@@ -47,7 +47,7 @@
     },
     "hygiene": {
       "conclusion": "success",
-      "at": "2026-12-14T22:37:16.000Z"
+      "at": "2026-12-14T23:04:48.000Z"
     },
     "graderDeploy": {
       "conclusion": "success",

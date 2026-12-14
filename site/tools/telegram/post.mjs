@@ -432,7 +432,7 @@ async function main() {
   const ready = Boolean(token && channel);
   const call = ready ? api(token) : null;
   const topics = file('tools/telegram/topics.json');
-  const where = key => ({ chat_id: channel, message_thread_id: topics[key] });
+  const where = key => ({ chat_id: channel, ...(key === 'general' ? {} : { message_thread_id: topics[key] }) });
   const say = (what, text) => console.log(`--- ${what}, ${text.length} characters${dry || !ready ? ', not sent' : ''} ---\n${text}`);
 
   if (mode === 'check') {
@@ -573,7 +573,7 @@ async function main() {
       if (!topics[key]) { console.log(`describe-topics: no topic number for ${key} in topics.json, skipped`); continue; }
       say(`describe-topics ${key}`, text);
       if (dry || !ready) continue;
-      const posted = await call('sendMessage', { chat_id: channel, message_thread_id: topics[key], text });
+      const posted = await call('sendMessage', { ...where(key), text });
       await call('pinChatMessage', { chat_id: channel, message_id: posted.message_id, disable_notification: true });
       console.log(`describe-topics: pinned in ${key}`);
     }

@@ -15132,6 +15132,18 @@
           {"url": "https://www.ekab.gr/drastiriotites-ipiresies-mesa/kinites-iatrikes-monades/", "section": "Greek EKAB service context", "quote": "Greek service material provides operational context and coordination but does not independently authorize every international advanced intervention for every crew."}
         ],
         "units": ["SP-03:T9", "SP-03:T10", "SP-03:T11", "SP-03:T12", "SP-03:T13", "SP-03:T14", "SP-03:T15", "SP-03:T16", "SP-03:T17", "SP-03:T18", "SP-03:T19", "SP-03:T20", "SP-03:T21", "SP-03:T22", "SP-03:T23", "SP-03:T24", "SP-03:T25", "SP-03:T26", "SP-03:T27"]
+      },
+      {
+        "id": "SP-04-app-ecp-primary-care-competency",
+        "scope": "The 19 remaining SP-04 advanced/extended paramedic and primary-care competency units T9–T27 were read individually; Q9 was already covered by the baseline completed review. Advanced-practice scope, supervision, clinical assessment, minor injury pathways, prescribing/PGDs, wound care, antimicrobial stewardship, referral and safety-netting were checked against the College of Paramedics framework, NHS England/HEE paramedic primary-care guidance, NICE NG15, NREMT and Greek/EKAB scope. Autonomous interventions and prescribing were normalized as credential-, supervision- and service-dependent decisions.",
+        "evidence": [
+          {"url": "https://cop-icf.co.uk/the-career-framework/", "section": "College of Paramedics career framework", "quote": "Advanced and specialist paramedic roles require progression, demonstrated competence and appropriate education; role level does not by itself authorize every intervention."},
+          {"url": "https://www.england.nhs.uk/publication/paramedics-in-general-practice/", "section": "NHS England paramedics in general practice", "quote": "Enhanced, first-contact and advanced practice have different education, development and supervision requirements in primary care."},
+          {"url": "https://www.nice.org.uk/guidance/ng15/chapter/Recommendations", "section": "NICE NG15 antimicrobial stewardship", "quote": "Do not issue an immediate antimicrobial prescription for a likely self-limiting condition; document the reason for prescribing or not prescribing and allergies."},
+          {"url": "https://www.nremt.org/getmedia/1f27af23-e889-4edc-8041-55d1854d66ed/Paramedic-Test-Plan_1July2024.pdf", "section": "NREMT clinical judgment", "quote": "Recognize and analyze cues, define a hypothesis, generate solutions, take action, evaluate, and re-evaluate as the setting changes."},
+          {"url": "https://www.ekab.gr/drastiriotites-ipiresies-mesa/kinites-iatrikes-monades/", "section": "Greek EKAB service context", "quote": "Greek service material provides operational context and coordination but does not independently authorize every international advanced intervention for every crew."}
+        ],
+        "units": ["SP-04:T9", "SP-04:T10", "SP-04:T11", "SP-04:T12", "SP-04:T13", "SP-04:T14", "SP-04:T15", "SP-04:T16", "SP-04:T17", "SP-04:T18", "SP-04:T19", "SP-04:T20", "SP-04:T21", "SP-04:T22", "SP-04:T23", "SP-04:T24", "SP-04:T25", "SP-04:T26", "SP-04:T27"]
       }
     ]
   }

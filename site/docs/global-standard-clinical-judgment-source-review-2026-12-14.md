@@ -28,5 +28,6 @@ Audit-count correction: the L5-09 batch adds 20 units, making the authoritative 
 Audit-count correction: the SP-01 batch adds 20 new units, making the authoritative focused-review total 524 completed and 72 pending; Q9 was already covered by the baseline review.
 Audit-count correction: the SP-02 batch adds 19 new units, making the authoritative focused-review total 543 completed and 53 pending; Q9 was already covered by the baseline review.
 Audit-count correction: the SP-03 batch adds 19 new units, making the authoritative focused-review total 562 completed and 34 pending; Q9 was already covered by the baseline review.
+Audit-count correction: the SP-04 batch adds 19 new units, making the authoritative focused-review total 581 completed and 15 pending; Q9 was already covered by the baseline review.
 
 This review does not validate the underlying topic-specific theory, medication dose, protocol, or specialist procedure in each lesson. Those claims remain in the focused level audits and the pending source-by-source queue until independently checked.

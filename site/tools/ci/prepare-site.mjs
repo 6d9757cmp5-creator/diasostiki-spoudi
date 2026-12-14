@@ -13,7 +13,7 @@ const root = realpathSync(fileURLToPath(new URL('../../', import.meta.url)));
 const arg = process.argv[2];
 if (!arg || process.argv.length !== 3) throw Error('Usage: node tools/ci/prepare-site.mjs /path/to/empty/output');
 const output = resolve(arg);
-const RADIO_WIDGET = '<link rel="stylesheet" href="styles/radio.css?v=20261122-1" data-ekab-radio-style><script src="app/radio/radio-config.js?v=20261122-1" defer data-ekab-radio-config></script><script src="radio-widget-loader.js?v=20261208-2" defer data-ekab-radio-global></script>';
+const RADIO_WIDGET = '<link rel="stylesheet" href="styles/radio.css?v=20261122-1" data-ekab-radio-style><script src="app/radio/radio-config.js?v=20261122-1" defer data-ekab-radio-config></script><script src="radio-widget-loader.js?v=20261214-1" defer data-ekab-radio-global></script>';
 function withGlobalRadio(bytes, publicPath) {
   if (publicPath === 'radio-widget.html') return bytes;
   const html = Buffer.isBuffer(bytes) ? bytes.toString('utf8') : String(bytes);

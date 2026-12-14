@@ -10,7 +10,7 @@
   <g font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif"><style>@keyframes run { 0% { transform: translateY(0); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateY(140px); opacity: 0; } }</style>
   <line x1="36" y1="42" x2="36" y2="182" stroke="#30363d" stroke-width="2" stroke-dasharray="4 6"/>
   <circle class="dot" cx="36" cy="42" r="4" fill="#3dfc8f"/>
-  <g class="step" style="animation-delay:0s"><circle cx="36" cy="42" r="18" fill="#3dfc8f" stroke="#3dfc8f" stroke-width="1.5"/><text x="36" y="48" text-anchor="middle" font-size="16" font-weight="800" fill="#06231a">1</text>
+  <g class="step" style="animation-delay:0s"><circle cx="36" cy="42" r="18" fill="#161b22" stroke="#3dfc8f" stroke-width="1.5"/><text x="36" y="48" text-anchor="middle" font-size="16" font-weight="800" fill="#3dfc8f">1</text>
       <text x="70" y="39" font-size="15" font-weight="700" fill="#f0f6fc">Άνοιξε την εφαρμογή</text>
       <text x="70" y="59" font-size="12.5" fill="#8b949e">Στον browser, χωρίς λογαριασμό</text></g>
   <g class="step" style="animation-delay:0.15s"><circle cx="36" cy="112" r="18" fill="#161b22" stroke="#3dfc8f" stroke-width="1.5"/><text x="36" y="118" text-anchor="middle" font-size="16" font-weight="800" fill="#3dfc8f">2</text>

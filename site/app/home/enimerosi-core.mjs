@@ -1,0 +1,277 @@
+/* «Ενημέρωση»: shared rules for the home feed and the Telegram announcements topic.
+   One data file, one ranking, one importance filter — the two surfaces cannot drift apart. */
+
+export const TOPICS = Object.freeze([
+  'ΚΑΡΠΑ/ΑΕΑ', 'Απινίδωση', 'Πρώτες βοήθειες', 'Αναφυλαξία', 'Φάρμακα', 'Πρωτόκολλα',
+  'Τραύμα', 'Παιδιατρικά / PBLS', 'Μετά την ανακοπή', 'ΣΑΕΚ μαθήματα', 'ΣΑΕΚ εργαστήρια',
+  'ΣΑΕΚ εγγραφές', 'ΣΑΕΚ πρόγραμμα / εξετάσεις', 'Πρακτική άσκηση', 'Μαθητεία',
+  'ΕΟΠΠΕΠ θεωρία', 'ΕΟΠΠΕΠ πρακτικά', 'ΕΟΠΠΕΠ τράπεζα θεμάτων', 'Πιστοποίηση / αποτελέσματα',
+  'Αναγνώριση τίτλων', 'Ερώτηση της ημέρας', 'Μελέτη / επανάληψη', 'Εκδηλώσεις ΕΚΑΒ',
+  'Ανακοινώσεις ΕΚΑΒ', 'Νέα ΕΚΑΒ', 'Προσλήψεις / ΑΣΕΠ', 'Επικουρικό προσωπικό',
+  'Μεταθέσεις / αποσπάσεις', 'Βάρδιες / ωράριο', 'Μισθοδοσία / επιδόματα', 'Άδειες',
+  'Στολή / μέσα προστασίας', 'Εκπαίδευση ΕΚΑΒ / ΚΕΚ', 'Νομοθεσία', 'ΦΕΚ υγείας',
+  'ΒΑΕ / συνταξιοδότηση', 'Δικαιώματα διασώστη', 'Δικαιώματα ασθενή',
+  'Ιατρικό απόρρητο / GDPR', 'Συναίνεση ασθενή', 'Σεμινάρια BLS/ILS/ALS',
+  'Ασθενοφόρο / εξοπλισμός', 'Ασφάλεια πληρώματος', 'Επικοινωνία / ασύρματος', '166 / 112',
+  'Κέντρο επιχειρήσεων', 'Διαλογή / triage', 'Υπουργείο Υγείας', 'ΕΣΥ / νοσοκομεία',
+  'Κέντρα Υγείας', 'ΕΟΔΥ', 'Οδηγίες ERC', 'Οδηγίες AHA', 'Διεθνή πρότυπα διασώστη',
+  'Έρευνα προνοσοκομειακή', 'Συνέδρια / ημερίδες', 'Έμφραγμα / καρδιολογικά', 'Εγκεφαλικό',
+  'Αναπνευστικά επείγοντα', 'Σήψη', 'Διαβήτης', 'Επιληψία', 'Τοξικολογία / δηλητηριάσεις',
+  'Τσιμπήματα / δαγκώματα', 'Μαιευτικά επείγοντα', 'Γηριατρική', 'Ψυχιατρικά επείγοντα',
+  'Αεροδιακομιδές', 'Θαλάσσια διάσωση', 'Ορεινή διάσωση', 'Μαζικές απώλειες',
+  'Πολιτική προστασία', 'Σεισμός / πλημμύρα / πυρκαγιά', 'Καύσωνας / ψύχος',
+  'Τροχαία / πρόληψη', 'Αθλητικοί τραυματισμοί', 'Ναυαγοσωστική', 'Τηλεϊατρική',
+  'Drones / ΑΕΑ παντού', 'Τεχνολογία ασθενοφόρου', 'Οδήγηση ασθενοφόρου', 'Εργονομία / μέση',
+  'Ψυχική υγεία πληρώματος', 'Εθελοντισμός', 'Αιμοδοσία', 'Δωρεά οργάνων', 'Δημόσια υγεία',
+  'Επιδημίες / λοιμώξεις', 'Κοινότητα / ομάδα Telegram'
+]);
+
+export const KINDS = Object.freeze([
+  'news', 'event', 'protocol', 'drug', 'question', 'lesson', 'announcement', 'diagram'
+]);
+
+export const PIN_REASONS = Object.freeze([
+  'ekab-proclamation', 'new-guideline', 'event-7-days', 'deadline', 'sos'
+]);
+
+/* Official sources only for external posts. Internal app pages are relative .html links. */
+export const OFFICIAL_DOMAINS = Object.freeze([
+  'ekab.gr', 'eoppep.gr', 'moh.gov.gr', 'eody.gov.gr', 'eof.gr', 'asep.gr', 'gov.gr',
+  'minedu.gov.gr', 'erc.edu', 'heart.org', 'ilcor.org', 'who.int', 'eusem.org',
+  'naemt.org', 'itls.org', 'resus.org.uk', 'ifrc.org', 'ecdc.europa.eu', 'ema.europa.eu',
+  'ec.europa.eu', 'civilprotection.gr', '112.gov.gr'
+]);
+
+const DAY = 86400000;
+const ID_RE = /^[a-z0-9][a-z0-9-]{2,79}$/;
+const INTERNAL_RE = /^[a-z0-9][a-z0-9-]*\.html(?:#[a-z0-9][a-z0-9-]*)?$/i;
+
+export const parseDate = value => {
+  if (typeof value !== 'string' || !value) return null;
+  const date = new Date(value.length === 10 ? value + 'T12:00:00+02:00' : value);
+  return Number.isNaN(date.getTime()) ? null : date;
+};
+
+function allowedUrl(value) {
+  if (typeof value !== 'string' || !value || value.length > 600) return false;
+  if (INTERNAL_RE.test(value)) return true;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && OFFICIAL_DOMAINS.some(domain =>
+      url.hostname === domain || url.hostname.endsWith('.' + domain));
+  } catch { return false; }
+}
+
+const textOk = (value, min, max) =>
+  typeof value === 'string' && value.trim().length >= min && value.trim().length <= max;
+
+/** Returns { posts, errors }. Invalid posts are dropped, never repaired silently. */
+export function validateFeed(data) {
+  const errors = [];
+  if (!data || typeof data !== 'object' || !Array.isArray(data.posts)) {
+    return { posts: [], errors: ['feed: posts array is missing'] };
+  }
+  if (data.topics !== undefined &&
+      JSON.stringify(data.topics) !== JSON.stringify(TOPICS)) {
+    errors.push('feed: topics must be the exact list of 89 topics');
+  }
+  const seen = new Set();
+  const posts = [];
+  for (const post of data.posts) {
+    const id = post && typeof post.id === 'string' ? post.id : '(missing id)';
+    const fail = message => errors.push(id + ': ' + message);
+    if (!post || typeof post !== 'object') { fail('not an object'); continue; }
+    if (!ID_RE.test(post.id || '')) { fail('invalid id'); continue; }
+    if (seen.has(post.id)) { fail('duplicate id'); continue; }
+    seen.add(post.id);
+    if (!TOPICS.includes(post.topic)) { fail('topic is not one of the 89'); continue; }
+    if (!KINDS.includes(post.kind)) { fail('invalid kind'); continue; }
+    if (!textOk(post.title, 4, 110)) { fail('invalid title'); continue; }
+    if (!textOk(post.text, 20, 340)) { fail('invalid text'); continue; }
+    if (!parseDate(post.publishedAt)) { fail('invalid publishedAt'); continue; }
+    if (!post.source || !textOk(post.source.name, 2, 60) || !allowedUrl(post.source.url)) {
+      fail('source must be an official https page or an app page'); continue;
+    }
+    if (!post.action || post.action.label !== 'Πάμε' || !allowedUrl(post.action.url)) {
+      fail('action must be «Πάμε» to an official or app page'); continue;
+    }
+    if (!post.detail || !textOk(post.detail.label, 2, 42) || !textOk(post.detail.value, 2, 90)) {
+      fail('detail label/value is missing'); continue;
+    }
+    if (!['normal', 'high', 'sos'].includes(post.importance || 'normal')) {
+      fail('invalid importance'); continue;
+    }
+    if (post.pinReason !== undefined && !PIN_REASONS.includes(post.pinReason)) {
+      fail('invalid pinReason'); continue;
+    }
+    let badDate = false;
+    for (const field of ['eventStart', 'eventEnd', 'deadline', 'expiresAt']) {
+      if (post[field] !== undefined && !parseDate(post[field])) badDate = true;
+    }
+    if (badDate) { fail('invalid optional date'); continue; }
+    if (post.telegram !== undefined && typeof post.telegram !== 'boolean') {
+      fail('telegram must be boolean'); continue;
+    }
+    posts.push(post);
+  }
+  return { posts, errors };
+}
+
+const ageDays = (post, now) => (now - parseDate(post.publishedAt)) / DAY;
+const untilDays = (value, now) => value ? (parseDate(value) - now) / DAY : null;
+
+/** Automatic pinning, only for the five agreed reasons, and it expires on its own. */
+export function isPinned(post, now = new Date()) {
+  if (!post.pinReason) return false;
+  if (post.expiresAt && parseDate(post.expiresAt) < now) return false;
+  const age = ageDays(post, now);
+  if (age < -1) return false;
+  switch (post.pinReason) {
+    case 'sos': return age <= 3;
+    case 'deadline': {
+      const left = untilDays(post.deadline, now);
+      return left !== null && left >= -1 && left <= 7;
+    }
+    case 'event-7-days': {
+      const start = untilDays(post.eventStart, now);
+      const end = untilDays(post.eventEnd || post.eventStart, now);
+      return start !== null && start <= 7 && end !== null && end >= -1;
+    }
+    case 'ekab-proclamation': {
+      const left = untilDays(post.deadline, now);
+      return age <= 14 && (left === null || left >= -1);
+    }
+    case 'new-guideline': return age <= 30;
+    default: return false;
+  }
+}
+
+const PIN_ORDER = { sos: 0, deadline: 1, 'event-7-days': 2, 'ekab-proclamation': 3, 'new-guideline': 4 };
+
+const likeScore = entry => {
+  if (typeof entry === 'number') return Math.max(0, entry);
+  if (entry && typeof entry === 'object') {
+    const score = Number(entry.score ?? entry.count ?? 0);
+    return Number.isFinite(score) ? Math.max(0, score) : 0;
+  }
+  return 0;
+};
+
+/**
+ * Common order for everyone: at most two pinned, then decayed group likes
+ * (post + a quarter of its topic), plus freshness. About one in five of the
+ * remaining slots goes to a topic with no likes yet, for discovery.
+ * likesById values are counts, or { count, score } with score already decayed
+ * by the server from each like's date (half-life 30 days).
+ */
+export function rankPosts(posts, likesById = {}, now = new Date()) {
+  const topicScore = new Map();
+  for (const post of posts) {
+    topicScore.set(post.topic, (topicScore.get(post.topic) || 0) + likeScore(likesById[post.id]));
+  }
+  const scored = posts.map(post => {
+    const age = Math.max(0, ageDays(post, now));
+    const freshness = 2 * Math.exp(-age / 14);
+    const score = likeScore(likesById[post.id]) +
+      0.25 * (topicScore.get(post.topic) || 0) + freshness;
+    return { post, score, pinned: isPinned(post, now) };
+  });
+  const byScore = (a, b) => b.score - a.score ||
+    parseDate(b.post.publishedAt) - parseDate(a.post.publishedAt) ||
+    a.post.id.localeCompare(b.post.id);
+  const pinned = scored.filter(item => item.pinned)
+    .sort((a, b) => PIN_ORDER[a.post.pinReason] - PIN_ORDER[b.post.pinReason] || byScore(a, b))
+    .slice(0, 2);
+  const pinnedIds = new Set(pinned.map(item => item.post.id));
+  const rest = scored.filter(item => !pinnedIds.has(item.post.id)).sort(byScore);
+  const ordered = [];
+  const used = new Set();
+  let slot = 0;
+  while (ordered.length < rest.length) {
+    slot += 1;
+    let pick = null;
+    if (slot % 5 === 0) {
+      pick = rest.find(item => !used.has(item.post.id) &&
+        (topicScore.get(item.post.topic) || 0) === 0) || null;
+    }
+    if (!pick) pick = rest.find(item => !used.has(item.post.id));
+    used.add(pick.post.id);
+    ordered.push(pick);
+  }
+  return [...pinned, ...ordered].map(item => item.post);
+}
+
+export function relativeTime(value, now = new Date()) {
+  const date = parseDate(value);
+  if (!date) return '';
+  const minutes = Math.floor((now - date) / 60000);
+  if (minutes < 60) return minutes <= 1 ? 'μόλις τώρα' : 'πριν ' + minutes + ' λεπτά';
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return hours === 1 ? 'πριν 1 ώρα' : 'πριν ' + hours + ' ώρες';
+  const days = Math.floor(hours / 24);
+  if (days < 30) return days === 1 ? 'πριν 1 ημέρα' : 'πριν ' + days + ' ημέρες';
+  return date.toLocaleDateString('el-GR', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+export function athensDateKey(date = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/Athens', year: 'numeric', month: '2-digit', day: '2-digit'
+  }).formatToParts(date);
+  const get = type => parts.find(part => part.type === type).value;
+  return get('year') + '-' + get('month') + '-' + get('day');
+}
+
+const isStaleForTelegram = (post, now) => {
+  if (post.expiresAt && parseDate(post.expiresAt) < now) return true;
+  if (post.eventEnd && parseDate(post.eventEnd) < now) return true;
+  if (!post.eventEnd && post.eventStart && parseDate(post.eventStart) < now - DAY) return true;
+  if (post.deadline && parseDate(post.deadline) < now - DAY) return true;
+  const ongoing = (post.eventEnd && parseDate(post.eventEnd) >= now) ||
+    (post.deadline && parseDate(post.deadline) >= now);
+  return !ongoing && ageDays(post, now) > 21;
+};
+
+/**
+ * Strict Telegram filter for the Ανακοινώσεις topic: only posts explicitly
+ * marked important, never already sent, at most six per Athens day in total.
+ */
+export function telegramCandidates(posts, state = {}, now = new Date(), limit = 6) {
+  const sent = state && typeof state.sent === 'object' && state.sent ? state.sent : {};
+  const today = athensDateKey(now);
+  const sentToday = Object.values(sent)
+    .filter(entry => entry && entry.sentAt && athensDateKey(new Date(entry.sentAt)) === today)
+    .length;
+  const room = Math.max(0, Math.min(limit, 6) - sentToday);
+  if (!room) return [];
+  const urgentAt = post => parseDate(post.deadline || post.eventStart || post.expiresAt || post.publishedAt);
+  return posts
+    .filter(post => post.telegram === true &&
+      (post.importance === 'high' || post.importance === 'sos' || post.pinReason) &&
+      !sent[post.id] && ageDays(post, now) >= -1 && !isStaleForTelegram(post, now))
+    .sort((a, b) =>
+      (b.importance === 'sos') - (a.importance === 'sos') ||
+      urgentAt(a) - urgentAt(b) ||
+      parseDate(b.publishedAt) - parseDate(a.publishedAt) ||
+      a.id.localeCompare(b.id))
+    .slice(0, room);
+}
+
+export const SITE_URL = 'https://6d9757cmp5-creator.github.io/ekab-spoudi/';
+export const absoluteUrl = value =>
+  INTERNAL_RE.test(value) ? SITE_URL + value : value;
+
+/** Same post, Telegram shape: label, title, short text, detail, source, «Πάμε». */
+export function telegramText(post) {
+  const text = post.text.replaceAll('{source}', post.source.name);
+  return [
+    'Ενημέρωση · ' + post.topic,
+    '',
+    post.title,
+    '',
+    text,
+    '',
+    post.detail.label + ': ' + post.detail.value,
+    'Πηγή: ' + post.source.name + ' — ' + absoluteUrl(post.source.url),
+    'Πάμε: ' + absoluteUrl(post.action.url)
+  ].join('\n').slice(0, 4096);
+}

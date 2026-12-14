@@ -1,0 +1,111 @@
+import { readFileSync } from 'node:fs';
+import { strict as assert } from 'node:assert';
+import { test } from 'node:test';
+import {
+  TOPICS, validateFeed, isPinned, rankPosts, relativeTime,
+  telegramCandidates, telegramText, athensDateKey
+} from './enimerosi-core.mjs';
+
+const feed = JSON.parse(readFileSync(
+  new URL('../../content/enimerosi/posts.json', import.meta.url), 'utf8'));
+const NOW = new Date('2026-12-14T10:00:00+02:00');
+
+const post = (overrides = {}) => ({
+  id: 'test-post', topic: 'Νέα ΕΚΑΒ', kind: 'news', title: 'Τίτλος δοκιμής',
+  text: 'Σύντομο κείμενο δοκιμής με πηγή από το {source} για έλεγχο.',
+  publishedAt: '2026-12-14',
+  source: { name: 'ΕΚΑΒ', url: 'https://www.ekab.gr/' },
+  action: { label: 'Πάμε', url: 'https://www.ekab.gr/' },
+  detail: { label: 'Στοιχείο', value: 'Τιμή δοκιμής' },
+  importance: 'normal', telegram: false, ...overrides
+});
+
+test('the data file holds the exact 89 topics and only valid posts', () => {
+  assert.equal(TOPICS.length, 89);
+  assert.equal(new Set(TOPICS).size, 89);
+  const { posts, errors } = validateFeed(feed);
+  assert.deepEqual(errors, []);
+  assert.equal(posts.length, feed.posts.length);
+  assert.ok(posts.some(item => item.telegram && item.importance === 'high'));
+});
+
+test('validation rejects unofficial sources, unknown topics and duplicate ids', () => {
+  const bad = { posts: [
+    post({ id: 'bad-source', source: { name: 'Blog', url: 'https://example.com/x' } }),
+    post({ id: 'bad-topic', topic: 'Άγνωστο θέμα' }),
+    post({ id: 'same-id' }), post({ id: 'same-id' })
+  ] };
+  const { posts, errors } = validateFeed(bad);
+  assert.equal(posts.length, 1);
+  assert.equal(errors.length, 3);
+});
+
+test('pinning follows only the five rules and expires on its own', () => {
+  assert.equal(isPinned(post({ pinReason: 'sos' }), NOW), true);
+  assert.equal(isPinned(post({ pinReason: 'sos', publishedAt: '2026-12-01' }), NOW), false);
+  assert.equal(isPinned(post({
+    pinReason: 'event-7-days', eventStart: '2026-12-20', eventEnd: '2026-12-20'
+  }), NOW), true);
+  assert.equal(isPinned(post({
+    pinReason: 'event-7-days', eventStart: '2026-12-25', eventEnd: '2026-12-25'
+  }), NOW), false);
+  assert.equal(isPinned(post({ pinReason: 'deadline', deadline: '2026-12-18' }), NOW), true);
+  assert.equal(isPinned(post({ pinReason: 'deadline', deadline: '2027-01-18' }), NOW), false);
+  assert.equal(isPinned(post({ pinReason: 'new-guideline', publishedAt: '2026-11-20' }), NOW), true);
+  assert.equal(isPinned(post({ pinReason: 'new-guideline', publishedAt: '2025-10-22' }), NOW), false);
+  assert.equal(isPinned(post({ pinReason: 'ekab-proclamation', deadline: '2026-12-30' }), NOW), true);
+  assert.equal(isPinned(post({}), NOW), false);
+});
+
+test('at most two pinned, then group likes and freshness decide for everyone', () => {
+  const posts = [
+    post({ id: 'pin-a', pinReason: 'sos' }),
+    post({ id: 'pin-b', pinReason: 'deadline', deadline: '2026-12-16' }),
+    post({ id: 'pin-c', pinReason: 'new-guideline' }),
+    post({ id: 'liked-old', topic: 'Φάρμακα', publishedAt: '2026-11-14' }),
+    post({ id: 'fresh', topic: 'Τραύμα' })
+  ];
+  const ranked = rankPosts(posts, { 'liked-old': { count: 20, score: 10 } }, NOW);
+  assert.deepEqual(ranked.slice(0, 2).map(item => item.id), ['pin-a', 'pin-b']);
+  assert.ok(ranked.findIndex(item => item.id === 'liked-old') <
+    ranked.findIndex(item => item.id === 'fresh'));
+});
+
+test('about one in five slots discovers a topic with no likes', () => {
+  const posts = Array.from({ length: 10 }, (_, i) => post({
+    id: 'post-' + i, topic: i < 5 ? 'Φάρμακα' : TOPICS[i]
+  }));
+  const likes = Object.fromEntries(posts.slice(0, 5).map(item => [item.id, 5]));
+  const ranked = rankPosts(posts, likes, NOW);
+  assert.notEqual(ranked[4].topic, 'Φάρμακα');
+  assert.notEqual(ranked[9].topic, 'Φάρμακα');
+});
+
+test('relative time is short and Greek', () => {
+  assert.equal(relativeTime('2026-12-14T09:30:00+02:00', NOW), 'πριν 30 λεπτά');
+  assert.equal(relativeTime('2026-12-12', NOW), 'πριν 1 ημέρα');
+});
+
+test('telegram filter: important only, dedupe, stale out, six per Athens day', () => {
+  const many = Array.from({ length: 9 }, (_, i) => post({
+    id: 'important-' + i, importance: 'high', telegram: true
+  }));
+  const normal = post({ id: 'normal-one', telegram: true });
+  const stale = post({
+    id: 'stale-one', importance: 'high', telegram: true, publishedAt: '2026-11-01'
+  });
+  const state = { sent: { 'important-0': { sentAt: '2026-12-14T08:00:00+02:00' } } };
+  const picked = telegramCandidates([...many, normal, stale], state, NOW);
+  assert.equal(picked.length, 5);
+  assert.ok(!picked.some(item => item.id === 'important-0'));
+  assert.ok(!picked.some(item => item.id === 'normal-one'));
+  assert.ok(!picked.some(item => item.id === 'stale-one'));
+  assert.equal(athensDateKey(new Date('2026-12-14T23:30:00Z')), '2026-12-15');
+});
+
+test('telegram text carries label, source and Πάμε link', () => {
+  const text = telegramText(post({ action: { label: 'Πάμε', url: 'eoppep.html' } }));
+  assert.match(text, /^Ενημέρωση · Νέα ΕΚΑΒ/);
+  assert.match(text, /Πηγή: ΕΚΑΒ — https:\/\/www\.ekab\.gr\//);
+  assert.match(text, /Πάμε: https:\/\/6d9757cmp5-creator\.github\.io\/ekab-spoudi\/eoppep\.html/);
+});

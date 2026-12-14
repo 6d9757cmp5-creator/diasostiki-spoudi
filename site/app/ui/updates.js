@@ -46,7 +46,7 @@ function ekabUpdateAsset(name){
 }
 if(EKAB_UPDATES_BASE){
 (function(){'use strict';
-const CURRENT='27.1.341', $=id=>document.getElementById(id);
+const CURRENT='27.1.342', $=id=>document.getElementById(id);
 let registration=null,remoteVersion=null,applying=false;
 const CHECK_INTERVAL_MS=60000;let lastNotice='';
 

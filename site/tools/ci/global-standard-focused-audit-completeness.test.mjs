@@ -33,7 +33,18 @@ test('the curriculum matrix records the focused-audit status without claiming si
 test('the source registry exposes pending source-by-source work instead of hiding it', () => {
   const units = Object.values(sourceRegistry.lessons).flatMap(lesson => lesson.units ?? []);
   const pendingNotes = units.filter(unit => /pending|awaits/i.test(unit.note ?? ''));
+  const completed = sourceRegistry.completedSourceReviews;
+  const registeredIds = new Set(Object.entries(sourceRegistry.lessons).flatMap(([lessonId, lesson]) =>
+    (lesson.units ?? []).map(unit => `${lessonId}:${unit.id}`)));
+  const completedIds = completed.units;
   assert.equal(units.length, 1689);
   assert.equal(pendingNotes.length, 596);
+  assert.equal(completedIds.length, 35);
+  assert.equal(new Set(completedIds).size, 35);
+  for (const id of completedIds) assert(registeredIds.has(id), `completed review is not registered: ${id}`);
+  assert.equal(pendingNotes.length - completedIds.length, 561);
+  assert.equal(completed.evidence.length, 3);
   assert.match(fs.readFileSync(path.join(root, 'docs/global-standard-curriculum-audit-2026-12-14.md'), 'utf8'), /596 carry an explicit note/);
+  assert.match(fs.readFileSync(path.join(root, 'docs/global-standard-curriculum-audit-2026-12-14.md'), 'utf8'), /leaving 561 units pending/);
+  assert.match(fs.readFileSync(path.join(root, 'docs/global-standard-clinical-judgment-source-review-2026-12-14.md'), 'utf8'), /35 units/);
 });

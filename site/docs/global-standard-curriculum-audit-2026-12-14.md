@@ -18,7 +18,7 @@ This is the opening audit for the university-level Paramedic curriculum. It cove
 
 ## Source-registry status snapshot
 
-The registry currently contains 1,689 units across 34 lessons: 619 `checked`, 92 `partial`, 19 `corrected`, and 959 structurally marked `reviewed`. Of the latter, 596 carry an explicit note that source-by-source review is still pending/awaiting evidence. This distinction is intentional in the audit record: a `reviewed` label here means the unit was normalized and had no known contradiction at the time of the structural pass; it does not mean that an independent clinician has signed off every claim.
+The registry currently contains 1,689 units across 34 lessons: 619 `checked`, 92 `partial`, 19 `corrected`, and 959 structurally marked `reviewed`. Of the latter, 596 carry an explicit note that source-by-source review is still pending/awaiting evidence. A focused source review has now cleared 35 equivalent original clinical-judgment question units against NHTSA and NREMT primary standards, leaving 561 units pending. This distinction is intentional in the audit record: a `reviewed` label here means the unit was normalized and had no known contradiction at the time of the structural pass; it does not mean that an independent clinician has signed off every claim.
 
 ## Supplementary exam-material audit
 
@@ -47,6 +47,7 @@ Each lesson must have an audited and corrected theory, assessment pathway, diffe
 - `global-standard-level4-clinical-audit-2026-12-14.md`
 - `global-standard-level5-clinical-audit-2026-12-14.md`
 - `global-standard-specialist-clinical-audit-2026-12-14.md`
+- `global-standard-clinical-judgment-source-review-2026-12-14.md`
 
 ## Next implementation order
 

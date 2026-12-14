@@ -12,7 +12,7 @@
 .enimerosi-preview-open{display:none}
 
 /* Ίδια μορφή και ίδιο ύψος για κάθε κάρτα, όποιο κι αν είναι το είδος. */
-.enimerosi-card{position:relative;display:flex;flex-direction:column;height:252px;margin:0 0 12px;
+.enimerosi-card{position:relative;display:flex;flex-direction:column;height:288px;margin:0 0 12px;
   padding:16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--raise);
   box-shadow:var(--shadow);overflow:hidden}
 .enimerosi-card-top{display:flex;align-items:center;gap:8px;min-height:28px;margin:0 0 8px}
@@ -74,8 +74,8 @@
   .enimerosi:not([data-open="true"]) .enimerosi-list{max-height:392px;overflow:hidden}
   .enimerosi:not([data-open="true"]) .enimerosi-card{pointer-events:none}
   .enimerosi:not([data-open="true"]) .enimerosi-preview-open{display:block;position:absolute;
-    left:0;right:0;top:76px;height:392px;width:100%;border:0;background:none;cursor:pointer;
-    color:transparent;font-size:0}
+    left:0;right:0;top:60px;height:392px;width:100%;border:0;background:none;cursor:pointer;
+    color:var(--ink);font-size:0}
   .enimerosi-preview-open:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
   .enimerosi-close{display:none}
   .enimerosi[data-open="true"]{position:fixed;inset:0;z-index:80;overflow-y:auto;
@@ -89,7 +89,7 @@
   body.enimerosi-lock{overflow:hidden}
 }
 @media (max-width:720px){
-  .enimerosi-card{height:252px;padding:15px}
+  .enimerosi-card{height:288px;padding:15px}
   .enimerosi-time{font-size:12.5px}
 }
 @media (prefers-reduced-motion:reduce){

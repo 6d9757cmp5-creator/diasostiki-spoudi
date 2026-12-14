@@ -1,8 +1,22 @@
 {
   "schema": 1,
-  "updated": "2026-12-06",
+  "updated": "2026-12-14",
   "description": "Source-backed ownership registry. owner-mapped means existing implementation remains at a historical path; it is NOT a completed move or verification of clinical correctness.",
   "entries": [
+    {
+      "id": "enimerosi",
+      "kind": "service",
+      "status": "canonical",
+      "owner": "app/home",
+      "implementation": [
+        "app/home/enimerosi.mjs",
+        "app/home/enimerosi-core.mjs",
+        "styles/home-enimerosi.css",
+        "content/enimerosi/posts.json",
+        "workers/answer-grader/src/enimerosi-likes.mjs",
+        "tools/telegram/post.mjs"
+      ]
+    },
     {
       "id": "site-rating",
       "kind": "service",

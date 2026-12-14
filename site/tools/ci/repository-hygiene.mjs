@@ -31,8 +31,8 @@ export function detectSensitive(content, path) {
       const value = match[1] ?? match[0];
       if (kind === 'hardcoded-secret-candidate' && /^(?:example|placeholder|your[_-]|fake|dummy|replace|changeme|test[_-]|\$\{|process\.|env\.)/i.test(value)) continue;
       if (kind === 'email-candidate' && /@(?:example\.(?:com|org|net)|localhost|test\.invalid)$/i.test(value)) continue;
-      // Private GitHub and assistant addresses are not personal data.
-      if (kind === 'email-candidate' && /(?:@users\.noreply\.github\.com|^noreply@github\.com|^noreply@anthropic\.com)$/i.test(value)) continue;
+      // Private GitHub, Apple relay and assistant addresses are not personal data.
+      if (kind === 'email-candidate' && /(?:@users\.noreply\.github\.com|@privaterelay\.appleid\.com|^noreply@github\.com|^noreply@anthropic\.com)$/i.test(value)) continue;
       matches.push({ kind, severity, path, line: lineNumber(content, match.index) });
       if (matches.length >= MAX_FINDINGS) return matches;
     }

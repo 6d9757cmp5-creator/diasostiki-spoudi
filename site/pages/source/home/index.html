@@ -41,6 +41,7 @@ import("./app/ui/telegram-miniapp.mjs?v=2").then(m=>m.setUpMiniApp()).catch(()=>
 <link rel="stylesheet" href="./styles/radio-channels.css?v=20261122-1">
 <link rel="stylesheet" href="styles/shell.css?v=69">
 <link rel="stylesheet" href="styles/shell-radio.css?v=1">
+<link rel="stylesheet" href="styles/home-enimerosi.css?v=1">
 </head>
 <body class="b-home">
 <main class="b-main" id="main">
@@ -62,6 +63,18 @@ import("./app/ui/telegram-miniapp.mjs?v=2").then(m=>m.setUpMiniApp()).catch(()=>
    </div>
   </section>
   <div class="b-toast" role="status" aria-live="polite" hidden></div>
+  <aside class="enimerosi" data-enimerosi aria-labelledby="enimerosi-h">
+   <div class="enimerosi-head">
+    <h2 id="enimerosi-h">Ενημέρωση</h2>
+    <button class="enimerosi-open" type="button" data-enimerosi-open aria-haspopup="dialog">Όλα</button>
+    <button class="enimerosi-close" type="button" data-enimerosi-close hidden>Κλείσιμο</button>
+   </div>
+   <div class="enimerosi-list" data-enimerosi-list>
+    <p class="enimerosi-state">Φόρτωση ενημερώσεων…</p>
+   </div>
+   <button class="enimerosi-preview-open" type="button" data-enimerosi-preview aria-haspopup="dialog" aria-label="Άνοιγμα όλης της Ενημέρωσης">Άνοιγμα όλης της Ενημέρωσης</button>
+   <p class="enimerosi-note" data-enimerosi-note role="status" hidden></p>
+  </aside>
   <section class="b-section" aria-labelledby="w-h">
    <div class="b-row"><h2 id="w-h">Τα widget μου</h2><button class="b-btn ghost b-edit" type="button" data-widgets-edit>Επεξεργασία</button></div>
    <div class="b-tiles"></div>
@@ -151,6 +164,7 @@ addEventListener('storage',paint);addEventListener('pageshow',paint);
 
 </script>
 <script type="module" src="app/home/home-widgets.js?v=20261208-3"></script>
+<script type="module" src="app/home/enimerosi.mjs?v=1"></script>
 <script type="module" src="services/report/weekly.mjs?v=1"></script>
 <script type="module" src="app/home/site-rating.mjs?v=20261208-2"></script>
 <script src="./app/radio/shift-presence.js?v=20261204-1" defer></script>

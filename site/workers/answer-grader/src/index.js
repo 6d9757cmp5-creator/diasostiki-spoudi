@@ -11,6 +11,7 @@ import { reviewedPassages } from '../../../functions/answer-grader/book-passage-
 import { SOURCE_COMPLETENESS, protectCompleteness } from '../../../functions/answer-grader/source-completeness.mjs';
 import { guardHighRiskFullCredit } from '../../../functions/answer-grader/safety-contrast-guard.mjs';
 import { forwardSiteRating, SiteRatings } from './site-ratings.mjs';
+import { forwardEnimerosiLikes } from './enimerosi-likes.mjs';
 export { SiteRatings };
 import { checkGradingHealth, readGradingHealth, mayRunGradingHealth } from './grading-health.mjs';
 import { replyPayload, welcomePayload, moderationAction, penaltyFor, WARNING, commandToTidy } from '../telegram-bot.mjs';
@@ -597,6 +598,13 @@ async fetch(request,env){
    if(action==='rate'){try{score=(await request.json())?.score}catch{return reply({error:'Μη έγκυρη αξιολόγηση'},400,origin);}}
    try{const [data,status]=await forwardSiteRating(env,who,action,score);return reply(data,status,origin);}
    catch{return reply({error:'Η αξιολόγηση δεν αποθηκεύτηκε.'},503,origin);}
+ }
+ // «Ενημέρωση» group likes: no account, one heart per device, anonymous totals only.
+ if(path==='/enimerosi/likes'){
+   let body;try{body=await request.json()}catch{return reply({error:'Μη έγκυρα δεδομένα'},400,origin);}
+   try{const [data,status]=await forwardEnimerosiLikes(env,body,request.headers.get('CF-Connecting-IP')||'');
+     return reply(data,status,origin);}
+   catch{return reply({error:'Η καρδιά δεν αποθηκεύτηκε.'},503,origin);}
  }
  if(/^\/(push|lb)\//.test(path)){
   const kv=env.GRADES&&typeof env.GRADES.list==='function'?env.GRADES:null;

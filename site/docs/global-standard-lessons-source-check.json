@@ -14280,6 +14280,53 @@
           }
         ],
         "units": ["L2-05:T9", "L2-05:T10", "L2-05:T11", "L2-05:T12", "L2-05:T13", "L2-05:T14", "L2-05:T15", "L2-05:T16", "L2-05:T17", "L2-05:T18", "L2-05:T19", "L2-05:T20", "L2-05:T21", "L2-05:T22", "L2-05:T23", "L2-05:T24", "L2-05:T25", "L2-05:T26", "L2-05:T27", "L2-05:T28", "L2-05:T29"]
+      },
+      {
+        "id": "L2-06-poct-labs-imaging-competency",
+        "scope": "The 21 remaining L2-06 POCT, monitoring, laboratory, and imaging-interpretation competency units T9–T29 were read individually. The separate Q9 unit was already cleared in the original clinical-judgment question review above. Claims about test indication, procedure, limitations, accuracy, interpretation, trend recognition, clinical context, handover, and escalation were checked against the evidence below; local Greek scope, ΕΚΑΒ protocol, equipment validation, medical control, and the provider's actual competence remain controlling.",
+        "evidence": [
+          {
+            "url": "https://www.ems.gov/assets/Paramedic_Instructional_Guidelines.pdf#page=131",
+            "section": "Monitoring Devices",
+            "quote": "Monitoring guidance addresses purpose, indications, procedure, limitations, and interpretation for ECG, 12-lead ECG, and carbon-dioxide monitoring."
+          },
+          {
+            "url": "https://www.ems.gov/assets/Paramedic_Instructional_Guidelines.pdf#page=132",
+            "section": "Basic Blood Chemistry and Monitoring Devices",
+            "quote": "Point-of-care blood chemistry guidance includes purpose, indications, procedure, limitations, and accuracy of readings."
+          },
+          {
+            "url": "https://iris.who.int/bitstream/handle/10665/374252/9789240077089-eng.pdf?sequence=1#page=81",
+            "section": "Quality assurance for point-of-care diagnostic tests",
+            "quote": "Point-of-care testing quality requires controls, quality monitoring, investigation of errors, corrective action, and reporting results to those who act on them."
+          },
+          {
+            "url": "https://www.who.int/teams/regulation-prequalification/quality-assurance-of-in-vitro-diagnostics",
+            "section": "Quality assurance of in-vitro diagnostics",
+            "quote": "A quality-management system analyses the accuracy of the testing process from specimen receipt through testing and reporting."
+          },
+          {
+            "url": "https://www.nice.org.uk/process/pmg20/resources/developing-nice-guidelines-the-manual-pdf-72286708700869#page=67",
+            "section": "Diagnostic accuracy",
+            "quote": "Diagnostic questions consider the accuracy or diagnostic yield of a test strategy against a reference standard."
+          },
+          {
+            "url": "https://www.who.int/teams/integrated-health-services/clinical-services-and-systems/emergency-and-critical-care/emergency-care-toolkit",
+            "section": "Emergency Care Toolkit",
+            "quote": "Evidence-based emergency-care checklists use a structured approach to ensure key lifesaving elements are provided and onward referral is timely."
+          },
+          {
+            "url": "https://www.resus.org.uk/library/abcde-approach",
+            "section": "Underlying principles of the ABCDE approach",
+            "quote": "Complete the initial assessment, reassess regularly, treat life-threatening problems first, assess treatment effects, and call for help early."
+          },
+          {
+            "url": "https://nremt.org/getmedia/1f27af23-e889-4edc-8041-55d1854d66ed/Paramedic-Test-Plan_1July2024#page=2",
+            "section": "Clinical Judgment",
+            "quote": "The clinician recognizes and analyzes cues, defines a hypothesis, generates solutions, takes action, evaluates, and re-evaluates as the setting changes."
+          }
+        ],
+        "units": ["L2-06:T9", "L2-06:T10", "L2-06:T11", "L2-06:T12", "L2-06:T13", "L2-06:T14", "L2-06:T15", "L2-06:T16", "L2-06:T17", "L2-06:T18", "L2-06:T19", "L2-06:T20", "L2-06:T21", "L2-06:T22", "L2-06:T23", "L2-06:T24", "L2-06:T25", "L2-06:T26", "L2-06:T27", "L2-06:T28", "L2-06:T29"]
       }
     ]
   }

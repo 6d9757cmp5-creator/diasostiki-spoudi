@@ -11,6 +11,7 @@ This is the opening audit for the university-level Paramedic curriculum. It cove
 - All 34 lessons were expanded and normalized to the same chapter-depth gate: each now exceeds 3,200 counted words in the audit measure, has 9–13 formative questions, three practical skills, and an OSCE station.
 - The assessment model now explicitly covers case-based questions, multiple-response questions, open-answer questions, and calculation items across every lesson; the equal-depth CI gate checks these modes rather than assuming that a list of multiple-choice items is sufficient.
 - Source-registry coverage now exists for all 34 lesson IDs and passes unit-by-unit checks. The equal-depth gate is recorded in `global-standard-curriculum-matrix-2026-12-14.md`.
+- A summative blueprint now maps every level exam to its lesson coverage and planned item allocation; the final core assessment covers all 29 lessons in Levels 1–5 plus six integrative items.
 - The site materialization and offline link/cache checks pass. The remaining project gates are independent medical/content review, accessibility/HTML validation, horizontal-placement evidence, and final deployment/CI verification.
 - The existing page architecture supports a bottom ⓘ sources fold. Source labels must remain out of lesson prose, answer explanations, and question text.
 

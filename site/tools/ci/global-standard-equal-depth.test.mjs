@@ -29,3 +29,20 @@ test('all 34 lessons meet the equal-depth university gate', () => {
     assert.ok(registry.lessons[lesson.id], `${lesson.id}: missing source registry entry`);
   }
 });
+
+test('summative blueprint covers every lesson and every exam set', () => {
+  const blueprint = data.guide?.assessmentBlueprint;
+  assert.ok(blueprint && Array.isArray(blueprint.assessments), 'missing summative blueprint');
+  const lessonIds = new Set(lessons.map(lesson => lesson.id));
+  const examKeys = new Set(data.exams.map(exam => String(exam.key)));
+  assert.equal(blueprint.assessments.length, 7);
+  for (const assessment of blueprint.assessments) {
+    assert.ok(examKeys.has(String(assessment.examKey)), `${assessment.examKey}: missing exam set`);
+    assert.equal(assessment.lessonIds.length, new Set(assessment.lessonIds).size, `${assessment.examKey}: duplicate lesson in blueprint`);
+    assert.ok(assessment.lessonIds.every(id => lessonIds.has(id)), `${assessment.examKey}: unknown lesson in blueprint`);
+    const planned = Object.values(assessment.plannedItemsPerLesson || {}).reduce((sum, n) => sum + n, 0) + (assessment.integrativeItems || 0);
+    assert.equal(planned, assessment.itemCount, `${assessment.examKey}: allocation does not match exam size`);
+  }
+  const final = blueprint.assessments.find(assessment => assessment.examKey === 'final');
+  assert.equal(final.lessonIds.length, 29, 'final blueprint must cover all core lessons');
+});

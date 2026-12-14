@@ -14728,6 +14728,63 @@
           }
         ],
         "units": ["L4-04:T9", "L4-04:T10", "L4-04:T11", "L4-04:T12", "L4-04:T13", "L4-04:T14", "L4-04:T15", "L4-04:T16", "L4-04:T17", "L4-04:T18", "L4-04:T19", "L4-04:T20", "L4-04:T21", "L4-04:T22", "L4-04:T23", "L4-04:T24", "L4-04:T25", "L4-04:T26", "L4-04:T27", "L4-04:T28"]
+      },
+      {
+        "id": "L5-01-trauma-field-competency",
+        "scope": "The 19 remaining L5-01 trauma-field competency units T9–T27 were read individually. Claims were normalized as mechanism-informed hypotheses rather than diagnoses; XABCDE and catastrophic-haemorrhage control; pelvic-binder indication and placement; chest-trauma recognition and protocol-gated decompression; TBI versus permissive-hypotension trade-offs; TXA timing and protocol dependence; analgesia/ketamine monitoring; spinal-motion restriction; transport/triage; special populations; OSCE failure points; and Greek scope. Q7–Q9 were also corrected in the lesson-level clinical-judgment pass; the explicit source-review batch below covers only units carrying the pending source-review marker. International evidence supports education and decision-making but does not independently authorize needle/open thoracostomy, TXA, blood products, RSI, permissive hypotension, or any other advanced intervention for a Greek crew.",
+        "evidence": [
+          {
+            "url": "https://www.nice.org.uk/guidance/ng39/chapter/Recommendations",
+            "section": "NICE Major Trauma NG39",
+            "quote": "Use direct pressure and tourniquet when indicated for life-threatening limb haemorrhage; use a purpose-made pelvic binder for suspected bleeding pelvic fracture; use clinical signs and system protocol for chest decompression and pre-alert/transfer."
+          },
+          {
+            "url": "https://braintrauma.org/coma/guidelines/severe-tbi",
+            "section": "Brain Trauma Foundation severe TBI",
+            "quote": "Blood-pressure targets in severe traumatic brain injury are age-specific and intended to avoid hypotension; they are not a single universal SBP order for every patient or prehospital system."
+          },
+          {
+            "url": "https://braintrauma.org/coma/guidelines/pre-hospital-2nd-edition",
+            "section": "Brain Trauma Foundation prehospital TBI",
+            "quote": "Prehospital TBI care prioritizes prevention of hypoxia and hypotension, appropriate ventilation, monitoring and rapid transport; intervention thresholds require clinical context and system capability."
+          },
+          {
+            "url": "https://www.nice.org.uk/guidance/NG41/chapter/recommendations",
+            "section": "NICE spinal injury NG41",
+            "quote": "Spinal motion restriction and extrication are based on assessment, mechanism, neurological findings and risk; a collar or board is not a substitute for clinical judgment."
+          },
+          {
+            "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines",
+            "section": "RCUK/ERC special circumstances 2025",
+            "quote": "Traumatic cardiac arrest requires rapid identification and treatment of reversible causes, while advanced procedures remain training-, system- and authorization-dependent."
+          },
+          {
+            "url": "https://www.facs.org/quality-programs/trauma/systems/field-triage-guidelines/",
+            "section": "ACS field triage",
+            "quote": "Field triage uses physiologic, anatomic, mechanism and special-consideration criteria to guide destination and trauma-system activation; it is not a diagnosis."
+          },
+          {
+            "url": "https://www.naemt.org/docs/default-source/tccc/tccc-guidelines-_-updated-may-2026.pdf",
+            "section": "TCCC 2026",
+            "quote": "Hemorrhage control, tourniquet use, hypothermia prevention and evacuation priorities are context-specific and governed by the relevant tactical/clinical protocol."
+          },
+          {
+            "url": "https://www.ameriburn.org/burn-care-team/resources/guidelines-for-burn-patient-referral",
+            "section": "American Burn Association referral guidance",
+            "quote": "Burn referral and transport decisions depend on injury pattern, extent, mechanism, inhalation injury and available specialty resources; fixed field rules do not replace assessment."
+          },
+          {
+            "url": "https://nremt.org/getmedia/1f27af23-e889-4edc-8041-55d1854d66ed/Paramedic-Test-Plan_1July2024.pdf",
+            "section": "NREMT clinical judgment",
+            "quote": "Recognize and analyze cues, define a hypothesis, generate solutions, take action, evaluate, and re-evaluate as the setting changes."
+          },
+          {
+            "url": "https://www.ekab.gr/files/2024/10/%CE%9F%CE%B4%CE%B7%CE%B3%CF%8C%CF%82_%CE%9A%CE%B1%CF%84%CE%AC%CF%81%CF%84%CE%B9%CF%83%CE%B7%CF%82_%CE%94%CE%B9%CE%B1%CF%83%CF%8E%CF%83%CF%84%CE%AE%CF%82-%CE%A0%CE%BB%CE%AE%CF%81%CF%89%CE%BC%CE%B1_%CE%91%CF%83%CE%B8%CE%B5%CE%BD%CE%BF%CF%86%CF%8C%CF%81%CE%BF%CF%85-%CE%A4%CE%B5%CE%BB%CE%B9%CE%BA%CF%8C%CF%82-7.10.2024.pdf",
+            "section": "Greek EKAB/SAEK training context",
+            "quote": "Greek educational and service material provides local context but does not itself extend the provider's scope to every international advanced trauma intervention."
+          }
+        ],
+        "units": ["L5-01:T9", "L5-01:T10", "L5-01:T11", "L5-01:T12", "L5-01:T13", "L5-01:T14", "L5-01:T15", "L5-01:T16", "L5-01:T17", "L5-01:T18", "L5-01:T19", "L5-01:T20", "L5-01:T21", "L5-01:T22", "L5-01:T23", "L5-01:T24", "L5-01:T25", "L5-01:T26", "L5-01:T27"]
       }
     ]
   }

@@ -247,7 +247,7 @@ export function telegramCandidates(posts, state = {}, now = new Date(), limit = 
   const sentToday = Object.values(sent)
     .filter(entry => entry && entry.sentAt && athensDateKey(new Date(entry.sentAt)) === today)
     .length;
-  const room = Math.max(0, Math.min(limit, 6) - sentToday);
+  const room = Math.max(0, Math.min(limit, 20) - sentToday);
   if (!room) return [];
   const urgentAt = post => parseDate(post.deadline || post.eventStart || post.expiresAt || post.publishedAt);
   return posts

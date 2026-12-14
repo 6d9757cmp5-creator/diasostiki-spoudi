@@ -133,22 +133,23 @@ In the **Telegram** group: one practice question every day with the chapter to r
 <summary><strong>Quality and automated checks</strong></summary>
 <br>
 
-<p align="center"><picture><source media="(prefers-color-scheme: light) and (max-width: 700px)" srcset="../../.github/brand/quality-flow-narrow-light-en.svg" /><source media="(prefers-color-scheme: light)" srcset="../../.github/brand/quality-flow-light-en.svg" /><source media="(max-width: 700px)" srcset="../../.github/brand/quality-flow-narrow-en.svg" /><img src="../../.github/brand/quality-flow-en.svg" width="100%" alt="The path of every change: Change (PR), Privacy, Security, Tests, Pages, W3C HTML, Chromium and Safari, Code quality, and Release only if all pass" /></picture></p>
+<p align="center">They run automatically on every change. The "Now" column is live.</p>
 
-<p align="center">
-  <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/site-checks.yml?query=branch%3Amain"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F6d9757cmp5-creator%2Fekab-spoudi%2Fautomation%2Fstatus-badges%2Fbadges%2Fhtml.json&amp;style=flat-square&amp;labelColor=0d1117&amp;cacheSeconds=300" alt="HTML: check status" /></a>
-  <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/site-checks.yml?query=branch%3Amain"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F6d9757cmp5-creator%2Fekab-spoudi%2Fautomation%2Fstatus-badges%2Fbadges%2Flinks.json&amp;style=flat-square&amp;labelColor=0d1117&amp;cacheSeconds=300" alt="Links: check status" /></a>
-</p>
+<div align="center">
 
-<p align="center"><strong>Functional checks of the tools</strong></p>
-<p align="center">
-  <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/ecg-generator-checks.yml"><img src="https://img.shields.io/github/actions/workflow/status/6d9757cmp5-creator/ekab-spoudi/ecg-generator-checks.yml?branch=main&amp;label=ECG&amp;style=flat-square&amp;labelColor=0d1117" alt="ECG: check status" /></a>
-  <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/site-checks.yml?query=branch%3Amain"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F6d9757cmp5-creator%2Fekab-spoudi%2Fautomation%2Fstatus-badges%2Fbadges%2Fvitals.json&amp;style=flat-square&amp;labelColor=0d1117&amp;cacheSeconds=300" alt="Vital signs: functional check status" /></a>
-  <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/site-checks.yml?query=branch%3Amain"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F6d9757cmp5-creator%2Fekab-spoudi%2Fautomation%2Fstatus-badges%2Fbadges%2Fhandover.json&amp;style=flat-square&amp;labelColor=0d1117&amp;cacheSeconds=300" alt="Patient handover: functional check status" /></a>
-  <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/site-checks.yml?query=branch%3Amain"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F6d9757cmp5-creator%2Fekab-spoudi%2Fautomation%2Fstatus-badges%2Fbadges%2Fskills.json&amp;style=flat-square&amp;labelColor=0d1117&amp;cacheSeconds=300" alt="Auscultation, Airway and Equipment: functional check status" /></a>
-</p>
+| Check | Now |
+|:--|:--:|
+| Privacy: no personal data or keys | <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/repository-hygiene.yml"><img src="https://img.shields.io/github/actions/workflow/status/6d9757cmp5-creator/ekab-spoudi/repository-hygiene.yml?branch=main&amp;style=flat-square&amp;label=" alt="Privacy: no personal data or keys" /></a> |
+| Every page opens without errors | <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/site-checks.yml?query=branch%3Amain"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F6d9757cmp5-creator%2Fekab-spoudi%2Fautomation%2Fstatus-badges%2Fbadges%2Fpages.json&amp;style=flat-square&amp;label=&amp;cacheSeconds=300" alt="Every page opens without errors" /></a> |
+| Valid HTML (W3C) | <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/site-checks.yml?query=branch%3Amain"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F6d9757cmp5-creator%2Fekab-spoudi%2Fautomation%2Fstatus-badges%2Fbadges%2Fhtml.json&amp;style=flat-square&amp;label=&amp;cacheSeconds=300" alt="Valid HTML (W3C)" /></a> |
+| Links, JSON and offline | <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/site-checks.yml?query=branch%3Amain"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F6d9757cmp5-creator%2Fekab-spoudi%2Fautomation%2Fstatus-badges%2Fbadges%2Flinks.json&amp;style=flat-square&amp;label=&amp;cacheSeconds=300" alt="Links, JSON and offline" /></a> |
+| Labs in Chromium | <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/site-checks.yml?query=branch%3Amain"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F6d9757cmp5-creator%2Fekab-spoudi%2Fautomation%2Fstatus-badges%2Fbadges%2Fchromium.json&amp;style=flat-square&amp;label=&amp;cacheSeconds=300" alt="Labs in Chromium" /></a> |
+| Labs in Safari | <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/site-checks.yml?query=branch%3Amain"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F6d9757cmp5-creator%2Fekab-spoudi%2Fautomation%2Fstatus-badges%2Fbadges%2Fsafari.json&amp;style=flat-square&amp;label=&amp;cacheSeconds=300" alt="Labs in Safari" /></a> |
+| ECG generator | <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/ecg-generator-checks.yml"><img src="https://img.shields.io/github/actions/workflow/status/6d9757cmp5-creator/ekab-spoudi/ecg-generator-checks.yml?branch=main&amp;style=flat-square&amp;label=" alt="ECG generator" /></a> |
+| Citations at the key points of the material | <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/site-checks.yml?query=branch%3Amain"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F6d9757cmp5-creator%2Fekab-spoudi%2Fautomation%2Fstatus-badges%2Fbadges%2Fmaterial.json&amp;style=flat-square&amp;label=&amp;cacheSeconds=300" alt="Citations at the key points of the material" /></a> |
+| Publishing | <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/deploy-pages.yml"><img src="https://img.shields.io/github/actions/workflow/status/6d9757cmp5-creator/ekab-spoudi/deploy-pages.yml?branch=main&amp;style=flat-square&amp;label=" alt="Publishing" /></a> |
 
-<p align="center"><a href="../pages/source/project/arxitektoniki.html" title="Citation coverage, not full scientific validation"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F6d9757cmp5-creator%2Fekab-spoudi%2Fautomation%2Fstatus-badges%2Fbadges%2Fmaterial.json&amp;style=flat-square&amp;labelColor=0d1117&amp;cacheSeconds=300" alt="Material: citation coverage at critical points" /></a></p>
+</div>
 
 </details>
 

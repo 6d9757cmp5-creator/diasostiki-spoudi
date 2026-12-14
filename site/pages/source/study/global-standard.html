@@ -117,6 +117,30 @@ function ctxEl(q){
 function renderQuestion(host,q,onResolved){
  let resolved=false;
  const finishQ=fn=>{if(resolved)return;resolved=true;onResolved&&onResolved(fn);};
+ if(q.type==='multi'){
+  const opts=document.createElement('div');opts.className='gs-opts gs-multi-opts';
+  const chosen=new Set();
+  const correctSet=new Set(Array.isArray(q.correct)?q.correct:[]);
+  const letters='ΑΒΓΔΕΣΤ';
+  q.options.forEach((opt,i)=>{
+   const label=document.createElement('label');label.className='gs-opt gs-multi-opt';
+   const input=document.createElement('input');input.type='checkbox';input.value=String(i);input.setAttribute('aria-label',`Επιλογή ${letters[i]||i+1}`);
+   input.addEventListener('change',()=>input.checked?chosen.add(i):chosen.delete(i));
+   label.append(input,document.createElement('span'));
+   label.lastChild.innerHTML=`<span class="gs-ix">${letters[i]||i+1}</span><span>${esc(opt)}</span>`;
+   opts.append(label);
+  });
+  const btn=document.createElement('button');btn.type='button';btn.className='b-btn';btn.textContent='Έλεγξε τις επιλογές';
+  btn.addEventListener('click',()=>{
+   btn.disabled=true;opts.querySelectorAll('input').forEach(input=>input.disabled=true);
+   const selected=[...chosen].sort((a,b)=>a-b),expected=[...correctSet].sort((a,b)=>a-b);
+   const correct=selected.length===expected.length&&selected.every((v,i)=>v===expected[i]);
+   opts.querySelectorAll('label').forEach((label,i)=>{if(correctSet.has(i))label.classList.add('ok');else if(chosen.has(i))label.classList.add('bad');});
+   const fb=document.createElement('div');fb.className='gs-fb';fb.innerHTML=`<p class="gs-score ${correct?'pass':'fail'}">${correct?'Σωστό':'Λάθος'}</p><p class="gs-why">${esc(q.why||'Οι σωστές επιλογές είναι όσες ανταποκρίνονται ταυτόχρονα στο κλινικό κριτήριο.')}</p>`;
+   host.append(fb);finishQ(()=>correct);
+  });
+  host.append(opts,btn);return;
+ }
  if(q.type==='open'){
   const ta=document.createElement('textarea');ta.className='gs-answer';ta.rows=5;
   ta.placeholder='Γράψε εδώ την απάντησή σου…';ta.setAttribute('aria-label','Η απάντησή σου');

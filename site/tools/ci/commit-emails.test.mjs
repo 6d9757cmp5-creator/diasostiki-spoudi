@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { allowedEmail, exposedEmails } from './commit-emails.mjs';
 
 test('private GitHub, web and assistant addresses pass', () => {
-  for (const e of ['312213822+someone@users.noreply.github.com', '49699333+dependabot[bot]@users.noreply.github.com', 'noreply@github.com', 'noreply@anthropic.com']) assert.ok(allowedEmail(e), e);
+  for (const e of ['312213822+someone@users.noreply.github.com', '49699333+dependabot[bot]@users.noreply.github.com', 'noreply@github.com', 'noreply@anthropic.com', '6d9757cmp5@privaterelay.appleid.com']) assert.ok(allowedEmail(e), e);
 });
 
 test('real, relay and placeholder addresses are rejected', () => {

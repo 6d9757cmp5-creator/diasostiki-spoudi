@@ -501,7 +501,7 @@ async fetch(request,env){
   }
 
   // /oros looks a term up in the app's own lexicon. Only the lexicon answers: the bot invents no translation.
-  const msg = update && update.message; const feed = msg && !(msg.from && msg.from.is_bot && msg.from.id !== GROUP_ANONYMOUS_BOT_ID) ? feedQuery(msg.text) : null; if (feed) { const payload = { chat_id: msg.chat.id, text: feedReply(feed.cmd === 'thema' && !feed.arg ? [] : await feedPosts(), feed), reply_to_message_id: msg.message_id }; if (msg.is_topic_message && msg.message_thread_id) payload.message_thread_id = msg.message_thread_id; await tgSend(payload); }
+  const msg = update && update.message; const feed = msg && !(msg.from && msg.from.is_bot && msg.from.id !== GROUP_ANONYMOUS_BOT_ID) ? feedQuery(msg.text) : null; if (feed) { const payload = { chat_id: msg.chat.id, text: feedReply(feed.cmd === 'thema' && !feed.arg ? [] : await feedPosts(), feed), reply_to_message_id: msg.message_id }; if (msg.is_topic_message && msg.message_thread_id) payload.message_thread_id = msg.message_thread_id; await tgSend(privately(payload, msg)); }
   const asked = msg && !(msg.from && msg.from.is_bot && msg.from.id !== GROUP_ANONYMOUS_BOT_ID) ? termQuery(msg.text) : null;
   if (asked !== null && asked !== undefined) {
    const payload = { chat_id: msg.chat.id, text: termReply(await lexiconItems(LEXICON_SITE), asked), reply_to_message_id: msg.message_id };

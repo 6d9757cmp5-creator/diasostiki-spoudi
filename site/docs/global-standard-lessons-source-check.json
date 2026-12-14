@@ -14228,6 +14228,58 @@
           }
         ],
         "units": ["L2-04:T12", "L2-04:T13", "L2-04:T14", "L2-04:T15", "L2-04:T16", "L2-04:T17", "L2-04:T18", "L2-04:T19", "L2-04:T20", "L2-04:T21", "L2-04:T22", "L2-04:T23", "L2-04:T24", "L2-04:T25", "L2-04:T26", "L2-04:T27", "L2-04:T28", "L2-04:T29", "L2-04:T30", "L2-04:T31"]
+      },
+      {
+        "id": "L2-05-research-governance-ebp-competency",
+        "scope": "The 21 remaining L2-05 research, clinical-governance, quality-improvement, and evidence-based paramedicine competency units T9–T29 were read individually. The separate Q9 unit was already cleared in the original clinical-judgment question review above. Claims about research design, critical appraisal, evidence translation, quality assurance, incident learning, scope, ethics, documentation, and clinical judgment were checked against the evidence below; local Greek law, ΕΚΑΒ governance, medical direction, and the provider's actual scope remain controlling.",
+        "evidence": [
+          {
+            "url": "https://www.ems.gov/assets/Paramedic_Instructional_Guidelines.pdf#page=10",
+            "section": "Research Principles to Interpret Literature and Advocate Evidence-Based Practice",
+            "quote": "Paramedic instruction includes research methodology, peer review, critical appraisal, limitations, outcomes research, quality assurance, evidence-based medicine, and research ethics."
+          },
+          {
+            "url": "https://www.ems.gov/issues/evidence-based-guidelines-and-performance-management/",
+            "section": "Evidence-Based EMS Guidelines and Performance Management",
+            "quote": "Evidence-based guidelines can support development of prehospital protocols and clinical decision-making."
+          },
+          {
+            "url": "https://www.who.int/teams/integrated-health-services/quality-of-care-and-patient-safety/patient-safety-guidance-and-tools",
+            "section": "Quality of care and patient safety",
+            "quote": "Patient-safety programmes support reporting errors, near misses, and safety concerns without fear of blame, enabling early identification and improvement."
+          },
+          {
+            "url": "https://www.who.int/news-room/fact-sheets/detail/patient-safety",
+            "section": "Patient safety",
+            "quote": "Patient safety includes understanding system causes of error and establishing incident reporting for learning and continuous improvement."
+          },
+          {
+            "url": "https://www.who.int/news-room/fact-sheets/detail/quality-health-services",
+            "section": "Quality health services",
+            "quote": "Quality care is evidence-based, considers patient and community needs, and is measured and continuously improved."
+          },
+          {
+            "url": "https://www.who.int/teams/integrated-health-services/clinical-services-and-systems/clinical-quality-improvement",
+            "section": "Clinical quality improvement",
+            "quote": "Quality-improvement programmes use well-designed interventions and methods to improve outcomes and reduce preventable harm."
+          },
+          {
+            "url": "https://www.ems.gov/assets/EMS_Education_Standards_2021_Updated2_24_25forEO.pdf#page=60",
+            "section": "Student Assessment and integrated education",
+            "quote": "Assessment measures knowledge, skills, and professional behavior against educational standards and programme objectives."
+          },
+          {
+            "url": "https://www.ems.gov/assets/EMS_Education_Standards_2021_Updated2_24_25forEO.pdf#page=54",
+            "section": "Clinical Behavior/Judgment",
+            "quote": "Paramedic practice includes comprehensive assessment, clinical judgment, safe performance within scope, and evaluation or modification of interventions."
+          },
+          {
+            "url": "https://nremt.org/getmedia/1f27af23-e889-4edc-8041-55d1854d66ed/Paramedic-Test-Plan_1July2024#page=2",
+            "section": "Clinical Judgment",
+            "quote": "The clinician recognizes and analyzes cues, defines a hypothesis, generates solutions, takes action, evaluates, and re-evaluates as the setting changes."
+          }
+        ],
+        "units": ["L2-05:T9", "L2-05:T10", "L2-05:T11", "L2-05:T12", "L2-05:T13", "L2-05:T14", "L2-05:T15", "L2-05:T16", "L2-05:T17", "L2-05:T18", "L2-05:T19", "L2-05:T20", "L2-05:T21", "L2-05:T22", "L2-05:T23", "L2-05:T24", "L2-05:T25", "L2-05:T26", "L2-05:T27", "L2-05:T28", "L2-05:T29"]
       }
     ]
   }

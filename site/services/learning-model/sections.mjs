@@ -57,7 +57,10 @@ export function timelineEvents(rec) {
 
 /** Global standard (ekab.gs.answers.v1): {id: {g: lesson level or set, ev}}. Totals are checked against the
  * data files by the test, so the progress page does not download them. */
-export const GS_TOTAL = 417, PHARMA_TOTAL = 152;
+// The global-standard bank now contains the full 34-lesson question set.
+// Keep this contract explicit so progress summaries cannot silently omit the
+// newly equalized lesson questions.
+export const GS_TOTAL = 459, PHARMA_TOTAL = 152;
 export function globalStandardCatalog(data) {
   const out = [];
   for (const lv of data?.levels || []) for (const l of lv.lessons || []) for (const q of l.quiz || []) if (q.id) out.push({ id: q.id, group: lv.title });

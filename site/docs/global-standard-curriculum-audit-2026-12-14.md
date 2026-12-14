@@ -1,0 +1,39 @@
+# Global Standard curriculum audit — 14 December 2026
+
+## Scope
+
+This is the opening audit for the university-level Paramedic curriculum. It covers the current `global-standard` data model, all lesson identifiers, the examination map, and the supplementary material in `C:\Users\Ppdks\Desktop\erotisi2026`. It is an audit record, not a completion claim.
+
+## Current structural findings
+
+- The curriculum currently contains 34 lesson records (`L1-01` through `L5-09` and `SP-01` through `SP-05`).
+- The JSON level structure now has explicit level `1` for the six `L1-*` lessons and level `2` for the six `L2-*` lessons, without changing lesson IDs or exam keys.
+- All 34 lessons were expanded and normalized to the same chapter-depth gate: each now exceeds 3,200 counted words in the audit measure, has 8–12 formative questions, three practical skills, and an OSCE station.
+- Source-registry coverage now exists for all 34 lesson IDs and passes unit-by-unit checks. The equal-depth gate is recorded in `global-standard-curriculum-matrix-2026-12-14.md`.
+- The site materialization and offline link/cache checks pass. The remaining project gates are independent medical/content review, accessibility/HTML validation, horizontal-placement evidence, and final deployment/CI verification.
+- The existing page architecture supports a bottom ⓘ sources fold. Source labels must remain out of lesson prose, answer explanations, and question text.
+
+## Supplementary exam-material audit
+
+The folder `C:\Users\Ppdks\Desktop\erotisi2026` is supplementary material only. The relevant records are:
+
+- `01_Exams\Paramedic\README.md`: catalog blueprint for IBSC CCP-C, CP-C, FP-C, TP-C and NREMT Paramedic (4,650 catalog questions across 39 subjects).
+- `01_Exams\Emergency\paramedic-emergency-related.txt`: 176 broader emergency/safety records, not a dedicated Paramedic question bank.
+- `01_Exams\README.md`: search vocabulary for Paramedic/EMS coverage.
+- `02_Questions`, `04_Reports`, and their indexes: extraction and provenance records.
+
+The local APK payloads do not establish that the 4,650 catalog questions are present locally. The material is therefore used for topic mapping, assessment design, difficulty calibration, and gap discovery—not as an authority and not for verbatim reproduction.
+
+## Authority and safety rule
+
+When supplementary material conflicts with an official standard or Greek scope-of-practice requirement, the official and locally applicable source controls the lesson. All new questions, answers, cases, and explanations must be original and must be checked against NREMT, NHTSA, CAAHEP/CoAEMSP, ERC/Resuscitation Council, NICE, WHO, JRCALC, relevant specialty guidance, and Greek ΕΚΑΒ limits/protocols.
+
+## Curriculum completion gate
+
+Each lesson must have an audited and corrected theory, assessment pathway, differential diagnosis, red flags, protocol boundary, pharmacology where applicable, original cases, practical skills, OSCE station, 8–12 formative questions, and a validated summative exam contribution. Every level must also pass JSON, source-registry, pharmacology, site, accessibility, and content checks.
+
+## Next implementation order
+
+1. Complete independent medical/content review and summative-assessment verification for all levels.
+2. Complete accessibility/HTML and browser smoke checks, then verify the six horizontal university structures in the study experience.
+3. Perform final CI/live-site verification and publish only after every requirement is evidenced.

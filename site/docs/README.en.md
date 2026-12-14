@@ -77,7 +77,7 @@ Prep for the EOPPEP exams and skills practice.</p>
 | International paramedic curriculum | **In development** | — | — | Questions only |
 | Radio between users | **Free, push-to-talk** | — | — | — |
 | In Greek | ✓ | ✓ | ✓ | English only |
-| Community and a question every day | **Telegram group** | — | — | — |
+| Community | **Telegram group** | — | — | — |
 
 </div>
 
@@ -90,7 +90,14 @@ Prep for the EOPPEP exams and skills practice.</p>
 
 ### On your phone
 
-Notifications, offline search after the first load, PDFs that pick up where you stopped, QR scanning, a screen that stays on, haptic feedback and a low-data mode. AI grading is sent as soon as there is a connection. Each feature turns on only if the device supports it.
+Notifications, offline search after the first load, PDFs that pick up where you stopped, QR scanning, a screen that stays on, haptic feedback and a low-data mode.
+
+<details>
+<summary>More</summary>
+
+AI grading is sent as soon as there is a connection. Each feature turns on only if the device supports it.
+
+</details>
 
 ## [Architecture](../pages/source/project/arxitektoniki.html)
 
@@ -100,7 +107,14 @@ Notifications, offline search after the first load, PDFs that pick up where you 
 
 <p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(prefers-color-scheme: light)" srcset="../../.github/brand/radio-light-en.svg" /><img src="../../.github/brand/radio-en.svg" width="560" alt="Radio: hold and talk to other users, free" /></picture></a></p>
 
-In the **Telegram** group: one practice question every day with the chapter to read, the app's new sections as soon as they ship, and topics for questions about the material, EOPPEP, SAEK and practical skills, where fellow students answer. No ads: [what you will find there](../tools/telegram/README.md).
+In the **Telegram** group: one practice question every day, with the chapter to read.
+
+<details>
+<summary>More</summary>
+
+New sections of the app show up there first. There are also topics for questions about the material, EOPPEP, SAEK and practical skills, where fellow students answer. No ads: [what you will find there](../tools/telegram/README.md).
+
+</details>
 
 <p align="center"><a href="https://t.me/ekab_spoudi"><picture><source media="(prefers-color-scheme: light)" srcset="../../.github/brand/telegram-light-en.svg" /><img src="../../.github/brand/telegram-en.svg" width="560" alt="Join the EKAB Spoudi group on Telegram" /></picture></a></p>
 
@@ -170,7 +184,14 @@ If it helped you in an exam or on a shift, a coffee keeps it going: new material
 
 ## The story
 
-When I was studying for the exams, the material was scattered: PDFs, notes, photocopies. I wanted one place with everything, that opens on a phone during a break in a shift and makes you a little better for the next call. I built it for myself and left it open for everyone. It is free and it will stay free.
+When I was studying for the exams, the material was scattered: PDFs, notes, photocopies.
+
+<details>
+<summary>More</summary>
+
+I wanted one place with everything, that opens on a phone during a break in a shift and makes you a little better for the next call. I built it for myself and left it open for everyone. It is free and it will stay free.
+
+</details>
 
 ## FAQ
 

@@ -313,7 +313,7 @@ test('enimerosi goes to Ανακοινώσεις thread 5, important only, once,
   const data = read('content/enimerosi/posts.json');
   const now = new Date('2026-12-14T10:00:00+02:00');
   const picked = enimerosiSelection(data, { sent: {} }, now);
-  assert.ok(picked.length >= 1 && picked.length <= 6);
+  assert.ok(picked.length >= 1 && picked.length <= 20);
   assert.ok(picked.every(post => post.telegram && (post.importance === 'high' || post.importance === 'sos' || post.pinReason)));
   const sent = { sent: Object.fromEntries(picked.map(post => [post.id, { sentAt: now.toISOString() }])) };
   assert.deepEqual(enimerosiSelection(data, sent, now), []);

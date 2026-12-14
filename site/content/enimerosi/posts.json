@@ -264,8 +264,8 @@
         "label": "Κεφάλαια",
         "value": "BLS, ALS, παιδιατρικά, μετά την ανακοπή, Πρώτες Βοήθειες"
       },
-      "importance": "normal",
-      "telegram": false
+      "importance": "high",
+      "telegram": true
     },
     {
       "id": "eoppep-odigoi-katartisis-diasostis",
@@ -286,8 +286,8 @@
         "label": "Ειδικότητα",
         "value": "Διασώστης – Πλήρωμα Ασθενοφόρου, στους 130 οδηγούς"
       },
-      "importance": "normal",
-      "telegram": false
+      "importance": "high",
+      "telegram": true
     },
     {
       "id": "ecdc-anapnefstikoi-ioi-2026-w49",
@@ -326,8 +326,8 @@
         "label": "Πάμε",
         "url": "https://www.who.int/europe/news/item/11-12-2026-who-delivers-trauma-kits-to-support-hospitals-in-ukraine-amid-a-sharp-rise-in-civilian-casualties"
       },
-      "importance": "normal",
-      "telegram": false,
+      "importance": "high",
+      "telegram": true,
       "detail": {
         "label": "Κιτ τραύματος",
         "value": "Κάθε τυπικό κιτ στηρίζει 25 νοσηλευόμενους τραυματίες"
@@ -348,8 +348,8 @@
         "label": "Πάμε",
         "url": "https://www.moh.gov.gr/articles/ministry/grafeio-typoy/press-releases/15038-egkainia-toy-neoy-tmhmatos-epeigontwn-peristatikwn-toy-g-n-a-laquo-o-eyaggelismos-raquo"
       },
-      "importance": "normal",
-      "telegram": false
+      "importance": "high",
+      "telegram": true
     },
     {
       "id": "ekab-erasmus-era-2026",
@@ -366,8 +366,8 @@
         "label": "Πάμε",
         "url": "https://www.ekab.gr/files/2026/09/PRESS-RELEASE-ERASMUS.pdf"
       },
-      "importance": "normal",
-      "telegram": false,
+      "importance": "high",
+      "telegram": true,
       "detail": {
         "label": "Έργο ERA",
         "value": "21 Σεπτεμβρίου – 2 Οκτωβρίου 2026, Ανόβερο"
@@ -388,8 +388,8 @@
         "label": "Πάμε",
         "url": "https://newsroom.heart.org/news/updated-cpr-guidelines-tackle-choking-response-opioid-related-emergencies-and-a-revised-chain-of-survival"
       },
-      "importance": "normal",
-      "telegram": false,
+      "importance": "high",
+      "telegram": true,
       "detail": {
         "label": "Αλλαγές",
         "value": "5 χτυπήματα πλάτης + 5 κοιλιακές ωθήσεις στην πνιγμονή"
@@ -410,8 +410,192 @@
         "label": "Πάμε",
         "url": "https://www.ema.europa.eu/en/news/ema-welcomes-publication-new-eu-pharmaceutical-legislation"
       },
-      "importance": "normal",
-      "telegram": false
+      "importance": "high",
+      "telegram": true
+    },
+    {
+      "id": "ecdc-prolipsi-gripi-2026",
+      "topic": "Επιδημίες / λοιμώξεις",
+      "kind": "news",
+      "title": "ECDC: μέτρα πρόληψης καθώς ανεβαίνει η γρίπη στην Ευρώπη",
+      "text": "Το {source} αναφέρει σταθερή άνοδο γρίπης στην ΕΕ/ΕΟΧ, αύξηση COVID-19 σε ορισμένες χώρες και άνοδο RSV σε μικρά παιδιά. Η επίπτωση σε νοσοκομεία παραμένει περιορισμένη.",
+      "publishedAt": "2026-12-13",
+      "source": {
+        "name": "ECDC",
+        "url": "https://www.ecdc.europa.eu/en/news-events/ecdc-urges-preventive-measures-flu-and-other-respiratory-viruses-spread-across-europe"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.ecdc.europa.eu/en/news-events/ecdc-urges-preventive-measures-flu-and-other-respiratory-viruses-spread-across-europe"
+      },
+      "importance": "high",
+      "telegram": true
+    },
+    {
+      "id": "who-tep-notia-oukrania-2026",
+      "topic": "Μαζικές απώλειες",
+      "kind": "news",
+      "title": "ΠΟΥ: νέο ΤΕΠ για 1,2 εκατ. ανθρώπους στη νότια Ουκρανία",
+      "text": "Με στήριξη του {source} χτίζεται νέο αρθρωτό Τμήμα Επειγόντων σε νοσοκομείο της περιοχής Μικολάιβ, για επείγουσα φροντίδα και τραύμα σε Μικολάιβ και Χερσώνα.",
+      "publishedAt": "2026-11-30",
+      "source": {
+        "name": "ΠΟΥ",
+        "url": "https://www.who.int/europe/news/item/30-11-2026-who-supports-emergency-services-for-1.2-million-people-in-southern-ukraine"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.who.int/europe/news/item/30-11-2026-who-supports-emergency-services-for-1.2-million-people-in-southern-ukraine"
+      },
+      "importance": "high",
+      "telegram": true
+    },
+    {
+      "id": "ifrc-ekrixi-serbia-2026",
+      "topic": "Μαζικές απώλειες",
+      "kind": "news",
+      "title": "Ερυθρός Σταυρός Σερβίας: ανταπόκριση σε έκρηξη στο Μπάριτς",
+      "text": "Ο Ερυθρός Σταυρός Σερβίας με στήριξη {source} δίνει πρώτες βοήθειες μετά την έκρηξη εργοστασίου εκρηκτικών, με πάνω από 1.772 τραυματίες και περίπου 6.000 εκκενώσεις.",
+      "publishedAt": "2026-12-13",
+      "source": {
+        "name": "IFRC",
+        "url": "https://www.ifrc.org/press-release/red-cross-serbia-responds-deadly-explosion-baric"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.ifrc.org/press-release/red-cross-serbia-responds-deadly-explosion-baric"
+      },
+      "importance": "high",
+      "telegram": true,
+      "detail": {
+        "label": "13 Δεκεμβρίου 2026",
+        "value": "70 εργαζόμενοι και εθελοντές στο πεδίο"
+      }
+    },
+    {
+      "id": "rcuk-bls-2025",
+      "topic": "ΚΑΡΠΑ/ΑΕΑ",
+      "kind": "protocol",
+      "title": "RCUK 2025: κλήση αμέσως για κάθε άτομο χωρίς αντίδραση",
+      "text": "Οι οδηγίες βασικής υποστήριξης ζωής του {source} τονίζουν άμεση κλήση έκτακτης ανάγκης, έγκαιρες θωρακικές συμπιέσεις και χρήση ΑΕΑ από οποιονδήποτε.",
+      "publishedAt": "2025-10-27",
+      "source": {
+        "name": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-basic-life-support-guidelines"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-basic-life-support-guidelines"
+      },
+      "importance": "high",
+      "telegram": true
+    },
+    {
+      "id": "ema-mflusiva-2026",
+      "topic": "Φάρμακα",
+      "kind": "drug",
+      "title": "EMA: θετική γνώμη για mRNA εμβόλιο γρίπης άνω των 50",
+      "text": "Η επιτροπή CHMP του {source} συνέστησε άδεια για το mFlusiva, εμβόλιο mRNA για προστασία ατόμων 50 ετών και άνω από εποχική γρίπη.",
+      "publishedAt": "2026-12-10",
+      "source": {
+        "name": "EMA",
+        "url": "https://www.ema.europa.eu/en/news/meeting-highlights-committee-medicinal-products-human-use-chmp-7-10-december-2026"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.ema.europa.eu/en/news/meeting-highlights-committee-medicinal-products-human-use-chmp-7-10-december-2026"
+      },
+      "importance": "high",
+      "telegram": true
+    },
+    {
+      "id": "ng112-2026",
+      "topic": "166 / 112",
+      "kind": "news",
+      "title": "Next Generation 112: εκδήλωση για τις νέες δυνατότητες",
+      "text": "Παρουσιάστηκε το έργο αναβάθμισης του 112 από την {source}, με νέες τεχνολογίες για την Πολιτική Προστασία και την έκτακτη επικοινωνία.",
+      "publishedAt": "2026-10-05",
+      "source": {
+        "name": "Πολιτική Προστασία",
+        "url": "https://civilprotection.gov.gr/en/node/76185"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://civilprotection.gov.gr/en/node/76185"
+      },
+      "importance": "high",
+      "telegram": true
+    },
+    {
+      "id": "moh-asthenofora-larisa-2026",
+      "topic": "Νέα ΕΚΑΒ",
+      "kind": "news",
+      "title": "Έξι νέα ασθενοφόρα παραδόθηκαν στο ΕΚΑΒ Λάρισας",
+      "text": "Στο ΕΚΑΒ Λάρισας παραδόθηκαν έξι νέα ασθενοφόρα, δωρεά της οικογένειας Κοντοπούλου, παρουσία ηγεσίας {source} και ΕΚΑΒ.",
+      "publishedAt": "2026-11-30",
+      "source": {
+        "name": "Υπουργείο Υγείας",
+        "url": "https://www.moh.gov.gr/articles/ministry/grafeio-typoy/press-releases/15009-shmeia-omilias-toy-ypoyrgoy-ygeias-adwni-gewrgiadh-sthn-paroysiash-toy-biblioy-toy-giwrgoy-soyrla-ston-bolo"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.moh.gov.gr/articles/ministry/grafeio-typoy/press-releases/15009-shmeia-omilias-toy-ypoyrgoy-ygeias-adwni-gewrgiadh-sthn-paroysiash-toy-biblioy-toy-giwrgoy-soyrla-ston-bolo"
+      },
+      "importance": "high",
+      "telegram": true
+    },
+    {
+      "id": "ekab-era-oloklirosi-2026",
+      "topic": "Εκπαίδευση ΕΚΑΒ / ΚΕΚ",
+      "kind": "event",
+      "title": "ΕΚΑΒ ERA: ολοκληρώθηκε η 1η εκπαίδευση διασωστών στη Γερμανία",
+      "text": "Εννέα σπουδαστές ΣΑΕΚ {source} και μία εκπαιδεύτρια ολοκλήρωσαν δεκαήμερη εκπαίδευση στο Αννόβερο, στο πλαίσιο Erasmus+ ERA.",
+      "publishedAt": "2026-10-29",
+      "source": {
+        "name": "ΕΚΑΒ",
+        "url": "https://www.ekab.gr/files/2026/10/ΔΕΛΤΙΟ-ΤΥΠΟΥ.pdf"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.ekab.gr/files/2026/10/ΔΕΛΤΙΟ-ΤΥΠΟΥ.pdf"
+      },
+      "importance": "high",
+      "telegram": true
+    },
+    {
+      "id": "eody-deltio-septemvrios-2026",
+      "topic": "ΕΟΔΥ",
+      "kind": "news",
+      "title": "ΕΟΔΥ: εικόνα αναπνευστικών λοιμώξεων και εμβολιασμοί 2026–2027",
+      "text": "Το ενημερωτικό δελτίο {source} παρουσιάζει δεδομένα γρίπης, COVID-19 και RSV και συστάσεις εμβολιασμού για την περίοδο 2026–2027.",
+      "publishedAt": "2026-09-01",
+      "source": {
+        "name": "ΕΟΔΥ",
+        "url": "https://eody.gov.gr/el/nea/enimerotika-deltia/enemerotiko-deltio-eody-septembrios-2026.html"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://eody.gov.gr/el/nea/enimerotika-deltia/enemerotiko-deltio-eody-septembrios-2026.html"
+      },
+      "importance": "high",
+      "telegram": true
+    },
+    {
+      "id": "asep-ekpaidefsi-ekab-2025",
+      "topic": "Πρώτες βοήθειες",
+      "kind": "event",
+      "title": "ΑΣΕΠ: εκπαίδευση εργαζομένων στο ΕΚΑΒ για επείγοντα",
+      "text": "Εξειδικευμένη εκπαίδευση προνοσοκομειακής αντιμετώπισης επειγόντων έγινε στο ΕΚΑΒ για εργαζομένους {source}, με διασώστες-εκπαιδευτές.",
+      "publishedAt": "2025-11-13",
+      "source": {
+        "name": "ΑΣΕΠ",
+        "url": "https://info.asep.gr/node/77812"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://info.asep.gr/node/77812"
+      },
+      "importance": "high",
+      "telegram": true
     }
   ]
 }

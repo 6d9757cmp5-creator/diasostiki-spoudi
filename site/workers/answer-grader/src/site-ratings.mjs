@@ -1,3 +1,4 @@
+import { initEnimerosiLikes, enimerosiLikesAction } from './enimerosi-likes.mjs';
 const TABLE = 'site_ratings_v1';
 export function initRatings(sql) {
   sql.exec(`CREATE TABLE IF NOT EXISTS ${TABLE} (
@@ -30,10 +31,12 @@ export function ratingAction(sql, voter, action, score) {
   return [{rating,liked,totals},200];
 }
 export class SiteRatings {
-  constructor(state){ this.sql=state.storage.sql; initRatings(this.sql); }
+  constructor(state){ this.sql=state.storage.sql; initRatings(this.sql); initEnimerosiLikes(this.sql); }
   async fetch(request){ try{
     const body=await request.json();
-    const [data,status]=ratingAction(this.sql,body.voter,body.action,body.score);
+    const [data,status]=body.kind==='enimerosi-likes'
+      ? enimerosiLikesAction(this.sql,body.voter,body.rateKey,body.body)
+      : ratingAction(this.sql,body.voter,body.action,body.score);
     return Response.json(data,{status});
   }catch{return Response.json({error:'unavailable'},{status:503});}}
 }

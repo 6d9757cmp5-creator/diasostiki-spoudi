@@ -33,6 +33,7 @@ This is the opening audit for the university-level Paramedic curriculum. It cove
 - The effective source-review queue for L5-03 is now zero: the 21 remaining pediatric, obstetric and neonatal competency units T9–T29 were checked against RCUK Paediatric/NLS 2025, NICE NG133/NG235, WHO/FIGO/ICM PPH 2025, NREMT and Greek/EKAB context. Pediatric doses, neonatal ventilation, magnesium, uterotonics, TXA, fluids and advanced procedures were normalized as source- and protocol-dependent decisions. The remaining Level 5 lessons and Specialist block still require their own chapter-level review.
 - The effective source-review queue for L5-04 is now zero: the 20 remaining toxicology, behavioural-emergency and MCI competency units T9–T28 were checked against Poison Control, CDC carbon-monoxide guidance, RCEM agitation/restraint guidance, CHEMM SALT, NREMT and Greek/EKAB context. Toxidromes, antidotes, naloxone, decontamination, CO assessment, chemical restraint and triage were normalized as source- and protocol-dependent decisions. The remaining Level 5 lessons and Specialist block still require their own chapter-level review.
 - The effective source-review queue for L5-05 is now zero: the 18 remaining burn, inhalation-injury and environmental-emergency competency units T9–T26 were checked against NICE NG39, RCUK special-circumstances guidance, American Burn Association, CDC/NIOSH, WHO, NREMT and Greek/EKAB context. TBSA/depth, fluids, airway/CO/cyanide, hypothermia, heat stroke, drowning, frostbite, referral and scope were normalized as source- and protocol-dependent decisions. The remaining Level 5 lessons and Specialist block still require their own chapter-level review.
+- The effective source-review queue for L5-06 is now zero: the 19 remaining gastrointestinal, genitourinary, gynaecological and haematological competency units T9–T27 were checked against NICE CG141/NG126/NG148, WHO sickle-cell guidance, NREMT and Greek/EKAB context. GI bleeding, ectopic pregnancy, torsion, renal obstruction, sickle-cell crisis, ACS, analgesia and scope were normalized as source- and protocol-dependent decisions. The remaining Level 5 lessons and Specialist block still require their own chapter-level review.
 
 ## Source-registry status snapshot
 
@@ -70,6 +71,7 @@ Each lesson must have an audited and corrected theory, assessment pathway, diffe
 ## Next implementation order
 
 Audit-count correction: after adding the L5-05 batch of 18 units, the authoritative pending source-review count is 171 (425 completed of the original 596), superseding the earlier interim figure in the preceding paragraph.
+Audit-count correction: after adding the L5-06 batch of 19 units, the authoritative pending source-review count is 152 (444 completed of the original 596), superseding the earlier interim figure in the preceding paragraphs.
 
 1. Complete independent medical/content review and summative-assessment verification for all levels.
 2. Complete accessibility/HTML and browser smoke checks, then verify the six horizontal university structures in the study experience.

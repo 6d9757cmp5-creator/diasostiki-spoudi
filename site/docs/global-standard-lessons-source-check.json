@@ -13880,5 +13880,34 @@
         }
       ]
     }
+  },
+  "completedSourceReviews": {
+    "date": "2026-12-14",
+    "scope": "Independent source-by-source review of the original multiple-response clinical-judgment units. Each unit was checked against the same three primary standards because every question tests the same two claims: act within scope/protocol and reassess, evaluate response, document, and escalate or modify the plan when indicated.",
+    "evidence": [
+      {
+        "url": "https://www.ems.gov/assets/EMS_Education_Standards_2021_Updated2_24_25forEO.pdf#page=54",
+        "section": "National EMS Education Standards, Clinical Behavior/Judgment",
+        "quote": "Paramedic practice includes performing interventions within the National EMS Scope of Practice Model and state scope, evaluating effectiveness, and modifying the treatment plan accordingly."
+      },
+      {
+        "url": "https://www.ems.gov/assets/Paramedic_Instructional_Guidelines.pdf#page=132",
+        "section": "Paramedic Instructional Guidelines, Patient Assessment—Reassessment",
+        "quote": "Reassessment includes evaluating severity after treatment, monitoring associated symptoms, re-evaluating prioritization, modifying the treatment plan as necessary, and documentation."
+      },
+      {
+        "url": "https://nremt.org/getmedia/1f27af23-e889-4edc-8041-55d1854d66ed/Paramedic-Test-Plan_1July2024#page=2",
+        "section": "Paramedic Certification Examination Specifications, Clinical Judgment",
+        "quote": "The information-processing cycle is recognize cues, analyze cues, define a hypothesis, generate solutions, take action, and evaluation; the clinician re-evaluates and repeats the cycle as the setting changes."
+      }
+    ],
+    "units": [
+      "L1-01:Q13", "L1-02:Q11", "L1-03:Q11", "L1-04:Q11", "L1-05:Q11", "L1-06:Q11",
+      "L2-01:Q11", "L2-02:Q9", "L2-03:Q9", "L2-04:Q9", "L2-05:Q9", "L2-06:Q9",
+      "L3-01:Q9", "L3-02:Q9", "L3-03:Q9", "L3-04:Q9",
+      "L4-01:Q9", "L4-02:Q9", "L4-03:Q9", "L4-04:Q9",
+      "L5-01:Q9", "L5-02:Q9", "L5-03:Q9", "L5-04:Q9", "L5-05:Q9", "L5-06:Q9", "L5-07:Q9", "L5-07:Q10", "L5-08:Q9", "L5-09:Q9",
+      "SP-01:Q9", "SP-02:Q9", "SP-03:Q9", "SP-04:Q9", "SP-05:Q9"
+    ]
   }
 }

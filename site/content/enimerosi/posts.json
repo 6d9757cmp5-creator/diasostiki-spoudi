@@ -288,50 +288,6 @@
       },
       "importance": "normal",
       "telegram": false
-    },
-    {
-      "id": "protokolla-epigonon",
-      "topic": "Πρωτόκολλα",
-      "kind": "protocol",
-      "title": "Θέματα επειγόντων: βήματα με σειρά, χωρίς ψάξιμο",
-      "text": "Τα πρωτόκολλα της εφαρμογής βάζουν τα βήματα σε αριθμημένη σειρά, με σύντομη εξήγηση σε κάθε βήμα. Για μελέτη και επανάληψη πριν την πρακτική.",
-      "publishedAt": "2026-12-12",
-      "source": {
-        "name": "ΕΚΑΒ Σπουδή",
-        "url": "protocols.html"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "protocols.html"
-      },
-      "detail": {
-        "label": "Μορφή",
-        "value": "Αριθμημένα βήματα με σύντομη εξήγηση"
-      },
-      "importance": "normal",
-      "telegram": false
-    },
-    {
-      "id": "tilefona-166-112-aea",
-      "topic": "166 / 112",
-      "kind": "news",
-      "title": "166 και 112, εφημερίες και σημεία ΑΕΑ σε μία σελίδα",
-      "text": "Χρήσιμα τηλέφωνα, εφημερεύοντα νοσοκομεία και οδηγός ΑΕΑ, συγκεντρωμένα για γρήγορη πρόσβαση. Σε επείγον περιστατικό κάλεσε 112 ή 166.",
-      "publishedAt": "2026-12-10",
-      "source": {
-        "name": "ΕΚΑΒ Σπουδή",
-        "url": "contacts.html"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "contacts.html"
-      },
-      "detail": {
-        "label": "Άμεση βοήθεια",
-        "value": "112 · 166 ΕΚΑΒ · εφημερίες · ΑΕΑ"
-      },
-      "importance": "normal",
-      "telegram": false
     }
   ]
 }

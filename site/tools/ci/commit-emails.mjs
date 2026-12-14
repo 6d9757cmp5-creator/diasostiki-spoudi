@@ -5,6 +5,7 @@ const ALLOWED = [
   /@users\.noreply\.github\.com$/i, // GitHub private address, also for bots such as dependabot
   /^noreply@github\.com$/i,         // commits made in the GitHub web interface
   /^noreply@anthropic\.com$/i,      // co-author address of the coding assistant
+  /@privaterelay\.appleid\.com$/i, // Apple private relay address (Sign in with Apple), hides the real email
 ];
 
 export const allowedEmail = email => ALLOWED.some(re => re.test(String(email || '').trim()));

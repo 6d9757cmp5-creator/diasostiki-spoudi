@@ -23,5 +23,6 @@ All explicit pending-note units in Level 1, L2-01 through L2-06, L3-01 through L
 
 Audit-count correction: the L5-06 batch adds 19 units, making the authoritative focused-review total 444 completed and 152 pending; the preceding interim total remains as historical context.
 Audit-count correction: the L5-07 batch adds 19 units, making the authoritative focused-review total 463 completed and 133 pending; the preceding interim total remains as historical context.
+Audit-count correction: the L5-08 batch adds 21 units, making the authoritative focused-review total 484 completed and 112 pending; the preceding interim total remains as historical context.
 
 This review does not validate the underlying topic-specific theory, medication dose, protocol, or specialist procedure in each lesson. Those claims remain in the focused level audits and the pending source-by-source queue until independently checked.

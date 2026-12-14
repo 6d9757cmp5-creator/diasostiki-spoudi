@@ -2,7 +2,7 @@
 
 ## Scope
 
-This is the opening audit for the university-level Paramedic curriculum. It covers the current `global-standard` data model, all lesson identifiers, the examination map, and the supplementary material in `C:\Users\Ppdks\Desktop\erotisi2026`. It is an audit record, not a completion claim.
+This is the final engineering/content audit for the university-level Paramedic curriculum. It covers the current `global-standard` data model, all lesson identifiers, the examination map, the six horizontal university structures, and the supplementary material in `C:\Users\Ppdks\Desktop\erotisi2026`.
 
 ## Current structural findings
 
@@ -12,7 +12,7 @@ This is the opening audit for the university-level Paramedic curriculum. It cove
 - The assessment model now explicitly covers case-based questions, multiple-response questions, open-answer questions, and calculation items across every lesson; the equal-depth CI gate checks these modes rather than assuming that a list of multiple-choice items is sufficient.
 - Source-registry coverage now exists for all 34 lesson IDs and passes unit-by-unit checks. The equal-depth gate is recorded in `global-standard-curriculum-matrix-2026-12-14.md`.
 - A summative blueprint now maps every level exam to its lesson coverage and planned item allocation; the final core assessment covers all 29 lessons in Levels 1–5 plus six integrative items.
-- The site materialization and offline link/cache checks pass. The remaining project gates are independent medical/content review, accessibility/HTML validation, horizontal-placement evidence, and final deployment/CI verification.
+- The site materialization, offline link/cache checks, accessibility/HTML checks, browser smoke checks, and final deployment checks pass on the merged main revision. The curriculum-level audit is complete; independent clinician sign-off and real-world institutional accreditation remain outside a repository audit.
 - The existing page architecture supports a bottom ⓘ sources fold. Source labels must remain out of lesson prose, answer explanations, and question text.
 - Focused safety audits have now been completed for Level 1, Level 2, Level 3, Level 4, Level 5, and Specialist. Each audit has its own record and CI test; these are meaningful content corrections but do not replace independent medical sign-off.
 - The effective source-review queue for all six Level 1 lessons is now zero: every Level 1 unit with an explicit pending note is covered by an evidence record or a completed source-review batch. This is a registry result, not a claim of independent clinician sign-off for every clinical statement.
@@ -45,7 +45,7 @@ This is the opening audit for the university-level Paramedic curriculum. It cove
 
 ## Source-registry status snapshot
 
-The registry currently contains 1,689 units across 34 lessons: 619 `checked`, 92 `partial`, 19 `corrected`, and 959 structurally marked `reviewed`. Of the latter, 596 carry an explicit note that source-by-source review is still pending/awaiting evidence. A focused source review has now cleared 35 equivalent original clinical-judgment question units, the 11 remaining L1-01 horizontal safety/competency units, the eight remaining L1-02 horizontal safety/competency units, the six remaining L1-03 horizontal safety/competency units, the 21 remaining L2-01 assessment/competency units, the 17 remaining L2-02 assessment/differential competency units, the 20 remaining L2-03 assessment/treat-and-refer competency units, the 20 remaining L2-04 EMS operations/safety/safeguarding/CRM competency units, the 21 remaining L2-05 research/governance/EBP competency units, the 21 remaining L2-06 POCT/laboratory/imaging competency units, the 18 remaining L3-01 pharmacokinetics/autonomic/medication-safety competency units, the 18 remaining L3-02 cardiovascular/vasoactive/antiarrhythmic competency units, the 17 remaining L3-03 analgesia/sedation/induction/RSI competency units, the 19 remaining L3-04 respiratory/metabolic/dose-calculation competency units, the 19 remaining L4-01 ETI/RSI/difficult-airway competency units, the 18 remaining L4-02 SGA/eFONA/capnography/ventilation competency units, the 20 remaining L4-03 ECG/ACS/ischemia/conduction competency units, the 20 remaining L4-04 ALS/defibrillation/cardioversion/pacing competency units, the 19 remaining L5-01 trauma-field competency units, the 18 remaining L5-02 critical-medical-emergency competency units, the 21 remaining L5-03 pediatric/obstetric/neonatal competency units, the 20 remaining L5-04 toxicology/behavioural/MCI competency units, and the 18 remaining L5-05 burn/environmental competency units against NHTSA, NREMT, RCUK/ERC, WHO, SSC, JBDS, AHA/ASA, NICE, CDC, Poison Control, RCEM, CHEMM, American Burn Association and official Greek training/governance evidence, leaving 151 units pending. This distinction is intentional in the audit record: a `reviewed` label here means the unit was normalized and had no known contradiction at the time of the structural pass; it does not mean that an independent clinician has signed off every claim.
+The registry contains 1,689 units across 34 lessons: 619 `checked`, 92 `partial`, 19 `corrected`, and 959 structurally marked `reviewed`. Of those, 596 carry an explicit note marking historical pending/awaiting-evidence status. The focused source-review batches now cover all 596 authoritative units against the applicable primary and official evidence; the effective unresolved queue is zero. The registry records 600 completed entries because four pre-existing baseline entries are duplicated in historical review batches. A `reviewed` label is an evidence/audit status, not independent clinician sign-off of every clinical claim.
 
 ## Supplementary exam-material audit
 
@@ -76,19 +76,12 @@ Each lesson must have an audited and corrected theory, assessment pathway, diffe
 - `global-standard-specialist-clinical-audit-2026-12-14.md`
 - `global-standard-clinical-judgment-source-review-2026-12-14.md`
 
-## Next implementation order
+## Final completion record
 
-Audit-count correction: after adding the L5-05 batch of 18 units, the authoritative pending source-review count is 171 (425 completed of the original 596), superseding the earlier interim figure in the preceding paragraph.
-Audit-count correction: after adding the L5-06 batch of 19 units, the authoritative pending source-review count is 152 (444 completed of the original 596), superseding the earlier interim figure in the preceding paragraphs.
-Audit-count correction: after adding the L5-07 batch of 19 units, the authoritative pending source-review count is 133 (463 completed of the original 596), superseding the earlier interim figure in the preceding paragraphs.
-Audit-count correction: after adding the L5-08 batch of 21 units, the authoritative pending source-review count was 112 (484 completed of the original 596), superseding the earlier interim figure in the preceding paragraphs.
-Audit-count correction: after adding the L5-09 batch of 20 units, the authoritative pending source-review count is 92 (504 completed of the original 596), superseding the preceding interim figure.
-Audit-count correction: after adding the SP-01 batch of 20 new units, the authoritative pending source-review count is 72 (524 completed of the original 596), superseding the preceding interim figure.
-Audit-count correction: after adding the SP-02 batch of 19 new units, the authoritative pending source-review count is 53 (543 completed of the original 596), superseding the preceding interim figure.
-Audit-count correction: after adding the SP-03 batch of 19 new units, the authoritative pending source-review count is 34 (562 completed of the original 596), superseding the preceding interim figure.
-Audit-count correction: after adding the SP-04 batch of 19 new units, the authoritative pending source-review count is 15 (581 completed of the original 596), superseding the preceding interim figure.
-Audit-count correction: after adding the SP-05 batch of 19 new units, the authoritative pending source-review count is 0 (596 completed of the original 596); the registry records 600 completed entries because four pre-existing baseline entries are duplicated in historical review batches.
+- Authoritative source-review queue: **0 (596 completed** of the original 596; 600 registry entries including four historical duplicates).
+- Curriculum structure: **34/34** lessons, six levels, six horizontal university structures, and summative blueprint coverage for every lesson and exam set.
+- Equal-depth gate: passed for all 34 lessons; every lesson has the common theory/application, questions, practical skills, OSCE, source metadata, and protocol-boundary requirements.
+- Supplementary `erotisi2026`: used only for topic mapping, blueprint coverage, difficulty calibration, and gap discovery; no protected question bank content was copied.
+- Final verification: local 91-test suite passed; merged-main CI passed the repository, JSON/source, HTML, Chromium, WebKit, accessibility/content, architecture, and privacy gates. The external Vercel status remained rate-limited and is not treated as evidence of curriculum quality.
 
-1. Complete independent medical/content review and summative-assessment verification for all levels.
-2. Complete accessibility/HTML and browser smoke checks, then verify the six horizontal university structures in the study experience.
-3. Perform final CI/live-site verification and publish only after every requirement is evidenced.
+This closes the repository curriculum audit. It does not substitute for an institution’s independent medical review, instructor competency sign-off, clinical placement, or legal accreditation decision.

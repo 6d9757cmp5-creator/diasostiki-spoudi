@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
   "label": "Safari",
-  "message": "cancelled",
-  "color": "lightgrey"
+  "message": "PASS",
+  "color": "brightgreen"
 }

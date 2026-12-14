@@ -10,7 +10,8 @@ import { dirname, join } from 'node:path';
 import {
   isoWeek, announceText, changesText, tipText, quizPool, quizOfDay, quizMeta, flashcardOfDay,
   introOfDay, decoratedQuestion, labelledQuestion, trueFalseOfDay, mistakeOfDay, flashcardText, statsText,
-  LIMITS, SITE, photoChapters, photoQuizOfDay, APP_LINK, BOT_COMMANDS, NARROWER_SCOPES, listsToClear, SCOPES_TO_SET} from './post.mjs';
+  LIMITS, SITE, photoChapters, photoQuizOfDay, APP_LINK, BOT_COMMANDS, NARROWER_SCOPES, listsToClear, SCOPES_TO_SET,
+  enimerosiSelection, enimerosiText} from './post.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = f => JSON.parse(readFileSync(join(ROOT, ...f.split('/')), 'utf8'));
@@ -303,4 +304,21 @@ test('the same list is written to every scope, so no scope can show a different 
     assert.ok(cleared.some(t => t.scope && t.scope.type === scope.type),
       `ο σκοπός ${scope.type} γράφεται αλλά δεν καθαρίζεται ανά γλώσσα`);
   }
+});
+
+
+test('enimerosi goes to Ανακοινώσεις thread 5, important only, once, at most six a day', () => {
+  const topics = read('tools/telegram/topics.json');
+  assert.equal(topics.announcements, 5);
+  const data = read('content/enimerosi/posts.json');
+  const now = new Date('2026-12-14T10:00:00+02:00');
+  const picked = enimerosiSelection(data, { sent: {} }, now);
+  assert.ok(picked.length >= 1 && picked.length <= 6);
+  assert.ok(picked.every(post => post.telegram && (post.importance === 'high' || post.importance === 'sos' || post.pinReason)));
+  const sent = { sent: Object.fromEntries(picked.map(post => [post.id, { sentAt: now.toISOString() }])) };
+  assert.deepEqual(enimerosiSelection(data, sent, now), []);
+  const text = enimerosiText(picked[0]);
+  assert.match(text, /^Ενημέρωση · /);
+  assert.match(text, /Πηγή: /);
+  assert.match(text, /Πάμε: https:\/\//);
 });

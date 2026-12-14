@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="848" height="304" viewBox="0 0 848 304" role="img" aria-label="Έλεγχοι: Pull request → Ιδιωτικότητα → Ασφάλεια → Δεδομένα → Σελίδες → HTML → Browsers → Ποιότητα κώδικα → Δημοσίευση">
+  <title>Έλεγχοι: Pull request → Ιδιωτικότητα → Ασφάλεια → Δεδομένα → Σελίδες → HTML → Browsers → Ποιότητα κώδικα → Δημοσίευση</title>
+  <style>
+    .n rect.box { transition: none; animation: lit 9s linear infinite; }
+    .n circle.ok { animation: okc 9s linear infinite; }
+    .n path.tick { animation: tick 9s linear infinite; }
+    @keyframes lit { 0% { stroke: #30363d; } 4% { stroke: #3dfc8f; } 88% { stroke: #3dfc8f; } 100% { stroke: #30363d; } }
+    @keyframes okc { 0% { fill: #21262d; } 4% { fill: #3dfc8f; } 88% { fill: #3dfc8f; } 100% { fill: #21262d; } }
+    @keyframes tick { 0% { opacity: 0; } 4% { opacity: 1; } 88% { opacity: 1; } 100% { opacity: 0; } }
+    .fin rect.box { animation: fin 9s linear infinite; }
+    @keyframes fin { 0%, 80% { fill: #161b22; stroke: #30363d; } 83%, 92% { fill: #0f3b28; stroke: #3dfc8f; } 100% { fill: #161b22; stroke: #30363d; } }
+    @media (prefers-reduced-motion: reduce) { .n rect.box, .n circle.ok, .n path.tick, .fin rect.box { animation: none; } .n path.tick { opacity: 1; } .n circle.ok { fill: #3dfc8f; } }
+  </style>
+  <rect x="1" y="1" width="846" height="302" rx="18" fill="none"/>
+  <g font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <text x="22" y="32" font-size="13" font-weight="700" letter-spacing="1.5" fill="#3dfc8f">ΕΛΕΓΧΟΙ ΣΕ ΚΑΘΕ ΑΛΛΑΓΗ</text>
+  <g class="n"><rect class="box" style="animation-delay:0.00s" x="22" y="54" width="181.5" height="56" rx="14" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+    <circle class="ok" style="animation-delay:0.00s" cx="42" cy="82" r="10" fill="#21262d"/>
+    <path class="tick" style="animation-delay:0.00s" d="M37 82l3.5 3.5l6.5-7" fill="none" stroke="#06231a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
+    <text x="60" y="80" font-size="14.5" font-weight="700" fill="#f0f6fc">Pull request</text>
+    <text x="60" y="97" font-size="11.5" fill="#8b949e">πριν μπει στο main</text></g>
+  <path d="M207.5,82L225.5,82" stroke="#3d444d" stroke-width="1.6" fill="none"/><path d="M220.5,77l5,5l-5,5" transform="rotate(0 225.5 82)" stroke="#3dfc8f" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <g class="n"><rect class="box" style="animation-delay:0.90s" x="229.5" y="54" width="181.5" height="56" rx="14" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+    <circle class="ok" style="animation-delay:0.90s" cx="249.5" cy="82" r="10" fill="#21262d"/>
+    <path class="tick" style="animation-delay:0.90s" d="M244.5 82l3.5 3.5l6.5-7" fill="none" stroke="#06231a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
+    <text x="267.5" y="80" font-size="14.5" font-weight="700" fill="#f0f6fc">Ιδιωτικότητα</text>
+    <text x="267.5" y="97" font-size="11.5" fill="#8b949e">όχι προσωπικά δεδομένα</text></g>
+  <path d="M415,82L433,82" stroke="#3d444d" stroke-width="1.6" fill="none"/><path d="M428,77l5,5l-5,5" transform="rotate(0 433 82)" stroke="#3dfc8f" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <g class="n"><rect class="box" style="animation-delay:1.80s" x="437" y="54" width="181.5" height="56" rx="14" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+    <circle class="ok" style="animation-delay:1.80s" cx="457" cy="82" r="10" fill="#21262d"/>
+    <path class="tick" style="animation-delay:1.80s" d="M452 82l3.5 3.5l6.5-7" fill="none" stroke="#06231a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
+    <text x="475" y="80" font-size="14.5" font-weight="700" fill="#f0f6fc">Ασφάλεια</text>
+    <text x="475" y="97" font-size="11.5" fill="#8b949e">σάρωση για κλειδιά</text></g>
+  <path d="M622.5,82L640.5,82" stroke="#3d444d" stroke-width="1.6" fill="none"/><path d="M635.5,77l5,5l-5,5" transform="rotate(0 640.5 82)" stroke="#3dfc8f" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <g class="n"><rect class="box" style="animation-delay:2.70s" x="644.5" y="54" width="181.5" height="56" rx="14" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+    <circle class="ok" style="animation-delay:2.70s" cx="664.5" cy="82" r="10" fill="#21262d"/>
+    <path class="tick" style="animation-delay:2.70s" d="M659.5 82l3.5 3.5l6.5-7" fill="none" stroke="#06231a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
+    <text x="682.5" y="80" font-size="14.5" font-weight="700" fill="#f0f6fc">Δεδομένα</text>
+    <text x="682.5" y="97" font-size="11.5" fill="#8b949e">JSON, cache, σύνδεσμοι</text></g>
+  <g class="n"><rect class="box" style="animation-delay:3.60s" x="22" y="140" width="181.5" height="56" rx="14" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+    <circle class="ok" style="animation-delay:3.60s" cx="42" cy="168" r="10" fill="#21262d"/>
+    <path class="tick" style="animation-delay:3.60s" d="M37 168l3.5 3.5l6.5-7" fill="none" stroke="#06231a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
+    <text x="60" y="166" font-size="14.5" font-weight="700" fill="#f0f6fc">Σελίδες</text>
+    <text x="60" y="183" font-size="11.5" fill="#8b949e">χωρίς σφάλματα</text></g>
+  <path d="M207.5,168L225.5,168" stroke="#3d444d" stroke-width="1.6" fill="none"/><path d="M220.5,163l5,5l-5,5" transform="rotate(0 225.5 168)" stroke="#3dfc8f" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <g class="n"><rect class="box" style="animation-delay:4.50s" x="229.5" y="140" width="181.5" height="56" rx="14" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+    <circle class="ok" style="animation-delay:4.50s" cx="249.5" cy="168" r="10" fill="#21262d"/>
+    <path class="tick" style="animation-delay:4.50s" d="M244.5 168l3.5 3.5l6.5-7" fill="none" stroke="#06231a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
+    <text x="267.5" y="166" font-size="14.5" font-weight="700" fill="#f0f6fc">HTML</text>
+    <text x="267.5" y="183" font-size="11.5" fill="#8b949e">επικύρωση W3C</text></g>
+  <path d="M415,168L433,168" stroke="#3d444d" stroke-width="1.6" fill="none"/><path d="M428,163l5,5l-5,5" transform="rotate(0 433 168)" stroke="#3dfc8f" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <g class="n"><rect class="box" style="animation-delay:5.40s" x="437" y="140" width="181.5" height="56" rx="14" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+    <circle class="ok" style="animation-delay:5.40s" cx="457" cy="168" r="10" fill="#21262d"/>
+    <path class="tick" style="animation-delay:5.40s" d="M452 168l3.5 3.5l6.5-7" fill="none" stroke="#06231a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
+    <text x="475" y="166" font-size="14.5" font-weight="700" fill="#f0f6fc">Browsers</text>
+    <text x="475" y="183" font-size="11.5" fill="#8b949e">Chromium και Safari</text></g>
+  <path d="M622.5,168L640.5,168" stroke="#3d444d" stroke-width="1.6" fill="none"/><path d="M635.5,163l5,5l-5,5" transform="rotate(0 640.5 168)" stroke="#3dfc8f" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <g class="n"><rect class="box" style="animation-delay:6.30s" x="644.5" y="140" width="181.5" height="56" rx="14" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+    <circle class="ok" style="animation-delay:6.30s" cx="664.5" cy="168" r="10" fill="#21262d"/>
+    <path class="tick" style="animation-delay:6.30s" d="M659.5 168l3.5 3.5l6.5-7" fill="none" stroke="#06231a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
+    <text x="682.5" y="166" font-size="14.5" font-weight="700" fill="#f0f6fc">Ποιότητα κώδικα</text>
+    <text x="682.5" y="183" font-size="11.5" fill="#8b949e">SonarCloud</text></g>
+  <path d="M735.25,113v12H112.75v9" stroke="#3d444d" stroke-width="1.6" fill="none" stroke-dasharray="3 4"/><path d="M107.75,131l5,5l5,-5" stroke="#3dfc8f" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+  <path d="M735.25,199v12H424v9" stroke="#3d444d" stroke-width="1.6" fill="none" stroke-dasharray="3 4"/><path d="M419,217l5,5l5,-5" stroke="#3dfc8f" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+  <g class="fin"><rect class="box" style="animation-delay:0s" x="274" y="226" width="300" height="56" rx="28" fill="#161b22" stroke="#30363d" stroke-width="1.8"/>
+    <text x="424" y="252" text-anchor="middle" font-size="15" font-weight="700" fill="#f0f6fc">Δημοσίευση</text>
+    <text x="424" y="269" text-anchor="middle" font-size="11.5" fill="#8b949e">GitHub Pages</text></g>
+  </g>
+</svg>

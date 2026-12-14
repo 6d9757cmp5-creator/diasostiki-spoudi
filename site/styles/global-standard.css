@@ -59,6 +59,21 @@
 .gs-chips span.gs-min{color:var(--muted)}
 .gs-h3{font-size:13px;font-weight:600;color:var(--muted);margin:22px 0 8px}
 .gs-reader p{margin:0 0 12px}
+.gs-learning-panel{margin:4px 0 18px;padding:16px 18px;border:1px solid var(--line);border-radius:var(--radius);background:var(--raise);box-shadow:var(--shadow)}
+.gs-panel-title{font-size:13px;font-weight:700;color:var(--muted);margin:0 0 8px!important}
+.gs-learning-panel>p:not(.gs-panel-title){margin:0 0 14px}
+.gs-learning-map{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none;counter-reset:learning-step}
+.gs-learning-map li{counter-increment:learning-step;display:flex;flex-direction:column;gap:3px;min-height:70px;padding:10px;border:1px solid var(--line);border-radius:var(--radius-in);background:rgba(118,118,128,.08)}
+.gs-learning-map li::before{content:counter(learning-step);display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:700}
+.gs-learning-map b{font-size:14px}.gs-learning-map span{color:var(--muted);font-size:12px;line-height:1.35}
+.gs-subsection{margin:0 0 12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--raise);box-shadow:var(--shadow);overflow:hidden}
+.gs-subsection>summary{cursor:pointer;min-height:44px;padding:13px 18px;font-size:15px;font-weight:700;list-style-position:inside}
+.gs-subsection>summary::marker{color:var(--accent)}
+.gs-subsection>p,.gs-subsection>.gs-card,.gs-subsection>.gs-red{margin-left:18px;margin-right:18px}
+.gs-subsection>p:first-of-type{margin-top:4px}
+.gs-study-tools{margin:18px 0 0;padding-top:16px;border-top:1px solid var(--line)}
+.gs-tool-links{display:flex;flex-wrap:wrap;gap:8px}.gs-tool-links .b-btn{min-height:40px;text-decoration:none}
+@media (max-width:650px){.gs-learning-map{grid-template-columns:repeat(2,minmax(0,1fr))}.gs-tool-links{flex-direction:column}.gs-tool-links .b-btn{width:100%;justify-content:center}}
 .gs-card{background:var(--raise);border:1px solid var(--line);border-radius:var(--radius);
  box-shadow:var(--shadow);padding:18px 20px;margin:0 0 14px}
 .gs-steps{margin:0;padding-left:22px}

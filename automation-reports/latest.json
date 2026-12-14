@@ -1,0 +1,258 @@
+{
+  "generatedAt": "2026-12-14T21:04:32.311Z",
+  "scannedFiles": 889,
+  "findings": [
+    {
+      "kind": "email-candidate",
+      "severity": "review",
+      "path": "site/mentor/library/corpus/who-bec.json",
+      "line": 111
+    },
+    {
+      "kind": "email-candidate",
+      "severity": "review",
+      "path": "site/mentor/library/corpus/who-bec.json",
+      "line": 141
+    },
+    {
+      "kind": "email-candidate",
+      "severity": "review",
+      "path": "site/mentor/library/corpus/who-bec.json",
+      "line": 2351
+    },
+    {
+      "kind": "greek-mobile-candidate",
+      "severity": "review",
+      "path": "site/tools/anatomy-library/resources/model-library.json",
+      "line": 14752
+    },
+    {
+      "kind": "greek-mobile-candidate",
+      "severity": "review",
+      "path": "site/tools/anatomy-library/resources/model-library.json",
+      "line": 16050
+    },
+    {
+      "kind": "greek-mobile-candidate",
+      "severity": "review",
+      "path": "site/tools/anatomy-library/resources/model-library.json",
+      "line": 19457
+    },
+    {
+      "kind": "greek-mobile-candidate",
+      "severity": "review",
+      "path": "site/tools/anatomy-library/resources/nih3d-library/display-copies.json",
+      "line": 3798
+    },
+    {
+      "kind": "greek-mobile-candidate",
+      "severity": "review",
+      "path": "site/tools/anatomy-library/resources/nih3d-library/display-copies.json",
+      "line": 4161
+    },
+    {
+      "kind": "greek-mobile-candidate",
+      "severity": "review",
+      "path": "site/tools/anatomy-library/resources/nih3d-library/display-copies.json",
+      "line": 5089
+    },
+    {
+      "kind": "email-candidate",
+      "severity": "review",
+      "path": "site/tools/ci/root-guard.test.mjs",
+      "line": 72
+    },
+    {
+      "kind": "email-candidate",
+      "severity": "review",
+      "path": "site/workers/answer-grader/quota.test.mjs",
+      "line": 13
+    }
+  ],
+  "truncatedFindings": false,
+  "duplicateFiles": [],
+  "duplicateBlocks": [
+    {
+      "first": {
+        "path": "site/functions/answer-grader/main.js",
+        "line": 21
+      },
+      "second": {
+        "path": "site/workers/answer-grader/src/index.js",
+        "line": 49
+      }
+    },
+    {
+      "first": {
+        "path": "site/functions/answer-grader/main.js",
+        "line": 25
+      },
+      "second": {
+        "path": "site/workers/answer-grader/src/index.js",
+        "line": 53
+      }
+    },
+    {
+      "first": {
+        "path": "site/functions/answer-grader/main.js",
+        "line": 29
+      },
+      "second": {
+        "path": "site/workers/answer-grader/src/index.js",
+        "line": 57
+      }
+    },
+    {
+      "first": {
+        "path": "site/functions/answer-grader/main.js",
+        "line": 33
+      },
+      "second": {
+        "path": "site/workers/answer-grader/src/index.js",
+        "line": 61
+      }
+    },
+    {
+      "first": {
+        "path": "site/functions/answer-grader/main.js",
+        "line": 37
+      },
+      "second": {
+        "path": "site/workers/answer-grader/src/index.js",
+        "line": 65
+      }
+    },
+    {
+      "first": {
+        "path": "site/functions/answer-grader/main.js",
+        "line": 41
+      },
+      "second": {
+        "path": "site/workers/answer-grader/src/index.js",
+        "line": 69
+      }
+    },
+    {
+      "first": {
+        "path": "site/functions/answer-grader/main.js",
+        "line": 45
+      },
+      "second": {
+        "path": "site/workers/answer-grader/src/index.js",
+        "line": 73
+      }
+    },
+    {
+      "first": {
+        "path": "site/functions/answer-grader/main.js",
+        "line": 49
+      },
+      "second": {
+        "path": "site/workers/answer-grader/src/index.js",
+        "line": 77
+      }
+    },
+    {
+      "first": {
+        "path": "site/functions/answer-grader/main.js",
+        "line": 53
+      },
+      "second": {
+        "path": "site/workers/answer-grader/src/index.js",
+        "line": 81
+      }
+    },
+    {
+      "first": {
+        "path": "site/functions/answer-grader/main.js",
+        "line": 57
+      },
+      "second": {
+        "path": "site/workers/answer-grader/src/index.js",
+        "line": 85
+      }
+    },
+    {
+      "first": {
+        "path": "site/functions/answer-grader/main.js",
+        "line": 61
+      },
+      "second": {
+        "path": "site/workers/answer-grader/src/index.js",
+        "line": 89
+      }
+    },
+    {
+      "first": {
+        "path": "site/functions/answer-grader/main.js",
+        "line": 65
+      },
+      "second": {
+        "path": "site/workers/answer-grader/src/index.js",
+        "line": 93
+      }
+    },
+    {
+      "first": {
+        "path": "site/functions/answer-grader/main.js",
+        "line": 69
+      },
+      "second": {
+        "path": "site/workers/answer-grader/src/index.js",
+        "line": 97
+      }
+    },
+    {
+      "first": {
+        "path": "site/functions/answer-grader/main.js",
+        "line": 73
+      },
+      "second": {
+        "path": "site/workers/answer-grader/src/index.js",
+        "line": 101
+      }
+    },
+    {
+      "first": {
+        "path": "site/functions/answer-grader/main.js",
+        "line": 77
+      },
+      "second": {
+        "path": "site/workers/answer-grader/src/index.js",
+        "line": 105
+      }
+    },
+    {
+      "first": {
+        "path": "site/functions/answer-grader/main.js",
+        "line": 81
+      },
+      "second": {
+        "path": "site/workers/answer-grader/src/index.js",
+        "line": 109
+      }
+    },
+    {
+      "first": {
+        "path": "site/functions/answer-grader/main.js",
+        "line": 85
+      },
+      "second": {
+        "path": "site/workers/answer-grader/src/index.js",
+        "line": 113
+      }
+    },
+    {
+      "first": {
+        "path": "site/functions/answer-grader/main.js",
+        "line": 101
+      },
+      "second": {
+        "path": "site/workers/answer-grader/src/index.js",
+        "line": 129
+      }
+    }
+  ],
+  "fixableJson": 0,
+  "safeJsonCandidates": []
+}

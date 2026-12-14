@@ -254,6 +254,42 @@ export function bootEnimerosi(root = document.querySelector('[data-enimerosi]'))
       posts = valid;
       if (!posts.length) throw new Error('empty feed');
       render();
+      /* Ζωντανό feed: κάθε μέρα αναβιώνει υλικό της εφαρμογής — συμβουλές και όροι
+         εναλλάσσονται με την ημέρα, ίδιοι για όλους, με την πηγή τους. */
+      try {
+        const day = Math.floor(Date.now() / 86400000);
+        const today = new Date().toISOString().slice(0, 10);
+        const pick = (list, n, salt) => Array.from({ length: Math.min(n, list.length) },
+          (_, i) => list[(day * 7 + salt + i * 13) % list.length]);
+        const [tipsRes, termsRes] = await Promise.all([
+          fetch(new URL('tools/telegram/tips.json', document.baseURI)),
+          fetch(new URL('medical-terms.json', document.baseURI))
+        ]);
+        const revival = [];
+        if (tipsRes.ok) {
+          const tips = await tipsRes.json();
+          pick(tips, 3, 1).forEach((tip, i) => revival.push({
+            id: 'revival-tip-' + today + '-' + i, kind: 'lesson', topic: 'Συμβουλή της ημέρας',
+            title: tip.title, text: tip.text + ' Πηγή: {source}.',
+            detail: { label: 'Από την ύλη', value: tip.source },
+            source: { name: tip.source, url: 'study.html' },
+            action: { url: 'study.html' }, publishedAt: today, importance: 'normal'
+          }));
+        }
+        if (termsRes.ok) {
+          const terms = (await termsRes.json()).items
+            .filter(x => x.sourceType === 'direct-section' && /^https:/.test(x.source || ''));
+          pick(terms, 3, 5).forEach((term, i) => revival.push({
+            id: 'revival-term-' + today + '-' + i, kind: 'diagram', topic: 'Όρος της ημέρας · ' + term.category,
+            title: term.term + (term.en ? ' (' + term.en + ')' : ''),
+            text: term.definition + ' Πηγή: {source}.',
+            detail: { label: 'Ιατρικό λεξικό', value: term.category },
+            source: { name: new URL(term.source).hostname.replace(/^www\./, ''), url: term.source },
+            action: { url: 'study.html' }, publishedAt: today, importance: 'normal'
+          }));
+        }
+        if (revival.length) { posts = [...revival, ...posts]; render(); }
+      } catch { /* το feed μένει με τις αναρτήσεις */ }
     } catch {
       list.replaceChildren(el('p', 'enimerosi-state',
         'Η Ενημέρωση δεν φορτώθηκε. Έλεγξε τη σύνδεσή σου και ανανέωσε τη σελίδα.'));

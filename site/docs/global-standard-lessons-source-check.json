@@ -15084,6 +15084,19 @@
           }
         ],
         "units": ["L5-08:T9", "L5-08:T10", "L5-08:T11", "L5-08:T12", "L5-08:T13", "L5-08:T14", "L5-08:T15", "L5-08:T16", "L5-08:T17", "L5-08:T18", "L5-08:T19", "L5-08:T20", "L5-08:T21", "L5-08:T22", "L5-08:T23", "L5-08:T24", "L5-08:T25", "L5-08:T26", "L5-08:T27", "L5-08:T28", "L5-08:T29"]
+      },
+      {
+        "id": "L5-09-ophthalmic-ent-dental-msk-competency",
+        "scope": "The 20 remaining L5-09 ophthalmic, ENT, dental/maxillofacial and musculoskeletal/soft-tissue competency units T9–T28 were read individually. Chemical eye injury and open-globe protection were checked against AAO ophthalmology guidance; major-trauma and airway priorities against NICE/RCUK; dental and musculoskeletal escalation against NREMT and Greek/EKAB context. Fixed irrigation times, drug doses, universal airway manoeuvres and reduction rules were normalized as source-labelled, protocol-dependent decisions.",
+        "evidence": [
+          {"url": "https://www.aao.org/Assets/07759e33-edcb-4ddd-be3a-3a0d812c83da/639125531434400000/ophthalmology-on-call-toolkit-pdf?inline=1#page=10", "section": "AAO Ophthalmology on-call toolkit", "quote": "For isolated chemical exposure, begin immediate continuous irrigation; suspected open globe requires protection without pressure and urgent specialist management."},
+          {"url": "https://eyewiki.aao.org/Pre-Ophthalmologist_Management_of_Eye_Trauma", "section": "AAO EyeWiki pre-ophthalmologist eye trauma", "quote": "Open globe, orbital compartment syndrome, visual loss and entrapment require urgent ophthalmology/trauma assessment; avoid pressure and inappropriate manipulation."},
+          {"url": "https://www.nice.org.uk/guidance/ng39/chapter/recommendations", "section": "NICE NG39 major trauma", "quote": "Major trauma care prioritizes life-threatening problems, structured assessment, haemorrhage control, analgesia and timely transfer to definitive care."},
+          {"url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines", "section": "RCUK special circumstances", "quote": "Special circumstances require early recognition, standard resuscitation priorities and adaptation to the cause while escalating to definitive care."},
+          {"url": "https://www.nremt.org/getmedia/1f27af23-e889-4edc-8041-55d1854d66ed/Paramedic-Test-Plan_1July2024.pdf", "section": "NREMT clinical judgment", "quote": "Recognize and analyze cues, define a hypothesis, generate solutions, take action, evaluate, and re-evaluate as the setting changes."},
+          {"url": "https://www.ekab.gr/drastiriotites-ipiresies-mesa/kinites-iatrikes-monades/", "section": "Greek EKAB service context", "quote": "Greek service material provides operational context and coordination but does not independently authorize every international advanced intervention for every crew."}
+        ],
+        "units": ["L5-09:T9", "L5-09:T10", "L5-09:T11", "L5-09:T12", "L5-09:T13", "L5-09:T14", "L5-09:T15", "L5-09:T16", "L5-09:T17", "L5-09:T18", "L5-09:T19", "L5-09:T20", "L5-09:T21", "L5-09:T22", "L5-09:T23", "L5-09:T24", "L5-09:T25", "L5-09:T26", "L5-09:T27", "L5-09:T28"]
       }
     ]
   }

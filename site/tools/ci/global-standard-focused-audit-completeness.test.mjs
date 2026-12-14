@@ -51,6 +51,14 @@ test('the source registry exposes pending source-by-source work instead of hidin
   assert.equal(new Set(completedIds).size, 60);
   for (const id of completedIds) assert(registeredIds.has(id), `completed review is not registered: ${id}`);
   assert.equal(pendingNotes.length - completedIds.length, 536);
+  const completedSet = new Set(completedIds);
+  const unresolvedPendingIds = Object.entries(sourceRegistry.lessons).flatMap(([lessonId, lesson]) =>
+    (lesson.units ?? [])
+      .filter(unit => /pending|awaits/i.test(unit.note ?? ''))
+      .map(unit => `${lessonId}:${unit.id}`)
+      .filter(id => !completedSet.has(id))
+  );
+  assert.equal(unresolvedPendingIds.filter(id => /^L1-/.test(id)).length, 0);
   assert.equal(completed.evidence.length, 3);
   assert.match(fs.readFileSync(path.join(root, 'docs/global-standard-curriculum-audit-2026-12-14.md'), 'utf8'), /596 carry an explicit note/);
   assert.match(fs.readFileSync(path.join(root, 'docs/global-standard-curriculum-audit-2026-12-14.md'), 'utf8'), /leaving 536 units pending/);

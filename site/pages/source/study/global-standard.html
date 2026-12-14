@@ -24,17 +24,6 @@ permalink: /global-standard.html
   <p class="gs-info">Δοκιμαστική ενότητα. Διεθνές εκπαιδευτικό υλικό διασώστη — μαθήματα, κλινικά πρωτόκολλα και ερωτήσεις από διεθνή πρότυπα (NREMT, JRCALC, ERC, AMLS/PHTLS).</p>
   <p class="gs-info">Εύρος αρμοδιοτήτων: αντικατοπτρίζει τον διεθνή ρόλο του paramedic. Πολλές πράξεις (RSI, χειρουργική κρικοθυρεοτομή, θωρακοστομία, εγχύσεις αγγειοσυσπαστικών, προϊόντα αίματος) ξεπερνούν τις αρμοδιότητες του Έλληνα διασώστη ΕΚΑΒ. Είναι για γνώση, όχι για εφαρμογή εκτός ορίων.</p>
   <p class="gs-info">Υπό έλεγχο: δεν έχει περάσει ακόμη τον ανεξάρτητο εκπαιδευτικό και επιστημονικό έλεγχο της εφαρμογής. Είναι υλικό μελέτης, όχι κλινική οδηγία, και δεν αντικαθιστά τα επίσημα πρωτόκολλα του ΕΚΑΒ.</p>
-  <section id="gs-university" class="gs-university" aria-labelledby="gs-university-title">
-   <h2 id="gs-university-title">Πανεπιστημιακή δομή προγράμματος</h2>
-   <p class="gs-info">Οι έξι οριζόντιες δομές ισχύουν για όλα τα επίπεδα και αξιολογούνται μαζί με τη θεωρία.</p>
-   <div id="gs-university-list" class="b-cards b-cards-sm"></div>
-  </section>
-  <section id="gs-blueprint" class="gs-university" aria-labelledby="gs-blueprint-title">
-   <h2 id="gs-blueprint-title">Blueprint τελικών αξιολογήσεων</h2>
-   <p class="gs-info">Κάθε τεστ έχει δηλωμένη κάλυψη μαθημάτων και κατανομή ερωτήσεων· η τελική εξέταση περιλαμβάνει όλα τα βασικά μαθήματα και integrative items.</p>
-   <div id="gs-blueprint-list" class="b-cards b-cards-sm"></div>
-  </section>
-
   <div class="b-seg" role="tablist" aria-label="Ενότητες">
    <button type="button" role="tab" id="tab-learn" aria-controls="learn" aria-selected="true">Μαθήματα</button>
    <button type="button" role="tab" id="tab-exam" aria-controls="exam" aria-selected="false">Ερωτήσεις</button>
@@ -452,7 +441,9 @@ function startExam(ex){
 /* ---- boot ---- */
 fetch('./global-standard/global-standard.json').then(r=>r.json()).then(d=>{
  DATA=d;
- renderUniversityStructures();renderAssessmentBlueprint();renderLearnList();renderExamPicker();
+ /* The university structures and assessment blueprint remain in the repository data
+    for audit/maintenance, but are deliberately not rendered in the student UI. */
+ renderLearnList();renderExamPicker();
  // Sources of lessons and questions: only in the closing fold of the page, never beside a lesson or an answer.
  const srcs=[];for(const lv of d.levels){for(const s of lv.standards||[])srcs.push(s);}for(const lv of d.levels)for(const l of lv.lessons){for(const s of l.sources||[])srcs.push(s);for(const q of l.quiz||[])if(q.source)srcs.push(q.source);}for(const ex of d.exams)for(const q of ex.questions||[])if(q.source)srcs.push(q.source);
  window.EkabSourcesFold?.([...new Set(srcs)].sort((a,b)=>a.localeCompare(b,'el')).map(s=>({label:s})),'Πηγές μαθημάτων και ερωτήσεων');

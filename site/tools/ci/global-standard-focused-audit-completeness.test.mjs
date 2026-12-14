@@ -13,6 +13,7 @@ const docs = [
   'global-standard-level5-clinical-audit-2026-12-14.md',
   'global-standard-specialist-clinical-audit-2026-12-14.md'
 ];
+const sourceRegistry = JSON.parse(fs.readFileSync(path.join(root, 'docs/global-standard-lessons-source-check.json'), 'utf8'));
 
 test('all six curriculum levels have focused safety audit records', () => {
   assert.equal(data.levels.length, 6);
@@ -27,4 +28,12 @@ test('the curriculum matrix records the focused-audit status without claiming si
   const matrix = fs.readFileSync(path.join(root, 'docs/global-standard-curriculum-matrix-2026-12-14.md'), 'utf8');
   assert.match(matrix, /focused audit passed/g);
   assert.match(matrix, /δεν είναι equivalent to independent medical sign-off|δεν είναι equivalent|independent medical sign-off/i);
+});
+
+test('the source registry exposes pending source-by-source work instead of hiding it', () => {
+  const units = Object.values(sourceRegistry.lessons).flatMap(lesson => lesson.units ?? []);
+  const pendingNotes = units.filter(unit => /pending|awaits/i.test(unit.note ?? ''));
+  assert.equal(units.length, 1689);
+  assert.equal(pendingNotes.length, 596);
+  assert.match(fs.readFileSync(path.join(root, 'docs/global-standard-curriculum-audit-2026-12-14.md'), 'utf8'), /596 carry an explicit note/);
 });

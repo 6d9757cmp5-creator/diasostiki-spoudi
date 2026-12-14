@@ -1468,7 +1468,23 @@
           "topic": "Εφαρμογή τεκμηρίου"
         }
       ]
-    },
+    }
+   ]
+  },
+  {
+   "key": "2",
+   "code": "Επίπεδο 2",
+   "title": "Κλινική Εκτίμηση και EMS",
+   "englishTitle": "Clinical Assessment and EMS Practice",
+   "summary": "Συστηματική φυσική εξέταση πεδίου, δομημένο ιστορικό και διαφορική διάγνωση, κλινική αυτονομία και treat-and-refer, λειτουργίες EMS, δημόσια υγεία, ασφάλεια, safeguarding, CRM, κλινική διακυβέρνηση, evidence-based paramedicine και POCT/εργαστηριακή/απεικονιστική ερμηνεία.",
+   "standards": [
+    "NREMT Paramedic Test Plan — Clinical Judgment",
+    "NHTSA EMS Education Standards",
+    "CAAHEP/CoAEMSP Paramedic Education Standards",
+    "JRCALC Guidelines",
+    "NICE diagnostic and clinical guidance"
+   ],
+   "lessons": [
    {
      "id": "L2-01",
      "order": 1,

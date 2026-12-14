@@ -765,3 +765,15 @@ async function telegramReport(env,msg,text){
  if(n)await rememberReport(env,n,text);
  return n?REPORT_REPLIES.filed(n):REPORT_REPLIES.filed('—');
 }
+let feedCache = null;
+async function feedPosts() {
+  if (feedCache && Date.now() - feedCache.at < 300000) return feedCache.posts;
+  try {
+    const res = await fetch(FEED_URL, { cf: { cacheTtl: 300 } });
+    if (!res.ok) return feedCache ? feedCache.posts : [];
+    const data = await res.json();
+    const posts = Array.isArray(data && data.posts) ? data.posts : [];
+    feedCache = { at: Date.now(), posts };
+    return posts;
+  } catch { return feedCache ? feedCache.posts : []; }
+}

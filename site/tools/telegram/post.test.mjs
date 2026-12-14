@@ -10,7 +10,7 @@ import { dirname, join } from 'node:path';
 import {
   isoWeek, announceText, changesText, tipText, quizPool, quizOfDay, quizMeta, flashcardOfDay,
   introOfDay, decoratedQuestion, labelledQuestion, trueFalseOfDay, mistakeOfDay, flashcardText, statsText,
-  LIMITS, SITE, photoChapters, photoQuizOfDay, APP_LINK, BOT_COMMANDS, NARROWER_SCOPES, listsToClear, SCOPES_TO_SET,
+  LIMITS, SITE, photoChapters, photoQuizOfDay, APP_LINK, BOT_COMMANDS, NARROWER_SCOPES, listsToClear, SCOPES_TO_SET, LANGUAGES_TO_SET, listsToSet, scopeName,
   enimerosiSelection, enimerosiText} from './post.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -294,7 +294,7 @@ test('the cleanup covers Greek, and every scope, not just the general list', () 
 test('the same list is written to every scope, so no scope can show a different one', () => {
   const set = SCOPES_TO_SET(-1006059116155);
   assert.ok(set.some(s => s === undefined), 'και η γενική λίστα');
-  for (const type of ['all_private_chats', 'all_group_chats', 'all_chat_administrators', 'chat']) {
+  for (const type of ['all_private_chats', 'all_group_chats', 'all_chat_administrators', 'chat', 'chat_administrators']) {
     assert.ok(set.some(s => s && s.type === type), `λείπει ο σκοπός ${type}`);
   }
   // Κάθε σκοπός στον οποίο γράφουμε πρέπει να είναι και στους σκοπούς που καθαρίζουμε πρώτα,
@@ -306,6 +306,20 @@ test('the same list is written to every scope, so no scope can show a different 
   }
 });
 
+
+/* Απλό μέλος και διαχειριστής πρέπει να βλέπουν τις ίδιες 10 εντολές: η ίδια λίστα γράφεται σε κάθε σκοπό, χωρίς γλώσσα και σε el/en, ώστε καμία παλιά λίστα να μη σκεπάζει. */
+test('the same 10 commands are written in el and en for every scope', () => {
+  assert.equal(BOT_COMMANDS.length, 10, 'καμία εντολή δεν σβήνεται');
+  assert.deepEqual([...LANGUAGES_TO_SET], ['el', 'en']);
+  const lists = listsToSet(-1006059116155);
+  assert.equal(lists.length, 18, '6 σκοποί επί χωρίς γλώσσα, el και en');
+  for (const scope of ['default', 'all_private_chats', 'all_group_chats', 'all_chat_administrators', 'chat', 'chat_administrators']) {
+    for (const language of [undefined, 'el', 'en']) {
+      assert.ok(lists.some((l) => scopeName(l.scope) === scope && l.language_code === language), `λείπει η λίστα ${scope}/${language ?? 'χωρίς γλώσσα'}`);
+    }
+  }
+  for (const list of lists.filter((l) => l.scope?.chat_id)) assert.equal(list.scope.chat_id, -1006059116155);
+});
 
 test('enimerosi goes to Ανακοινώσεις thread 5, important only, once, at most six a day', () => {
   const topics = read('tools/telegram/topics.json');

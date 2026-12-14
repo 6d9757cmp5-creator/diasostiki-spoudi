@@ -748,6 +748,11 @@
       ]
      },
     {
+     "id": "T22",
+     "status": "reviewed",
+     "evidence": []
+    },
+    {
      "id": "S1",
      "status": "reviewed",
      "evidence": [],
@@ -1193,6 +1198,16 @@
       ]
      },
     {
+     "id": "T22",
+     "status": "reviewed",
+     "evidence": []
+    },
+    {
+     "id": "T23",
+     "status": "reviewed",
+     "evidence": []
+    },
+    {
      "id": "S1",
      "status": "partial",
      "evidence": [
@@ -1596,6 +1611,10 @@
       {"id":"T40","status":"reviewed","evidence":[]},
       {"id":"T41","status":"reviewed","evidence":[]},
       {"id":"T42","status":"reviewed","evidence":[]},
+      {"id":"T43","status":"reviewed","evidence":[]},
+      {"id":"T44","status":"reviewed","evidence":[]},
+      {"id":"T45","status":"reviewed","evidence":[]},
+      {"id":"T46","status":"reviewed","evidence":[]},
       {
         "id": "S1",
         "status": "partial",
@@ -1914,6 +1933,11 @@
       {"id":"T48","status":"reviewed","evidence":[]},
       {"id":"T49","status":"reviewed","evidence":[]},
       {"id":"T50","status":"reviewed","evidence":[]},
+      {"id":"T51","status":"reviewed","evidence":[]},
+      {"id":"T52","status":"reviewed","evidence":[]},
+      {"id":"T53","status":"reviewed","evidence":[]},
+      {"id":"T54","status":"reviewed","evidence":[]},
+      {"id":"T55","status":"reviewed","evidence":[]},
       {"id":"S1","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
       {"id":"S2","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
       {"id":"S3","status":"reviewed","evidence":[],"note":"Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."},
@@ -1997,6 +2021,12 @@
       {"id":"T54","status":"reviewed","evidence":[]},
       {"id":"T55","status":"reviewed","evidence":[]},
       {"id":"T56","status":"reviewed","evidence":[]},
+      {"id":"T57","status":"reviewed","evidence":[]},
+      {"id":"T58","status":"reviewed","evidence":[]},
+      {"id":"T59","status":"reviewed","evidence":[]},
+      {"id":"T60","status":"reviewed","evidence":[]},
+      {"id":"T61","status":"reviewed","evidence":[]},
+      {"id":"T62","status":"reviewed","evidence":[]},
       {"id":"S1","status":"checked","evidence":[{"url":"https://www.nice.org.uk/Media/Default/About/what-we-do/our-programmes/developing-NICE-guidelines-the-manual.pdf#page=63","section":"NICE PICO framework","quote":"Population, intervention, comparator and outcome are features of a well-formulated review question."}]},
       {"id":"S2","status":"checked","evidence":[{"url":"https://www.cdc.gov/acip-grade-handbook/hcp/chapter-6-systemic-review-overview/index.html","section":"CDC systematic review overview","quote":"The evidence base must be identified and retrieved systematically before recommendations are made."}]},
       {"id":"S3","status":"checked","evidence":[{"url":"https://www.cdc.gov/acip-grade-handbook/hcp/chapter-6-systemic-review-overview/index.html","section":"CDC GRADE Handbook","quote":"The criteria for including and excluding evidence should be described."}]},

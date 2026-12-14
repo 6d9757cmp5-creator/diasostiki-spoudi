@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "checkedAt": "2026-12-14T10:04:34.341Z",
+  "checkedAt": "2026-12-14T10:05:38.329Z",
   "routeCounts": {
     "ok": 92,
     "error": 0,
@@ -25,7 +25,7 @@
       "tools": 26,
       "services": 17,
       "registry": 29,
-      "tests": 50,
+      "tests": 51,
       "pages": 86,
       "books": 10,
       "eoppepQuestions": 314,
@@ -38,7 +38,7 @@
       "sourceScan": true
     },
     "version": "27.1.341",
-    "commit": "f93602b"
+    "commit": "d51ba69"
   },
   "gates": {
     "siteChecks": {
@@ -47,7 +47,7 @@
     },
     "hygiene": {
       "conclusion": "success",
-      "at": "2026-12-14T09:59:23.000Z"
+      "at": "2026-12-14T10:05:21.000Z"
     },
     "graderDeploy": {
       "conclusion": "failure",

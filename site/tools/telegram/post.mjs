@@ -356,13 +356,28 @@ export const SCOPES_TO_SET = chat => [
   { type: 'all_private_chats' },
   { type: 'all_group_chats' },
   { type: 'all_chat_administrators' },
-  ...(chat ? [{ type: 'chat', chat_id: chat }] : []),
+  ...(chat ? [{ type: 'chat', chat_id: chat }, { type: 'chat_administrators', chat_id: chat }] : []),
 ];
 
 /* Το Telegram κρατά λίστα εντολών και ανά γλώσσα συσκευής. Μια παλιά ελληνική λίστα κερδίζει σε κάθε
    ελληνικό κινητό, όσο σωστή κι αν είναι η γενική: έτσι φαίνονταν μόνο /site /quiz /help. Καθαρίζουμε
    κάθε γλώσσα που μπορεί να έχει μείνει, ώστε να ισχύει παντού μία λίστα. */
 export const LANGUAGES_TO_CLEAR = Object.freeze(['el', 'en', 'gr', 'de', 'fr', 'es', 'it', 'ru']);
+/* Οι γλώσσες στις οποίες γράφουμε ρητά την ίδια λίστα εντολών. Δεν αρκεί να καθαρίσουμε μια παλιά ελληνική ή αγγλική λίστα: την ξαναγράφουμε με τις ίδιες 10 εντολές, ώστε καμία λίστα γλώσσας ή σκοπού να μη σκεπάζει αυτό που βλέπει ένα απλό μέλος όταν γράφει «/». */
+export const LANGUAGES_TO_SET = Object.freeze(['el', 'en']);
+
+/** Κάθε συνδυασμός σκοπού και γλώσσας που γράφεται και ελέγχεται: η γενική λίστα χωρίς γλώσσα και η ίδια λίστα σε el και en, για κάθε σκοπό — default, ιδιωτικές, ομάδες, διαχειριστές, τη συγκεκριμένη ομάδα και τους διαχειριστές της. */
+export function listsToSet(chat) {
+  const out = [];
+  for (const scope of SCOPES_TO_SET(chat)) {
+    out.push(scope ? { scope } : {});
+    for (const language_code of LANGUAGES_TO_SET) out.push({ ...(scope ? { scope } : {}), language_code });
+  }
+  return out;
+}
+
+/** Όνομα σκοπού για τα logs: ο γενικός σκοπός (χωρίς scope) λέγεται default. */
+export const scopeName = (scope) => scope?.type ?? 'default';
 
 /** Κάθε συνδυασμός σκοπού και γλώσσας που πρέπει να καθαριστεί, μαζί με τον γενικό σκοπό ανά γλώσσα. */
 export function listsToClear(chat) {
@@ -455,8 +470,11 @@ async function main() {
     for (const key of ['enimerosi', 'announcements', 'quiz']) console.log(`Υποενότητα ${key}: ${topics[key] ? 'ορίστηκε' : 'ΛΕΙΠΕΙ από το topics.json'}`);
     // What Telegram itself has registered, not what we think we sent: this is the list a student sees
     // when they type "/". A client can show a stale copy, so the server's answer is the one that counts.
-    const registered = await call('getMyCommands');
-    console.log(oneLine(`Εντολές στο Telegram (${registered.length}): ${registered.map(c => '/' + c.command + (c.is_ephemeral ? ' (ιδιωτική)' : '')).join(', ')}`));
+    /* Τυπώνουμε τι υπάρχει σε ΚΑΘΕ σκοπό και γλώσσα (default, all_private_chats, all_group_chats, all_chat_administrators, chat, chat_administrators, χωρίς γλώσσα και σε el/en), ώστε να φαίνεται τι βλέπει απλό μέλος και τι διαχειριστής. */
+    for (const list of listsToSet(channel)) {
+      const registered = await call('getMyCommands', list);
+      console.log(oneLine(`check: getMyCommands ${scopeName(list.scope)}/${list.language_code ?? 'χωρίς-γλώσσα'} (${registered.length}): ${registered.map(c => '/' + c.command + (c.is_ephemeral ? ' (ιδιωτική)' : '')).join(', ')}`));
+    }
     const menu = await call('getChatMenuButton');
     console.log(oneLine(`Κουμπί μενού: ${menu && menu.type}${menu && menu.text ? ' — ' + menu.text : ''}`));
     const wh = await call('getWebhookInfo');
@@ -496,7 +514,7 @@ async function main() {
     /* Το Telegram κρατά ξεχωριστή λίστα εντολών ανά «σκοπό», και ο στενότερος κερδίζει: πρώτα η λίστα
        της συγκεκριμένης συνομιλίας, μετά των διαχειριστών της, μετά όλων των ομάδων, και τελευταία η
        προεπιλεγμένη. Μια παλιά λίστα σε στενότερο σκοπό κρύβει τη νέα: μέσα στην ομάδα φαίνονταν μόνο
-       τρεις εντολές. Σβήνουμε κάθε στενότερη λίστα, ώστε παντού να ισχύει μία — η προεπιλεγμένη. */
+       τρεις εντολές. Σβήνουμε κάθε παλιά στενότερη λίστα και μετά γράφουμε την ίδια λίστα σε κάθε σκοπό και σε el/en. */
     let cleared = 0;
     for (const target of listsToClear(channel)) {
       const gone = await call('deleteMyCommands', target).catch(() => null);
@@ -507,11 +525,16 @@ async function main() {
        γράφουμε ρητά την ίδια λίστα σε κάθε σκοπό: έτσι κάθε client παίρνει ειδοποίηση και ανανεώνει το
        αντίγραφό του, αντί να δείχνει μια παλιά λίστα για μέρες. Είναι παντού η ίδια, οπότε δεν μπορεί
        καμία να σκεπάσει κάποια άλλη με διαφορετικό περιεχόμενο. */
-    for (const scope of SCOPES_TO_SET(channel)) {
-      await call('setMyCommands', { commands: BOT_COMMANDS, ...(scope ? { scope } : {}) });
+    /* Γράφουμε την ΙΔΙΑ λίστα 10 εντολών σε κάθε σκοπό ΚΑΙ σε el/en (και χωρίς γλώσσα): καμία παλιά λίστα γλώσσας ή σκοπού δεν μένει να σκεπάζει αυτό που βλέπει ένα απλό μέλος. */
+    for (const list of listsToSet(channel)) {
+      await call('setMyCommands', { commands: BOT_COMMANDS, ...list });
+      console.log(`commands: setMyCommands ${scopeName(list.scope)}/${list.language_code ?? 'χωρίς-γλώσσα'} → ${BOT_COMMANDS.length} εντολές: ${BOT_COMMANDS.map((c) => '/' + c.command).join(' ')}`);
     }
-    const registered = await call('getMyCommands');
-    console.log(oneLine(`commands: καταχωρίστηκαν ${registered.length}: ${registered.map(c => '/' + c.command).join(' ')}`));
+    /* Τυπώνουμε τι υπάρχει σε ΚΑΘΕ σκοπό και γλώσσα (default, all_private_chats, all_group_chats, all_chat_administrators, chat, chat_administrators, χωρίς γλώσσα και σε el/en), ώστε να φαίνεται τι βλέπει απλό μέλος και τι διαχειριστής. */
+    for (const list of listsToSet(channel)) {
+      const registered = await call('getMyCommands', list);
+    console.log(oneLine(`commands: getMyCommands ${scopeName(list.scope)}/${list.language_code ?? 'χωρίς-γλώσσα'} καταχωρίστηκαν ${registered.length}: ${registered.map(c => '/' + c.command).join(' ')}`));
+    }
     // Ό,τι βλέπει πραγματικά ένα ελληνικό κινητό μέσα στην ομάδα — ο μόνος έλεγχος που μετράει.
     const inGreekGroup = await call('getMyCommands', { scope: { type: 'all_group_chats' }, language_code: 'el' });
     console.log(`commands: σε ελληνικό κινητό μέσα σε ομάδα → ${inGreekGroup.length ? inGreekGroup.map(c => '/' + c.command).join(' ') : 'καμία ξεχωριστή λίστα, ισχύει η γενική'}`);

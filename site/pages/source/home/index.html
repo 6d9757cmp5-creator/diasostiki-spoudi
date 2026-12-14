@@ -106,7 +106,7 @@ function lead(first){
  const el=document.getElementById('summary');if(!el)return;
  LEAD.first=first;if(!LEAD.timer)el.textContent=first;
  if(LEAD.timer||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- el.style.transition='opacity .35s ease';
+ el.style.transition='opacity .35s ease';if(matchMedia('(max-width: 720px)').matches)el.style.minHeight='2lh';
  LEAD.timer=setInterval(()=>{
   if(document.hidden)return;
   const all=[LEAD.first,...LEAD.rest];LEAD.i=(LEAD.i+1)%all.length;

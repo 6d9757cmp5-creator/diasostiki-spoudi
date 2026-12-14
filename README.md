@@ -5,7 +5,7 @@
 <p align="center"><strong>Ελληνικά</strong> · <a href="site/docs/README.en.md">English</a></p>
 
 <p align="center">Ανεξάρτητο εκπαιδευτικό βοήθημα.<br>
-Προετοιμασία για τις εξετάσεις ΕΟΠΠΕΠ, εξάσκηση και επανάληψη δεξιοτήτων.</p>
+Προετοιμασία για τις εξετάσεις ΕΟΠΠΕΠ και εξάσκηση δεξιοτήτων.</p>
 
 <p align="center">
   <a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><img src=".github/brand/btn-app.svg" height="48" alt="Άνοιξε την εφαρμογή" /></a>
@@ -43,7 +43,7 @@
 <p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(prefers-color-scheme: light) and (max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/stats-narrow-light.svg" /><source media="(prefers-color-scheme: light)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/stats-wide-light.svg" /><source media="(max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/stats-narrow.svg" /><img src="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/stats-wide.svg" width="100%" alt="Η ύλη σε αριθμούς: ερωτήσεις ΕΟΠΠΕΠ, ερωτήσεις ΣΑΕΚ, μαθήματα, σελίδες, ιατρικοί όροι" /></picture></a></p>
 
 > [!NOTE]
-> **Ασύρματος για όλους.** Μίλα με άλλους χρήστες σαν σε πραγματικό ασύρματο: κρατάς πατημένο και μιλάς. Δωρεάν, με δημόσια κανάλια και ιδιωτικό κανάλι με κωδικό, με ψευδώνυμο αντί για όνομα.
+> **Ασύρματος για όλους.** Μίλα με άλλους χρήστες σαν σε πραγματικό ασύρματο: κρατάς πατημένο και μιλάς. Δωρεάν, με δημόσια κανάλια, ιδιωτικό κανάλι με κωδικό και ψευδώνυμο αντί για όνομα. Δείχνει και πόσοι είναι «σε βάρδια» σε κάθε περιοχή.
 >
 > **Σε ανάπτυξη: Διεθνές πρότυπο.** Ένα πλήρες πρόγραμμα σπουδών paramedic διεθνούς επιπέδου, στα ελληνικά και δωρεάν. [Δες πού βρίσκεται](https://6d9757cmp5-creator.github.io/ekab-spoudi/global-standard.html) · [γιατί το φτιάχνουμε](#συχνές-ερωτήσεις)
 
@@ -55,7 +55,6 @@
 - [**ΗΚΓ**](https://6d9757cmp5-creator.github.io/ekab-spoudi/mentor-ecg.html): αναγνώριση ρυθμών στο μόνιτορ.
 - [**Παράδοση ασθενούς**](https://6d9757cmp5-creator.github.io/ekab-spoudi/mentor-handover.html): εξάσκηση στη δομημένη αναφορά.
 - [**Φάρμακα**](https://6d9757cmp5-creator.github.io/ekab-spoudi/farmaka.html): ενδείξεις και δόσεις.
-- [**Διεθνές πρότυπο**](https://6d9757cmp5-creator.github.io/ekab-spoudi/global-standard.html): πώς σπουδάζουν οι paramedic στο εξωτερικό.
 
 </details>
 
@@ -92,7 +91,7 @@
 
 ### Στο κινητό
 
-Εγκατάσταση χωρίς store, ειδοποιήσεις/ενημερώσεις, offline αναζήτηση μετά την πρώτη φόρτωση, συνέχιση PDF από την τελευταία σελίδα, κοινοποίηση σελίδων, QR scanner όπου υποστηρίζεται, Live περιστατικό με QR για το συνθετικό εργαστήριο παράδοσης, Screen Wake Lock, haptic feedback, portrait lock, low-data mode, επανασύνδεση, Background Sync για εκκρεμή AI αξιολόγηση, AI quiz από εκπαιδευτικά θέματα ή επιλεγμένο προσωπικό PDF και λήψη αναφοράς debrief από ολοκληρωμένη προσομοίωση. Οι δυνατότητες ενεργοποιούνται μόνο όταν υποστηρίζονται από τη συσκευή.
+Ειδοποιήσεις, αναζήτηση χωρίς σύνδεση μετά το πρώτο άνοιγμα, συνέχεια των PDF από εκεί που σταμάτησες, σάρωση QR, οθόνη που δεν σβήνει, δόνηση στην αφή και λειτουργία χαμηλών δεδομένων. Η αξιολόγηση με AI στέλνεται μόλις βρεθεί σύνδεση. Κάθε λειτουργία ανοίγει μόνο αν την υποστηρίζει η συσκευή.
 
 ## Τελευταίες αλλαγές
 
@@ -104,11 +103,9 @@
 
 ## Κοινότητα
 
-Μέσα στην εφαρμογή υπάρχει **Ασύρματος**: φωνή με push-to-talk ανάμεσα στους χρήστες, δωρεάν και με ψευδώνυμο, και ένδειξη πόσοι είναι «σε βάρδια» ανά περιοχή, χωρίς ονόματα.
-
-**[Μπες στην ομάδα ΕΚΑΒ Σπουδή στο Telegram](https://t.me/ekab_spoudi)**: μία ερώτηση εξάσκησης κάθε μέρα με το κεφάλαιο για διάβασμα, οι νέες ενότητες της εφαρμογής μόλις βγουν, και υποενότητες για απορίες ύλης, ΕΟΠΠΕΠ, ΣΑΕΚ και πρακτικές δεξιότητες, όπου απαντούν συμφοιτητές. Δωρεάν, χωρίς διαφημίσεις: [τι θα βρεις εκεί](site/tools/telegram/README.md).
-
 <p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(prefers-color-scheme: light)" srcset=".github/brand/radio-light.svg" /><img src=".github/brand/radio.svg" width="560" alt="Ασύρματος: κράτα πατημένο και μίλα με άλλους χρήστες, δωρεάν" /></picture></a></p>
+
+Στην ομάδα **Telegram**: μία ερώτηση εξάσκησης κάθε μέρα με το κεφάλαιο για διάβασμα, οι νέες ενότητες της εφαρμογής μόλις βγουν, και υποενότητες για απορίες ύλης, ΕΟΠΠΕΠ, ΣΑΕΚ και πρακτικές δεξιότητες, όπου απαντούν συμφοιτητές. Χωρίς διαφημίσεις: [τι θα βρεις εκεί](site/tools/telegram/README.md).
 
 <p align="center"><a href="https://t.me/ekab_spoudi"><picture><source media="(prefers-color-scheme: light)" srcset=".github/brand/telegram-light.svg" /><img src=".github/brand/telegram.svg" width="560" alt="Μπες στην ομάδα ΕΚΑΒ Σπουδή στο Telegram" /></picture></a></p>
 
@@ -162,7 +159,7 @@
 
 ## Υποστήριξη
 
-Η ύλη και τα εργαλεία μένουν **δωρεάν για όλους**. Αν σε βοήθησε σε μια εξέταση ή σε μια βάρδια, ένας καφές στηρίζει τη συνέχεια: νέα ύλη, διορθώσεις, νέα εργαλεία.
+Αν σε βοήθησε σε μια εξέταση ή σε μια βάρδια, ένας καφές στηρίζει τη συνέχεια: νέα ύλη, διορθώσεις, νέα εργαλεία.
 
 <p align="center"><a href="https://paypal.me/cretapsyy"><picture><source media="(prefers-color-scheme: light)" srcset=".github/brand/coffee-light.svg" /><img src=".github/brand/coffee.svg" width="560" alt="Κέρασε έναν καφέ, από 1 €" /></picture></a></p>
 

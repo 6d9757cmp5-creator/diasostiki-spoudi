@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="650" viewBox="0 0 420 650" role="img" aria-label="Checks: Pull request → Privacy → Security → Data → Pages → HTML → Browsers → Code quality → Release">
+  <title>Checks: Pull request → Privacy → Security → Data → Pages → HTML → Browsers → Code quality → Release</title>
+  <style>
+    .n rect.box { transition: none; animation: lit 9s linear infinite; }
+    .n circle.ok { animation: okc 9s linear infinite; }
+    .n path.tick { animation: tick 9s linear infinite; }
+    @keyframes lit { 0% { stroke: #d0d7de; } 4% { stroke: #1a7f37; } 88% { stroke: #1a7f37; } 100% { stroke: #d0d7de; } }
+    @keyframes okc { 0% { fill: #d8dee4; } 4% { fill: #1a7f37; } 88% { fill: #1a7f37; } 100% { fill: #d8dee4; } }
+    @keyframes tick { 0% { opacity: 0; } 4% { opacity: 1; } 88% { opacity: 1; } 100% { opacity: 0; } }
+    .fin rect.box { animation: fin 9s linear infinite; }
+    @keyframes fin { 0%, 80% { fill: #f6f8fa; stroke: #d0d7de; } 83%, 92% { fill: #0f3b28; stroke: #1a7f37; } 100% { fill: #f6f8fa; stroke: #d0d7de; } }
+    @media (prefers-reduced-motion: reduce) { .n rect.box, .n circle.ok, .n path.tick, .fin rect.box { animation: none; } .n path.tick { opacity: 1; } .n circle.ok { fill: #1a7f37; } }
+  </style>
+  <rect x="1" y="1" width="418" height="648" rx="18" fill="none"/>
+  <g font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <text x="16" y="32" font-size="13" font-weight="700" letter-spacing="1.5" fill="#1a7f37">CHECKS ON EVERY CHANGE</text>
+  <g class="n"><rect class="box" style="animation-delay:0.00s" x="16" y="54" width="388" height="52" rx="14" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <circle class="ok" style="animation-delay:0.00s" cx="36" cy="80" r="10" fill="#d8dee4"/>
+    <path class="tick" style="animation-delay:0.00s" d="M31 80l3.5 3.5l6.5-7" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
+    <text x="54" y="78" font-size="14.5" font-weight="700" fill="#1f2328">Pull request</text>
+    <text x="54" y="95" font-size="11.5" fill="#59636e">before it reaches main</text></g>
+  <path d="M210,108v10" stroke="#afb8c1" stroke-width="1.6"/>
+  <g class="n"><rect class="box" style="animation-delay:0.90s" x="16" y="120" width="388" height="52" rx="14" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <circle class="ok" style="animation-delay:0.90s" cx="36" cy="146" r="10" fill="#d8dee4"/>
+    <path class="tick" style="animation-delay:0.90s" d="M31 146l3.5 3.5l6.5-7" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
+    <text x="54" y="144" font-size="14.5" font-weight="700" fill="#1f2328">Privacy</text>
+    <text x="54" y="161" font-size="11.5" fill="#59636e">no personal data</text></g>
+  <path d="M210,174v10" stroke="#afb8c1" stroke-width="1.6"/>
+  <g class="n"><rect class="box" style="animation-delay:1.80s" x="16" y="186" width="388" height="52" rx="14" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <circle class="ok" style="animation-delay:1.80s" cx="36" cy="212" r="10" fill="#d8dee4"/>
+    <path class="tick" style="animation-delay:1.80s" d="M31 212l3.5 3.5l6.5-7" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
+    <text x="54" y="210" font-size="14.5" font-weight="700" fill="#1f2328">Security</text>
+    <text x="54" y="227" font-size="11.5" fill="#59636e">scan for keys</text></g>
+  <path d="M210,240v10" stroke="#afb8c1" stroke-width="1.6"/>
+  <g class="n"><rect class="box" style="animation-delay:2.70s" x="16" y="252" width="388" height="52" rx="14" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <circle class="ok" style="animation-delay:2.70s" cx="36" cy="278" r="10" fill="#d8dee4"/>
+    <path class="tick" style="animation-delay:2.70s" d="M31 278l3.5 3.5l6.5-7" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
+    <text x="54" y="276" font-size="14.5" font-weight="700" fill="#1f2328">Data</text>
+    <text x="54" y="293" font-size="11.5" fill="#59636e">JSON, cache, links</text></g>
+  <path d="M210,306v10" stroke="#afb8c1" stroke-width="1.6"/>
+  <g class="n"><rect class="box" style="animation-delay:3.60s" x="16" y="318" width="388" height="52" rx="14" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <circle class="ok" style="animation-delay:3.60s" cx="36" cy="344" r="10" fill="#d8dee4"/>
+    <path class="tick" style="animation-delay:3.60s" d="M31 344l3.5 3.5l6.5-7" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
+    <text x="54" y="342" font-size="14.5" font-weight="700" fill="#1f2328">Pages</text>
+    <text x="54" y="359" font-size="11.5" fill="#59636e">open without errors</text></g>
+  <path d="M210,372v10" stroke="#afb8c1" stroke-width="1.6"/>
+  <g class="n"><rect class="box" style="animation-delay:4.50s" x="16" y="384" width="388" height="52" rx="14" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <circle class="ok" style="animation-delay:4.50s" cx="36" cy="410" r="10" fill="#d8dee4"/>
+    <path class="tick" style="animation-delay:4.50s" d="M31 410l3.5 3.5l6.5-7" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
+    <text x="54" y="408" font-size="14.5" font-weight="700" fill="#1f2328">HTML</text>
+    <text x="54" y="425" font-size="11.5" fill="#59636e">W3C validation</text></g>
+  <path d="M210,438v10" stroke="#afb8c1" stroke-width="1.6"/>
+  <g class="n"><rect class="box" style="animation-delay:5.40s" x="16" y="450" width="388" height="52" rx="14" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <circle class="ok" style="animation-delay:5.40s" cx="36" cy="476" r="10" fill="#d8dee4"/>
+    <path class="tick" style="animation-delay:5.40s" d="M31 476l3.5 3.5l6.5-7" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
+    <text x="54" y="474" font-size="14.5" font-weight="700" fill="#1f2328">Browsers</text>
+    <text x="54" y="491" font-size="11.5" fill="#59636e">Chromium and Safari</text></g>
+  <path d="M210,504v10" stroke="#afb8c1" stroke-width="1.6"/>
+  <g class="n"><rect class="box" style="animation-delay:6.30s" x="16" y="516" width="388" height="52" rx="14" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <circle class="ok" style="animation-delay:6.30s" cx="36" cy="542" r="10" fill="#d8dee4"/>
+    <path class="tick" style="animation-delay:6.30s" d="M31 542l3.5 3.5l6.5-7" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
+    <text x="54" y="540" font-size="14.5" font-weight="700" fill="#1f2328">Code quality</text>
+    <text x="54" y="557" font-size="11.5" fill="#59636e">SonarCloud</text></g>
+  <path d="M210,570v10" stroke="#afb8c1" stroke-width="1.6"/>
+  <g class="fin"><rect class="box" style="animation-delay:0s" x="56" y="582" width="308" height="52" rx="26" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.8"/>
+    <text x="210" y="606" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2328">Release</text>
+    <text x="210" y="623" text-anchor="middle" font-size="11.5" fill="#59636e">GitHub Pages</text></g>
+  </g>
+</svg>

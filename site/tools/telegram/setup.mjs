@@ -20,8 +20,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const SITE = 'https://6d9757cmp5-creator.github.io/ekab-spoudi/';
 
 export const DESCRIPTION = 'ΕΚΑΒ Σπουδή · Διασώστες, ΣΑΕΚ, ΕΟΠΠΕΠ\n' +
-  'Ερώτηση εξάσκησης κάθε μέρα, συμβουλή κάθε Δευτέρα, απορίες με συμφοιτητές. Δωρεάν, χωρίς διαφημίσεις.\n' +
-  'Εφαρμογή: /site';
+  '📰 Ενημέρωση · 📣 Ανακοινώσεις · 🎯 Καθημερινή Πρόκληση · 🙋 Απορίες · 💬 Γενικά\n' +
+  'Δωρεάν, χωρίς διαφημίσεις. Εφαρμογή: /site';
 
 export const TAGS = Object.freeze(['συμβουλή', 'κουίζ', 'όρος', 'οδηγός', 'νέα', 'χαλαρά']);
 export const tag = (name, group = 'ekab_spoudi') => `#${name}@${group}`;
@@ -32,11 +32,11 @@ export const WELCOME = [
   'Για σπουδαστές ΣΑΕΚ, υποψήφιους ΕΟΠΠΕΠ και εν ενεργεία διασώστες.',
   '',
   '📍 Πού είναι τι',
-  '• Ανακοινώσεις: νέα, η συμβουλή της Δευτέρας, το θέμα της εβδομάδας',
-  '• Ερώτηση της ημέρας: ένα κουίζ κάθε απόγευμα',
-  '• Απορίες: ρώτα ό,τι δεν κατάλαβες',
-  '• Εξετάσεις / Πρακτικές: ημερομηνίες και ωράρια',
-  '• Γενικά: γνωριμίες, ομάδες μελέτης',
+  '• 📰 Ενημέρωση: ειδήσεις, εξετάσεις, πρακτικές, προθεσμίες (καρφιτσωμένες)',
+  '• 📣 Ανακοινώσεις: μόνο νέα της εφαρμογής',
+  '• 🎯 Καθημερινή Πρόκληση: ένα παιχνίδι κάθε μέρα',
+  '• 🙋 Απορίες: ρώτα ό,τι δεν κατάλαβες',
+  '• 💬 Γενικά: γνωριμίες, ομάδες μελέτης ανά περιφέρεια με ετικέτα, π.χ. #Αττική',
   '',
   '📱 Εφαρμογή',
   'Πάτα το κουμπί παρακάτω για να ανοίξεις την εφαρμογή εξάσκησης.',
@@ -55,10 +55,18 @@ export const WELCOME = [
 /* The icon of each topic, chosen from Telegram's own topic icons by emoji, in order of preference.
    The General topic cannot have a custom icon. */
 export const TOPIC_ICONS = Object.freeze({
-  announcements: ['📣', '📰', '❗️', '⚡️'],
-  quiz: ['🧠', '❓', '🎯', '💡'],
-  disputes: ['💬', '❓', '🙋', '📝'],
-  examsAndPractical: ['🎓', '📅', '📚', '✍️'],
+  enimerosi: ['📰', '❗️', '⚡️', '📅'],
+  announcements: ['📣', '❗️', '⚡️'],
+  quiz: ['🎯', '🧠', '❓', '💡'],
+  disputes: ['🙋', '💬', '❓', '📝'],
+});
+
+/* The visible name of each topic, set by setup so the list reads in one glance. General keeps its name. */
+export const TOPIC_NAMES = Object.freeze({
+  enimerosi: '📰 Ενημέρωση',
+  announcements: '📣 Ανακοινώσεις',
+  quiz: '🎯 Καθημερινή Πρόκληση',
+  disputes: '🙋 Απορίες',
 });
 
 /* One invite link per place the group is promoted; the member count of each shows what works. */
@@ -179,7 +187,7 @@ export function countdownText(examDate, date) {
   return `${COUNTDOWN_MARK}: ${days} ${days === 1 ? 'μέρα' : 'μέρες'}\n\nΗ εξέταση είναι στις ${when}.`;
 }
 
-/** The countdown lives in the Εξετάσεις / Πρακτικές topic. Its message id is kept in countdown-state.json (saved to the
+/** The countdown lives in the Ενημέρωση topic, pinned with the exam dates. Its message id is kept in countdown-state.json (saved to the
     state branch by the workflow), so the same message is edited each day and never posted twice. */
 export async function updateCountdownPin(call, chat, examDate, date, state, examsThread) {
   const text = countdownText(examDate, date);
@@ -199,7 +207,7 @@ export async function updateCountdownPin(call, chat, examDate, date, state, exam
   await call('pinChatMessage', { chat_id: chat, message_id: sent.message_id, disable_notification: true });
   state.countdownMessageId = sent.message_id;
   state.countdownText = text;
-  return 'countdown posted and pinned in Εξετάσεις / Πρακτικές';
+  return 'countdown posted and pinned in Ενημέρωση';
 }
 
 /** Weeks since the rotation's start date — the same count the rest of this file uses. */
@@ -218,7 +226,7 @@ export function weeklyThemeText(rotation, week) {
   return `${THEME_MARK}: ${theme.title}\n\n${theme.description || ''}`.trim();
 }
 
-/** Keeps one pinned message in Ανακοινώσεις showing this week's theme. It is edited, never re-sent, so the
+/** Keeps one pinned message in the Καθημερινή Πρόκληση showing this week's theme. It is edited, never re-sent, so the
     topic does not fill up with one message a week. The message id is kept in theme-state.json. */
 export async function updateThemePin(call, chat, rotation, week, state, announcementsThread) {
   const text = weeklyThemeText(rotation, week);
@@ -238,7 +246,7 @@ export async function updateThemePin(call, chat, rotation, week, state, announce
   await call('pinChatMessage', { chat_id: chat, message_id: sent.message_id, disable_notification: true });
   state.themeMessageId = sent.message_id;
   state.themeText = text;
-  return 'theme posted and pinned in Ανακοινώσεις';
+  return 'theme posted and pinned in Καθημερινή Πρόκληση';
 }
 
 /** Weekly theme announcement for Monday based on the week number. */
@@ -278,10 +286,10 @@ export function loadWeeklyData(file) {
 /** One item of a pool as a Telegram post. */
 export function render(entry, date, week, rotation) {
   switch (entry.kind) {
-    case 'tip': return { date, topic: 'announcements', type: 'text', html: true,
+    case 'tip': return { date, topic: 'quiz', type: 'text', html: true,
       text: `💡 Συμβουλή της εβδομάδας\n\n<b>${escapeHtml(entry.t.title)}</b>\n${escapeHtml(entry.t.text)}\n\nΠηγή: ${escapeHtml(entry.t.source)}\n\n${tag('συμβουλή')}`,
       button: 'Άνοιγμα της εφαρμογής' };
-    case 'study': return { date, topic: 'announcements', type: 'text', html: true,
+    case 'study': return { date, topic: 'quiz', type: 'text', html: true,
       text: `📖 Πώς να διαβάζεις\n\n<b>${escapeHtml(entry.s.title)}</b>\n${escapeHtml(entry.s.text)}\n\nΠηγή: <a href="${escapeHtml(entry.source.url)}">${escapeHtml(entry.source.short)}</a>\n\n${tag('συμβουλή')}`,
       button: 'Πλάνο μελέτης', path: 'study-plan.html' };
     case 'erc': return { date, topic: 'quiz', type: 'quiz', question: `ERC 2025 · ${entry.e.question}`.slice(0, 300),
@@ -314,7 +322,7 @@ export function render(entry, date, week, rotation) {
     case 'chapter': { const c = entry.c; return { date, topic: 'announcements', type: 'text', silent: true,
       text: `📚 Κεφάλαιο της Κυριακής\n\n${c.course} (${c.semester}΄ εξάμηνο), κεφάλαιο ${c.chapter}\n${c.title}\n\nΔέκα λεπτά διάβασμα για να ξεκινήσει καλά η εβδομάδα.\n\n${tag('οδηγός')}`,
       button: 'Άνοιγμα του κεφαλαίου', path: c.href }; }
-    case 'countdown': return { date, topic: 'announcements', type: 'text', text: entry.text };
+    case 'countdown': return { date, topic: 'enimerosi', type: 'text', text: entry.text };
     case 'theme': { const th = entry.theme; return { date, topic: 'announcements', type: 'text',
       text: `🗓 Θέμα εβδομάδας: ${th.title}\n\n${th.description}\n\nΟι ερωτήσεις και οι συμβουλές αυτής της εβδομάδας περιστρέφονται γύρω από αυτό το θέμα.\n\n${tag('νέα')}`,
       button: 'Άνοιγμα της εφαρμογής' }; }
@@ -334,13 +342,12 @@ export function rotationPost(date, rotation, pools) {
 /** Extra posts prepended on Mondays: weekly theme + EOPPEP countdown when configured. */
 export function mondayExtras(date, rotation) {
   const day = new Date(date + 'T12:00:00Z');
-  if (day.getUTCDay() !== 1) return [];
+  if (day.getUTCDay() !== 1 || date < rotation.start) return [];
   const week = Math.floor((day - new Date(rotation.start + 'T12:00:00Z')) / (7 * 86400000));
   const extras = [];
   const theme = weeklyTheme(rotation, week);
   if (theme) { const p = render(theme, date, week, rotation); if (p) extras.push(p); }
-  const countdown = eoppepCountdown(rotation, date);
-  if (countdown) { const p = render(countdown, date, week, rotation); if (p) extras.push(p); }
+  // No Monday countdown post: the pinned countdown in Ενημέρωση is the one place for it.
   return extras;
 }
 
@@ -397,12 +404,12 @@ async function main() {
     const rotationForCountdown = file('tools/telegram/weekly-rotation.json');
     const statePath = join(ROOT, 'tools', 'telegram', 'countdown-state.json');
     const countdownState = existsSync(statePath) ? JSON.parse(readFileSync(statePath, 'utf8')) : {};
-    await step('countdown pin', () => updateCountdownPin(call, chat, rotationForCountdown.eoppepExamDate, date, countdownState, topics.examsAndPractical));
+    await step('countdown pin', () => updateCountdownPin(call, chat, rotationForCountdown.eoppepExamDate, date, countdownState, topics.enimerosi));
     writeFileSync(statePath, JSON.stringify(countdownState, null, 2) + '\n');
 
     const themePath = join(ROOT, 'tools', 'telegram', 'theme-state.json');
     const themeState = existsSync(themePath) ? JSON.parse(readFileSync(themePath, 'utf8')) : {};
-    await step('theme pin', () => updateThemePin(call, chat, rotationForCountdown, weekFromStart(rotationForCountdown, date), themeState, topics.announcements));
+    await step('theme pin', () => updateThemePin(call, chat, rotationForCountdown, weekFromStart(rotationForCountdown, date), themeState, topics.quiz));
     writeFileSync(themePath, JSON.stringify(themeState, null, 2) + '\n');
     let today = postsFor(date, posts);
     today.forEach(checkPost);
@@ -463,10 +470,10 @@ async function main() {
   const stickers = live ? await call('getForumTopicIconStickers').catch(() => []) : [];
   for (const [key, wanted] of Object.entries(TOPIC_ICONS)) {
     if (!topics[key]) { console.log(`icon ${key}: no topic number, skipped`); continue; }
-    await step(`icon ${key}`, async () => {
+    await step(`topic ${key} name+icon`, async () => {
       const id = pickIcon(stickers, wanted);
       if (!id) throw new Error(`none of ${wanted.join(' ')} offered`);
-      await call('editForumTopic', { chat_id: chat, message_thread_id: topics[key], icon_custom_emoji_id: id });
+      await call('editForumTopic', { chat_id: chat, message_thread_id: topics[key], name: TOPIC_NAMES[key], icon_custom_emoji_id: id });
     });
   }
   console.log(`--- welcome, ${WELCOME.length} characters ---\n${WELCOME}`);

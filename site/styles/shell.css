@@ -736,6 +736,7 @@ html body dialog.b-viewer .ekab-video-controls{display:none!important}
 .radio-launch svg{stroke:var(--accent)!important}
 .radio-launch-badge{background:none!important;color:var(--muted)!important;border:0!important;padding:0!important;font-weight:400!important}
 @media (max-width:720px){.radio-launch{right:14px!important;bottom:calc(84px + env(safe-area-inset-bottom))!important;width:48px;height:48px;min-height:48px!important;padding:0!important;border-radius:50%!important}.radio-launch span{display:none!important}}
+.radio-launch[data-radio-position="custom"]{right:auto!important;bottom:auto!important;left:var(--radio-left)!important;top:var(--radio-top)!important}
 /* secondary "ghost" buttons: the same neutral fill in both themes */
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .b-btn.ghost{background:rgba(118,118,128,.24)}}
 :root[data-theme="dark"] .b-btn.ghost{background:rgba(118,118,128,.24)}

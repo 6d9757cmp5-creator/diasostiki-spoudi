@@ -31,6 +31,7 @@
   const leave = $("radioLeave");
   const sounds = $("radioSounds");
   const copy = $("radioCopy");
+  const resetPosition = $("radioResetPosition");
   const external = $("radioExternal");
   const audioSink = $("radioAudioSink");
 
@@ -58,7 +59,41 @@
   let launchPressing = false;
   let launchLongPress = false;
   let suppressLaunchClick = false;
+  let launchDrag = null;
+  let launchDragging = false;
+  const launcherPositionKey = "ekab-radio-launcher-position-v1";
   const voxalConnected = () => window.EKAB_CHANNEL_HUB?.isConnected?.() === true;
+
+  const setLauncherPosition = (left, top, persist = true) => {
+    const rect = launch.getBoundingClientRect();
+    const margin = 8;
+    const maxLeft = Math.max(margin, window.innerWidth - rect.width - margin);
+    const maxTop = Math.max(margin, window.innerHeight - rect.height - margin);
+    const nextLeft = Math.min(Math.max(margin, left), maxLeft);
+    const nextTop = Math.min(Math.max(margin, top), maxTop);
+    launch.dataset.radioPosition = "custom";
+    launch.style.setProperty("--radio-left", `${Math.round(nextLeft)}px`);
+    launch.style.setProperty("--radio-top", `${Math.round(nextTop)}px`);
+    if (persist) {
+      try { localStorage.setItem(launcherPositionKey, JSON.stringify({ left: nextLeft, top: nextTop })); } catch { /* Storage is optional. */ }
+    }
+  };
+  const resetLauncherPosition = () => {
+    delete launch.dataset.radioPosition;
+    launch.style.removeProperty("--radio-left");
+    launch.style.removeProperty("--radio-top");
+    try { localStorage.removeItem(launcherPositionKey); } catch { /* Storage is optional. */ }
+  };
+  try {
+    const saved = JSON.parse(localStorage.getItem(launcherPositionKey) || "null");
+    if (Number.isFinite(saved?.left) && Number.isFinite(saved?.top)) setLauncherPosition(saved.left, saved.top, false);
+  } catch { /* Ignore malformed or unavailable storage. */ }
+  window.addEventListener("resize", () => {
+    if (launch.dataset.radioPosition !== "custom") return;
+    const left = parseFloat(launch.style.getPropertyValue("--radio-left"));
+    const top = parseFloat(launch.style.getPropertyValue("--radio-top"));
+    if (Number.isFinite(left) && Number.isFinite(top)) setLauncherPosition(left, top, true);
+  });
 
   const updateStatus = (message, state = "idle") => {
     status.textContent = message;
@@ -88,6 +123,36 @@
     if (open) close.focus({ preventScroll: true });
     else launch.focus({ preventScroll: true });
   };
+  launch.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0) return;
+    const rect = launch.getBoundingClientRect();
+    launchDrag = { x: event.clientX, y: event.clientY, offsetX: event.clientX - rect.left, offsetY: event.clientY - rect.top };
+    launchDragging = false;
+    try { launch.setPointerCapture(event.pointerId); } catch { /* Non-pointer browsers still have tap. */ }
+  }, { capture: true });
+  launch.addEventListener("pointermove", (event) => {
+    if (!launchDrag) return;
+    const distance = Math.hypot(event.clientX - launchDrag.x, event.clientY - launchDrag.y);
+    if (!launchDragging && distance < 8) return;
+    if (!launchDragging) {
+      launchDragging = true;
+      clearTimeout(launchPressTimer);
+      launchPressTimer = null;
+      launchPressing = false;
+      launchLongPress = false;
+      launch.classList.remove("is-holding");
+    }
+    setLauncherPosition(event.clientX - launchDrag.offsetX, event.clientY - launchDrag.offsetY);
+    event.preventDefault();
+  }, { capture: true });
+  const finishLauncherDrag = () => {
+    if (launchDragging) suppressLaunchClick = true;
+    launchDrag = null;
+    launchDragging = false;
+  };
+  launch.addEventListener("pointerup", finishLauncherDrag, { capture: true });
+  launch.addEventListener("pointercancel", finishLauncherDrag, { capture: true });
+  resetPosition?.addEventListener("click", resetLauncherPosition);
   // The launcher has two physical-radio gestures: tap to open, hold to talk.
   // Requiring a short hold avoids opening the microphone on ordinary taps.
   launch.addEventListener("pointerdown", (event) => {

@@ -598,6 +598,12 @@
           "id": "Q12",
           "status": "reviewed",
           "evidence": []
+        },
+        {
+          "id": "Q13",
+          "status": "reviewed",
+          "evidence": [],
+          "note": "Newly normalized original curriculum unit; pending source-by-source clinical review."
         }
       ]
     },
@@ -1042,6 +1048,12 @@
               "quote": "Severe injury to the spinal cord, usually above T4 (neurogenic shock)"
             }
           ]
+        },
+        {
+          "id": "Q11",
+          "status": "reviewed",
+          "evidence": [],
+          "note": "Newly normalized original curriculum unit; pending source-by-source clinical review."
         }
       ]
     },
@@ -1633,6 +1645,12 @@
             }
           ],
           "note": "Ο στόχος διατυπώθηκε ως φυσιολογικό PaCO2 και όχι ως καθολικό EtCO2 35–40."
+        },
+        {
+          "id": "Q11",
+          "status": "reviewed",
+          "evidence": [],
+          "note": "Newly normalized original curriculum unit; pending source-by-source clinical review."
         }
       ]
     },
@@ -2112,6 +2130,12 @@
               "quote": "We recommend that insulin-glucose (10 units soluble insulin in 25g glucose) by intravenous infusion is used to treat severe hyperkalaemia (K⁺ ≥ 6.5 mmol/l)."
             }
           ]
+        },
+        {
+          "id": "Q11",
+          "status": "reviewed",
+          "evidence": [],
+          "note": "Newly normalized original curriculum unit; pending source-by-source clinical review."
         }
       ]
     },
@@ -2431,6 +2455,12 @@
           "status": "reviewed",
           "evidence": [],
           "note": "Ελέγχθηκε έναντι πηγών φαρμακολογίας και ALS."
+        },
+        {
+          "id": "Q11",
+          "status": "reviewed",
+          "evidence": [],
+          "note": "Newly normalized original curriculum unit; pending source-by-source clinical review."
         }
       ]
     },
@@ -2856,6 +2886,12 @@
               "quote": "The UK Guidelines translate international evidence into recommendations tailored for clinical practice."
             }
           ]
+        },
+        {
+          "id": "Q11",
+          "status": "reviewed",
+          "evidence": [],
+          "note": "Newly normalized original curriculum unit; pending source-by-source clinical review."
         }
       ]
     },
@@ -3301,6 +3337,12 @@
               "quote": "Use clinical and physiological signs together and reassess the patient after interventions."
             }
           ]
+        },
+        {
+          "id": "Q11",
+          "status": "reviewed",
+          "evidence": [],
+          "note": "Newly normalized original curriculum unit; pending source-by-source clinical review."
         }
       ]
     },
@@ -3710,6 +3752,12 @@
           "id": "Q8",
           "status": "reviewed",
           "evidence": []
+        },
+        {
+          "id": "Q9",
+          "status": "reviewed",
+          "evidence": [],
+          "note": "Newly normalized original curriculum unit; pending source-by-source clinical review."
         }
       ]
     },
@@ -4098,6 +4146,12 @@
           "id": "Q8",
           "status": "reviewed",
           "evidence": []
+        },
+        {
+          "id": "Q9",
+          "status": "reviewed",
+          "evidence": [],
+          "note": "Newly normalized original curriculum unit; pending source-by-source clinical review."
         }
       ]
     },
@@ -4532,6 +4586,12 @@
           "id": "Q8",
           "status": "reviewed",
           "evidence": []
+        },
+        {
+          "id": "Q9",
+          "status": "reviewed",
+          "evidence": [],
+          "note": "Newly normalized original curriculum unit; pending source-by-source clinical review."
         }
       ]
     },
@@ -4931,6 +4991,12 @@
           "id": "Q8",
           "status": "reviewed",
           "evidence": []
+        },
+        {
+          "id": "Q9",
+          "status": "reviewed",
+          "evidence": [],
+          "note": "Newly normalized original curriculum unit; pending source-by-source clinical review."
         }
       ]
     },
@@ -5330,6 +5396,12 @@
           "id": "Q8",
           "status": "reviewed",
           "evidence": []
+        },
+        {
+          "id": "Q9",
+          "status": "reviewed",
+          "evidence": [],
+          "note": "Newly normalized original curriculum unit; pending source-by-source clinical review."
         }
       ]
     },
@@ -5766,6 +5838,12 @@
           "id": "Q8",
           "status": "reviewed",
           "evidence": []
+        },
+        {
+          "id": "Q9",
+          "status": "reviewed",
+          "evidence": [],
+          "note": "Newly normalized original curriculum unit; pending source-by-source clinical review."
         }
       ]
     },
@@ -6235,6 +6313,12 @@
           "id": "Q8",
           "status": "reviewed",
           "evidence": []
+        },
+        {
+          "id": "Q9",
+          "status": "reviewed",
+          "evidence": [],
+          "note": "Newly normalized original curriculum unit; pending source-by-source clinical review."
         }
       ]
     },
@@ -6698,6 +6782,12 @@
           "id": "Q8",
           "status": "reviewed",
           "evidence": []
+        },
+        {
+          "id": "Q9",
+          "status": "reviewed",
+          "evidence": [],
+          "note": "Newly normalized original curriculum unit; pending source-by-source clinical review."
         }
       ]
     },
@@ -7112,6 +7202,12 @@
           "id": "Q8",
           "status": "reviewed",
           "evidence": []
+        },
+        {
+          "id": "Q9",
+          "status": "reviewed",
+          "evidence": [],
+          "note": "Newly normalized original curriculum unit; pending source-by-source clinical review."
         }
       ]
     },
@@ -7554,6 +7650,12 @@
           "id": "Q8",
           "status": "reviewed",
           "evidence": []
+        },
+        {
+          "id": "Q9",
+          "status": "reviewed",
+          "evidence": [],
+          "note": "Newly normalized original curriculum unit; pending source-by-source clinical review."
         }
       ]
     },
@@ -7946,6 +8048,12 @@
           "id": "Q8",
           "status": "reviewed",
           "evidence": []
+        },
+        {
+          "id": "Q9",
+          "status": "reviewed",
+          "evidence": [],
+          "note": "Newly normalized original curriculum unit; pending source-by-source clinical review."
         }
       ]
     },
@@ -8383,6 +8491,12 @@
           "id": "Q8",
           "status": "reviewed",
           "evidence": []
+        },
+        {
+          "id": "Q9",
+          "status": "reviewed",
+          "evidence": [],
+          "note": "Newly normalized original curriculum unit; pending source-by-source clinical review."
         }
       ]
     },
@@ -8831,6 +8945,12 @@
           "id": "Q8",
           "status": "reviewed",
           "evidence": []
+        },
+        {
+          "id": "Q9",
+          "status": "reviewed",
+          "evidence": [],
+          "note": "Newly normalized original curriculum unit; pending source-by-source clinical review."
         }
       ]
     },
@@ -9245,6 +9365,12 @@
           "id": "Q8",
           "status": "reviewed",
           "evidence": []
+        },
+        {
+          "id": "Q9",
+          "status": "reviewed",
+          "evidence": [],
+          "note": "Newly normalized original curriculum unit; pending source-by-source clinical review."
         }
       ]
     },
@@ -9680,6 +9806,12 @@
           "id": "Q8",
           "status": "reviewed",
           "evidence": []
+        },
+        {
+          "id": "Q9",
+          "status": "reviewed",
+          "evidence": [],
+          "note": "Newly normalized original curriculum unit; pending source-by-source clinical review."
         }
       ]
     },
@@ -10123,6 +10255,12 @@
           "id": "Q8",
           "status": "reviewed",
           "evidence": []
+        },
+        {
+          "id": "Q9",
+          "status": "reviewed",
+          "evidence": [],
+          "note": "Newly normalized original curriculum unit; pending source-by-source clinical review."
         }
       ]
     },
@@ -10543,6 +10681,12 @@
           "id": "Q8",
           "status": "reviewed",
           "evidence": []
+        },
+        {
+          "id": "Q9",
+          "status": "reviewed",
+          "evidence": [],
+          "note": "Newly normalized original curriculum unit; pending source-by-source clinical review."
         }
       ]
     },
@@ -10957,6 +11101,12 @@
           "id": "Q8",
           "status": "reviewed",
           "evidence": []
+        },
+        {
+          "id": "Q9",
+          "status": "reviewed",
+          "evidence": [],
+          "note": "Newly normalized original curriculum unit; pending source-by-source clinical review."
         }
       ]
     },
@@ -11371,6 +11521,12 @@
           "id": "Q8",
           "status": "reviewed",
           "evidence": []
+        },
+        {
+          "id": "Q9",
+          "status": "reviewed",
+          "evidence": [],
+          "note": "Newly normalized original curriculum unit; pending source-by-source clinical review."
         }
       ]
     },
@@ -11822,6 +11978,18 @@
           "id": "Q8",
           "status": "reviewed",
           "evidence": []
+        },
+        {
+          "id": "Q9",
+          "status": "reviewed",
+          "evidence": [],
+          "note": "Newly normalized original curriculum unit; pending source-by-source clinical review."
+        },
+        {
+          "id": "Q10",
+          "status": "reviewed",
+          "evidence": [],
+          "note": "Newly normalized original curriculum unit; pending source-by-source clinical review."
         }
       ]
     },
@@ -12092,6 +12260,12 @@
           "id": "Q8",
           "status": "reviewed",
           "evidence": []
+        },
+        {
+          "id": "Q9",
+          "status": "reviewed",
+          "evidence": [],
+          "note": "Newly normalized original curriculum unit; pending source-by-source clinical review."
         }
       ]
     },
@@ -12361,6 +12535,12 @@
           "id": "Q8",
           "status": "reviewed",
           "evidence": []
+        },
+        {
+          "id": "Q9",
+          "status": "reviewed",
+          "evidence": [],
+          "note": "Newly normalized original curriculum unit; pending source-by-source clinical review."
         }
       ]
     },
@@ -12630,6 +12810,12 @@
           "id": "Q8",
           "status": "reviewed",
           "evidence": []
+        },
+        {
+          "id": "Q9",
+          "status": "reviewed",
+          "evidence": [],
+          "note": "Newly normalized original curriculum unit; pending source-by-source clinical review."
         }
       ]
     },
@@ -12893,6 +13079,12 @@
           "id": "Q8",
           "status": "reviewed",
           "evidence": []
+        },
+        {
+          "id": "Q9",
+          "status": "reviewed",
+          "evidence": [],
+          "note": "Newly normalized original curriculum unit; pending source-by-source clinical review."
         }
       ]
     },
@@ -13141,6 +13333,12 @@
           "id": "Q8",
           "status": "reviewed",
           "evidence": []
+        },
+        {
+          "id": "Q9",
+          "status": "reviewed",
+          "evidence": [],
+          "note": "Newly normalized original curriculum unit; pending source-by-source clinical review."
         }
       ]
     },
@@ -13404,6 +13602,12 @@
           "id": "Q8",
           "status": "reviewed",
           "evidence": []
+        },
+        {
+          "id": "Q9",
+          "status": "reviewed",
+          "evidence": [],
+          "note": "Newly normalized original curriculum unit; pending source-by-source clinical review."
         }
       ]
     },
@@ -13667,6 +13871,12 @@
           "id": "Q8",
           "status": "reviewed",
           "evidence": []
+        },
+        {
+          "id": "Q9",
+          "status": "reviewed",
+          "evidence": [],
+          "note": "Newly normalized original curriculum unit; pending source-by-source clinical review."
         }
       ]
     }

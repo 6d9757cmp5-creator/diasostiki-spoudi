@@ -16,6 +16,10 @@ This is the opening audit for the university-level Paramedic curriculum. It cove
 - The existing page architecture supports a bottom ⓘ sources fold. Source labels must remain out of lesson prose, answer explanations, and question text.
 - Focused safety audits have now been completed for Level 1, Level 2, Level 3, Level 4, Level 5, and Specialist. Each audit has its own record and CI test; these are meaningful content corrections but do not replace independent medical sign-off.
 
+## Source-registry status snapshot
+
+The registry currently contains 1,689 units across 34 lessons: 619 `checked`, 92 `partial`, 19 `corrected`, and 959 structurally marked `reviewed`. Of the latter, 596 carry an explicit note that source-by-source review is still pending/awaiting evidence. This distinction is intentional in the audit record: a `reviewed` label here means the unit was normalized and had no known contradiction at the time of the structural pass; it does not mean that an independent clinician has signed off every claim.
+
 ## Supplementary exam-material audit
 
 The folder `C:\Users\Ppdks\Desktop\erotisi2026` is supplementary material only. The relevant records are:

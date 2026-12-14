@@ -14,6 +14,8 @@ on:
       - 'site/medical-terms.json'
       - 'site/tools/exam-sim/practical.json'
       - 'site/content/enimerosi/posts.json'
+      - 'site/tools/telegram/post.mjs'
+      - 'site/workers/answer-grader/telegram-bot.mjs'
   schedule:
     # Every day 15:47 UTC: the quiz, 17:47 in Greece in winter, when studying usually starts.
     - cron: '47 15 * * *'
@@ -98,6 +100,11 @@ jobs:
           MAKE_ADMIN_USER_ID: ${{ inputs.user_id }}
         run: |
           mode="$MODE"
+          # Re-register the bot commands whenever the code defining them changes, and
+          # on the morning schedule before the weekly post, so none can go missing.
+          if { [ "$EVENT" = "push" ] && git diff --name-only HEAD~1 HEAD | grep -qxE 'site/tools/telegram/post.mjs|site/workers/answer-grader/telegram-bot.mjs'; } || { [ "$EVENT" = "schedule" ] && [ "$SCHEDULE" = "33 8 * * *" ]; }; then
+            node "site/tools/telegram/post.mjs" commands
+          fi
           if [ -z "$mode" ]; then
             if [ "$EVENT" = "schedule" ]; then
               case "$SCHEDULE" in

@@ -9,6 +9,15 @@ test('commandReply answers the three known commands', () => {
   assert.ok(commandReply('/help').length > 0);
 });
 
+test('/start welcomes and /myid still gives the user id', () => {
+  const start = commandReply('/start', 42);
+  assert.ok(start.includes('ΕΚΑΒ Σπουδή'), 'start names the group');
+  assert.ok(start.includes(SITE), 'start links the app');
+  for (const cmd of ['/app', '/quiz', '/exams', '/help']) assert.ok(start.includes(cmd), 'start lists ' + cmd);
+  assert.equal(commandReply('/myid', 42), 'Το Telegram user ID σου είναι: 42');
+  assert.notEqual(start, commandReply('/myid', 42));
+});
+
 test('commandReply handles @botname mentions correctly', () => {
   assert.equal(commandReply('/site@ekab_spoudi_bot'), commandReply('/site'), 'the command still answers with its own @mention');
   assert.equal(commandReply('/site@some_other_bot'), null, 'a command addressed to another bot is not this bot\'s to answer');

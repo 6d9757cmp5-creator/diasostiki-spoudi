@@ -31,7 +31,7 @@ When supplementary material conflicts with an official standard or Greek scope-o
 
 ## Curriculum completion gate
 
-Each lesson must have an audited and corrected theory, assessment pathway, differential diagnosis, red flags, protocol boundary, pharmacology where applicable, original cases, practical skills, OSCE station, 8–12 formative questions, and a validated summative exam contribution. Every level must also pass JSON, source-registry, pharmacology, site, accessibility, and content checks.
+Each lesson must have an audited and corrected theory, assessment pathway, differential diagnosis, red flags, protocol boundary, pharmacology where applicable, original cases, practical skills, OSCE station, 9–13 formative questions, and a validated summative exam contribution. Every level must also pass JSON, source-registry, pharmacology, site, accessibility, and content checks.
 
 ## Next implementation order
 

@@ -56,13 +56,14 @@ test('the source registry exposes pending source-by-source work instead of hidin
   assert.equal(completed.batches[10].units.length, 18);
   assert.equal(completed.batches[11].units.length, 17);
   assert.equal(completed.batches[12].units.length, 19);
-  assert.equal(completed.batches.length, 15);
+  assert.equal(completed.batches.length, 16);
   assert.equal(completed.batches[13].units.length, 19);
   assert.equal(completed.batches[14].units.length, 18);
-  assert.equal(completedIds.length, 289);
-  assert.equal(new Set(completedIds).size, 289);
+  assert.equal(completed.batches[15].units.length, 20);
+  assert.equal(completedIds.length, 309);
+  assert.equal(new Set(completedIds).size, 309);
   for (const id of completedIds) assert(registeredIds.has(id), `completed review is not registered: ${id}`);
-  assert.equal(pendingNotes.length - completedIds.length, 307);
+  assert.equal(pendingNotes.length - completedIds.length, 287);
   const completedSet = new Set(completedIds);
   const unresolvedPendingIds = Object.entries(sourceRegistry.lessons).flatMap(([lessonId, lesson]) =>
     (lesson.units ?? [])
@@ -83,8 +84,9 @@ test('the source registry exposes pending source-by-source work instead of hidin
   assert.equal(unresolvedPendingIds.filter(id => id.startsWith('L3-04:')).length, 0);
   assert.equal(unresolvedPendingIds.filter(id => id.startsWith('L4-01:')).length, 0);
   assert.equal(unresolvedPendingIds.filter(id => id.startsWith('L4-02:')).length, 0);
+  assert.equal(unresolvedPendingIds.filter(id => id.startsWith('L4-03:')).length, 0);
   assert.equal(completed.evidence.length, 3);
   assert.match(fs.readFileSync(path.join(root, 'docs/global-standard-curriculum-audit-2026-12-14.md'), 'utf8'), /596 carry an explicit note/);
-  assert.match(fs.readFileSync(path.join(root, 'docs/global-standard-curriculum-audit-2026-12-14.md'), 'utf8'), /leaving 307 units pending/);
-  assert.match(fs.readFileSync(path.join(root, 'docs/global-standard-clinical-judgment-source-review-2026-12-14.md'), 'utf8'), /289 units/);
+  assert.match(fs.readFileSync(path.join(root, 'docs/global-standard-curriculum-audit-2026-12-14.md'), 'utf8'), /leaving 287 units pending/);
+  assert.match(fs.readFileSync(path.join(root, 'docs/global-standard-clinical-judgment-source-review-2026-12-14.md'), 'utf8'), /309 units/);
 });

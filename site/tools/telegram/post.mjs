@@ -5,6 +5,8 @@
               list of small changes: the Ανακοινώσεις topic.
    - content  A watched content file grew: one line with the number measured in the file, Ανακοινώσεις.
    - tip      Monday: the tip of the week from tips.json, Ανακοινώσεις.
+   - enimerosi Important «Ενημέρωση» posts only (content/enimerosi/posts.json), Ανακοινώσεις,
+              at most six per Athens day, each post once (enimerosi-state.json on the state branch).
    - quiz     Every day: one quiz question from the ΣΑΕΚ self-check bank, Ερώτηση της ημέρας.
    - check    Says what the setup still lacks: token, group, topics, admin rights.
 
@@ -26,6 +28,7 @@ import { execFileSync } from 'node:child_process';
 import { trustedExecutable } from '../ci/trusted-executables.mjs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { validateFeed, telegramCandidates, telegramText, absoluteUrl } from '../../app/home/enimerosi-core.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const SITE = 'https://6d9757cmp5-creator.github.io/ekab-spoudi/';
@@ -73,6 +76,14 @@ export function tipText(tips, week = isoWeek()) {
   const source = tip.source ? `\n\nΠηγή: ${tip.source}` : '';
   return `${tip.title}\n\n${tip.text}${source}`.slice(0, LIMITS.text);
 }
+
+/** «Ενημέρωση» posts for Ανακοινώσεις: validated data, strict importance filter, dedupe, daily cap. */
+export function enimerosiSelection(data, state = {}, now = new Date()) {
+  const { posts, errors } = validateFeed(data);
+  if (errors.length) throw new Error('enimerosi posts.json is invalid: ' + errors.join('; '));
+  return telegramCandidates(posts, state, now, 6);
+}
+export { telegramText as enimerosiText };
 
 /* The quiz pool: ΣΑΕΚ self-checks whose answer and three wrong options fit Telegram's limits. A question
    that does not fit is left out, never shortened, because a cut medical sentence can change its meaning. */
@@ -410,7 +421,7 @@ export const oneLine = value => String(value ?? '').replace(/[\r\n\u2028\u2029]+
 async function main() {
   const [mode] = process.argv.slice(2).filter(a => !a.startsWith('--'));
   const dry = process.argv.includes('--dry-run');
-  const modes = ['release', 'content', 'tip', 'quiz', 'check', 'test-message', 'commands', 'webhook', 'make-admin', 'describe-topics'];
+  const modes = ['release', 'content', 'tip', 'quiz', 'check', 'test-message', 'commands', 'webhook', 'make-admin', 'describe-topics', 'enimerosi'];
   if (!modes.includes(mode)) {
     console.error(`Usage: node tools/telegram/post.mjs <${modes.join('|')}> [--dry-run]`);
     process.exit(2);
@@ -593,6 +604,28 @@ async function main() {
     say(mode, text);
     if (dry || !ready) return;
     return send('announcements', 'sendMessage', { text, reply_markup: openButton('Άνοιγμα', SITE) });
+  }
+
+  if (mode === 'enimerosi') {
+    const statePath = 'tools/telegram/enimerosi-state.json';
+    let state = { sent: {} };
+    try { state = file(statePath); } catch { state = { sent: {} }; }
+    if (!state || typeof state.sent !== 'object' || !state.sent) state = { sent: {} };
+    const picked = enimerosiSelection(file('content/enimerosi/posts.json'), state);
+    if (!picked.length) return console.log('enimerosi: nothing important and unsent, posted nothing');
+    for (const post of picked) {
+      const text = telegramText(post);
+      say(`Ανακοινώσεις (thread ${topics.announcements}) · ${post.id}`, text);
+      if (dry || !ready) continue;
+      const posted = await send('announcements', 'sendMessage', {
+        text, reply_markup: openButton('Πάμε', absoluteUrl(post.action.url)),
+        link_preview_options: { is_disabled: true }
+      });
+      if (!posted) return;
+      state.sent[post.id] = { sentAt: new Date().toISOString(), messageId: posted.message_id };
+      writeFileSync(join(ROOT, ...statePath.split('/')), JSON.stringify(state, null, 2) + '\n');
+    }
+    return;
   }
 
   // quiz

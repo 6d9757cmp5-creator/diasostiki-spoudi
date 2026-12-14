@@ -14921,6 +14921,48 @@
           }
         ],
         "units": ["L5-04:T9", "L5-04:T10", "L5-04:T11", "L5-04:T12", "L5-04:T13", "L5-04:T14", "L5-04:T15", "L5-04:T16", "L5-04:T17", "L5-04:T18", "L5-04:T19", "L5-04:T20", "L5-04:T21", "L5-04:T22", "L5-04:T23", "L5-04:T24", "L5-04:T25", "L5-04:T26", "L5-04:T27", "L5-04:T28"]
+      },
+      {
+        "id": "L5-05-burns-environmental-competency",
+        "scope": "The 18 remaining L5-05 burn, inhalation-injury, electrical/chemical-injury and environmental-emergency competency units T9–T26 were read individually. TBSA/depth estimation, fluid resuscitation, airway and smoke exposure, CO/cyanide risk, hypothermia, heat stroke, drowning, frostbite, referral and scope boundaries were checked against NICE major trauma, RCUK special-circumstances guidance, American Burn Association, CDC/NIOSH, WHO and Greek/EKAB context. Fixed Parkland rates, universal airway/antidote orders, rigid hypothermia arrest thresholds and transport slogans were normalized as source-labelled, protocol-dependent decisions.",
+        "evidence": [
+          {
+            "url": "https://www.nice.org.uk/guidance/ng39/chapter/Recommendations",
+            "section": "NICE major trauma NG39",
+            "quote": "Major trauma assessment and treatment are based on mechanism, physiology, injury pattern, bleeding control, airway/ventilation and destination decisions rather than a single universal formula."
+          },
+          {
+            "url": "https://www.ameriburn.org/burn-care-team/resources/guidelines-for-burn-patient-referral",
+            "section": "American Burn Association burn referral guidance",
+            "quote": "Suspected inhalation injury, significant burns, electrical/chemical mechanisms and special populations may require burn-centre referral; the guidance supports but does not replace professional judgment."
+          },
+          {
+            "url": "https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/heat-and-cold-illness-in-travelers.html",
+            "section": "CDC heat and cold illness",
+            "quote": "Heat stroke is an emergency requiring rapid cooling; hypothermia and frostbite require protection from further heat loss, appropriate rewarming and assessment for coexisting injury."
+          },
+          {
+            "url": "https://www.cdc.gov/carbon-monoxide/hcp/clinical-guidance/",
+            "section": "CDC carbon monoxide clinical guidance",
+            "quote": "Conventional pulse oximetry is not accurate when carboxyhaemoglobin is present; exposure history and clinical assessment remain important."
+          },
+          {
+            "url": "https://www.who.int/news-room/fact-sheets/detail/drowning",
+            "section": "WHO drowning prevention and response",
+            "quote": "Drowning prevention and response depend on safe rescue, rescue breathing/CPR training and timely transfer; resuscitation is not replaced by abdominal thrusts to remove water."
+          },
+          {
+            "url": "https://www.nremt.org/getmedia/1f27af23-e889-4edc-8041-55d1854d66ed/Paramedic-Test-Plan_1July2024.pdf",
+            "section": "NREMT clinical judgment",
+            "quote": "Recognize and analyze cues, define a hypothesis, generate solutions, take action, evaluate, and re-evaluate as the setting changes."
+          },
+          {
+            "url": "https://www.ekab.gr/drastiriotites-ipiresies-mesa/kinites-iatrikes-monades/",
+            "section": "Greek EKAB service context",
+            "quote": "Greek service material provides operational context and coordination but does not independently authorize every international advanced intervention for every crew."
+          }
+        ],
+        "units": ["L5-05:T9", "L5-05:T10", "L5-05:T11", "L5-05:T12", "L5-05:T13", "L5-05:T14", "L5-05:T15", "L5-05:T16", "L5-05:T17", "L5-05:T18", "L5-05:T19", "L5-05:T20", "L5-05:T21", "L5-05:T22", "L5-05:T23", "L5-05:T24", "L5-05:T25", "L5-05:T26"]
       }
     ]
   }

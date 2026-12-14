@@ -24,6 +24,7 @@ button,input{font:inherit;color:inherit}
 .b-top{position:fixed;inset:0 0 auto 0;height:var(--top);display:flex;align-items:center;gap:16px;padding:0 16px;background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border-bottom:1px solid var(--line);z-index:30}
 .b-brand{display:flex;align-items:center;gap:10px;width:calc(var(--side) - 16px);flex:none;text-decoration:none;color:var(--ink);font-weight:700;font-size:17px}
 .b-brand img{width:32px;height:32px;border-radius:8px}
+.b-brand .b-ver{margin-left:-4px;font-size:11px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;letter-spacing:.2px;align-self:center;padding-top:3px}
 .b-search{position:relative;flex:1;max-width:640px}
 .b-search input{width:100%;height:44px;padding:0 14px 0 44px;border:0;border-radius:var(--radius-in);background:rgba(118,118,128,.12);font-size:15px}
 .b-search input:focus{outline:none;box-shadow:0 0 0 3px var(--focus);background:var(--raise)}
@@ -177,7 +178,7 @@ button,input{font:inherit;color:inherit}
  .b-top{gap:8px;padding:0 8px}
  .b-menu{display:grid}
  .b-brand{width:auto}
- .b-brand span{display:none}
+ .b-brand span,.b-brand .b-ver{display:none}
  .b-side{transform:translateX(-100%);transition:transform .2s ease;width:min(300px,85vw);box-shadow:none;z-index:40;top:0;padding-top:16px}
  .b-open .b-side{transform:none;box-shadow:0 0 40px rgb(0 0 0/.25)}
  .b-open .b-backdrop{display:block;position:fixed;inset:0;background:rgb(0 0 0/.35);border:0;z-index:35}

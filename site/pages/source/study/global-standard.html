@@ -343,6 +343,8 @@ function renderReader(id){
   if(l.protocol.redFlags&&l.protocol.redFlags.length)html+=`<p class="gs-h3 gs-red-h">Κρίσιμα σημεία</p><ul class="gs-red">${l.protocol.redFlags.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`;
  }
  if(l.eoppep)html+=`<p class="gs-h3">Σύνδεση με ΕΟΠΠΕΠ / ΣΑΕΚ</p><div class="gs-card"><p>${esc(l.eoppep)}</p></div>`;
+  if(l.skills&&l.skills.length)html+=`<p class="gs-h3">Πρακτικές δεξιότητες</p><div class="gs-card"><ul class="gs-steps">${l.skills.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>`;
+  if(l.osce){html+=`<p class="gs-h3">OSCE station</p><div class="gs-card"><p><strong>${esc(l.osce.station||'Σταθμός αξιολόγησης')}</strong></p>${l.osce.scenario?`<p>${esc(l.osce.scenario)}</p>`:''}${l.osce.critical&&l.osce.critical.length?`<ul class="gs-red">${l.osce.critical.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:''}</div>`;}
  art.innerHTML=html;
  if(l.quiz&&l.quiz.length){
   const qh=document.createElement('p');qh.className='gs-h3';qh.textContent='Έλεγξε τον εαυτό σου';art.append(qh);

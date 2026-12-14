@@ -5,7 +5,7 @@
 <p align="center"><a href="../../README.md">Ελληνικά</a> · <strong>English</strong></p>
 
 <p align="center">An independent study aid.<br>
-Prep for the EOPPEP exams, practice and skills review.</p>
+Prep for the EOPPEP exams and skills practice.</p>
 
 <p align="center">
   <a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><img src="../../.github/brand/btn-app-en.svg" height="48" alt="Open the app" /></a>
@@ -42,7 +42,7 @@ Prep for the EOPPEP exams, practice and skills review.</p>
 <p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(prefers-color-scheme: light) and (max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/stats-narrow-light-en.svg" /><source media="(prefers-color-scheme: light)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/stats-wide-light-en.svg" /><source media="(max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/stats-narrow-en.svg" /><img src="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/stats-wide-en.svg" width="100%" alt="The material in numbers: EOPPEP questions, SAEK questions, lessons, pages, medical terms" /></picture></a></p>
 
 > [!NOTE]
-> **Radio for everyone.** Talk to other users like on a real radio: hold and talk. Free, with public channels and a private channel with a code, and a pseudonym instead of your name.
+> **Radio for everyone.** Talk to other users like on a real radio: hold and talk. Free, with public channels, a private channel with a code and a pseudonym instead of your name. It also shows how many people are "on shift" in each area.
 >
 > **In development: International standard.** A full paramedic curriculum at international level, in Greek and free. [See where it stands](https://6d9757cmp5-creator.github.io/ekab-spoudi/global-standard.html) · [why we are building it](#faq)
 
@@ -54,7 +54,6 @@ Prep for the EOPPEP exams, practice and skills review.</p>
 - [**ECG**](https://6d9757cmp5-creator.github.io/ekab-spoudi/mentor-ecg.html): recognising rhythms on the monitor.
 - [**Patient handover**](https://6d9757cmp5-creator.github.io/ekab-spoudi/mentor-handover.html): practice with a structured report.
 - [**Drugs**](https://6d9757cmp5-creator.github.io/ekab-spoudi/farmaka.html): indications and doses.
-- [**International standard**](https://6d9757cmp5-creator.github.io/ekab-spoudi/global-standard.html): how paramedics train abroad.
 
 </details>
 
@@ -91,7 +90,7 @@ Prep for the EOPPEP exams, practice and skills review.</p>
 
 ### On your phone
 
-The PWA and the APK share one mobile core: install without a store, notifications and updates, offline search after the first load, resuming a PDF from the last page, sharing pages, a QR scanner where supported, a live incident with QR for the synthetic handover lab, Screen Wake Lock, haptic feedback, portrait lock, low-data mode, reconnection, Background Sync for pending AI grading, an AI quiz from study topics or a chosen personal PDF, and a debrief report download after a completed simulation. Features turn on only when the device supports them, and low-data mode does not delay the core content.
+Notifications, offline search after the first load, PDFs that pick up where you stopped, QR scanning, a screen that stays on, haptic feedback and a low-data mode. AI grading is sent as soon as there is a connection. Each feature turns on only if the device supports it.
 
 ## [Architecture](../pages/source/project/arxitektoniki.html)
 
@@ -99,11 +98,9 @@ The PWA and the APK share one mobile core: install without a store, notification
 
 ## Community
 
-Inside the app there is a **Radio**: push-to-talk voice between users, free and with a pseudonym, plus a count of how many people are "on shift" in each area, without names.
-
-**[Join the EKAB Spoudi group on Telegram](https://t.me/ekab_spoudi)**: one practice question every day with the chapter to read, the app's new sections as soon as they ship, and topics for questions about the material, EOPPEP, SAEK and practical skills, where fellow students answer. Free, no ads: [what you will find there](../tools/telegram/README.md).
-
 <p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(prefers-color-scheme: light)" srcset="../../.github/brand/radio-light-en.svg" /><img src="../../.github/brand/radio-en.svg" width="560" alt="Radio: hold and talk to other users, free" /></picture></a></p>
+
+In the **Telegram** group: one practice question every day with the chapter to read, the app's new sections as soon as they ship, and topics for questions about the material, EOPPEP, SAEK and practical skills, where fellow students answer. No ads: [what you will find there](../tools/telegram/README.md).
 
 <p align="center"><a href="https://t.me/ekab_spoudi"><picture><source media="(prefers-color-scheme: light)" srcset="../../.github/brand/telegram-light-en.svg" /><img src="../../.github/brand/telegram-en.svg" width="560" alt="Join the EKAB Spoudi group on Telegram" /></picture></a></p>
 
@@ -157,7 +154,7 @@ Inside the app there is a **Radio**: push-to-talk voice between users, free and 
 
 ## Support
 
-The material and the tools stay **free for everyone**. If it helped you in an exam or on a shift, a coffee keeps it going: new material, fixes, new tools.
+If it helped you in an exam or on a shift, a coffee keeps it going: new material, fixes, new tools.
 
 <p align="center"><a href="https://paypal.me/cretapsyy"><picture><source media="(prefers-color-scheme: light)" srcset="../../.github/brand/coffee-light-en.svg" /><img src="../../.github/brand/coffee-en.svg" width="560" alt="Buy a coffee, from €1" /></picture></a></p>
 

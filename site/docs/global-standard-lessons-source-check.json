@@ -14592,6 +14592,63 @@
           }
         ],
         "units": ["L4-01:T9", "L4-01:T10", "L4-01:T11", "L4-01:T12", "L4-01:T13", "L4-01:T14", "L4-01:T15", "L4-01:T16", "L4-01:T17", "L4-01:T18", "L4-01:T19", "L4-01:T20", "L4-01:T21", "L4-01:T22", "L4-01:T23", "L4-01:T24", "L4-01:T25", "L4-01:T26", "L4-01:T27"]
+      },
+      {
+        "id": "L4-02-supraglottic-capnography-ventilation-competency",
+        "scope": "The 18 remaining L4-02 supraglottic-airway, eFONA, waveform-capnography, mechanical-ventilation, DOPE, auto-PEEP, protective-ventilation, human-factors, and Greek-scope competency units T9–T26 were read individually. The separate Q9 unit was already cleared in the original clinical-judgment question review above. The current lesson has no T27 unit; that data gap is not inferred or fabricated. Claims about device limitations, oxygenation-first rescue, waveform EtCO₂, ROSC interpretation, PBW/IBW-based VT, pressure monitoring, obstructive disease, transport ventilation, CICO/eFONA, competence, and governance were checked against the evidence below; current Greek law, ΕΚΑΒ/service protocol, medical control, manufacturer IFU, credentialing, and provider competence remain controlling.",
+        "evidence": [
+          {
+            "url": "https://www.ems.gov/assets/National-Model-EMS-Clinical-Guidelines-September-2017.pdf#page=164",
+            "section": "Airway management and waveform capnography",
+            "quote": "Consider the use of a supraglottic airway or extraglottic device if BVM is not effective in maintaining oxygenation and/or ventilation; confirm and continuously monitor an advanced airway with waveform capnography."
+          },
+          {
+            "url": "https://www.ems.gov/assets/Evidence-Based-Guideline-for-Prehospital-Airway-Management.pdf#page=14",
+            "section": "Airway choice and quality oversight",
+            "quote": "Airway choices should be guided by clinical status, ongoing assessment, monitoring, transport and environmental considerations; drug-assisted airway management requires education, measurement and quality improvement."
+          },
+          {
+            "url": "https://www.ems.gov/assets/Paramedic_Instructional_Guidelines.pdf#page=100",
+            "section": "Capnography and artificial ventilation education",
+            "quote": "Paramedic instruction includes capnography purpose, indications, contraindications, complications and procedure, as well as manual and artificial ventilation devices."
+          },
+          {
+            "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines",
+            "section": "Adult advanced life support 2025",
+            "quote": "If standard airway strategies fail during cardiac arrest, appropriately trained rescuers should attempt surgical cricothyroidotomy; waveform capnography supports ventilation monitoring and recognition of ROSC but must be interpreted in context."
+          },
+          {
+            "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/post-resuscitation-care-guidelines",
+            "section": "Post-resuscitation airway care 2025",
+            "quote": "Where experienced intubation personnel are absent, it is reasonable to retain or insert a supraglottic airway or maintain basic airway techniques until skilled personnel are available."
+          },
+          {
+            "url": "https://www.erc.edu/media/vedoa2ga/gl2025-05-als-e.pdf#page=4",
+            "section": "ERC 2025 airway and ventilation summary",
+            "quote": "Use an i-gel or other supraglottic airway when appropriately trained rescuers are available; mechanical ventilation settings and predicted-body-weight ranges are context-specific and manual ventilation is used if mechanical ventilation is ineffective."
+          },
+          {
+            "url": "https://iris.who.int/bitstream/handle/10665/382772/9789240114067-eng.pdf?sequence=1#page=96",
+            "section": "WHO prehospital operational guidance",
+            "quote": "Prehospital protocols should be adapted to local regulations, customs, and practices, including scope of practice; training, medical oversight, equipment and quality improvement are required."
+          },
+          {
+            "url": "https://nremt.org/getmedia/1f27af23-e889-4edc-8041-55d1854d66ed/Paramedic-Test-Plan_1July2024.pdf#page=2",
+            "section": "Paramedic clinical judgment",
+            "quote": "The clinician recognizes and analyzes cues, defines a hypothesis, generates solutions, takes action, evaluates, and re-evaluates as the setting changes."
+          },
+          {
+            "url": "https://www.ems.gov/assets/National_EMS_Scope_of_Practice_Model_2019_Change_Notices_1_and-_2_August_2021.pdf#page=39",
+            "section": "National EMS Scope of Practice Model",
+            "quote": "Supraglottic airway, cricothyrotomy, and end-tidal CO2 monitoring and waveform interpretation are model-scope competencies at specified advanced provider levels; the model does not itself authorize practice in Greece."
+          },
+          {
+            "url": "https://www.ekab.gr/files/2025/04/%CE%95%CE%9A%CE%91%CE%92-%CE%95%CE%9E%CE%95-28924-25.04.2025-%CE%A0%CE%A1%CE%9F%CE%9C%CE%97%CE%98%CE%95%CE%99%CE%91-%CE%A5%CE%93%CE%95%CE%99%CE%9F%CE%9D%CE%9F%CE%9C%CE%99%CE%9A%CE%9F%CE%A5-%CE%A5%CE%9B%CE%99%CE%9A%CE%9F%CE%A5-%CE%91%CE%95-13-%CE%91.%CE%A0.-22509-08-04-2025-%CE%BF%CF%81%CE%B8%CE%AE-%CE%B5%CF%80%CE%B1%CE%BD.-%CF%84%CE%B7%CF%82-10-04-2025-%CE%A85%CE%95%CE%93%CE%9F%CE%A11%CE%A0-ΑΛ0-25PROC016708637.pdf#page=19",
+            "section": "ΕΚΑΒ 2025 SGA procurement specification",
+            "quote": "A second-generation supraglottic device specification supports equipment and IFU teaching; procurement does not establish provider-specific authorization or competency."
+          }
+        ],
+        "units": ["L4-02:T9", "L4-02:T10", "L4-02:T11", "L4-02:T12", "L4-02:T13", "L4-02:T14", "L4-02:T15", "L4-02:T16", "L4-02:T17", "L4-02:T18", "L4-02:T19", "L4-02:T20", "L4-02:T21", "L4-02:T22", "L4-02:T23", "L4-02:T24", "L4-02:T25", "L4-02:T26"]
       }
     ]
   }

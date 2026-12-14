@@ -14,7 +14,7 @@ permalink: /global-standard.html
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="styles/shell.css?v=69">
-<link rel="stylesheet" href="styles/global-standard.css?v=7">
+<link rel="stylesheet" href="styles/global-standard.css?v=8">
 <link rel="stylesheet" href="styles/sources-ui.css?v=27.1.73">
 </head>
 <body>
@@ -368,18 +368,19 @@ function renderReader(id){
  const li=lv.lessons.indexOf(l);
  let html=`<p class="gs-eyebrow">${esc(lv.code)} · Μάθημα ${lessonNo(lv,li)} από ${lv.lessons.length}</p><h2>${esc(l.title)}</h2>`+(l.subtitle?`<p class="gs-sub">${esc(l.subtitle)}</p>`:'');
  if(chips)html+=`<div class="gs-chips">${chips}</div>`;
-  if(l.theory&&l.theory.length){html+=`<p class="gs-h3">Παθοφυσιολογία και θεωρία</p>`+l.theory.map(p=>`<p>${esc(p)}</p>`).join('');}
+ html+=`<section class="gs-learning-panel" aria-label="Χάρτης μελέτης"><p class="gs-panel-title">Στόχος και checkpoint</p><p>${esc(l.subtitle||'Κατανόησε την αρχή, εφάρμοσέ την με ασφάλεια και αιτιολόγησε την κλινική απόφαση.')}</p><ol class="gs-learning-map"><li><b>Κατανόησε</b><span>Θεωρία και μηχανισμός</span></li><li><b>Εφάρμοσε</b><span>Πρωτόκολλο και δεξιότητα</span></li><li><b>Έλεγξε</b><span>Checkpoint και quiz</span></li><li><b>Επανέλαβε</b><span>Remediation όπου χρειάζεται</span></li></ol></section>`;
+  if(l.theory&&l.theory.length){html+=`<details class="gs-subsection" open><summary>Παθοφυσιολογία και θεωρία</summary>`+l.theory.map(p=>`<p>${esc(p)}</p>`).join('')+`</details>`;}
  if(l.protocol){
-  html+=`<p class="gs-h3">Κλινικό πρωτόκολλο</p><div class="gs-card">`;
+  html+=`<details class="gs-subsection" open><summary>Κλινικό πρωτόκολλο</summary><div class="gs-card">`;
   if(l.protocol.summary)html+=`<p>${esc(l.protocol.summary)}</p>`;
   if(l.protocol.steps&&l.protocol.steps.length)html+=`<ol class="gs-steps">${l.protocol.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`;
   if(l.protocol.pharmacology&&l.protocol.pharmacology.length)html+=`<p class="gs-h3">Φαρμακολογία</p><ul class="gs-pharm">${l.protocol.pharmacology.map(renderPharmacologyItem).join('')}</ul>`;
-  html+=`</div>`;
+  html+=`</div></details>`;
   if(l.protocol.redFlags&&l.protocol.redFlags.length)html+=`<p class="gs-h3 gs-red-h">Κρίσιμα σημεία</p><ul class="gs-red">${l.protocol.redFlags.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`;
  }
  if(l.eoppep)html+=`<p class="gs-h3">Σύνδεση με ΕΟΠΠΕΠ / ΣΑΕΚ</p><div class="gs-card"><p>${esc(l.eoppep)}</p></div>`;
-  if(l.skills&&l.skills.length)html+=`<p class="gs-h3">Πρακτικές δεξιότητες</p><div class="gs-card"><ul class="gs-steps">${l.skills.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>`;
-  if(l.osce){html+=`<p class="gs-h3">OSCE station</p><div class="gs-card"><p><strong>${esc(l.osce.station||'Σταθμός αξιολόγησης')}</strong></p>${l.osce.scenario?`<p>${esc(l.osce.scenario)}</p>`:''}${l.osce.critical&&l.osce.critical.length?`<ul class="gs-red">${l.osce.critical.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:''}</div>`;}
+  if(l.skills&&l.skills.length)html+=`<details class="gs-subsection"><summary>Πρακτικές δεξιότητες</summary><div class="gs-card"><ul class="gs-steps">${l.skills.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div></details>`;
+  if(l.osce){html+=`<details class="gs-subsection"><summary>OSCE station</summary><div class="gs-card"><p><strong>${esc(l.osce.station||'Σταθμός αξιολόγησης')}</strong></p>${l.osce.scenario?`<p>${esc(l.osce.scenario)}</p>`:''}${l.osce.critical&&l.osce.critical.length?`<ul class="gs-red">${l.osce.critical.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:''}</div></details>`;}
  art.innerHTML=html;
  if(l.quiz&&l.quiz.length){
   const qh=document.createElement('p');qh.className='gs-h3';qh.textContent='Έλεγξε τον εαυτό σου';art.append(qh);
@@ -398,6 +399,9 @@ function renderReader(id){
   if(nl)nextBox.append(stepLink({kind:'lesson',l:nl,no:lessonNo(lv,li+1)}));
   else{const ex=examOf(lv.key);if(ex)nextBox.append(stepLink({kind:'exam',ex,label:isNum(lv.key)?'Τεστ επιπέδου '+lv.key:'Τεστ εξειδίκευσης'}));}
   const lnk=nextBox.querySelector('.gs-go');if(lnk&&nl)lnk.textContent=`Επόμενο: ${lessonNo(lv,li+1)} ${nl.title}`;
+  const tools=document.createElement('div');tools.className='gs-study-tools';
+  tools.innerHTML='<p class="gs-panel-title">Μετά το μάθημα</p><div class="gs-tool-links"><a class="b-btn ghost" href="study-plan.html">Κατανεμημένη επανάληψη</a><a class="b-btn ghost" href="practice.html">Remediation και εξάσκηση</a><a class="b-btn ghost" href="progress-v6.html">Portfolio δεξιοτήτων</a></div>';
+  nextBox.append(tools);
  }
  drawNext();
  const note=document.createElement('p');note.className='gs-note';note.textContent='Beta υλικό, υπό έλεγχο. Διεθνές εύρος: περιλαμβάνει πράξεις εκτός αρμοδιοτήτων Έλληνα διασώστη. Δεν αντικαθιστά τα επίσημα πρωτόκολλα του ΕΚΑΒ.';

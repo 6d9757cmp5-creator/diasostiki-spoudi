@@ -335,3 +335,37 @@ export function filterPosts(posts, { group = 'all', query = '' } = {}) {
     return needle.split(/\s+/).every((word) => haystack.includes(word));
   });
 }
+/* Live sections for the narrow right column (desktop) and the full feed
+   menu (phone): Τώρα = pinned or event posts dated today in Athens,
+   Σημαντικά = pinned, Επόμενα = future-dated, soonest first. The feed
+   itself keeps every old post; sections only point into it. */
+export function athensDay(value) {
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Athens', year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
+}
+
+export function liveSections(posts, now = new Date()) {
+  const list = Array.isArray(posts) ? posts : [];
+  const today = athensDay(now);
+  const nowMs = now.getTime();
+  return {
+    now: list.filter((post) => athensDay(post.publishedAt) === today && (isPinned(post, now) || post.kind === 'event')),
+    important: list.filter((post) => isPinned(post, now)),
+    upcoming: list.filter((post) => Date.parse(post.publishedAt) > nowMs)
+      .sort((a, b) => Date.parse(a.publishedAt) - Date.parse(b.publishedAt)),
+  };
+}
+
+/* WMO weather codes (Open-Meteo) in plain Greek for the personal card. */
+export function weatherLabel(code) {
+  if (code === 0) return 'Αίθριος';
+  if (code === 1 || code === 2) return 'Λίγα σύννεφα';
+  if (code === 3) return 'Συννεφιά';
+  if (code === 45 || code === 48) return 'Ομίχλη';
+  if ([51, 53, 55, 56, 57].includes(code)) return 'Ψιχάλα';
+  if ([61, 63, 65, 66, 67, 80, 81, 82].includes(code)) return 'Βροχή';
+  if ([71, 73, 75, 77, 85, 86].includes(code)) return 'Χιόνι';
+  if ([95, 96, 99].includes(code)) return 'Καταιγίδα';
+  return 'Καιρός';
+}

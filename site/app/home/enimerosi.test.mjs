@@ -149,3 +149,18 @@ test('topic icon overrides the kind icon, kind is the fallback', async () => {
   assert.equal(iconForPost(post({ topic: 'Καύσωνας / ψύχος', kind: 'news' })), 'sun');
   assert.equal(iconForPost(post({ topic: 'Νέα ΕΚΑΒ', kind: 'news' })), 'news');
 });
+test('liveSections: today events, upcoming soonest first', async () => {
+  const { liveSections, weatherLabel } = await import('./enimerosi-core.mjs');
+  const posts = [
+    post({ id: 'today', kind: 'event', publishedAt: '2026-12-14T09:00:00+02:00' }),
+    post({ id: 'later', publishedAt: '2026-12-20T09:00:00+02:00' }),
+    post({ id: 'soon', publishedAt: '2026-12-15T09:00:00+02:00' }),
+    post({ id: 'old', publishedAt: '2026-12-01T09:00:00+02:00' }),
+  ];
+  const found = liveSections(posts, NOW);
+  assert.deepEqual(found.now.map((item) => item.id), ['today']);
+  assert.deepEqual(found.upcoming.map((item) => item.id), ['soon', 'later']);
+  assert.equal(weatherLabel(0), 'Αίθριος');
+  assert.equal(weatherLabel(63), 'Βροχή');
+  assert.equal(weatherLabel(95), 'Καταιγίδα');
+});

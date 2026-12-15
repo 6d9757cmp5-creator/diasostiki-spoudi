@@ -122,3 +122,30 @@ test('detail and image are optional; image must be official with alt and caption
   assert.equal(errors.length, 1);
   assert.doesNotMatch(telegramText(bare), /blockquote/);
 });
+test('six screen groups cover the 89 topics exactly once', async () => {
+  const { TOPIC_GROUPS, topicGroup } = await import('./enimerosi-core.mjs');
+  assert.equal(TOPIC_GROUPS.length, 6);
+  const grouped = TOPIC_GROUPS.flatMap((group) => group.topics);
+  assert.equal(grouped.length, 89);
+  assert.equal(new Set(grouped).size, 89);
+  assert.deepEqual([...grouped].sort(), [...TOPICS].sort());
+  for (const topic of TOPICS) assert.ok(topicGroup(topic), topic);
+});
+
+test('filterPosts filters by group and accent-insensitive search', async () => {
+  const { filterPosts } = await import('./enimerosi-core.mjs');
+  const posts = [
+    post({ id: 'a', topic: 'ΚΑΡΠΑ/ΑΕΑ', title: 'Νέες οδηγίες αναζωογόνησης' }),
+    post({ id: 'b', topic: 'Προσλήψεις / ΑΣΕΠ', title: 'Προκήρυξη διασωστών' }),
+  ];
+  assert.deepEqual(filterPosts(posts, { group: 'clinical' }).map((item) => item.id), ['a']);
+  assert.deepEqual(filterPosts(posts, { query: 'αναζωογονησησ' }).map((item) => item.id), ['a']);
+  assert.deepEqual(filterPosts(posts, { group: 'ekab', query: 'καρπα' }), []);
+  assert.equal(filterPosts(posts).length, 2);
+});
+
+test('topic icon overrides the kind icon, kind is the fallback', async () => {
+  const { iconForPost } = await import('./enimerosi-core.mjs');
+  assert.equal(iconForPost(post({ topic: 'Καύσωνας / ψύχος', kind: 'news' })), 'sun');
+  assert.equal(iconForPost(post({ topic: 'Νέα ΕΚΑΒ', kind: 'news' })), 'news');
+});

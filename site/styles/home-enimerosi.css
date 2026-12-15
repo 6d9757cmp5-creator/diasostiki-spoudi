@@ -172,3 +172,19 @@
 .enimerosi-actions .enimerosi-date{margin-left:auto;white-space:nowrap}
 
 
+
+/* Owner rule 2026-12-15 (all screens): homepage shows only the Feed section selection/menu. No right column, preview, weather or cards on the homepage. Opening it shows the full Feed alone as a separate full-screen page, with no homepage around it. */
+.home-feed-grid:has(.enimerosi:not([data-open])){grid-template-columns:minmax(0,1fr)}
+.enimerosi:not([data-open]){position:relative;inset:auto;width:auto;height:auto;overflow:visible;margin:16px;padding:16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--raise)}
+.enimerosi:not([data-open]) .enimerosi-head,.enimerosi:not([data-open]) .enimerosi-tools,.enimerosi:not([data-open]) .enimerosi-list,.enimerosi:not([data-open]) .enimerosi-preview-open,.enimerosi:not([data-open]) .enimerosi-note,.enimerosi:not([data-open]) .enimerosi-state,.enimerosi:not([data-open]) .enimerosi-close,.enimerosi:not([data-open]) .enimerosi-sections,.enimerosi:not([data-open]) .enimerosi-weather{display:none!important}
+.enimerosi:not([data-open]) .enimerosi-live{display:grid!important;margin:0;gap:10px}
+.enimerosi:not([data-open]) .enimerosi-selector-label{display:block;margin:0 0 2px;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:none;color:var(--muted)}
+.enimerosi:not([data-open]) .enimerosi-menu{display:grid;grid-template-columns:1fr;gap:8px;overflow:visible;padding:0}
+.enimerosi:not([data-open]) .enimerosi-menu button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:54px;padding:0 16px;border:1px solid var(--line);border-radius:14px;background:var(--bg);font-size:16px;font-weight:700;text-align:left}
+.enimerosi:not([data-open]) .enimerosi-menu button::after{content:'\203A';font-size:24px;line-height:1;color:var(--muted)}
+.enimerosi[data-open="true"]{position:fixed;inset:0;z-index:9999;width:auto;height:auto;max-height:none;overflow-y:auto;margin:0;padding:20px 16px 40px;border:0;border-radius:0;background:var(--bg)}
+.enimerosi[data-open="true"] .enimerosi-selector-label{display:none}
+.enimerosi[data-open="true"] .enimerosi-head,.enimerosi[data-open="true"] .enimerosi-live,.enimerosi[data-open="true"] .enimerosi-tools,.enimerosi[data-open="true"] .enimerosi-list,.enimerosi[data-open="true"] .enimerosi-note{width:min(760px,100%);margin-left:auto;margin-right:auto}
+.enimerosi[data-open="true"] .enimerosi-menu{flex-wrap:wrap;overflow:visible}
+.enimerosi[data-open="true"] .enimerosi-card h3{font-size:22px}
+body.enimerosi-lock{overflow:hidden}

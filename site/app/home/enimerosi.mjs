@@ -379,3 +379,162 @@ export async function bootEnimerosi() {
 }
 
 if (typeof document !== 'undefined') void bootEnimerosi();
+/* Step 2: live sections + menu + personal weather card. The narrow right
+   column scrolls as one: menu (Τώρα · Σημαντικά · Ροή · Επόμενα · Καιρός),
+   live sections pointing into the feed, the weather card, then search,
+   filters and the full feed. On a phone the same block shows only inside
+   the full feed, never in the home preview. Weather is personal: location
+   is asked only when the person presses the button; after a yes the rounded
+   position stays on the device and the card loads by itself next time,
+   without asking again. A no is respected: no automatic re-asking. */
+import { liveSections, weatherLabel } from './enimerosi-core.mjs?v=3';
+
+const WEATHER_KEY = 'ekab.enimerosi.weather.v1';
+
+function sectionBlock(id, label, items, emptyText) {
+  const section = document.createElement('section');
+  section.className = 'enimerosi-section';
+  section.dataset.feedSection = id;
+  const heading = document.createElement('h3');
+  heading.textContent = label;
+  section.append(heading);
+  if (!items.length) {
+    const empty = document.createElement('p');
+    empty.className = 'enimerosi-section-empty';
+    empty.textContent = emptyText;
+    section.append(empty);
+    return section;
+  }
+  for (const post of items.slice(0, 5)) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'enimerosi-section-item';
+    button.dataset.feedJump = post.id;
+    const topic = document.createElement('span');
+    topic.textContent = post.topic;
+    const title = document.createElement('strong');
+    title.textContent = post.title;
+    button.append(topic, title);
+    section.append(button);
+  }
+  return section;
+}
+
+async function loadWeather(card, lat, lon) {
+  const text = card.querySelector('[data-weather-text]');
+  try {
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,wind_speed_10m&timezone=Europe%2FAthens`;
+    const response = await fetch(url, { headers: { accept: 'application/json' } });
+    if (!response.ok) throw new Error('weather');
+    const data = await response.json();
+    const current = data.current || {};
+    text.textContent = `${weatherLabel(current.weather_code)} · ${Math.round(current.temperature_2m)}°C · άνεμος ${Math.round(current.wind_speed_10m)} km/h`;
+  } catch {
+    text.textContent = 'Ο καιρός δεν φόρτωσε τώρα. Δοκίμασε ξανά σε λίγο.';
+  }
+}
+
+function weatherCard() {
+  const card = document.createElement('section');
+  card.className = 'enimerosi-weather';
+  card.dataset.feedSection = 'weather';
+  const heading = document.createElement('h3');
+  heading.textContent = 'Καιρός';
+  const text = document.createElement('p');
+  text.dataset.weatherText = '';
+  text.textContent = 'Προσωπική κάρτα: ο καιρός εκεί που βρίσκεσαι. Η θέση μένει στη συσκευή σου.';
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'enimerosi-weather-button';
+  button.textContent = 'Δείξε τον καιρό μου';
+  card.append(heading, text, button);
+
+  const rememberAndLoad = (position) => {
+    const lat = Math.round(position.coords.latitude * 100) / 100;
+    const lon = Math.round(position.coords.longitude * 100) / 100;
+    store.set(WEATHER_KEY, JSON.stringify({ lat, lon }));
+    button.hidden = true;
+    void loadWeather(card, lat, lon);
+  };
+  const ask = () => {
+    if (!navigator.geolocation) {
+      text.textContent = 'Η συσκευή δεν δίνει τοποθεσία, οπότε ο καιρός δεν μπορεί να φορτώσει.';
+      return;
+    }
+    text.textContent = 'Αναζήτηση θέσης…';
+    navigator.geolocation.getCurrentPosition(rememberAndLoad, () => {
+      text.textContent = 'Δεν δόθηκε άδεια τοποθεσίας. Μπορείς να δοκιμάσεις ξανά όποτε θες.';
+      button.hidden = false;
+    }, { timeout: 10000, maximumAge: 600000 });
+  };
+  button.addEventListener('click', ask);
+
+  let saved = null;
+  try { saved = JSON.parse(store.get(WEATHER_KEY) || 'null'); } catch { saved = null; }
+  if (saved && Number.isFinite(saved.lat) && Number.isFinite(saved.lon)) {
+    button.hidden = true;
+    void loadWeather(card, saved.lat, saved.lon);
+  } else if (navigator.permissions?.query) {
+    navigator.permissions.query({ name: 'geolocation' }).then((result) => {
+      if (result.state === 'granted') ask();
+    }).catch(() => {});
+  }
+  return card;
+}
+
+async function bootLiveSections() {
+  const root = document.querySelector('[data-enimerosi]');
+  const list = root?.querySelector('[data-enimerosi-list]');
+  if (!root || !list || root.querySelector('.enimerosi-live')) return;
+  const live = document.createElement('div');
+  live.className = 'enimerosi-live';
+  const menu = document.createElement('nav');
+  menu.className = 'enimerosi-menu';
+  menu.setAttribute('aria-label', 'Ενότητες Ροής');
+  for (const [id, label] of [['now', 'Τώρα'], ['important', 'Σημαντικά'], ['feed', 'Ροή'], ['upcoming', 'Επόμενα'], ['weather', 'Καιρός']]) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.feedMenu = id;
+    button.textContent = label;
+    menu.append(button);
+  }
+  const sections = document.createElement('div');
+  sections.className = 'enimerosi-sections';
+  const weather = weatherCard();
+  live.append(menu, sections, weather);
+  const tools = root.querySelector('.enimerosi-tools');
+  if (tools) tools.before(live); else list.before(live);
+
+  menu.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-feed-menu]');
+    if (!button) return;
+    const id = button.dataset.feedMenu;
+    const target = id === 'feed' ? (tools || list) : live.querySelector(`[data-feed-section="${id}"]`);
+    target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  sections.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-feed-jump]');
+    if (!button) return;
+    root.querySelector('[data-feed-group="all"]')?.click();
+    const search = root.querySelector('[data-feed-search]');
+    if (search && search.value) { search.value = ''; search.dispatchEvent(new Event('input', { bubbles: true })); }
+    const card = list.querySelector(`[data-post="${CSS.escape(button.dataset.feedJump)}"]`);
+    card?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    card?.querySelector('[data-like]')?.focus({ preventScroll: true });
+  });
+
+  try {
+    const response = await fetch('content/enimerosi/posts.json', { headers: { accept: 'application/json' } });
+    if (!response.ok) return;
+    const feed = await response.json();
+    if (!validateFeed(feed).ok) return;
+    const found = liveSections(feed.posts);
+    sections.replaceChildren(
+      sectionBlock('now', 'Τώρα', found.now, 'Τίποτα ζωντανό για τώρα.'),
+      sectionBlock('important', 'Σημαντικά', found.important, 'Δεν υπάρχουν σημαντικά τώρα.'),
+      sectionBlock('upcoming', 'Επόμενα', found.upcoming, 'Δεν υπάρχουν επόμενα ακόμη.'),
+    );
+  } catch { /* the feed itself already reports loading problems */ }
+}
+
+if (typeof document !== 'undefined') void bootLiveSections();

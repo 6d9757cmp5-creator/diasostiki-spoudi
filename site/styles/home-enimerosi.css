@@ -169,3 +169,8 @@
 
 .enimerosi-card-top{display:flex;align-items:center;gap:10px}
 .enimerosi-actions{border-top:1px solid var(--line);margin-top:12px;padding-top:6px}
+
+.enimerosi-actions{flex-wrap:wrap;row-gap:2px}
+.enimerosi-actions .enimerosi-date{margin-left:auto;white-space:nowrap}
+
+

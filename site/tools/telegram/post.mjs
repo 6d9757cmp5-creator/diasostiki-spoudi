@@ -28,7 +28,7 @@ import { execFileSync } from 'node:child_process';
 import { trustedExecutable } from '../ci/trusted-executables.mjs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { validateFeed, telegramCandidates, telegramText, absoluteUrl } from '../../app/home/enimerosi-core.mjs';
+import { validateFeed, telegramCandidates, telegramText, absoluteUrl, digestSelection, digestText, digestSlot, athensDay } from '../../app/home/enimerosi-core.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const SITE = 'https://6d9757cmp5-creator.github.io/ekab-spoudi/';
@@ -630,6 +630,28 @@ async function main() {
     return send(mode === 'tip' ? 'quiz' : 'announcements', 'sendMessage', { text, reply_markup: openButton('Άνοιγμα', SITE) });
   }
 
+  if (mode === 'enimerosi-digest') {
+    const slot = digestSlot();
+    if (!slot && !dry && !process.env.TELEGRAM_DIGEST_FORCE) return console.log('enimerosi-digest: not a summary slot in Athens, posted nothing');
+    const digestStatePath = 'tools/telegram/enimerosi-state.json';
+    let state = { sent: {} };
+    try { state = file(digestStatePath); } catch { state = { sent: {} }; }
+    if (!state || typeof state.sent !== 'object' || !state.sent) state = { sent: {} };
+    const slotKey = `${athensDay(new Date())} ${slot || 'manual'}`;
+    state.digestSlots = Array.isArray(state.digestSlots) ? state.digestSlots : [];
+    if (slot && state.digestSlots.includes(slotKey) && !dry) return console.log(`enimerosi-digest: slot ${slotKey} already sent`);
+    const picked = digestSelection(file('content/enimerosi/posts.json'), state);
+    if (!picked.length) return console.log('enimerosi-digest: nothing waiting for a summary, posted nothing');
+    const text = digestText(picked, slot || '');
+    say(`Σύνοψη Ροής (thread ${topics.enimerosi}) · ${picked.map((post) => post.id).join(', ')}`, text);
+    if (dry || !ready) return;
+    const posted = await send('enimerosi', 'sendMessage', { text, parse_mode: 'HTML', reply_markup: openButton('Πάμε', SITE + 'index.html#enimerosi'), link_preview_options: { is_disabled: true } });
+    if (!posted) return;
+    for (const post of picked) state.sent[post.id] = { sentAt: new Date().toISOString(), messageId: posted.message_id, digest: slotKey };
+    if (slot) state.digestSlots = [...state.digestSlots, slotKey].slice(-30);
+    writeFileSync(join(ROOT, ...digestStatePath.split('/')), JSON.stringify(state, null, 2) + '\n');
+    return;
+  }
   if (mode === 'enimerosi') {
     const statePath = 'tools/telegram/enimerosi-state.json';
     let state = { sent: {} };

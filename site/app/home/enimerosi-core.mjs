@@ -369,3 +369,49 @@ export function weatherLabel(code) {
   if ([95, 96, 99].includes(code)) return 'Καταιγίδα';
   return 'Καιρός';
 }
+/* Telegram digest (final plan, step 3): important posts go immediately
+   (telegramCandidates); everything else marked for Telegram waits for the
+   next summary at 10:00, 17:30 or 21:30 Athens time. Same card format,
+   grouped by the six screen groups, each post once ever (state.sent). */
+export const DIGEST_SLOTS = Object.freeze(['10:00', '17:30', '21:30']);
+
+export function digestSlot(now = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Athens', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(now);
+  const hour = Number(parts.find((part) => part.type === 'hour')?.value);
+  const minute = Number(parts.find((part) => part.type === 'minute')?.value);
+  const minutes = hour * 60 + minute;
+  for (const slot of DIGEST_SLOTS) {
+    const [slotHour, slotMinute] = slot.split(':').map(Number);
+    const diff = minutes - (slotHour * 60 + slotMinute);
+    if (diff >= 0 && diff < 25) return slot;
+  }
+  return null;
+}
+
+export function digestSelection(feed, state, now = new Date(), limit = 6) {
+  const check = validateFeed(feed);
+  if (check.errors.length) throw new Error(check.errors.join('; '));
+  const sent = state?.sent && typeof state.sent === 'object' ? state.sent : {};
+  const importantIds = new Set(telegramCandidates(feed.posts, { sent: {} }, now).map((post) => post.id));
+  return feed.posts
+    .filter((post) => post.telegram === true && !importantIds.has(post.id) && !sent[post.id])
+    .filter((post) => {
+      const ageDays = (now - Date.parse(post.publishedAt)) / 86400000;
+      return (ageDays >= -1 && ageDays <= 21) || isOngoing(post, now);
+    })
+    .sort((a, b) => Date.parse(a.publishedAt) - Date.parse(b.publishedAt))
+    .slice(0, limit);
+}
+
+export function digestText(posts, slot = '') {
+  const lines = [`🗞 <b>Ροή ΕΚΑΒ Σπουδή — σύνοψη${slot ? ` ${slot}` : ''}</b>`];
+  for (const group of TOPIC_GROUPS) {
+    const items = posts.filter((post) => group.topics.includes(post.topic));
+    if (!items.length) continue;
+    lines.push('', `<b>${group.label.replaceAll('&', '&amp;')}</b>`);
+    for (const post of items) lines.push('', telegramText(post));
+  }
+  const rest = posts.filter((post) => !topicGroup(post.topic));
+  for (const post of rest) lines.push('', telegramText(post));
+  return lines.join('\n').slice(0, 4096);
+}

@@ -164,3 +164,18 @@ test('liveSections: today events, upcoming soonest first', async () => {
   assert.equal(weatherLabel(63), 'Βροχή');
   assert.equal(weatherLabel(95), 'Καταιγίδα');
 });
+test('digest waits for the summary slots and skips important or sent posts', async () => {
+  const { digestSelection, digestText, digestSlot } = await import('./enimerosi-core.mjs');
+  const feed = { posts: [
+    post({ id: 'normal', telegram: true }),
+    post({ id: 'important', telegram: true, importance: 'high' }),
+    post({ id: 'already', telegram: true }),
+    post({ id: 'web-only', telegram: false }),
+  ] };
+  const picked = digestSelection(feed, { sent: { already: {} } }, NOW);
+  assert.deepEqual(picked.map((item) => item.id), ['normal']);
+  assert.match(digestText(picked, '10:00'), /σύνοψη 10:00/);
+  assert.equal(digestSlot(new Date('2026-12-14T10:05:00+02:00')), '10:00');
+  assert.equal(digestSlot(new Date('2026-12-14T17:40:00+02:00')), '17:30');
+  assert.equal(digestSlot(new Date('2026-12-14T12:00:00+02:00')), null);
+});

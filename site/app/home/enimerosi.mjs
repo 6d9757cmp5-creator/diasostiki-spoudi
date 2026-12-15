@@ -1,4 +1,4 @@
-import { ENIMEROSI_KINDS, TOPIC_GROUPS, filterPosts, iconForPost, isPinned, rankPosts, relativeTime, validateFeed } from './enimerosi-core.mjs?v=2';
+import { TOPIC_GROUPS, filterPosts, iconForPost, isPinned, rankPosts, relativeTime, validateFeed } from './enimerosi-core.mjs?v=2';
 
 /* «Ροή» (final plan, step 1): Muse-Feed card — one icon on the left (topic
    override, else kind), topic, title, summary, visible source, image where
@@ -6,17 +6,17 @@ import { ENIMEROSI_KINDS, TOPIC_GROUPS, filterPosts, iconForPost, isPinned, rank
    groups filter the 89 topics and search is accent-insensitive. Hearts are
    group likes: only an anonymous total per post is kept server-side (one
    per device) and the common order follows it; the number is never shown. */
-const ICON_PATHS = {
-  announcement: '<path d="m3 11 18-5v12L3 13v-2Z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
-  news: '<path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0V9"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8z"/>',
-  lesson: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
-  book: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
-  question: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
-  event: '<path d="M8 2v4M16 2v4"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18"/>',
-  protocol: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15l2 2 4-4"/>',
-  story: '<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3.4 1-4.5 2.5C10.9 4 9.3 3 7.5 3A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>',
-  heart: '<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3.4 1-4.5 2.5C10.9 4 9.3 3 7.5 3A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>',
-  drug: '<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/>',
+const ICONS = {
+  news: '<path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 8h3v9a2 2 0 0 1-2 2"/><path d="M7 9h7M7 13h7M7 17h4"/>',
+  event: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  protocol: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 2 2 3-3M3 12l2 2 3-3M3 18l2 2 3-3"/>',
+  drug: '<rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-45 12 12)"/><path d="m8.5 8.5 7 7"/>',
+  question: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.4 2.3c-.8.3-.9 1-.9 1.7"/><path d="M12 17h.01"/>',
+  lesson: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
+  book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
+  announcement: '<path d="m3 11 14-5v12L3 13z"/><path d="M7 13v5a2 2 0 0 0 4 0v-4"/>',
+  diagram: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  heart: '<path d="M12 20.5S4 15.5 4 9.8A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8c0 5.7-8 10.7-8 10.7z"/>',
   zap: '<path d="M13 2 4 14h6l-1 8 9-12h-6z"/>',
   bandage: '<rect x="2" y="8" width="20" height="8" rx="4" transform="rotate(-45 12 12)"/><path d="M12 10h.01M10 12h.01M14 12h.01M12 14h.01"/>',
   baby: '<circle cx="12" cy="13" r="7"/><path d="M12 6c0-2 2-3 3-2"/><path d="M9.5 13h.01M14.5 13h.01M10 16c.7.6 3.3.6 4 0"/>',
@@ -35,36 +35,39 @@ const ICON_PATHS = {
   droplet: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
   virus: '<circle cx="12" cy="12" r="5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5M4.9 4.9l3.6 3.6M15.5 15.5l3.6 3.6M19.1 4.9l-3.6 3.6M8.5 15.5l-3.6 3.6"/>',
 };
-const PIN_PATH = '<path d="M12 17v5"/><path d="M9 3h6l1 7 3 3H5l3-3z"/>';
-const INFO_PATH = '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>';
-const SHARE_PATH = '<circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="m8.7 10.7 6.6-3.4M8.7 13.3l6.6 3.4"/>';
+const HEART = '<path d="M12 20.5S4 15.5 4 9.8A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8c0 5.7-8 10.7-8 10.7z"/>';
+const PIN = '<path d="M9 4h6l-1 7 3 3H7l3-3z"/><path d="M12 14v7"/>';
+const INFO = '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>';
+const SHARE = '<circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="m8.7 10.7 6.6-3.4M8.7 13.3l6.6 3.4"/>';
 const LIKES_URL = 'https://ekab-spoudi-answer-grader.6d9757cmp5.workers.dev/enimerosi/likes';
 const DEVICE_KEY = 'ekab.enimerosi.device.v1';
 const LIKED_KEY = 'ekab.enimerosi.liked.v1';
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function icon(paths) {
-  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
 }
 
+const store = {
+  get(key) { try { return localStorage.getItem(key); } catch { return null; } },
+  set(key, value) { try { localStorage.setItem(key, value); } catch { /* private mode */ } },
+};
+
 function deviceId() {
-  try {
-    let id = localStorage.getItem(DEVICE_KEY);
-    if (!id) {
-      id = (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`).slice(0, 64);
-      localStorage.setItem(DEVICE_KEY, id);
-    }
-    return id;
-  } catch {
-    return 'anonymous-device';
+  let id = store.get(DEVICE_KEY);
+  if (!id || !UUID.test(id)) {
+    id = crypto.randomUUID();
+    store.set(DEVICE_KEY, id);
   }
+  return id;
 }
 
 function likedSet() {
-  try { return new Set(JSON.parse(localStorage.getItem(LIKED_KEY) || '[]')); } catch { return new Set(); }
+  try { return new Set(JSON.parse(store.get(LIKED_KEY) || '[]')); } catch { return new Set(); }
 }
 
 function saveLiked(set) {
-  try { localStorage.setItem(LIKED_KEY, JSON.stringify([...set].slice(-500))); } catch { /* private mode */ }
+  store.set(LIKED_KEY, JSON.stringify([...set].slice(-500)));
 }
 
 async function fetchLikes() {
@@ -73,9 +76,7 @@ async function fetchLikes() {
     if (!response.ok) return {};
     const data = await response.json();
     return data && typeof data.likes === 'object' ? data.likes : {};
-  } catch {
-    return {};
-  }
+  } catch { return {}; }
 }
 
 async function sendLike(postId, liked) {
@@ -83,14 +84,32 @@ async function sendLike(postId, liked) {
     const response = await fetch(LIKES_URL, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ postId, device: deviceId(), liked }),
+      body: JSON.stringify({ postId, device: deviceId(), action: liked ? 'like' : 'unlike' }),
     });
     if (!response.ok) return null;
     const data = await response.json();
-    return typeof data.total === 'number' ? data.total : null;
-  } catch {
-    return null;
-  }
+    return typeof data.total === 'number' ? { status: data.status, total: data.total } : null;
+  } catch { return null; }
+}
+
+/* The summary may end with «{source}» where the source name belongs; it
+   becomes a link, and the full source also sits on its own visible line. */
+function textWithSource(post) {
+  const paragraph = document.createElement('p');
+  paragraph.className = 'enimerosi-text';
+  const parts = post.text.split('{source}');
+  parts.forEach((part, index) => {
+    if (part) paragraph.append(part);
+    if (index < parts.length - 1) {
+      const link = document.createElement('a');
+      link.href = post.source.url;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.textContent = post.source.name;
+      paragraph.append(link);
+    }
+  });
+  return paragraph;
 }
 
 function card(post, { liked }) {
@@ -101,8 +120,8 @@ function card(post, { liked }) {
   const top = document.createElement('div');
   top.className = 'enimerosi-card-top';
   const iconBox = document.createElement('span');
-  iconBox.className = 'enimerosi-kind-icon';
-  iconBox.innerHTML = icon(ICON_PATHS[iconForPost(post)] || ICON_PATHS.news);
+  iconBox.className = 'enimerosi-icon';
+  iconBox.innerHTML = icon(ICONS[iconForPost(post)] || ICONS.news);
   const topic = document.createElement('span');
   topic.className = 'enimerosi-topic';
   topic.textContent = post.topic;
@@ -111,22 +130,19 @@ function card(post, { liked }) {
     const pin = document.createElement('span');
     pin.className = 'enimerosi-pin';
     pin.title = 'Σημαντικό';
-    pin.innerHTML = icon(PIN_PATH);
+    pin.innerHTML = icon(PIN);
     top.append(pin);
   }
 
   const title = document.createElement('h3');
   title.textContent = post.title;
-  const text = document.createElement('p');
-  text.className = 'enimerosi-text';
-  text.textContent = post.text;
-  article.append(top, title, text);
+  article.append(top, title, textWithSource(post));
 
   if (post.image) {
     const figure = document.createElement('figure');
-    figure.className = 'enimerosi-image';
+    figure.className = 'enimerosi-figure';
     const img = document.createElement('img');
-    img.src = post.image.src;
+    img.src = post.image.url;
     img.alt = post.image.alt;
     img.loading = 'lazy';
     figure.append(img);
@@ -141,15 +157,14 @@ function card(post, { liked }) {
   if (post.detail) {
     const detail = document.createElement('p');
     detail.className = 'enimerosi-detail';
-    const label = document.createElement('span');
-    label.textContent = post.detail.label;
     const value = document.createElement('b');
     value.textContent = post.detail.value;
-    detail.append(label, value);
+    const label = document.createElement('span');
+    label.textContent = post.detail.label;
+    detail.append(value, label);
     article.append(detail);
   }
 
-  /* The source is always visible on the card, not hidden behind the ⓘ. */
   const sourceLine = document.createElement('p');
   sourceLine.className = 'enimerosi-source-line';
   const sourceLink = document.createElement('a');
@@ -168,7 +183,7 @@ function card(post, { liked }) {
   heart.dataset.like = post.id;
   heart.setAttribute('aria-pressed', String(liked));
   heart.setAttribute('aria-label', `${liked ? 'Αφαίρεση καρδιάς' : 'Καρδιά'}: ${post.title}`);
-  heart.innerHTML = icon(ICON_PATHS.story);
+  heart.innerHTML = icon(HEART);
   actions.append(heart);
 
   if (post.action) {
@@ -184,7 +199,7 @@ function card(post, { liked }) {
   share.className = 'enimerosi-share';
   share.dataset.share = post.id;
   share.setAttribute('aria-label', `Κοινοποίηση: ${post.title}`);
-  share.innerHTML = `${icon(SHARE_PATH)}<span>Κοινοποίηση</span>`;
+  share.innerHTML = `${icon(SHARE)}<span>Κοινοποίηση</span>`;
   actions.append(share);
 
   const time = document.createElement('time');
@@ -196,7 +211,7 @@ function card(post, { liked }) {
   info.className = 'enimerosi-info';
   info.dataset.info = post.id;
   info.setAttribute('aria-label', 'Πληροφορίες πηγής');
-  info.innerHTML = icon(INFO_PATH);
+  info.innerHTML = icon(INFO);
   actions.append(time, info);
   article.append(actions);
 
@@ -259,6 +274,8 @@ export async function bootEnimerosi() {
   list.before(tools);
 
   const render = () => {
+    const focusedId = document.activeElement?.closest?.('[data-post]')?.dataset.post;
+    const scrollTop = list.scrollTop;
     const visible = filterPosts(rankPosts(posts, likes), { group, query });
     if (!visible.length) {
       const empty = document.createElement('p');
@@ -270,6 +287,8 @@ export async function bootEnimerosi() {
       return;
     }
     list.replaceChildren(...visible.map((post) => card(post, { liked: liked.has(post.id) })));
+    list.scrollTop = scrollTop;
+    if (focusedId) list.querySelector(`[data-post="${CSS.escape(focusedId)}"] [data-like]`)?.focus({ preventScroll: true });
   };
 
   tools.addEventListener('input', (event) => {
@@ -293,7 +312,8 @@ export async function bootEnimerosi() {
       const post = posts.find((item) => item.id === shareButton.dataset.share);
       if (!post) return;
       const url = `${location.origin}${location.pathname}#enimerosi`;
-      const shareData = { title: post.title, text: `${post.title} — ${post.text} (Πηγή: ${post.source.name})`, url };
+      const text = post.text.replace('{source}', post.source.name);
+      const shareData = { title: post.title, text: `${post.title} — ${text} (Πηγή: ${post.source.name})`, url };
       try {
         if (navigator.share) { await navigator.share(shareData); return; }
         await navigator.clipboard.writeText(`${shareData.text} ${url}`);
@@ -315,18 +335,23 @@ export async function bootEnimerosi() {
     saveLiked(liked);
     button.classList.toggle('is-liked', nowLiked);
     button.setAttribute('aria-pressed', String(nowLiked));
-    const total = await sendLike(postId, nowLiked);
-    if (total !== null) likes[postId] = total;
+    const result = await sendLike(postId, nowLiked);
+    if (result) {
+      likes[postId] = result.total;
+      if (result.status === 'liked') liked.add(postId);
+      if (result.status === 'unliked') liked.delete(postId);
+      saveLiked(liked);
+    }
   });
 
-  const previewButton = root.querySelector('[data-enimerosi-preview-open]');
+  const openButton = root.querySelector('[data-enimerosi-open]');
   const closeButton = root.querySelector('[data-enimerosi-close]');
   const setOpen = (open) => {
     if (open) root.dataset.open = 'true'; else delete root.dataset.open;
     document.body.classList.toggle('enimerosi-lock', open);
-    if (open) closeButton?.focus(); else previewButton?.focus();
+    if (open) closeButton?.focus(); else openButton?.focus();
   };
-  previewButton?.addEventListener('click', () => setOpen(true));
+  openButton?.addEventListener('click', () => setOpen(true));
   closeButton?.addEventListener('click', () => setOpen(false));
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && root.dataset.open) setOpen(false);
@@ -353,4 +378,4 @@ export async function bootEnimerosi() {
   }
 }
 
-void ENIMEROSI_KINDS;
+if (typeof document !== 'undefined') bootEnimerosi();

@@ -418,11 +418,23 @@ export const TOPIC_DESCRIPTIONS = Object.freeze({
 
 function api(token) {
   return async (method, body = {}) => {
-    const r = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(body),
-    });
+    // A single network hiccup («fetch failed», 15/12/2026 scheduled run) must
+    // not lose the whole post: retry the request itself a few times. An
+    // answer from Telegram (even an error) is never retried here.
+    let r;
+    for (let attempt = 1; ; attempt++) {
+      try {
+        r = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        break;
+      } catch (error) {
+        if (attempt >= 3) throw error;
+        await new Promise(resolve => setTimeout(resolve, attempt * 3000));
+      }
+    }
     const out = await r.json().catch(() => ({}));
     // The description never contains the token, so it is safe to print.
     if (!out.ok) throw new Error(`${method}: ${out.error_code || r.status} ${out.description || 'no description'}`);

@@ -1,7 +1,7 @@
 // What the bot replies to a Telegram command, checked without any network call.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { commandReply, replyPayload, welcomePayload, moderationAction, penaltyFor, commandToTidy, SITE, GROUP_ANONYMOUS_BOT_ID, findTerms, termReply, termQuery, inlineResults} from './telegram-bot.mjs';
+import { commandReply, replyPayload, welcomePayload, moderationAction, penaltyFor, commandToTidy, SITE, GROUP_ANONYMOUS_BOT_ID, findTerms, termReply, termQuery, inlineResults, feedQuery, feedReply} from './telegram-bot.mjs';
 
 test('commandReply answers the three known commands', () => {
   assert.ok(commandReply('/site').includes(SITE), 'the site command links the app');
@@ -235,4 +235,28 @@ test('a report about another question or chapter is never taken for the same one
   const { reportWords, findSimilarReport } = await import('./telegram-bot.mjs');
   const recent = [{ issue: 7, words: reportWords('Κεφάλαιο 3, ερώτηση 12: η σωστή απάντηση είναι η Β') }];
   assert.equal(findSimilarReport(recent, reportWords('Κεφάλαιο 4, ερώτηση 7: η σωστή απάντηση είναι η Β')), null);
+});
+test('feed commands are recognised, with the word only on /thema', () => {
+  assert.deepEqual(feedQuery('/nea'), { cmd: 'nea', arg: '' });
+  assert.deepEqual(feedQuery('/ektakta@ekab_spoudi_bot'), { cmd: 'ektakta', arg: '' });
+  assert.deepEqual(feedQuery('/thema ΚΑΡΠΑ'), { cmd: 'thema', arg: 'ΚΑΡΠΑ' });
+  assert.equal(feedQuery('/nea extra'), null);
+  assert.equal(feedQuery('/thema@other_bot ΚΑΡΠΑ'), null);
+  assert.equal(feedQuery('/help'), null);
+});
+
+test('feed replies summarise the day, keep only urgent items, and search the feed', () => {
+  const posts = [
+    { title: 'Σεμινάριο ΚΑΡΠΑ', topic: 'Εκπαίδευση', kind: 'seminar', source: 'ΕΚΑΒ', sourceUrl: 'https://example.com/karpa', publishedAt: '2026-12-13T10:00:00+02:00', importance: 'normal', text: 'Πρακτική ΚΑΡΠΑ' },
+    { title: 'Προκήρυξη επικουρικού', topic: 'Προσλήψεις / ΑΣΕΠ', kind: 'announcement', source: 'ΑΣΕΠ', sourceUrl: 'https://example.com/asep', publishedAt: '2026-12-13T09:00:00+02:00', importance: 'normal', pinReason: 'ekab-proclamation', text: 'Θέσεις' },
+    { title: 'Παλιό νέο', topic: 'Εκπαίδευση', kind: 'news', source: 'ΕΚΑΒ', publishedAt: '2026-12-10T09:00:00+02:00', importance: 'normal', text: 'Παλιό' },
+  ];
+  const now = new Date('2026-12-15T01:00:00+02:00');
+  const nea = feedReply(posts, feedQuery('/nea'), now);
+  assert.ok(nea.includes('2026-12-13') && nea.includes('Σεμινάριο ΚΑΡΠΑ') && !nea.includes('Παλιό νέο'));
+  const ektakta = feedReply(posts, feedQuery('/ektakta'), now);
+  assert.ok(ektakta.includes('Προκήρυξη επικουρικού') && !ektakta.includes('Σεμινάριο ΚΑΡΠΑ'));
+  const thema = feedReply(posts, feedQuery('/thema καρπα'), now);
+  assert.ok(thema.includes('Σεμινάριο ΚΑΡΠΑ') && !thema.includes('Προκήρυξη'));
+  assert.ok(feedReply(posts, feedQuery('/thema'), now).includes('/thema ΚΑΡΠΑ'));
 });

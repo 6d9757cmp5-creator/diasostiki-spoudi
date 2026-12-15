@@ -392,7 +392,7 @@ export function digestSelection(feed, state, now = new Date(), limit = 6) {
   const check = validateFeed(feed);
   if (check.errors.length) throw new Error(check.errors.join('; '));
   const sent = state?.sent && typeof state.sent === 'object' ? state.sent : {};
-  const importantIds = new Set(telegramCandidates(feed, { sent: {} }, now).map((post) => post.id));
+  const importantIds = new Set(telegramCandidates(feed.posts, { sent: {} }, now).map((post) => post.id));
   return feed.posts
     .filter((post) => post.telegram === true && !importantIds.has(post.id) && !sent[post.id])
     .filter((post) => {

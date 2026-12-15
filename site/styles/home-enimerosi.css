@@ -124,8 +124,7 @@
 .enimerosi-chip.is-active{background:#0b3d91;border-color:#0b3d91;color:#fff}
 /* Live menu/sections + personal weather, same column, one scroll. */
 .enimerosi-live{margin:0 16px 12px;display:grid;gap:12px}
-.enimerosi-menu{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
-.enimerosi-menu::-webkit-scrollbar{display:none}
+.enimerosi-menu{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:2px}
 .enimerosi-menu button{flex:0 0 auto;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--raise);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .enimerosi-sections{display:grid;gap:12px}
 .enimerosi-section,.enimerosi-weather{border:1px solid var(--line);border-radius:var(--radius);background:var(--raise);padding:14px 16px}

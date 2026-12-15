@@ -44,7 +44,7 @@ Prep for the EOPPEP exams and skills practice.</p>
 > [!NOTE]
 > **Radio for everyone.** Talk to other users like on a real radio: hold and talk. Free, with public channels, a private channel with a code and a pseudonym instead of your name. It also shows how many people are "on shift" in each area.
 >
-> **In development: International standard.** A full paramedic curriculum at international level, in Greek and free. [See where it stands](https://6d9757cmp5-creator.github.io/ekab-spoudi/global-standard.html) · [why we are building it](#faq)
+> **International standard.** A full paramedic curriculum at international level, in Greek and free. [Open the curriculum](https://6d9757cmp5-creator.github.io/ekab-spoudi/global-standard.html) · [why we are building it](#faq)
 
 <details>
 <summary><strong>What else is inside…</strong></summary>
@@ -74,7 +74,7 @@ Prep for the EOPPEP exams and skills practice.</p>
 | Grading of written answers | **With AI and an explanation** | — | — | — |
 | SAEK theory | **20 lessons** | ✓ | — | — |
 | ECG and auscultation labs | ✓ | — | — | — |
-| International paramedic curriculum | **In development** | — | — | Questions only |
+| International paramedic curriculum | **34 units** | — | — | Questions only |
 | Radio between users | **Free, push-to-talk** | — | — | — |
 | In Greek | ✓ | ✓ | ✓ | English only |
 | Community | **Telegram group** | — | — | — |
@@ -215,7 +215,7 @@ No. It is an independent study aid. It does not replace official protocols or cl
 <details>
 <summary><strong>What is the International standard?</strong></summary>
 <br>
-In many countries paramedics study at university. Our goal is the same knowledge in Greek, for free: a full paramedic curriculum, step by step from the basics to specialisation, with a source for every lesson. That way anyone who wants to go beyond the SAEK and EOPPEP material has somewhere to continue. The section is in development and keeps growing. <a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/global-standard.html">See it</a>.
+In many countries paramedics study at university. The International standard brings that knowledge together in Greek, for free: 34 units from basic sciences to advanced specialisations, with theory, clinical reasoning, protocols, skills, OSCE and assessment. It gives anyone who wants to go beyond SAEK and EOPPEP material an organised route to continue. <a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/global-standard.html">Open it</a>.
 </details>
 
 <details>

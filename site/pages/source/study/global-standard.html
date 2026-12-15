@@ -21,9 +21,8 @@ permalink: /global-standard.html
 <main class="b-main" id="main">
  <div class="b-wrap">
   <h1 id="gsTitle">Διεθνές πρότυπο</h1>
-  <p class="gs-info">Δοκιμαστική ενότητα. Διεθνές εκπαιδευτικό υλικό διασώστη — μαθήματα, κλινικά πρωτόκολλα και ερωτήσεις από διεθνή πρότυπα (NREMT, JRCALC, ERC, AMLS/PHTLS).</p>
+  <p class="gs-info">Διεθνές εκπαιδευτικό πρόγραμμα paramedic — μαθήματα, κλινικά πρωτόκολλα και ερωτήσεις οργανωμένα σύμφωνα με διεθνή πρότυπα (NREMT, JRCALC, ERC, AMLS/PHTLS).</p>
   <p class="gs-info">Εύρος αρμοδιοτήτων: αντικατοπτρίζει τον διεθνή ρόλο του paramedic. Πολλές πράξεις (RSI, χειρουργική κρικοθυρεοτομή, θωρακοστομία, εγχύσεις αγγειοσυσπαστικών, προϊόντα αίματος) ξεπερνούν τις αρμοδιότητες του Έλληνα διασώστη ΕΚΑΒ. Είναι για γνώση, όχι για εφαρμογή εκτός ορίων.</p>
-  <p class="gs-info">Υπό έλεγχο: δεν έχει περάσει ακόμη τον ανεξάρτητο εκπαιδευτικό και επιστημονικό έλεγχο της εφαρμογής. Είναι υλικό μελέτης, όχι κλινική οδηγία, και δεν αντικαθιστά τα επίσημα πρωτόκολλα του ΕΚΑΒ.</p>
   <div class="b-seg" role="tablist" aria-label="Ενότητες">
    <button type="button" role="tab" id="tab-learn" aria-controls="learn" aria-selected="true">Μαθήματα</button>
    <button type="button" role="tab" id="tab-exam" aria-controls="exam" aria-selected="false">Ερωτήσεις</button>
@@ -91,11 +90,11 @@ function showTab(id,push){
  if(push){const u=new URL(location.href);u.searchParams.set('view',id);if(id!=='learn')u.hash='';history.replaceState(null,'',u)}
 }
 
-/* ---- AI grading is the basic engine but CLOSED while beta. Flip to true only post-beta
+/* ---- AI grading is the basic engine but currently unavailable. Enable only after the
    (AGENTS §4 + build-rules §9) once ai-grading-client is wired. On any failure or missing
    quota, gradeWithAI rejects and the open-question flow falls back to the rubric. ---- */
 const GS_AI_GRADING=false;
-function gradeWithAI(q,text){return Promise.reject(new Error('ai-grading closed while beta'));}
+function gradeWithAI(q,text){return Promise.reject(new Error('ai-grading unavailable'));}
 
 function ctxEl(q){
  const ctx=document.createElement('div');ctx.className='gs-ctx';
@@ -420,7 +419,7 @@ function renderReader(id){
   nextBox.append(tools);
  }
  drawNext();
- const note=document.createElement('p');note.className='gs-note';note.textContent='Beta υλικό, υπό έλεγχο. Διεθνές εύρος: περιλαμβάνει πράξεις εκτός αρμοδιοτήτων Έλληνα διασώστη. Δεν αντικαθιστά τα επίσημα πρωτόκολλα του ΕΚΑΒ.';
+ const note=document.createElement('p');note.className='gs-note';note.textContent='Το διεθνές εύρος περιλαμβάνει πράξεις εκτός αρμοδιοτήτων Έλληνα διασώστη. Η εφαρμογή στην πράξη γίνεται μόνο σύμφωνα με τα ισχύοντα επίσημα πρωτόκολλα και τα όρια αρμοδιότητας του ΕΚΑΒ.';
  root.append(back,art,nextBox,note);window.scrollTo(0,0);
 }
 function routeLearn(){const id=location.hash.slice(1);if(id&&findLesson(id))renderReader(id);else renderLearnList()}
@@ -438,7 +437,7 @@ function renderExamPicker(){
   grid.append(a);
  });
  root.append(grid);
- const note=document.createElement('p');note.className='gs-note';note.textContent='Beta υλικό, υπό έλεγχο. Διεθνή σενάρια με πράξεις εκτός αρμοδιοτήτων Έλληνα διασώστη. Για γνώση, όχι κλινική οδηγία.';
+ const note=document.createElement('p');note.className='gs-note';note.textContent='Τα διεθνή σενάρια περιλαμβάνουν πράξεις εκτός αρμοδιοτήτων Έλληνα διασώστη. Η εφαρμογή στην πράξη γίνεται μόνο σύμφωνα με τα ισχύοντα επίσημα πρωτόκολλα και τα όρια αρμοδιότητας του ΕΚΑΒ.';
  root.append(note);
 }
 function startExam(ex){

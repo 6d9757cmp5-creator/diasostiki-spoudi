@@ -399,8 +399,11 @@ function renderReader(id){
  wireSkillPortfolio(art,l);
  if(l.quiz&&l.quiz.length){
   const qh=document.createElement('p');qh.className='gs-h3';qh.textContent='Έλεγξε τον εαυτό σου';art.append(qh);
-  const qroot=document.createElement('div');art.append(qroot);
-  runQuiz(qroot,l.quiz,{scrollTop:false,group:lv.title,onComplete:ok=>{if(ok&&!gsPassed(l.id))gsRecord('done.'+l.id,true,lv.title);drawNext();}});
+  const qroot=document.createElement('div');qroot.id=`gs-assessment-${l.id}`;art.append(qroot);
+  runQuiz(qroot,l.quiz,{scrollTop:false,group:lv.title,onComplete:ok=>{
+   if(ok&&!gsPassed(l.id))gsRecord('done.'+l.id,true,lv.title);
+   drawNext();
+  }});
  }
  /* Next step under the lesson: the next lesson of the level, or the level's set after the last one. */
  const nextBox=document.createElement('div');nextBox.className='gs-next';
@@ -414,8 +417,13 @@ function renderReader(id){
   if(nl)nextBox.append(stepLink({kind:'lesson',l:nl,no:lessonNo(lv,li+1)}));
   else{const ex=examOf(lv.key);if(ex)nextBox.append(stepLink({kind:'exam',ex,label:isNum(lv.key)?'Τεστ επιπέδου '+lv.key:'Τεστ εξειδίκευσης'}));}
   const lnk=nextBox.querySelector('.gs-go');if(lnk&&nl)lnk.textContent=`Επόμενο: ${lessonNo(lv,li+1)} ${nl.title}`;
+  const spacedId=`gs-spaced-${l.id}`;
+  const assessmentId=`gs-assessment-${l.id}`;
+  const spaced=document.createElement('details');spaced.className='gs-subsection gs-lesson-tool';spaced.id=spacedId;
+  spaced.innerHTML='<summary>Κατανεμημένη επανάληψη του μαθήματος</summary><div class="gs-card"><p>Η επανάληψη αφορά μόνο αυτό το μάθημα — όχι το γενικό ημερολόγιο εξετάσεων.</p><ol class="gs-steps"><li>Σήμερα: ξαναδές τη θεωρία και το πρωτόκολλο.</li><li>Σε 1 ημέρα: απάντησε ξανά στο assessment.</li><li>Σε 3 ημέρες: επανάλαβε τα κρίσιμα σημεία.</li><li>Σε 7 και 14 ημέρες: κάνε τελικό recall.</li></ol></div>';
+  nextBox.append(spaced);
   const tools=document.createElement('div');tools.className='gs-study-tools';
-  tools.innerHTML='<p class="gs-panel-title">Μετά το μάθημα</p><div class="gs-tool-links"><a class="b-btn ghost" href="study-plan.html">Κατανεμημένη επανάληψη</a><a class="b-btn ghost" href="practice.html">Remediation και εξάσκηση</a><a class="b-btn ghost" href="progress-v6.html">Portfolio δεξιοτήτων</a></div>';
+  tools.innerHTML=`<p class="gs-panel-title">Μετά το μάθημα</p><div class="gs-tool-links"><a class="b-btn ghost" href="#${spacedId}">Κατανεμημένη επανάληψη μαθήματος</a><a class="b-btn ghost" href="#${assessmentId}">Remediation και εξέταση μαθήματος</a><a class="b-btn ghost" href="progress-v6.html">Portfolio δεξιοτήτων</a></div>`;
   nextBox.append(tools);
  }
  drawNext();

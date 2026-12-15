@@ -408,7 +408,7 @@ export function digestText(posts, slot = '') {
   for (const group of TOPIC_GROUPS) {
     const items = posts.filter((post) => group.topics.includes(post.topic));
     if (!items.length) continue;
-    lines.push('', `<b>${escapeHtml(group.label)}</b>`);
+    lines.push('', `<b>${group.label.replaceAll('&', '&amp;')}</b>`);
     for (const post of items) lines.push('', telegramText(post));
   }
   const rest = posts.filter((post) => !topicGroup(post.topic));

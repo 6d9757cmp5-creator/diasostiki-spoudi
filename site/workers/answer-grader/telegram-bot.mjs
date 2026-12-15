@@ -29,7 +29,7 @@ export const REPLIES = Object.freeze({
     '/oros και μια λέξη: μετάφραση ιατρικού όρου\n' +
     '/exams ημερομηνίες εξετάσεων\n' +
     '/ask πώς γράφεις μια απορία\n' +
-    '/lathos και τι είδες: αναφορά λάθους στην ύλη ή στην εφαρμογή',
+    '/lathos και τι είδες: αναφορά λάθους στην ύλη ή στην εφαρμογή\n' + '/nea σύνοψη ημέρας από τη Ροή\n' + '/ektakta έκτακτα και προκηρύξεις από τη Ροή\n' + '/thema και μια λέξη: αναζήτηση στη Ροή',
   exams: 'Οι ημερομηνίες εξετάσεων ΕΟΠΠΕΠ ανακοινώνονται από τον επίσημο φορέα. Θα τις βρεις στις Εξετάσεις / Πρακτικές, όταν επιβεβαιωθούν.',
   app: `Η εφαρμογή ανοίγει εδώ μέσα, χωρίς να φύγεις από το Telegram: ${APP_LINK}\nΌ,τι έχει και η σελίδα: μαθήματα, εξάσκηση ΕΟΠΠΕΠ, λεξικό όρων.`,
   ask: 'Για να πάρεις γρήγορη απάντηση, γράψε στις Απορίες:\n' +
@@ -305,4 +305,62 @@ export function inlineResults(items, query, limit = TERM_LIMIT) {
       input_message_content: { message_text: `${entry.en} — ${greek}\n\nΑπό το λεξικό της ΕΚΑΒ Σπουδή. Δεν είναι κλινική οδηγία.` },
     };
   });
+}
+/* Feed commands: /nea, /ektakta, /thema read the same posts.json the site publishes. */export const FEED_URL = `${SITE}content/enimerosi/posts.json`;
+export const FEED_LIMIT = 5;
+
+/** The feed command in a message, or null. /thema keeps its word; the other two take no argument. */
+export function feedQuery(text) {
+  const m = /^\/(nea|ektakta|thema)(?:@([a-z0-9_]+))?(?:\s+([\s\S]{1,80}))?$/i.exec(String(text ?? '').trim());
+  if (!m) return null;
+  if (m[2] && m[2].toLowerCase() !== 'ekab_spoudi_bot') return null;
+  const arg = String(m[3] ?? '').trim();
+  if (m[1].toLowerCase() !== 'thema' && arg) return null;
+  return { cmd: m[1].toLowerCase(), arg };
+}
+function feedDay(value) {
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return '';
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Athens', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+}
+
+function feedLine(post) {
+  const day = feedDay(post.publishedAt);
+  const head = `• ${String(post.title ?? '').trim()}${day ? ` (${day})` : ''}`;
+  const topic = String(post.topic ?? '').trim();
+  const source = String(post.source ?? '').trim();
+  const url = String(post.sourceUrl ?? '').trim();
+  return [head, topic ? `  ${topic}` : '', source ? `  Πηγή: ${source}` : '', url ? `  ${url}` : ''].filter(Boolean).join('\n');
+}
+
+function isUrgent(post) {
+  const topic = foldTerm(post.topic);
+  return post.importance === 'sos' || post.pinReason === 'sos' || post.pinReason === 'ekab-proclamation' || post.pinReason === 'deadline' || topic.includes('προσληψ') || topic.includes('ασεπ') || topic.includes('επικουρικ');
+}
+/** What /nea, /ektakta and /thema answer from the feed posts, newest first. */
+export function feedReply(posts, query, now = new Date()) {
+  const list = (Array.isArray(posts) ? posts : []).filter((p) => p && p.title).slice().sort((a, b) => String(b.publishedAt).localeCompare(String(a.publishedAt)));
+  const footer = `\n\nΌλη η Ροή: ${SITE}`;
+  if (query.cmd === 'thema') {
+    const word = foldTerm(query.arg);
+    if (word.length < 2) return 'Γράψε μια λέξη μετά την εντολή, π.χ. /thema ΚΑΡΠΑ';
+    const found = list.filter((p) => foldTerm([p.title, p.topic, p.kind, p.source, p.text].filter(Boolean).join(' ')).includes(word)).slice(0, FEED_LIMIT);
+    if (!found.length) return `Δεν βρήκα στη Ροή κάτι για «${query.arg}». Δοκίμασε άλλη λέξη ή δες τα νέα με /nea.`;
+    return `Στη Ροή για «${query.arg}»:\n\n${found.map(feedLine).join('\n\n')}${footer}`;
+  }
+  if (query.cmd === 'ektakta') {
+    const urgent = list.filter(isUrgent).slice(0, FEED_LIMIT);
+    if (!urgent.length) return `Δεν υπάρχουν έκτακτα ή προκηρύξεις στη Ροή αυτή τη στιγμή. Για τη σύνοψη της ημέρας γράψε /nea.${footer}`;
+    return `Έκτακτα και προκηρύξεις από τη Ροή:\n\n${urgent.map(feedLine).join('\n\n')}${footer}`;
+  }
+  const today = feedDay(now);
+  let day = today;
+  let todays = list.filter((p) => feedDay(p.publishedAt) === today);
+  if (!todays.length && list.length) {
+    day = feedDay(list[0].publishedAt);
+    todays = list.filter((p) => feedDay(p.publishedAt) === day);
+  }
+  if (!todays.length) return `Δεν υπάρχουν νέα στη Ροή αυτή τη στιγμή.${footer}`;
+  const label = day === today ? `Σύνοψη ημέρας (${day})` : `Σύνοψη ημέρας: σήμερα (${today}) δεν μπήκε νέο, αυτά είναι της τελευταίας ημέρας στη Ροή (${day})`;
+  return `${label}:\n\n${todays.slice(0, FEED_LIMIT).map(feedLine).join('\n\n')}${footer}`;
 }

@@ -16,7 +16,7 @@ export { SiteRatings };
 import { checkGradingHealth, readGradingHealth, mayRunGradingHealth } from './grading-health.mjs';
 import { replyPayload, welcomePayload, moderationAction, penaltyFor, WARNING, commandToTidy } from '../telegram-bot.mjs';
 import { verifyTelegramLogin, appwriteUserId, displayName } from '../telegram-login.mjs';
-import { termQuery, termReply, inlineResults, INLINE_CACHE_SECONDS, GROUP_ANONYMOUS_BOT_ID, privately } from '../telegram-bot.mjs';
+import { termQuery, termReply, feedQuery, feedReply, FEED_URL, inlineResults, INLINE_CACHE_SECONDS, GROUP_ANONYMOUS_BOT_ID, privately } from '../telegram-bot.mjs';
 import { reportQuery, reportWords, findSimilarReport, REPORT_MIN, REPORT_REPLIES } from '../telegram-bot.mjs';
 
 const gradingSamples = {
@@ -501,7 +501,7 @@ async fetch(request,env){
   }
 
   // /oros looks a term up in the app's own lexicon. Only the lexicon answers: the bot invents no translation.
-  const msg = update && update.message;
+  const msg = update && update.message; const feed = msg && !(msg.from && msg.from.is_bot && msg.from.id !== GROUP_ANONYMOUS_BOT_ID) ? feedQuery(msg.text) : null; if (feed) { const payload = { chat_id: msg.chat.id, text: feedReply(feed.cmd === 'thema' && !feed.arg ? [] : await feedPosts(), feed), reply_to_message_id: msg.message_id }; if (msg.is_topic_message && msg.message_thread_id) payload.message_thread_id = msg.message_thread_id; await tgSend(privately(payload, msg)); }
   const asked = msg && !(msg.from && msg.from.is_bot && msg.from.id !== GROUP_ANONYMOUS_BOT_ID) ? termQuery(msg.text) : null;
   if (asked !== null && asked !== undefined) {
    const payload = { chat_id: msg.chat.id, text: termReply(await lexiconItems(LEXICON_SITE), asked), reply_to_message_id: msg.message_id };
@@ -764,4 +764,16 @@ async function telegramReport(env,msg,text){
  let n=null;try{n=(await r.json()).number}catch{}
  if(n)await rememberReport(env,n,text);
  return n?REPORT_REPLIES.filed(n):REPORT_REPLIES.filed('—');
+}
+let feedCache = null;
+async function feedPosts() {
+  if (feedCache && Date.now() - feedCache.at < 300000) return feedCache.posts;
+  try {
+    const res = await fetch(FEED_URL, { cf: { cacheTtl: 300 } });
+    if (!res.ok) return feedCache ? feedCache.posts : [];
+    const data = await res.json();
+    const posts = Array.isArray(data && data.posts) ? data.posts : [];
+    feedCache = { at: Date.now(), posts };
+    return posts;
+  } catch { return feedCache ? feedCache.posts : []; }
 }

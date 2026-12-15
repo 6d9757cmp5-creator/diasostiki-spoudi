@@ -199,7 +199,7 @@ export function paramedicCard(p, width = 848, lang = 'el') {
     ['osce', en ? 'OSCE scenarios' : 'σενάρια OSCE'],
     ['sources', en ? 'sources' : 'πηγές'],
   ];
-  const cols = narrow ? 2 : 5, gap = narrow ? 10 : 12, tileH = 96;
+  const cols = narrow ? 2 : 5, gap = narrow ? 10 : 12, tileH = 104;
   const tileW = (width - pad * 2 - gap * (cols - 1)) / cols;
   const tilesTop = trackTop + rowsL * rowH + 8;
   const tileRows = Math.ceil(tilesDef.length / cols);
@@ -210,6 +210,8 @@ export function paramedicCard(p, width = 848, lang = 'el') {
     const y = tilesTop + r * (tileH + gap), cx = x + tileW / 2;
     return `<g class="tile" style="animation-delay:${(0.5 + i * 0.1).toFixed(2)}s">
     <rect x="${x}" y="${y}" width="${tileW}" height="${tileH}" rx="14" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+    <rect x="${x + 14}" y="${y + tileH - 16}" width="${tileW - 28}" height="4" rx="2" fill="#21262d"/>
+    <rect class="bar" x="${x + 14}" y="${y + tileH - 16}" width="${tileW - 28}" height="4" rx="2" fill="#3dfc8f" style="animation-delay:${(0.8 + i * 0.12).toFixed(2)}s"/>
     <text x="${cx}" y="${y + 50}" text-anchor="middle" font-size="${narrow ? 28 : 30}" font-weight="800" fill="#f0f6fc">${esc(p[key].toLocaleString('el-GR'))}</text>
     <text x="${cx}" y="${y + 74}" text-anchor="middle" font-size="13" fill="#c9d1d9">${esc(label)}</text>
   </g>`;
@@ -222,9 +224,11 @@ export function paramedicCard(p, width = 848, lang = 'el') {
   <style>
     .tile { opacity: 0; animation: up .7s ease-out forwards; }
     @keyframes up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    .bar { transform-box: fill-box; transform-origin: left center; transform: scaleX(0); animation: fill 1.4s cubic-bezier(.2,.8,.2,1) forwards; }
+    @keyframes fill { to { transform: scaleX(1); } }
     .live { animation: pulse 1.6s ease-in-out infinite; }
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
-    @media (prefers-reduced-motion: reduce) { .tile, .live { animation: none; opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .tile, .bar, .live { animation: none; opacity: 1; transform: none; } }
   </style>
   <rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="18" fill="none"/>
   <g font-family="${FONT}">

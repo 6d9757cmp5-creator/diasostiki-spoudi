@@ -66,6 +66,40 @@ A complete paramedic education programme, aligned with international and US EMS 
 
 <p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/global-standard.html"><picture><source media="(prefers-color-scheme: light) and (max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/paramedic-narrow-light-en.svg" /><source media="(prefers-color-scheme: light)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/paramedic-wide-light-en.svg" /><source media="(max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/paramedic-narrow-en.svg" /><img src="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/paramedic-wide-en.svg" width="100%" alt="International paramedic standard: levels, lessons, questions, OSCE scenarios and sources" /></picture></a></p>
 
+<details>
+<summary><strong>The six levels</strong></summary>
+<br>
+
+- **Level 1 · Foundations of Paramedic Science** (6 lessons)
+- **Level 2 · Clinical Assessment and EMS Practice** (6 lessons)
+- **Level 3 · Pharmacology & Dose Calculations** (4 lessons)
+- **Level 4 · Airway Management & Advanced Cardiology** (4 lessons)
+- **Level 5 · Trauma, Pediatrics, OB, Environmental, Special Populations & MCI** (9 lessons)
+- **Specialisation · Post-Graduate Specialist, Critical Care & Flight Paramedic** (5 lessons)
+
+</details>
+
+<details>
+<summary><strong>Standards and textbooks it follows</strong></summary>
+<br>
+
+- **Level 1:** Nancy Caroline 9th Ed. Ch. 6–11 · JRCALC Guidelines · BSc Paramedic Science (UK) · NREMT / NHTSA EMS Education Standards 2021 · ERC Guidelines 2025
+- **Level 2:** NREMT Paramedic Test Plan — Clinical Judgment · NHTSA EMS Education Standards · CAAHEP/CoAEMSP Paramedic Education Standards · JRCALC Guidelines · NICE diagnostic and clinical guidance
+- **Level 3:** NREMT Pharmacology · JRCALC Drug Formulary · ERC 2025
+- **Level 4:** Walls Manual 6th Ed. · ERC ALS 2025 · NREMT Psychomotor
+- **Level 5:** PHTLS 10th Ed. · ERC EPALS 2025 · JRCALC / NTSP / MIMMS
+- **Specialisation:** IBSC CCP-C · IBSC FP-C · ACEP POCUS · UK MSc APP / AU ECP · TCCC / CBRN
+
+**Textbooks**
+- Nancy Caroline’s Emergency Care in the Streets
+- JRCALC Clinical Guidelines (Pocket & Full Reference)
+- The Walls Manual of Emergency Airway Management
+- 12-Lead ECG: The Art of Interpretation
+- ERC Resuscitation Guidelines 2025 & ALS/EPALS Course Manuals
+- National EMS Education Standards & Paramedic Instructional Guidelines (2021)
+
+</details>
+
 ## Comparison
 
 <div align="center">

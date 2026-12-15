@@ -62,7 +62,7 @@ Prep for the EOPPEP exams and skills practice.</p>
 
 ## International standard
 
-A full paramedic curriculum in six levels, in Greek and free: theory, protocols, skills, OSCE scenarios and an exam at every level, with a source for every lesson.
+A complete paramedic education programme, aligned with international and US EMS standards, as educational content suitable for study. Six levels in Greek and free: theory, protocols, skills, OSCE scenarios and an exam at every level.
 
 <p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/global-standard.html"><picture><source media="(prefers-color-scheme: light) and (max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/paramedic-narrow-light-en.svg" /><source media="(prefers-color-scheme: light)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/paramedic-wide-light-en.svg" /><source media="(max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/paramedic-narrow-en.svg" /><img src="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/paramedic-wide-en.svg" width="100%" alt="International paramedic standard: levels, lessons, questions, OSCE scenarios and sources" /></picture></a></p>
 

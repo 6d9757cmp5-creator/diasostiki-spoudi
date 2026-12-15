@@ -1455,13 +1455,13 @@
     {
       "id": "EOP-B-017",
       "points": [
-        "Η προκάρδια πλήξη ΔΕΝ αποτελεί θεραπεία ρουτίνας και δεν επιτρέπεται να καθυστερήσει ΚΑΡΠΑ ή απινιδωτή.",
-        "Μπορεί να εξεταστεί μόνο σε πολύ ειδικό πλαίσιο μαρτυρηθείσας, παρακολουθούμενης ανακοπής με απινιδώσιμο ρυθμό όταν δεν είναι άμεσα διαθέσιμος απινιδωτής, από εκπαιδευμένο επαγγελματία."
+        "Δεν πραγματοποιείται προκάρδια πλήξη σε ενήλικο ή παιδί με καρδιακή ανακοπή σύμφωνα με AHA 2025 και ILCOR.",
+        "Προτεραιότητα στην άμεση ΚΑΡΠΑ και την έγκαιρη απινίδωση όπου ενδείκνυται."
       ],
       "provenance": "extracts_from_existing_educational_answer",
       "medicalCertification": false,
-      "sourceUrl": "https://www.resus.org.uk/cy/node/36438",
-      "auditStatus": "historical_targeted_review"
+      "sourceUrl": "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-and-pediatric-special-circumstances-of-resuscitation/",
+      "auditStatus": "candidate_corrected_pending_independent_review"
     },
     {
       "id": "EOP-B-018",

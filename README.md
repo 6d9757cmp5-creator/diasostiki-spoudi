@@ -67,6 +67,20 @@
 
 <p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/global-standard.html"><picture><source media="(prefers-color-scheme: light) and (max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/paramedic-narrow-light.svg" /><source media="(prefers-color-scheme: light)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/paramedic-wide-light.svg" /><source media="(max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/paramedic-narrow.svg" /><img src="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/paramedic-wide.svg" width="100%" alt="Διεθνές πρότυπο paramedic: επίπεδα, μαθήματα, ερωτήσεις, σενάρια OSCE και πηγές" /></picture></a></p>
 
+<div align="center">
+
+| | ΣΑΕΚ (Ελλάδα) | Paramedic ΗΠΑ / ΗΒ | **Διεθνές πρότυπο** |
+|:--|:--:|:--:|:--:|
+| Διάρκεια | 2 έτη, Επίπεδο 5 | 1.200–1.800 ώρες · BSc 3 ετών | **6 επίπεδα, 34 μαθήματα** |
+| Αεραγωγός | i-gel, βοήθεια στη διασωλήνωση | Διασωλήνωση, RSI, κρικοθυρεοτομή | **Επίπεδο 4** |
+| Φάρμακα | Λίγα, με πρωτόκολλο | 40+ φάρμακα | **Επίπεδο 3, με υπολογισμό δόσεων** |
+| Καρδιολογία | AED, λήψη ΗΚΓ | 12 απαγωγές, απινίδωση, βηματοδότηση | **Επίπεδο 4, ALS 2025** |
+| Τραύμα | Ακινητοποίηση, τουρνικέ | TXA, αποσυμπίεση, ενδοοστική | **Επίπεδο 5, PHTLS** |
+| Μη διακομιδή | Μόνο με άρνηση ή γιατρό | Treat & Refer (ΗΒ) | **Επίπεδο 2** |
+| Εξειδίκευση | — | Εντατική διακομιδή, πτήση, POCUS | **5 μαθήματα** |
+
+</div>
+
 ## Σύγκριση
 
 <div align="center">

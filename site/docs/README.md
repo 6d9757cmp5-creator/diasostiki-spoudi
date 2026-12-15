@@ -11,6 +11,7 @@
 - [`chat-to-github-release-flow.md`](chat-to-github-release-flow.md)
 - [`design-rules.md`](design-rules.md)
 - [`ekab-resource-storage-policy-2026.md`](ekab-resource-storage-policy-2026.md)
+- [`enimerosi.md`](enimerosi.md) — Ροή: τελικό σχέδιο, 6 ομάδες οθόνης, 89 θέματα, πηγές, καιρός, live και Telegram
 - [`marketing-copy.md`](marketing-copy.md)
 - [`media-publication-security.md`](media-publication-security.md)
 - [`not-verified.md`](not-verified.md)

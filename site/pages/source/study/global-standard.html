@@ -99,7 +99,11 @@ function gradeWithAI(q,text){return Promise.reject(new Error('ai-grading unavail
 function ctxEl(q){
  const ctx=document.createElement('div');ctx.className='gs-ctx';
  let h=(q.ctx.chief?`<p class="gs-chief">${esc(q.ctx.chief)}</p>`:'')+(q.ctx.ageSex?`<p class="gs-age">${esc(q.ctx.ageSex)}</p>`:'');
- if(q.ctx.vitals){const v=q.ctx.vitals;h+='<div class="gs-vitals">'+Object.keys(v).filter(k=>v[k]).map(k=>`<div class="gs-vit"><b>${esc(VIT[k]||k)}</b><span>${esc(v[k])}</span></div>`).join('')+'</div>';}
+ if(q.ctx.vitals && typeof q.ctx.vitals==='object' && !Array.isArray(q.ctx.vitals)){
+  const v=q.ctx.vitals;h+='<div class="gs-vitals">'+Object.keys(v).filter(k=>v[k]).map(k=>`<div class="gs-vit"><b>${esc(VIT[k]||k)}</b><span>${esc(v[k])}</span></div>`).join('')+'</div>';
+ }else if(typeof q.ctx.vitals==='string'){
+  h+=`<p class="gs-vitals-note">${esc(q.ctx.vitals)}</p>`;
+ }
  if(q.ctx.ecg)h+=`<p class="gs-ecg">ΗΚΓ: ${esc(q.ctx.ecg)}</p>`;
  ctx.innerHTML=h;return ctx;
 }
@@ -356,7 +360,7 @@ function renderPharmacologyItem(item){
 function renderVisualSummary(l){
  const steps=(l.protocol?.steps||[]).filter(Boolean).slice(0,6);
  const labels=steps.length?steps:['Αναγνώρισε το πρόβλημα','Εφάρμοσε την ασφαλή πρώτη ενέργεια','Επανεκτίμησε και κλιμάκωσε'];
- const nodes=labels.map((s,i)=>`<div class="gs-flow-node"><span>${i+1}</span><b>${esc(s)}</b></div>`).join('<div class="gs-flow-arrow" aria-hidden="true">→</div>');
+ const nodes=labels.map((s,i)=>`<div class="gs-flow-node"><span>${i+1}</span><b>${esc(s)}</b></div>`).join('');
  const more=steps.length>3?`<p class="gs-visual-note">Ο αλγόριθμος ακολουθεί τα βήματα του κλινικού πρωτοκόλλου της ενότητας.</p>`:'';
  return `<figure class="gs-visual-summary" aria-label="Οπτική σύνοψη κλινικής ροής"><figcaption>Οπτική σύνοψη και αλγόριθμος</figcaption><div class="gs-flow" role="img" aria-label="${esc(labels.join(' → '))}">${nodes}</div>${more}</figure>`;
 }

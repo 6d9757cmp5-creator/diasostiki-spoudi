@@ -63,7 +63,7 @@
 
 ## Διεθνές πρότυπο
 
-Πλήρες πρόγραμμα σπουδών paramedic σε έξι επίπεδα, στα ελληνικά και δωρεάν: θεωρία, πρωτόκολλα, δεξιότητες, σενάρια OSCE και εξέταση σε κάθε επίπεδο, με πηγή σε κάθε μάθημα.
+Πλήρες εκπαιδευτικό πρόγραμμα paramedic, ευθυγραμμισμένο με τα διεθνή και αμερικανικά πρότυπα EMS, ως εκπαιδευτικό περιεχόμενο κατάλληλο για μελέτη. Έξι επίπεδα στα ελληνικά και δωρεάν: θεωρία, πρωτόκολλα, δεξιότητες, σενάρια OSCE και εξέταση σε κάθε επίπεδο.
 
 <p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/global-standard.html"><picture><source media="(prefers-color-scheme: light) and (max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/paramedic-narrow-light.svg" /><source media="(prefers-color-scheme: light)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/paramedic-wide-light.svg" /><source media="(max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/paramedic-narrow.svg" /><img src="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/paramedic-wide.svg" width="100%" alt="Διεθνές πρότυπο paramedic: επίπεδα, μαθήματα, ερωτήσεις, σενάρια OSCE και πηγές" /></picture></a></p>
 

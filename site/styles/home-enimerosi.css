@@ -166,3 +166,6 @@
 .enimerosi[data-open="true"] .enimerosi-menu{flex-wrap:wrap;overflow:visible}
 .enimerosi[data-open="true"] .enimerosi-card h3{font-size:22px}
 }
+
+.enimerosi-card-top{display:flex;align-items:center;gap:10px}
+.enimerosi-actions{border-top:1px solid var(--line);margin-top:12px;padding-top:6px}

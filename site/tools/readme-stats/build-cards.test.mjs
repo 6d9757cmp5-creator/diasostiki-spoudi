@@ -30,3 +30,12 @@ test('notes text is escaped', () => {
   assert.ok(svg.includes('a &lt;b&gt; &amp; &quot;c&quot;'));
   assert.ok(svg.includes('13 Δεκεμβρίου 2026'));
 });
+
+test('the paramedic card counts the International standard and renders in both widths', async () => {
+  const { paramedicStats, paramedicCard } = await import('./build-cards.mjs');
+  const { readFileSync } = await import('node:fs');
+  const data = JSON.parse(readFileSync(new URL('../../global-standard/global-standard.json', import.meta.url), 'utf8'));
+  const p = paramedicStats(data);
+  for (const v of Object.values(p)) assert.ok(Number.isInteger(v) && v > 0);
+  for (const w of [848, 420]) for (const lang of ['el', 'en']) assert.match(paramedicCard(p, w, lang), /^<svg[\s\S]*<\/svg>\n$/);
+});

@@ -366,7 +366,7 @@ export async function bootEnimerosi() {
     if (!response.ok) throw new Error('feed');
     const feed = await response.json();
     const check = validateFeed(feed);
-    if (!check.ok) throw new Error(check.errors.join('; '));
+    if (check.errors.length) throw new Error(check.errors.join('; '));
     posts = feed.posts;
     likes = fetchedLikes;
     render();

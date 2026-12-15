@@ -328,8 +328,8 @@ function feedLine(post) {
   const day = feedDay(post.publishedAt);
   const head = `• ${String(post.title ?? '').trim()}${day ? ` (${day})` : ''}`;
   const topic = String(post.topic ?? '').trim();
-  const source = String(post.source ?? '').trim();
-  const url = String(post.sourceUrl ?? '').trim();
+  const source = String((post.source && post.source.name) || post.source || '').trim();
+  const url = String(post.sourceUrl || (post.source && post.source.url) || '').trim();
   return [head, topic ? `  ${topic}` : '', source ? `  Πηγή: ${source}` : '', url ? `  ${url}` : ''].filter(Boolean).join('\n');
 }
 
@@ -344,7 +344,7 @@ export function feedReply(posts, query, now = new Date()) {
   if (query.cmd === 'thema') {
     const word = foldTerm(query.arg);
     if (word.length < 2) return 'Γράψε μια λέξη μετά την εντολή, π.χ. /thema ΚΑΡΠΑ';
-    const found = list.filter((p) => foldTerm([p.title, p.topic, p.kind, p.source, p.text].filter(Boolean).join(' ')).includes(word)).slice(0, FEED_LIMIT);
+    const found = list.filter((p) => foldTerm([p.title, p.topic, p.kind, p.source && p.source.name, p.text].filter(Boolean).join(' ')).includes(word)).slice(0, FEED_LIMIT);
     if (!found.length) return `Δεν βρήκα στη Ροή κάτι για «${query.arg}». Δοκίμασε άλλη λέξη ή δες τα νέα με /nea.`;
     return `Στη Ροή για «${query.arg}»:\n\n${found.map(feedLine).join('\n\n')}${footer}`;
   }

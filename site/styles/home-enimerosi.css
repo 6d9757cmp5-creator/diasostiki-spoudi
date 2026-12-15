@@ -107,8 +107,7 @@
 .enimerosi-search-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .enimerosi-search input{width:100%;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:var(--radius-in);background:var(--raise);color:var(--ink);font:inherit;font-size:15px}
 .enimerosi-search input:focus{outline:2px solid var(--blue);outline-offset:1px}
-.enimerosi-filters{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
-.enimerosi-filters::-webkit-scrollbar{display:none}
+.enimerosi-filters{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:2px}
 .enimerosi-chip{flex:0 0 auto;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--raise);color:var(--muted);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .enimerosi-chip.is-active{background:var(--blue);border-color:var(--blue);color:#fff}
 .enimerosi-source-line{margin:8px 0 0;font-size:13px;color:var(--muted)}

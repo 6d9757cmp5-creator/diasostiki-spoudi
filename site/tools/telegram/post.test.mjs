@@ -247,7 +247,7 @@ test('every command the bot answers is shown in the menu when you type /', async
   }
   for (const command of shown) {
     const replies = Boolean(bot.commandReply('/' + command, 1)) || bot.termQuery('/' + command) !== null
-      || bot.reportQuery('/' + command) !== null;
+      || bot.reportQuery('/' + command) !== null || bot.feedQuery('/' + command) !== null;
     assert.ok(replies, `το /${command} εμφανίζεται στο μενού αλλά το bot δεν απαντά`);
   }
 });

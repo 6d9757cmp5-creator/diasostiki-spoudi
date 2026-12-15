@@ -66,20 +66,6 @@ A complete paramedic education programme, aligned with international and US EMS 
 
 <p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/global-standard.html"><picture><source media="(prefers-color-scheme: light) and (max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/paramedic-narrow-light-en.svg" /><source media="(prefers-color-scheme: light)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/paramedic-wide-light-en.svg" /><source media="(max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/paramedic-narrow-en.svg" /><img src="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/paramedic-wide-en.svg" width="100%" alt="International paramedic standard: levels, lessons, questions, OSCE scenarios and sources" /></picture></a></p>
 
-<div align="center">
-
-| | SAEK (Greece) | Paramedic US / UK | **International standard** |
-|:--|:--:|:--:|:--:|
-| Length | 2 years, Level 5 | 1,200–1,800 hours · 3-year BSc | **6 levels, 34 lessons** |
-| Airway | i-gel, assisting intubation | Intubation, RSI, cricothyrotomy | **Level 4** |
-| Drugs | Few, by protocol | 40+ drugs | **Level 3, with dose calculation** |
-| Cardiology | AED, recording an ECG | 12-lead, defibrillation, pacing | **Level 4, ALS 2025** |
-| Trauma | Immobilisation, tourniquet | TXA, decompression, intraosseous | **Level 5, PHTLS** |
-| Non-conveyance | Only on refusal or with a doctor | Treat & Refer (UK) | **Level 2** |
-| Specialisation | — | Critical care transport, flight, POCUS | **5 lessons** |
-
-</div>
-
 ## Comparison
 
 <div align="center">

@@ -423,7 +423,7 @@ function sectionBlock(id, label, items, emptyText) {
 async function loadWeather(card, lat, lon) {
   const text = card.querySelector('[data-weather-text]');
   try {
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,wind_speed_10m&timezone=Europe%2FAthens`;
+    const safeLat = Math.min(90, Math.max(-90, Number(lat))); const safeLon = Math.min(180, Math.max(-180, Number(lon))); if (!Number.isFinite(safeLat) || !Number.isFinite(safeLon)) throw new Error('weather'); const url = new URL('https://api.open-meteo.com/v1/forecast'); url.searchParams.set('latitude', safeLat.toFixed(2)); url.searchParams.set('longitude', safeLon.toFixed(2)); url.searchParams.set('current', 'temperature_2m,weather_code,wind_speed_10m'); url.searchParams.set('timezone', 'Europe/Athens');
     const response = await fetch(url, { headers: { accept: 'application/json' } });
     if (!response.ok) throw new Error('weather');
     const data = await response.json();

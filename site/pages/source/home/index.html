@@ -41,7 +41,7 @@ import("./app/ui/telegram-miniapp.mjs?v=2").then(m=>m.setUpMiniApp()).catch(()=>
 <link rel="stylesheet" href="./styles/radio-channels.css?v=20261122-1">
 <link rel="stylesheet" href="styles/shell.css?v=69">
 <link rel="stylesheet" href="styles/shell-radio.css?v=1">
-<link rel="stylesheet" href="styles/home-enimerosi.css?v=1">
+<link rel="stylesheet" href="styles/home-enimerosi.css?v=2">
 </head>
 <body class="b-home">
 <main class="b-main" id="main">
@@ -72,7 +72,7 @@ import("./app/ui/telegram-miniapp.mjs?v=2").then(m=>m.setUpMiniApp()).catch(()=>
    <div class="enimerosi-list" data-enimerosi-list>
     <p class="enimerosi-state">Φόρτωση ενημερώσεων…</p>
    </div>
-   <button class="enimerosi-preview-open" type="button" data-enimerosi-preview aria-haspopup="dialog" aria-label="Άνοιγμα όλης της Ενημέρωσης">Όλη η ενημέρωση</button>
+   <!-- Mobile home: section selection + menu only; no feed/preview/weather here. -->
    <p class="enimerosi-note" data-enimerosi-note role="status" hidden></p>
   </aside>
   <section class="b-section" aria-labelledby="w-h">

@@ -383,7 +383,11 @@ export function digestSlot(now = new Date()) {
   for (const slot of DIGEST_SLOTS) {
     const [slotHour, slotMinute] = slot.split(':').map(Number);
     const diff = minutes - (slotHour * 60 + slotMinute);
-    if (diff >= 0 && diff < 25) return slot;
+    // GitHub schedule runs often start late (15/12/2026 the 21:30 run had not
+    // appeared 36 minutes after the slot). A 90-minute window still sends that
+    // slot once: enimerosi-state.json records the sent slot, so the second DST
+    // cron an hour later (or a retry after a network failure) cannot repeat it.
+    if (diff >= 0 && diff < 90) return slot;
   }
   return null;
 }

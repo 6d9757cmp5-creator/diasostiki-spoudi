@@ -436,7 +436,7 @@ export const oneLine = value => String(value ?? '').replace(/[\r\n\u2028\u2029]+
 async function main() {
   const [mode] = process.argv.slice(2).filter(a => !a.startsWith('--'));
   const dry = process.argv.includes('--dry-run');
-  const modes = ['release', 'content', 'tip', 'quiz', 'check', 'test-message', 'commands', 'webhook', 'make-admin', 'describe-topics', 'enimerosi'];
+  const modes = ['release', 'content', 'tip', 'quiz', 'check', 'test-message', 'commands', 'webhook', 'make-admin', 'describe-topics', 'enimerosi', 'enimerosi-digest'];
   if (!modes.includes(mode)) {
     console.error(`Usage: node tools/telegram/post.mjs <${modes.join('|')}> [--dry-run]`);
     process.exit(2);

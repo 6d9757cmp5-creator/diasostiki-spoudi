@@ -49,10 +49,45 @@ Prep for the EOPPEP exams and skills practice.</p>
 <summary><strong>What else is inside…</strong></summary>
 <br>
 
-- [**Auscultation**](https://6d9757cmp5-creator.github.io/ekab-spoudi/mentor-auscultation.html): practice with heart and lung sounds.
-- [**ECG**](https://6d9757cmp5-creator.github.io/ekab-spoudi/mentor-ecg.html): recognising rhythms on the monitor.
-- [**Patient handover**](https://6d9757cmp5-creator.github.io/ekab-spoudi/mentor-handover.html): practice with a structured report.
-- [**Drugs**](https://6d9757cmp5-creator.github.io/ekab-spoudi/farmaka.html): indications and doses.
+<details>
+<summary><strong>Auscultation</strong>: practice with heart and lung sounds.</summary>
+<br>
+
+Real recordings from open scientific datasets, annotated by experts, from adults, children and teenagers. While you listen you see the waveform and spectrogram of the sound itself, with a moving marker. You answer what you hear and the answer is checked against the annotation.
+
+[Open Auscultation →](https://6d9757cmp5-creator.github.io/ekab-spoudi/mentor-auscultation.html)
+
+</details>
+
+<details>
+<summary><strong>ECG</strong>: recognising rhythms on the monitor.</summary>
+<br>
+
+An ECG monitor with educational rhythm examples. You learn the P, QRS and T waves, change the rate and count the rhythm on a 6-second strip, as in the field. The waveforms are schematic, for practice.
+
+[Open ECG →](https://6d9757cmp5-creator.github.io/ekab-spoudi/mentor-ecg.html)
+
+</details>
+
+<details>
+<summary><strong>Patient handover</strong>: practice with a structured report.</summary>
+<br>
+
+You read a fictional case and give the handover step by step, in six parts, using ATMIST and SBAR. You see at once what was right and why, with a reference to the SAEK material and the EOPPEP guide. There is also spoken practice, and a live case with a QR code for groups.
+
+[Open Handover →](https://6d9757cmp5-creator.github.io/ekab-spoudi/mentor-handover.html)
+
+</details>
+
+<details>
+<summary><strong>Drugs</strong>: indications and doses.</summary>
+<br>
+
+70 prehospital drugs, searchable in Greek or English and grouped by clinical area. Each card shows indications, doses and which professional may give them, with sources such as ERC 2025. A self-test is at the end.
+
+[Open Drugs →](https://6d9757cmp5-creator.github.io/ekab-spoudi/farmaka.html)
+
+</details>
 
 </details>
 

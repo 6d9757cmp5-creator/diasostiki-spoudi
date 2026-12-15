@@ -66,6 +66,7 @@ jobs:
           node --test site/tools/ci/academic-queue.test.mjs
           node --test site/tools/ci/academic-coordinator.test.mjs
           node --test site/tools/ci/academic-coordinator-hardening.test.mjs
+          if command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null && command -v openssl >/dev/null; then node --test site/tools/ci/academic-runtime.test.mjs; else echo 'Runtime suite requires ffmpeg, ffprobe and openssl; run mandatory preflight separately'; fi
           node --test site/tools/ci/architecture-facts.test.mjs
           node --test site/tools/ci/glossary-sources.test.mjs site/tools/ci/saek-bank-sources.test.mjs site/tools/ci/eoppep-sources.test.mjs site/tools/ci/pharmacology-sources.test.mjs site/tools/ci/global-standard-sources.test.mjs site/tools/ci/global-standard-lessons-sources.test.mjs site/tools/telegram/setup.test.mjs site/tools/telegram/post.test.mjs site/app/home/enimerosi.test.mjs site/workers/answer-grader/enimerosi-likes.test.mjs site/tools/telegram/content.test.mjs site/tools/readme-stats/build-stats.test.mjs site/tools/readme-stats/build-qotd.test.mjs site/tools/readme-stats/build-cards.test.mjs site/tools/share-card/share-card.test.mjs site/tools/ci/commit-emails.test.mjs site/tools/ci/public-docs.test.mjs
       - name: Verify that approved excerpts occur in their archived PDFs

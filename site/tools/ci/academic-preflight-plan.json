@@ -237,6 +237,11 @@
       "runtime": "site/tools/ci/academic-runtime.mjs",
       "runtimeTests": "site/tools/ci/academic-runtime.test.mjs",
       "runtimeVerification": "Node 22.16.0/Linux: 4 new runtime tests and 5 existing hardening tests passed in one run; 3 concurrent authenticated HTTPS clients, real file work, actual short test video metadata, artifact integrity, local SQLite snapshot/restore, corrupted snapshot rejection. No separate hosts or academic source review. Exact tested file blobs verified."
+    },
+    "blueprintImplementation": {
+      "generator": "site/tools/ci/academic-master-blueprint.mjs",
+      "baseline": "site/tools/ci/academic-master-blueprint-2026-12-15.json",
+      "status": "initial structural index generated from exact canonical records; 52 semester A outcomes, 247 SAEK chapters, 314 EOPPEP items, 34 international lessons and 494 questions. B–D outcome crosswalk, actual item-to-outcome alignment, educational review and runtime integration remain pending."
     }
   }
 }

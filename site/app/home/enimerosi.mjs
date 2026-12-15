@@ -378,4 +378,4 @@ export async function bootEnimerosi() {
   }
 }
 
-if (typeof document !== 'undefined') bootEnimerosi();
+if (typeof document !== 'undefined') void bootEnimerosi();

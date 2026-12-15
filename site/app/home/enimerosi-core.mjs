@@ -286,3 +286,52 @@ export function telegramText(post) {
     `Πηγή: <a href="${escHtml(absoluteUrl(post.source.url))}">${escHtml(post.source.name)}</a>`
   ].join('\n').slice(0, 4096);
 }
+/* Six screen groups: every one of the 89 topics belongs to exactly one group.
+   The feed filter chips, the mobile menu and the Telegram digest all read this
+   single mapping, so the surfaces can never disagree about a topic. */
+export const TOPIC_GROUPS = Object.freeze([
+  { id: 'study', label: 'Σπουδή & εξετάσεις', topics: ['ΣΑΕΚ μαθήματα', 'ΣΑΕΚ εργαστήρια', 'ΣΑΕΚ εγγραφές', 'ΣΑΕΚ πρόγραμμα / εξετάσεις', 'Πρακτική άσκηση', 'Μαθητεία', 'ΕΟΠΠΕΠ θεωρία', 'ΕΟΠΠΕΠ πρακτικά', 'ΕΟΠΠΕΠ τράπεζα θεμάτων', 'Πιστοποίηση / αποτελέσματα', 'Αναγνώριση τίτλων', 'Ερώτηση της ημέρας', 'Μελέτη / επανάληψη', 'Εκπαίδευση ΕΚΑΒ / ΚΕΚ', 'Σεμινάρια BLS/ILS/ALS', 'Συνέδρια / ημερίδες'] },
+  { id: 'ekab', label: 'ΕΚΑΒ & δουλειά', topics: ['Εκδηλώσεις ΕΚΑΒ', 'Ανακοινώσεις ΕΚΑΒ', 'Νέα ΕΚΑΒ', 'Προσλήψεις / ΑΣΕΠ', 'Επικουρικό προσωπικό', 'Μεταθέσεις / αποσπάσεις', 'Βάρδιες / ωράριο', 'Μισθοδοσία / επιδόματα', 'Άδειες', 'Στολή / μέσα προστασίας', 'ΒΑΕ / συνταξιοδότηση', 'Δικαιώματα διασώστη'] },
+  { id: 'clinical', label: 'Κλινικά & πρωτόκολλα', topics: ['ΚΑΡΠΑ/ΑΕΑ', 'Απινίδωση', 'Πρώτες βοήθειες', 'Αναφυλαξία', 'Φάρμακα', 'Πρωτόκολλα', 'Τραύμα', 'Παιδιατρικά / PBLS', 'Μετά την ανακοπή', 'Οδηγίες ERC', 'Οδηγίες AHA', 'Διεθνή πρότυπα διασώστη', 'Έμφραγμα / καρδιολογικά', 'Εγκεφαλικό', 'Αναπνευστικά επείγοντα', 'Σήψη', 'Διαβήτης', 'Επιληψία', 'Τοξικολογία / δηλητηριάσεις', 'Τσιμπήματα / δαγκώματα', 'Μαιευτικά επείγοντα', 'Γηριατρική', 'Ψυχιατρικά επείγοντα'] },
+  { id: 'law', label: 'Νόμος & φορείς', topics: ['Νομοθεσία', 'ΦΕΚ υγείας', 'Δικαιώματα ασθενή', 'Ιατρικό απόρρητο / GDPR', 'Συναίνεση ασθενή', '166 / 112', 'Κέντρο επιχειρήσεων', 'Διαλογή / triage', 'Υπουργείο Υγείας', 'ΕΣΥ / νοσοκομεία', 'Κέντρα Υγείας', 'ΕΟΔΥ'] },
+  { id: 'safety', label: 'Ασφάλεια & διάσωση', topics: ['Ασθενοφόρο / εξοπλισμός', 'Ασφάλεια πληρώματος', 'Επικοινωνία / ασύρματος', 'Αεροδιακομιδές', 'Θαλάσσια διάσωση', 'Ορεινή διάσωση', 'Μαζικές απώλειες', 'Πολιτική προστασία', 'Σεισμός / πλημμύρα / πυρκαγιά', 'Καύσωνας / ψύχος', 'Τροχαία / πρόληψη', 'Αθλητικοί τραυματισμοί', 'Ναυαγοσωστική', 'Οδήγηση ασθενοφόρου', 'Εργονομία / μέση', 'Ψυχική υγεία πληρώματος'] },
+  { id: 'community', label: 'Κοινότητα & τεχνολογία', topics: ['Έρευνα προνοσοκομειακή', 'Τηλεϊατρική', 'Drones / ΑΕΑ παντού', 'Τεχνολογία ασθενοφόρου', 'Εθελοντισμός', 'Αιμοδοσία', 'Δωρεά οργάνων', 'Δημόσια υγεία', 'Επιδημίες / λοιμώξεις', 'Κοινότητα / ομάδα Telegram'] },
+]);
+
+export function topicGroup(topic) {
+  return TOPIC_GROUPS.find((group) => group.topics.includes(topic)) || null;
+}
+
+/* A topic may override the kind icon on the left of the card; everything else
+   keeps the kind icon, so the card always shows exactly one icon. */
+export const TOPIC_ICONS = Object.freeze({
+  'ΚΑΡΠΑ/ΑΕΑ': 'heart', 'Απινίδωση': 'zap', 'Φάρμακα': 'drug', 'Τραύμα': 'bandage',
+  'Παιδιατρικά / PBLS': 'baby', 'ΣΑΕΚ μαθήματα': 'book', 'ΕΟΠΠΕΠ τράπεζα θεμάτων': 'target',
+  'Προσλήψεις / ΑΣΕΠ': 'briefcase', 'Νομοθεσία': 'scale', 'ΦΕΚ υγείας': 'scale',
+  '166 / 112': 'phone', 'Ασθενοφόρο / εξοπλισμός': 'ambulance', 'Οδήγηση ασθενοφόρου': 'ambulance',
+  'Αεροδιακομιδές': 'plane', 'Θαλάσσια διάσωση': 'waves', 'Ναυαγοσωστική': 'waves',
+  'Ορεινή διάσωση': 'mountain', 'Σεισμός / πλημμύρα / πυρκαγιά': 'flame',
+  'Καύσωνας / ψύχος': 'sun', 'Τροχαία / πρόληψη': 'car', 'Τηλεϊατρική': 'phone',
+  'Drones / ΑΕΑ παντού': 'drone', 'Αιμοδοσία': 'droplet', 'Δωρεά οργάνων': 'heart',
+  'Επιδημίες / λοιμώξεις': 'virus',
+});
+
+export function iconForPost(post) {
+  return TOPIC_ICONS[post?.topic] || post?.kind || 'news';
+}
+
+/* Accent- and case-insensitive Greek search over the whole card. */
+export function normalizeText(value) {
+  return String(value || '').toLocaleLowerCase('el').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ς/g, 'σ');
+}
+
+export function filterPosts(posts, { group = 'all', query = '' } = {}) {
+  const wanted = group && group !== 'all' ? TOPIC_GROUPS.find((item) => item.id === group) : null;
+  const needle = normalizeText(query).trim();
+  return (Array.isArray(posts) ? posts : []).filter((post) => {
+    if (wanted && !wanted.topics.includes(post.topic)) return false;
+    if (!needle) return true;
+    const haystack = normalizeText([post.topic, post.title, post.text, post.detail, post.source?.name].join(' '));
+    return needle.split(/\s+/).every((word) => haystack.includes(word));
+  });
+}

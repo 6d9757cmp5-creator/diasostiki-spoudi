@@ -192,7 +192,7 @@
     "activation": "NO-GO until all required preflight gates have evidence and owner explicitly authorizes activation. No paid resources, no LIVE change."
   },
   "execution": {
-    "status": "offline-queue-core-implemented; persistence, distributed transport, real workload adapters and end-to-end verification pending",
+    "status": "transactional-local-coordinator-implemented-and-tested; authenticated network transport, real workload adapters, backup/export rehearsal and full readiness pending",
     "workers": [
       {
         "id": "worker-1",
@@ -229,7 +229,9 @@
     "implementation": {
       "core": "site/tools/ci/academic-queue.mjs",
       "tests": "site/tools/ci/academic-queue.test.mjs",
-      "limits": "Pure deterministic transition engine, not a network coordinator. A single trusted coordinator must serialize/persist transitions atomically and authenticate worker/reviewer identity. Evidence digest must be checked against actual artifact. No provider billing enforcement."
+      "limits": "One trusted coordinator on private local disk, SQLite BEGIN IMMEDIATE and FULL synchronous rollback journal; role authorization assumes externally authenticated identity. Actual bounded evidence report bytes are hashed and stored transactionally. No provider billing enforcement, distributed transport, real workload execution or clinical approval. Production network transport and off-host backup/restore remain pending.",
+      "coordinator": "site/tools/ci/academic-coordinator.mjs",
+      "coordinatorTests": "site/tools/ci/academic-coordinator.test.mjs"
     }
   }
 }

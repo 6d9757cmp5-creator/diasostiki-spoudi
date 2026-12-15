@@ -390,7 +390,7 @@ export function digestSlot(now = new Date()) {
 
 export function digestSelection(feed, state, now = new Date(), limit = 6) {
   const check = validateFeed(feed);
-  if (!check.ok) throw new Error(check.errors.join('; '));
+  if (check.errors.length) throw new Error(check.errors.join('; '));
   const sent = state?.sent && typeof state.sent === 'object' ? state.sent : {};
   const importantIds = new Set(telegramCandidates(feed, { sent: {} }, now).map((post) => post.id));
   return feed.posts

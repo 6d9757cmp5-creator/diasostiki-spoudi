@@ -81,7 +81,7 @@ export function tipText(tips, week = isoWeek()) {
 export function enimerosiSelection(data, state = {}, now = new Date()) {
   const { posts, errors } = validateFeed(data);
   if (errors.length) throw new Error('enimerosi posts.json is invalid: ' + errors.join('; '));
-  return telegramCandidates(posts, state, now, 20);
+  return telegramCandidates(posts, state, now, 6);
 }
 export { telegramText as enimerosiText };
 

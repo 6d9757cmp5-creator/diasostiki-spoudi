@@ -19,12 +19,12 @@ on:
   schedule:
     # Every day 15:47 UTC: the quiz, 17:47 in Greece in winter, when studying usually starts.
     - cron: '47 15 * * *'
-    # Feed summary 10:00 / 17:30 / 21:30 Athens: both DST variants fire,
+    # Feed summary 10:00 / 21:30 Athens (two a day): both DST variants fire,
     # post.mjs keeps only the Athens slot and sends each slot once.
     - cron: '0 7 * * *'
     - cron: '0 8 * * *'
-    - cron: '30 14 * * *'
-    - cron: '30 15 * * *'
+
+
     - cron: '30 18 * * *'
     - cron: '30 19 * * *'
     # Every morning 08:33 UTC (10:33 in Greece in winter): the post of the day (Monday the tip or an ERC

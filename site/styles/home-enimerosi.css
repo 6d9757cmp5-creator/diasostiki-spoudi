@@ -137,3 +137,32 @@
 .enimerosi-section-item strong{font-size:14.5px;line-height:1.35}
 .enimerosi-weather-button{min-height:44px;margin-top:10px;padding:0 16px;border:0;border-radius:999px;background:#0b3d91;color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 @media (max-width:1100px){.enimerosi:not([data-open]) .enimerosi-live{display:none}}
+
+/* Owner rule 2026-12-15: mobile home = section selection + menu only.
+   No feed, preview, post cards or weather card on the mobile homepage.
+   Tapping a section opens the full feed; weather is first inside it.
+   Desktop narrow right column is unchanged. */
+.enimerosi-selector-label{display:none}
+.enimerosi-card{padding:18px 18px 12px}
+.enimerosi-top{align-items:center;gap:10px}
+.enimerosi-kind-icon{width:38px;height:38px;border-radius:12px}
+.enimerosi-topic{font-size:13px;font-weight:700;letter-spacing:.02em;text-transform:uppercase}
+.enimerosi-card h3{font-size:20px;line-height:1.28;letter-spacing:-.01em;margin:10px 0 8px}
+.enimerosi-text{font-size:15px;line-height:1.55}
+.enimerosi-image{margin:14px 0 0}
+.enimerosi-image img,.enimerosi-figure img{display:block;width:100%;height:auto;aspect-ratio:1120/760;object-fit:contain;background:#f8fbfe;border:1px solid var(--line);border-radius:var(--radius-in)}
+.enimerosi-image figcaption,.enimerosi-figure figcaption{margin-top:7px;font-size:12.5px;line-height:1.45;color:var(--muted)}
+.enimerosi-source-line{font-size:13px}
+@media(max-width:1100px){
+.enimerosi:not([data-open]){position:relative;inset:auto;width:auto;height:auto;overflow:visible;margin:16px;padding:16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--raise)}
+.enimerosi:not([data-open]) .enimerosi-head,.enimerosi:not([data-open]) .enimerosi-tools,.enimerosi:not([data-open]) .enimerosi-list,.enimerosi:not([data-open]) .enimerosi-preview-open,.enimerosi:not([data-open]) .enimerosi-sections,.enimerosi:not([data-open]) .enimerosi-weather,.enimerosi:not([data-open]) .enimerosi-note,.enimerosi:not([data-open]) .enimerosi-state,.enimerosi:not([data-open]) .enimerosi-close{display:none!important}
+.enimerosi:not([data-open]) .enimerosi-live{display:grid!important;margin:0;gap:10px}
+.enimerosi:not([data-open]) .enimerosi-selector-label{display:block;margin:0 0 2px;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.enimerosi:not([data-open]) .enimerosi-menu{display:grid;grid-template-columns:1fr;gap:8px;overflow:visible;padding:0}
+.enimerosi:not([data-open]) .enimerosi-menu button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:54px;padding:0 16px;border-radius:14px;background:var(--bg);font-size:16px;text-align:left}
+.enimerosi:not([data-open]) .enimerosi-menu button::after{content:'\203A';font-size:24px;line-height:1;color:var(--muted)}
+.enimerosi[data-open="true"] .enimerosi-selector-label{display:none}
+.enimerosi[data-open="true"] .enimerosi-live,.enimerosi[data-open="true"] .enimerosi-tools,.enimerosi[data-open="true"] .enimerosi-list{width:min(680px,100%);margin-left:auto;margin-right:auto}
+.enimerosi[data-open="true"] .enimerosi-menu{flex-wrap:wrap;overflow:visible}
+.enimerosi[data-open="true"] .enimerosi-card h3{font-size:22px}
+}

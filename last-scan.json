@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "checked_at": "2026-12-14T17:28:00.886Z",
+  "checked_at": "2026-12-15T21:43:37.204Z",
   "registries": [
     {
       "id": "books",
@@ -16,7 +16,7 @@
     }
   ],
   "monitored_urls": 44,
-  "monitored_ok": 38,
+  "monitored_ok": 40,
   "pubmed_topics_checked": 10,
   "rejected_uncurated_sources": 5,
   "monitored_by_source_category": {
@@ -28,9 +28,9 @@
     "official-textbook-publisher-metadata-only": 6,
     "academic-repository-unendorsed": 3
   },
-  "possible_source_updates": 15,
+  "possible_source_updates": 14,
   "newly_discovered_papers": 1,
-  "pending_papers": 40,
+  "pending_papers": 41,
   "pubmed_failures": [],
   "pubmed_excluded": [],
   "pubmed_previously_queued_excluded": [],

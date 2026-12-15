@@ -247,13 +247,13 @@ test('feed commands are recognised, with the word only on /thema', () => {
 
 test('feed replies summarise the day, keep only urgent items, and search the feed', () => {
   const posts = [
-    { title: 'Σεμινάριο ΚΑΡΠΑ', topic: 'Εκπαίδευση', kind: 'seminar', source: 'ΕΚΑΒ', sourceUrl: 'https://example.com/karpa', publishedAt: '2026-12-13T10:00:00+02:00', importance: 'normal', text: 'Πρακτική ΚΑΡΠΑ' },
+    { title: 'Σεμινάριο ΚΑΡΠΑ', topic: 'Εκπαίδευση', kind: 'seminar', source: { name: 'ΕΚΑΒ', url: 'https://example.com/karpa' }, publishedAt: '2026-12-13T10:00:00+02:00', importance: 'normal', text: 'Πρακτική ΚΑΡΠΑ' },
     { title: 'Προκήρυξη επικουρικού', topic: 'Προσλήψεις / ΑΣΕΠ', kind: 'announcement', source: 'ΑΣΕΠ', sourceUrl: 'https://example.com/asep', publishedAt: '2026-12-13T09:00:00+02:00', importance: 'normal', pinReason: 'ekab-proclamation', text: 'Θέσεις' },
     { title: 'Παλιό νέο', topic: 'Εκπαίδευση', kind: 'news', source: 'ΕΚΑΒ', publishedAt: '2026-12-10T09:00:00+02:00', importance: 'normal', text: 'Παλιό' },
   ];
   const now = new Date('2026-12-15T01:00:00+02:00');
   const nea = feedReply(posts, feedQuery('/nea'), now);
-  assert.ok(nea.includes('2026-12-13') && nea.includes('Σεμινάριο ΚΑΡΠΑ') && !nea.includes('Παλιό νέο'));
+  assert.ok(!nea.includes('[object Object]') && nea.includes('Πηγή: ΕΚΑΒ') && nea.includes('2026-12-13') && nea.includes('Σεμινάριο ΚΑΡΠΑ') && !nea.includes('Παλιό νέο'));
   const ektakta = feedReply(posts, feedQuery('/ektakta'), now);
   assert.ok(ektakta.includes('Προκήρυξη επικουρικού') && !ektakta.includes('Σεμινάριο ΚΑΡΠΑ'));
   const thema = feedReply(posts, feedQuery('/thema καρπα'), now);

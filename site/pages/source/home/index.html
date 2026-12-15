@@ -28,7 +28,7 @@ permalink: /index.html
 <meta name="twitter:image:alt" content="ΕΚΑΒ Σπουδή. Μελέτη, σενάρια και επανάληψη δεξιοτήτων προνοσοκομειακής φροντίδας.">
 <script>/* Telegram opens the app with its own fragment (#tgWebApp...). That is not a route: without this
    exception the page redirected itself and Telegram showed an empty window. */
-if(location.hash&&!/^#\/?(home)?$/.test(location.hash)&&!/(^|[&?])tgWebApp/.test(location.hash.slice(1)))location.replace('index-v6.html'+location.hash)</script>
+if(location.hash&&!/^#\/?(home)?$/.test(location.hash)&&!/(^|[&?])tgWebApp/.test(location.hash.slice(1))&&location.hash!=='#enimerosi')location.replace('index-v6.html'+location.hash)</script>
 <link rel="icon" href="./media/icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
@@ -41,7 +41,7 @@ import("./app/ui/telegram-miniapp.mjs?v=2").then(m=>m.setUpMiniApp()).catch(()=>
 <link rel="stylesheet" href="./styles/radio-channels.css?v=20261122-1">
 <link rel="stylesheet" href="styles/shell.css?v=69">
 <link rel="stylesheet" href="styles/shell-radio.css?v=1">
-<link rel="stylesheet" href="styles/home-enimerosi.css?v=3">
+<link rel="stylesheet" href="styles/home-enimerosi.css?v=4">
 </head>
 <body class="b-home">
 <main class="b-main" id="main">
@@ -164,7 +164,7 @@ addEventListener('storage',paint);addEventListener('pageshow',paint);
 
 </script>
 <script type="module" src="app/home/home-widgets.js?v=20261208-3"></script>
-<script type="module" src="app/home/enimerosi.mjs?v=1"></script>
+<script type="module" src="app/home/enimerosi.mjs?v=2"></script>
 <script type="module" src="services/report/weekly.mjs?v=1"></script>
 <script type="module" src="app/home/site-rating.mjs?v=20261208-2"></script>
 <script src="./app/radio/shift-presence.js?v=20261204-1" defer></script>

@@ -633,8 +633,9 @@ async function main() {
   if (mode === 'enimerosi-digest') {
     const slot = digestSlot();
     if (!slot && !dry && !process.env.TELEGRAM_DIGEST_FORCE) return console.log('enimerosi-digest: not a summary slot in Athens, posted nothing');
+    const digestStatePath = 'tools/telegram/enimerosi-state.json';
     let state = { sent: {} };
-    try { state = file(statePath); } catch { state = { sent: {} }; }
+    try { state = file(digestStatePath); } catch { state = { sent: {} }; }
     if (!state || typeof state.sent !== 'object' || !state.sent) state = { sent: {} };
     const slotKey = `${athensDay(new Date())} ${slot || 'manual'}`;
     state.digestSlots = Array.isArray(state.digestSlots) ? state.digestSlots : [];
@@ -648,7 +649,7 @@ async function main() {
     if (!posted) return;
     for (const post of picked) state.sent[post.id] = { sentAt: new Date().toISOString(), messageId: posted.message_id, digest: slotKey };
     if (slot) state.digestSlots = [...state.digestSlots, slotKey].slice(-30);
-    writeFileSync(join(ROOT, ...statePath.split('/')), JSON.stringify(state, null, 2) + '\n');
+    writeFileSync(join(ROOT, ...digestStatePath.split('/')), JSON.stringify(state, null, 2) + '\n');
     return;
   }
   if (mode === 'enimerosi') {

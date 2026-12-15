@@ -68,10 +68,10 @@
 .gs-learning-map b{font-size:14px}.gs-learning-map span{color:var(--muted);font-size:12px;line-height:1.35}
 .gs-visual-summary{margin:0 0 18px;padding:16px 18px;border:1px solid var(--line);border-radius:var(--radius);background:var(--raise);box-shadow:var(--shadow)}
 .gs-visual-summary figcaption{font-size:13px;font-weight:700;color:var(--muted);margin:0 0 12px}
-.gs-flow{display:flex;align-items:stretch;gap:7px;overflow-x:auto;padding:2px 0 5px}
-.gs-flow-node{display:flex;align-items:center;gap:8px;min-width:145px;flex:1;padding:10px;border:1px solid var(--line);border-radius:var(--radius-in);background:rgba(118,118,128,.08)}
+.gs-flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));align-items:stretch;gap:10px;padding:2px 0 5px}
+.gs-flow-node{display:flex;align-items:flex-start;gap:8px;min-width:0;padding:12px;border:1px solid var(--line);border-radius:var(--radius-in);background:rgba(118,118,128,.08)}
 .gs-flow-node span{display:grid;place-items:center;flex:0 0 auto;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:700}
-.gs-flow-node b{font-size:13px;line-height:1.3}.gs-flow-arrow{display:grid;place-items:center;color:var(--accent);font-size:20px;flex:0 0 18px}
+.gs-flow-node b{font-size:13px;line-height:1.45}.gs-flow-arrow{display:none}
 .gs-visual-note{margin:10px 0 0!important;color:var(--muted);font-size:13px}
 .gs-subsection{margin:0 0 12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--raise);box-shadow:var(--shadow);overflow:hidden}
 .gs-subsection>summary{cursor:pointer;min-height:44px;padding:13px 18px;font-size:15px;font-weight:700;list-style-position:inside}
@@ -108,6 +108,7 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .gs-vit{background:rgba(118,118,128,.2)}}
 .gs-vit b{display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:none}
 .gs-vit span{font-size:15px;font-weight:600}
+.gs-vitals-note{margin:0;color:var(--muted);font-size:14px;line-height:1.45}
 .gs-ecg{margin:12px 0 0;color:var(--muted);font-size:14px}
 
 /* questions and answer verdict */

@@ -67,6 +67,79 @@
 
 <p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/global-standard.html"><picture><source media="(prefers-color-scheme: light) and (max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/paramedic-narrow-light.svg" /><source media="(prefers-color-scheme: light)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/paramedic-wide-light.svg" /><source media="(max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/paramedic-narrow.svg" /><img src="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/paramedic-wide.svg" width="100%" alt="Διεθνές πρότυπο paramedic: επίπεδα, μαθήματα, ερωτήσεις, σενάρια OSCE και πηγές" /></picture></a></p>
 
+<details>
+<summary><strong>Τα 34 μαθήματα ανά επίπεδο</strong></summary>
+<br>
+
+**Επίπεδο 1 · Βασικές Ιατρικές Επιστήμες**
+- Προχωρημένη Ανατομία & Καρδιοαναπνευστική Φυσιολογία
+- Κυτταρική Παθοφυσιολογία, Ισχαιμία & Σύνδρομο Σοκ
+- Οξεοβασική Ισορροπία & Ερμηνεία Αερίων Αίματος (ABGs)
+- Ηλεκτρολυτικές Διαταραχές & Κλινική Ανοσολογία
+- Φαρμακολογικές Αρχές — Φαρμακοκινητική & Φαρμακοδυναμική
+- Τεκμηριωμένη Πρακτική & Ερευνητική Μεθοδολογία
+
+**Επίπεδο 2 · Κλινική Εκτίμηση και EMS**
+- Συστηματική Φυσική Εξέταση Πεδίου
+- Δομημένο Ιστορικό & Διαφορική Διάγνωση Χωρίς Εργαστήρια
+- Κλινική Αυτονομία & Αποφάσεις Μη-Διακομιδής (Treat & Refer)
+- Λειτουργίες EMS, Δημόσια Υγεία, Ασφάλεια Πληρώματος, Safeguarding & CRM
+- Έρευνα, Κλινική Διακυβέρνηση & Evidence-Based Paramedicine (EBP)
+- Προνοσοκομειακά Διαγνωστικά (POCT) & Εργαστηριακή / Απεικονιστική Ερμηνεία
+
+**Επίπεδο 3 · Κλινική Φαρμακολογία & Υπολογισμοί Δόσεων**
+- Φαρμακοκινητική, Φαρμακοδυναμική & Αυτόνομο Νευρικό Σύστημα
+- Καρδιαγγειακά, Αγγειοσυσπαστικά & Αντιαρρυθμικά Φάρμακα
+- Αναλγητικά, Κατασταλτικά, Επαγωγικά & Μυοχαλαρωτικά (RSI)
+- Αναπνευστικά, Μεταβολικά & Μεθοδολογία Υπολογισμού Δόσεων
+
+**Επίπεδο 4 · Επεμβατικές Δεξιότητες, Αεραγωγός & Καρδιολογία**
+- Προχωρημένη Διαχείριση Αεραγωγού: ETI, RSI & Δύσκολος Αεραγωγός
+- Υπεργλωττιδικοί, Χειρουργικοί Αεραγωγοί, EtCO2 & Μηχανικός Αερισμός
+- Πλήρης Ερμηνεία 12-Lead ΗΚΓ: Ισχαιμία, Ισοδύναμα STEMI & Αποκλεισμοί
+- Αλγόριθμοι ALS 2025: Απινίδωση, Καρδιοανάταξη & Διαδερμική Βηματοδότηση
+
+**Επίπεδο 5 · Ειδικά Κλινικά Περιστατικά, Ειδικοί Πληθυσμοί & Κρίσεις**
+- Προχωρημένο Τραύμα Πεδίου (PHTLS / XABCDE)
+- Κρίσιμα Παθολογικά Επείγοντα (Σήψη, DKA/HHS, ΑΕΕ, ΠΕ & Λοιμώδη)
+- Παιδιατρικά Επείγοντα (EPALS 2025) & Μαιευτικά / Νεογνική Ανάνηψη (NRP)
+- Τοξικολογία, Ψυχιατρικά Επείγοντα & Μαζικές Καταστροφές (MCI)
+- Εγκαύματα, Εισπνευστικό Τραύμα & Περιβαλλοντικά Επείγοντα
+- Γαστρεντερικά, Ουρογεννητικά, Γυναικολογικά & Αιματολογικά Επείγοντα
+- Γηριατρική, Παρηγορητική, Ειδικές Συσκευές (LVAD/Τραχειοστομία) & Ασθενείς με Ειδικές Προκλήσεις
+- Επείγουσα Νευρολογία, Ενδοκρινικές Κρίσεις & Νεφρική Ανεπάρκεια / Αιμοκάθαρση
+- Οφθαλμολογικά, ΩΡΛ, Οδοντογναθικά & Μυοσκελετικά / Μαλακά Μόρια
+
+**Εξειδίκευση · Εξειδικεύσεις & Προχωρημένη Πρακτική (Πέραν της Βασικής Εκπαίδευσης)**
+- Εντατική Διακομιδή (Critical Care Transport) & Επεμβατική Αιμοδυναμική
+- Αεροδιακομιδές & Φυσιολογία Πτήσης (Aeromedical / FP-C)
+- Προνοσοκομειακή Υπερηχογραφία (POCUS): eFAST, RUSH & Καρδιακή Παύση
+- Εξειδικευμένος Παραϊατρικός Πρωτοβάθμιας & Επείγουσας Φροντίδας (APP / ECP)
+- Τακτική Ιατρική (TCCC), Παρατεταμένη Φροντίδα (PFC), CBRN & Άγρια Φύση
+
+</details>
+
+<details>
+<summary><strong>Πρότυπα και συγγράμματα που ακολουθεί</strong></summary>
+<br>
+
+- **Επίπεδο 1:** Nancy Caroline 9th Ed. Ch. 6–11 · JRCALC Guidelines · BSc Paramedic Science (UK) · NREMT / NHTSA EMS Education Standards 2021 · ERC Guidelines 2025
+- **Επίπεδο 2:** NREMT Paramedic Test Plan — Clinical Judgment · NHTSA EMS Education Standards · CAAHEP/CoAEMSP Paramedic Education Standards · JRCALC Guidelines · NICE diagnostic and clinical guidance
+- **Επίπεδο 3:** NREMT Pharmacology · JRCALC Drug Formulary · ERC 2025
+- **Επίπεδο 4:** Walls Manual 6th Ed. · ERC ALS 2025 · NREMT Psychomotor
+- **Επίπεδο 5:** PHTLS 10th Ed. · ERC EPALS 2025 · JRCALC / NTSP / MIMMS
+- **Εξειδίκευση:** IBSC CCP-C · IBSC FP-C · ACEP POCUS · UK MSc APP / AU ECP · TCCC / CBRN
+
+**Συγγράμματα**
+- Nancy Caroline’s Emergency Care in the Streets
+- JRCALC Clinical Guidelines (Pocket & Full Reference)
+- The Walls Manual of Emergency Airway Management
+- 12-Lead ECG: The Art of Interpretation
+- ERC Resuscitation Guidelines 2025 & ALS/EPALS Course Manuals
+- National EMS Education Standards & Paramedic Instructional Guidelines (2021)
+
+</details>
+
 ## Σύγκριση
 
 <div align="center">

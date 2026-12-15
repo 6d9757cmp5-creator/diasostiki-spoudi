@@ -179,3 +179,7 @@ test('digest two slots 10:00+21:30, important repeated under Ektakta', async () 
   assert.equal(digestSlot(new Date('2026-12-14T17:40:00+02:00')), null); assert.equal(digestSlot(new Date('2026-12-14T21:40:00+02:00')), '21:30');
   assert.equal(digestSlot(new Date('2026-12-14T12:00:00+02:00')), null);
 });
+test('notify labels never render an undefined group icon', () => {
+  const src = readFileSync(new URL('./enimerosi.mjs', import.meta.url), 'utf8');
+  assert.ok(!src.includes('group.icon'), 'TOPIC_GROUPS entries have no icon field');
+});

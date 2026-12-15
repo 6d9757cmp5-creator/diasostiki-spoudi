@@ -509,7 +509,7 @@ async function bootLiveSections() {
     const button = event.target.closest('[data-feed-menu]');
     if (!button) return;
     const id = button.dataset.feedMenu;
-    if (window.matchMedia('(max-width: 1100px)').matches) setOpen(root, true); const target = id === 'feed' ? (tools || list) : live.querySelector(`[data-feed-section="${id}"]`); requestAnimationFrame(() => target?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    if (window.matchMedia('(max-width: 1100px)').matches) { root.dataset.open = 'true'; document.body.classList.add('enimerosi-lock'); } const target = id === 'feed' ? (tools || list) : live.querySelector(`[data-feed-section="${id}"]`); requestAnimationFrame(() => target?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
     target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
   sections.addEventListener('click', (event) => {

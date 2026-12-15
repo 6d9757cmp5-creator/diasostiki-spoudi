@@ -356,7 +356,7 @@ export async function bootEnimerosi() {
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && root.dataset.open) setOpen(false);
   });
-  if (location.hash === '#enimerosi' && matchMedia('(max-width: 1100px)').matches) setOpen(true);
+  if (location.hash === '#enimerosi') setOpen(true);
 
   try {
     const [response, fetchedLikes] = await Promise.all([
@@ -509,7 +509,7 @@ async function bootLiveSections() {
     const button = event.target.closest('[data-feed-menu]');
     if (!button) return;
     const id = button.dataset.feedMenu;
-    if (window.matchMedia('(max-width: 1100px)').matches) { root.dataset.open = 'true'; document.body.classList.add('enimerosi-lock'); } const target = id === 'feed' ? (tools || list) : live.querySelector(`[data-feed-section="${id}"]`); requestAnimationFrame(() => target?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    root.dataset.open = 'true'; document.body.classList.add('enimerosi-lock'); const target = id === 'feed' ? (tools || list) : live.querySelector(`[data-feed-section="${id}"]`); requestAnimationFrame(() => target?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
     target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
   sections.addEventListener('click', (event) => {

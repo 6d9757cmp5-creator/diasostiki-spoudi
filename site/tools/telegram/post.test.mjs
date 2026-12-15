@@ -239,7 +239,7 @@ test('the daily post carries a button that opens the app inside Telegram', () =>
    answers but never announces is invisible: nobody can guess it. This keeps the two lists in step. */
 test('every command the bot answers is shown in the menu when you type /', async () => {
   const bot = await import('../../workers/answer-grader/telegram-bot.mjs');
-  const shown = BOT_COMMANDS.map(c => c.command);
+  const shown = BOT_COMMANDS.map(c => c.command); assert.deepEqual(shown, ['app','oros','quiz','exams','site','ask','lathos','help','myid','start','nea','ektakta','thema']);
   // Everything the bot answers is announced. A student cannot guess a command the menu does not list.
   const answered = [...Object.keys(bot.REPLIES), 'oros', 'lathos', 'nea', 'ektakta', 'thema', 'myid', 'start'];
   for (const command of answered) {

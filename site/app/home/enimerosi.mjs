@@ -386,7 +386,7 @@ if (typeof document !== 'undefined') void bootEnimerosi();
    the full feed, never in the home preview. Weather is personal: location
    is asked only when the person presses the button; after a yes the rounded
    position stays on the device and the card loads by itself next time,
-   without asking again. A no is respected: no automatic re-asking. */
+   without asking again. A no asks again next time: the card and its button return on the next visit. */
 import { liveSections, weatherLabel } from './enimerosi-core.mjs?v=3';
 
 const WEATHER_KEY = 'ekab.enimerosi.weather.v1';

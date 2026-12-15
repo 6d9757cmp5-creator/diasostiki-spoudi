@@ -397,10 +397,10 @@ export const BOT_COMMANDS = Object.freeze([
   { command: 'exams', description: 'Ημερομηνίες εξετάσεων, στην Ενημέρωση', is_ephemeral: true },
   { command: 'site', description: 'Η εφαρμογή στο πρόγραμμα περιήγησης', is_ephemeral: true },
   { command: 'ask', description: 'Πώς να γράψεις μια απορία', is_ephemeral: true },
-  { command: 'lathos', description: 'Αναφορά λάθους, π.χ. /lathos τι είδες και πού', is_ephemeral: true }, { command: 'nea', description: 'Σύνοψη ημέρας από τη Ροή', is_ephemeral: true }, { command: 'ektakta', description: 'Έκτακτα και προκηρύξεις από τη Ροή', is_ephemeral: true }, { command: 'thema', description: 'Αναζήτηση στη Ροή, π.χ. /thema ΚΑΡΠΑ', is_ephemeral: true },
+  { command: 'lathos', description: 'Αναφορά λάθους, π.χ. /lathos τι είδες και πού', is_ephemeral: true },
   { command: 'help', description: 'Πώς είναι οργανωμένη η ομάδα', is_ephemeral: true },
   { command: 'myid', description: 'Το Telegram ID σου', is_ephemeral: true },
-  { command: 'start', description: 'Ξεκίνα από την αρχή', is_ephemeral: true },
+  { command: 'start', description: 'Ξεκίνα από την αρχή', is_ephemeral: true }, { command: 'nea', description: 'Σύνοψη ημέρας από τη Ροή', is_ephemeral: true }, { command: 'ektakta', description: 'Έκτακτα και προκηρύξεις από τη Ροή', is_ephemeral: true }, { command: 'thema', description: 'Αναζήτηση στη Ροή, π.χ. /thema ΚΑΡΠΑ', is_ephemeral: true },
 ]);
 
 /* Telegram δεν έχει ξεχωριστή «περιγραφή» ανά υποενότητα (topic) — μόνο όνομα και εικονίδιο. Η πιο κοντινή
@@ -668,7 +668,7 @@ async function main() {
         link_preview_options: { url: absoluteUrl(post.source.url), prefer_large_media: true, show_above_text: true }
       });
       if (!posted) return;
-      state.sent[post.id] = { sentAt: new Date().toISOString(), messageId: posted.message_id };
+      if (post.importance === 'sos') await call('pinChatMessage', { chat_id: channel, message_id: posted.message_id, disable_notification: true }); state.sent[post.id] = { sentAt: new Date().toISOString(), messageId: posted.message_id };
       writeFileSync(join(ROOT, ...statePath.split('/')), JSON.stringify(state, null, 2) + '\n');
     }
     return;

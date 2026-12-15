@@ -371,9 +371,9 @@ export function weatherLabel(code) {
 }
 /* Telegram digest (final plan, step 3): important posts go immediately
    (telegramCandidates); everything else marked for Telegram waits for the
-   next summary at 10:00, 17:30 or 21:30 Athens time. Same card format,
-   grouped by the six screen groups, each post once ever (state.sent). */
-export const DIGEST_SLOTS = Object.freeze(['10:00', '17:30', '21:30']);
+   next summary at 10:00 or 21:30 Athens time (two a day). Same card format,
+   Important posts repeat once under «Έκτακτα» (state.sent digest key). */
+export const DIGEST_SLOTS = Object.freeze(['10:00', '21:30']);
 
 export function digestSlot(now = new Date()) {
   const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Athens', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(now);
@@ -394,7 +394,7 @@ export function digestSelection(feed, state, now = new Date(), limit = 6) {
   const sent = state?.sent && typeof state.sent === 'object' ? state.sent : {};
   const importantIds = new Set(telegramCandidates(feed.posts, { sent: {} }, now).map((post) => post.id));
   return feed.posts
-    .filter((post) => post.telegram === true && !importantIds.has(post.id) && !sent[post.id])
+    .filter((post) => post.telegram === true && (!sent[post.id] || (importantIds.has(post.id) && !sent[post.id].digest)))
     .filter((post) => {
       const ageDays = (now - Date.parse(post.publishedAt)) / 86400000;
       return (ageDays >= -1 && ageDays <= 21) || isOngoing(post, now);
@@ -405,13 +405,13 @@ export function digestSelection(feed, state, now = new Date(), limit = 6) {
 
 export function digestText(posts, slot = '') {
   const lines = [`🗞 <b>Ροή ΕΚΑΒ Σπουδή — σύνοψη${slot ? ` ${slot}` : ''}</b>`];
-  for (const group of TOPIC_GROUPS) {
-    const items = posts.filter((post) => group.topics.includes(post.topic));
+  const urgent = posts.filter((post) => post.importance === 'sos' || post.importance === 'high'); if (urgent.length) { lines.push('', '<b>🚨 Έκτακτα</b>'); for (const post of urgent) lines.push('', telegramText(post)); } for (const group of TOPIC_GROUPS) {
+    const items = posts.filter((post) => group.topics.includes(post.topic) && !urgent.includes(post));
     if (!items.length) continue;
     lines.push('', `<b>${group.label.replaceAll('&', '&amp;')}</b>`);
     for (const post of items) lines.push('', telegramText(post));
   }
-  const rest = posts.filter((post) => !topicGroup(post.topic));
+  const rest = posts.filter((post) => !topicGroup(post.topic) && !urgent.includes(post));
   for (const post of rest) lines.push('', telegramText(post));
   return lines.join('\n').slice(0, 4096);
 }

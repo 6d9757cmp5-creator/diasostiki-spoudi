@@ -188,3 +188,6 @@
 .enimerosi[data-open="true"] .enimerosi-menu{flex-wrap:wrap;overflow:visible}
 .enimerosi[data-open="true"] .enimerosi-card h3{font-size:22px}
 body.enimerosi-lock{overflow:hidden}
+
+/* Owner rule 2026-12-16: nothing Feed/Update related on the homepage on any screen: no section selection, no menu, no weather, no cards. Update opens only from its separate main tab/section as a full page alone. */
+.enimerosi:not([data-open]){display:none!important}

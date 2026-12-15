@@ -270,7 +270,7 @@ export async function bootEnimerosi() {
     chip.textContent = item.label;
     filters.append(chip);
   }
-  tools.append(searchLabel, filters);
+  const notifyKey='ekab.enimerosi.notify.v1'; const notifyPrefs=(()=>{try{return JSON.parse(localStorage.getItem(notifyKey)||'[]')}catch{return[]}})(); const notifyButton=document.createElement('button'); notifyButton.type='button'; notifyButton.className='enimerosi-chip'; notifyButton.textContent='🔔 Ειδοποιήσεις: έκτακτα + θέματα'; const notifyPanel=document.createElement('div'); notifyPanel.className='enimerosi-filters'; notifyPanel.hidden=true; for(const group of TOPIC_GROUPS){const label=document.createElement('label'); const box=document.createElement('input'); box.type='checkbox'; box.value=group.id; box.checked=notifyPrefs.includes(group.id); box.addEventListener('change',()=>{const chosen=[...notifyPanel.querySelectorAll('input:checked')].map((item)=>item.value); try{localStorage.setItem(notifyKey,JSON.stringify(chosen))}catch{} if('Notification' in window&&Notification.permission==='default')void Notification.requestPermission();}); label.append(box,document.createTextNode(` ${group.icon} ${group.label}`)); notifyPanel.append(label);} notifyButton.addEventListener('click',()=>{notifyPanel.hidden=!notifyPanel.hidden; if('Notification' in window&&Notification.permission==='default')void Notification.requestPermission();}); tools.append(searchLabel, filters, notifyButton, notifyPanel); function notifyFeed(list){let chosen=[]; try{chosen=JSON.parse(localStorage.getItem(notifyKey)||'[]')}catch{} const seenKey='ekab.enimerosi.notify.seen.v1'; let seen=[]; try{seen=JSON.parse(localStorage.getItem(seenKey)||'[]')}catch{} const fresh=list.filter((post)=>!seen.includes(post.id)&&(post.importance==='sos'||post.importance==='high'||chosen.includes(TOPIC_GROUPS.find((group)=>group.topics.includes(post.topic))?.id))); for(const post of fresh.slice(0,3)){globalThis.EkabBell?.add?.({id:`enimerosi-${post.id}`,title:post.title,body:post.text,href:'#enimerosi'}); if('Notification' in window&&Notification.permission==='granted')new Notification(post.title,{body:post.text});} try{localStorage.setItem(seenKey,JSON.stringify([...seen,...list.map((post)=>post.id)].slice(-300)))}catch{}}
   list.before(tools);
 
   const render = () => {
@@ -367,7 +367,7 @@ export async function bootEnimerosi() {
     const feed = await response.json();
     const check = validateFeed(feed);
     if (check.errors.length) throw new Error(check.errors.join('; '));
-    posts = feed.posts;
+    posts = feed.posts; notifyFeed(posts);
     likes = fetchedLikes;
     render();
   } catch {

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "objective": "Federated master curriculum and assessment blueprint; preserve all existing routes, identities, content and correct media.",
+  "objective": "One coordinated upgrade of the entire active EKAB Spoudi platform: federated master curriculum and assessment blueprint, academic architecture, source-linked educational quality, verified media and technical compatibility, with stable routes, identities, progress and correct content preserved.",
   "policies": [
     "site/docs/project-standards.md",
     "site/docs/security-and-clinical-verification.md",
@@ -45,10 +45,9 @@
       "level": "support and cross-track competencies",
       "canonical": [
         "site/services/registry.json",
-        "site/services/learning-model/model.js",
-        "site/docs/atla-master-resource-inventory-2026.md"
+        "site/services/learning-model/model.js"
       ],
-      "assessment": "Separate practice, simulations, tools, ATLA, seminars, pharmacology and portfolio from formal certification; inventory remaining owners before mapping."
+      "assessment": "Inventory active laboratories, tools, seminars, pharmacology, anatomy, bibliography, progress and shared services from current main; preserve historical route aliases without reviving retired ATLA/Mentor AI chat or simulator. Separate support functions from formal certification."
     }
   ],
   "sources": [
@@ -186,8 +185,45 @@
   ],
   "constraints": {
     "priority": "small then medium then large; partial before missing within ready group; safety and dependencies override",
-    "vm": "No provision, paid API, download, deployment or auto-publish by this tool. 120-hour target is a budget ceiling, not a guarantee. Actual workload benchmark required.",
+    "vm": "Proposed three CPX32 CPU workers in HEL1 subject to confirmed rate, availability, all-inclusive budget, benchmark and explicit authorization. No automatic provisioning, paid API, GPU or publication. Duration is calculated from verified cost and is not an educational completion guarantee.",
     "review": "Technical PASS is not clinical approval, source certification, academic accreditation or calibrated psychometrics. Preserve educational-only scope.",
-    "quality": "Apply academic-quality-contract.md; measurable evidence required for all acceptance criteria, no unsupported green status."
+    "quality": "Apply academic-quality-contract.md; measurable evidence required for all acceptance criteria, no unsupported green status.",
+    "coordination": "One authoritative revision, one dependency-aware task queue, one integration owner and one final release candidate. Dynamic work allocation after measured capacity; no concurrent edits to the same canonical record or duplicated work; independent reviewer remains separate from creator."
+  },
+  "execution": {
+    "status": "specification-not-implemented",
+    "workers": [
+      {
+        "id": "worker-1",
+        "primary": "Master Blueprint, educational and technical architecture, code and CI checks"
+      },
+      {
+        "id": "worker-2",
+        "primary": "Source-linked curriculum and assessment review across all active sections"
+      },
+      {
+        "id": "worker-3",
+        "primary": "Technical media and 3D checks, playback and cross-platform compatibility"
+      }
+    ],
+    "queue": {
+      "taskIdentity": "revision + canonical record/asset ID + check type + input hash",
+      "priority": "P0/P1 safety first; then dependencies and critical path; then small to medium to large, partial before missing among equally ready tasks",
+      "claim": "atomic exclusive expiring lease with heartbeat, fencing token and durable result; only unclaimed compatible ready tasks; no concurrent writes to same canonical object",
+      "rebalance": "idle worker takes next compatible task; based on measured CPU/RAM/disk/network and throughput, not equal task counts; stop dispatching when remaining time is insufficient for work plus backup/export",
+      "failure": "bounded retries for transient errors; stale lease recovered only after checking prior output and hash; deterministic failures blocked and escalated; no fabricated PASS",
+      "review": "independent second reviewer for educational evidence; separate from creator even if jobs run on same infrastructure",
+      "integration": "isolated outputs; single integration owner validates hashes, merges only reviewed changes in order, resolves conflicts, reruns affected checks and full final gate"
+    },
+    "gates": [
+      "Reconcile current main and active inventory; check overlap with ongoing work",
+      "Prepare local reproducible scripts, source access, benchmark and recovery tests before any spending",
+      "Confirm HEL1 all-inclusive hourly cost, budget and reserve; explicit approval to provision",
+      "Execute ready tasks, preserve correct assets, log evidence and rebalance",
+      "Integrate on separate branch, independently review evidence, run full staging and regression tests",
+      "Export verified results and checkpoint; with authorization terminate billable resources and check residual charges; report remaining gaps",
+      "Publish only through project release procedure and explicit owner approval for LIVE"
+    ],
+    "completion": "All in-scope active records have evidence and disposition, no unresolved P0/P1, no unapproved content loss, required tests pass on exact candidate, staging/rollback verified. Report technical completion separately from educational verification, practical competence and empirical psychometrics."
   }
 }

@@ -26,6 +26,7 @@ Prep for the EOPPEP exams and skills practice.</p>
 <p align="center">
   <a href="#the-app">The app</a> ·
   <a href="#in-use">In use</a> ·
+  <a href="#international-standard">International standard</a> ·
   <a href="#comparison">Comparison</a> ·
   <a href="#install">Install</a> ·
   <a href="#architecture">Architecture</a> ·
@@ -43,8 +44,6 @@ Prep for the EOPPEP exams and skills practice.</p>
 
 > [!NOTE]
 > **Radio for everyone.** Talk to other users like on a real radio: hold and talk. Free, with public channels, a private channel with a code and a pseudonym instead of your name. It also shows how many people are "on shift" in each area.
->
-> **International standard.** A full paramedic curriculum at international level, in Greek and free. [Open the curriculum](https://6d9757cmp5-creator.github.io/ekab-spoudi/global-standard.html) · [why we are building it](#faq)
 
 <details>
 <summary><strong>What else is inside…</strong></summary>
@@ -60,6 +59,12 @@ Prep for the EOPPEP exams and skills practice.</p>
 ## In use
 
 <p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><img src="../../.github/brand/app-demo-en.gif" width="300" alt="The app in use: Practice, EOPPEP test, a written answer and AI grading" /></a></p>
+
+## International standard
+
+A full paramedic curriculum in six levels, in Greek and free: theory, protocols, skills, OSCE scenarios and an exam at every level, with a source for every lesson.
+
+<p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/global-standard.html"><picture><source media="(prefers-color-scheme: light) and (max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/paramedic-narrow-light-en.svg" /><source media="(prefers-color-scheme: light)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/paramedic-wide-light-en.svg" /><source media="(max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/paramedic-narrow-en.svg" /><img src="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/paramedic-wide-en.svg" width="100%" alt="International paramedic standard: levels, lessons, questions, OSCE scenarios and sources" /></picture></a></p>
 
 ## Comparison
 

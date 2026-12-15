@@ -142,12 +142,112 @@ export function newsCard(version, width = 848, lang = 'el') {
 `;
 }
 
+/** Το Διεθνές πρότυπο paramedic σε αριθμούς, διαβασμένο κάθε φορά από το global-standard.json (μόνο ανάγνωση). */
+export function paramedicStats(data) {
+  const lessons = data.levels.flatMap((l) => l.lessons || []);
+  const sources = new Set(lessons.flatMap((x) => (x.sources || []).map((s) => (typeof s === 'string' ? s : JSON.stringify(s)))));
+  const quiz = lessons.reduce((n, x) => n + (x.quiz || []).length, 0) + (data.exams || []).reduce((n, e) => n + (e.questions || []).length, 0);
+  const minutes = lessons.reduce((n, x) => n + (x.minutes || 0), 0);
+  const raw = {
+    levels: data.levels.length,
+    lessons: lessons.length,
+    hours: Math.round(minutes / 60),
+    questions: quiz,
+    osce: lessons.filter((x) => x.osce && Object.keys(x.osce).length).length,
+    sources: sources.size,
+  };
+  for (const [k, v] of Object.entries(raw)) if (!Number.isInteger(v) || v <= 0) throw Error('Empty paramedic count: ' + k);
+  return raw;
+}
+
+const LEVELS_EL = ['Βασικές επιστήμες', 'Κλινική εκτίμηση', 'Φαρμακολογία', 'Αεραγωγός, καρδιολογία', 'Ειδικά περιστατικά', 'Εξειδίκευση'];
+const LEVELS_EN = ['Foundations', 'Clinical assessment', 'Pharmacology', 'Airway, cardiology', 'Special cases', 'Specialisation'];
+
+export function paramedicCard(p, width = 848, lang = 'el') {
+  const en = lang === 'en';
+  const narrow = width < 600;
+  const pad = narrow ? 16 : 22;
+  const n = Math.min(p.levels, LEVELS_EL.length);
+  const names = (en ? LEVELS_EN : LEVELS_EL).slice(0, n);
+  // Η διαδρομή των επιπέδων: μία γραμμή στο φαρδύ, δύο σειρές των τριών στο στενό.
+  const perRow = narrow ? 3 : n;
+  const rowsL = Math.ceil(n / perRow);
+  const trackTop = 64, rowH = 78;
+  const stepW = (width - pad * 2) / perRow;
+  const nodes = names.map((name, i) => {
+    const r = Math.floor(i / perRow), c = i % perRow;
+    const cx = pad + stepW * c + stepW / 2, cy = trackTop + r * rowH + 16;
+    const label = i === n - 1 ? '+' : String(i + 1);
+    const words = name.split(' ');
+    const lines = name.length > (narrow ? 14 : 18) && words.length > 1 ? [words.slice(0, Math.ceil(words.length / 2)).join(' '), words.slice(Math.ceil(words.length / 2)).join(' ')] : [name];
+    return `<g class="tile" style="animation-delay:${(i * 0.1).toFixed(2)}s">
+    <circle cx="${cx}" cy="${cy}" r="16" fill="#161b22" stroke="#3dfc8f" stroke-width="1.5"/>
+    <text x="${cx}" y="${cy + 5}" text-anchor="middle" font-size="14" font-weight="800" fill="#3dfc8f">${label}</text>
+    ${lines.map((l, k) => `<text x="${cx}" y="${cy + 36 + k * 15}" text-anchor="middle" font-size="12.5" fill="#c9d1d9">${esc(l)}</text>`).join('')}
+  </g>`;
+  }).join('\n  ');
+  const lines = Array.from({ length: rowsL }, (_, r) => {
+    const cy = trackTop + r * rowH + 16;
+    const inRow = Math.min(perRow, n - r * perRow);
+    const x1 = pad + stepW / 2, x2 = pad + stepW * (inRow - 1) + stepW / 2;
+    return `<line x1="${x1}" y1="${cy}" x2="${x2}" y2="${cy}" stroke="#30363d" stroke-width="1.5" stroke-dasharray="3 5"/>`;
+  }).join('');
+  const tilesDef = [
+    ['lessons', en ? 'lessons' : 'μαθήματα'],
+    ['hours', en ? 'hours of study' : 'ώρες μελέτης'],
+    ['questions', en ? 'questions' : 'ερωτήσεις'],
+    ['osce', en ? 'OSCE scenarios' : 'σενάρια OSCE'],
+    ['sources', en ? 'sources' : 'πηγές'],
+  ];
+  const cols = narrow ? 2 : 5, gap = narrow ? 10 : 12, tileH = 96;
+  const tileW = (width - pad * 2 - gap * (cols - 1)) / cols;
+  const tilesTop = trackTop + rowsL * rowH + 8;
+  const tileRows = Math.ceil(tilesDef.length / cols);
+  const tiles = tilesDef.map(([key, label], i) => {
+    const c = i % cols, r = Math.floor(i / cols);
+    const lastAlone = narrow && i === tilesDef.length - 1 && tilesDef.length % cols === 1;
+    const x = lastAlone ? (width - tileW) / 2 : pad + c * (tileW + gap);
+    const y = tilesTop + r * (tileH + gap), cx = x + tileW / 2;
+    return `<g class="tile" style="animation-delay:${(0.5 + i * 0.1).toFixed(2)}s">
+    <rect x="${x}" y="${y}" width="${tileW}" height="${tileH}" rx="14" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+    <text x="${cx}" y="${y + 50}" text-anchor="middle" font-size="${narrow ? 28 : 30}" font-weight="800" fill="#f0f6fc">${esc(p[key].toLocaleString('el-GR'))}</text>
+    <text x="${cx}" y="${y + 74}" text-anchor="middle" font-size="13" fill="#c9d1d9">${esc(label)}</text>
+  </g>`;
+  }).join('\n  ');
+  const footY = tilesTop + tileRows * tileH + (tileRows - 1) * gap + 30;
+  const height = footY + pad - 6;
+  const title = (en ? 'International paramedic standard: ' : 'Διεθνές πρότυπο paramedic: ') + tilesDef.map(([k, l]) => `${p[k]} ${l}`).join(', ');
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(title)}">
+  <title>${esc(title)}</title>
+  <style>
+    .tile { opacity: 0; animation: up .7s ease-out forwards; }
+    @keyframes up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    .live { animation: pulse 1.6s ease-in-out infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+    @media (prefers-reduced-motion: reduce) { .tile, .live { animation: none; opacity: 1; transform: none; } }
+  </style>
+  <rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="18" fill="none"/>
+  <g font-family="${FONT}">
+  <circle class="live" cx="${pad + 6}" cy="27" r="5" fill="#3dfc8f"/>
+  <text x="${pad + 20}" y="32" font-size="13" font-weight="700" letter-spacing="1.5" fill="#3dfc8f">${en ? 'INTERNATIONAL PARAMEDIC STANDARD' : 'ΔΙΕΘΝΕΣ ΠΡΟΤΥΠΟ PARAMEDIC'}</text>
+  ${lines}
+  ${nodes}
+  ${tiles}
+  <text x="${width / 2}" y="${footY}" text-anchor="middle" font-size="12.5" fill="#8b949e">NREMT · UK BSc Paramedic Science · ERC 2025</text>
+  </g>
+</svg>
+`;
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const width = process.argv[3] === 'narrow' ? 420 : 848;
   const lang = process.argv[4] === 'en' ? 'en' : 'el';
   const light = process.argv[5] === 'light';
-  const svg = process.argv[2] === 'news'
+  const kind = process.argv[2];
+  const svg = kind === 'news'
     ? newsCard(JSON.parse(readFileSync(join(SITE, 'version.json'), 'utf8')), width, lang)
-    : statsCard(countStats(), width, lang);
+    : kind === 'paramedic'
+      ? paramedicCard(paramedicStats(JSON.parse(readFileSync(join(SITE, 'global-standard', 'global-standard.json'), 'utf8'))), width, lang)
+      : statsCard(countStats(), width, lang);
   process.stdout.write(light ? toLight(svg) : svg);
 }

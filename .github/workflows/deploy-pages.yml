@@ -39,7 +39,7 @@ jobs:
           for kind in question answer; do for width in wide narrow; do
             node site/tools/readme-stats/build-qotd.mjs "$kind" "$width" > "$RUNNER_TEMP/pages/readme/qotd-$kind-$width.svg"
           done; done
-          for card in stats news; do for width in wide narrow; do
+          for card in stats news paramedic; do for width in wide narrow; do
             node site/tools/readme-stats/build-cards.mjs "$card" "$width" > "$RUNNER_TEMP/pages/readme/$card-$width.svg"
             node site/tools/readme-stats/build-cards.mjs "$card" "$width" en > "$RUNNER_TEMP/pages/readme/$card-$width-en.svg"
             node site/tools/readme-stats/build-cards.mjs "$card" "$width" el light > "$RUNNER_TEMP/pages/readme/$card-$width-light.svg"

@@ -219,7 +219,7 @@
         "value": "Σχολεία, φορείς και επιχειρήσεις σε όλη τη χώρα"
       },
       "importance": "high",
-      "pinReason": "event-7-days",
+      "pinReason": "event-7-days", "image": {"url": "https://www.ekab.gr/files/2026/12/7f75731e-42fc-8cb4-d4f7-fb80fa314740.png", "alt": "Επίσημη αφίσα της Πανελλήνιας Εβδομάδας Εκπαίδευσης και Πρόληψης ΕΚΑΒ be S.A.F.E.", "caption": "Επίσημη εικόνα καμπάνιας ΕΚΑΒ be S.A.F.E. · Πηγή: ΕΚΑΒ"},
       "telegram": true
     },
     {
@@ -334,7 +334,7 @@
       }
     },
     {
-      "id": "moh-tep-eyaggelismos-2026",
+      "id": "moh-tep-eyaggelismos-2026", "image": {"url": "https://www.moh.gov.gr/photos/w_1200px/articles/202612/d3ae37_tep_evagelismos_10.12_1.jpg", "alt": "Εγκαίνια του νέου Τμήματος Επειγόντων Περιστατικών του νοσοκομείου Ευαγγελισμός", "caption": "Εγκαίνια νέου ΤΕΠ Ευαγγελισμού. Φωτογραφία: Υπουργείο Υγείας · Πηγή: Υπουργείο Υγείας"},
       "topic": "ΕΣΥ / νοσοκομεία",
       "kind": "news",
       "title": "Εγκαίνια νέου ΤΕΠ στον «Ευαγγελισμό»",
@@ -352,7 +352,7 @@
       "telegram": true
     },
     {
-      "id": "ekab-erasmus-era-2026",
+      "id": "ekab-erasmus-era-2026", "image": {"url": "https://www.ekab.gr/files/2026/11/3.jpg", "alt": "Εκπαιδευόμενοι διασώστες ΕΚΑΒ σε πρακτική εκπαίδευση στη Γερμανία", "caption": "Πρακτική εκπαίδευση διασωστών ΣΑΕΚ ΕΚΑΒ (Erasmus+ ERA). Φωτογραφία: ΕΚΑΒ · Πηγή: ΕΚΑΒ"},
       "topic": "Εκπαίδευση ΕΚΑΒ / ΚΕΚ",
       "kind": "event",
       "title": "Διασώστες ΣΑΕΚ ΕΚΑΒ σε εκπαίδευση στη Γερμανία με Erasmus+",
@@ -396,7 +396,7 @@
       }
     },
     {
-      "id": "ema-farmakeftiki-nomothesia-2026",
+      "id": "ema-farmakeftiki-nomothesia-2026", "image": {"url": "https://www.ema.europa.eu/sites/default/files/styles/news_banner_ema/public/2024-12/pharmaceuticals-pills-stocksy-credit-marcos-osorio.jpg?itok=1fQ1wJxZ", "alt": "Φάρμακα σε δισκία και κάψουλες", "caption": "Φωτογραφία: © Marcos Osorio/Stocksy μέσω EMA · Πηγή: EMA"},
       "topic": "Φάρμακα",
       "kind": "news",
       "title": "EMA: νέα φαρμακευτική νομοθεσία ΕΕ, ισχυρότερα εργαλεία για ελλείψεις",
@@ -508,7 +508,7 @@
       "telegram": true
     },
     {
-      "id": "ng112-2026",
+      "id": "ng112-2026", "image": {"url": "https://civilprotection.gov.gr/sites/default/files/2026-10/WhatsApp%20Image%202026-10-05%20at%2016.44.15_0.jpeg", "alt": "Επίσημη εικόνα Next Generation 112 με κινητό τηλέφωνο", "caption": "Επίσημη εικόνα Next Generation 112. Φωτογραφία: Υπουργείο Κλιματικής Κρίσης και Πολιτικής Προστασίας · Πηγή: Πολιτική Προστασία"},
       "topic": "166 / 112",
       "kind": "news",
       "title": "Next Generation 112: εκδήλωση για τις νέες δυνατότητες",
@@ -526,7 +526,7 @@
       "telegram": true
     },
     {
-      "id": "moh-asthenofora-larisa-2026",
+      "id": "moh-asthenofora-larisa-2026", "image": {"url": "https://www.moh.gov.gr/photos/w_1200px/articles/202608/ekav2.webp", "alt": "Ασθενοφόρο ΕΚΑΒ σε παραλαβή νέων ασθενοφόρων", "caption": "Παραλαβή ασθενοφόρων ΕΚΑΒ. Φωτογραφία: Υπουργείο Υγείας · Πηγή: Υπουργείο Υγείας"},
       "topic": "Νέα ΕΚΑΒ",
       "kind": "news",
       "title": "Έξι νέα ασθενοφόρα παραδόθηκαν στο ΕΚΑΒ Λάρισας",
@@ -544,7 +544,7 @@
       "telegram": true
     },
     {
-      "id": "ekab-era-oloklirosi-2026",
+      "id": "ekab-era-oloklirosi-2026", "image": {"url": "https://www.ekab.gr/files/2026/11/1.jpg", "alt": "Διασώστες ΕΚΑΒ σε εκπαίδευση στη Γερμανία στο πλαίσιο του έργου ERA", "caption": "Εκπαίδευση διασωστών ΕΚΑΒ στη Γερμανία (ERA). Φωτογραφία: ΕΚΑΒ · Πηγή: ΕΚΑΒ"},
       "topic": "Εκπαίδευση ΕΚΑΒ / ΚΕΚ",
       "kind": "event",
       "title": "ΕΚΑΒ ERA: ολοκληρώθηκε η 1η εκπαίδευση διασωστών στη Γερμανία",
@@ -562,7 +562,7 @@
       "telegram": true
     },
     {
-      "id": "eody-deltio-septemvrios-2026",
+      "id": "eody-deltio-septemvrios-2026", "image": {"url": "https://eody.gov.gr/images/enhmerwtika_deltia/2026/sep26/newsletter-sep26-photo_01.jpg", "alt": "Εργαστηριακή ανάλυση δειγμάτων για αναπνευστικές λοιμώξεις", "caption": "Εργαστηριακή επιτήρηση αναπνευστικών λοιμώξεων. Φωτογραφία: ΕΟΔΥ · Πηγή: ΕΟΔΥ"},
       "topic": "ΕΟΔΥ",
       "kind": "news",
       "title": "ΕΟΔΥ: εικόνα αναπνευστικών λοιμώξεων και εμβολιασμοί 2026–2027",

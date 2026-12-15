@@ -1,0 +1,30 @@
+import test from 'node:test';
+import {createQueue,transition,budgetWindow} from './academic-queue.mjs';
+function runChecks(){
+ const assert=(x,msg)=>{if(!x)throw Error(msg)};
+ const throws=(f,msg)=>{let hit=false;try{f()}catch{hit=true}assert(hit,msg)};
+ const rev='a'.repeat(40),hash='b'.repeat(64),evidence='c'.repeat(64);
+ const t=(id,record,depends=[],extra={})=>({id,record,check:id,inputHash:hash,depends,workers:['worker-1','worker-2','worker-3'],primary:'worker-1',priority:2,size:'small',initial:'partial',estimateMs:10,...extra});
+ const tasks=[t('a','record-a'),t('b','record-b',[],{primary:'worker-2'}),t('c','record-a'),t('d','record-d',['a'])];
+ let s=createQueue(tasks,rev,2),n=0;
+ const dispatch=(event)=>{const r=transition(s,{now:n,...event});s=r.state;return r.result};
+ const claim=worker=>dispatch({type:'claim',worker,deadline:100,reserveMs:10,leaseMs:5});
+ const a=claim('worker-1');assert(a.id==='a','primary claim');
+ const b=claim('worker-3');assert(b.id==='b','idle worker must assist');
+ assert(claim('worker-2')===null,'canonical record lock and dependency gate');
+ throws(()=>dispatch({type:'submit',id:a.id,worker:'worker-3',token:a.lease.token,digest:evidence,ref:'e',creator:'author'}),'foreign lease');
+ n=5;dispatch({type:'tick'});assert(s.tasks[0].status==='recovery','expired lease');
+ throws(()=>dispatch({type:'submit',id:a.id,worker:'worker-1',token:a.lease.token,digest:evidence,ref:'e',creator:'author'}),'expired lease rejected');
+ dispatch({type:'recover',id:'a',inspector:'operator',disposition:'no-output'});
+ const a2=claim('worker-2');assert(a2.id==='a'&&a2.lease.token!==a.lease.token,'fencing/reassignment');
+ dispatch({type:'submit',id:'a',worker:'worker-2',token:a2.lease.token,digest:evidence,ref:'e',creator:'author'});
+ throws(()=>dispatch({type:'review',id:'a',reviewer:'author',digest:evidence,decision:'accept'}),'no self review');
+ dispatch({type:'review',id:'a',reviewer:'independent',digest:evidence,decision:'accept'});
+ assert(s.tasks[0].status==='done','review acceptance');
+ n=6;assert(claim('worker-1').id==='c','record unlocked after review');
+ throws(()=>createQueue([t('a','r'),t('b','r',[],{check:'a'})],rev),'duplicate identity');
+ assert(budgetWindow({budgetCents:2047,reserveCents:200,workerRatesMicroEuroPerHour:[70556,70556,70556]}).maxBillableMinutes===5235,'integer budget');
+ let z=createQueue([t('x','r',[],{estimateMs:20})],rev);assert(transition(z,{type:'claim',now:0,worker:'worker-1',deadline:25,reserveMs:10,leaseMs:5}).result===null,'deadline reserve');
+ return 'PASS: dynamic assistance, exclusive record, dependencies, expired/foreign lease, recovery, fencing, independent review, duplicate identity, integer budget, dispatch deadline';
+}
+test('offline queue and budget contract',()=>runChecks());

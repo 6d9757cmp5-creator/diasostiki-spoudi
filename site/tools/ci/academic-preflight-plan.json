@@ -188,10 +188,11 @@
     "vm": "Proposed three CPX32 CPU workers in HEL1 subject to confirmed rate, availability, all-inclusive budget, benchmark and explicit authorization. No automatic provisioning, paid API, GPU or publication. Duration is calculated from verified cost and is not an educational completion guarantee.",
     "review": "Technical PASS is not clinical approval, source certification, academic accreditation or calibrated psychometrics. Preserve educational-only scope.",
     "quality": "Apply academic-quality-contract.md; measurable evidence required for all acceptance criteria, no unsupported green status.",
-    "coordination": "One authoritative revision, one dependency-aware task queue, one integration owner and one final release candidate. Dynamic work allocation after measured capacity; no concurrent edits to the same canonical record or duplicated work; independent reviewer remains separate from creator."
+    "coordination": "One authoritative revision, one dependency-aware task queue, one integration owner and one final release candidate. Dynamic work allocation after measured capacity; no concurrent edits to the same canonical record or duplicated work; independent reviewer remains separate from creator.",
+    "activation": "NO-GO until all required preflight gates have evidence and owner explicitly authorizes activation. No paid resources, no LIVE change."
   },
   "execution": {
-    "status": "specification-not-implemented",
+    "status": "offline-queue-core-implemented; persistence, distributed transport, real workload adapters and end-to-end verification pending",
     "workers": [
       {
         "id": "worker-1",
@@ -224,6 +225,11 @@
       "Export verified results and checkpoint; with authorization terminate billable resources and check residual charges; report remaining gaps",
       "Publish only through project release procedure and explicit owner approval for LIVE"
     ],
-    "completion": "All in-scope active records have evidence and disposition, no unresolved P0/P1, no unapproved content loss, required tests pass on exact candidate, staging/rollback verified. Report technical completion separately from educational verification, practical competence and empirical psychometrics."
+    "completion": "All in-scope active records have evidence and disposition, no unresolved P0/P1, no unapproved content loss, required tests pass on exact candidate, staging/rollback verified. Report technical completion separately from educational verification, practical competence and empirical psychometrics.",
+    "implementation": {
+      "core": "site/tools/ci/academic-queue.mjs",
+      "tests": "site/tools/ci/academic-queue.test.mjs",
+      "limits": "Pure deterministic transition engine, not a network coordinator. A single trusted coordinator must serialize/persist transitions atomically and authenticate worker/reviewer identity. Evidence digest must be checked against actual artifact. No provider billing enforcement."
+    }
   }
 }

@@ -57,6 +57,23 @@ export function openCoordinator({ file, tasks, revision, deadline, reserveMs, le
     if (!row || hash(row.bytes) !== digest) throw Error('missing or corrupted evidence');
     return Buffer.from(row.bytes);
   }
+  // Verify the exact prerequisite evidence before admitting dependent work.
+  // Deduplicate shared ancestors/digests within a single transaction.
+  function verifyPrerequisites(state, id) {
+    const byId = new Map(state.tasks.map(t => [t.id,t]));
+    const checked = new Set(), digests = new Set();
+    const walk = taskId => {
+      if (checked.has(taskId)) return;
+      const task = byId.get(taskId);
+      if (!task || task.status !== 'done' || !task.evidence) throw Error('unverified prerequisite');
+      checked.add(taskId);
+      if (!digests.has(task.evidence.digest)) { readArtifact(task.evidence.digest); digests.add(task.evidence.digest); }
+      for (const dep of task.depends) walk(dep);
+    };
+    const task = byId.get(id);
+    if (!task) throw Error('unknown task');
+    for (const dep of task.depends) walk(dep);
+  }
   function apply(actor, requestId, event, evidence) {
     if (!identities.includes(actor) || !validId(requestId) || !event || typeof event !== 'object') throw Error('invalid actor or request');
     const type = event.type;
@@ -96,22 +113,27 @@ export function openCoordinator({ file, tasks, revision, deadline, reserveMs, le
         if (prior.fingerprint!==fingerprint) throw Error('request id reused with different content');
         const response=JSON.parse(prior.response);
         // Never re-deliver an expired or superseded claim after a lost response.
-        if (type==='claim' && response.result) {
-          const live=state.tasks.find(t=>t.id===response.result.id);
-          if (live?.status!=='running' || live.lease.worker!==actor || live.lease.token!==response.result.lease.token || live.lease.expires<=now) throw Error('claim replay is stale');
+        if ((type==='claim' && response.result) || type==='heartbeat') {
+          const live=state.tasks.find(t=>t.id===(type==='claim'?response.result.id:clean.id));
+          const token=type==='claim'?response.result.lease.token:clean.token;
+          if (live?.status!=='running' || live.lease.worker!==actor || live.lease.token!==token || live.lease.expires<=now) throw Error('lease replay is stale');
           response.result=live;
+          if (type==='claim') verifyPrerequisites(state,live.id);
         }
+        if (uploads || type==='review') { readArtifact(clean.digest); verifyPrerequisites(state,clean.id); }
         return {...response,replayed:true};
       }
       if (type==='review') readArtifact(clean.digest);
+      if (uploads || type==='review') verifyPrerequisites(state,clean.id);
       const next=transition(state,{...clean,now});
+      if (type==='claim' && next.result) verifyPrerequisites(state,next.result.id);
       if (uploads) {
         db.prepare('INSERT OR IGNORE INTO artifacts VALUES(?,?)').run(clean.digest,bytes);
         readArtifact(clean.digest); // Verify stored bytes, including pre-existing digest rows.
       }
       const payload=encode(next.state);
       db.prepare('UPDATE state SET payload=?, digest=? WHERE id=1').run(payload,hash(payload));
-      const response={result:next.result,status:clean.id ? next.state.tasks.find(t=>t.id===clean.id)?.status : undefined};
+      const response={result:type==='heartbeat'?next.state.tasks.find(t=>t.id===clean.id):next.result,status:clean.id ? next.state.tasks.find(t=>t.id===clean.id)?.status : undefined};
       db.prepare('INSERT INTO requests VALUES(?,?,?,?)').run(actor,requestId,fingerprint,encode(response));
       return {...response,replayed:false};
     });

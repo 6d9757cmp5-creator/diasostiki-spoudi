@@ -43,3 +43,15 @@ Local verification: 12/12 tests passed, including three separate processes conte
 - Budget/deadline: coordinator-owned deadline and reserve cannot be changed by worker requests. A software stop is not a provider billing cap; confirm actual all-inclusive rates, external teardown/checkpoint and explicit owner approval.
 - Credentials and access: use private authenticated transport and external secrets, no public API or secrets in Git. Unauthorized roles are rejected by the module but end-to-end authentication is not yet verified.
 - Reconcile current main before execution; do not merge or publish. NO-GO until the remaining preflight gates have evidence and the owner explicitly approves.
+
+## Additional failure hardening
+Verify all completed ancestors' actual evidence on dependent dispatch, submission, review and claim replay, deduplicating repeated digests per transaction. A lost ancestor blocks dependent work without consuming an attempt. A replayed submission/review must recheck the evidence; a heartbeat replay returns the current lease and rejects expiry. Five additional Node 22.16.0 local tests pass in academic-coordinator-hardening.test.mjs. Run this suite alongside the existing three suites. Measure verification overhead on representative workloads before rental; a large graph can increase lock duration. Do not retry integrity failures blindly.
+
+### Incident playbook before any rental
+- **Worker unreachable or lease expired:** stop local child processes on renewal loss, isolate output by lease token, require operator verification that the previous process stopped before a no-output recovery. Fencing alone prevents stale commits, not duplicate CPU work. This worker-side termination and authenticated transport are pending.
+- **Lost or corrupt coordinator host/disk:** quiesce workers, obtain a consistent SQLite backup outside the host, verify checksum, revision and all evidence, rehearse restoring on an isolated copy. Never overwrite newer state with an old backup or start two coordinators. Backup/restore rehearsal is pending.
+- **Disk full/slow locks:** check free space, estimate worst-case report volume and retry queue, stop new dispatch on persistent SQLite failures; do not delete evidence to regain space without verified backup. Test ENOSPC and sustained contention before rental.
+- **Rate limit, broken source, incompatible codec/browser:** classify transient versus permanent, bounded retries with backoff, separate blocked work and continue independent tasks, capture exact source/asset and error. Verify actual dependencies and benchmark with representative data before renting.
+- **Budget/deadline:** confirm final provider invoice rates, reserve export and teardown time, stop dispatch before deadline and verify resources removed after explicit authorization. Never treat calculated budget as a provider-enforced cap.
+- **Source revision changes:** freeze the approved snapshot, reject mismatched config, review main divergence and revalidate affected evidence before a new candidate. Never auto-merge or publish.
+No claim of zero future delays. Existing NO-GO gate remains in force.

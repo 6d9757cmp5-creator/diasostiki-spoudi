@@ -231,7 +231,9 @@
       "tests": "site/tools/ci/academic-queue.test.mjs",
       "limits": "One trusted coordinator on private local disk, SQLite BEGIN IMMEDIATE and FULL synchronous rollback journal; role authorization assumes externally authenticated identity. Actual bounded evidence report bytes are hashed and stored transactionally. No provider billing enforcement, distributed transport, real workload execution or clinical approval. Production network transport and off-host backup/restore remain pending.",
       "coordinator": "site/tools/ci/academic-coordinator.mjs",
-      "coordinatorTests": "site/tools/ci/academic-coordinator.test.mjs"
+      "coordinatorTests": "site/tools/ci/academic-coordinator.test.mjs",
+      "hardeningTests": "site/tools/ci/academic-coordinator-hardening.test.mjs",
+      "hardening": "Verify transitive prerequisite evidence before dependent claim, submission, review and relevant replays; reject stale heartbeat confirmations; verify evidence again for replayed submissions/reviews. Five new local tests passed on Node 22.16.0. Full distributed, workload and backup tests still pending."
     }
   }
 }

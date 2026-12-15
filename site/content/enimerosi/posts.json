@@ -197,7 +197,7 @@
   ],
   "posts": [
     {
-      "id": "ekab-be-safe-2026", "image": {"url": "assets/education/bls-aed-training-scene-el.svg", "alt": "Εκπαίδευση ΚΑΡΠΑ και χρήσης απινιδωτή", "caption": "Διάγραμμα εφαρμογής ΕΚΑΒ Σπουδή · Πηγή είδησης: ΕΚΑΒ"},
+      "id": "ekab-be-safe-2026", "image": {"url": "https://6d9757cmp5-creator.github.io/ekab-spoudi/assets/education/bls-aed-training-scene-el.svg", "alt": "Εκπαίδευση ΚΑΡΠΑ και χρήσης απινιδωτή", "caption": "Διάγραμμα εφαρμογής ΕΚΑΒ Σπουδή · Πηγή είδησης: ΕΚΑΒ"},
       "topic": "Εκδηλώσεις ΕΚΑΒ",
       "kind": "event",
       "title": "ΕΚΑΒ be S.A.F.E.: εβδομάδα Πρώτων Βοηθειών σε όλη τη χώρα",
@@ -223,7 +223,7 @@
       "telegram": true
     },
     {
-      "id": "eody-anapnefstikes-2026-w49", "image": {"url": "assets/education/incidence-prevalence-el.svg", "alt": "Διάγραμμα επιδημιολογικής επιτήρησης λοιμώξεων", "caption": "Διάγραμμα εφαρμογής ΕΚΑΒ Σπουδή · Πηγή είδησης: ΕΟΔΥ"},
+      "id": "eody-anapnefstikes-2026-w49", "image": {"url": "https://6d9757cmp5-creator.github.io/ekab-spoudi/assets/education/incidence-prevalence-el.svg", "alt": "Διάγραμμα επιδημιολογικής επιτήρησης λοιμώξεων", "caption": "Διάγραμμα εφαρμογής ΕΚΑΒ Σπουδή · Πηγή είδησης: ΕΟΔΥ"},
       "topic": "ΕΟΔΥ",
       "kind": "news",
       "title": "ΕΟΔΥ: η γρίπη πάνω από το επιδημικό κατώφλι, άνοδος εισαγωγών",
@@ -246,7 +246,7 @@
       "telegram": true
     },
     {
-      "id": "erc-guidelines-2025", "image": {"url": "assets/education/primary-survey-abcde-el.svg", "alt": "Πρωτογενής εκτίμηση ABCDE στις οδηγίες αναζωογόνησης", "caption": "Διάγραμμα εφαρμογής ΕΚΑΒ Σπουδή · Πηγή είδησης: ERC"},
+      "id": "erc-guidelines-2025", "image": {"url": "https://6d9757cmp5-creator.github.io/ekab-spoudi/assets/education/primary-survey-abcde-el.svg", "alt": "Πρωτογενής εκτίμηση ABCDE στις οδηγίες αναζωογόνησης", "caption": "Διάγραμμα εφαρμογής ΕΚΑΒ Σπουδή · Πηγή είδησης: ERC"},
       "topic": "Οδηγίες ERC",
       "kind": "protocol",
       "title": "Οδηγίες ERC 2025: η τρέχουσα βάση για ΚΑΡΠΑ και ΑΕΑ",
@@ -268,7 +268,7 @@
       "telegram": true
     },
     {
-      "id": "eoppep-odigoi-katartisis-diasostis", "image": {"url": "assets/education/ambulance-pretrip-points-el.svg", "alt": "Έλεγχος ασθενοφόρου και εξοπλισμού διασώστη", "caption": "Διάγραμμα εφαρμογής ΕΚΑΒ Σπουδή · Πηγή είδησης: ΕΟΠΠΕΠ"},
+      "id": "eoppep-odigoi-katartisis-diasostis", "image": {"url": "https://6d9757cmp5-creator.github.io/ekab-spoudi/assets/education/ambulance-pretrip-points-el.svg", "alt": "Έλεγχος ασθενοφόρου και εξοπλισμού διασώστη", "caption": "Διάγραμμα εφαρμογής ΕΚΑΒ Σπουδή · Πηγή είδησης: ΕΟΠΠΕΠ"},
       "topic": "ΕΟΠΠΕΠ θεωρία",
       "kind": "announcement",
       "title": "Οδηγός Κατάρτισης για Διασώστη – Πλήρωμα Ασθενοφόρου",
@@ -290,7 +290,7 @@
       "telegram": true
     },
     {
-      "id": "ecdc-anapnefstikoi-ioi-2026-w49", "image": {"url": "assets/education/lower-respiratory-anatomy-el.svg", "alt": "Αναπνευστικό σύστημα και αναπνευστικοί ιοί", "caption": "Διάγραμμα εφαρμογής ΕΚΑΒ Σπουδή · Πηγή είδησης: ECDC"},
+      "id": "ecdc-anapnefstikoi-ioi-2026-w49", "image": {"url": "https://6d9757cmp5-creator.github.io/ekab-spoudi/assets/education/lower-respiratory-anatomy-el.svg", "alt": "Αναπνευστικό σύστημα και αναπνευστικοί ιοί", "caption": "Διάγραμμα εφαρμογής ΕΚΑΒ Σπουδή · Πηγή είδησης: ECDC"},
       "topic": "Επιδημίες / λοιμώξεις",
       "kind": "news",
       "title": "ECDC: άνοδος γρίπης και αναπνευστικών ιών στην Ευρώπη",
@@ -312,7 +312,7 @@
       }
     },
     {
-      "id": "who-trauma-kits-oukraia-2026", "image": {"url": "assets/education/mass-casualty-scene-layout-el.svg", "alt": "Οργάνωση σκηνής μαζικών απωλειών και κιτ τραύματος", "caption": "Διάγραμμα εφαρμογής ΕΚΑΒ Σπουδή · Πηγή είδησης: ΠΟΥ"},
+      "id": "who-trauma-kits-oukraia-2026", "image": {"url": "https://6d9757cmp5-creator.github.io/ekab-spoudi/assets/education/mass-casualty-scene-layout-el.svg", "alt": "Οργάνωση σκηνής μαζικών απωλειών και κιτ τραύματος", "caption": "Διάγραμμα εφαρμογής ΕΚΑΒ Σπουδή · Πηγή είδησης: ΠΟΥ"},
       "topic": "Μαζικές απώλειες",
       "kind": "news",
       "title": "ΠΟΥ: πάνω από 1.100 κιτ τραύματος σε νοσοκομεία της Ουκρανίας",
@@ -334,7 +334,7 @@
       }
     },
     {
-      "id": "moh-tep-eyaggelismos-2026", "image": {"url": "assets/education/emergency-department-triage-flow-el.svg", "alt": "Ροή διαλογής σε Τμήμα Επειγόντων Περιστατικών", "caption": "Διάγραμμα εφαρμογής ΕΚΑΒ Σπουδή · Πηγή είδησης: Υπουργείο Υγείας"},
+      "id": "moh-tep-eyaggelismos-2026", "image": {"url": "https://6d9757cmp5-creator.github.io/ekab-spoudi/assets/education/emergency-department-triage-flow-el.svg", "alt": "Ροή διαλογής σε Τμήμα Επειγόντων Περιστατικών", "caption": "Διάγραμμα εφαρμογής ΕΚΑΒ Σπουδή · Πηγή είδησης: Υπουργείο Υγείας"},
       "topic": "ΕΣΥ / νοσοκομεία",
       "kind": "news",
       "title": "Εγκαίνια νέου ΤΕΠ στον «Ευαγγελισμό»",
@@ -352,7 +352,7 @@
       "telegram": true
     },
     {
-      "id": "ekab-erasmus-era-2026", "image": {"url": "assets/education/bilingual-ambulance-equipment-el.svg", "alt": "Εξοπλισμός ασθενοφόρου με δίγλωσση ορολογία εκπαίδευσης", "caption": "Διάγραμμα εφαρμογής ΕΚΑΒ Σπουδή · Πηγή είδησης: ΕΚΑΒ"},
+      "id": "ekab-erasmus-era-2026", "image": {"url": "https://6d9757cmp5-creator.github.io/ekab-spoudi/assets/education/bilingual-ambulance-equipment-el.svg", "alt": "Εξοπλισμός ασθενοφόρου με δίγλωσση ορολογία εκπαίδευσης", "caption": "Διάγραμμα εφαρμογής ΕΚΑΒ Σπουδή · Πηγή είδησης: ΕΚΑΒ"},
       "topic": "Εκπαίδευση ΕΚΑΒ / ΚΕΚ",
       "kind": "event",
       "title": "Διασώστες ΣΑΕΚ ΕΚΑΒ σε εκπαίδευση στη Γερμανία με Erasmus+",
@@ -374,7 +374,7 @@
       }
     },
     {
-      "id": "aha-guidelines-2025", "image": {"url": "assets/education/clinical-protocol-reassessment-el.svg", "alt": "Επαναξιολόγηση πρωτοκόλλου και αλυσίδα επιβίωσης", "caption": "Διάγραμμα εφαρμογής ΕΚΑΒ Σπουδή · Πηγή είδησης: AHA"},
+      "id": "aha-guidelines-2025", "image": {"url": "https://6d9757cmp5-creator.github.io/ekab-spoudi/assets/education/clinical-protocol-reassessment-el.svg", "alt": "Επαναξιολόγηση πρωτοκόλλου και αλυσίδα επιβίωσης", "caption": "Διάγραμμα εφαρμογής ΕΚΑΒ Σπουδή · Πηγή είδησης: AHA"},
       "topic": "Οδηγίες AHA",
       "kind": "protocol",
       "title": "Οδηγίες AHA 2025: πνιγμονή, οπιοειδή και αλυσίδα επιβίωσης",
@@ -396,7 +396,7 @@
       }
     },
     {
-      "id": "ema-farmakeftiki-nomothesia-2026", "image": {"url": "assets/education/medication-identification-safety-el.svg", "alt": "Ασφαλής αναγνώριση και έλεγχος φαρμάκων", "caption": "Διάγραμμα εφαρμογής ΕΚΑΒ Σπουδή · Πηγή είδησης: EMA"},
+      "id": "ema-farmakeftiki-nomothesia-2026", "image": {"url": "https://6d9757cmp5-creator.github.io/ekab-spoudi/assets/education/medication-identification-safety-el.svg", "alt": "Ασφαλής αναγνώριση και έλεγχος φαρμάκων", "caption": "Διάγραμμα εφαρμογής ΕΚΑΒ Σπουδή · Πηγή είδησης: EMA"},
       "topic": "Φάρμακα",
       "kind": "news",
       "title": "EMA: νέα φαρμακευτική νομοθεσία ΕΕ, ισχυρότερα εργαλεία για ελλείψεις",
@@ -414,7 +414,7 @@
       "telegram": true
     },
     {
-      "id": "ecdc-prolipsi-gripi-2026", "image": {"url": "assets/education/hand-hygiene-hotspots-el.svg", "alt": "Υγιεινή χεριών για πρόληψη γρίπης και λοιμώξεων", "caption": "Διάγραμμα εφαρμογής ΕΚΑΒ Σπουδή · Πηγή είδησης: ECDC"},
+      "id": "ecdc-prolipsi-gripi-2026", "image": {"url": "https://6d9757cmp5-creator.github.io/ekab-spoudi/assets/education/hand-hygiene-hotspots-el.svg", "alt": "Υγιεινή χεριών για πρόληψη γρίπης και λοιμώξεων", "caption": "Διάγραμμα εφαρμογής ΕΚΑΒ Σπουδή · Πηγή είδησης: ECDC"},
       "topic": "Επιδημίες / λοιμώξεις",
       "kind": "news",
       "title": "ECDC: μέτρα πρόληψης καθώς ανεβαίνει η γρίπη στην Ευρώπη",
@@ -432,7 +432,7 @@
       "telegram": true
     },
     {
-      "id": "who-tep-notia-oukrania-2026", "image": {"url": "assets/education/emergency-bay-equipment-el.svg", "alt": "Εξοπλισμός χώρου επειγόντων περιστατικών", "caption": "Διάγραμμα εφαρμογής ΕΚΑΒ Σπουδή · Πηγή είδησης: ΠΟΥ"},
+      "id": "who-tep-notia-oukrania-2026", "image": {"url": "https://6d9757cmp5-creator.github.io/ekab-spoudi/assets/education/emergency-bay-equipment-el.svg", "alt": "Εξοπλισμός χώρου επειγόντων περιστατικών", "caption": "Διάγραμμα εφαρμογής ΕΚΑΒ Σπουδή · Πηγή είδησης: ΠΟΥ"},
       "topic": "Μαζικές απώλειες",
       "kind": "news",
       "title": "ΠΟΥ: νέο ΤΕΠ για 1,2 εκατ. ανθρώπους στη νότια Ουκρανία",
@@ -450,7 +450,7 @@
       "telegram": true
     },
     {
-      "id": "ifrc-ekrixi-serbia-2026", "image": {"url": "assets/education/mass-casualty-scene-layout-el.svg", "alt": "Οργάνωση ανταπόκρισης σε έκρηξη και μαζικές απώλειες", "caption": "Διάγραμμα εφαρμογής ΕΚΑΒ Σπουδή · Πηγή είδησης: IFRC"},
+      "id": "ifrc-ekrixi-serbia-2026", "image": {"url": "https://6d9757cmp5-creator.github.io/ekab-spoudi/assets/education/mass-casualty-scene-layout-el.svg", "alt": "Οργάνωση ανταπόκρισης σε έκρηξη και μαζικές απώλειες", "caption": "Διάγραμμα εφαρμογής ΕΚΑΒ Σπουδή · Πηγή είδησης: IFRC"},
       "topic": "Μαζικές απώλειες",
       "kind": "news",
       "title": "Ερυθρός Σταυρός Σερβίας: ανταπόκριση σε έκρηξη στο Μπάριτς",
@@ -472,7 +472,7 @@
       }
     },
     {
-      "id": "rcuk-bls-2025", "image": {"url": "assets/education/bls-aed-training-scene-el.svg", "alt": "Βασική υποστήριξη ζωής με κλήση, συμπιέσεις και απινιδωτή", "caption": "Διάγραμμα εφαρμογής ΕΚΑΒ Σπουδή · Πηγή είδησης: Resuscitation Council UK"},
+      "id": "rcuk-bls-2025", "image": {"url": "https://6d9757cmp5-creator.github.io/ekab-spoudi/assets/education/bls-aed-training-scene-el.svg", "alt": "Βασική υποστήριξη ζωής με κλήση, συμπιέσεις και απινιδωτή", "caption": "Διάγραμμα εφαρμογής ΕΚΑΒ Σπουδή · Πηγή είδησης: Resuscitation Council UK"},
       "topic": "ΚΑΡΠΑ/ΑΕΑ",
       "kind": "protocol",
       "title": "RCUK 2025: κλήση αμέσως για κάθε άτομο χωρίς αντίδραση",
@@ -490,7 +490,7 @@
       "telegram": true
     },
     {
-      "id": "ema-mflusiva-2026", "image": {"url": "assets/education/mrna-vaccine-el.svg", "alt": "Φιαλίδιο εμβολίου mRNA, σύριγγα και αντισώματα", "caption": "Διάγραμμα εφαρμογής ΕΚΑΒ Σπουδή · Πηγή είδησης: EMA"},
+      "id": "ema-mflusiva-2026", "image": {"url": "https://6d9757cmp5-creator.github.io/ekab-spoudi/assets/education/mrna-vaccine-el.svg", "alt": "Φιαλίδιο εμβολίου mRNA, σύριγγα και αντισώματα", "caption": "Διάγραμμα εφαρμογής ΕΚΑΒ Σπουδή · Πηγή είδησης: EMA"},
       "topic": "Φάρμακα",
       "kind": "drug",
       "title": "EMA: θετική γνώμη για mRNA εμβόλιο γρίπης άνω των 50",
@@ -508,7 +508,7 @@
       "telegram": true
     },
     {
-      "id": "ng112-2026", "image": {"url": "assets/education/emergency-call-location-el.svg", "alt": "Κλήση 112 με εντοπισμό τοποθεσίας", "caption": "Διάγραμμα εφαρμογής ΕΚΑΒ Σπουδή · Πηγή είδησης: Πολιτική Προστασία"},
+      "id": "ng112-2026", "image": {"url": "https://6d9757cmp5-creator.github.io/ekab-spoudi/assets/education/emergency-call-location-el.svg", "alt": "Κλήση 112 με εντοπισμό τοποθεσίας", "caption": "Διάγραμμα εφαρμογής ΕΚΑΒ Σπουδή · Πηγή είδησης: Πολιτική Προστασία"},
       "topic": "166 / 112",
       "kind": "news",
       "title": "Next Generation 112: εκδήλωση για τις νέες δυνατότητες",
@@ -526,7 +526,7 @@
       "telegram": true
     },
     {
-      "id": "moh-asthenofora-larisa-2026", "image": {"url": "assets/education/ambulance-radio-network-el.svg", "alt": "Στόλος ασθενοφόρων και δίκτυο επικοινωνίας πληρωμάτων", "caption": "Διάγραμμα εφαρμογής ΕΚΑΒ Σπουδή · Πηγή είδησης: Υπουργείο Υγείας"},
+      "id": "moh-asthenofora-larisa-2026", "image": {"url": "https://6d9757cmp5-creator.github.io/ekab-spoudi/assets/education/ambulance-radio-network-el.svg", "alt": "Στόλος ασθενοφόρων και δίκτυο επικοινωνίας πληρωμάτων", "caption": "Διάγραμμα εφαρμογής ΕΚΑΒ Σπουδή · Πηγή είδησης: Υπουργείο Υγείας"},
       "topic": "Νέα ΕΚΑΒ",
       "kind": "news",
       "title": "Έξι νέα ασθενοφόρα παραδόθηκαν στο ΕΚΑΒ Λάρισας",
@@ -544,7 +544,7 @@
       "telegram": true
     },
     {
-      "id": "ekab-era-oloklirosi-2026", "image": {"url": "assets/education/bilingual-airway-circulation-el.svg", "alt": "Δίγλωσση εκπαίδευση αεραγωγού και κυκλοφορίας", "caption": "Διάγραμμα εφαρμογής ΕΚΑΒ Σπουδή · Πηγή είδησης: ΕΚΑΒ"},
+      "id": "ekab-era-oloklirosi-2026", "image": {"url": "https://6d9757cmp5-creator.github.io/ekab-spoudi/assets/education/bilingual-airway-circulation-el.svg", "alt": "Δίγλωσση εκπαίδευση αεραγωγού και κυκλοφορίας", "caption": "Διάγραμμα εφαρμογής ΕΚΑΒ Σπουδή · Πηγή είδησης: ΕΚΑΒ"},
       "topic": "Εκπαίδευση ΕΚΑΒ / ΚΕΚ",
       "kind": "event",
       "title": "ΕΚΑΒ ERA: ολοκληρώθηκε η 1η εκπαίδευση διασωστών στη Γερμανία",
@@ -562,7 +562,7 @@
       "telegram": true
     },
     {
-      "id": "eody-deltio-septemvrios-2026", "image": {"url": "assets/education/chain-of-infection-el.svg", "alt": "Αλυσίδα λοίμωξης και εμβολιαστική πρόληψη", "caption": "Διάγραμμα εφαρμογής ΕΚΑΒ Σπουδή · Πηγή είδησης: ΕΟΔΥ"},
+      "id": "eody-deltio-septemvrios-2026", "image": {"url": "https://6d9757cmp5-creator.github.io/ekab-spoudi/assets/education/chain-of-infection-el.svg", "alt": "Αλυσίδα λοίμωξης και εμβολιαστική πρόληψη", "caption": "Διάγραμμα εφαρμογής ΕΚΑΒ Σπουδή · Πηγή είδησης: ΕΟΔΥ"},
       "topic": "ΕΟΔΥ",
       "kind": "news",
       "title": "ΕΟΔΥ: εικόνα αναπνευστικών λοιμώξεων και εμβολιασμοί 2026–2027",
@@ -580,7 +580,7 @@
       "telegram": true
     },
     {
-      "id": "asep-ekpaidefsi-ekab-2025", "image": {"url": "assets/education/vital-signs-assessment-el.svg", "alt": "Εκτίμηση ζωτικών σημείων σε εκπαίδευση πρώτων βοηθειών", "caption": "Διάγραμμα εφαρμογής ΕΚΑΒ Σπουδή · Πηγή είδησης: ΑΣΕΠ"},
+      "id": "asep-ekpaidefsi-ekab-2025", "image": {"url": "https://6d9757cmp5-creator.github.io/ekab-spoudi/assets/education/vital-signs-assessment-el.svg", "alt": "Εκτίμηση ζωτικών σημείων σε εκπαίδευση πρώτων βοηθειών", "caption": "Διάγραμμα εφαρμογής ΕΚΑΒ Σπουδή · Πηγή είδησης: ΑΣΕΠ"},
       "topic": "Πρώτες βοήθειες",
       "kind": "event",
       "title": "ΑΣΕΠ: εκπαίδευση εργαζομένων στο ΕΚΑΒ για επείγοντα",

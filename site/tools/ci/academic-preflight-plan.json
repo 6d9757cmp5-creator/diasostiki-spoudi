@@ -1,0 +1,191 @@
+{
+  "schema": 1,
+  "objective": "Federated master curriculum and assessment blueprint; preserve all existing routes, identities, content and correct media.",
+  "policies": [
+    "site/docs/project-standards.md",
+    "site/docs/security-and-clinical-verification.md",
+    "site/docs/saek-source-hierarchy-2026.md",
+    "site/docs/primary-source-crosscheck-2026-10-28/educational-completion-rule.md",
+    "site/docs/media-publication-security.md",
+    "site/docs/intl-standard-build-rules.md"
+  ],
+  "tracks": [
+    {
+      "id": "saek",
+      "level": "introductory vocational; progressive depth by semester; no word-count floor",
+      "canonical": [
+        "site/content/saek/exam-bank.json",
+        "site/docs/saek-semester-a-outcome-crosswalk-2026-11-02.md",
+        "site/docs/source-crosswalk-2026.md"
+      ],
+      "assessment": "Preserve existing semester rules; map official outcomes to actual chapter and assessment IDs."
+    },
+    {
+      "id": "eoppep",
+      "level": "certification preparation, not a new degree",
+      "canonical": [
+        "site/official_questions.json",
+        "site/content/eoppep/priority-questions.json",
+        "site/docs/eoppep-source-check-2026-12-10.json"
+      ],
+      "assessment": "Preserve official question wording and distinct group A/B rules."
+    },
+    {
+      "id": "international",
+      "level": "advanced educational benchmark, not accredited degree",
+      "canonical": [
+        "site/global-standard/global-standard.json",
+        "site/docs/global-standard-curriculum-matrix-2026-12-14.md"
+      ],
+      "assessment": "Reuse existing assessmentBlueprint and universityStructures; do not copy or impose on SAEK."
+    },
+    {
+      "id": "shared",
+      "level": "support and cross-track competencies",
+      "canonical": [
+        "site/services/registry.json",
+        "site/services/learning-model/model.js",
+        "site/docs/atla-master-resource-inventory-2026.md"
+      ],
+      "assessment": "Separate practice, simulations, tools, ATLA, seminars, pharmacology and portfolio from formal certification; inventory remaining owners before mapping."
+    }
+  ],
+  "sources": [
+    {
+      "path": "site/docs/saek-source-hierarchy-2026.md",
+      "role": "Greek clinical scope, ERC, AHA, NLM, ECDC, EMA, NICE, EOF and image licensing"
+    },
+    {
+      "path": "site/docs/source-crosswalk-2026.md",
+      "role": "Official Greek 2026 handbook; distinguish from binding study guide"
+    },
+    {
+      "path": "site/docs/saek-semester-a-outcome-crosswalk-2026-11-02.md",
+      "role": "2024 official study guide outcome mapping; extend B-D"
+    },
+    {
+      "path": "site/tools/anatomy-library/knowledge-refresh/global-official-sources.json",
+      "role": "WHO, AHA, ILCOR, Cochrane, ECDC discovery catalog"
+    },
+    {
+      "path": "site/docs/saek-bank-source-check-2026-12-10.json",
+      "role": "Existing SAEK evidence, preserve partial and pending"
+    },
+    {
+      "path": "site/docs/eoppep-source-check-2026-12-10.json",
+      "role": "Existing EOPPEP evidence"
+    },
+    {
+      "path": "site/docs/global-standard-lessons-source-check.json",
+      "role": "Existing lesson evidence, preserve partial and reviewed"
+    },
+    {
+      "path": "site/docs/pharmacology-source-check-2026-12-10.json",
+      "role": "Existing pharmacology evidence"
+    },
+    {
+      "path": "site/content/saek/image-review-2026.json",
+      "role": "Existing media evidence and placement registry"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "inventory",
+      "size": "small",
+      "initial": "partial",
+      "depends": [],
+      "accept": "Immutable checkout SHA; tracked file and asset inventory; separate external URLs; no duplicate IDs; identify untracked runtime sources."
+    },
+    {
+      "id": "sources",
+      "size": "small",
+      "initial": "partial",
+      "depends": [
+        "inventory"
+      ],
+      "accept": "Official source identity, edition, jurisdiction, exact section, rights, access and unresolved gaps; reuse existing registries."
+    },
+    {
+      "id": "blueprint-contract",
+      "size": "small",
+      "initial": "partial",
+      "depends": [
+        "inventory"
+      ],
+      "accept": "Stable IDs, track-specific assessment rules, outcome/competency/evidence relation, no mandatory advanced material in SAEK."
+    },
+    {
+      "id": "technical-preflight",
+      "size": "small",
+      "initial": "missing",
+      "depends": [
+        "inventory"
+      ],
+      "accept": "Clean checkout; tests, local build, runtime prerequisites, staging, backup and rollback, measured sample throughput and approved budget."
+    },
+    {
+      "id": "existing-mappings",
+      "size": "medium",
+      "initial": "partial",
+      "depends": [
+        "sources",
+        "blueprint-contract"
+      ],
+      "accept": "Reuse and validate international blueprint, SAEK A crosswalk, EOPPEP identity, shared services; no double counting."
+    },
+    {
+      "id": "media-technical",
+      "size": "medium",
+      "initial": "partial",
+      "depends": [
+        "technical-preflight"
+      ],
+      "accept": "Per asset availability, decode, dimensions/duration, hash, caption, placement and rights; missing or changed assets flagged."
+    },
+    {
+      "id": "academic-mapping",
+      "size": "large",
+      "initial": "partial",
+      "depends": [
+        "existing-mappings"
+      ],
+      "accept": "All tracks and actual chapters/items mapped; skills, scenarios, rubrics, portfolio and appropriate depth; report missing outcomes."
+    },
+    {
+      "id": "media-educational",
+      "size": "large",
+      "initial": "partial",
+      "depends": [
+        "media-technical",
+        "sources"
+      ],
+      "accept": "Full visual/narration and clinical source review per asset; correct assets unchanged; arrows and labels checked for correct anatomy."
+    },
+    {
+      "id": "source-review",
+      "size": "large",
+      "initial": "partial",
+      "depends": [
+        "academic-mapping",
+        "sources"
+      ],
+      "accept": "Full claim-level primary-source check and independent second source review; correct and retest actual findings."
+    },
+    {
+      "id": "final-gate",
+      "size": "large",
+      "initial": "missing",
+      "depends": [
+        "source-review",
+        "media-educational",
+        "technical-preflight"
+      ],
+      "accept": "No unresolved P0/P1; existing required CI green, exact diff and staging; routes, progress, mobile, offline and privacy regression checks; no automatic publication."
+    }
+  ],
+  "constraints": {
+    "priority": "small then medium then large; partial before missing within ready group; safety and dependencies override",
+    "vm": "No provision, paid API, download, deployment or auto-publish by this tool. 120-hour target is a budget ceiling, not a guarantee. Actual workload benchmark required.",
+    "review": "Technical PASS is not clinical approval, source certification, academic accreditation or calibrated psychometrics. Preserve educational-only scope."
+  }
+}

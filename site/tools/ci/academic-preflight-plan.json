@@ -7,7 +7,8 @@
     "site/docs/saek-source-hierarchy-2026.md",
     "site/docs/primary-source-crosscheck-2026-10-28/educational-completion-rule.md",
     "site/docs/media-publication-security.md",
-    "site/docs/intl-standard-build-rules.md"
+    "site/docs/intl-standard-build-rules.md",
+    "site/tools/ci/academic-quality-contract.md"
   ],
   "tracks": [
     {
@@ -186,6 +187,7 @@
   "constraints": {
     "priority": "small then medium then large; partial before missing within ready group; safety and dependencies override",
     "vm": "No provision, paid API, download, deployment or auto-publish by this tool. 120-hour target is a budget ceiling, not a guarantee. Actual workload benchmark required.",
-    "review": "Technical PASS is not clinical approval, source certification, academic accreditation or calibrated psychometrics. Preserve educational-only scope."
+    "review": "Technical PASS is not clinical approval, source certification, academic accreditation or calibrated psychometrics. Preserve educational-only scope.",
+    "quality": "Apply academic-quality-contract.md; measurable evidence required for all acceptance criteria, no unsupported green status."
   }
 }

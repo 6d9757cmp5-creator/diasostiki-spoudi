@@ -111,7 +111,7 @@ function audit([scheme, phone]) {
     const c = getComputedStyle(e).backgroundColor; if (alpha(c) < 0.5) continue; const [R, G, B] = rgb(c);
     if ((G > R + 25 && G > B + 10 && G > 60 && R < 120 && !e.closest('.monitor,.b-hist,.b-calib,.b-week,.b-month,.b-score')) || (B > R + 35 && B > G + 5 && R < 40 && B < 90)) bad('H4', e);
   }
-  const feed=document.querySelector('.enimerosi'); if(feed&&feed.textContent.includes('undefined'))bad('F1','undefined στη Ροή'); if(phone&&feed){const vs=s=>{const e=feed.querySelector(s);return !!e&&vis(e);}; const menu=[...feed.querySelectorAll('.enimerosi-menu button')].filter(vis).length; if(!vs('.enimerosi-selector-label')||menu!==5)bad('F1','ετικέτα/μενού '+menu); for(const s of ['.enimerosi-head','.enimerosi-tools','.enimerosi-list','.enimerosi-weather','.enimerosi-section','.enimerosi-card'])if(vs(s))bad('F1',feed.querySelector(s));} return out;
+  const feed=document.querySelector('.enimerosi'); if(feed&&feed.textContent.includes('undefined'))bad('F1','undefined στη Ροή'); if(feed){const vs=s=>{const e=feed.querySelector(s);return !!e&&vis(e);}; const menu=[...feed.querySelectorAll('.enimerosi-menu button')].filter(vis).length; if(!vs('.enimerosi-selector-label')||menu!==5)bad('F1','ετικέτα/μενού '+menu); for(const s of ['.enimerosi-head','.enimerosi-tools','.enimerosi-list','.enimerosi-weather','.enimerosi-section','.enimerosi-card'])if(vs(s))bad('F1',feed.querySelector(s));} return out;
 }
 
 const browser = await chromium.launch();

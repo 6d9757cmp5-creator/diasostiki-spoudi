@@ -17,11 +17,13 @@ import { STUDY_TECHNIQUES, SOURCES as STUDY_SOURCES } from '../../services/study
 import { oneLine } from './post.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-export const SITE = 'https://6d9757cmp5-creator.github.io/ekab-spoudi/';
+export const SITE = 'https://6d9757cmp5-creator.github.io/diasostiki-spoudi/';
+
+export const TITLE = 'Διασωστική Σπουδή';
 
 export const DESCRIPTION = 'Διασωστική Σπουδή · Διασώστες, ΣΑΕΚ, ΕΟΠΠΕΠ\n' +
   '📰 Ενημέρωση · 📣 Ανακοινώσεις · 🎯 Καθημερινή Πρόκληση · 🙋 Απορίες · 💬 Γενικά\n' +
-  'Δωρεάν, χωρίς διαφημίσεις. Εφαρμογή: https://6d9757cmp5-creator.github.io/ekab-spoudi/';
+  `Δωρεάν, χωρίς διαφημίσεις. Εφαρμογή: ${SITE}`;
 
 export const TAGS = Object.freeze(['συμβουλή', 'κουίζ', 'όρος', 'οδηγός', 'νέα', 'χαλαρά']);
 export const tag = (name, group = 'ekab_spoudi') => `#${name}@${group}`;
@@ -466,6 +468,7 @@ async function main() {
     form.append('photo', new Blob([readFileSync(join(ROOT, 'media', 'viber-icon.jpg'))], { type: 'image/jpeg' }), 'ekab-spoudi.jpg');
     await call('setChatPhoto', form);
   });
+  await step('title', () => call('setChatTitle', { chat_id: chat, title: TITLE }));
   await step('description', () => call('setChatDescription', { chat_id: chat, description: DESCRIPTION }));
   const stickers = live ? await call('getForumTopicIconStickers').catch(() => []) : [];
   for (const [key, wanted] of Object.entries(TOPIC_ICONS)) {

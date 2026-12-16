@@ -43,9 +43,9 @@ on:
         type: string
         default: ''
       enimerosi_extra:
-      description: 'One-off extra Ενημέρωση stories beyond the daily 6 (manual dispatch only, 0-6)'
-      required: false
-      default: '0'
+        description: 'One-off extra Ενημέρωση stories beyond the daily 6 (manual dispatch only, 0-6)'
+          required: false
+        default: '0'
       dry_run:
         description: Print the text without sending it
         type: boolean

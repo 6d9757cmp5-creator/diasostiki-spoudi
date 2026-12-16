@@ -1,5 +1,5 @@
 /** Add the share card (Open Graph and Twitter tags) to a page that has none, at build time. */
-const SITE = 'https://6d9757cmp5-creator.github.io/ekab-spoudi/';
+const SITE = 'https://6d9757cmp5-creator.github.io/diasostiki-spoudi/';
 const IMAGE = SITE + 'media/ekab-share-card.jpg';
 const ALT = 'Διασωστική Σπουδή. Μελέτη, σενάρια και επανάληψη δεξιοτήτων προνοσοκομειακής φροντίδας.';
 const DEFAULT_DESCRIPTION = 'Δωρεάν, ανεξάρτητο βοήθημα για σπουδαστές και επαγγελματίες: προετοιμασία ΕΟΠΠΕΠ, σενάρια και επανάληψη δεξιοτήτων.';

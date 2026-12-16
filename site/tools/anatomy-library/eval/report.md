@@ -1,6 +1,6 @@
 # Έλεγχος απαντήσεων ATLA
 
-Σελίδα: https://6d9757cmp5-creator.github.io/ekab-spoudi/ · 2026-11-12 06:11 UTC · 30 ερωτήσεις
+Σελίδα: https://6d9757cmp5-creator.github.io/diasostiki-spoudi/ · 2026-11-12 06:11 UTC · 30 ερωτήσεις
 
 | | |
 |---|---|

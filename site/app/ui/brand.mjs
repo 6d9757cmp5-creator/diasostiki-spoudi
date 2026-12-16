@@ -21,8 +21,8 @@ export const BRAND = Object.freeze({
   requestedDomains: Object.freeze(['https://diasostiki.gr/', 'https://diasostikispoudi.gr/']),
   contactStatus: 'pending-domain-and-mail-verification',
   legacyName: '\u0395\u039a\u0391\u0392 \u03a3\u03c0\u03bf\u03c5\u03b4\u03ae',
-  legacySite: 'https://6d9757cmp5-creator.github.io/ekab-spoudi/',
-  site: 'https://6d9757cmp5-creator.github.io/ekab-spoudi/'
+  legacySite: 'https://6d9757cmp5-creator.github.io/diasostiki-spoudi/',
+  site: 'https://6d9757cmp5-creator.github.io/diasostiki-spoudi/'
 });
 
 /** Update only active product surfaces. Medical/educational content is not searched or rewritten. */

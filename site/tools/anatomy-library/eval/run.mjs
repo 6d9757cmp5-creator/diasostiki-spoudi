@@ -9,7 +9,7 @@
 import {readFileSync,writeFileSync} from 'node:fs';
 import {randomInt} from 'node:crypto';
 import {chromium} from 'playwright';
-const site=(process.argv[2]||'https://6d9757cmp5-creator.github.io/ekab-spoudi/').replace(/\/?$/,'/');
+const site=(process.argv[2]||'https://6d9757cmp5-creator.github.io/diasostiki-spoudi/').replace(/\/?$/,'/');
 // The report always goes to the same file next to the questions, so runs can be compared in git.
 const out=new URL('./report.md',import.meta.url);
 const fixed=JSON.parse(readFileSync(new URL('./questions.json',import.meta.url),'utf8'));

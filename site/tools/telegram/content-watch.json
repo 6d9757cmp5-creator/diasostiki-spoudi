@@ -6,21 +6,21 @@
       "count": "length",
       "one": "ερώτηση ΕΟΠΠΕΠ",
       "many": "ερωτήσεις ΕΟΠΠΕΠ",
-      "href": "https://6d9757cmp5-creator.github.io/ekab-spoudi/eoppep.html"
+      "href": "https://6d9757cmp5-creator.github.io/diasostiki-spoudi/eoppep.html"
     },
     {
       "file": "medical-terms.json",
       "count": "items",
       "one": "ιατρικός όρος",
       "many": "ιατρικοί όροι",
-      "href": "https://6d9757cmp5-creator.github.io/ekab-spoudi/theory.html"
+      "href": "https://6d9757cmp5-creator.github.io/diasostiki-spoudi/theory.html"
     },
     {
       "file": "tools/exam-sim/practical.json",
       "count": "length",
       "one": "πρακτικό σενάριο",
       "many": "πρακτικά σενάρια",
-      "href": "https://6d9757cmp5-creator.github.io/ekab-spoudi/exam-sim.html"
+      "href": "https://6d9757cmp5-creator.github.io/diasostiki-spoudi/exam-sim.html"
     }
   ]
 }

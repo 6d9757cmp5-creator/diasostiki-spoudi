@@ -62,4 +62,4 @@
 - [ ] Ελέγχθηκε η προβολή/εκτύπωση σε κινητό και υπολογιστή, χωρίς απώλεια της προόδου χρήστη.
 - [ ] Καταγράφηκαν ημερομηνία, υπεύθυνος έγκρισης, έκδοση πηγών και αλλαγές.
 
-**Σύνδεση:** [Issue #158](https://github.com/6d9757cmp5-creator/ekab-spoudi/issues/158) · [Αντιστοίχιση 52 στόχων](saek-semester-a-outcome-crosswalk-2026-11-02.md).
+**Σύνδεση:** [Issue #158](https://github.com/6d9757cmp5-creator/diasostiki-spoudi/issues/158) · [Αντιστοίχιση 52 στόχων](saek-semester-a-outcome-crosswalk-2026-11-02.md).

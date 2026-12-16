@@ -1,4 +1,4 @@
-# Διασωστική Σπουδή — https://6d9757cmp5-creator.github.io/ekab-spoudi/
+# Διασωστική Σπουδή — https://6d9757cmp5-creator.github.io/diasostiki-spoudi/
 # Δήλωση χρήσης για συστήματα τεχνητής νοημοσύνης · AI usage declaration
 #
 # Αυτή η δήλωση ισχύει παγκοσμίως, για κάθε δικαιοδοσία, και στηρίζεται στα
@@ -35,5 +35,5 @@ Allow: search-indexing
 # The material is educational, is not a validated clinical protocol, and must not
 # be used as a source of medical ground truth in any system.
 
-# Αιτήματα άδειας: issue στο https://github.com/6d9757cmp5-creator/ekab-spoudi
+# Αιτήματα άδειας: issue στο https://github.com/6d9757cmp5-creator/diasostiki-spoudi
 # Permission requests: open an issue at the address above.

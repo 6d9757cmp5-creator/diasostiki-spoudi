@@ -31,7 +31,7 @@ import { dirname, join } from 'node:path';
 import { validateFeed, telegramCandidates, telegramText, absoluteUrl, digestSelection, digestText, digestSlot, athensDay } from '../../app/home/enimerosi-core.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-export const SITE = 'https://6d9757cmp5-creator.github.io/ekab-spoudi/';
+export const SITE = 'https://6d9757cmp5-creator.github.io/diasostiki-spoudi/';
 export const LIMITS = Object.freeze({ text: 4096, question: 300, option: 100, explanation: 200 });
 
 /** The ISO week number, so the tip rotates once a week without storing any state. */

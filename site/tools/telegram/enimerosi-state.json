@@ -84,6 +84,30 @@
     "ekab-era-oloklirosi-2026": {
       "sentAt": "2026-12-14T22:18:23.981Z",
       "messageId": 173
+    },
+    "nomos-5367-saek-praktiki-2026": {
+      "sentAt": "2026-12-16T21:05:05.242Z",
+      "messageId": 187
+    },
+    "eof-algon-40503-2026": {
+      "sentAt": "2026-12-16T21:05:05.716Z",
+      "messageId": 188
+    },
+    "ps-neos-archigos-2026": {
+      "sentAt": "2026-12-16T21:05:05.941Z",
+      "messageId": 189
+    },
+    "who-horizonx-2026": {
+      "sentAt": "2026-12-16T21:05:06.182Z",
+      "messageId": 190
+    },
+    "eu-serbia-civil-protection-2026": {
+      "sentAt": "2026-12-16T21:05:06.550Z",
+      "messageId": 191
+    },
+    "rcuk-cpqr-football-2026": {
+      "sentAt": "2026-12-16T21:05:10.909Z",
+      "messageId": 192
     }
   },
   "digestSlots": [

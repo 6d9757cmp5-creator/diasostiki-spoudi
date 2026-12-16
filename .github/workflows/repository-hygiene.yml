@@ -82,8 +82,8 @@ jobs:
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/hygiene-reports"
           cp automation-reports/latest.json automation-reports/latest.md "$RUNNER_TEMP/hygiene-reports/"
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git config user.name 'PsychoGR'
+          git config user.email '312213822+6d9757cmp5-creator@users.noreply.github.com'
           if git ls-remote --exit-code --heads origin automation/repository-hygiene-reports >/dev/null; then
             git fetch origin automation/repository-hygiene-reports
             git switch -C automation/repository-hygiene-reports FETCH_HEAD

@@ -54,7 +54,7 @@ for(const page of pages){
  for(const [,url] of html.matchAll(ATTR)){
   if(/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(url))continue;      // external, data:, mailto:, anchors
   const path=decodeURI(url.split(/[?#]/)[0]);if(!path)continue;
-  const target=path.startsWith('/')?path.replace(/^\/(ekab-spoudi\/)?/,''):posix.join(dirname(page),path);
+  const target=path.startsWith('/')?path.replace(/^\/((ekab|diasostiki)-spoudi\/)?/,''):posix.join(dirname(page),path);
   refs++;
   const ok=existsSync(target)&&(!statSync(target).isDirectory()||existsSync(join(target,'index.html')));
   if(!ok)fail('LINK',page,url);

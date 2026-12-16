@@ -1,0 +1,31 @@
+---
+layout: null
+permalink: /enimerosi.html
+---
+<!doctype html>
+<html lang="el">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Ενημέρωση | ΕΚΑΒ Σπουδή</title>
+  <meta name="description" content="Ειδήσεις και ανακοινώσεις για την προνοσοκομειακή φροντίδα, την εκπαίδευση και τη διάσωση.">
+  <link rel="icon" href="media/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles/shell.css?v=69">
+  <link rel="stylesheet" href="styles/enimerosi-news.css?v=1">
+</head>
+<body>
+  <main class="b-main" id="main">
+    <div class="b-wrap news-page">
+      <h1>Ενημέρωση</h1>
+      <p class="news-state" data-news-state role="status">Φόρτωση ειδήσεων…</p>
+      <div class="news-list" data-news-list></div>
+    </div>
+  </main>
+  <script type="module">
+    import { shell } from './shell.js?v=20261216-news-1';
+    shell('enimerosi.html', { legacy: true });
+  </script>
+  <script type="module" src="account-ui.js?app=reset-all-27.1.325"></script>
+  <script type="module" src="app/home/enimerosi-news.mjs?v=1"></script>
+</body>
+</html>

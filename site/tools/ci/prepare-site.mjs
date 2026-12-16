@@ -15,7 +15,7 @@ if (!arg || process.argv.length !== 3) throw Error('Usage: node tools/ci/prepare
 const output = resolve(arg);
 const RADIO_WIDGET = '<link rel="stylesheet" href="styles/radio.css?v=20261122-1" data-ekab-radio-style><link rel="stylesheet" href="styles/radio-channels.css?v=20261122-1" data-ekab-radio-channels-style><script src="app/radio/radio-config.js?v=20261122-1" defer data-ekab-radio-config></script><script src="radio-widget-loader.js?v=20261214-1" defer data-ekab-radio-global></script>';
 function withGlobalRadio(bytes, publicPath) {
-  if (publicPath === 'radio-widget.html') return bytes;
+  if (publicPath === 'radio-widget.html' || publicPath === 'enimerosi.html') return bytes;
   const html = Buffer.isBuffer(bytes) ? bytes.toString('utf8') : String(bytes);
   if (/radio-widget-loader\.js/i.test(html)) return bytes;
   const marker = /<\/head>/i;

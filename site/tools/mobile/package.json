@@ -2,7 +2,7 @@
   "name": "ekab-spoudi-mobile",
   "private": true,
   "version": "1.0.0",
-  "description": "Native wrappers for ΕΚΑΒ Σπουδή",
+  "description": "Native wrappers for Διασωστική Σπουδή",
   "scripts": {
     "cap:add:android": "cap add android",
     "cap:sync": "cap sync",

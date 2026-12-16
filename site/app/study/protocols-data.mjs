@@ -1,5 +1,5 @@
 /**
- * Shared training taxonomy for EKAB Spoudi and MENTOR.
+ * Shared training taxonomy for Diasostiki Spoudi and MENTOR.
  * These are educational TOPICS, not verified operational EKAB protocols.
  * Do not add clinical interventions, medication doses or inferred approvals here.
  */

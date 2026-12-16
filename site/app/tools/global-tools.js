@@ -1,4 +1,4 @@
-/* EKAB Spoudi: one bilingual predictive search for the whole public app, plus expandable general medical lexicon. */
+/* Diasostiki Spoudi: one bilingual predictive search for the whole public app, plus expandable general medical lexicon. */
 (function(){
 'use strict';
 if(window.__ekabGlobalToolsLoaded)return;
@@ -156,7 +156,7 @@ function mountV6Search(){
     results.replaceChildren();
     if(!found.length)results.append(el('p','saek-result-empty','Δεν βρέθηκαν αποτελέσματα. Δοκίμασε άλλη λέξη.'));
     else{
-     results.append(el('p','saek-result-count',found.length+' αποτελέσματα · ΕΚΑΒ Σπουδή'));
+     results.append(el('p','saek-result-count',found.length+' αποτελέσματα · Διασωστική Σπουδή'));
      for(const item of found.slice(0,6)){const link=resultLink(item);results.append(link);links.push(link)}
     }
     results.hidden=false;
@@ -204,14 +204,14 @@ function installSearch(){
  if(!utility||document.getElementById('ekabGlobalSearch'))return;
  const wrap=el('div','ekab-search-box');
  const toggle=el('button','utility-button ekab-search-toggle');
- toggle.type='button';toggle.title='Αναζήτηση σε όλη την ΕΚΑΒ Σπουδή';
+ toggle.type='button';toggle.title='Αναζήτηση σε όλη την Διασωστική Σπουδή';
  toggle.setAttribute('aria-label','Άνοιγμα γενικής αναζήτησης');
  toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls','ekabSearchPopover');
  toggle.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.6"/><path d="m16 16 4.8 4.8"/></svg>';
  const popup=el('section','ekab-search-popover');
  popup.id='ekabSearchPopover';popup.hidden=true;popup.setAttribute('role','search');
  const bar=el('div','ekab-search-head');
- bar.append(el('strong',null,'Αναζήτηση ΕΚΑΒ Σπουδή'));
+ bar.append(el('strong',null,'Αναζήτηση Διασωστική Σπουδή'));
  const closeBtn=el('button','ekab-search-close','×');closeBtn.type='button';closeBtn.setAttribute('aria-label','Κλείσιμο αναζήτησης');bar.append(closeBtn);
  const hint=el('p','ekab-search-hint','Πλήρης αναζήτηση σε θεωρία ΕΟΠΠΕΠ, πρακτικό, μαθήματα ΣΑΕΚ και ασκήσεις.');
  const input=el('input','ekab-search-field');
@@ -430,7 +430,7 @@ function showSearchPage(){
  const params=new URLSearchParams(location.search),query=params.get('q')||'',kind=params.get('type')||'all';
  const typeSelect=document.getElementById('globalSearchType');if(typeSelect){typeSelect.value=kind;typeSelect.addEventListener('change',()=>{const next=new URLSearchParams(location.search);if(typeSelect.value==='all')next.delete('type');else next.set('type',typeSelect.value);location.search=next.toString()})}
  const heading=document.getElementById('globalSearchQuery');
- if(heading)heading.textContent=query?'Αποτελέσματα για: '+query:'Αναζήτηση στην ΕΚΑΒ Σπουδή';
+ if(heading)heading.textContent=query?'Αποτελέσματα για: '+query:'Αναζήτηση στην Διασωστική Σπουδή';
  const field=document.getElementById('globalSearchPageInput');
  if(field){field.value=query;if(!query)field.focus()}
  if(!query){results.replaceChildren(el('p',null,'Γράψε έναν όρο και πάτησε «Αναζήτηση».'));return}

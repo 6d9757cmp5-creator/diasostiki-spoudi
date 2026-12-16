@@ -1,4 +1,4 @@
-/* EKAB Spoudi — simple SAEK hub. Read-only progress; no changes to course pages or grades. */
+/* Diasostiki Spoudi — simple SAEK hub. Read-only progress; no changes to course pages or grades. */
 (function(){
  'use strict';
  const KEY='ekab.saek.hub.semester.v1',PREFIX='ekab.saek.read.v1.';

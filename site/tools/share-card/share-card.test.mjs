@@ -2,11 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { withShareCard } from './share-card.mjs';
 
-const page = '<!doctype html><html><head><meta name="description" content="Φάρμακα"><title>Φαρμακολογία | ΕΚΑΒ Σπουδή</title></head></html>';
+const page = '<!doctype html><html><head><meta name="description" content="Φάρμακα"><title>Φαρμακολογία | Διασωστική Σπουδή</title></head></html>';
 
 test('a page without a card gets title, description, its own URL and the image', () => {
   const out = withShareCard(Buffer.from(page), 'farmaka.html').toString();
-  assert.match(out, /<meta property="og:title" content="Φαρμακολογία \| ΕΚΑΒ Σπουδή">/);
+  assert.match(out, /<meta property="og:title" content="Φαρμακολογία \| Διασωστική Σπουδή">/);
   assert.match(out, /<meta property="og:description" content="Φάρμακα">/);
   assert.match(out, /og:url" content="https:\/\/6d9757cmp5-creator\.github\.io\/ekab-spoudi\/farmaka\.html"/);
   assert.match(out, /og:image" content="[^"]+ekab-share-card\.jpg"/);

@@ -94,9 +94,9 @@ function result(){
   ${r?.ok?`<div class="sim-ai" data-ai="${i}"></div>`:''}
   <details class="sim-ref"><summary>Σωστή απάντηση</summary><p>${esc(t.answer)}</p></details></li>`}).join('')}</ol>`;
  s.topics.forEach((t,i)=>{const box=root.querySelector(`[data-ai="${i}"]`);if(box&&window.EkabAIGrade?.render)try{window.EkabAIGrade.render(box,res[t.id])}catch{}});
- if(complete)shareButton($('#simShare'),`Πήρα ${g.grade}/20 στην προσομοίωση εξέτασης ${type==='saek'?'ΣΑΕΚ':'ΕΟΠΠΕΠ'} στο ΕΚΑΒ Σπουδή.`);
+ if(complete)shareButton($('#simShare'),`Πήρα ${g.grade}/20 στην προσομοίωση εξέτασης ${type==='saek'?'ΣΑΕΚ':'ΕΟΠΠΕΠ'} στο Διασωστική Σπουδή.`);
  $('#simDebrief')?.addEventListener('click',()=>{
-  const lines=[`ΕΚΑΒ Σπουδή — Αναφορά debrief`,`Τύπος: ${type==='saek'?'ΣΑΕΚ':'ΕΟΠΠΕΠ'}`,`Ημερομηνία: ${new Date(s.endedAt||Date.now()).toLocaleString('el-GR')}`,`Βαθμός: ${g.grade}/20 · ${g.passed?'Επιτυχία':'Χρειάζεται επανάληψη'}`,'','Ανασκόπηση ανά θέμα:'];
+  const lines=[`Διασωστική Σπουδή — Αναφορά debrief`,`Τύπος: ${type==='saek'?'ΣΑΕΚ':'ΕΟΠΠΕΠ'}`,`Ημερομηνία: ${new Date(s.endedAt||Date.now()).toLocaleString('el-GR')}`,`Βαθμός: ${g.grade}/20 · ${g.passed?'Επιτυχία':'Χρειάζεται επανάληψη'}`,'','Ανασκόπηση ανά θέμα:'];
   s.topics.forEach((t,i)=>{const r=res[t.id];lines.push(`${i+1}. ${t.question}`,`Απάντηση: ${s.answers[i]||'Χωρίς απάντηση'}`,`Αξιολόγηση: ${r?.ok?LABEL[r.verdict]:'Δεν αξιολογήθηκε'}`,...(r?.missingPoints?.length?[`Ελλείψεις: ${r.missingPoints.join(' · ')}`]:[]),...(r?.takeaway?[`Να θυμάμαι: ${r.takeaway}`]:[]),'');});
   const blob=new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ekab-debrief-'+type+'-'+new Date().toISOString().slice(0,10)+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
  });
@@ -107,7 +107,7 @@ function result(){
 if(new URLSearchParams(location.search).get('type')==='practical')void import('./practical.mjs?v=5').then(m=>m.start());
 else{
  document.querySelector('#simTitle').textContent='Προσομοίωση εξέτασης '+F.label;
- document.title='Προσομοίωση εξέτασης '+F.label+' — ΕΚΑΒ Σπουδή';
+ document.title='Προσομοίωση εξέτασης '+F.label+' — Διασωστική Σπουδή';
  // A finished exam opens on its results; an exam in progress continues (its time keeps running).
  if(state?.done)result();else if(state&&remaining(state.startedAt,F.minutes)===0)void finish();else setup();
 }

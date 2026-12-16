@@ -1,4 +1,4 @@
-/* ΕΚΑΒ Σπουδή — independent, educational seminar-track outlines; not official exam questions. */
+/* Διασωστική Σπουδή — independent, educational seminar-track outlines; not official exam questions. */
 window.EkabSeminarTracks = [
  {
   "id": "bls",

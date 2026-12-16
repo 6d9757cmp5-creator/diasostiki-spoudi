@@ -64,7 +64,7 @@ function render(){
  if(!rows.length)$("reader-results").append(create("p","reader-empty","Δεν βρέθηκε περιεχόμενο. Δοκίμασε διαφορετική αναζήτηση ή κατηγορία."));
 }
 async function load(){
- status("Ανάγνωση των δημοσιευμένων πηγών της ΕΚΑΒ Σπουδή…");
+ status("Ανάγνωση των δημοσιευμένων πηγών της Διασωστική Σπουδή…");
  const loaded=await Promise.all(SOURCES.map(async source=>{
   try{
    const response=await fetch(source.file,{method:"GET",credentials:"same-origin",cache:"no-cache"});

@@ -1,5 +1,5 @@
 /**
- * Shared visual learning surface for EKAB Spoudi (home + SAEK/EOPPEP hubs).
+ * Shared visual learning surface for Diasostiki Spoudi (home + SAEK/EOPPEP hubs).
  * Local read-only progress -> deterministic educational recommendation.
  * Reuses legacy engines and the SAME Mentor Protocol Lab. No AI/cloud calls.
  * This module NEVER writes existing learning/grade/notes keys.

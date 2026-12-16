@@ -1,10 +1,11 @@
 <a id="top"></a>
 
-<p align="center"><picture><source media="(prefers-color-scheme: light) and (max-width: 700px)" srcset=".github/brand/hero-monitor-narrow-light.svg" /><source media="(prefers-color-scheme: light)" srcset=".github/brand/hero-monitor-light.svg" /><source media="(max-width: 700px)" srcset=".github/brand/hero-monitor-narrow.svg" /><img src=".github/brand/hero-monitor.svg" width="100%" alt="ΕΚΑΒ Σπουδή: μελέτη και επανάληψη στην προνοσοκομειακή φροντίδα" /></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: light) and (max-width: 700px)" srcset=".github/brand/hero-monitor-narrow-light.svg" /><source media="(prefers-color-scheme: light)" srcset=".github/brand/hero-monitor-light.svg" /><source media="(max-width: 700px)" srcset=".github/brand/hero-monitor-narrow.svg" /><img src=".github/brand/hero-monitor.svg" width="100%" alt="Διασωστική Σπουδή: μελέτη και επανάληψη στην προνοσοκομειακή φροντίδα" /></picture></p>
 
 <p align="center"><strong>Ελληνικά</strong> · <a href="site/docs/README.en.md">English</a></p>
 
-<p align="center">Ανεξάρτητο εκπαιδευτικό βοήθημα.<br>
+<p align="center"><strong>Η γνώση γίνεται ετοιμότητα</strong><br>
+Ανεξάρτητη ψηφιακή εκπαιδευτική πλατφόρμα προνοσοκομειακής φροντίδας.<br>
 Προετοιμασία για τις εξετάσεις ΕΟΠΠΕΠ και εξάσκηση δεξιοτήτων.</p>
 
 <p align="center">
@@ -179,7 +180,7 @@
 
 <div align="center">
 
-| | **ΕΚΑΒ Σπουδή** | Συνήθεις εφαρμογές | Βιβλίο ΕΟΠΠΕΠ | Pocket Prep EMS |
+| | **Διασωστική Σπουδή** | Συνήθεις εφαρμογές | Βιβλίο ΕΟΠΠΕΠ | Pocket Prep EMS |
 |:--|:--:|:--:|:--:|:--:|
 | Κόστος | **Δωρεάν** | Συνδρομή ή αγορά | Αγορά | 95,99 $ τον χρόνο |
 | Θέματα ΕΟΠΠΕΠ με απαντήσεις | **314 + 121 πολλαπλής** | ✓ | ✓ | Δεν τα καλύπτει |
@@ -230,11 +231,11 @@
 
 </details>
 
-<p align="center"><a href="https://t.me/ekab_spoudi"><picture><source media="(prefers-color-scheme: light)" srcset=".github/brand/telegram-light.svg" /><img src=".github/brand/telegram.svg" width="560" alt="Μπες στην ομάδα ΕΚΑΒ Σπουδή στο Telegram" /></picture></a></p>
+<p align="center"><a href="https://t.me/ekab_spoudi"><picture><source media="(prefers-color-scheme: light)" srcset=".github/brand/telegram-light.svg" /><img src=".github/brand/telegram.svg" width="560" alt="Μπες στην ομάδα Διασωστική Σπουδή στο Telegram" /></picture></a></p>
 
 ## Συνεισφορά
 
-<p align="center">Το ΕΚΑΒ Σπουδή μεγαλώνει με όσους το χρησιμοποιούν. Δεν χρειάζεται να γράφεις κώδικα. Διάλεξε έναν τρόπο:</p>
+<p align="center">Το Διασωστική Σπουδή μεγαλώνει με όσους το χρησιμοποιούν. Δεν χρειάζεται να γράφεις κώδικα. Διάλεξε έναν τρόπο:</p>
 
 <div align="center">
 <table>
@@ -349,7 +350,7 @@
 ---
 
 <p align="center">
-  <img src=".github/brand/ekab-spoudi.svg" width="44" height="44" alt="ΕΚΑΒ Σπουδή" />
+  <img src=".github/brand/ekab-spoudi.svg" width="44" height="44" alt="Διασωστική Σπουδή" />
 </p>
 
 <p align="center"><strong>Φτιαγμένο με <img src=".github/brand/heart-beat.svg" width="18" height="18" alt="❤️" /> για τους διασώστες της Ελλάδας</strong></p>

@@ -1,4 +1,4 @@
-/* ΕΚΑΒ Σπουδή — progress per section (Εσύ): what the student knows and where, instead of one total.
+/* Διασωστική Σπουδή — progress per section (Εσύ): what the student knows and where, instead of one total.
  * Pure functions, no DOM, no network, no writes. Memory uses the shared learning model (model.js):
  * R = 0.9^(t/S); an answered question is "for review" when R < 0.9. A section's weakest part is the group
  * (course, set, topic) with the lowest share of correct answers among groups with at least MIN_GROUP answers.

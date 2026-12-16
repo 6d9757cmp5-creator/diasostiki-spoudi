@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="130" viewBox="0 0 640 130" role="img" aria-label="Μπες στην ομάδα ΕΚΑΒ Σπουδή στο Telegram: ερώτηση κάθε μέρα, νέες ενότητες, συζήτηση">
-  <title>Ομάδα ΕΚΑΒ Σπουδή στο Telegram</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="130" viewBox="0 0 640 130" role="img" aria-label="Μπες στην ομάδα Διασωστική Σπουδή στο Telegram: ερώτηση κάθε μέρα, νέες ενότητες, συζήτηση">
+  <title>Ομάδα Διασωστική Σπουδή στο Telegram</title>
   <style>
     .plane { animation: fly 3.2s ease-in-out infinite; transform-origin: 96px 65px; }
     @keyframes fly { 0%, 100% { transform: translate(0, 0) rotate(0deg); } 50% { transform: translate(3px, -4px) rotate(-4deg); } }

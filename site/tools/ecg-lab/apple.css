@@ -1,4 +1,4 @@
-/* ΕΚΑΒ Σπουδή — ECG lab in the app's Apple look (Liquid Glass). The monitor screen stays a dark device display;
+/* Διασωστική Σπουδή — ECG lab in the app's Apple look (Liquid Glass). The monitor screen stays a dark device display;
    everything around it follows the app: system font, three tones, blue glass primary buttons, glass controls. */
 :root{--ink:#1d1d1f;--muted:#6e6e73;--line:rgba(0,0,0,.08);--accent:#0071e3;--link:#0066cc;--lg-bg:rgba(255,255,255,.6);--lg-edge:rgba(255,255,255,.75);--lg-line:rgba(0,0,0,.07);--lg-btn:rgba(255,255,255,.62);--lg-btn-edge:rgba(255,255,255,.9);--lg-sheen:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.06) 52%,rgba(255,255,255,0));--focus:rgba(0,113,227,.35);--bg:#f5f5f7}
 html[data-theme="dark"]{--ink:#f5f5f7;--muted:#98989d;--line:rgba(255,255,255,.1);--link:#4da3ff;--lg-bg:rgba(36,36,38,.55);--lg-edge:rgba(255,255,255,.14);--lg-line:rgba(255,255,255,.08);--lg-btn:rgba(120,120,128,.26);--lg-btn-edge:rgba(255,255,255,.22);--lg-sheen:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.03) 52%,rgba(255,255,255,0));--focus:rgba(10,132,255,.5);--bg:#000}

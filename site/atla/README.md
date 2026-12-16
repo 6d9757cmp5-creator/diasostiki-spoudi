@@ -2,7 +2,7 @@
 
 > **Αλλαγή 03/12/2026:** η συνομιλία AI (`workers/mentor-chat`, `atla/assistant.mjs`, `atla/ai/`, `mentor/ai/`), το avatar και η φωνή (`mentor/avatar`, `presence`, `voice`, `real-avatar`) αφαιρέθηκαν. Μένουν η βιβλιοθήκη πηγών, η γνώση και ο πυρήνας εξάσκησης. Ό,τι γράφεται παρακάτω για αυτά είναι ιστορικό.
 
-# ATLA — ΕΚΑΒ Σπουδή (μετάβαση ATLA → ATLA)
+# ATLA — Διασωστική Σπουδή (μετάβαση ATLA → ATLA)
 
 **Στάδιο: λειτουργική φάση 1 στο branch `plan/atla-unified-mentor-migration-2026-11-01`. Όχι παραγωγικό release.**
 

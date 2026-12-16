@@ -1,4 +1,4 @@
-/* ΕΚΑΒ Σπουδή — read-only, curated links from SAEK chapters to the 3D anatomy.
+/* Διασωστική Σπουδή — read-only, curated links from SAEK chapters to the 3D anatomy.
    No storage or progress modifications. Avoid false mappings of cell biology
    and clinical procedures to merely decorative organs. */
 (()=>{

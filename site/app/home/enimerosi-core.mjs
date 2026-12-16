@@ -408,7 +408,7 @@ export function digestSelection(feed, state, now = new Date(), limit = 6) {
 }
 
 export function digestText(posts, slot = '') {
-  const lines = [`🗞 <b>Ροή ΕΚΑΒ Σπουδή — σύνοψη${slot ? ` ${slot}` : ''}</b>`];
+  const lines = [`🗞 <b>Ροή Διασωστική Σπουδή — σύνοψη${slot ? ` ${slot}` : ''}</b>`];
   const urgent = posts.filter((post) => post.importance === 'sos' || post.importance === 'high'); if (urgent.length) { lines.push('', '<b>🚨 Έκτακτα</b>'); for (const post of urgent) lines.push('', telegramText(post)); } for (const group of TOPIC_GROUPS) {
     const items = posts.filter((post) => group.topics.includes(post.topic) && !urgent.includes(post));
     if (!items.length) continue;

@@ -1,4 +1,4 @@
-/* ΕΚΑΒ Σπουδή — αναζήτηση διατάξεων, όχι αυτόματη νομική άδεια. */
+/* Διασωστική Σπουδή — αναζήτηση διατάξεων, όχι αυτόματη νομική άδεια. */
 (()=>{'use strict';
 const container=document.getElementById('actLookup');
 if(!container)return;

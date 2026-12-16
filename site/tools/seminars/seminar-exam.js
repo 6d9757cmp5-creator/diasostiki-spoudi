@@ -1,4 +1,4 @@
-/* ΕΚΑΒ Σπουδή — seminar practice exam: a timed written test with no feedback until the end,
+/* Διασωστική Σπουδή — seminar practice exam: a timed written test with no feedback until the end,
  * and a step-by-step practical scenario debriefed at the end, as in the real courses.
  * Results stay on this device under their own key; seminar study progress is not touched. */
 (function(){

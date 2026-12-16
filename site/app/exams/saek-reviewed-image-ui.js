@@ -1,4 +1,4 @@
-/* ΕΚΑΒ Σπουδή — source-attributed Greek medical reference images.
+/* Διασωστική Σπουδή — source-attributed Greek medical reference images.
    Loads only audited source selections. Does NOT mark these as independently medically certified.
    The 247-chapter review registry is content/saek/image-review-2026.json.
 */

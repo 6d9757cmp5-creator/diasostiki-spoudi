@@ -1,4 +1,4 @@
-/* EKAB Spoudi — privacy-first active learning time.
+/* Diasostiki Spoudi — privacy-first active learning time.
  * Counts only visible, focused, recently interacted educational pages.
  * Monotone per-device counters can be safely merged by the cloud sync.
  */

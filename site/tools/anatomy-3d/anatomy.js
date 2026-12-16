@@ -1,4 +1,4 @@
-/* ΕΚΑΒ Σπουδή — original schematic 3D anatomy lab.
+/* Διασωστική Σπουδή — original schematic 3D anatomy lab.
    The geometric models are simplified teaching aids, not diagnostic anatomy.
    This module NEVER reads/writes learner progress, score or browser storage.
    three.js is MIT licensed; pinned module version for reproducibility. */

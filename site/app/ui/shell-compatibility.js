@@ -34,7 +34,7 @@
  const section=new URLSearchParams(location.search);const practicePage=section.get('section')==='practice'||section.get('mode')==='exam'||['practice.html','saek-exams.html','practical_exam.html','supplementary_practice.html'].includes(page);const active=practicePage?items[2]:['study.html','seminar-prep.html'].includes(page)?items[1]:items.find(x=>x[3].some(v=>v instanceof RegExp?v.test(page):v===page));
  const shell=document.createElement('div');shell.className='v6-page-shell';
  const side=document.createElement('aside');side.className='v6-global-sidebar';side.setAttribute('aria-label','Πλοήγηση εφαρμογής');
- side.innerHTML='<a class="v6-shell-brand" href="index.html"><span class="v6-shell-brand-mark" aria-hidden="true">✚</span><span><b>ΕΚΑΒ Σπουδή</b><small>Προσωπικός χώρος μάθησης</small></span></a>'
+ side.innerHTML='<a class="v6-shell-brand" href="index.html"><span class="v6-shell-brand-mark" aria-hidden="true">✚</span><span><b>Διασωστική Σπουδή</b><small>Προσωπικός χώρος μάθησης</small></span></a>'
   +'<div class="v6-shell-label">ΠΛΟΗΓΗΣΗ</div><nav class="v6-shell-nav" aria-label="Κύρια πλοήγηση">'
   +items.map(it=>`<a href="${it[0]}"${it===active?' aria-current="page"':''}>${icon(it[1])}<span>${it[2]}</span></a>`).join('')
   +'</nav><section class="ekab-quick-access" data-ekab-quick-access></section>'
@@ -42,8 +42,8 @@
  const main=document.createElement('div');main.className='v6-global-main';
  const top=document.createElement('header');top.className='v6-global-topbar';
  // Page name for the breadcrumb: the first part of the title that is not the site name.
- const parts=document.title.split(/\s[—·|–-]\s|\|/).map(s=>s.trim()).filter(s=>s&&!/^ΕΚΑΒ Σπουδή$|^ATLA$/i.test(s));
- const title=parts[0]||document.querySelector('main h1, h1')?.textContent?.trim()||'ΕΚΑΒ Σπουδή';
+ const parts=document.title.split(/\s[—·|–-]\s|\|/).map(s=>s.trim()).filter(s=>s&&!/^Διασωστική Σπουδή$|^ATLA$/i.test(s));
+ const title=parts[0]||document.querySelector('main h1, h1')?.textContent?.trim()||'Διασωστική Σπουδή';
  top.innerHTML=`<div class="v6-page-title"><b></b></div><form class="v6-global-search" role="search"><button class="v6-search-submit" type="submit" aria-label="Αναζήτηση">${icon('search')}</button><input type="search" name="q" placeholder="Αναζήτηση σε όλη την εφαρμογή" aria-label="Αναζήτηση"></form><button class="v6-shell-mobile-account" type="button" data-account-open aria-label="Άνοιγμα λογαριασμού και συγχρονισμού">${icon('user')}</button><button class="v6-shell-theme" type="button"></button>`;
  top.querySelector('.v6-page-title b').textContent=title;
  const content=document.createElement('div');content.className='v6-page-content';

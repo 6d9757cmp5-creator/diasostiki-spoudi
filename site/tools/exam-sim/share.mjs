@@ -2,7 +2,7 @@
    or copied when there is none. Only the score is shared, nothing else about the student. */
 export async function shareResult(text){
  const url=new URL('./',location.href).href;
- if(navigator.share){try{await navigator.share({title:'ΕΚΑΒ Σπουδή',text,url});return 'shared'}catch(e){if(e?.name==='AbortError')return 'cancel'}}
+ if(navigator.share){try{await navigator.share({title:'Διασωστική Σπουδή',text,url});return 'shared'}catch(e){if(e?.name==='AbortError')return 'cancel'}}
  try{await navigator.clipboard.writeText(text+' '+url);return 'copied'}catch{return 'fail'}
 }
 /** Wires a button: shares, then says «Αντιγράφηκε» when the text went to the clipboard. */

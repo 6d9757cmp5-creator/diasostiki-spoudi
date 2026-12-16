@@ -11,7 +11,7 @@ test('commandReply answers the three known commands', () => {
 
 test('/start welcomes and /myid still gives the user id', () => {
   const start = commandReply('/start', 42);
-  assert.ok(start.includes('ΕΚΑΒ Σπουδή'), 'start names the group');
+  assert.ok(start.includes('Διασωστική Σπουδή'), 'start names the group');
   assert.ok(start.includes(SITE), 'start links the app');
   for (const cmd of ['/app', '/quiz', '/exams', '/help']) assert.ok(start.includes(cmd), 'start lists ' + cmd);
   assert.equal(commandReply('/myid', 42), 'Το Telegram user ID σου είναι: 42');
@@ -163,7 +163,7 @@ test('inline search offers terms to pick, and posts nothing by itself', () => {
   const hits = inlineResults(items, 'επιδημία');
   assert.equal(hits.length, 2);
   assert.match(hits[0].title, /epidemic — επιδημία/);
-  assert.match(hits[0].input_message_content.message_text, /λεξικό της ΕΚΑΒ Σπουδή/);
+  assert.match(hits[0].input_message_content.message_text, /λεξικό της Διασωστική Σπουδή/);
   assert.ok(hits.every(h => h.type === 'article' && h.id), 'every result needs a type and an id');
   assert.equal(new Set(hits.map(h => h.id)).size, hits.length, 'ids must differ or Telegram drops results');
 

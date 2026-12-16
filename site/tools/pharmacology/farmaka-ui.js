@@ -1,4 +1,4 @@
-/* EKAB Spoudi pharmacology interactive reader. Local, offline-ready, no remote services. */
+/* Diasostiki Spoudi pharmacology interactive reader. Local, offline-ready, no remote services. */
 (function () {
   'use strict';
   var lib = window.EKAB_PHARMA;

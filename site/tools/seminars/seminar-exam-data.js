@@ -1,4 +1,4 @@
-/* ΕΚΑΒ Σπουδή — practice exam bank for the seminars, written for this app from the ERC 2025 guidelines
+/* Διασωστική Σπουδή — practice exam bank for the seminars, written for this app from the ERC 2025 guidelines
  * (and PHTLS for trauma). Not real ERC/NAEMT exam questions and not certification.
  * written: extra questions added to the 12 study questions; format [question, correct, wrong, wrong, wrong, explanation].
  * scenario: a step-by-step practical test; each option is [text, correct, feedback, critical]. */

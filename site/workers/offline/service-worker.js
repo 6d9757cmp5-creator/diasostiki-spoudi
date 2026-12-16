@@ -10,7 +10,7 @@ const ATLAS_CACHE='ekab-anatomy-atlas-v1';
 const pinnedAtlasFile=url=>url.hostname==='cdn.jsdelivr.net'&&(/^\/gh\/slorksmo\/Human-Atlas@[0-9a-f]{40}\//.test(url.pathname)||/^\/npm\/three@\d+\.\d+\.\d+\//.test(url.pathname));
 async function atlasFile(req){const cache=await caches.open(ATLAS_CACHE);const hit=await cache.match(req);if(hit)return hit;const resp=await fetch(req);if(resp.ok)cache.put(req,resp.clone()).catch(()=>{});return resp}
 // Daily study reminder: the push carries no payload (nothing to decrypt); the text lives here.
-self.addEventListener('push',event=>event.waitUntil(self.registration.showNotification('ΕΚΑΒ Σπουδή',{body:'Ώρα για λίγη μελέτη. Οι κάρτες σου περιμένουν επανάληψη.',icon:'./media/icon.svg',badge:'./media/icon.svg',tag:'ekab-reminder'})));
+self.addEventListener('push',event=>event.waitUntil(self.registration.showNotification('Διασωστική Σπουδή',{body:'Ώρα για λίγη μελέτη. Οι κάρτες σου περιμένουν επανάληψη.',icon:'./media/icon.svg',badge:'./media/icon.svg',tag:'ekab-reminder'})));
 self.addEventListener('notificationclick',event=>{event.notification.close();event.waitUntil((async()=>{const url=new URL('./practice.html',self.registration.scope).href;for(const c of await clients.matchAll({type:'window',includeUncontrolled:true}))if(c.url.startsWith(self.registration.scope)&&'focus'in c){if(c.navigate)await c.navigate(url).catch(()=>{});return c.focus()}return clients.openWindow(url)})())});
 self.addEventListener('fetch',event=>{const req=event.request;if(req.method!=='GET')return;const url=new URL(req.url);if(pinnedAtlasFile(url)){event.respondWith(atlasFile(req));return}if(url.origin!==self.location.origin)return;
  // Never cache OAuth return documents or URLs containing one-time credentials.

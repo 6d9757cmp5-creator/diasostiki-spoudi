@@ -1,4 +1,4 @@
-# ΕΚΑΒ Σπουδή Android APK
+# Διασωστική Σπουδή Android APK
 
 The Android wrapper loads the deployed PWA, so the existing GPS, PDF and study features stay in one codebase. The shared progressive mobile layer also feature-detects haptics, screen wake lock, orientation, QR scanning, sharing, badges, low-data mode, network recovery and background sync for queued AI grading; unsupported capabilities remain hidden without blocking the app. The handover lab also accepts synthetic `ekab-incident://...` QR deep links, and completed exam simulations can download a local debrief report.
 

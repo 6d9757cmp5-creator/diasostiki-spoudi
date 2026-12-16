@@ -39,7 +39,7 @@ export const OFFICIAL_DOMAINS = Object.freeze([
   'ekab.gr', 'eoppep.gr', 'moh.gov.gr', 'eody.gov.gr', 'eof.gr', 'asep.gr', 'gov.gr',
   'minedu.gov.gr', 'erc.edu', 'heart.org', 'ilcor.org', 'who.int', 'eusem.org',
   'naemt.org', 'itls.org', 'resus.org.uk', 'ifrc.org', 'ecdc.europa.eu', 'ema.europa.eu',
-  'ec.europa.eu', 'civilprotection.gr','civilprotection.gov.gr', '112.gov.gr'
+  'ec.europa.eu', 'et.gr', 'europa.rs', 'civilprotection.gr','civilprotection.gov.gr', '112.gov.gr'
 ]);
 
 const DAY = 86400000;

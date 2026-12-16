@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updatedAt": "2026-12-15",
+  "updatedAt": "2026-12-16",
   "description": "Ειδησεογραφική στήλη: μόνο ειδήσεις από επίσημες πηγές Ελλάδας και διεθνείς οργανισμούς. Όχι καθημερινή ύλη.",
   "topics": [
     "ΚΑΡΠΑ/ΑΕΑ",
@@ -219,7 +219,12 @@
         "value": "Σχολεία, φορείς και επιχειρήσεις σε όλη τη χώρα"
       },
       "importance": "high",
-      "pinReason": "event-7-days", "image": {"url": "https://www.ekab.gr/files/2026/12/7f75731e-42fc-8cb4-d4f7-fb80fa314740.png", "alt": "Επίσημη αφίσα της Πανελλήνιας Εβδομάδας Εκπαίδευσης και Πρόληψης ΕΚΑΒ be S.A.F.E.", "caption": "Επίσημη εικόνα καμπάνιας ΕΚΑΒ be S.A.F.E. · Πηγή: ΕΚΑΒ"},
+      "pinReason": "event-7-days",
+      "image": {
+        "url": "https://www.ekab.gr/files/2026/12/7f75731e-42fc-8cb4-d4f7-fb80fa314740.png",
+        "alt": "Επίσημη αφίσα της Πανελλήνιας Εβδομάδας Εκπαίδευσης και Πρόληψης ΕΚΑΒ be S.A.F.E.",
+        "caption": "Επίσημη εικόνα καμπάνιας ΕΚΑΒ be S.A.F.E. · Πηγή: ΕΚΑΒ"
+      },
       "telegram": true
     },
     {
@@ -334,7 +339,12 @@
       }
     },
     {
-      "id": "moh-tep-eyaggelismos-2026", "image": {"url": "https://www.moh.gov.gr/photos/w_1200px/articles/202612/d3ae37_tep_evagelismos_10.12_1.jpg", "alt": "Εγκαίνια του νέου Τμήματος Επειγόντων Περιστατικών του νοσοκομείου Ευαγγελισμός", "caption": "Εγκαίνια νέου ΤΕΠ Ευαγγελισμού. Φωτογραφία: Υπουργείο Υγείας · Πηγή: Υπουργείο Υγείας"},
+      "id": "moh-tep-eyaggelismos-2026",
+      "image": {
+        "url": "https://www.moh.gov.gr/photos/w_1200px/articles/202612/d3ae37_tep_evagelismos_10.12_1.jpg",
+        "alt": "Εγκαίνια του νέου Τμήματος Επειγόντων Περιστατικών του νοσοκομείου Ευαγγελισμός",
+        "caption": "Εγκαίνια νέου ΤΕΠ Ευαγγελισμού. Φωτογραφία: Υπουργείο Υγείας · Πηγή: Υπουργείο Υγείας"
+      },
       "topic": "ΕΣΥ / νοσοκομεία",
       "kind": "news",
       "title": "Εγκαίνια νέου ΤΕΠ στον «Ευαγγελισμό»",
@@ -352,7 +362,12 @@
       "telegram": true
     },
     {
-      "id": "ekab-erasmus-era-2026", "image": {"url": "https://www.ekab.gr/files/2026/11/3.jpg", "alt": "Εκπαιδευόμενοι διασώστες ΕΚΑΒ σε πρακτική εκπαίδευση στη Γερμανία", "caption": "Πρακτική εκπαίδευση διασωστών ΣΑΕΚ ΕΚΑΒ (Erasmus+ ERA). Φωτογραφία: ΕΚΑΒ · Πηγή: ΕΚΑΒ"},
+      "id": "ekab-erasmus-era-2026",
+      "image": {
+        "url": "https://www.ekab.gr/files/2026/11/3.jpg",
+        "alt": "Εκπαιδευόμενοι διασώστες ΕΚΑΒ σε πρακτική εκπαίδευση στη Γερμανία",
+        "caption": "Πρακτική εκπαίδευση διασωστών ΣΑΕΚ ΕΚΑΒ (Erasmus+ ERA). Φωτογραφία: ΕΚΑΒ · Πηγή: ΕΚΑΒ"
+      },
       "topic": "Εκπαίδευση ΕΚΑΒ / ΚΕΚ",
       "kind": "event",
       "title": "Διασώστες ΣΑΕΚ ΕΚΑΒ σε εκπαίδευση στη Γερμανία με Erasmus+",
@@ -396,7 +411,12 @@
       }
     },
     {
-      "id": "ema-farmakeftiki-nomothesia-2026", "image": {"url": "https://www.ema.europa.eu/sites/default/files/styles/news_banner_ema/public/2024-12/pharmaceuticals-pills-stocksy-credit-marcos-osorio.jpg?itok=1fQ1wJxZ", "alt": "Φάρμακα σε δισκία και κάψουλες", "caption": "Φωτογραφία: Marcos Osorio/Stocksy μέσω EMA · Πηγή: EMA"},
+      "id": "ema-farmakeftiki-nomothesia-2026",
+      "image": {
+        "url": "https://www.ema.europa.eu/sites/default/files/styles/news_banner_ema/public/2024-12/pharmaceuticals-pills-stocksy-credit-marcos-osorio.jpg?itok=1fQ1wJxZ",
+        "alt": "Φάρμακα σε δισκία και κάψουλες",
+        "caption": "Φωτογραφία: Marcos Osorio/Stocksy μέσω EMA · Πηγή: EMA"
+      },
       "topic": "Φάρμακα",
       "kind": "news",
       "title": "EMA: νέα φαρμακευτική νομοθεσία ΕΕ, ισχυρότερα εργαλεία για ελλείψεις",
@@ -508,7 +528,12 @@
       "telegram": true
     },
     {
-      "id": "ng112-2026", "image": {"url": "https://civilprotection.gov.gr/sites/default/files/2026-10/WhatsApp%20Image%202026-10-05%20at%2016.44.15_0.jpeg", "alt": "Επίσημη εικόνα Next Generation 112 με κινητό τηλέφωνο", "caption": "Επίσημη εικόνα NG112. Φωτογραφία: Πολιτική Προστασία · Πηγή: Πολιτική Προστασία"},
+      "id": "ng112-2026",
+      "image": {
+        "url": "https://civilprotection.gov.gr/sites/default/files/2026-10/WhatsApp%20Image%202026-10-05%20at%2016.44.15_0.jpeg",
+        "alt": "Επίσημη εικόνα Next Generation 112 με κινητό τηλέφωνο",
+        "caption": "Επίσημη εικόνα NG112. Φωτογραφία: Πολιτική Προστασία · Πηγή: Πολιτική Προστασία"
+      },
       "topic": "166 / 112",
       "kind": "news",
       "title": "Next Generation 112: εκδήλωση για τις νέες δυνατότητες",
@@ -526,7 +551,12 @@
       "telegram": true
     },
     {
-      "id": "moh-asthenofora-larisa-2026", "image": {"url": "https://www.moh.gov.gr/photos/w_1200px/articles/202608/ekav2.webp", "alt": "Ασθενοφόρο ΕΚΑΒ σε παραλαβή νέων ασθενοφόρων", "caption": "Παραλαβή ασθενοφόρων ΕΚΑΒ. Φωτογραφία: Υπουργείο Υγείας · Πηγή: Υπουργείο Υγείας"},
+      "id": "moh-asthenofora-larisa-2026",
+      "image": {
+        "url": "https://www.moh.gov.gr/photos/w_1200px/articles/202608/ekav2.webp",
+        "alt": "Ασθενοφόρο ΕΚΑΒ σε παραλαβή νέων ασθενοφόρων",
+        "caption": "Παραλαβή ασθενοφόρων ΕΚΑΒ. Φωτογραφία: Υπουργείο Υγείας · Πηγή: Υπουργείο Υγείας"
+      },
       "topic": "Νέα ΕΚΑΒ",
       "kind": "news",
       "title": "Έξι νέα ασθενοφόρα παραδόθηκαν στο ΕΚΑΒ Λάρισας",
@@ -544,7 +574,12 @@
       "telegram": true
     },
     {
-      "id": "ekab-era-oloklirosi-2026", "image": {"url": "https://www.ekab.gr/files/2026/11/1.jpg", "alt": "Διασώστες ΕΚΑΒ σε εκπαίδευση στη Γερμανία στο πλαίσιο του έργου ERA", "caption": "Εκπαίδευση διασωστών ΕΚΑΒ στη Γερμανία (ERA). Φωτογραφία: ΕΚΑΒ · Πηγή: ΕΚΑΒ"},
+      "id": "ekab-era-oloklirosi-2026",
+      "image": {
+        "url": "https://www.ekab.gr/files/2026/11/1.jpg",
+        "alt": "Διασώστες ΕΚΑΒ σε εκπαίδευση στη Γερμανία στο πλαίσιο του έργου ERA",
+        "caption": "Εκπαίδευση διασωστών ΕΚΑΒ στη Γερμανία (ERA). Φωτογραφία: ΕΚΑΒ · Πηγή: ΕΚΑΒ"
+      },
       "topic": "Εκπαίδευση ΕΚΑΒ / ΚΕΚ",
       "kind": "event",
       "title": "ΕΚΑΒ ERA: ολοκληρώθηκε η 1η εκπαίδευση διασωστών στη Γερμανία",
@@ -562,7 +597,12 @@
       "telegram": true
     },
     {
-      "id": "eody-deltio-septemvrios-2026", "image": {"url": "https://eody.gov.gr/images/enhmerwtika_deltia/2026/sep26/newsletter-sep26-photo_01.jpg", "alt": "Εργαστηριακή ανάλυση δειγμάτων για αναπνευστικές λοιμώξεις", "caption": "Εργαστηριακή επιτήρηση αναπνευστικών λοιμώξεων. Φωτογραφία: ΕΟΔΥ · Πηγή: ΕΟΔΥ"},
+      "id": "eody-deltio-septemvrios-2026",
+      "image": {
+        "url": "https://eody.gov.gr/images/enhmerwtika_deltia/2026/sep26/newsletter-sep26-photo_01.jpg",
+        "alt": "Εργαστηριακή ανάλυση δειγμάτων για αναπνευστικές λοιμώξεις",
+        "caption": "Εργαστηριακή επιτήρηση αναπνευστικών λοιμώξεων. Φωτογραφία: ΕΟΔΥ · Πηγή: ΕΟΔΥ"
+      },
       "topic": "ΕΟΔΥ",
       "kind": "news",
       "title": "ΕΟΔΥ: εικόνα αναπνευστικών λοιμώξεων και εμβολιασμοί 2026–2027",
@@ -593,6 +633,144 @@
       "action": {
         "label": "Πάμε",
         "url": "https://info.asep.gr/node/77812"
+      },
+      "importance": "high",
+      "telegram": true
+    },
+    {
+      "id": "ps-neos-archigos-2026",
+      "topic": "Πολιτική προστασία",
+      "kind": "news",
+      "title": "Νέος Αρχηγός Πυροσβεστικής ο Αντιστράτηγος Αθανάσιος Μπαλάφας",
+      "text": "Το ΚΥΣΕΑ επέλεξε ομόφωνα νέο Αρχηγό του Πυροσβεστικού Σώματος τον Αντιστράτηγο Αθανάσιο Μπαλάφα. Η νέα ηγεσία δηλώνει έμφαση σε εκπαίδευση προσωπικού και καλύτερο συντονισμό στο πεδίο, σύμφωνα με το {source}.",
+      "publishedAt": "2026-12-15",
+      "source": {
+        "name": "Υπουργείο Κλιματικής Κρίσης και Πολιτικής Προστασίας",
+        "url": "https://civilprotection.gov.gr/en/deltia-tupou/neos-arhigos-toy-pyrosbestikoy-somatos-o-antistratigos-athanasios-mpalafas-me-omofoni-apofasi-toy"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://civilprotection.gov.gr/en/deltia-tupou/neos-arhigos-toy-pyrosbestikoy-somatos-o-antistratigos-athanasios-mpalafas-me-omofoni-apofasi-toy"
+      },
+      "detail": {
+        "label": "15 Δεκεμβρίου 2026",
+        "value": "Ομόφωνη απόφαση ΚΥΣΕΑ · ο απερχόμενος Θεόδωρος Βάγιας τιμήθηκε ως Επίτιμος Αρχηγός"
+      },
+      "importance": "high",
+      "image": {
+        "url": "https://civilprotection.gov.gr/sites/default/files/2026-12/arxhgos_0.jpg",
+        "alt": "Επίσημη φωτογραφία ανακοίνωσης νέου Αρχηγού Πυροσβεστικού Σώματος",
+        "caption": "Επίσημη εικόνα ανακοίνωσης · Πηγή: Υπουργείο Κλιματικής Κρίσης και Πολιτικής Προστασίας"
+      },
+      "telegram": true
+    },
+    {
+      "id": "eof-algon-40503-2026",
+      "topic": "Φάρμακα",
+      "kind": "drug",
+      "title": "ΕΟΦ: ανάκληση παρτίδας 40503 του ALGON",
+      "text": "Ο ΕΟΦ ανακαλεί την παρτίδα 40503 (λήξη 05/2027) του ALGON (400+200+50) mg. Η ανάκληση αφορά μόνο αυτή την παρτίδα· η απόφαση με αριθμό πρωτοκόλλου 155040 είναι στην ανακοίνωση του {source}.",
+      "publishedAt": "2026-12-15",
+      "source": {
+        "name": "ΕΟΦ",
+        "url": "https://www.eof.gr/en/%ce%b1%ce%bd%ce%ac%ce%ba%ce%bb%ce%b7%cf%83%ce%b7-%cf%84%ce%b7%cf%82-%cf%80%ce%b1%cf%81%cf%84%ce%af%ce%b4%ce%b1%cf%82-40503-%ce%bb%ce%ae%ce%be%ce%b7-05-2027-%cf%84%ce%bf%cf%85-%cf%86%ce%b1%cf%81/"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.eof.gr/en/%ce%b1%ce%bd%ce%ac%ce%ba%ce%bb%ce%b7%cf%83%ce%b7-%cf%84%ce%b7%cf%82-%cf%80%ce%b1%cf%81%cf%84%ce%af%ce%b4%ce%b1%cf%82-40503-%ce%bb%ce%ae%ce%be%ce%b7-05-2027-%cf%84%ce%bf%cf%85-%cf%86%ce%b1%cf%81/"
+      },
+      "detail": {
+        "label": "Παρτίδα 40503 · λήξη 05/2027",
+        "value": "Μόνο αυτή η παρτίδα · αρ. πρωτ. 155040"
+      },
+      "importance": "high",
+      "telegram": true
+    },
+    {
+      "id": "nomos-5367-saek-praktiki-2026",
+      "topic": "Πρακτική άσκηση",
+      "kind": "announcement",
+      "title": "ΣΑΕΚ: έως 60 μήνες η πρακτική για καταρτιζόμενους ΑμεΑ",
+      "text": "Με τον νόμο 5367/2026 (ΦΕΚ 212/Α΄/11.12.2026) η προθεσμία ολοκλήρωσης πρακτικής άσκησης ΣΑΕΚ για καταρτιζόμενους ΑμεΑ παρατείνεται από 36 σε 60 μήνες. Οι καταρτιζόμενοι οπλίτες μπορούν να κάνουν πρακτική και κατά τη θητεία, σε φορείς του Υπουργείου Εθνικής Άμυνας, σύμφωνα με το {source}.",
+      "publishedAt": "2026-12-11",
+      "source": {
+        "name": "ΦΕΚ Α΄ 212/11.12.2026 · Εθνικό Τυπογραφείο",
+        "url": "https://search.et.gr/el/fek/?fekId=809827",
+        "pdf": "https://api.et.gr/apiFEK/1/2026/212/pdf"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://search.et.gr/el/fek/?fekId=809827"
+      },
+      "detail": {
+        "label": "Ν. 5367/2026 · ΦΕΚ 212/Α΄/11.12.2026",
+        "value": "Πρακτική ΣΑΕΚ: ΑμεΑ 36 → 60 μήνες · οπλίτες και κατά τη θητεία"
+      },
+      "importance": "high",
+      "telegram": true
+    },
+    {
+      "id": "eu-serbia-civil-protection-2026",
+      "topic": "Μαζικές απώλειες",
+      "kind": "news",
+      "title": "Σερβία: ενεργοποίηση Μηχανισμού Πολιτικής Προστασίας ΕΕ μετά την έκρηξη στο Μπάριτς",
+      "text": "Μετά την έκρηξη στο εργοστάσιο εκρηκτικών στο Μπάριτς, η Σερβία ενεργοποίησε τον Μηχανισμό Πολιτικής Προστασίας της ΕΕ. Κράτη μέλη μπορούν να στείλουν εμπειρογνώμονες και κινητά εργαστήρια για έλεγχο αέρα, νερού και εδάφους, σύμφωνα με την {source}.",
+      "publishedAt": "2026-12-16",
+      "source": {
+        "name": "Αντιπροσωπεία της ΕΕ στη Σερβία",
+        "url": "https://europa.rs/serbia-activates-the-eu-civil-protection-mechanism/?lang=en"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://europa.rs/serbia-activates-the-eu-civil-protection-mechanism/?lang=en"
+      },
+      "detail": {
+        "label": "Ενεργοποίηση 15 Δεκεμβρίου 2026",
+        "value": "Εμπειρογνώμονες και κινητά εργαστήρια · επίσκεψη von der Leyen στο Βελιγράδι 17/12"
+      },
+      "importance": "high",
+      "telegram": true
+    },
+    {
+      "id": "rcuk-cpqr-football-2026",
+      "topic": "ΚΑΡΠΑ/ΑΕΑ",
+      "kind": "news",
+      "title": "RCUK: κωδικός εκμάθησης CPR στη φανέλα γυναικείας ομάδας",
+      "text": "Το Resuscitation Council UK βάζει τον κωδικό CPQR στη φανέλα της γυναικείας ομάδας Middlesex FA· σκανάροντας, ο καθένας ανοίγει δωρεάν εκπαίδευση CPR. Στο Ηνωμένο Βασίλειο γίνονται πάνω από 40.000 εξωνοσοκομειακές ανακοπές τον χρόνο και επιβιώνει λιγότερος από 1 στους 10, σύμφωνα με το {source}.",
+      "publishedAt": "2026-12-16",
+      "source": {
+        "name": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/about-us/news-and-events/resuscitation-council-uk-rcuk-and-middlesex-fa-team-bring-lifesaving-cpr"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.resus.org.uk/about-us/news-and-events/resuscitation-council-uk-rcuk-and-middlesex-fa-team-bring-lifesaving-cpr"
+      },
+      "detail": {
+        "label": "CPQR στη φανέλα",
+        "value": "Δωρεάν εκπαίδευση CPR για παίκτριες, φιλάθλους και κοινότητα"
+      },
+      "importance": "high",
+      "telegram": true
+    },
+    {
+      "id": "who-horizonx-2026",
+      "topic": "Μαζικές απώλειες",
+      "kind": "news",
+      "title": "ΠΟΥ HorizonX: ασκήσεις προσομοίωσης για την επόμενη κρίση",
+      "text": "Ο ΠΟΥ ξεκίνησε το HorizonX, παγκόσμιο πρόγραμμα τακτικών ασκήσεων προσομοίωσης υγειονομικών κρίσεων. Το 2027 ξεκινά με προσομοίωση πανδημίας γρίπης και το 2028 κλιμακώνεται σε μεγάλη πολυεθνική άσκηση, σύμφωνα με τον {source}.",
+      "publishedAt": "2026-12-15",
+      "source": {
+        "name": "ΠΟΥ",
+        "url": "https://www.who.int/news/item/15-12-2026-who-launches-horizonx-to-test-health-emergency-preparedness-before-the-next-crisis-strikes"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.who.int/news/item/15-12-2026-who-launches-horizonx-to-test-health-emergency-preparedness-before-the-next-crisis-strikes"
+      },
+      "detail": {
+        "label": "Έναρξη 2027",
+        "value": "Προσομοίωση πανδημίας γρίπης · μεγάλη άσκηση 2028"
       },
       "importance": "high",
       "telegram": true

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { readdirSync } from 'node:fs';
-import { DESCRIPTION, WELCOME, TOPIC_ICONS, INVITE_LINKS, pickIcon, athensDate, postsFor, checkPost, rotationPost, verifiedTerms,
+import { SITE, DESCRIPTION, WELCOME, TOPIC_ICONS, INVITE_LINKS, pickIcon, athensDate, postsFor, checkPost, rotationPost, verifiedTerms,
   eoppepOrder, chapterOrder, ercExercises, seminarPoints, bookSteps, interleave, weeklyPools, loadWeeklyData } from './setup.mjs';
 
 const siteRoot = new URL('../../', import.meta.url);
@@ -130,7 +130,7 @@ const topics = JSON.parse(readFileSync(new URL('./topics.json', import.meta.url)
 
 test('group text fits Telegram limits', () => {
   assert.ok(DESCRIPTION.length <= 255, 'description over 255');
-  assert.ok(DESCRIPTION.includes('Εφαρμογή: https://6d9757cmp5-creator.github.io/ekab-spoudi/'));
+  assert.ok(DESCRIPTION.includes(`Εφαρμογή: ${SITE}`));
   assert.ok(WELCOME.length <= 4096, 'welcome over 4096');
   for (const name of INVITE_LINKS) assert.ok(name.length <= 32, `invite link name over 32: ${name}`);
   for (const key of Object.keys(TOPIC_ICONS)) assert.ok(topics[key], `no topic number for ${key}`);

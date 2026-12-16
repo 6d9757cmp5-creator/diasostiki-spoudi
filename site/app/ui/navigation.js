@@ -1,6 +1,6 @@
-/* EKAB shared navigation: native media gestures and accessible controls. */
-import {BRAND, applyBranding} from './brand.mjs';
+/* Shared navigation: native media gestures and accessible controls. */
 (()=>{'use strict';
+const BRAND={name:'Διασωστική Σπουδή'};
 // Resolve the app root from this script, so pages in subfolders find the real home page.
 const self=document.currentScript;
 const site=new URL('./',self?.src||location.href);
@@ -24,7 +24,7 @@ function appBar(){
  a.append(logo,make('span','',BRAND.name));bar.append(a);document.body.prepend(bar);
 }
 function init(){
- applyBranding();
+ import(new URL('brand.mjs',site).href).then(m=>m.applyBranding()).catch(()=>{});
  appBar();
  // A back button already written in the page (no layout jump) only needs its behaviour.
  for(const b of document.querySelectorAll('button[data-ekab-back]'))if(!b.dataset.ekabBound){b.dataset.ekabBound='1';b.addEventListener('click',()=>back())}

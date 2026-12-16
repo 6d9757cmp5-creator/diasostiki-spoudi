@@ -78,10 +78,11 @@ export function tipText(tips, week = isoWeek()) {
 }
 
 /** «Ενημέρωση» posts for Ανακοινώσεις: validated data, strict importance filter, dedupe, daily cap. */
-export function enimerosiSelection(data, state = {}, now = new Date()) {
+export function enimerosiSelection(data, state = {}, now = new Date(), extra = 0) {
   const { posts, errors } = validateFeed(data);
   if (errors.length) throw new Error('enimerosi posts.json is invalid: ' + errors.join('; '));
-  return telegramCandidates(posts, state, now, 6);
+  const bonus = Math.max(0, Math.min(6, Number.parseInt(extra, 10) || 0));
+  return telegramCandidates(posts, state, now, 6 + bonus);
 }
 export { telegramText as enimerosiText };
 
@@ -669,7 +670,7 @@ async function main() {
     let state = { sent: {} };
     try { state = file(statePath); } catch { state = { sent: {} }; }
     if (!state || typeof state.sent !== 'object' || !state.sent) state = { sent: {} };
-    const picked = enimerosiSelection(file('content/enimerosi/posts.json'), state);
+    const picked = enimerosiSelection(file('content/enimerosi/posts.json'), state, new Date(), process.env.TELEGRAM_ENIMEROSI_EXTRA);
     if (!picked.length) return console.log('enimerosi: nothing important and unsent, posted nothing');
     for (const post of picked) {
       const text = telegramText(post);

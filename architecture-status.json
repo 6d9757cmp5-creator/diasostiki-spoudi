@@ -1,12 +1,12 @@
 {
   "schemaVersion": 4,
-  "checkedAt": "2026-12-16T20:14:54.321Z",
+  "checkedAt": "2026-12-16T20:42:11.248Z",
   "routeCounts": {
-    "ok": 1,
-    "error": 11,
+    "ok": 92,
+    "error": 0,
     "unverified": 0
   },
-  "inventoryVerified": false,
+  "inventoryVerified": true,
   "grading": {
     "checkedAt": "2026-12-16T16:53:00.718Z",
     "sections": {
@@ -38,7 +38,7 @@
       "sourceScan": true
     },
     "version": "27.1.345",
-    "commit": "834014c"
+    "commit": "c41b99d"
   },
   "gates": {
     "siteChecks": {

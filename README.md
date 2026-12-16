@@ -9,19 +9,19 @@
 Προετοιμασία για τις εξετάσεις ΕΟΠΠΕΠ και εξάσκηση δεξιοτήτων.</p>
 
 <p align="center">
-  <a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><img src=".github/brand/btn-app.svg" height="48" alt="Άνοιξε την εφαρμογή" /></a>
+  <a href="https://6d9757cmp5-creator.github.io/diasostiki-spoudi/"><img src=".github/brand/btn-app.svg" height="48" alt="Άνοιξε την εφαρμογή" /></a>
   <a href="https://t.me/ekab_spoudi"><img src=".github/brand/btn-telegram.svg" height="48" alt="Ομάδα Telegram" /></a>
 </p>
 
 <p align="center">
   <a href="#εγκατάσταση"><img src=".github/brand/btn-ios.svg" height="40" alt="iPhone: εγκατάσταση ως εφαρμογή" /></a>
-  <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/releases/download/android-latest/app-debug.apk"><img src=".github/brand/btn-apk.svg" height="40" alt="Android: λήψη APK" /></a>
+  <a href="https://github.com/6d9757cmp5-creator/diasostiki-spoudi/releases/download/android-latest/app-debug.apk"><img src=".github/brand/btn-apk.svg" height="40" alt="Android: λήψη APK" /></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/deploy-pages.yml"><img src="https://img.shields.io/github/actions/workflow/status/6d9757cmp5-creator/ekab-spoudi/deploy-pages.yml?branch=main&amp;label=Pages&amp;style=flat-square&amp;labelColor=0d1117" alt="Pages: κατάσταση δημοσίευσης" /></a>
-  <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/site-checks.yml"><img src="https://img.shields.io/github/actions/workflow/status/6d9757cmp5-creator/ekab-spoudi/site-checks.yml?branch=main&amp;label=Tests&amp;style=flat-square&amp;labelColor=0d1117" alt="Tests: κατάσταση ελέγχου" /></a>
-  <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/repository-hygiene.yml"><img src="https://img.shields.io/github/actions/workflow/status/6d9757cmp5-creator/ekab-spoudi/repository-hygiene.yml?branch=main&amp;label=Privacy&amp;style=flat-square&amp;labelColor=0d1117" alt="Privacy: κατάσταση ελέγχου" /></a>
+  <a href="https://github.com/6d9757cmp5-creator/diasostiki-spoudi/actions/workflows/deploy-pages.yml"><img src="https://img.shields.io/github/actions/workflow/status/6d9757cmp5-creator/ekab-spoudi/deploy-pages.yml?branch=main&amp;label=Pages&amp;style=flat-square&amp;labelColor=0d1117" alt="Pages: κατάσταση δημοσίευσης" /></a>
+  <a href="https://github.com/6d9757cmp5-creator/diasostiki-spoudi/actions/workflows/site-checks.yml"><img src="https://img.shields.io/github/actions/workflow/status/6d9757cmp5-creator/ekab-spoudi/site-checks.yml?branch=main&amp;label=Tests&amp;style=flat-square&amp;labelColor=0d1117" alt="Tests: κατάσταση ελέγχου" /></a>
+  <a href="https://github.com/6d9757cmp5-creator/diasostiki-spoudi/actions/workflows/repository-hygiene.yml"><img src="https://img.shields.io/github/actions/workflow/status/6d9757cmp5-creator/ekab-spoudi/repository-hygiene.yml?branch=main&amp;label=Privacy&amp;style=flat-square&amp;labelColor=0d1117" alt="Privacy: κατάσταση ελέγχου" /></a>
 </p>
 
 <p align="center">
@@ -40,9 +40,9 @@
 
 ## Η εφαρμογή
 
-<p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(prefers-color-scheme: light) and (max-width: 700px)" srcset=".github/brand/devices-narrow-light.png" /><source media="(prefers-color-scheme: light)" srcset=".github/brand/devices-light.png" /><source media="(max-width: 700px)" srcset=".github/brand/devices-narrow.png" /><img src=".github/brand/devices.png" width="100%" alt="Η αρχική της εφαρμογής σε προβολέα, υπολογιστή, laptop και κινητό" /></picture></a></p>
+<p align="center"><a href="https://6d9757cmp5-creator.github.io/diasostiki-spoudi/"><picture><source media="(prefers-color-scheme: light) and (max-width: 700px)" srcset=".github/brand/devices-narrow-light.png" /><source media="(prefers-color-scheme: light)" srcset=".github/brand/devices-light.png" /><source media="(max-width: 700px)" srcset=".github/brand/devices-narrow.png" /><img src=".github/brand/devices.png" width="100%" alt="Η αρχική της εφαρμογής σε προβολέα, υπολογιστή, laptop και κινητό" /></picture></a></p>
 
-<p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(prefers-color-scheme: light) and (max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/stats-narrow-light.svg" /><source media="(prefers-color-scheme: light)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/stats-wide-light.svg" /><source media="(max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/stats-narrow.svg" /><img src="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/stats-wide.svg" width="100%" alt="Η ύλη σε αριθμούς: ερωτήσεις ΕΟΠΠΕΠ, ερωτήσεις ΣΑΕΚ, μαθήματα, σελίδες, ιατρικοί όροι" /></picture></a></p>
+<p align="center"><a href="https://6d9757cmp5-creator.github.io/diasostiki-spoudi/"><picture><source media="(prefers-color-scheme: light) and (max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/diasostiki-spoudi/readme/stats-narrow-light.svg" /><source media="(prefers-color-scheme: light)" srcset="https://6d9757cmp5-creator.github.io/diasostiki-spoudi/readme/stats-wide-light.svg" /><source media="(max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/diasostiki-spoudi/readme/stats-narrow.svg" /><img src="https://6d9757cmp5-creator.github.io/diasostiki-spoudi/readme/stats-wide.svg" width="100%" alt="Η ύλη σε αριθμούς: ερωτήσεις ΕΟΠΠΕΠ, ερωτήσεις ΣΑΕΚ, μαθήματα, σελίδες, ιατρικοί όροι" /></picture></a></p>
 
 > [!NOTE]
 > **Ασύρματος για όλους.** Μίλα με άλλους χρήστες σαν σε πραγματικό ασύρματο: κρατάς πατημένο και μιλάς. Δωρεάν, με δημόσια κανάλια, ιδιωτικό κανάλι με κωδικό και ψευδώνυμο αντί για όνομα. Δείχνει και πόσοι είναι «σε βάρδια» σε κάθε περιοχή.
@@ -57,7 +57,7 @@
 
 Πραγματικές ηχογραφήσεις από ανοιχτά επιστημονικά σύνολα δεδομένων, με σχολιασμό ειδικών, από ενήλικες, παιδιά και εφήβους. Όσο ακούς, βλέπεις την κυματομορφή και το φασματογράφημα του ίδιου του ήχου, με δείκτη που προχωρά. Απαντάς τι ακούς και η απάντηση ελέγχεται με βάση τον σχολιασμό.
 
-[Άνοιξε την Ακρόαση →](https://6d9757cmp5-creator.github.io/ekab-spoudi/mentor-auscultation.html)
+[Άνοιξε την Ακρόαση →](https://6d9757cmp5-creator.github.io/diasostiki-spoudi/mentor-auscultation.html)
 
 </details>
 
@@ -67,7 +67,7 @@
 
 Μόνιτορ ΗΚΓ με εκπαιδευτικά παραδείγματα ρυθμών. Μαθαίνεις τα κύματα P, QRS και T, αλλάζεις τη συχνότητα και μετράς τον ρυθμό σε λωρίδα 6 δευτερολέπτων, όπως στο πεδίο. Οι κυματομορφές είναι σχηματικές, για εξάσκηση.
 
-[Άνοιξε το ΗΚΓ →](https://6d9757cmp5-creator.github.io/ekab-spoudi/mentor-ecg.html)
+[Άνοιξε το ΗΚΓ →](https://6d9757cmp5-creator.github.io/diasostiki-spoudi/mentor-ecg.html)
 
 </details>
 
@@ -77,7 +77,7 @@
 
 Διαβάζεις ένα επινοημένο περιστατικό και κάνεις την παράδοση βήμα βήμα, σε έξι υποενότητες, με δομή ATMIST και SBAR. Βλέπεις αμέσως τι ήταν σωστό και γιατί, με παραπομπή στην ύλη ΣΑΕΚ και στον Οδηγό ΕΟΠΠΕΠ. Υπάρχει και προφορική εξάσκηση, και ζωντανό περιστατικό με QR για ομάδα.
 
-[Άνοιξε την Παράδοση →](https://6d9757cmp5-creator.github.io/ekab-spoudi/mentor-handover.html)
+[Άνοιξε την Παράδοση →](https://6d9757cmp5-creator.github.io/diasostiki-spoudi/mentor-handover.html)
 
 </details>
 
@@ -87,7 +87,7 @@
 
 70 φάρμακα της προνοσοκομειακής φροντίδας, με αναζήτηση στα ελληνικά ή στα αγγλικά και ομάδες ανά κλινική ενότητα. Κάθε καρτέλα δείχνει ενδείξεις, δόσεις και ποιος επαγγελματίας μπορεί να τα χορηγήσει, με πηγές όπως το ERC 2025. Στο τέλος υπάρχει τεστ αυτοελέγχου.
 
-[Άνοιξε τα Φάρμακα →](https://6d9757cmp5-creator.github.io/ekab-spoudi/farmaka.html)
+[Άνοιξε τα Φάρμακα →](https://6d9757cmp5-creator.github.io/diasostiki-spoudi/farmaka.html)
 
 </details>
 
@@ -95,13 +95,13 @@
 
 ## Σε χρήση
 
-<p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><img src=".github/brand/app-demo.gif" width="300" alt="Η εφαρμογή σε χρήση: Εξάσκηση, Τεστ ΕΟΠΠΕΠ, γραπτή απάντηση και Ολοκλήρωση και αξιολόγηση με AI" /></a></p>
+<p align="center"><a href="https://6d9757cmp5-creator.github.io/diasostiki-spoudi/"><img src=".github/brand/app-demo.gif" width="300" alt="Η εφαρμογή σε χρήση: Εξάσκηση, Τεστ ΕΟΠΠΕΠ, γραπτή απάντηση και Ολοκλήρωση και αξιολόγηση με AI" /></a></p>
 
 ## Διεθνές πρότυπο
 
 Πλήρες εκπαιδευτικό πρόγραμμα paramedic, ευθυγραμμισμένο με τα διεθνή και αμερικανικά πρότυπα EMS, ως εκπαιδευτικό περιεχόμενο κατάλληλο για μελέτη. Έξι επίπεδα στα ελληνικά και δωρεάν: θεωρία, πρωτόκολλα, δεξιότητες, σενάρια OSCE και εξέταση σε κάθε επίπεδο.
 
-<p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/global-standard.html"><picture><source media="(prefers-color-scheme: light) and (max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/paramedic-narrow-light.svg" /><source media="(prefers-color-scheme: light)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/paramedic-wide-light.svg" /><source media="(max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/paramedic-narrow.svg" /><img src="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/paramedic-wide.svg" width="100%" alt="Διεθνές πρότυπο paramedic: επίπεδα, μαθήματα, ερωτήσεις, σενάρια OSCE και πηγές" /></picture></a></p>
+<p align="center"><a href="https://6d9757cmp5-creator.github.io/diasostiki-spoudi/global-standard.html"><picture><source media="(prefers-color-scheme: light) and (max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/diasostiki-spoudi/readme/paramedic-narrow-light.svg" /><source media="(prefers-color-scheme: light)" srcset="https://6d9757cmp5-creator.github.io/diasostiki-spoudi/readme/paramedic-wide-light.svg" /><source media="(max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/diasostiki-spoudi/readme/paramedic-narrow.svg" /><img src="https://6d9757cmp5-creator.github.io/diasostiki-spoudi/readme/paramedic-wide.svg" width="100%" alt="Διεθνές πρότυπο paramedic: επίπεδα, μαθήματα, ερωτήσεις, σενάρια OSCE και πηγές" /></picture></a></p>
 
 <details>
 <summary><strong>Τα 34 μαθήματα ανά επίπεδο</strong></summary>
@@ -198,10 +198,10 @@
 
 ## Εγκατάσταση
 
-<p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(prefers-color-scheme: light) and (max-width: 700px)" srcset=".github/brand/start-steps-narrow-light.svg" /><source media="(prefers-color-scheme: light)" srcset=".github/brand/start-steps-light.svg" /><source media="(max-width: 700px)" srcset=".github/brand/start-steps-narrow.svg" /><img src=".github/brand/start-steps.svg" width="100%" alt="1. Άνοιξε την εφαρμογή στον browser, χωρίς λογαριασμό. 2. Βάλ’ τη στην αρχική οθόνη: μενού του browser → Προσθήκη. 3. Διάλεξε ενότητα και ξεκίνα, χωρίς λήψη από store." /></picture></a></p>
+<p align="center"><a href="https://6d9757cmp5-creator.github.io/diasostiki-spoudi/"><picture><source media="(prefers-color-scheme: light) and (max-width: 700px)" srcset=".github/brand/start-steps-narrow-light.svg" /><source media="(prefers-color-scheme: light)" srcset=".github/brand/start-steps-light.svg" /><source media="(max-width: 700px)" srcset=".github/brand/start-steps-narrow.svg" /><img src=".github/brand/start-steps.svg" width="100%" alt="1. Άνοιξε την εφαρμογή στον browser, χωρίς λογαριασμό. 2. Βάλ’ τη στην αρχική οθόνη: μενού του browser → Προσθήκη. 3. Διάλεξε ενότητα και ξεκίνα, χωρίς λήψη από store." /></picture></a></p>
 
-- **iPhone:** [Άνοιξε την PWA](https://6d9757cmp5-creator.github.io/ekab-spoudi/) και από το Safari επίλεξε «Κοινοποίηση → Προσθήκη στην οθόνη αφετηρίας».
-- **Android:** [Κατέβασε το APK από GitHub](https://github.com/6d9757cmp5-creator/ekab-spoudi/releases/download/android-latest/app-debug.apk). Οι αλλαγές της online εφαρμογής περνούν αυτόματα στο APK· νέα APK απαιτείται μόνο για native αλλαγές.
+- **iPhone:** [Άνοιξε την PWA](https://6d9757cmp5-creator.github.io/diasostiki-spoudi/) και από το Safari επίλεξε «Κοινοποίηση → Προσθήκη στην οθόνη αφετηρίας».
+- **Android:** [Κατέβασε το APK από GitHub](https://github.com/6d9757cmp5-creator/diasostiki-spoudi/releases/download/android-latest/app-debug.apk). Οι αλλαγές της online εφαρμογής περνούν αυτόματα στο APK· νέα APK απαιτείται μόνο για native αλλαγές.
 
 ### Στο κινητό
 
@@ -214,7 +214,7 @@
 
 ## Τελευταίες αλλαγές
 
-<p align="center"><picture><source media="(prefers-color-scheme: light) and (max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/news-narrow-light.svg" /><source media="(prefers-color-scheme: light)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/news-wide-light.svg" /><source media="(max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/news-narrow.svg" /><img src="https://6d9757cmp5-creator.github.io/ekab-spoudi/readme/news-wide.svg" width="100%" alt="Τι νέο: η τρέχουσα έκδοση και οι τελευταίες αλλαγές" /></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: light) and (max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/diasostiki-spoudi/readme/news-narrow-light.svg" /><source media="(prefers-color-scheme: light)" srcset="https://6d9757cmp5-creator.github.io/diasostiki-spoudi/readme/news-wide-light.svg" /><source media="(max-width: 700px)" srcset="https://6d9757cmp5-creator.github.io/diasostiki-spoudi/readme/news-narrow.svg" /><img src="https://6d9757cmp5-creator.github.io/diasostiki-spoudi/readme/news-wide.svg" width="100%" alt="Τι νέο: η τρέχουσα έκδοση και οι τελευταίες αλλαγές" /></picture></p>
 
 ## [Αρχιτεκτονική](site/pages/source/project/arxitektoniki.html)
 
@@ -222,7 +222,7 @@
 
 ## Κοινότητα
 
-<p align="center"><a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/"><picture><source media="(prefers-color-scheme: light)" srcset=".github/brand/radio-light.svg" /><img src=".github/brand/radio.svg" width="560" alt="Ασύρματος: κράτα πατημένο και μίλα με άλλους χρήστες, δωρεάν" /></picture></a></p>
+<p align="center"><a href="https://6d9757cmp5-creator.github.io/diasostiki-spoudi/"><picture><source media="(prefers-color-scheme: light)" srcset=".github/brand/radio-light.svg" /><img src=".github/brand/radio.svg" width="560" alt="Ασύρματος: κράτα πατημένο και μίλα με άλλους χρήστες, δωρεάν" /></picture></a></p>
 
 <details>
 <summary>Στην ομάδα <b>Telegram</b>: μία ερώτηση εξάσκησης κάθε μέρα, με το κεφάλαιο για διάβασμα. Εκεί…</summary>
@@ -240,8 +240,8 @@
 <div align="center">
 <table>
 <tr>
-<td align="center" width="50%"><a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/issues"><b>Ανέφερε λάθος</b></a><br><sub><code>/λάθος</code> στο bot ή ένα issue</sub></td>
-<td align="center" width="50%"><a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/issues"><b>Πρότεινε ιδέα</b></a><br><sub>Τι θα σε βοηθούσε στη μελέτη;</sub></td>
+<td align="center" width="50%"><a href="https://github.com/6d9757cmp5-creator/diasostiki-spoudi/issues"><b>Ανέφερε λάθος</b></a><br><sub><code>/λάθος</code> στο bot ή ένα issue</sub></td>
+<td align="center" width="50%"><a href="https://github.com/6d9757cmp5-creator/diasostiki-spoudi/issues"><b>Πρότεινε ιδέα</b></a><br><sub>Τι θα σε βοηθούσε στη μελέτη;</sub></td>
 </tr>
 <tr>
 <td align="center" width="50%"><a href="https://t.me/ekab_spoudi"><b>Μοιράσου το</b></a><br><sub>Στείλε το σε έναν συμφοιτητή</sub></td>
@@ -265,16 +265,16 @@
 <p align="center"><picture><source media="(prefers-color-scheme: light) and (max-width: 700px)" srcset=".github/brand/quality-flow-narrow-light.svg" /><source media="(prefers-color-scheme: light)" srcset=".github/brand/quality-flow-light.svg" /><source media="(max-width: 700px)" srcset=".github/brand/quality-flow-narrow.svg" /><img src=".github/brand/quality-flow.svg" width="100%" alt="Η διαδρομή κάθε αλλαγής: Αλλαγή (PR), Ιδιωτικότητα, Ασφάλεια, Τεστ, Σελίδες, W3C HTML, Chromium και Safari, Ποιότητα κώδικα, και Δημοσίευση μόνο αν περάσουν όλα" /></picture></p>
 
 <p align="center">
-  <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/site-checks.yml?query=branch%3Amain"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F6d9757cmp5-creator%2Fekab-spoudi%2Fautomation%2Fstatus-badges%2Fbadges%2Fhtml.json&amp;style=flat-square&amp;labelColor=0d1117&amp;cacheSeconds=300" alt="HTML: κατάσταση ελέγχου" /></a>
-  <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/site-checks.yml?query=branch%3Amain"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F6d9757cmp5-creator%2Fekab-spoudi%2Fautomation%2Fstatus-badges%2Fbadges%2Flinks.json&amp;style=flat-square&amp;labelColor=0d1117&amp;cacheSeconds=300" alt="Σύνδεσμοι: κατάσταση ελέγχου" /></a>
+  <a href="https://github.com/6d9757cmp5-creator/diasostiki-spoudi/actions/workflows/site-checks.yml?query=branch%3Amain"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F6d9757cmp5-creator%2Fekab-spoudi%2Fautomation%2Fstatus-badges%2Fbadges%2Fhtml.json&amp;style=flat-square&amp;labelColor=0d1117&amp;cacheSeconds=300" alt="HTML: κατάσταση ελέγχου" /></a>
+  <a href="https://github.com/6d9757cmp5-creator/diasostiki-spoudi/actions/workflows/site-checks.yml?query=branch%3Amain"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F6d9757cmp5-creator%2Fekab-spoudi%2Fautomation%2Fstatus-badges%2Fbadges%2Flinks.json&amp;style=flat-square&amp;labelColor=0d1117&amp;cacheSeconds=300" alt="Σύνδεσμοι: κατάσταση ελέγχου" /></a>
 </p>
 
 <p align="center"><strong>Λειτουργικοί έλεγχοι εργαλείων</strong></p>
 <p align="center">
-  <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/ecg-generator-checks.yml"><img src="https://img.shields.io/github/actions/workflow/status/6d9757cmp5-creator/ekab-spoudi/ecg-generator-checks.yml?branch=main&amp;label=ECG&amp;style=flat-square&amp;labelColor=0d1117" alt="ECG: κατάσταση ελέγχου" /></a>
-  <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/site-checks.yml?query=branch%3Amain"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F6d9757cmp5-creator%2Fekab-spoudi%2Fautomation%2Fstatus-badges%2Fbadges%2Fvitals.json&amp;style=flat-square&amp;labelColor=0d1117&amp;cacheSeconds=300" alt="Ζωτικά σημεία: κατάσταση λειτουργικού ελέγχου" /></a>
-  <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/site-checks.yml?query=branch%3Amain"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F6d9757cmp5-creator%2Fekab-spoudi%2Fautomation%2Fstatus-badges%2Fbadges%2Fhandover.json&amp;style=flat-square&amp;labelColor=0d1117&amp;cacheSeconds=300" alt="Παράδοση ασθενούς: κατάσταση λειτουργικού ελέγχου" /></a>
-  <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/workflows/site-checks.yml?query=branch%3Amain"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F6d9757cmp5-creator%2Fekab-spoudi%2Fautomation%2Fstatus-badges%2Fbadges%2Fskills.json&amp;style=flat-square&amp;labelColor=0d1117&amp;cacheSeconds=300" alt="Ακρόαση, Αεραγωγός και Εξοπλισμός: κατάσταση λειτουργικού ελέγχου" /></a>
+  <a href="https://github.com/6d9757cmp5-creator/diasostiki-spoudi/actions/workflows/ecg-generator-checks.yml"><img src="https://img.shields.io/github/actions/workflow/status/6d9757cmp5-creator/ekab-spoudi/ecg-generator-checks.yml?branch=main&amp;label=ECG&amp;style=flat-square&amp;labelColor=0d1117" alt="ECG: κατάσταση ελέγχου" /></a>
+  <a href="https://github.com/6d9757cmp5-creator/diasostiki-spoudi/actions/workflows/site-checks.yml?query=branch%3Amain"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F6d9757cmp5-creator%2Fekab-spoudi%2Fautomation%2Fstatus-badges%2Fbadges%2Fvitals.json&amp;style=flat-square&amp;labelColor=0d1117&amp;cacheSeconds=300" alt="Ζωτικά σημεία: κατάσταση λειτουργικού ελέγχου" /></a>
+  <a href="https://github.com/6d9757cmp5-creator/diasostiki-spoudi/actions/workflows/site-checks.yml?query=branch%3Amain"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F6d9757cmp5-creator%2Fekab-spoudi%2Fautomation%2Fstatus-badges%2Fbadges%2Fhandover.json&amp;style=flat-square&amp;labelColor=0d1117&amp;cacheSeconds=300" alt="Παράδοση ασθενούς: κατάσταση λειτουργικού ελέγχου" /></a>
+  <a href="https://github.com/6d9757cmp5-creator/diasostiki-spoudi/actions/workflows/site-checks.yml?query=branch%3Amain"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F6d9757cmp5-creator%2Fekab-spoudi%2Fautomation%2Fstatus-badges%2Fbadges%2Fskills.json&amp;style=flat-square&amp;labelColor=0d1117&amp;cacheSeconds=300" alt="Ακρόαση, Αεραγωγός και Εξοπλισμός: κατάσταση λειτουργικού ελέγχου" /></a>
 </p>
 
 <p align="center"><a href="site/pages/source/project/arxitektoniki.html" title="Κάλυψη παραπομπών, όχι πλήρης επιστημονική επικύρωση"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F6d9757cmp5-creator%2Fekab-spoudi%2Fautomation%2Fstatus-badges%2Fbadges%2Fmaterial.json&amp;style=flat-square&amp;labelColor=0d1117&amp;cacheSeconds=300" alt="Ύλη: κάλυψη παραπομπών στα κρίσιμα σημεία" /></a></p>
@@ -331,13 +331,13 @@
 <details>
 <summary><strong>Τι είναι το Διεθνές πρότυπο;</strong></summary>
 <br>
-Σε πολλές χώρες ο paramedic σπουδάζει σε πανεπιστήμιο. Το διεθνές πρότυπο συγκεντρώνει την αντίστοιχη γνώση στα ελληνικά, δωρεάν: 34 ενότητες από τις βασικές επιστήμες μέχρι τις προχωρημένες εξειδικεύσεις, με θεωρία, κλινική σκέψη, πρωτόκολλα, δεξιότητες, OSCE και αξιολόγηση. Έτσι όποιος θέλει να πάει πέρα από την ύλη ΣΑΕΚ και ΕΟΠΠΕΠ έχει οργανωμένη διαδρομή μελέτης. <a href="https://6d9757cmp5-creator.github.io/ekab-spoudi/global-standard.html">Άνοιξέ το</a>.
+Σε πολλές χώρες ο paramedic σπουδάζει σε πανεπιστήμιο. Το διεθνές πρότυπο συγκεντρώνει την αντίστοιχη γνώση στα ελληνικά, δωρεάν: 34 ενότητες από τις βασικές επιστήμες μέχρι τις προχωρημένες εξειδικεύσεις, με θεωρία, κλινική σκέψη, πρωτόκολλα, δεξιότητες, OSCE και αξιολόγηση. Έτσι όποιος θέλει να πάει πέρα από την ύλη ΣΑΕΚ και ΕΟΠΠΕΠ έχει οργανωμένη διαδρομή μελέτης. <a href="https://6d9757cmp5-creator.github.io/diasostiki-spoudi/global-standard.html">Άνοιξέ το</a>.
 </details>
 
 <details>
 <summary><strong>Βρήκα λάθος. Τι κάνω;</strong></summary>
 <br>
-Στείλε <code>/λάθος</code> και τι είδες στο <a href="https://t.me/ekab_spoudi_bot">bot του Telegram</a>, ή άνοιξε ένα <a href="https://github.com/6d9757cmp5-creator/ekab-spoudi/issues">issue</a>.
+Στείλε <code>/λάθος</code> και τι είδες στο <a href="https://t.me/ekab_spoudi_bot">bot του Telegram</a>, ή άνοιξε ένα <a href="https://github.com/6d9757cmp5-creator/diasostiki-spoudi/issues">issue</a>.
 </details>
 
 ## Ευχαριστίες

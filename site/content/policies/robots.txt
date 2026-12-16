@@ -1,4 +1,4 @@
-# Διασωστική Σπουδή — https://6d9757cmp5-creator.github.io/ekab-spoudi/
+# Διασωστική Σπουδή — https://6d9757cmp5-creator.github.io/diasostiki-spoudi/
 # Search engines are welcome. Crawlers that collect text to train AI models are not.
 # Compliance here is voluntary: a crawler that ignores this file is not stopped by it.
 # What is not voluntary, and applies worldwide, is the copyright in the work: see /LICENSE

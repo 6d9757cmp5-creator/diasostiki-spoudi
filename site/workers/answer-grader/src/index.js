@@ -395,14 +395,14 @@ async function telegramBoard(env){
  const lines=few.map(x=>x.rank+'. '+x.n+' — '+x.p+' πόντοι').join(nl);
  const text='Η εβδομάδα στην κατάταξη'+nl+nl+lines+nl+nl+
   'Προαιρετική και με ψευδώνυμο. Μπαίνεις και βγαίνεις όποτε θέλεις: '+
-  'https://6d9757cmp5-creator.github.io/ekab-spoudi/leaderboard.html';
+  'https://6d9757cmp5-creator.github.io/diasostiki-spoudi/leaderboard.html';
  const r=await fetch('https://api.telegram.org/bot'+env.TELEGRAM_BOT_TOKEN+'/sendMessage',{method:'POST',
   signal:AbortSignal.timeout(8000),headers:{'content-type':'application/json'},
   body:JSON.stringify({chat_id:env.TELEGRAM_CHANNEL,message_thread_id:Number(env.TELEGRAM_THREAD)||undefined,text:text.slice(0,4096)})});
  if(r.ok)try{await kv.put(key,'1',{expirationTtl:60*60*48})}catch{}
 }
 
-const LEXICON_SITE='https://6d9757cmp5-creator.github.io/ekab-spoudi/';
+const LEXICON_SITE='https://6d9757cmp5-creator.github.io/diasostiki-spoudi/';
 let lexiconCache=null,lexiconAt=0;
 async function lexiconItems(site){
  if(lexiconCache&&Date.now()-lexiconAt<3600000)return lexiconCache;

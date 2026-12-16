@@ -34,7 +34,7 @@ jobs:
           import { writeFileSync } from 'node:fs';
           import { checkArchitecture } from './site/app/ui/architecture-health.mjs';
           import { collectFacts, latestRuns } from './site/tools/ci/architecture-facts.mjs';
-          const report = await checkArchitecture('https://6d9757cmp5-creator.github.io/ekab-spoudi/');
+          const report = await checkArchitecture('https://6d9757cmp5-creator.github.io/diasostiki-spoudi/');
           try {
             const response = await fetch('https://ekab-spoudi-answer-grader.6d9757cmp5.workers.dev/grading-health',
               { signal: AbortSignal.timeout(8000) });

@@ -262,7 +262,7 @@ export function telegramCandidates(posts, state = {}, now = new Date(), limit = 
     .slice(0, room);
 }
 
-export const SITE_URL = 'https://6d9757cmp5-creator.github.io/ekab-spoudi/';
+export const SITE_URL = 'https://6d9757cmp5-creator.github.io/diasostiki-spoudi/';
 export const absoluteUrl = value =>
   INTERNAL_RE.test(value) ? SITE_URL + value : value;
 

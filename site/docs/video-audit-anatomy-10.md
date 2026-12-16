@@ -6,7 +6,7 @@
 **Αποτέλεσμα:** **ΑΠΟΤΥΧΙΑ ΟΠΤΙΚΟΥ ΕΛΕΓΧΟΥ — 6/6 ανατομικές διαφάνειες εικόνας δεν δημιουργήθηκαν. Μη κατάλληλο ως ολοκληρωμένο οπτικό μάθημα.**
 
 ## Τεκμήρια πραγματικού ελέγχου
-- Πραγματικό άνοιγμα του συγκεκριμένου συνδέσμου μέσω Playwright Chromium στο GitHub Actions, job [40422755611](https://github.com/6d9757cmp5-creator/ekab-spoudi/actions/runs/40422755611).
+- Πραγματικό άνοιγμα του συγκεκριμένου συνδέσμου μέσω Playwright Chromium στο GitHub Actions, job [40422755611](https://github.com/6d9757cmp5-creator/diasostiki-spoudi/actions/runs/40422755611).
 - Διασώθηκαν **10 screenshots** (αρχικό παράθυρο, αρχική οθόνη προβολέα και 8 διαφορετικά σημεία της χρονογραμμής) και το πλήρες κείμενο σε **ιδιωτικό, βραχύβιο workflow artifact**, με όνομα `saek-anatomy-10-video-audit`. Τα screenshots δεν αναρτήθηκαν σε δημόσιο φάκελο GitHub.
 - Ο browser αναγνώρισε σωστό τίτλο: «Καρδιά, μεγάλα αγγεία και βαλβίδες».
 - Το περιεχόμενο του προβολέα επέστρεψε **έξι φορές** το μήνυμα `Image generation timed out`, μαζί με `Something went wrong generating this slide`.

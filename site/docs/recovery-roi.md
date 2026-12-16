@@ -4,8 +4,8 @@
 
 ## Τι περιλαμβάνει
 
-- Live Ροή: https://6d9757cmp5-creator.github.io/ekab-spoudi/#enimerosi
-- Αποθετήριο: https://github.com/6d9757cmp5-creator/ekab-spoudi
+- Live Ροή: https://6d9757cmp5-creator.github.io/diasostiki-spoudi/#enimerosi
+- Αποθετήριο: https://github.com/6d9757cmp5-creator/diasostiki-spoudi
 - Τελικό σχέδιο: `site/docs/enimerosi.md`
 - Δεδομένα Ροής: `site/content/enimerosi/posts.json`
 - Λογική: `site/app/home/enimerosi-core.mjs`

@@ -208,13 +208,13 @@ node --test tools/telegram/post.test.mjs tools/telegram/content.test.mjs
   <https://t.me/ekab_spoudi>
 - **Bot:** `@ekab_spoudi_bot` — <https://t.me/ekab_spoudi_bot>
 - **Εφαρμογή (σωστός σύνδεσμος):**
-  <https://6d9757cmp5-creator.github.io/ekab-spoudi/>
+  <https://6d9757cmp5-creator.github.io/diasostiki-spoudi/>
 - **Περιγραφή ομάδας** (ακριβώς όπως την ορίζει το `DESCRIPTION` στο
   `setup.mjs`):
 
   > Διασωστική Σπουδή · Διασώστες, ΣΑΕΚ, ΕΟΠΠΕΠ
   > 📰 Ενημέρωση · 📣 Ανακοινώσεις · 🎯 Καθημερινή Πρόκληση · ❓ Απορίες · 💬 Γενικά
-  > Δωρεάν, χωρίς διαφημίσεις. Εφαρμογή: https://6d9757cmp5-creator.github.io/ekab-spoudi/
+  > Δωρεάν, χωρίς διαφημίσεις. Εφαρμογή: https://6d9757cmp5-creator.github.io/diasostiki-spoudi/
 
   Αν αλλάξει περιγραφή ή σύνδεσμος, αλλάζουν μαζί `setup.mjs`, αυτή η ενότητα
   και το καρφιτσωμένο «Ξεκίνα από εδώ», στο ίδιο PR.

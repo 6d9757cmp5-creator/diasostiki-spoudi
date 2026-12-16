@@ -8,12 +8,12 @@
    Kept apart from src/index.js so the command → reply mapping can be tested without a network call: see
    telegram-bot.test.mjs. The Worker's fetch handler wires this into the /telegram-bot webhook path. */
 
-export const SITE = 'https://6d9757cmp5-creator.github.io/ekab-spoudi/';
+export const SITE = 'https://6d9757cmp5-creator.github.io/diasostiki-spoudi/';
 /* Direct-link Mini App: opens the app inside Telegram, in whatever chat the person is already in. */
 export const APP_LINK = 'https://t.me/ekab_spoudi_bot/app';
 
 export const REPLIES = Object.freeze({
-  start: '👋 Καλώς ήρθες στην Διασωστική Σπουδή!\n\nΕίμαστε η ομάδα μελέτης για σπουδαστές ΣΑΕΚ ΕΚΑΒ και υποψηφίους ΕΟΠΠΕΠ: θεωρία, εξάσκηση, φαρμακολογία, νομοθεσία και παρακολούθηση προόδου.\n\n📱 Η εφαρμογή: https://6d9757cmp5-creator.github.io/ekab-spoudi/\n\nΒασικές εντολές:\n/app — η εφαρμογή μέσα στο Telegram\n/quiz — εξάσκηση με κουίζ\n/exams — ημερομηνίες εξετάσεων\n/help — όλες οι εντολές και τα θέματα της ομάδας',
+  start: '👋 Καλώς ήρθες στην Διασωστική Σπουδή!\n\nΕίμαστε η ομάδα μελέτης για σπουδαστές ΣΑΕΚ ΕΚΑΒ και υποψηφίους ΕΟΠΠΕΠ: θεωρία, εξάσκηση, φαρμακολογία, νομοθεσία και παρακολούθηση προόδου.\n\n📱 Η εφαρμογή: https://6d9757cmp5-creator.github.io/diasostiki-spoudi/\n\nΒασικές εντολές:\n/app — η εφαρμογή μέσα στο Telegram\n/quiz — εξάσκηση με κουίζ\n/exams — ημερομηνίες εξετάσεων\n/help — όλες οι εντολές και τα θέματα της ομάδας',
   site: `Βέβαια! Άνοιξέ την εδώ, μέσα στο Telegram: ${APP_LINK}\nΉ στο πρόγραμμα περιήγησης: ${SITE}\nΈχει ερωτήσεις ΣΑΕΚ και εξάσκηση. Είναι δωρεάν, χωρίς διαφημίσεις.`,
   quiz: `Ωραία ιδέα. Μπορείς να εξασκηθείς εδώ: ${SITE}practice.html\nΥπάρχουν κουίζ και προσομοιώσεις ΕΟΠΠΕΠ.`,
   help: 'Τα βασικά, για να βρίσκεις γρήγορα ό,τι θες:\n' +

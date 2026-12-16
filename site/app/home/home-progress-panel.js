@@ -1,4 +1,4 @@
-/* EKAB Spoudi — minimal progress panel. Read existing, real saved data only. */
+/* Diasostiki Spoudi — minimal progress panel. Read existing, real saved data only. */
 (()=>{'use strict';
 const root=document.getElementById('homeMultiTracker');if(!root)return;
 const EOP='ekab-eoppep-official-v15',SAEK_EXAMS='ekab.saek.exams.v1',SEM='ekab.seminar-prep.local.v1';

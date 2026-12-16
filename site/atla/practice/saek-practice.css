@@ -1,4 +1,4 @@
-/* Chapter-local practice, consistent with EKAB Spoudi reader and narrow mobile screens. */
+/* Chapter-local practice, consistent with Diasostiki Spoudi reader and narrow mobile screens. */
 .atlas-chapter-practice{margin:18px 0;border:1px solid #a8c7b1;border-radius:14px;background:#f4f8f5;max-width:100%;overflow:hidden;color:#1c3c25}
 .atlas-chapter-practice>summary{cursor:pointer;padding:13px 15px;font-weight:800;min-height:44px;line-height:1.5}
 .atlas-chapter-practice[open]>summary{border-bottom:1px solid #d4e4d8}

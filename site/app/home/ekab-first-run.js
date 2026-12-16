@@ -1,4 +1,4 @@
-/* ΕΚΑΒ Σπουδή — Accessible home-brand navigation and a short first-visit guide.
+/* Διασωστική Σπουδή — Accessible home-brand navigation and a short first-visit guide.
    Stores only whether the user has seen the guide, never learning progress or PDF data. */
 (function(){
 'use strict';
@@ -26,7 +26,7 @@ function makeBrandLink(){
   if(brand.querySelector('.brand-home')||brand.closest('a'))return;
   const a=node('a','brand-home');
   a.href='./index.html';
-  a.setAttribute('aria-label','ΕΚΑΒ Σπουδή — μετάβαση στην αρχική σελίδα');
+  a.setAttribute('aria-label','Διασωστική Σπουδή — μετάβαση στην αρχική σελίδα');
   while(brand.firstChild)a.appendChild(brand.firstChild);
   brand.appendChild(a);
  });

@@ -92,7 +92,7 @@ html[data-theme="dark"] .ekab-notes-chapter{background:#284d32;color:#e2f3e6;bor
 @media(prefers-reduced-motion:reduce){.ekab-notes-fab{transition:none}}
 
 
-/* v27.1.112 — deliberate visual separation from the main EKAB Spoudi tool.
+/* v27.1.112 — deliberate visual separation from the main Diasostiki Spoudi tool.
    The notes window stays midnight-blue in BOTH light and dark site themes. */
 .ekab-notes-fab{
  background:linear-gradient(145deg,#213627,#0c1b10);

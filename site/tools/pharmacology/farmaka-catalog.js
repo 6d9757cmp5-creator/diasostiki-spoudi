@@ -1,4 +1,4 @@
-/* EKAB Spoudi pharmacology study reference, 2026-10-26. No clinical standing orders. */
+/* Diasostiki Spoudi pharmacology study reference, 2026-10-26. No clinical standing orders. */
 window.EKAB_PHARMA={
  "version": "2026.10.26",
  "lastReviewed": "2026-10-26",

@@ -1,4 +1,4 @@
-/* ΕΚΑΒ Σπουδή — settings forms (test setup pages).
+/* Διασωστική Σπουδή — settings forms (test setup pages).
    A <select data-seg> with a few short choices is shown as a segmented control (Liquid Glass), the way iOS
    shows a small set of options. The select stays in the page as the single source of truth: the page's own
    code keeps reading and setting it; a tap sets its value and fires 'change'. */

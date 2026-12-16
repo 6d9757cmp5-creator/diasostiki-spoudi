@@ -1,4 +1,4 @@
-/* ΕΚΑΒ Σπουδή — independent educational seminar revision, based on the ERC 2025 guidelines (and PHTLS for trauma).
+/* Διασωστική Σπουδή — independent educational seminar revision, based on the ERC 2025 guidelines (and PHTLS for trauma).
  * Not official exam questions and not ERC/NAEMT certification. Doses are exam knowledge, not authority to give drugs. */
 window.EkabSeminarTracks = [
  {

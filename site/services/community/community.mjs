@@ -78,7 +78,7 @@ export async function setReminder(hour) {
  save(REMINDER, { hour });
 }
 
-/* The Telegram channel «ΕΚΑΒ Σπουδή»: release notes, the tip of the week and the question of the day.
+/* The Telegram channel «Διασωστική Σπουδή»: release notes, the tip of the week and the question of the day.
    Its public link lives in telegram-link.mjs as the one place to write it. While it is empty the row stays hidden, the same way the
    statistics stay silent until a measurement id exists. */
 import {COMMUNITY_URL} from './telegram-link.mjs?v=1';

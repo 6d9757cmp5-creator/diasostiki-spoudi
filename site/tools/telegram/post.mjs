@@ -1,4 +1,4 @@
-/* Posts to the ΕΚΑΒ Σπουδή Telegram group, a forum with topics (topics.json has their numbers).
+/* Posts to the Διασωστική Σπουδή Telegram group, a forum with topics (topics.json has their numbers).
 
    What goes where:
    - release  A new hand-written "announce" in version.json, or else the new lines of "notes" as a short
@@ -53,7 +53,7 @@ export function announceText(now, before) {
   const text = String((now && now.announce) || '').trim();
   if (!text) return '';
   if (before && String(before.announce || '').trim() === text) return '';
-  return `Νέο στο ΕΚΑΒ Σπουδή\n\n${text}`.slice(0, LIMITS.text);
+  return `Νέο στο Διασωστική Σπουδή\n\n${text}`.slice(0, LIMITS.text);
 }
 
 /* The small changes of one push: the notes lines that are new, without the version number and cut to
@@ -326,7 +326,7 @@ export function contentText(watch, read = f => JSON.parse(readFileSync(join(ROOT
       `, σύνολο ${now}.${item.href ? ' ' + item.href : ''}`);
   }
   if (!lines.length) return '';
-  return `Νέο στο ΕΚΑΒ Σπουδή\n\n${lines.join('\n')}`.slice(0, LIMITS.text);
+  return `Νέο στο Διασωστική Σπουδή\n\n${lines.join('\n')}`.slice(0, LIMITS.text);
 }
 
 const openButton = (text, url) => ({ inline_keyboard: [[{ text, url }]] });

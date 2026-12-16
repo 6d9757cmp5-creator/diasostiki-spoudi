@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="640" height="130" viewBox="0 0 640 130" role="img" aria-label="Ασύρματος: κράτα πατημένο και μίλα με άλλους χρήστες, δωρεάν">
-  <title>Ασύρματος ΕΚΑΒ Σπουδή</title>
+  <title>Ασύρματος Διασωστική Σπουδή</title>
   <style>
     .wave { animation: wave 2.4s ease-out infinite; transform-origin: 96px 65px; opacity: 0; }
     .w2 { animation-delay: .8s; } .w3 { animation-delay: 1.6s; }

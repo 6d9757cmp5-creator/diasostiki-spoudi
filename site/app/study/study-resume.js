@@ -1,4 +1,4 @@
-/* ΕΚΑΒ Σπουδή · independent continuation widget. Does not alter scores or progress. */
+/* Διασωστική Σπουδή · independent continuation widget. Does not alter scores or progress. */
 (() => {
 'use strict';
 const KEY='ekab.study.resume.v1';

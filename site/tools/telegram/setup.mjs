@@ -1,4 +1,4 @@
-/* ΕΚΑΒ Σπουδή στο Telegram: one-off group setup and the hand-written posts of the first week.
+/* Διασωστική Σπουδή στο Telegram: one-off group setup and the hand-written posts of the first week.
 
    setup   photo, description, topic icons, the pinned "Start here" message and one invite link per place
            the group is promoted, so it shows where new members come from. Run once, by hand; running it
@@ -19,7 +19,7 @@ import { oneLine } from './post.mjs';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const SITE = 'https://6d9757cmp5-creator.github.io/ekab-spoudi/';
 
-export const DESCRIPTION = 'ΕΚΑΒ Σπουδή · Διασώστες, ΣΑΕΚ, ΕΟΠΠΕΠ\n' +
+export const DESCRIPTION = 'Διασωστική Σπουδή · Διασώστες, ΣΑΕΚ, ΕΟΠΠΕΠ\n' +
   '📰 Ενημέρωση · 📣 Ανακοινώσεις · 🎯 Καθημερινή Πρόκληση · 🙋 Απορίες · 💬 Γενικά\n' +
   'Δωρεάν, χωρίς διαφημίσεις. Εφαρμογή: https://6d9757cmp5-creator.github.io/ekab-spoudi/';
 
@@ -27,7 +27,7 @@ export const TAGS = Object.freeze(['συμβουλή', 'κουίζ', 'όρος',
 export const tag = (name, group = 'ekab_spoudi') => `#${name}@${group}`;
 
 export const WELCOME = [
-  '👋 Καλώς ήρθες στην ΕΚΑΒ Σπουδή',
+  '👋 Καλώς ήρθες στην Διασωστική Σπουδή',
   '',
   'Για σπουδαστές ΣΑΕΚ, υποψήφιους ΕΟΠΠΕΠ και εν ενεργεία διασώστες.',
   '',
@@ -70,7 +70,7 @@ export const TOPIC_NAMES = Object.freeze({
 });
 
 /* One invite link per place the group is promoted; the member count of each shows what works. */
-export const INVITE_LINKS = Object.freeze(['Εφαρμογή ΕΚΑΒ Σπουδή', 'Instagram', 'Facebook', 'TikTok', 'Φίλοι']);
+export const INVITE_LINKS = Object.freeze(['Εφαρμογή Διασωστική Σπουδή', 'Instagram', 'Facebook', 'TikTok', 'Φίλοι']);
 
 /** The icon of a topic: the first preferred emoji Telegram offers, otherwise none. */
 export function pickIcon(stickers, wanted) {

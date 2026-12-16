@@ -1,5 +1,5 @@
 name: Telegram channel
-# Posts to the ΕΚΑΒ Σπουδή Telegram channel: a big change when the hand-written "announce" of
+# Posts to the Διασωστική Σπουδή Telegram channel: a big change when the hand-written "announce" of
 # site/version.json changes on main, small changes as a comment under that announcement, a new count when a
 # watched content file grows, one quiz question every day and one morning post a day (setup.mjs weekly).
 # Everything sent comes from files a person wrote or from the existing ΣΑΕΚ question bank, never from

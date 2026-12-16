@@ -1,8 +1,8 @@
 {
   "id": "https://6d9757cmp5-creator.github.io/ekab-spoudi/",
-  "name": "ΕΚΑΒ Σπουδή — ΣΑΕΚ & ΕΟΠΠΕΠ",
-  "short_name": "ΕΚΑΒ Σπουδή",
-  "description": "Ελληνική εφαρμογή μελέτης για ΣΑΕΚ ΕΚΑΒ, ΕΟΠΠΕΠ και προνοσοκομειακή φροντίδα.",
+  "name": "Διασωστική Σπουδή — Prehospital Studies",
+  "short_name": "ΔΣ",
+  "description": "Ανεξάρτητη ψηφιακή εκπαιδευτική πλατφόρμα προνοσοκομειακής φροντίδας για διασώστες, σπουδαστές της ΣΑΕΚ ΕΚΑΒ και επαγγελματίες επείγουσας φροντίδας.",
   "lang": "el",
   "dir": "ltr",
   "start_url": "./index.html",
@@ -33,14 +33,14 @@
       "sizes": "1280x720",
       "type": "image/jpeg",
       "form_factor": "wide",
-      "label": "Αρχική οθόνη ΕΚΑΒ Σπουδή"
+      "label": "Αρχική οθόνη Διασωστική Σπουδή"
     },
     {
       "src": "media/pwa-screenshot-narrow.jpg",
       "sizes": "720x1280",
       "type": "image/jpeg",
       "form_factor": "narrow",
-      "label": "ΕΚΑΒ Σπουδή σε κινητό"
+      "label": "Διασωστική Σπουδή σε κινητό"
     }
   ],
   "shortcuts": [

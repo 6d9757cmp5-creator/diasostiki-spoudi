@@ -78,13 +78,13 @@ function result(){
  ${missed.length?`<div class="sim-card sim-q sim-miss"><p class="sim-qt">Τι έλειπε</p><ul class="sim-missed">${missed.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
  <a class="sim-link" href="${esc(s.scenario.href)}">Δες το σενάριο με βίντεο</a></div>`:''}
  <div class="sim-card sim-q"><p class="sim-lbl">Η απάντησή σου</p><p class="sim-ans">${esc(s.answer||'Χωρίς απάντηση')}</p></div>`;
- shareButton($('#simShare'),`Κάλυψα ${v.covered} από τα ${v.total} βήματα στην προσομοίωση πρακτικής ΕΟΠΠΕΠ στο ΕΚΑΒ Σπουδή.`);
+ shareButton($('#simShare'),`Κάλυψα ${v.covered} από τα ${v.total} βήματα στην προσομοίωση πρακτικής ΕΟΠΠΕΠ στο Διασωστική Σπουδή.`);
  $('#simNew').onclick=()=>{state=null;try{localStorage.removeItem(KEY)}catch{}setup()};
  $('#simRegrade').onclick=()=>{s.graded=false;s.saved=false;try{const h=JSON.parse(localStorage.getItem(HIST)||'[]');h.pop();localStorage.setItem(HIST,JSON.stringify(h))}catch{}save(s);sheet()};
 }
 export function start(){
  $('#simTitle').textContent='Προσομοίωση πρακτικής εξέτασης ΕΟΠΠΕΠ';
- document.title='Προσομοίωση πρακτικής εξέτασης ΕΟΠΠΕΠ — ΕΚΑΒ Σπουδή';
+ document.title='Προσομοίωση πρακτικής εξέτασης ΕΟΠΠΕΠ — Διασωστική Σπουδή';
  const info=document.querySelector('p.sim-info');
  if(info)info.textContent='Όπως στην πρακτική εξέταση ΕΟΠΠΕΠ: περιγράφεις γραπτά τη σειρά των ενεργειών σου σε ένα σενάριο, σε 2 ώρες. Στην πραγματική εξέταση κρίνουν τρεις εξεταστές και περνάς με δύο «Επιτυχών». Εδώ ελέγχεις μόνος σου την απάντηση με το φύλλο βαθμολόγησης, που βγαίνει από τα 6 επίσημα σενάρια.';
  if(state?.done)sheet();else if(state&&remaining(state.startedAt,MINUTES)===0)finish();else setup();

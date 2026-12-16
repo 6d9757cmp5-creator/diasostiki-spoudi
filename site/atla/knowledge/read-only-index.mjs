@@ -1,5 +1,5 @@
 /**
- * ATLA — canonical read-only educational index over already published EKAB Spoudi educational files.
+ * ATLA — canonical read-only educational index over already published Diasostiki Spoudi educational files.
  * This module is intentionally pure: no storage, cloud, grading, evaluation,
  * authentication, fetch, mutations, or user profiles.
  * Content is reproduced from the source without pretending it is clinically approved.
@@ -21,7 +21,7 @@ export const SOURCES=Object.freeze([
   {file:"app-pages-search-3.json",kind:"pages",label:"Εκπαιδευτικές σελίδες"}
 ]);
 export const KINDS=Object.freeze([
-  {value:"all",label:"Όλο το ΕΚΑΒ Σπουδή"},
+  {value:"all",label:"Όλο το Διασωστική Σπουδή"},
   {value:"saek",label:"Κεφάλαια ΣΑΕΚ"},
   {value:"book",label:"Βιβλία ανατομίας"},
   {value:"eoppep",label:"Ερωτήσεις ΕΟΠΠΕΠ"},

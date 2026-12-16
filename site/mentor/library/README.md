@@ -15,7 +15,7 @@ Texts included:
 **Only text** has been imported: figures, images and PDF layouts have **not** been approved or imported. Scientific and third-party-rights review pending on all seven. The extracted English-language sources have NOT been translated, fact-checked, used to train a model or enabled in the production Mentor.
 
 ## Source attribution / review
-The text files preserve `source_id`, `source_url`, `section`, `id`, `review_status: draft` and manifest hashes. Each imported passage must pass medical review and be changed to `human-reviewed` only after documented review. Production retrieval only returns human-reviewed passages. The existing answer grader and live EKAB Spoudi app are unchanged.
+The text files preserve `source_id`, `source_url`, `section`, `id`, `review_status: draft` and manifest hashes. Each imported passage must pass medical review and be changed to `human-reviewed` only after documented review. Production retrieval only returns human-reviewed passages. The existing answer grader and live Diasostiki Spoudi app are unchanged.
 
 ## Verification
 - `node mentor/library/validate-corpus.mjs` checks the real book files, lengths, counts, hashes and license metadata.

@@ -1,4 +1,4 @@
-/* ΕΚΑΒ Σπουδή — ελαφρύς οδηγός πρώτης επίσκεψης και σύνδεσμος αρχικής.
+/* Διασωστική Σπουδή — ελαφρύς οδηγός πρώτης επίσκεψης και σύνδεσμος αρχικής.
    Χωρίς αλλαγές σε πρόοδο, αποθήκευση PDF, ερωτήσεις ή επιστημονικές εικόνες. */
 (function(){
 'use strict';
@@ -22,7 +22,7 @@ function addHomeLink(){
   if(brand.querySelector('.brand-home'))return;
   const a=element('a','brand-home');
   a.href='index.html';
-  a.setAttribute('aria-label','ΕΚΑΒ Σπουδή — Μετάβαση στην αρχική σελίδα');
+  a.setAttribute('aria-label','Διασωστική Σπουδή — Μετάβαση στην αρχική σελίδα');
   a.title='Αρχική σελίδα';
   while(brand.firstChild)a.appendChild(brand.firstChild);
   brand.appendChild(a);

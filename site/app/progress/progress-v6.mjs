@@ -1,4 +1,4 @@
-/* ΕΚΑΒ Σπουδή — Εσύ: a live view of the student's own data on this device (and synced devices).
+/* Διασωστική Σπουδή — Εσύ: a live view of the student's own data on this device (and synced devices).
    Top: what matters now (next step, study streak, days to the exam, answers waiting for grading).
    Middle: progress in four equal squares. Lower: details (four weeks of study, last SAEK test, what to repeat).
    Read-only: nothing here writes grades, notes or progress. Updates live when data changes in another tab,

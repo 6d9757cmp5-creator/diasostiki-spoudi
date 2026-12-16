@@ -200,7 +200,7 @@ html[data-theme="dark"] .account-dialog{background:var(--bg)}html[data-theme="da
 @media(max-width:590px){.header-row{flex-wrap:wrap;align-items:center}.header-row .brand{flex-basis:100%}.top .header-row .utility{margin-top:10px;width:100%;justify-content:flex-end}.account-button{margin-right:auto;min-width:124px}.backup-grid{grid-template-columns:1fr}.storage-panel .body{padding:0 15px 15px}.storage-panel>summary{padding:15px}.storage-summary-note{display:none}.app-version-row{align-items:flex-start;flex-wrap:wrap}.backup-card{padding:15px}}
 
 
-/* Clickable ΕΚΑΒ Σπουδή brand + compact onboarding (v1). */
+/* Clickable Διασωστική Σπουδή brand + compact onboarding (v1). */
 .brand-home{display:flex;align-items:center;gap:11px;min-width:0;max-width:100%;color:inherit!important;text-decoration:none!important;border-radius:12px}
 .brand-home:focus-visible{outline:3px solid #adddba;outline-offset:4px}
 .brand-home:hover .logo,.brand-home:focus-visible .logo{background:#ffffff30}

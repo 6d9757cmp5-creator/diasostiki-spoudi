@@ -1,4 +1,4 @@
-/* ΕΚΑΒ Σπουδή — SAEK adaptive exams. Dedicated local store; original lessons untouched. */
+/* Διασωστική Σπουδή — SAEK adaptive exams. Dedicated local store; original lessons untouched. */
 (function(){
 'use strict';
 const E=window.EkabSaekExamEngine,KEY='ekab.saek.exams.v1';

@@ -1,7 +1,7 @@
 /** Add the share card (Open Graph and Twitter tags) to a page that has none, at build time. */
 const SITE = 'https://6d9757cmp5-creator.github.io/ekab-spoudi/';
 const IMAGE = SITE + 'media/ekab-share-card.jpg';
-const ALT = 'ΕΚΑΒ Σπουδή. Μελέτη, σενάρια και επανάληψη δεξιοτήτων προνοσοκομειακής φροντίδας.';
+const ALT = 'Διασωστική Σπουδή. Μελέτη, σενάρια και επανάληψη δεξιοτήτων προνοσοκομειακής φροντίδας.';
 const DEFAULT_DESCRIPTION = 'Δωρεάν, ανεξάρτητο βοήθημα για σπουδαστές και επαγγελματίες: προετοιμασία ΕΟΠΠΕΠ, σενάρια και επανάληψη δεξιοτήτων.';
 
 const attr = text => text.replace(/\s+/g, ' ').trim().replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -16,7 +16,7 @@ export function withShareCard(bytes, publicPath) {
   const tags = [
     ['property', 'og:type', 'website'],
     ['property', 'og:locale', 'el_GR'],
-    ['property', 'og:site_name', 'ΕΚΑΒ Σπουδή'],
+    ['property', 'og:site_name', 'Διασωστική Σπουδή'],
     ['property', 'og:title', title[1]],
     ['property', 'og:description', description],
     ['property', 'og:url', url],

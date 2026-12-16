@@ -1,4 +1,4 @@
-/* ΕΚΑΒ Σπουδή — learning model (shared by Εσύ, the adaptive tests and the forecasts). No DOM, no network, no writes.
+/* Διασωστική Σπουδή — learning model (shared by Εσύ, the adaptive tests and the forecasts). No DOM, no network, no writes.
  * Educational estimates from the student's own answers; not an official exam calibration. Verified by
  * services/learning-model/model.test.mjs (simulated students: ability recovery, calibration, backtest).
  *

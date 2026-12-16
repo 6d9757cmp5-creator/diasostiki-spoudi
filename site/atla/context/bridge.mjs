@@ -47,7 +47,7 @@ export function kindOfPath(pathname){
 export function readPageContext(doc,loc){
  // Skip the app header: its headline is the product name, not the lesson.
  const candidates=[...(doc.querySelectorAll?.("main h1, main h2, article h1, article h2, h1, h2")||[])];
- const heading=candidates.find(h=>!h.closest?.("header, nav, .top, .nav")&&!/^ΕΚΑΒ Σπουδή/.test(clean(h.textContent)))||null;
+ const heading=candidates.find(h=>!h.closest?.("header, nav, .top, .nav")&&!/^Διασωστική Σπουδή/.test(clean(h.textContent)))||null;
  return {
   path:clean(loc.pathname,120),
   kind:kindOfPath(loc.pathname),

@@ -31,7 +31,7 @@
   eyebrow.textContent='Βιντεοδιδασκαλία μαθήματος';
   const heading=document.createElement('h2');
   heading.id='saek-series-title';
-  heading.textContent=(course.title||document.title.replace(/\s*[—|·]\s*ΕΚΑΒ Σπουδή\s*$/,'').trim())+' — Βίντεο';
+  heading.textContent=(course.title||document.title.replace(/\s*[—|·]\s*Διασωστική Σπουδή\s*$/,'').trim())+' — Βίντεο';
   const introText=document.createElement('p');
   introText.className='saek-series-intro';
   introText.textContent='Κάθε βίντεο αντιστοιχεί σε ένα κεφάλαιο. Όταν αλλάζεις βίντεο, ανοίγει και το αντίστοιχο κεφάλαιο.';

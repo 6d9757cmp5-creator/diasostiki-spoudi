@@ -57,7 +57,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: android-latest
-          name: ΕΚΑΒ Σπουδή Android APK (latest)
+          name: Διασωστική Σπουδή Android APK (latest)
           prerelease: true
           make_latest: false
           files: dist/app-debug.apk

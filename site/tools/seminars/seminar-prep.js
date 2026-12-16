@@ -1,4 +1,4 @@
-/* ΕΚΑΒ Σπουδή — independent educational revision, not ERC certification.
+/* Διασωστική Σπουδή — independent educational revision, not ERC certification.
  * One continuous mixed practice run: 7 multiple-choice + 3 written questions.
  * The 70/30 split is an editorial rule of this app, NOT an ERC requirement.
  */

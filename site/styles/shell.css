@@ -1,4 +1,4 @@
-/* ΕΚΑΒ Σπουδή: library layout (fixed side navigation, search on top, reading column with an outline). */
+/* Διασωστική Σπουδή: library layout (fixed side navigation, search on top, reading column with an outline). */
 :root{
  /* Light: grey canvas, white cards, near-black text. Blue only for actions and links. */
  --bg:#f5f5f7;--surface:#f2f2f7;--raise:#fff;--ink:#1d1d1f;--muted:#6e6e73;--line:rgba(0,0,0,.08);

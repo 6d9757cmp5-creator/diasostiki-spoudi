@@ -68,12 +68,12 @@ document.addEventListener('click', async e => {
   // picks. The leaderboard keeps its nicknames; nothing is joined, and no code leaves except this one.
   const g = groups().find(x => x.code === t.dataset.telegram);
   const url = new URL('leaderboard.html?group=' + t.dataset.telegram, location.href).href;
-  const text = `Μπες στην ομάδα μελέτης «${g?.name || g?.code}» στο ΕΚΑΒ Σπουδή με κωδικό ${t.dataset.telegram}.`;
+  const text = `Μπες στην ομάδα μελέτης «${g?.name || g?.code}» στο Διασωστική Σπουδή με κωδικό ${t.dataset.telegram}.`;
   window.open('https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text), '_blank', 'noopener');
   return;
  }
  if (t.dataset.share) {
-  const g = groups().find(x => x.code === t.dataset.share), text = `Μπες στην ομάδα μελέτης «${g?.name || g?.code}» στο ΕΚΑΒ Σπουδή με κωδικό ${t.dataset.share}.`;
+  const g = groups().find(x => x.code === t.dataset.share), text = `Μπες στην ομάδα μελέτης «${g?.name || g?.code}» στο Διασωστική Σπουδή με κωδικό ${t.dataset.share}.`;
   const url = new URL('leaderboard.html?group=' + t.dataset.share, location.href).href;
   try { if (navigator.share) await navigator.share({ title: 'Ομάδα μελέτης', text, url }); else { await navigator.clipboard.writeText(text + ' ' + url); t.textContent = 'Αντιγράφηκε'; } } catch (_) {}
  }

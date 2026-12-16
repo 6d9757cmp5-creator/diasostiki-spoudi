@@ -2,12 +2,13 @@
 /** Materialize an isolated static verification tree. Does not publish or change the checkout. */
 import { execFileSync } from 'node:child_process';
 import { trustedExecutable } from './trusted-executables.mjs';
-import { constants, copyFileSync, existsSync, lstatSync, mkdirSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
+import { constants, copyFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PAGE_SOURCE, readPageRoutes } from './page-layout.mjs';
 import { readAssetRoutes } from './asset-layout.mjs';
 import { withShareCard } from '../share-card/share-card.mjs';
+import { isBrandingEligible, rewriteActiveBranding } from './brand-static.mjs';
 
 const root = realpathSync(fileURLToPath(new URL('../../', import.meta.url)));
 const arg = process.argv[2];
@@ -54,7 +55,10 @@ for (const path of files) {
   if (!lstatSync(source).isFile()) throw Error('Expected a regular tracked file: ' + path);
   const target = join(output, path);
   mkdirSync(dirname(target), { recursive: true });
-  copyFileSync(source, target, constants.COPYFILE_EXCL | constants.COPYFILE_FICLONE);
+  if (isBrandingEligible(source, root)) {
+    const rewritten = rewriteActiveBranding(readFileSync(source, 'utf8'));
+    writeFileSync(target, rewritten, { flag: 'wx' });
+  } else copyFileSync(source, target, constants.COPYFILE_EXCL | constants.COPYFILE_FICLONE);
 }
 // Repository-level policies stay in the repository root; the preview also carries their public copies.
 for (const name of ['LICENSE', 'SECURITY.md']) {
@@ -66,6 +70,6 @@ for (const { publicPath, source } of assetRoutes) {
 }
 for (const route of routes) {
   const shared = withShareCard(route.bytes, route.publicPath);
-  writeFileSync(join(output, route.publicPath), withGlobalRadio(shared, route.publicPath), { flag: 'wx' });
+  writeFileSync(join(output, route.publicPath), rewriteActiveBranding(withGlobalRadio(shared, route.publicPath)), { flag: 'wx' });
 }
 console.log('Prepared ' + routes.length + ' public HTML paths and ' + assetRoutes.length + ' compatible asset paths in the isolated verification tree.');

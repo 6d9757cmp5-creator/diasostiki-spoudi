@@ -1,4 +1,4 @@
-/* The few commands the bot answers in the ΕΚΑΒ Σπουδή Telegram group: /site, /quiz, /help. Registered once
+/* The few commands the bot answers in the Διασωστική Σπουδή Telegram group: /site, /quiz, /help. Registered once
    in Telegram's own command menu (node tools/telegram/post.mjs commands --dry-run, then without --dry-run),
    answered here. The reply text is fixed and hand-written — nothing here generates content, same rule as
    site/tools/telegram/post.mjs.
@@ -13,7 +13,7 @@ export const SITE = 'https://6d9757cmp5-creator.github.io/ekab-spoudi/';
 export const APP_LINK = 'https://t.me/ekab_spoudi_bot/app';
 
 export const REPLIES = Object.freeze({
-  start: '👋 Καλώς ήρθες στην ΕΚΑΒ Σπουδή!\n\nΕίμαστε η ομάδα μελέτης για σπουδαστές ΣΑΕΚ ΕΚΑΒ και υποψηφίους ΕΟΠΠΕΠ: θεωρία, εξάσκηση, φαρμακολογία, νομοθεσία και παρακολούθηση προόδου.\n\n📱 Η εφαρμογή: https://6d9757cmp5-creator.github.io/ekab-spoudi/\n\nΒασικές εντολές:\n/app — η εφαρμογή μέσα στο Telegram\n/quiz — εξάσκηση με κουίζ\n/exams — ημερομηνίες εξετάσεων\n/help — όλες οι εντολές και τα θέματα της ομάδας',
+  start: '👋 Καλώς ήρθες στην Διασωστική Σπουδή!\n\nΕίμαστε η ομάδα μελέτης για σπουδαστές ΣΑΕΚ ΕΚΑΒ και υποψηφίους ΕΟΠΠΕΠ: θεωρία, εξάσκηση, φαρμακολογία, νομοθεσία και παρακολούθηση προόδου.\n\n📱 Η εφαρμογή: https://6d9757cmp5-creator.github.io/ekab-spoudi/\n\nΒασικές εντολές:\n/app — η εφαρμογή μέσα στο Telegram\n/quiz — εξάσκηση με κουίζ\n/exams — ημερομηνίες εξετάσεων\n/help — όλες οι εντολές και τα θέματα της ομάδας',
   site: `Βέβαια! Άνοιξέ την εδώ, μέσα στο Telegram: ${APP_LINK}\nΉ στο πρόγραμμα περιήγησης: ${SITE}\nΈχει ερωτήσεις ΣΑΕΚ και εξάσκηση. Είναι δωρεάν, χωρίς διαφημίσεις.`,
   quiz: `Ωραία ιδέα. Μπορείς να εξασκηθείς εδώ: ${SITE}practice.html\nΥπάρχουν κουίζ και προσομοιώσεις ΕΟΠΠΕΠ.`,
   help: 'Τα βασικά, για να βρίσκεις γρήγορα ό,τι θες:\n' +
@@ -293,7 +293,7 @@ export function inlineResults(items, query, limit = TERM_LIMIT) {
     id: 'none',
     title: `Δεν βρέθηκε «${asked}»`,
     description: 'Δοκίμασε άλλη γραφή ή τον αγγλικό όρο.',
-    input_message_content: { message_text: `Ο όρος «${asked}» δεν είναι στο λεξικό της ΕΚΑΒ Σπουδή.` },
+    input_message_content: { message_text: `Ο όρος «${asked}» δεν είναι στο λεξικό της Διασωστική Σπουδή.` },
   }];
   return found.map((entry, i) => {
     const greek = (Array.isArray(entry.el) ? entry.el : [entry.el]).filter(Boolean).join(', ');
@@ -301,8 +301,8 @@ export function inlineResults(items, query, limit = TERM_LIMIT) {
       type: 'article',
       id: String(i) + '-' + entry.en.slice(0, 48),
       title: `${entry.en} — ${greek}`.slice(0, 120),
-      description: 'Από το λεξικό της ΕΚΑΒ Σπουδή',
-      input_message_content: { message_text: `${entry.en} — ${greek}\n\nΑπό το λεξικό της ΕΚΑΒ Σπουδή. Δεν είναι κλινική οδηγία.` },
+      description: 'Από το λεξικό της Διασωστική Σπουδή',
+      input_message_content: { message_text: `${entry.en} — ${greek}\n\nΑπό το λεξικό της Διασωστική Σπουδή. Δεν είναι κλινική οδηγία.` },
     };
   });
 }

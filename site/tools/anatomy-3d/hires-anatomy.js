@@ -1,4 +1,4 @@
-/* ΕΚΑΒ Σπουδή: anatomy mesh viewer, research preview.
+/* Διασωστική Σπουδή: anatomy mesh viewer, research preview.
    Genuine anatomical meshes. Adult male: πλήρης άτλας; female: πηγή οργάνων +
    anatomically fitted/transformed male-derived bones and other systems (not native female scans).
    Data CC BY 4.0, code original. No reads/writes to student progress or accounts. */

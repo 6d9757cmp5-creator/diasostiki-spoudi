@@ -1,4 +1,4 @@
-/* ΕΚΑΒ Σπουδή — lab guide, shared by every skills lab.
+/* Διασωστική Σπουδή — lab guide, shared by every skills lab.
  * 1. "Τι κάνεις εδώ": one card under the title with the goal, three steps and a Ξεκίνα button.
  * 2. One exercise at a time (skills labs): "Άσκηση 2 από 3" with step dots, ‹ Προηγούμενη / Επόμενη ›,
  *    and at the end "Επόμενη υποενότητα ›". Nothing is removed: the exercises are the lab's own, only paced.

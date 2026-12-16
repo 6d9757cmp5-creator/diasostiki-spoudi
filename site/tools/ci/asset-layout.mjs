@@ -16,6 +16,7 @@ export const PUBLIC_ASSET_SOURCE = Object.freeze({
   "app-pages-search-3.json": "content/search/pages-index-3.json",
   "appwrite-client.js": "app/account/appwrite-client.js",
   "auth-callback.js": "app/account/auth-callback.js",
+  "brand.mjs": "app/ui/brand.mjs",
   "cloud-sync.js": "services/sync/cloud-sync.js",
   "eoppep-sos.json": "content/eoppep/priority-questions.json",
   "eoppep-source.pdf": "content/eoppep/source-questions.pdf",

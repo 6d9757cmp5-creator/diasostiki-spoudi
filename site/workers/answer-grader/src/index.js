@@ -372,7 +372,7 @@ async function useFreeQuota(user,count,env){
  try{await kv.put(key,String(used+count),{expirationTtl:60*60*48})}catch{}
  return {ok:true,used:used+count,limit:FREE_DAILY};
 }
-// ——— Telegram group «ΕΚΑΒ Σπουδή» ———
+// ——— Telegram group «Διασωστική Σπουδή» ———
 /* The week's standings in the Ανακοινώσεις topic of the Telegram group (TELEGRAM_THREAD), Sunday at 18:00 Greek time. The cron runs hourly, so the
    hour is checked here. Only nicknames and points go out: the board is pseudonymous, and a real name
    appears only if a student typed their own name as their nickname.

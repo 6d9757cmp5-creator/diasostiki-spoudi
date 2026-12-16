@@ -90,7 +90,7 @@ if(registration){await Promise.race([registration.update(),new Promise((_,reject
 if(registration?.waiting){d.textContent='Ενεργοποίηση νέας έκδοσης…';registration.waiting.postMessage({type:'SKIP_WAITING'});await Promise.race([new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true})),new Promise(resolve=>setTimeout(resolve,4500))]);}
 d.textContent='Ανανέωση εφαρμογής…';location.replace('./index.html?refresh='+Date.now());
 }catch(e){d.textContent='Η ενημέρωση δεν ολοκληρώθηκε. Η πρόοδός σου παραμένει στη συσκευή. Δοκίμασε ξανά.';b.disabled=false;applying=false;}}
-/* Render the live app version beside the EKAB Spoudi brand on every page. */
+/* Render the live app version beside the Diasostiki Spoudi brand on every page. */
 function showBrandVersion(){
  const heading=document.querySelector('header.top .brand h1');
  if(!heading)return;

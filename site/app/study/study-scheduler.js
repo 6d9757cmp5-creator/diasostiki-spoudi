@@ -1,4 +1,4 @@
-/* EKAB Spoudi · dated retrieval practice. Does not send or sync personal data. */
+/* Diasostiki Spoudi · dated retrieval practice. Does not send or sync personal data. */
 (function(root){
  'use strict';
  const DAY=86400000;

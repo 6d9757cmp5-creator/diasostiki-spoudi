@@ -8,28 +8,34 @@
       "messageId": 138
     },
     "ecdc-anapnefstikoi-ioi-2026-w49": {
-      "sentAt": "2026-12-14T20:24:21.069Z",
-      "messageId": 156
+      "sentAt": "2026-12-16T08:46:36.437Z",
+      "messageId": 180,
+      "digest": "2026-12-16 10:00"
     },
     "moh-asthenofora-larisa-2026": {
-      "sentAt": "2026-12-14T20:33:11.373Z",
-      "messageId": 157
+      "sentAt": "2026-12-16T08:46:36.437Z",
+      "messageId": 180,
+      "digest": "2026-12-16 10:00"
     },
     "who-tep-notia-oukrania-2026": {
-      "sentAt": "2026-12-14T20:33:11.704Z",
-      "messageId": 158
+      "sentAt": "2026-12-16T08:46:36.437Z",
+      "messageId": 180,
+      "digest": "2026-12-16 10:00"
     },
     "ema-farmakeftiki-nomothesia-2026": {
-      "sentAt": "2026-12-14T20:33:11.890Z",
-      "messageId": 159
+      "sentAt": "2026-12-16T08:46:36.437Z",
+      "messageId": 180,
+      "digest": "2026-12-16 10:00"
     },
     "ema-mflusiva-2026": {
-      "sentAt": "2026-12-14T20:33:12.041Z",
-      "messageId": 160
+      "sentAt": "2026-12-16T08:46:36.437Z",
+      "messageId": 180,
+      "digest": "2026-12-16 10:00"
     },
     "moh-tep-eyaggelismos-2026": {
-      "sentAt": "2026-12-14T20:33:12.257Z",
-      "messageId": 161
+      "sentAt": "2026-12-16T08:46:36.437Z",
+      "messageId": 180,
+      "digest": "2026-12-16 10:00"
     },
     "who-trauma-kits-oukraia-2026": {
       "sentAt": "2026-12-14T20:33:16.615Z",
@@ -79,5 +85,8 @@
       "sentAt": "2026-12-14T22:18:23.981Z",
       "messageId": 173
     }
-  }
+  },
+  "digestSlots": [
+    "2026-12-16 10:00"
+  ]
 }

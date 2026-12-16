@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "checked_at": "2026-12-16T13:29:28.236Z",
+  "checked_at": "2026-12-16T18:49:12.848Z",
   "registries": [
     {
       "id": "books",
@@ -28,7 +28,7 @@
     "official-textbook-publisher-metadata-only": 6,
     "academic-repository-unendorsed": 3
   },
-  "possible_source_updates": 10,
+  "possible_source_updates": 11,
   "newly_discovered_papers": 0,
   "pending_papers": 41,
   "pubmed_failures": [],

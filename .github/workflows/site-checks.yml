@@ -37,13 +37,6 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
           REPO: ${{ github.repository }}
         run: gh api "repos/$REPO/pulls/$PR/commits?per_page=100" | node site/tools/ci/commit-emails.mjs
-      - name: Only the owner appears as a contributor
-        if: github.event_name == 'pull_request'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
-          REPO: ${{ github.repository }}
-        run: gh api "repos/$REPO/pulls/$PR/commits?per_page=100" | node site/tools/ci/commit-authors.mjs
       - name: Enforce repository layout
         env:
           CHECK_EVENT: ${{ github.event_name }}

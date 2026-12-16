@@ -44,7 +44,7 @@ on:
         default: ''
       enimerosi_extra:
         description: 'One-off extra Ενημέρωση stories beyond the daily 6 (manual dispatch only, 0-6)'
-          required: false
+      required: false
         default: '0'
       dry_run:
         description: Print the text without sending it

@@ -169,7 +169,7 @@ export function nodeHealth(report, gradingRows) {
   return out;
 }
 
-const SNAPSHOT_URL = 'https://raw.githubusercontent.com/6d9757cmp5-creator/ekab-spoudi/refs/heads/architecture-status/architecture-status.json';
+const SNAPSHOT_URL = 'https://raw.githubusercontent.com/6d9757cmp5-creator/diasostiki-spoudi/refs/heads/architecture-status/architecture-status.json';
 
 const when = iso => new Date(iso).toLocaleString('el-GR', { day:'numeric', month:'numeric', hour:'2-digit', minute:'2-digit' });
 

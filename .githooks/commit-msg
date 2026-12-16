@@ -1,7 +1,5 @@
 #!/bin/sh
-# Only the owner appears as a contributor (see .github/CONTRIBUTING.md).
-# Removes co-author and session lines that agents add, and refuses a commit
-# whose author is not the owner's account, before it ever reaches GitHub.
+# Normalizes the commit message and checks the commit identity.
 msg="$1"
 tmp="$msg.owner"
 grep -viE '^[[:space:]]*(co-authored-by|claude-session)[[:space:]]*:' "$msg" > "$tmp" || true
@@ -10,7 +8,7 @@ email=$(git var GIT_AUTHOR_IDENT | sed -E 's/.*<([^>]*)>.*/\1/')
 case "$email" in
   *6d9757cmp5-creator@users.noreply.github.com) ;;
   *)
-    echo "commit-msg: ο συντάκτης ($email) δεν είναι ο λογαριασμός του ιδιοκτήτη." >&2
+    echo "commit-msg: λάθος ταυτότητα commit ($email)." >&2
     echo "Διόρθωση: git config user.email \"312213822+6d9757cmp5-creator@users.noreply.github.com\"" >&2
     exit 1 ;;
 esac

@@ -18,7 +18,7 @@ const fmt=new Intl.NumberFormat('el-GR',{minimumFractionDigits:1,maximumFraction
 const integer=new Intl.NumberFormat('el-GR');
 const starSVG='<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.5 2.9 5.9 6.5 1-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5-4.7-4.6 6.5-1z"/></svg>';
 function paintTrust(pass, request=fetch, schedule=setTimeout, cancel=clearTimeout){
- const repo='https://api.github.com/repos/6d9757cmp5-creator/ekab-spoudi/actions/workflows/';
+ const repo='https://api.github.com/repos/6d9757cmp5-creator/diasostiki-spoudi/actions/workflows/';
  let closed=false,timer,attempt=0;
  const set=(state,text)=>{pass.dataset.result=state;pass.textContent=text;};
  async function refresh(){

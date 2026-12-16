@@ -36,7 +36,7 @@ if(location.hash&&!/^#\/?(home)?$/.test(location.hash)&&!/(^|[&?])tgWebApp/.test
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script type="module">/* Inside Telegram the app tells Telegram it is ready, takes its colours and shows its back
    button. In an ordinary browser nothing of this runs. */
-import("./app/ui/telegram-miniapp.mjs?v=2").then(m=>m.setUpMiniApp()).catch(()=>{});</script>
+import("./telegram-miniapp.mjs?v=2").then(m=>m.setUpMiniApp()).catch(()=>{});</script>
 <link rel="stylesheet" href="./styles/radio.css?v=20261122-1">
 <link rel="stylesheet" href="./styles/radio-channels.css?v=20261122-1">
 <link rel="stylesheet" href="styles/shell.css?v=69">

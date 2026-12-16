@@ -62,8 +62,8 @@ jobs:
           set -euo pipefail
           cd "$RUNNER_TEMP/out"
           git init -q -b automation/status-badges
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git config user.name 'PsychoGR'
+          git config user.email '312213822+6d9757cmp5-creator@users.noreply.github.com'
           remote="https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
           if git ls-remote --exit-code --heads "$remote" automation/status-badges >/dev/null; then
             git fetch -q "$remote" automation/status-badges

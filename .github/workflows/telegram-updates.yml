@@ -152,7 +152,7 @@ jobs:
                 "https://api.github.com/repos/${{ github.repository }}/contents/site/tools/telegram/countdown-state.json?ref=state" \
                 | jq -r '.sha // ""' 2>/dev/null || echo "")
               body=$(jq -cn --arg m "Telegram: αντίστροφη μέτρηση [skip ci]" --arg c "$content" --arg s "$sha" \
-                '{message:$m,content:$c,branch:"state"} + (if $s=="" then {} else {sha:$s} end)')
+                '{message:$m,content:$c,branch:"state",author:{name:"PsychoGR",email:"312213822+6d9757cmp5-creator@users.noreply.github.com"},committer:{name:"PsychoGR",email:"312213822+6d9757cmp5-creator@users.noreply.github.com"}} + (if $s=="" then {} else {sha:$s} end)')
               code=$(curl -s -o /tmp/state-save.json -w "%{http_code}" -X PUT \
                 -H "Authorization: token ${{ github.token }}" -H "Content-Type: application/json" \
                 "https://api.github.com/repos/${{ github.repository }}/contents/site/tools/telegram/countdown-state.json" -d "$body")
@@ -172,7 +172,7 @@ jobs:
                 "https://api.github.com/repos/${{ github.repository }}/contents/site/tools/telegram/theme-state.json?ref=state" \
                 | jq -r '.sha // ""' 2>/dev/null || echo "")
               body=$(jq -cn --arg m "Telegram: θέμα της εβδομάδας [skip ci]" --arg c "$content" --arg s "$sha" \
-                '{message:$m,content:$c,branch:"state"} + (if $s=="" then {} else {sha:$s} end)')
+                '{message:$m,content:$c,branch:"state",author:{name:"PsychoGR",email:"312213822+6d9757cmp5-creator@users.noreply.github.com"},committer:{name:"PsychoGR",email:"312213822+6d9757cmp5-creator@users.noreply.github.com"}} + (if $s=="" then {} else {sha:$s} end)')
               code=$(curl -s -o /tmp/state-save.json -w "%{http_code}" -X PUT \
                 -H "Authorization: token ${{ github.token }}" -H "Content-Type: application/json" \
                 "https://api.github.com/repos/${{ github.repository }}/contents/site/tools/telegram/theme-state.json" -d "$body")
@@ -192,7 +192,7 @@ jobs:
                 "https://api.github.com/repos/${{ github.repository }}/contents/site/tools/telegram/quiz-state.json?ref=state" \
                 | jq -r '.sha // ""' 2>/dev/null || echo "")
               body=$(jq -cn --arg m "Telegram: η ερώτηση της ημέρας που μόλις στάλθηκε [skip ci]" --arg c "$content" --arg s "$sha" \
-                '{message:$m,content:$c,branch:"state"} + (if $s=="" then {} else {sha:$s} end)')
+                '{message:$m,content:$c,branch:"state",author:{name:"PsychoGR",email:"312213822+6d9757cmp5-creator@users.noreply.github.com"},committer:{name:"PsychoGR",email:"312213822+6d9757cmp5-creator@users.noreply.github.com"}} + (if $s=="" then {} else {sha:$s} end)')
               code=$(curl -s -o /tmp/state-save.json -w "%{http_code}" -X PUT \
                 -H "Authorization: token ${{ github.token }}" -H "Content-Type: application/json" \
                 "https://api.github.com/repos/${{ github.repository }}/contents/site/tools/telegram/quiz-state.json" -d "$body")
@@ -214,7 +214,7 @@ jobs:
                 "https://api.github.com/repos/${{ github.repository }}/contents/site/tools/telegram/enimerosi-state.json?ref=state" \
                 | jq -r '.sha // ""' 2>/dev/null || echo "")
               body=$(jq -cn --arg m "Telegram: ενημέρωση που στάλθηκε [skip ci]" --arg c "$content" --arg s "$sha" \
-                '{message:$m,content:$c,branch:"state"} + (if $s=="" then {} else {sha:$s} end)')
+                '{message:$m,content:$c,branch:"state",author:{name:"PsychoGR",email:"312213822+6d9757cmp5-creator@users.noreply.github.com"},committer:{name:"PsychoGR",email:"312213822+6d9757cmp5-creator@users.noreply.github.com"}} + (if $s=="" then {} else {sha:$s} end)')
               code=$(curl -s -o /tmp/state-save.json -w "%{http_code}" -X PUT \
                 -H "Authorization: token ${{ github.token }}" -H "Content-Type: application/json" \
                 "https://api.github.com/repos/${{ github.repository }}/contents/site/tools/telegram/enimerosi-state.json" -d "$body")

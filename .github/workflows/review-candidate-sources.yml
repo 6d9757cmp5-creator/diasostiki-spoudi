@@ -43,8 +43,8 @@ jobs:
           fi
           node site/tools/anatomy-library/knowledge-refresh/scan.mjs
           node -e 'const r=require("./"+process.argv[1]); if (!Array.isArray(r.items) || r.items.some(x=>x.status!=="pending-review")) process.exitCode=1' "$queue/pending-pubmed.json"
-          export GIT_AUTHOR_NAME='github-actions[bot]'
-          export GIT_AUTHOR_EMAIL='41898282+github-actions[bot]@users.noreply.github.com'
+          export GIT_AUTHOR_NAME='PsychoGR'
+          export GIT_AUTHOR_EMAIL='312213822+6d9757cmp5-creator@users.noreply.github.com'
           export GIT_COMMITTER_NAME="$GIT_AUTHOR_NAME"
           export GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
           tree=$(

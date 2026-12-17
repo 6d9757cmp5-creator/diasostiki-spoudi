@@ -9,7 +9,7 @@
    Everything sent is written by a person: the medical text comes from tips.json and the ΣΑΕΚ bank.
    A right the bot does not have is reported and skipped; nothing else stops.
 
-   Run: node tools/telegram/setup.mjs <setup|weekly> [--dry-run] */
+   Run: node tools/telegram/setup.mjs <setup|weekly|contacts> [--dry-run] */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -385,7 +385,7 @@ function api(token) {
 async function main() {
   const [mode] = process.argv.slice(2).filter(a => !a.startsWith('--'));
   const dry = process.argv.includes('--dry-run');
-  if (!['setup', 'weekly', 'contacts'].includes(mode)) { console.error('Usage: node tools/telegram/setup.mjs <setup|weekly> [--dry-run]'); process.exit(2); }
+  if (!['setup', 'weekly', 'contacts'].includes(mode)) { console.error('Usage: node tools/telegram/setup.mjs <setup|weekly|contacts> [--dry-run]'); process.exit(2); }
   const file = f => JSON.parse(readFileSync(join(ROOT, ...f.split('/')), 'utf8'));
   const token = process.env.TELEGRAM_BOT_TOKEN, chat = process.env.TELEGRAM_CHANNEL;
   const live = Boolean(token && chat) && !dry;
@@ -404,8 +404,7 @@ async function main() {
     if (!live) throw new Error('Missing Telegram configuration');
     const current = await call('getChat', { chat_id: chat });
     const before = current.description || '';
-    const description = before.includes(CONTACTS) ? before : [before || DESCRIPTION.split(CONTACTS)[0].trim(), CONTACTS].join('\n');
-    if (description !== before) await call('setChatDescription', { chat_id: chat, description });
+    if (before !== DESCRIPTION) await call('setChatDescription', { chat_id: chat, description: DESCRIPTION });
     const updated = await call('getChat', { chat_id: chat });
     if (!updated.description?.includes(CONTACTS)) throw new Error('Contact verification failed');
     return console.log('Verified contact addresses in Telegram description');

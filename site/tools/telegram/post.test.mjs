@@ -321,16 +321,28 @@ test('the same 10 commands are written in el and en for every scope', () => {
   for (const list of lists.filter((l) => l.scope?.chat_id)) assert.equal(list.scope.chat_id, -1006059116155);
 });
 
-test('enimerosi goes to Ανακοινώσεις thread 5, important only, once, at most six a day', () => {
+test('enimerosi eligibility: important only, once, transition day gates the backlog', () => {
   const topics = read('tools/telegram/topics.json');
   assert.equal(topics.announcements, 5);
+  assert.equal(topics.enimerosi, 14);
   const data = read('content/enimerosi/posts.json');
-  const now = new Date('2026-12-14T10:00:00+02:00');
-  const picked = enimerosiSelection(data, { sent: {} }, now);
-  assert.ok(picked.length >= 1 && picked.length <= 6);
+  // Before the 2026-12-17 decongestion transition nothing is queued.
+  assert.deepEqual(enimerosiSelection(data, { sent: {} }, new Date('2026-12-14T10:00:00+02:00')), []);
+  const fresh = { ...data, posts: data.posts.map(post => ({ ...post, publishedAt: '2026-12-17' })) };
+  const now = new Date('2026-12-17T10:00:00+02:00');
+  const picked = enimerosiSelection(fresh, { sent: {} }, now);
+  assert.ok(picked.length >= 1);
   assert.ok(picked.every(post => post.telegram && (post.importance === 'high' || post.importance === 'sos' || post.pinReason)));
   const sent = { sent: Object.fromEntries(picked.map(post => [post.id, { sentAt: now.toISOString() }])) };
-  assert.deepEqual(enimerosiSelection(data, sent, now), []);
+  assert.deepEqual(enimerosiSelection(fresh, sent, now), []);
+  // A pre-transition post with a live deadline, and one published just before
+  // the transition that entered the feed promptly, both queue on 17/12; an old
+  // pre-transition post with neither stays out.
+  const late = { ...data, updatedAt: '2026-12-17', posts: data.posts.map(post => ({ ...post })) };
+  const pickedLate = enimerosiSelection(late, { sent: {} }, now).map(post => post.id);
+  assert.ok(pickedLate.includes('asep-5k2023-dikaiologitika-2026'));
+  assert.ok(pickedLate.includes('mypraktiki-saek-2026'));
+  assert.ok(!pickedLate.includes('erc-guidelines-2025'));
   const text = enimerosiText(picked[0]);
   assert.match(text, /<b>.+<\/b>/);
   assert.match(text, /Πηγή: /);

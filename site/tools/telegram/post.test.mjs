@@ -321,16 +321,38 @@ test('the same 10 commands are written in el and en for every scope', () => {
   for (const list of lists.filter((l) => l.scope?.chat_id)) assert.equal(list.scope.chat_id, -1006059116155);
 });
 
-test('enimerosi goes to Ανακοινώσεις thread 5, important only, once, at most six a day', () => {
+test('enimerosi eligibility: important only, once, transition day gates the backlog', () => {
   const topics = read('tools/telegram/topics.json');
   assert.equal(topics.announcements, 5);
-  const data = read('content/enimerosi/posts.json');
-  const now = new Date('2026-12-14T10:00:00+02:00');
+  assert.equal(topics.enimerosi, 14);
+  const post = (id, fields = {}) => ({
+    id, topic: 'Νέα ΕΚΑΒ', kind: 'news', title: 'Δοκιμαστικός τίτλος',
+    text: 'Δοκιμαστικό κείμενο μόνο για τον αυτόματο έλεγχο.',
+    publishedAt: '2026-12-17', importance: 'high', telegram: true,
+    source: { name: 'ΕΚΑΒ', url: 'https://www.ekab.gr/' },
+    action: { label: 'Πάμε', url: 'https://www.ekab.gr/' },
+    ...fields,
+  });
+  const data = { updatedAt: '2026-12-17', posts: [
+    post('current-important'),
+    post('urgent-important', { importance: 'sos' }),
+    post('old-with-live-deadline', { publishedAt: '2026-12-03', deadline: '2026-12-18' }),
+    post('recently-entered-feed', { publishedAt: '2026-12-15' }),
+    post('stale-backlog', { publishedAt: '2026-12-01' }),
+    post('already-expired', { expiresAt: '2026-12-16' }),
+    post('normal-importance', { importance: 'normal' }),
+    post('telegram-disabled', { telegram: false }),
+  ] };
+  const now = new Date('2026-12-17T10:00:00+02:00');
+  const ids = picks => picks.map(item => item.id);
+  assert.deepEqual(enimerosiSelection(data, { sent: {} }, new Date('2026-12-16T10:00:00+02:00')), []);
   const picked = enimerosiSelection(data, { sent: {} }, now);
-  assert.ok(picked.length >= 1 && picked.length <= 6);
-  assert.ok(picked.every(post => post.telegram && (post.importance === 'high' || post.importance === 'sos' || post.pinReason)));
-  const sent = { sent: Object.fromEntries(picked.map(post => [post.id, { sentAt: now.toISOString() }])) };
+  assert.deepEqual(ids(picked), ['urgent-important', 'old-with-live-deadline', 'current-important', 'recently-entered-feed']);
+  const sent = { sent: Object.fromEntries(picked.map(item => [item.id, { sentAt: now.toISOString() }])) };
   assert.deepEqual(enimerosiSelection(data, sent, now), []);
+  assert.throws(() => enimerosiSelection({ posts: [
+    post('untrusted-source', { source: { name: 'Μη επίσημη πηγή', url: 'https://example.invalid/' } }),
+  ] }, {}, now), /source must be an official https page/);
   const text = enimerosiText(picked[0]);
   assert.match(text, /<b>.+<\/b>/);
   assert.match(text, /Πηγή: /);

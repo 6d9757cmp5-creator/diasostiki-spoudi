@@ -15,18 +15,20 @@ on:
       - 'site/tools/exam-sim/practical.json'
       - 'site/content/enimerosi/posts.json'
       - 'site/tools/telegram/post.mjs'
+      - 'site/tools/telegram/notify.mjs'
+      - 'site/tools/telegram/notify-persistence.mjs'
       - 'site/workers/answer-grader/telegram-bot.mjs'
   schedule:
     # Every day 15:47 UTC: the quiz, 17:47 in Greece in winter, when studying usually starts.
     - cron: '47 15 * * *'
-    # Feed summary 10:00 / 21:30 Athens (two a day): both DST variants fire,
-    # post.mjs keeps only the Athens slot and sends each slot once.
-    - cron: '0 7 * * *'
-    - cron: '0 8 * * *'
-
-
+    # 11:30, 15:00, 20:30 Athens. The application rejects the out-of-slot
+    # DST variant and any late invocation outside its allowed window.
+    - cron: '30 8 * * *'
+    - cron: '30 9 * * *'
+    - cron: '0 12 * * *'
+    - cron: '0 13 * * *'
+    - cron: '30 17 * * *'
     - cron: '30 18 * * *'
-    - cron: '30 19 * * *'
     # Every morning 08:33 UTC (10:33 in Greece in winter): the post of the day (Monday the tip or an ERC
     # exercise, and so on: site/tools/telegram/setup.mjs), apart from the quiz so that two notifications
     # never arrive together.
@@ -36,16 +38,12 @@ on:
       mode:
         description: What to send
         type: choice
-        options: [check, test-message, quiz, tip, release, content, enimerosi, enimerosi-digest, commands, webhook, make-admin, describe-topics, setup, weekly]
+        options: [check, test-message, quiz, tip, release, content, enimerosi, enimerosi-digest, notify, commands, webhook, make-admin, describe-topics, setup, weekly]
         default: check
       user_id:
         description: Telegram user_id for make-admin mode (send /myid to @ekab_spoudi_bot to get it)
         type: string
         default: ''
-      enimerosi_extra:
-        description: 'One-off extra Ενημέρωση stories beyond the daily 6 (manual dispatch only, 0-6)'
-        required: false
-        default: '0'
       dry_run:
         description: Print the text without sending it
         type: boolean
@@ -60,7 +58,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   post:
-    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -71,7 +69,7 @@ jobs:
         with:
           node-version: '22'
       - name: The text is well formed before anything is sent
-        run: node --test site/tools/telegram/post.test.mjs site/tools/telegram/content.test.mjs site/tools/telegram/setup.test.mjs
+        run: node --test site/tools/telegram/post.test.mjs site/tools/telegram/content.test.mjs site/tools/telegram/setup.test.mjs site/tools/telegram/notify.test.mjs site/tools/telegram/notify-persistence.test.mjs
       - name: Load quiz state from state branch
         run: |
           # Only data comes back: jq reads the JSON and base64 decodes the file, nothing downloaded is run.
@@ -109,7 +107,7 @@ jobs:
           SCHEDULE: ${{ github.event.schedule }}
           MODE: ${{ inputs.mode }}
           DRY: ${{ inputs.dry_run }}
-          TELEGRAM_ENIMEROSI_EXTRA: ${{ inputs.enimerosi_extra }}
+          GH_TOKEN: ${{ github.token }}
           MAKE_ADMIN_USER_ID: ${{ inputs.user_id }}
         run: |
           mode="$MODE"
@@ -121,15 +119,11 @@ jobs:
           if [ -z "$mode" ]; then
             if [ "$EVENT" = "schedule" ]; then
               case "$SCHEDULE" in
-                "0 7 * * *"|"0 8 * * *"|"30 18 * * *"|"30 19 * * *") mode=enimerosi-digest ;;
+                "30 8 * * *"|"30 9 * * *"|"0 12 * * *"|"0 13 * * *"|"30 17 * * *"|"30 18 * * *") mode=notify ;;
               "33 8 * * *") mode=weekly ;;
                 *) mode=quiz ;;
               esac
             elif git diff --name-only HEAD~1 HEAD | grep -qx 'site/content/enimerosi/posts.json'; then
-              # A version change in the same push still gets its release post first.
-              if git diff --name-only HEAD~1 HEAD | grep -qx 'site/version.json'; then
-                node "site/tools/telegram/post.mjs" release
-              fi
               mode=enimerosi
             elif git diff --name-only HEAD~1 HEAD | grep -qx 'site/version.json'; then mode=release
             else mode=content; fi
@@ -140,6 +134,14 @@ jobs:
           case "$mode" in setup|weekly) script=setup.mjs ;; esac
           # Record the mode before posting, so state can still be saved if posting fails part-way.
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          case "$mode" in
+            notify|release|content|enimerosi|enimerosi-digest|test-message)
+              node site/tools/telegram/notify-persistence.mjs load ;;
+          esac
+          if [ "$EVENT" = "push" ] && [ "$mode" = "enimerosi" ] &&
+             git diff --name-only HEAD~1 HEAD | grep -qx 'site/version.json'; then
+            node site/tools/telegram/post.mjs release
+          fi
           if [ "$DRY" = "true" ]; then
             node "site/tools/telegram/$script" "$mode" --dry-run
           else
@@ -208,24 +210,11 @@ jobs:
             echo "quiz-state.json saved to state branch"
           fi
 
-      - name: Save which enimerosi posts were sent, so none goes twice
-        # always(): even if sending failed part-way, posts already sent must not go again.
-        if: always() && (steps.post.outputs.mode == 'enimerosi' || steps.post.outputs.mode == 'enimerosi-digest') && inputs.dry_run != true
+      - name: Save the shared queue and its latest verified state
+        if: always() && contains(fromJSON('["notify","release","content","enimerosi","enimerosi-digest"]'), steps.post.outputs.mode) && inputs.dry_run != true
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if [ -f site/tools/telegram/enimerosi-state.json ]; then
-            save_state() {
-              content=$(base64 -w0 site/tools/telegram/enimerosi-state.json)
-              sha=$(curl -s -H "Authorization: token ${{ github.token }}" \
-                "https://api.github.com/repos/${{ github.repository }}/contents/site/tools/telegram/enimerosi-state.json?ref=state" \
-                | jq -r '.sha // ""' 2>/dev/null || echo "")
-              body=$(jq -cn --arg m "Telegram: ενημέρωση που στάλθηκε [skip ci]" --arg c "$content" --arg s "$sha" \
-                '{message:$m,content:$c,branch:"state",author:{name:"PsychoGR",email:"312213822+6d9757cmp5-creator@users.noreply.github.com"},committer:{name:"PsychoGR",email:"312213822+6d9757cmp5-creator@users.noreply.github.com"}} + (if $s=="" then {} else {sha:$s} end)')
-              code=$(curl -s -o /tmp/state-save.json -w "%{http_code}" -X PUT \
-                -H "Authorization: token ${{ github.token }}" -H "Content-Type: application/json" \
-                "https://api.github.com/repos/${{ github.repository }}/contents/site/tools/telegram/enimerosi-state.json" -d "$body")
-              echo "state save enimerosi-state.json: HTTP $code"
-              [ "$code" = "200" ] || [ "$code" = "201" ]
-            }
-            save_state || { cat /tmp/state-save.json; echo "retrying with fresh sha"; save_state; }
-            echo "enimerosi-state.json saved to state branch"
+          if [ -f site/tools/telegram/notify-state.sha ]; then
+            node site/tools/telegram/notify-persistence.mjs save
           fi

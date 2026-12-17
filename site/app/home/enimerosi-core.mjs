@@ -227,7 +227,7 @@ export function athensDateKey(date = new Date()) {
   return get('year') + '-' + get('month') + '-' + get('day');
 }
 
-const isStaleForTelegram = (post, now) => {
+export const isStaleForTelegram = (post, now) => {
   if (post.expiresAt && parseDate(post.expiresAt) < now) return true;
   if (post.eventEnd && parseDate(post.eventEnd) < now) return true;
   if (!post.eventEnd && post.eventStart && parseDate(post.eventStart) < now - DAY) return true;

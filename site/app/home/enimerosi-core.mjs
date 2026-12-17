@@ -39,7 +39,7 @@ export const OFFICIAL_DOMAINS = Object.freeze([
   'ekab.gr', 'eoppep.gr', 'moh.gov.gr', 'eody.gov.gr', 'eof.gr', 'asep.gr', 'gov.gr',
   'minedu.gov.gr', 'erc.edu', 'heart.org', 'ilcor.org', 'who.int', 'eusem.org',
   'naemt.org', 'itls.org', 'resus.org.uk', 'ifrc.org', 'ecdc.europa.eu', 'ema.europa.eu',
-  'ec.europa.eu', 'et.gr', 'europa.rs', 'civilprotection.gr','civilprotection.gov.gr', '112.gov.gr'
+  'ec.europa.eu', 'et.gr', 'europa.rs', 'civilprotection.gr','civilprotection.gov.gr', '112.gov.gr', 'fireservice.gr'
 ]);
 
 const DAY = 86400000;
@@ -227,7 +227,7 @@ export function athensDateKey(date = new Date()) {
   return get('year') + '-' + get('month') + '-' + get('day');
 }
 
-const isStaleForTelegram = (post, now) => {
+export const isStaleForTelegram = (post, now) => {
   if (post.expiresAt && parseDate(post.expiresAt) < now) return true;
   if (post.eventEnd && parseDate(post.eventEnd) < now) return true;
   if (!post.eventEnd && post.eventStart && parseDate(post.eventStart) < now - DAY) return true;
@@ -238,8 +238,9 @@ const isStaleForTelegram = (post, now) => {
 };
 
 /**
- * Strict Telegram filter for the Ανακοινώσεις topic: only posts explicitly
- * marked important, never already sent, at most six per Athens day in total.
+ * Strict Telegram eligibility filter: only posts explicitly marked important
+ * and never already sent. How many may go out, and when, is decided by the
+ * shared decongestion queue in tools/telegram/notify.mjs, not here.
  */
 export function telegramCandidates(posts, state = {}, now = new Date(), limit = 6) {
   const sent = state && typeof state.sent === 'object' && state.sent ? state.sent : {};

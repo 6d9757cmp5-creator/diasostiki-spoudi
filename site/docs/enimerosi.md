@@ -1,7 +1,9 @@
 # Ενημέρωση
 
-Κοινή ροή στην αρχική σελίδα· στο Telegram σημαντικά αμέσως και σύνοψη 10:00+21:30, topic
-«Ανακοινώσεις» (thread 5). Ίδιες αναρτήσεις, ίδιος κανόνας σημαντικότητας.
+Κοινή ροή στην ξεχωριστή καρτέλα «Ενημέρωση»· στο Telegram τα σημαντικά μπαίνουν
+στην κοινή ουρά αποσυμφόρησης (θυρίδες 11:30/15:00/20:30, το πολύ 3 ειδοποιήσεις
+την ημέρα συνολικά με τις Ανακοινώσεις), topic «Ενημέρωση». Το site ενημερώνεται
+αμέσως, χωρίς να περιμένει το Telegram.
 
 ## Αρχεία
 
@@ -9,7 +11,7 @@
 - `app/home/enimerosi-core.mjs` — έλεγχος δεδομένων, καρφίτσωμα, σειρά, φίλτρο Telegram.
 - `app/home/enimerosi.mjs` + `styles/home-enimerosi.css` — κάρτες στην αρχική.
 - `workers/answer-grader/src/enimerosi-likes.mjs` — ομαδικές καρδιές.
-- `tools/telegram/post.mjs` mode `enimerosi` — αποστολή στα Ανακοινώσεις.
+- `tools/telegram/post.mjs` + `tools/telegram/notify.mjs` — ουρά και αποστολή ειδοποιήσεων Ενημέρωσης.
 
 ## Ανάρτηση
 
@@ -40,13 +42,16 @@
   αναγνωριστικό συσκευής μπορεί να φτιαχτεί ξανά, άρα η προστασία είναι για
   διπλά πατήματα και απλά scripts, όχι απόλυτη.
 - Telegram: μόνο `telegram=true` με `importance` high/sos ή λόγο
-  καρφιτσώματος, όχι ληγμένες/παλιές, το πολύ 6 την ημέρα (ώρα Ελλάδας),
-  κάθε ανάρτηση μία φορά (`enimerosi-state.json` στο branch `state`).
+  καρφιτσώματος, όχι ληγμένες/παλιές, κάθε ανάρτηση μία φορά. Οι ειδοποιήσεις
+  περνούν από την κοινή ουρά `notify.mjs` (κατάσταση στο branch `state`):
+  το πολύ 3 την ημέρα Αθήνας συνολικά για Ανακοινώσεις + Ενημέρωση, τουλάχιστον
+  3 ώρες απόσταση, μόνο στις θυρίδες 11:30/15:00/20:30, μία ανά θυρίδα· είδηση
+  σε ουρά λήγει στο τέλος της επόμενης ημέρας Αθήνας μετά από επανέλεγχο.
 
 ## Έλεγχοι
 
 ```sh
-node --test app/home/enimerosi.test.mjs tools/telegram/post.test.mjs
+node --test app/home/enimerosi.test.mjs tools/telegram/post.test.mjs tools/telegram/notify.test.mjs
 node workers/answer-grader/enimerosi-likes.test.mjs
 node tools/telegram/post.mjs enimerosi --dry-run
 ```

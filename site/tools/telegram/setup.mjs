@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { STUDY_TECHNIQUES, SOURCES as STUDY_SOURCES } from '../../services/study-plan/plan.mjs';
 import { oneLine } from './post.mjs';
+import { validNotifyState, enqueueItem, seedNotifyState } from './notify.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const SITE = 'https://6d9757cmp5-creator.github.io/diasostiki-spoudi/';
@@ -428,6 +429,30 @@ async function main() {
     for (const p of today) {
       const where = { chat_id: chat, ...(p.topic && p.topic !== 'general' ? { message_thread_id: topics[p.topic] } : {}), disable_notification: Boolean(p.silent) };
       console.log(`--- weekly ${p.date} → ${p.topic}${p.silent ? ' (silent)' : ''} ---\n${p.text || p.question}`);
+      // Decongestion (2026-12-17): weekly posts to Ανακοινώσεις/Ενημέρωση go
+      // through the shared notify queue and its combined cap; other topics
+      // (quiz, general) keep their existing direct path.
+      if (p.topic === 'announcements' || p.topic === 'enimerosi') {
+        if (p.type !== 'text' && p.type !== 'image') { console.log(`weekly: ${p.type} for ${p.topic} cannot be queued, skipped`); continue; }
+        if (dry) { console.log('weekly: dry-run, not queued'); continue; }
+        const notifyPath = join(ROOT, 'tools', 'telegram', 'notify-state.json');
+        let notifyState;
+        if (existsSync(notifyPath)) {
+          try { notifyState = JSON.parse(readFileSync(notifyPath, 'utf8')); } catch { notifyState = null; }
+          if (!validNotifyState(notifyState)) { console.log('weekly: notify state unreadable, queued nothing'); weeklyFailed = true; continue; }
+        } else {
+          let enimerosiState = { sent: {} };
+          try { enimerosiState = JSON.parse(readFileSync(join(ROOT, 'tools', 'telegram', 'enimerosi-state.json'), 'utf8')); } catch { enimerosiState = { sent: {} }; }
+          notifyState = seedNotifyState(enimerosiState);
+        }
+        const payload = p.type === 'image'
+          ? { photo: p.image_url || null, caption: p.caption || '', text: p.caption || '', button: p.button || null, url: p.url || (p.path ? SITE + p.path : SITE) }
+          : { text: p.text, html: Boolean(p.html), button: p.button || null, url: p.url || (p.path ? SITE + p.path : SITE) };
+        const added = enqueueItem(notifyState, { key: `weekly:${p.date}:${p.topic}:${p.type}`, topic: p.topic, kind: 'weekly', day: p.date, payload });
+        writeFileSync(notifyPath, JSON.stringify(notifyState, null, 2) + '\n');
+        console.log(`weekly: ${added ? 'queued' : 'already seen'} weekly:${p.date}:${p.topic}:${p.type}`);
+        continue;
+      }
       if (p.type === 'text') {
         await step('weekly post', () => call('sendMessage', { ...where, text: p.text, link_preview_options: { is_disabled: true },
           ...(p.html ? { parse_mode: 'HTML' } : {}),

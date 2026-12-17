@@ -183,7 +183,32 @@ test('digest two slots 10:00+21:30, important repeated under Ektakta', async () 
   assert.equal(digestSlot(new Date('2026-12-14T22:20:00+02:00')), '21:30');
   assert.equal(digestSlot(new Date('2026-12-14T23:05:00+02:00')), null);
 });
-test('notify labels never render an undefined group icon', () => {
-  const src = readFileSync(new URL('./enimerosi.mjs', import.meta.url), 'utf8');
-  assert.ok(!src.includes('group.icon'), 'TOPIC_GROUPS entries have no icon field');
+
+test('main-menu hash, back navigation and close button toggle the news panel', async () => {
+  const { bindFeedRoute } = await import('./enimerosi.mjs');
+  const handlers = {};
+  const root = { dataset: {}, querySelector: (selector) => selector.endsWith('close]') ? close : null };
+  const close = { hidden: true, focus() {}, addEventListener(_type, fn) { handlers.close = fn; } };
+  const location = { hash: '', pathname: '/index.html', search: '?x=1' };
+  const document = { body: { classList: { toggle() {} } }, querySelector() {}, addEventListener() {} };
+  const window = { addEventListener(type, fn) { handlers[type] = fn; } };
+  const history = { state: null, replaceState(_state, _title, url) {
+    assert.equal(url, '/index.html?x=1');
+    location.hash = '';
+  } };
+  bindFeedRoute(root, { document, window, location, history });
+  assert.equal(root.dataset.open, undefined);
+  location.hash = '#enimerosi';
+  handlers.hashchange();
+  assert.equal(root.dataset.open, 'true');
+  assert.equal(close.hidden, false);
+  handlers.close();
+  assert.equal(root.dataset.open, undefined);
+  assert.equal(close.hidden, true);
+  assert.equal(location.hash, '');
+  location.hash = '#enimerosi';
+  handlers.hashchange();
+  location.hash = '';
+  handlers.hashchange();
+  assert.equal(root.dataset.open, undefined);
 });

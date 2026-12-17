@@ -1,9 +1,9 @@
 {
   "schemaVersion": 4,
-  "checkedAt": "2026-12-16T22:15:36.327Z",
+  "checkedAt": "2026-12-17T02:36:46.198Z",
   "routeCounts": {
-    "ok": 92,
-    "error": 0,
+    "ok": 91,
+    "error": 1,
     "unverified": 0
   },
   "inventoryVerified": true,

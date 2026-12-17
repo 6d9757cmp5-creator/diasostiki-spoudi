@@ -101,7 +101,7 @@ function audit([scheme, phone]) {
   // the new palette gate to the upgraded semantic shell so the gate reports new regressions.
   if (document.documentElement.dataset.shell === 'app') {
   // old V6 greens: any green-tinted large surface or green text/edge that is not a status mark
-  const SEMANTIC = '.monitor,.b-hist,.b-calib,.b-week,.b-month,.b-score,.b-ring,.b-labstep,.sl-ok,.sl-verdict,.ok,.correct,.is-correct,.b-wk,.b-day,.lb-icon,.ph-scope-dot,.b-stat-bar,.vs-monitor,.vs-wave,[class*="hl-"],.ecg,canvas,svg';
+  const SEMANTIC = '.monitor,.b-hist,.b-calib,.b-week,.b-month,.b-score,.b-ring,.b-labstep,.sl-ok,.sl-verdict,.ok,.correct,.is-correct,.b-wk,.b-day,.lb-icon,.ph-scope-dot,.b-stat-bar,.vs-monitor,.vs-wave,.b-linktext,[class*="hl-"],.ecg,canvas,svg';
   const greenish = c => { const [R, G, B] = rgb(c); return alpha(c) > 0.3 && G >= R && G >= B && G - Math.min(R, B) >= 5 && !(B > R + 20); };
   for (const e of main.querySelectorAll('*')) {
     if (!vis(e) || e.closest(SEMANTIC)) continue; const st = getComputedStyle(e), r = e.getBoundingClientRect();

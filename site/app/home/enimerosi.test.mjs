@@ -212,3 +212,28 @@ test('main-menu hash, back navigation and close button toggle the news panel', a
   handlers.hashchange();
   assert.equal(root.dataset.open, undefined);
 });
+
+test('unavailable source photo becomes a labeled graphic, not a broken image', async () => {
+  const { createNewsFigure } = await import('./enimerosi.mjs');
+  const doc = { createElement(tag) {
+    return { tag, children: [], events: {},
+      setAttribute(key, value) { this[key] = value; },
+      append(...children) { this.children.push(...children); },
+      replaceChildren(...children) { this.children = children; },
+      addEventListener(type, fn) { this.events[type] = fn; }
+    };
+  } };
+  assert.equal(createNewsFigure(post(), doc), null);
+  const figure = createNewsFigure(post({ image: {
+    url: 'https://www.ekab.gr/img.jpg', alt: 'Φωτογραφία ΕΚΑΒ', caption: 'Φωτογραφία ΕΚΑΒ'
+  } }), doc);
+  const [img, caption] = figure.children;
+  assert.equal(img.tag, 'img');
+  assert.equal(img.alt, 'Φωτογραφία ΕΚΑΒ');
+  assert.equal(img.src, 'https://www.ekab.gr/img.jpg');
+  assert.equal(caption.textContent, 'Φωτογραφία ΕΚΑΒ');
+  img.events.error();
+  assert.equal(figure.children[0].className, 'enimerosi-editorial-visual');
+  assert.match(caption.textContent, /Γραφικό Ενημέρωσης.*δεν φορτώθηκε/);
+  assert.ok(!figure.children.some(child => child.tag === 'img'));
+});

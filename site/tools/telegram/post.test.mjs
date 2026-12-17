@@ -325,24 +325,34 @@ test('enimerosi eligibility: important only, once, transition day gates the back
   const topics = read('tools/telegram/topics.json');
   assert.equal(topics.announcements, 5);
   assert.equal(topics.enimerosi, 14);
-  const data = read('content/enimerosi/posts.json');
-  // Before the 2026-12-17 decongestion transition nothing is queued.
-  assert.deepEqual(enimerosiSelection(data, { sent: {} }, new Date('2026-12-14T10:00:00+02:00')), []);
-  const fresh = { ...data, posts: data.posts.map(post => ({ ...post, publishedAt: '2026-12-17' })) };
+  const post = (id, fields = {}) => ({
+    id, topic: 'Νέα ΕΚΑΒ', kind: 'news', title: 'Δοκιμαστικός τίτλος',
+    text: 'Δοκιμαστικό κείμενο μόνο για τον αυτόματο έλεγχο.',
+    publishedAt: '2026-12-17', importance: 'high', telegram: true,
+    source: { name: 'ΕΚΑΒ', url: 'https://www.ekab.gr/' },
+    action: { label: 'Πάμε', url: 'https://www.ekab.gr/' },
+    ...fields,
+  });
+  const data = { updatedAt: '2026-12-17', posts: [
+    post('current-important'),
+    post('urgent-important', { importance: 'sos' }),
+    post('old-with-live-deadline', { publishedAt: '2026-12-03', deadline: '2026-12-18' }),
+    post('recently-entered-feed', { publishedAt: '2026-12-15' }),
+    post('stale-backlog', { publishedAt: '2026-12-01' }),
+    post('already-expired', { expiresAt: '2026-12-16' }),
+    post('normal-importance', { importance: 'normal' }),
+    post('telegram-disabled', { telegram: false }),
+  ] };
   const now = new Date('2026-12-17T10:00:00+02:00');
-  const picked = enimerosiSelection(fresh, { sent: {} }, now);
-  assert.ok(picked.length >= 1);
-  assert.ok(picked.every(post => post.telegram && (post.importance === 'high' || post.importance === 'sos' || post.pinReason)));
-  const sent = { sent: Object.fromEntries(picked.map(post => [post.id, { sentAt: now.toISOString() }])) };
-  assert.deepEqual(enimerosiSelection(fresh, sent, now), []);
-  // A pre-transition post with a live deadline, and one published just before
-  // the transition that entered the feed promptly, both queue on 17/12; an old
-  // pre-transition post with neither stays out.
-  const late = { ...data, updatedAt: '2026-12-17', posts: data.posts.map(post => ({ ...post })) };
-  const pickedLate = enimerosiSelection(late, { sent: {} }, now).map(post => post.id);
-  assert.ok(pickedLate.includes('asep-5k2023-dikaiologitika-2026'));
-  assert.ok(pickedLate.includes('mypraktiki-saek-2026'));
-  assert.ok(!pickedLate.includes('erc-guidelines-2025'));
+  const ids = picks => picks.map(item => item.id);
+  assert.deepEqual(enimerosiSelection(data, { sent: {} }, new Date('2026-12-16T10:00:00+02:00')), []);
+  const picked = enimerosiSelection(data, { sent: {} }, now);
+  assert.deepEqual(ids(picked), ['urgent-important', 'old-with-live-deadline', 'current-important', 'recently-entered-feed']);
+  const sent = { sent: Object.fromEntries(picked.map(item => [item.id, { sentAt: now.toISOString() }])) };
+  assert.deepEqual(enimerosiSelection(data, sent, now), []);
+  assert.throws(() => enimerosiSelection({ posts: [
+    post('untrusted-source', { source: { name: 'Μη επίσημη πηγή', url: 'https://example.invalid/' } }),
+  ] }, {}, now), /source must be an official https page/);
   const text = enimerosiText(picked[0]);
   assert.match(text, /<b>.+<\/b>/);
   assert.match(text, /Πηγή: /);

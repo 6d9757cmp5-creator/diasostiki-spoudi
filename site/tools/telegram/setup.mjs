@@ -191,7 +191,7 @@ export function countdownText(examDate, date) {
 
 /** The countdown lives in the Ενημέρωση topic, pinned with the exam dates. Its message id is kept in countdown-state.json (saved to the
     state branch by the workflow), so the same message is edited each day and never posted twice. */
-export async function updateCountdownPin(call, chat, examDate, date, state, examsThread) {
+export async function updateCountdownPin(call, chat, examDate, date, state, examsThread, allowCreate = true) {
   const text = countdownText(examDate, date);
   if (!text) return 'no exam date ahead, nothing to update';
   if (state.countdownMessageId) {
@@ -202,9 +202,10 @@ export async function updateCountdownPin(call, chat, examDate, date, state, exam
       return 'countdown updated';
     } catch (e) {
       // The message was deleted by hand: a new one is posted below.
-      console.log(`countdown message gone (${oneLine(e.message)}), posting a new one`);
+      console.log(`countdown update failed (${oneLine(e.message)})`);
     }
   }
+  if (!allowCreate) return 'countdown creation disabled in shared-notification topic';
   const sent = await call('sendMessage', { chat_id: chat, message_thread_id: examsThread, text, link_preview_options: { is_disabled: true }, disable_notification: true });
   await call('pinChatMessage', { chat_id: chat, message_id: sent.message_id, disable_notification: true });
   state.countdownMessageId = sent.message_id;
@@ -406,7 +407,7 @@ async function main() {
     const rotationForCountdown = file('tools/telegram/weekly-rotation.json');
     const statePath = join(ROOT, 'tools', 'telegram', 'countdown-state.json');
     const countdownState = existsSync(statePath) ? JSON.parse(readFileSync(statePath, 'utf8')) : {};
-    await step('countdown pin', () => updateCountdownPin(call, chat, rotationForCountdown.eoppepExamDate, date, countdownState, topics.enimerosi));
+    await step('countdown pin', () => updateCountdownPin(call, chat, rotationForCountdown.eoppepExamDate, date, countdownState, topics.enimerosi, false));
     writeFileSync(statePath, JSON.stringify(countdownState, null, 2) + '\n');
 
     const themePath = join(ROOT, 'tools', 'telegram', 'theme-state.json');
@@ -428,6 +429,14 @@ async function main() {
     for (const p of today) {
       const where = { chat_id: chat, ...(p.topic && p.topic !== 'general' ? { message_thread_id: topics[p.topic] } : {}), disable_notification: Boolean(p.silent) };
       console.log(`--- weekly ${p.date} → ${p.topic}${p.silent ? ' (silent)' : ''} ---\n${p.text || p.question}`);
+      // Decongestion (2026-12-17): weekly posts to Ανακοινώσεις/Ενημέρωση go
+      // through the shared notify queue and its combined cap; other topics
+      // (quiz, general) keep their existing direct path.
+      if (p.topic === 'announcements' || p.topic === 'enimerosi') {
+        // Reserved for significant releases and source-checked news.
+        console.log('weekly: skipped scheduled rotation in a shared news topic');
+        continue;
+      }
       if (p.type === 'text') {
         await step('weekly post', () => call('sendMessage', { ...where, text: p.text, link_preview_options: { is_disabled: true },
           ...(p.html ? { parse_mode: 'HTML' } : {}),

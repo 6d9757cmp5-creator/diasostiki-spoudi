@@ -1,11 +1,6 @@
-import { TOPIC_GROUPS, filterPosts, iconForPost, isPinned, rankPosts, relativeTime, validateFeed } from './enimerosi-core.mjs?v=2';
+import { iconForPost, isPinned, rankPosts, relativeTime, validateFeed } from './enimerosi-core.mjs?v=4';
 
-/* «Ροή» (final plan, step 1): Muse-Feed card — one icon on the left (topic
-   override, else kind), topic, title, summary, visible source, image where
-   needed, heart without a number, «Πάμε», share, small date. The six screen
-   groups filter the 89 topics and search is accent-insensitive. Hearts are
-   group likes: only an anonymous total per post is kept server-side (one
-   per device) and the common order follows it; the number is never shown. */
+/* News cards keep original source links, available visuals, and anonymous reactions. */
 const ICONS = {
   news: '<path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 8h3v9a2 2 0 0 1-2 2"/><path d="M7 9h7M7 13h7M7 17h4"/>',
   event: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
@@ -230,6 +225,36 @@ function card(post, { liked }) {
   return article;
 }
 
+export function bindFeedRoute(root, { document = globalThis.document, window = globalThis.window, location = globalThis.location, history = globalThis.history } = {}) {
+  const openButton = root.querySelector('[data-enimerosi-open]');
+  const closeButton = root.querySelector('[data-enimerosi-close]');
+  const setOpen = (open) => {
+    if (Boolean(root.dataset.open) === open) return;
+    if (closeButton) closeButton.hidden = !open;
+    if (open) root.dataset.open = 'true'; else delete root.dataset.open;
+    document.body.classList.toggle('enimerosi-lock', open);
+    if (open) closeButton?.focus(); else document.querySelector('#b-side a[href$="#enimerosi"]')?.focus();
+  };
+  const syncRoute = () => setOpen(location.hash === '#enimerosi');
+  const openFeed = () => {
+    if (location.hash !== '#enimerosi') location.hash = 'enimerosi';
+    syncRoute();
+  };
+  const closeFeed = () => {
+    if (location.hash === '#enimerosi') {
+      history.replaceState(history.state, '', location.pathname + location.search);
+    }
+    syncRoute();
+  };
+  openButton?.addEventListener('click', openFeed);
+  closeButton?.addEventListener('click', closeFeed);
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && root.dataset.open) closeFeed();
+  });
+  window.addEventListener('hashchange', syncRoute);
+  syncRoute();
+}
+
 export async function bootEnimerosi() {
   const root = document.querySelector('[data-enimerosi]');
   if (!root) return;
@@ -239,50 +264,14 @@ export async function bootEnimerosi() {
   const liked = likedSet();
   let posts = [];
   let likes = {};
-  let group = 'all';
-  let query = '';
-
-  /* Search + the six screen-group chips above the list. On a phone they
-     show only in the full feed, never in the home preview. */
-  const tools = document.createElement('div');
-  tools.className = 'enimerosi-tools';
-  const searchLabel = document.createElement('label');
-  searchLabel.className = 'enimerosi-search';
-  const searchText = document.createElement('span');
-  searchText.className = 'enimerosi-search-label';
-  searchText.textContent = 'Αναζήτηση στη Ροή';
-  const search = document.createElement('input');
-  search.type = 'search';
-  search.placeholder = 'Αναζήτηση στη Ροή';
-  search.autocomplete = 'off';
-  search.dataset.feedSearch = '';
-  searchLabel.append(searchText, search);
-  const filters = document.createElement('div');
-  filters.className = 'enimerosi-filters';
-  filters.setAttribute('role', 'group');
-  filters.setAttribute('aria-label', 'Ομάδες θεμάτων');
-  for (const item of [{ id: 'all', label: 'Όλα' }, ...TOPIC_GROUPS]) {
-    const chip = document.createElement('button');
-    chip.type = 'button';
-    chip.className = `enimerosi-chip${item.id === 'all' ? ' is-active' : ''}`;
-    chip.dataset.feedGroup = item.id;
-    chip.setAttribute('aria-pressed', String(item.id === 'all'));
-    chip.textContent = item.label;
-    filters.append(chip);
-  }
-  const notifyKey='ekab.enimerosi.notify.v1'; const notifyPrefs=(()=>{try{return JSON.parse(localStorage.getItem(notifyKey)||'[]')}catch{return[]}})(); const notifyButton=document.createElement('button'); notifyButton.type='button'; notifyButton.className='enimerosi-chip'; notifyButton.textContent='Ειδοποιήσεις: έκτακτα + θέματα'; const notifyPanel=document.createElement('div'); notifyPanel.className='enimerosi-filters'; notifyPanel.hidden=true; for(const group of TOPIC_GROUPS){const label=document.createElement('label'); const box=document.createElement('input'); box.type='checkbox'; box.value=group.id; box.checked=notifyPrefs.includes(group.id); box.addEventListener('change',()=>{const chosen=[...notifyPanel.querySelectorAll('input:checked')].map((item)=>item.value); try{localStorage.setItem(notifyKey,JSON.stringify(chosen))}catch{} if('Notification' in window&&Notification.permission==='default')void Notification.requestPermission();}); label.append(box,document.createTextNode(` ${group.label}`)); notifyPanel.append(label);} notifyButton.addEventListener('click',()=>{notifyPanel.hidden=!notifyPanel.hidden; if('Notification' in window&&Notification.permission==='default')void Notification.requestPermission();}); tools.append(searchLabel, filters, notifyButton, notifyPanel); function notifyFeed(list){let chosen=[]; try{chosen=JSON.parse(localStorage.getItem(notifyKey)||'[]')}catch{} const seenKey='ekab.enimerosi.notify.seen.v1'; let seen=[]; try{seen=JSON.parse(localStorage.getItem(seenKey)||'[]')}catch{} const fresh=list.filter((post)=>!seen.includes(post.id)&&(post.importance==='sos'||post.importance==='high'||chosen.includes(TOPIC_GROUPS.find((group)=>group.topics.includes(post.topic))?.id))); for(const post of fresh.slice(0,3)){globalThis.EkabBell?.add?.({id:`enimerosi-${post.id}`,title:post.title,body:post.text,href:'#enimerosi'}); if('Notification' in window&&Notification.permission==='granted')new Notification(post.title,{body:post.text});} try{localStorage.setItem(seenKey,JSON.stringify([...seen,...list.map((post)=>post.id)].slice(-300)))}catch{}}
-  list.before(tools);
-
   const render = () => {
     const focusedId = document.activeElement?.closest?.('[data-post]')?.dataset.post;
     const scrollTop = list.scrollTop;
-    const visible = filterPosts(rankPosts(posts, likes), { group, query });
+    const visible = rankPosts(posts, likes);
     if (!visible.length) {
       const empty = document.createElement('p');
       empty.className = 'enimerosi-state';
-      empty.textContent = posts.length
-        ? 'Δεν βρέθηκε κάτι στη Ροή με αυτά τα κριτήρια. Δοκίμασε άλλη λέξη ή ομάδα.'
-        : 'Η Ροή δεν έχει ακόμη αναρτήσεις.';
+      empty.textContent = 'Η Ενημέρωση δεν έχει ακόμη αναρτήσεις.';
       list.replaceChildren(empty);
       return;
     }
@@ -290,21 +279,6 @@ export async function bootEnimerosi() {
     list.scrollTop = scrollTop;
     if (focusedId) list.querySelector(`[data-post="${CSS.escape(focusedId)}"] [data-like]`)?.focus({ preventScroll: true });
   };
-
-  tools.addEventListener('input', (event) => {
-    if (event.target.matches('[data-feed-search]')) { query = event.target.value; render(); }
-  });
-  tools.addEventListener('click', (event) => {
-    const chip = event.target.closest('[data-feed-group]');
-    if (!chip) return;
-    group = chip.dataset.feedGroup;
-    tools.querySelectorAll('[data-feed-group]').forEach((item) => {
-      const active = item === chip;
-      item.classList.toggle('is-active', active);
-      item.setAttribute('aria-pressed', String(active));
-    });
-    render();
-  });
 
   list.addEventListener('click', async (event) => {
     const shareButton = event.target.closest('[data-share]');
@@ -344,32 +318,17 @@ export async function bootEnimerosi() {
     }
   });
 
-  const openButton = root.querySelector('[data-enimerosi-open]');
-  const closeButton = root.querySelector('[data-enimerosi-close]');
-  const setOpen = (open) => {
-    if (open) root.dataset.open = 'true'; else delete root.dataset.open;
-    document.body.classList.toggle('enimerosi-lock', open);
-    if (open) closeButton?.focus(); else openButton?.focus();
-  };
-  openButton?.addEventListener('click', () => setOpen(true));
-  closeButton?.addEventListener('click', () => setOpen(false));
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && root.dataset.open) setOpen(false);
-  });
-  if (location.hash === '#enimerosi') setOpen(true);
+  bindFeedRoute(root);
 
   try {
-    const [response, fetchedLikes] = await Promise.all([
-      fetch('content/enimerosi/posts.json', { headers: { accept: 'application/json' } }),
-      fetchLikes(),
-    ]);
+    const response = await fetch('content/enimerosi/posts.json', { headers: { accept: 'application/json' } });
     if (!response.ok) throw new Error('feed');
     const feed = await response.json();
     const check = validateFeed(feed);
     if (check.errors.length) throw new Error(check.errors.join('; '));
-    posts = feed.posts; notifyFeed(posts);
-    likes = fetchedLikes;
+    posts = check.posts;
     render();
+    void fetchLikes().then((fetchedLikes) => { likes = fetchedLikes; render(); });
   } catch {
     const state = document.createElement('p');
     state.className = 'enimerosi-state';
@@ -379,162 +338,3 @@ export async function bootEnimerosi() {
 }
 
 if (typeof document !== 'undefined') void bootEnimerosi();
-/* Step 2: live sections + menu + personal weather card. The narrow right
-   column scrolls as one: menu (Τώρα · Σημαντικά · Ροή · Επόμενα · Καιρός),
-   live sections pointing into the feed, the weather card, then search,
-   filters and the full feed. On a phone the same block shows only inside
-   the full feed, never in the home preview. Weather is personal: location
-   is asked only when the person presses the button; after a yes the rounded
-   position stays on the device and the card loads by itself next time,
-   without asking again. A no asks again next time: the card and its button return on the next visit. */
-import { liveSections, weatherLabel } from './enimerosi-core.mjs?v=3';
-
-const WEATHER_KEY = 'ekab.enimerosi.weather.v1';
-
-function sectionBlock(id, label, items, emptyText) {
-  const section = document.createElement('section');
-  section.className = 'enimerosi-section';
-  section.dataset.feedSection = id;
-  const heading = document.createElement('h3');
-  heading.textContent = label;
-  section.append(heading);
-  if (!items.length) {
-    const empty = document.createElement('p');
-    empty.className = 'enimerosi-section-empty';
-    empty.textContent = emptyText;
-    section.append(empty);
-    return section;
-  }
-  for (const post of items.slice(0, 5)) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'enimerosi-section-item';
-    button.dataset.feedJump = post.id;
-    const topic = document.createElement('span');
-    topic.textContent = post.topic;
-    const title = document.createElement('strong');
-    title.textContent = post.title;
-    button.append(topic, title);
-    section.append(button);
-  }
-  return section;
-}
-
-async function loadWeather(card, lat, lon) {
-  const text = card.querySelector('[data-weather-text]');
-  try {
-    const safeLat = Math.min(90, Math.max(-90, Number(lat))); const safeLon = Math.min(180, Math.max(-180, Number(lon))); if (!Number.isFinite(safeLat) || !Number.isFinite(safeLon)) throw new Error('weather'); const url = new URL('https://api.open-meteo.com/v1/forecast'); url.searchParams.set('latitude', safeLat.toFixed(2)); url.searchParams.set('longitude', safeLon.toFixed(2)); url.searchParams.set('current', 'temperature_2m,weather_code,wind_speed_10m'); url.searchParams.set('timezone', 'Europe/Athens');
-    const response = await fetch(url, { headers: { accept: 'application/json' } });
-    if (!response.ok) throw new Error('weather');
-    const data = await response.json();
-    const current = data.current || {};
-    text.textContent = `${weatherLabel(current.weather_code)} · ${Math.round(current.temperature_2m)}°C · άνεμος ${Math.round(current.wind_speed_10m)} km/h`;
-  } catch {
-    text.textContent = 'Ο καιρός δεν φόρτωσε τώρα. Δοκίμασε ξανά σε λίγο.';
-  }
-}
-
-function weatherCard() {
-  const card = document.createElement('section');
-  card.className = 'enimerosi-weather';
-  card.dataset.feedSection = 'weather';
-  const heading = document.createElement('h3');
-  heading.textContent = 'Καιρός';
-  const text = document.createElement('p');
-  text.dataset.weatherText = '';
-  text.textContent = 'Προσωπική κάρτα: ο καιρός εκεί που βρίσκεσαι. Η θέση μένει στη συσκευή σου.';
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'enimerosi-weather-button';
-  button.textContent = 'Δείξε τον καιρό μου';
-  card.append(heading, text, button);
-
-  const rememberAndLoad = (position) => {
-    const lat = Math.round(position.coords.latitude * 100) / 100;
-    const lon = Math.round(position.coords.longitude * 100) / 100;
-    store.set(WEATHER_KEY, JSON.stringify({ lat, lon }));
-    button.hidden = true;
-    void loadWeather(card, lat, lon);
-  };
-  const ask = () => {
-    if (!navigator.geolocation) {
-      text.textContent = 'Η συσκευή δεν δίνει τοποθεσία, οπότε ο καιρός δεν μπορεί να φορτώσει.';
-      return;
-    }
-    text.textContent = 'Αναζήτηση θέσης…';
-    navigator.geolocation.getCurrentPosition(rememberAndLoad, () => {
-      text.textContent = 'Δεν δόθηκε άδεια τοποθεσίας. Μπορείς να δοκιμάσεις ξανά όποτε θες.';
-      button.hidden = false;
-    }, { timeout: 10000, maximumAge: 600000 });
-  };
-  button.addEventListener('click', ask);
-
-  let saved = null;
-  try { saved = JSON.parse(store.get(WEATHER_KEY) || 'null'); } catch { saved = null; }
-  if (saved && Number.isFinite(saved.lat) && Number.isFinite(saved.lon)) {
-    button.hidden = true;
-    void loadWeather(card, saved.lat, saved.lon);
-  } else if (navigator.permissions?.query) {
-    navigator.permissions.query({ name: 'geolocation' }).then((result) => {
-      if (result.state === 'granted') ask();
-    }).catch(() => {});
-  }
-  return card;
-}
-
-async function bootLiveSections() {
-  const root = document.querySelector('[data-enimerosi]');
-  const list = root?.querySelector('[data-enimerosi-list]');
-  if (!root || !list || root.querySelector('.enimerosi-live')) return;
-  const live = document.createElement('div');
-  live.className = 'enimerosi-live';
-  const menu = document.createElement('nav');
-  menu.className = 'enimerosi-menu';
-  menu.setAttribute('aria-label', 'Ενότητες Ροής');
-  for (const [id, label] of [['now', 'Τώρα'], ['important', 'Σημαντικά'], ['feed', 'Ροή'], ['upcoming', 'Επόμενα'], ['weather', 'Καιρός']]) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.dataset.feedMenu = id;
-    button.textContent = label;
-    menu.append(button);
-  }
-  const sections = document.createElement('div');
-  sections.className = 'enimerosi-sections';
-  const weather = weatherCard();
-  const selectorLabel = document.createElement('p');  selectorLabel.className = 'enimerosi-selector-label';  selectorLabel.textContent = 'Επιλογή ενότητας';  live.append(selectorLabel, menu, weather, sections);
-  const tools = root.querySelector('.enimerosi-tools');
-  if (tools) tools.before(live); else list.before(live);
-
-  menu.addEventListener('click', (event) => {
-    const button = event.target.closest('[data-feed-menu]');
-    if (!button) return;
-    const id = button.dataset.feedMenu;
-    root.dataset.open = 'true'; document.body.classList.add('enimerosi-lock'); const target = id === 'feed' ? (tools || list) : live.querySelector(`[data-feed-section="${id}"]`); requestAnimationFrame(() => target?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
-    target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  });
-  sections.addEventListener('click', (event) => {
-    const button = event.target.closest('[data-feed-jump]');
-    if (!button) return;
-    root.querySelector('[data-feed-group="all"]')?.click();
-    const search = root.querySelector('[data-feed-search]');
-    if (search && search.value) { search.value = ''; search.dispatchEvent(new Event('input', { bubbles: true })); }
-    const card = list.querySelector(`[data-post="${CSS.escape(button.dataset.feedJump)}"]`);
-    card?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    card?.querySelector('[data-like]')?.focus({ preventScroll: true });
-  });
-
-  try {
-    const response = await fetch('content/enimerosi/posts.json', { headers: { accept: 'application/json' } });
-    if (!response.ok) return;
-    const feed = await response.json();
-    if (!validateFeed(feed).ok) return;
-    const found = liveSections(feed.posts);
-    sections.replaceChildren(
-      sectionBlock('now', 'Τώρα', found.now, 'Τίποτα ζωντανό για τώρα.'),
-      sectionBlock('important', 'Σημαντικά', found.important, 'Δεν υπάρχουν σημαντικά τώρα.'),
-      sectionBlock('upcoming', 'Επόμενα', found.upcoming, 'Δεν υπάρχουν επόμενα ακόμη.'),
-    );
-  } catch { /* the feed itself already reports loading problems */ }
-}
-
-if (typeof document !== 'undefined') void bootLiveSections();

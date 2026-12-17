@@ -191,3 +191,7 @@ body.enimerosi-lock{overflow:hidden}
 
 /* Owner rule 2026-12-16: nothing Feed/Update related on the homepage on any screen: no section selection, no menu, no weather, no cards. Update opens only from its separate main tab/section as a full page alone. */
 .enimerosi:not([data-open]){display:none!important}
+
+/* The full news route needs a close control at every viewport width. */
+.enimerosi[data-open="true"] .enimerosi-close:not([hidden]){display:inline-flex;align-items:center}
+.enimerosi[data-open="true"] .enimerosi-open{display:none}

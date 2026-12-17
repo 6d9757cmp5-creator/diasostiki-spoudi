@@ -1,0 +1,23 @@
+.ekab-lesson { margin: 24px 0 32px; border: 1px solid var(--color-line,#d9dee7); border-radius: 16px; background: var(--color-surface,#fff); overflow: hidden; }
+.ekab-lesson__head { padding: 24px; background: var(--color-surface-soft,#f4f7fb); }
+.ekab-lesson__head h2 { margin: 0 0 8px; }
+.ekab-lesson__head p { margin: 0; color: var(--color-ink-muted,#5f6470); }
+.ekab-lesson__meta { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+.ekab-lesson__meta span { border:1px solid var(--color-line,#d9dee7); border-radius:999px; padding:6px 10px; font-size:14px; }
+.ekab-lesson__body { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(240px,.75fr); gap:24px; padding:24px; }
+.ekab-lesson__block { padding:18px 0; border-top:1px solid var(--color-line,#d9dee7); }
+.ekab-lesson__block:first-child { padding-top:0; border-top:0; }
+.ekab-lesson__block h3 { margin:0 0 8px; }
+.ekab-lesson__example { padding:14px; border-left:4px solid var(--color-info,#1b6fa8); background:var(--color-surface-soft,#f4f7fb); }
+.ekab-lesson__practice { display:grid; gap:10px; }
+.ekab-lesson__practice label { display:flex; gap:10px; align-items:flex-start; padding:12px; border:1px solid var(--color-line,#d9dee7); border-radius:8px; }
+.ekab-lesson__feedback { margin-top:14px; padding:14px; border-radius:10px; background:color-mix(in srgb,var(--color-success,#217a4b) 12%,transparent); }
+.ekab-lesson__feedback[hidden] { display:none; }
+.ekab-lesson__feedback.is-wrong { background:color-mix(in srgb,var(--color-warning,#9a6500) 14%,transparent); }
+.ekab-lesson__next { align-self:start; padding:18px; border:1px solid var(--color-line,#d9dee7); border-radius:12px; }
+.ekab-lesson__next[hidden] { display:none; }
+.ekab-lesson__next p { color:var(--color-ink-muted,#5f6470); }
+.ekab-lesson__action { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
+.ekab-lesson button { min-height:44px; border:0; border-radius:8px; padding:10px 16px; background:var(--color-action,#1769aa); color:var(--color-on-action,#fff); font-weight:700; cursor:pointer; }
+.ekab-lesson button.secondary { background:transparent; color:var(--color-action,#1769aa); border:1px solid currentColor; }
+@media (max-width:720px) { .ekab-lesson__body { display:block; padding:18px; } .ekab-lesson__next { margin-top:18px; } .ekab-lesson__head { padding:18px; } }

@@ -1,0 +1,54 @@
+/* ΕΚΑΒ Σπουδή — semantic design tokens (02 UI/UX). */
+:root {
+  --color-canvas: #fafafa;
+  --color-surface: #ffffff;
+  --color-surface-soft: #f4f7fb;
+  --color-ink: #1a1a1a;
+  --color-ink-muted: #5f6470;
+  --color-line: #d9dee7;
+  --color-action: #1769aa;
+  --color-action-strong: #0e4f82;
+  --color-on-action: #ffffff;
+  --color-focus: #1b6fa8;
+  --color-info: #1b6fa8;
+  --color-success: #217a4b;
+  --color-warning: #9a6500;
+  --color-danger: #b42318;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-surface: 16px;
+  --shadow-card: 0 2px 12px rgb(26 26 26 / 10%);
+}
+
+html[data-theme="dark"] {
+  --color-canvas: #0a0a0a;
+  --color-surface: #121212;
+  --color-surface-soft: #242a33;
+  --color-ink: #e5e5e5;
+  --color-ink-muted: #a4acb8;
+  --color-line: #303741;
+  --color-action: #7cc4f2;
+  --color-action-strong: #b5e0fa;
+  --color-on-action: #0a0a0a;
+  --color-focus: #7cc4f2;
+  --color-info: #7cc4f2;
+  --color-success: #82c99b;
+  --color-warning: #e5b85c;
+  --color-danger: #f2a5a5;
+}
+
+html { font-synthesis: none; }
+button, a, input, select, textarea { min-height: 44px; }
+:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}

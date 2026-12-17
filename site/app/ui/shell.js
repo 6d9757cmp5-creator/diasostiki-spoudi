@@ -1,6 +1,5 @@
 import {COMMUNITY_URL} from './services/community/telegram-link.mjs?v=1';
 import './app/ui/telegram-miniapp.js';
-import {BRAND, applyBranding} from './brand.mjs';
 /* Shared shell for the beta pages: top bar with search, side navigation (drawer on phones), theme.
    Reading progress uses the same keys as the course pages, so both views show the same chapters as read. */
 export const COURSES=[
@@ -50,14 +49,13 @@ const icon={
  cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
  lexicon:'<path d="M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2zM4 5v16M9 8h7M9 12h5"/>',
  menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
- news:'<path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 8h3v9a2 2 0 0 1-2 2M7 9h7M7 13h7M7 17h4"/>',
  close:'<path d="M6 6l12 12M18 6 6 18"/>',
  moon:'<path d="M20.5 14.5A8.7 8.7 0 0 1 9.5 3.5 8.8 8.8 0 1 0 20.5 14.5Z"/>',
  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'
 };
 export const svg=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${icon[n]}</svg>`;
 
-const NAV=[['index.html','home','Αρχική'],['index.html#enimerosi','news','Ενημέρωση'],['study.html','book','Μελέτη'],['practice.html','target','Εξάσκηση'],['tools.html','tools','Εργαλεία'],['progress-v6.html','chart','Εσύ']];
+const NAV=[['index.html','home','Αρχική'],['study.html','book','Μελέτη'],['practice.html','target','Εξάσκηση'],['tools.html','tools','Εργαλεία'],['progress-v6.html','chart','Εσύ']];
 // Pages that sit inside a section light up that section in the menu and the tab bar.
 const SECTION={'global-standard.html':'progress-v6.html','supplementary_practice.html':'practice.html','mentor-oral.html':'practice.html','mentor-airway.html':'practice.html','mentor-vitals.html':'practice.html','mentor-auscultation.html':'practice.html','mentor-equipment.html':'practice.html','mentor-handover.html':'practice.html','theory.html':'study.html','written_exam.html':'practice.html','exam_focus.html':'practice.html','study_map.html':'study.html','eoppep.html':'study.html','seminar-prep.html':'study.html','profession-law.html':'tools.html','mentor-library.html':'study.html','pdf-library.html':'study.html','eclass.html':'study.html','manual.html':'study.html','ui-tools/anatomy-3d/index.html':'tools.html','mentor-ecg.html':'practice.html','courses.html':'study.html','chapter.html':'study.html','saek.html':'study.html','saek-videos.html':'study.html','saek-images.html':'study.html',
  'saek-exams.html':'practice.html','practical_exam.html':'study.html',
@@ -117,16 +115,21 @@ const at=h=>/^(https?:|#|mailto:|tel:|data:)/.test(h)?h:new URL(String(h).replac
 const relPath=()=>location.pathname.startsWith(ROOT.pathname)?location.pathname.slice(ROOT.pathname.length)||'index.html':location.pathname.split('/').pop()||'index.html';
 
 export function shell(current,opts={}){
- applyBranding();
  applyTheme(store.get('ekab.theme.v1'));
  const here=relPath();
+ // Compatibility fallback while the static route tree is migrated to explicit HTML context.
+ // It writes internal route metadata only; visible navigation remains filename-based.
+ const routeKey=current||here.replace(/\.html$/,'').replace(/[^a-zA-Z0-9_-]+/g,'-')||'home';
+ document.documentElement.dataset.route=document.documentElement.dataset.route||routeKey;
+ document.documentElement.dataset.shell=opts.legacy?'legacy':'app';
+ document.documentElement.dataset.theme=document.documentElement.dataset.theme||currentTheme();
  const top=document.createElement('header');top.className='b-top';
  top.innerHTML=`<button class="b-icon b-menu" type="button" aria-label="Άνοιγμα μενού" aria-expanded="false" aria-controls="b-side">${svg('menu')}</button>
- <a class="b-brand" href="${at('index.html')}" aria-label="${BRAND.name}, αρχική"><img src="${at('media/icon.svg')}" alt=""><span data-brand-name>${BRAND.name}</span><small class="b-ver" hidden></small></a>
+ <a class="b-brand" href="${at('index.html')}" aria-label="ΕΚΑΒ Σπουδή, αρχική"><img src="${at('media/icon.svg')}" alt=""><span>ΕΚΑΒ Σπουδή</span><small class="b-ver" hidden></small></a>
  <div class="b-search" role="search">${svg('search')}<label class="sr-only" for="b-q">Αναζήτηση σε όλη την εφαρμογή</label>
   <input id="b-q" type="search" role="combobox" aria-autocomplete="list" placeholder="Αναζήτηση σε όλη την εφαρμογή" autocomplete="off" aria-controls="b-res" aria-expanded="false">
   <kbd class="b-kbd" aria-hidden="true">Ctrl K</kbd><button class="b-search-cancel" type="button">Άκυρο</button><ul class="b-results" id="b-res" role="listbox" hidden></ul></div>
- <div class="b-tools"><button class="b-icon b-search-btn" type="button" aria-label="Αναζήτηση">${svg('search')}</button><button class="b-icon" type="button" data-theme-toggle></button><a class="b-icon b-group" data-community href="${COMMUNITY_URL}" target="_blank" rel="noopener noreferrer" aria-label="Το κανάλι ${BRAND.name} στο Telegram" title="Κανάλι στο Telegram">${svg('chat')}</a></div>`;
+ <div class="b-tools"><button class="b-icon b-search-btn" type="button" aria-label="Αναζήτηση">${svg('search')}</button><button class="b-icon" type="button" data-theme-toggle></button><a class="b-icon b-group" data-community href="${COMMUNITY_URL}" target="_blank" rel="noopener noreferrer" aria-label="Το κανάλι ΕΚΑΒ Σπουδή στο Telegram" title="Κανάλι στο Telegram">${svg('chat')}</a></div>`;
  fetch(at('version.json'),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{const v=d&&/^\d+\.\d+\.\d+$/.test(d.version||'')?d.version:'';const el=top.querySelector('.b-ver');if(v&&el){el.textContent=v;el.title='Έκδοση '+v;el.hidden=false}}).catch(()=>{});
  const side=document.createElement('nav');side.className='b-side';side.id='b-side';side.setAttribute('aria-label','Κύριο μενού');
  const sec=current||((here==='theory.html'&&/mode=exam/.test(location.search))||(here==='seminar-prep.html'&&/section=practice/.test(location.search))?'practice.html':SECTION[here])||(/^saek-course-\d\d\.html$/.test(here)?'study.html':here);
@@ -136,14 +139,13 @@ export function shell(current,opts={}){
  // Inner pages: "‹ Parent" at the top left, as in iOS navigation bars.
  const PARENT={'global-standard.html':['progress-v6.html','Εσύ'],'saek-videos.html':['saek.html','ΣΑΕΚ'],'saek-images.html':['saek.html','ΣΑΕΚ'],'ui-tools/anatomy-3d/index.html':['tools.html','Εργαλεία'],'mentor-ecg.html':['practice.html?type=skills','Εξάσκηση'],'eoppep.html':['study.html','Μελέτη'],'theory.html':['eoppep.html','ΕΟΠΠΕΠ'],'practical_exam.html':['eoppep.html','ΕΟΠΠΕΠ'],'written_exam.html':['practice.html?type=eoppep','Εξάσκηση'],'exam_focus.html':['practice.html?type=eoppep','Εξάσκηση'],'supplementary_practice.html':['practice.html?type=eoppep','Εξάσκηση'],'mentor-oral.html':['practice.html?type=eoppep','Εξάσκηση'],'saek-exams.html':['practice.html?type=saek','Εξάσκηση'],'mentor-airway.html':['practice.html?type=skills','Εξάσκηση'],'mentor-vitals.html':['practice.html?type=skills','Εξάσκηση'],'mentor-auscultation.html':['practice.html?type=skills','Εξάσκηση'],'mentor-equipment.html':['practice.html?type=skills','Εξάσκηση'],'mentor-handover.html':['practice.html?type=skills','Εξάσκηση'],'study_map.html':['study.html?type=saek','Μελέτη']};
  let parent=PARENT[here]||(/^saek-course-\d\d\.html$/.test(here)?['saek.html','ΣΑΕΚ']:null)||(()=>{const s=SECTION[here]||current;const n=NAV.find(([h])=>h===s);return n?[n[0],n[2]]:null})();
- const isCur=href=>href.includes('#')?location.hash===href.slice(href.indexOf('#')):href===sec&&!location.hash;
- const item=([href,ic,label])=>`<a href="${at(href)}"${isCur(href)?' aria-current="page"':''}>${svg(ic)}${label}</a>`;
+ const item=([href,ic,label])=>`<a href="${at(href)}"${href===sec?' aria-current="page"':''}>${svg(ic)}${label}</a>`;
  side.innerHTML=NAV.map(item).join('')+
   `<div class="b-side-sub"><a href="${at('global-standard.html')}"${here==='global-standard.html'?' aria-current="page"':''}>${svg('globe')}Διεθνές πρότυπο</a><a href="${at('study-plan.html')}"${here==='study-plan.html'?' aria-current="page"':''}>${svg('cal')}Ημερολόγιο εξετάσεων</a><button type="button" class="b-side-btn" data-account-open>${svg('user')}Λογαριασμός</button></div>`+
   '';
  // Phone: the five sections as a tab bar at the bottom, within reach of the thumb.
  const tabs=document.createElement('nav');tabs.className='b-tabbar';tabs.setAttribute('aria-label','Ενότητες');
- tabs.innerHTML=NAV.map(([href,ic,label])=>`<a href="${at(href)}"${isCur(href)?' aria-current="page"':''}>${svg(ic)}<span>${label}</span></a>`).join('');
+ tabs.innerHTML=NAV.map(([href,ic,label])=>`<a href="${at(href)}"${href===sec?' aria-current="page"':''}>${svg(ic)}<span>${label}</span></a>`).join('');
  const backdrop=document.createElement('button');backdrop.type='button';backdrop.className='b-backdrop';backdrop.tabIndex=-1;backdrop.setAttribute('aria-label','Κλείσιμο μενού');
 
  if(here==='theory.html'&&/mode=exam/.test(location.search))parent=['practice.html?type=eoppep','Εξάσκηση'];

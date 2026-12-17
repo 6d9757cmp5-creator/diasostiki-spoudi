@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "crosswalkVersion": "2026.12.17-preflight",
+  "relations": ["exact", "partial", "broader", "narrower", "supports", "extends", "illustrates", "not_equivalent"],
+  "items": [
+    { "id": "cw_saek_01_01", "kind": "curriculum_unit", "sourceId": "saek-01-1", "sourcePath": "site/tools/ci/academic-master-blueprint-2026-12-15.json", "targetType": "learning_outcome", "targetId": "saek-A-Α05", "relation": "partial", "authority": "existing_candidate_mapping", "status": "needs_review", "jurisdiction": "GR", "locator": "academic blueprint record saek-01-1", "reviewer": null },
+    { "id": "cw_eoppep_questions", "kind": "assessment_pool", "sourceId": "eoppep-questions", "sourcePath": "site/content/eoppep/priority-questions.json", "targetType": "projection", "targetId": "projection_eoppep", "relation": "supports", "authority": "formative_preparation", "status": "needs_source_review", "jurisdiction": "GR", "locator": "canonical content file", "reviewer": null },
+    { "id": "cw_global_structure", "kind": "international_structure", "sourceId": "global-standard", "sourcePath": "site/global-standard/global-standard.json", "targetType": "benchmark", "targetId": "international_named_benchmark_pending", "relation": "not_equivalent", "authority": "derived_structure", "status": "blocked_until_named_issuer", "jurisdiction": "pending", "locator": "levels and guide structures", "reviewer": null },
+    { "id": "cw_practical_stations", "kind": "practical_station_pool", "sourceId": "practical-stations", "sourcePath": "site/tools/exam-sim/practical.json", "targetType": "competency", "targetId": "competency_practical_pending", "relation": "supports", "authority": "simulation", "status": "needs_review", "jurisdiction": "GR", "locator": "canonical station records", "reviewer": null }
+  ]
+}

@@ -1,0 +1,37 @@
+/* First vertical slice: entry → route → diagnostic → plan → lesson → check → offline. */
+.ekab-journey { margin: 24px 0 32px; }
+.ekab-journey__header { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; margin-bottom: 16px; }
+.ekab-journey__header h2 { margin: 0 0 6px; }
+.ekab-journey__header p { margin: 0; color: var(--color-ink-muted, #5f6470); }
+.ekab-sync { border: 1px solid var(--color-line, #d9dee7); border-radius: 999px; padding: 6px 12px; color: var(--color-ink-muted, #5f6470); white-space: nowrap; }
+.ekab-sync[data-state="saved"] { color: var(--color-success, #217a4b); }
+.ekab-sync[data-state="offline"] { color: var(--color-warning, #9a6500); }
+.ekab-route-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.ekab-route-card { display: flex; flex-direction: column; gap: 8px; min-height: 142px; padding: 18px; border: 1px solid var(--color-line, #d9dee7); border-radius: 12px; background: var(--color-surface, #fff); color: inherit; text-decoration: none; box-shadow: var(--shadow-card, 0 2px 12px rgb(26 26 26 / 10%)); }
+.ekab-route-card:hover, .ekab-route-card:focus-visible { border-color: var(--color-action, #1769aa); }
+.ekab-route-card strong { font-size: 18px; }
+.ekab-route-card small { color: var(--color-ink-muted, #5f6470); line-height: 1.45; }
+.ekab-route-card[data-status="locked"] { background: var(--color-surface-soft, #f4f7fb); }
+.ekab-route-card__status { margin-top: auto; font-size: 14px; color: var(--color-info, #1b6fa8); }
+.ekab-route-card[data-status="locked"] .ekab-route-card__status { color: var(--color-ink-muted, #5f6470); }
+.ekab-diagnostic { margin-top: 20px; padding: 20px; border: 1px solid var(--color-line, #d9dee7); border-radius: 16px; background: var(--color-surface-soft, #f4f7fb); }
+.ekab-diagnostic[hidden] { display: none; }
+.ekab-diagnostic h3 { margin-top: 0; }
+.ekab-diagnostic__progress { color: var(--color-ink-muted, #5f6470); }
+.ekab-diagnostic__choices { display: grid; gap: 8px; margin: 16px 0; }
+.ekab-diagnostic__choices label { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--color-line, #d9dee7); border-radius: 8px; background: var(--color-surface, #fff); }
+.ekab-plan { margin-top: 20px; padding: 20px; border: 1px solid var(--color-line, #d9dee7); border-radius: 16px; background: var(--color-surface, #fff); }
+.ekab-plan[hidden] { display: none; }
+.ekab-plan__items { display: grid; gap: 10px; margin: 16px 0; }
+.ekab-plan__item { display: flex; justify-content: space-between; gap: 16px; align-items: center; padding: 12px 0; border-top: 1px solid var(--color-line, #d9dee7); }
+.ekab-plan__item small { color: var(--color-ink-muted, #5f6470); }
+.ekab-journey button { border: 0; border-radius: 8px; padding: 10px 16px; background: var(--color-action, #1769aa); color: var(--color-on-action, #fff); font-weight: 700; cursor: pointer; }
+.ekab-journey button.ekab-secondary { background: transparent; color: var(--color-action, #1769aa); border: 1px solid currentColor; }
+@media (max-width: 900px) { .ekab-route-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 720px) {
+  .ekab-journey__header { display: block; }
+  .ekab-sync { display: inline-block; margin-top: 12px; }
+  .ekab-route-grid { grid-template-columns: 1fr; }
+  .ekab-route-card { min-height: 0; }
+  .ekab-plan__item { display: block; }
+}

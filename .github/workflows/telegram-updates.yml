@@ -36,7 +36,7 @@ on:
       mode:
         description: What to send
         type: choice
-        options: [check, test-message, quiz, tip, release, content, enimerosi, enimerosi-digest, commands, webhook, make-admin, describe-topics, setup, weekly]
+        options: [check, test-message, quiz, tip, release, content, enimerosi, enimerosi-digest, commands, webhook, make-admin, describe-topics, setup, weekly, contacts]
         default: check
       user_id:
         description: Telegram user_id for make-admin mode (send /myid to @ekab_spoudi_bot to get it)
@@ -137,7 +137,7 @@ jobs:
           # setup (group photo, description, icons, "Start here", invite links) and weekly (hand-written
           # posts of week-posts.json) live in setup.mjs; everything else in post.mjs.
           script=post.mjs
-          case "$mode" in setup|weekly) script=setup.mjs ;; esac
+          case "$mode" in setup|weekly|contacts) script=setup.mjs ;; esac
           # Record the mode before posting, so state can still be saved if posting fails part-way.
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
           if [ "$DRY" = "true" ]; then

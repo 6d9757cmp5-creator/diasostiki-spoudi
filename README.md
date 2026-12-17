@@ -220,6 +220,10 @@
 
 <p align="center"><picture><source media="(prefers-color-scheme: light) and (max-width: 700px)" srcset=".github/brand/architecture-flow-narrow-light.svg" /><source media="(prefers-color-scheme: light)" srcset=".github/brand/architecture-flow-light.svg" /><source media="(max-width: 700px)" srcset=".github/brand/architecture-flow-narrow.svg" /><img src=".github/brand/architecture-flow.svg" width="100%" alt="Πηγές → Έλεγχος → Ύλη → Εφαρμογή → Πύλες ελέγχου → Δημοσίευση → Χρήστης" /></picture></p>
 
+## Επικοινωνία
+
+Επικοινωνία · <a href="mailto:diasostikii+info@gmail.com">diasostikii+info@gmail.com</a><br>Υποστήριξη · <a href="mailto:diasostikii+support@gmail.com">diasostikii+support@gmail.com</a>
+
 ## Κοινότητα
 
 <p align="center"><a href="https://6d9757cmp5-creator.github.io/diasostiki-spoudi/"><picture><source media="(prefers-color-scheme: light)" srcset=".github/brand/radio-light.svg" /><img src=".github/brand/radio.svg" width="560" alt="Ασύρματος: κράτα πατημένο και μίλα με άλλους χρήστες, δωρεάν" /></picture></a></p>

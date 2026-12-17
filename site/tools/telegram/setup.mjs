@@ -21,9 +21,8 @@ export const SITE = 'https://6d9757cmp5-creator.github.io/diasostiki-spoudi/';
 
 export const TITLE = 'Διασωστική Σπουδή';
 
-export const DESCRIPTION = 'Διασωστική Σπουδή · Διασώστες, ΣΑΕΚ, ΕΟΠΠΕΠ\n' +
-  '📰 Ενημέρωση · 📣 Ανακοινώσεις · 🎯 Καθημερινή Πρόκληση · 🙋 Απορίες · 💬 Γενικά\n' +
-  `Δωρεάν, χωρίς διαφημίσεις. Εφαρμογή: ${SITE}`;
+const CONTACTS = 'Επικοινωνία · diasostikii+info@gmail.com\nΥποστήριξη · diasostikii+support@gmail.com';
+export const DESCRIPTION = `Διασωστική Σπουδή · Διασώστες, ΣΑΕΚ, ΕΟΠΠΕΠ\nΔωρεάν, χωρίς διαφημίσεις. Εφαρμογή: ${SITE}\n${CONTACTS}`;
 
 export const TAGS = Object.freeze(['συμβουλή', 'κουίζ', 'όρος', 'οδηγός', 'νέα', 'χαλαρά']);
 export const tag = (name, group = 'ekab_spoudi') => `#${name}@${group}`;
@@ -386,7 +385,7 @@ function api(token) {
 async function main() {
   const [mode] = process.argv.slice(2).filter(a => !a.startsWith('--'));
   const dry = process.argv.includes('--dry-run');
-  if (!['setup', 'weekly'].includes(mode)) { console.error('Usage: node tools/telegram/setup.mjs <setup|weekly> [--dry-run]'); process.exit(2); }
+  if (!['setup', 'weekly', 'contacts'].includes(mode)) { console.error('Usage: node tools/telegram/setup.mjs <setup|weekly> [--dry-run]'); process.exit(2); }
   const file = f => JSON.parse(readFileSync(join(ROOT, ...f.split('/')), 'utf8'));
   const token = process.env.TELEGRAM_BOT_TOKEN, chat = process.env.TELEGRAM_CHANNEL;
   const live = Boolean(token && chat) && !dry;
@@ -399,6 +398,18 @@ async function main() {
     try { const out = await run(); console.log(oneLine(`${what}: OK${out ? ' · ' + out : ''}`)); }
     catch (e) { console.log(oneLine(`${what}: ΔΕΝ έγινε · ${e.message}`)); if (mode === 'weekly') weeklyFailed = true; }
   };
+
+  if (mode === 'contacts') {
+    if (dry) return console.log(DESCRIPTION);
+    if (!live) throw new Error('Missing Telegram configuration');
+    const current = await call('getChat', { chat_id: chat });
+    const before = current.description || '';
+    const description = before.includes(CONTACTS) ? before : [before || DESCRIPTION.split(CONTACTS)[0].trim(), CONTACTS].join('\n');
+    if (description !== before) await call('setChatDescription', { chat_id: chat, description });
+    const updated = await call('getChat', { chat_id: chat });
+    if (!updated.description?.includes(CONTACTS)) throw new Error('Contact verification failed');
+    return console.log('Verified contact addresses in Telegram description');
+  }
 
   if (mode === 'weekly') {
     const posts = file('tools/telegram/week-posts.json').posts;

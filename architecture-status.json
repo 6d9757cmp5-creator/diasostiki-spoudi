@@ -1,14 +1,14 @@
 {
   "schemaVersion": 4,
-  "checkedAt": "2026-12-17T02:36:46.198Z",
+  "checkedAt": "2026-12-17T08:29:38.916Z",
   "routeCounts": {
-    "ok": 91,
-    "error": 1,
+    "ok": 92,
+    "error": 0,
     "unverified": 0
   },
   "inventoryVerified": true,
   "grading": {
-    "checkedAt": "2026-12-16T20:43:13.187Z",
+    "checkedAt": "2026-12-17T03:01:21.930Z",
     "sections": {
       "saek": "available",
       "eoppep": "available",
@@ -55,7 +55,7 @@
     },
     "sourceScan": {
       "conclusion": "success",
-      "at": "2026-12-16T18:49:47.000Z"
+      "at": "2026-12-17T08:29:08.000Z"
     }
   }
 }

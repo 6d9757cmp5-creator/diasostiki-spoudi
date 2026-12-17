@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updatedAt": "2026-12-16",
+  "updatedAt": "2026-12-17",
   "description": "Ειδησεογραφική στήλη: μόνο ειδήσεις από επίσημες πηγές Ελλάδας και διεθνείς οργανισμούς. Όχι καθημερινή ύλη.",
   "topics": [
     "ΚΑΡΠΑ/ΑΕΑ",
@@ -92,108 +92,6 @@
     "Δημόσια υγεία",
     "Επιδημίες / λοιμώξεις",
     "Κοινότητα / ομάδα Telegram"
-  ],
-  "sources": [
-    {
-      "name": "ΕΚΑΒ",
-      "domain": "ekab.gr"
-    },
-    {
-      "name": "ΣΑΕΚ / Υπουργείο Παιδείας",
-      "domain": "minedu.gov.gr"
-    },
-    {
-      "name": "ΕΟΠΠΕΠ",
-      "domain": "eoppep.gr"
-    },
-    {
-      "name": "Υπουργείο Υγείας",
-      "domain": "moh.gov.gr"
-    },
-    {
-      "name": "ΕΟΔΥ",
-      "domain": "eody.gov.gr"
-    },
-    {
-      "name": "ΕΟΦ",
-      "domain": "eof.gr"
-    },
-    {
-      "name": "ERC",
-      "domain": "erc.edu"
-    },
-    {
-      "name": "AHA",
-      "domain": "heart.org"
-    },
-    {
-      "name": "ILCOR",
-      "domain": "ilcor.org"
-    },
-    {
-      "name": "WHO",
-      "domain": "who.int"
-    },
-    {
-      "name": "EUSEM",
-      "domain": "eusem.org"
-    },
-    {
-      "name": "NAEMT / PHTLS",
-      "domain": "naemt.org"
-    },
-    {
-      "name": "ITLS",
-      "domain": "itls.org"
-    },
-    {
-      "name": "Resuscitation Council UK",
-      "domain": "resus.org.uk"
-    },
-    {
-      "name": "IFRC",
-      "domain": "ifrc.org"
-    },
-    {
-      "name": "ECDC",
-      "domain": "ecdc.europa.eu"
-    },
-    {
-      "name": "EMA",
-      "domain": "ema.europa.eu"
-    },
-    {
-      "name": "Πολιτική Προστασία ΕΕ",
-      "domain": "ec.europa.eu"
-    },
-    {
-      "name": "ΑΣΕΠ",
-      "url": "https://www.asep.gr/"
-    },
-    {
-      "name": "112",
-      "url": "https://www.civilprotection.gr/"
-    },
-    {
-      "name": "Πολιτική Προστασία",
-      "url": "https://www.civilprotection.gr/"
-    },
-    {
-      "name": "Πυροσβεστική",
-      "url": "https://www.fireservice.gr/"
-    },
-    {
-      "name": "ΕΟΠΥΥ",
-      "url": "https://www.eopyy.gov.gr/"
-    },
-    {
-      "name": "ΔΥΠΑ",
-      "url": "https://www.dypa.gov.gr/"
-    },
-    {
-      "name": "ΕΜΥ",
-      "url": "http://www.emy.gr/"
-    }
   ],
   "posts": [
     {
@@ -571,7 +469,11 @@
         "url": "https://www.moh.gov.gr/articles/ministry/grafeio-typoy/press-releases/15009-shmeia-omilias-toy-ypoyrgoy-ygeias-adwni-gewrgiadh-sthn-paroysiash-toy-biblioy-toy-giwrgoy-soyrla-ston-bolo"
       },
       "importance": "high",
-      "telegram": true
+      "telegram": true,
+      "detail": {
+        "label": "Πηγή",
+        "value": "Δελτίο Υπ. Υγείας 01/12/2026 · τελετή 30/11/2026"
+      }
     },
     {
       "id": "ekab-era-oloklirosi-2026",
@@ -714,7 +616,7 @@
       "topic": "Μαζικές απώλειες",
       "kind": "news",
       "title": "Σερβία: ενεργοποίηση Μηχανισμού Πολιτικής Προστασίας ΕΕ μετά την έκρηξη στο Μπάριτς",
-      "text": "Μετά την έκρηξη στο εργοστάσιο εκρηκτικών στο Μπάριτς, η Σερβία ενεργοποίησε τον Μηχανισμό Πολιτικής Προστασίας της ΕΕ. Κράτη μέλη μπορούν να στείλουν εμπειρογνώμονες και κινητά εργαστήρια για έλεγχο αέρα, νερού και εδάφους, σύμφωνα με την {source}.",
+      "text": "Ενημέρωση 17/12: οι πρώτες ευρωπαϊκές ομάδες έφτασαν στη Σερβία στις 16 Δεκεμβρίου 2026 — μονάδες CBRN από Ιταλία και Ρουμανία και ομάδα δειγματοληψίας από Σλοβενία, με κινητά εργαστήρια. Θα ελέγξουν αέρα, νερό και έδαφος μετά την έκρηξη στο Μπάριτς, σύμφωνα με την {source}.",
       "publishedAt": "2026-12-16",
       "source": {
         "name": "Αντιπροσωπεία της ΕΕ στη Σερβία",
@@ -725,11 +627,11 @@
         "url": "https://europa.rs/serbia-activates-the-eu-civil-protection-mechanism/?lang=en"
       },
       "detail": {
-        "label": "Ενεργοποίηση 15 Δεκεμβρίου 2026",
-        "value": "Εμπειρογνώμονες και κινητά εργαστήρια · επίσκεψη von der Leyen στο Βελιγράδι 17/12"
+        "label": "Άφιξη ομάδων 16 Δεκεμβρίου",
+        "value": "Ιταλία, Ρουμανία, Σλοβενία · κινητά εργαστήρια CBRN"
       },
       "importance": "high",
-      "telegram": true
+      "telegram": false
     },
     {
       "id": "rcuk-cpqr-football-2026",
@@ -774,6 +676,234 @@
       },
       "importance": "high",
       "telegram": true
+    },
+    {
+      "id": "asep-5k2023-dikaiologitika-2026",
+      "topic": "Προσλήψεις / ΑΣΕΠ",
+      "kind": "news",
+      "title": "ΑΣΕΠ 5Κ/2023: δικαιολογητικά ΔΕ έως 23 Δεκεμβρίου στις 14:00",
+      "text": "Το ΑΣΕΠ καλεί υποψηφίους ΔΕ της 5Κ/2023 που είναι στον πίνακα κλήσης να υποβάλουν ηλεκτρονικά δικαιολογητικά έως Τετάρτη 23 Δεκεμβρίου 2026, 14:00. Η 5Κ/2023 αφορά φορείς του Υπουργείου Υγείας, μεταξύ αυτών θέσεις ΔΕ Πληρωμάτων Ασθενοφόρων του ΕΚΑΒ. Ελέγξτε τον αριθμό μητρώου σας στον πίνακα της {source}· η εκπρόθεσμη υποβολή αποκλείει.",
+      "publishedAt": "2026-12-09",
+      "source": {
+        "name": "ΑΣΕΠ",
+        "url": "https://info.asep.gr/node/80600"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://info.asep.gr/node/80600"
+      },
+      "detail": {
+        "label": "Προθεσμία",
+        "value": "Τετάρτη 23 Δεκεμβρίου 2026, 14:00 · ηλεκτρονικά"
+      },
+      "importance": "high",
+      "telegram": false,
+      "pinReason": "deadline",
+      "deadline": "2026-12-23"
+    },
+    {
+      "id": "saek-stegastiko-dikaiologitika-2026",
+      "topic": "Μισθοδοσία / επιδόματα",
+      "kind": "news",
+      "title": "Στεγαστικό επίδομα ΣΑΕΚ: δικαιολογητικά στη σχολή έως 21 Δεκεμβρίου",
+      "text": "Οι καταρτιζόμενοι δημόσιων ΣΑΕΚ με πρωτοκολλημένη αίτηση στεγαστικού επιδόματος 2025–2026 προσκομίζουν τα εκκρεμή δικαιολογητικά και την εκτυπωμένη αίτηση στη ΣΑΕΚ φοίτησής τους έως Δευτέρα 21 Δεκεμβρίου 2026. Οι ηλεκτρονικές αιτήσεις έχουν κλείσει· αίτηση χωρίς τα απαραίτητα δικαιολογητικά δεν αξιολογείται, σύμφωνα με το {source}.",
+      "publishedAt": "2026-12-11",
+      "source": {
+        "name": "ΥΠΑΙΘΑ",
+        "url": "https://stegastiko.minedu.gov.gr"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://stegastiko.minedu.gov.gr"
+      },
+      "detail": {
+        "label": "Έως Δευτέρα 21 Δεκεμβρίου 2026",
+        "value": "Στη δημόσια ΣΑΕΚ φοίτησης, με εκτυπωμένη αίτηση"
+      },
+      "importance": "high",
+      "telegram": false,
+      "pinReason": "deadline",
+      "deadline": "2026-12-21"
+    },
+    {
+      "id": "mypraktiki-saek-2026",
+      "topic": "Πρακτική άσκηση",
+      "kind": "news",
+      "title": "myPraktiki: θέσεις πρακτικής δημόσιων ΣΑΕΚ σε ενιαία πλατφόρμα",
+      "text": "Το ΥΠΑΙΘΑ έθεσε σε πιλοτική λειτουργία το myPraktiki, όπου καταρτιζόμενοι δημόσιων ΣΑΕΚ όλων των εξαμήνων αναζητούν θέση πρακτικής άσκησης και υποβάλλουν βιογραφικό με κωδικούς Taxisnet. Οι εργοδότες δημοσιεύουν θέσεις στην ίδια πλατφόρμα· η εύρεση θέσης χρειάζεται συμφωνία με τον εργοδότη, σύμφωνα με το {source}.",
+      "publishedAt": "2026-12-14",
+      "source": {
+        "name": "ΥΠΑΙΘΑ",
+        "url": "https://mypraktiki.it.minedu.gov.gr/"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://mypraktiki.it.minedu.gov.gr/"
+      },
+      "detail": {
+        "label": "Πρόσβαση",
+        "value": "Με κωδικούς Taxisnet · μόνο δημόσιες ΣΑΕΚ, πιλοτικά"
+      },
+      "importance": "high",
+      "telegram": false
+    },
+    {
+      "id": "pyrosvestiki-enaeria-44-2026",
+      "topic": "Προσλήψεις / ΑΣΕΠ",
+      "kind": "news",
+      "title": "Πυροσβεστική: 44 θέσεις εναερίων μέσων, αιτήσεις 21 Δεκεμβρίου – 8 Ιανουαρίου",
+      "text": "Το Πυροσβεστικό Σώμα προκηρύσσει 44 θέσεις Ειδικών Καθηκόντων εναερίων μέσων: 20 χειριστές ελικοπτέρων, 7 χειριστές αεροπλάνων και 17 μηχανικούς. Οι ηλεκτρονικές αιτήσεις υποβάλλονται από 21 Δεκεμβρίου 2026 έως 8 Ιανουαρίου 2027, σύμφωνα με την προκήρυξη της {source}.",
+      "publishedAt": "2026-12-14",
+      "source": {
+        "name": "Πυροσβεστικό Σώμα",
+        "url": "https://www.fireservice.gr/proslipseis-eidikwn-kathikontwn-enaeriwn-meswn/%cf%80%cf%81%ce%bf%ce%ba%ce%ae%cf%81%cf%85%ce%be%ce%b7-%ce%b4%ce%b9%ce%b1%ce%b3%cf%89%ce%bd%ce%b9%cf%83%ce%bc%ce%bf%cf%8d-%cf%80%cf%81%cf%8c%cf%83%ce%bb%ce%b7%cf%88%ce%b7%cf%82-%cf%83%ce%b1%cf%81-9480/"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.fireservice.gr/proslipseis-eidikwn-kathikontwn-enaeriwn-meswn/%cf%80%cf%81%ce%bf%ce%ba%ce%ae%cf%81%cf%85%ce%be%ce%b7-%ce%b4%ce%b9%ce%b1%ce%b3%cf%89%ce%bd%ce%b9%cf%83%ce%bc%ce%bf%cf%8d-%cf%80%cf%81%cf%8c%cf%83%ce%bb%ce%b7%cf%88%ce%b7%cf%82-%cf%83%ce%b1%cf%81-9480/"
+      },
+      "detail": {
+        "label": "Αιτήσεις",
+        "value": "21 Δεκεμβρίου 2026 – 8 Ιανουαρίου 2027, ηλεκτρονικά"
+      },
+      "importance": "high",
+      "telegram": false,
+      "deadline": "2027-01-08",
+      "pinReason": "deadline"
+    },
+    {
+      "id": "jiacra-v-2026",
+      "topic": "Επιδημίες / λοιμώξεις",
+      "kind": "news",
+      "title": "JIACRA V: η μείωση αντιβιοτικών συνδέεται με χαμηλότερη αντοχή, η χρήση ξανανέβηκε",
+      "text": "ECDC, EFSA και EMA δημοσίευσαν στις 15 Δεκεμβρίου 2026 την έκθεση JIACRA V για αντιμικροβιακά και μικροβιακή αντοχή στην ΕΕ. Η κατανάλωση στα ζώα παραγωγής τροφίμων έπεσε 45% το 2015–2024, αλλά το 2022–2024 αυξήθηκε περίπου 6% σε ανθρώπους και ζώα. Οι φορείς ζητούν πρόληψη λοιμώξεων και υπεύθυνη συνταγογράφηση, σύμφωνα με το {source}.",
+      "publishedAt": "2026-12-15",
+      "source": {
+        "name": "ECDC",
+        "url": "https://www.ecdc.europa.eu/en/news-events/multi-agency-report-emphasises-need-sustained-action-antimicrobial-use-tackle"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.ecdc.europa.eu/en/news-events/multi-agency-report-emphasises-need-sustained-action-antimicrobial-use-tackle"
+      },
+      "detail": {
+        "label": "Δεδομένα",
+        "value": "2022–2024 · τάσεις 2014–2024 σε ΕΕ/ΕΟΧ"
+      },
+      "importance": "normal",
+      "telegram": false
+    },
+    {
+      "id": "who-toolkit-via-gynaikon-2026",
+      "topic": "Ψυχιατρικά επείγοντα",
+      "kind": "news",
+      "title": "ΠΟΥ Ευρώπης: εργαλειοθήκη για επαγγελματίες υγείας όταν ασθενής αποκαλύπτει βία",
+      "text": "Το Περιφερειακό Γραφείο Ευρώπης του ΠΟΥ παρουσίασε στις 16 Δεκεμβρίου 2026 εργαλειοθήκη για επαγγελματίες υγείας: πώς ρωτούν για βία, στηρίζουν επιζώντες και τους παραπέμπουν για περαιτέρω βοήθεια. Αφορά και επαγγελματίες πρώτης επαφής, σύμφωνα με τον {source}.",
+      "publishedAt": "2026-12-16",
+      "source": {
+        "name": "ΠΟΥ Ευρώπης",
+        "url": "https://www.who.int/europe/news/item/16-12-2026-what-do-you-do-when-a-patient-in-your-care-discloses-violence"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.who.int/europe/news/item/16-12-2026-what-do-you-do-when-a-patient-in-your-care-discloses-violence"
+      },
+      "detail": {
+        "label": "Υλικό",
+        "value": "Καθοδήγηση βήμα προς βήμα και πόροι σε 11 γλώσσες"
+      },
+      "importance": "normal",
+      "telegram": false
+    },
+    {
+      "id": "who-ebola-kongo-2026",
+      "topic": "Επιδημίες / λοιμώξεις",
+      "kind": "news",
+      "title": "ΠΟΥ για Έμπολα στο Κονγκό: η μετάδοση διακόπηκε σε τέσσερις επαρχίες χωρίς βία",
+      "text": "Στην ενημέρωση της 16ης Δεκεμβρίου 2026, ο Γενικός Διευθυντής του ΠΟΥ ανέφερε ότι η μετάδοση του Έμπολα Bundibugyo διακόπηκε στις τέσσερις επαρχίες της ΛΔ Κονγκό χωρίς βία, ενώ συνεχίζεται όπου υπάρχουν συγκρούσεις. Δοκιμές εμβολίων και θεραπειών έχουν πάνω από 3.000 συμμετέχοντες, σύμφωνα με τον {source}.",
+      "publishedAt": "2026-12-16",
+      "source": {
+        "name": "ΠΟΥ",
+        "url": "https://www.who.int/news-room/speeches/item/who-director-general-s-opening-remarks-at-the-acanu-media-briefing---16-december-2026"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.who.int/news-room/speeches/item/who-director-general-s-opening-remarks-at-the-acanu-media-briefing---16-december-2026"
+      },
+      "detail": {
+        "label": "Ενημέρωση",
+        "value": "16 Δεκεμβρίου 2026 · η επιδημία παραμένει PHEIC"
+      },
+      "importance": "normal",
+      "telegram": false
+    },
+    {
+      "id": "eody-anapnefstikes-2026-w50",
+      "topic": "ΕΟΔΥ",
+      "kind": "news",
+      "title": "ΕΟΔΥ εβδομάδα 50: 455 εισαγωγές γρίπης, σημαντική άνοδος και στην COVID-19",
+      "text": "Στην έκθεση της 17ης Δεκεμβρίου 2026 για την εβδομάδα 50 (7–13 Δεκεμβρίου), ο {source} κατέγραψε 455 νέες εισαγωγές γρίπης έναντι 178, με 11 νέα σοβαρά κρούσματα σε ΜΕΘ και τέσσερις νέους θανάτους. Οι εισαγωγές COVID-19 έφτασαν τις 372 έναντι 265. Ο ΕΟΔΥ συστήνει εμβολιασμό σε όσους πληρούν τις προϋποθέσεις.",
+      "publishedAt": "2026-12-17",
+      "source": {
+        "name": "ΕΟΔΥ",
+        "url": "https://eody.gov.gr/images/%CE%95%CE%9A%CE%98%CE%95%CE%A3%CE%97_%CE%95%CE%9D%CE%99%CE%91%CE%99%CE%91%CE%A3_%CE%95%CE%A0%CE%99%CE%A4%CE%97%CE%A1%CE%97%CE%A3%CE%97%CE%A3_%CE%91%CE%9D%CE%91%CE%A0%CE%9D%CE%95%CE%A5%CE%A3%CE%A4%CE%99%CE%9A%CE%A9%CE%9D_%CE%99%CE%A9%CE%9D_WEEK_50_2026_copy.pdf"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://eody.gov.gr/images/%CE%95%CE%9A%CE%98%CE%95%CE%A3%CE%97_%CE%95%CE%9D%CE%99%CE%91%CE%99%CE%91%CE%A3_%CE%95%CE%A0%CE%99%CE%A4%CE%97%CE%A1%CE%97%CE%A3%CE%97%CE%A3_%CE%91%CE%9D%CE%91%CE%A0%CE%9D%CE%95%CE%A5%CE%A3%CE%A4%CE%99%CE%9A%CE%A9%CE%9D_%CE%99%CE%A9%CE%9D_WEEK_50_2026_copy.pdf"
+      },
+      "detail": {
+        "label": "Εβδομάδα 50/2026",
+        "value": "7–13 Δεκεμβρίου · σύνολο περιόδου: 41 ΜΕΘ, 12 θάνατοι γρίπης"
+      },
+      "importance": "high",
+      "telegram": false
+    },
+    {
+      "id": "eof-centrum-kids-gummies-2026",
+      "topic": "Φάρμακα",
+      "kind": "news",
+      "title": "ΕΟΦ: απαγόρευση κυκλοφορίας για το CENTRUM KIDS GUMMIES φράουλα–βατόμουρο",
+      "text": "Με απόφαση της 15ης Δεκεμβρίου 2026 (αρ. πρωτ. 140952), ο {source} απαγορεύει την κυκλοφορία του συμπληρώματος διατροφής CENTRUM KIDS GUMMIES με γεύση φράουλα και βατόμουρο της Haleon Ελλάς, καθώς η γνωστοποίηση 11322/29-01-2024 κρίθηκε άκυρη. Η απαγόρευση αφορά το προϊόν με τη συγκεκριμένη γνωστοποίηση, ανεξαρτήτως παρτίδας.",
+      "publishedAt": "2026-12-15",
+      "source": {
+        "name": "ΕΟΦ",
+        "url": "https://www.eof.gr/en/%ce%b1%cf%80%ce%b1%ce%b3%cf%8c%cf%81%ce%b5%cf%85%cf%83%ce%b7-%ce%ba%cf%85%ce%ba%ce%bb%ce%bf%cf%86%ce%bf%cf%81%ce%af%ce%b1%cf%82-%cf%84%ce%bf%cf%85-%cf%80%cf%81%ce%bf%cf%8a%cf%8c%ce%bd%cf%84%ce%bf-5/"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.eof.gr/en/%ce%b1%cf%80%ce%b1%ce%b3%cf%8c%cf%81%ce%b5%cf%85%cf%83%ce%b7-%ce%ba%cf%85%ce%ba%ce%bb%ce%bf%cf%86%ce%bf%cf%81%ce%af%ce%b1%cf%82-%cf%84%ce%bf%cf%80%cf%81%ce%bf%cf%8a%cf%8c%ce%bd%cf%84%ce%bf-5/"
+      },
+      "detail": {
+        "label": "Απόφαση 140952",
+        "value": "15 Δεκεμβρίου 2026 · γνωστοποίηση 11322/29-01-2024"
+      },
+      "importance": "normal",
+      "telegram": false
+    },
+    {
+      "action": {
+        "label": "Πάμε",
+        "url": "https://info.asep.gr/node/80663"
+      },
+      "deadline": "2027-01-20",
+      "detail": {
+        "label": "Προθεσμία",
+        "value": "Αιτήσεις 30 Δεκεμβρίου 2026, 08:00 – 20 Ιανουαρίου 2027, 14:00 · ηλεκτρονικά στο ΑΣΕΠ"
+      },
+      "id": "asep-8k2026-amea-2026",
+      "importance": "high",
+      "kind": "news",
+      "pinReason": "deadline",
+      "publishedAt": "2026-12-16",
+      "source": {
+        "name": "ΑΣΕΠ",
+        "url": "https://info.asep.gr/node/80663"
+      },
+      "telegram": false,
+      "text": "Εκδόθηκε η προκήρυξη 8Κ/2026 (ΦΕΚ 72/15.12.2026) για 1.111 θέσεις μόνιμου προσωπικού και ΙΔΑΧ στο Δημόσιο, αποκλειστικά για άτομα με αναπηρία τουλάχιστον 50% (ΠΕ 514, ΤΕ 302, ΔΕ 273, ΥΕ 22). Αιτήσεις ηλεκτρονικά, με πιστοποιητικό ΚΕΠΑ σε ισχύ, από Τετάρτη 30 Δεκεμβρίου 2026, 08:00 έως Τετάρτη 20 Ιανουαρίου 2027, 14:00 στο {source}.",
+      "title": "ΑΣΕΠ 8Κ/2026: 1.111 θέσεις για άτομα με αναπηρία 50% και άνω, αιτήσεις από 30 Δεκεμβρίου",
+      "topic": "Προσλήψεις / ΑΣΕΠ"
     }
   ]
 }

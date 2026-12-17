@@ -3,32 +3,32 @@ layout: null
 permalink: /index.html
 ---
 <!doctype html>
-<html lang="el">
+<html lang="el" data-route="home" data-shell="app" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Διασωστική Σπουδή | Προνοσοκομειακή φροντίδα</title>
-<link rel="canonical" href="https://6d9757cmp5-creator.github.io/diasostiki-spoudi/">
+<title>ΕΚΑΒ Σπουδή | Προνοσοκομειακή φροντίδα</title>
+<link rel="canonical" href="https://6d9757cmp5-creator.github.io/ekab-spoudi/">
 <meta name="description" content="Δωρεάν, ανεξάρτητο βοήθημα για σπουδαστές και επαγγελματίες: προετοιμασία ΕΟΠΠΕΠ, σενάρια και επανάληψη δεξιοτήτων.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="el_GR">
-<meta property="og:site_name" content="Διασωστική Σπουδή">
-<meta property="og:title" content="Διασωστική Σπουδή | Προνοσοκομειακή φροντίδα">
+<meta property="og:site_name" content="ΕΚΑΒ Σπουδή">
+<meta property="og:title" content="ΕΚΑΒ Σπουδή | Προνοσοκομειακή φροντίδα">
 <meta property="og:description" content="Δωρεάν, ανεξάρτητο βοήθημα για σπουδαστές και επαγγελματίες: προετοιμασία ΕΟΠΠΕΠ, σενάρια και επανάληψη δεξιοτήτων.">
-<meta property="og:url" content="https://6d9757cmp5-creator.github.io/diasostiki-spoudi/">
-<meta property="og:image" content="https://6d9757cmp5-creator.github.io/diasostiki-spoudi/media/ekab-share-card.jpg">
+<meta property="og:url" content="https://6d9757cmp5-creator.github.io/ekab-spoudi/">
+<meta property="og:image" content="https://6d9757cmp5-creator.github.io/ekab-spoudi/media/ekab-share-card.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
-<meta property="og:image:alt" content="Διασωστική Σπουδή. Μελέτη, σενάρια και επανάληψη δεξιοτήτων προνοσοκομειακής φροντίδας.">
+<meta property="og:image:alt" content="ΕΚΑΒ Σπουδή. Μελέτη, σενάρια και επανάληψη δεξιοτήτων προνοσοκομειακής φροντίδας.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Διασωστική Σπουδή | Προνοσοκομειακή φροντίδα">
+<meta name="twitter:title" content="ΕΚΑΒ Σπουδή | Προνοσοκομειακή φροντίδα">
 <meta name="twitter:description" content="Δωρεάν, ανεξάρτητο βοήθημα για σπουδαστές και επαγγελματίες: προετοιμασία ΕΟΠΠΕΠ, σενάρια και επανάληψη δεξιοτήτων.">
-<meta name="twitter:image" content="https://6d9757cmp5-creator.github.io/diasostiki-spoudi/media/ekab-share-card.jpg">
-<meta name="twitter:image:alt" content="Διασωστική Σπουδή. Μελέτη, σενάρια και επανάληψη δεξιοτήτων προνοσοκομειακής φροντίδας.">
+<meta name="twitter:image" content="https://6d9757cmp5-creator.github.io/ekab-spoudi/media/ekab-share-card.jpg">
+<meta name="twitter:image:alt" content="ΕΚΑΒ Σπουδή. Μελέτη, σενάρια και επανάληψη δεξιοτήτων προνοσοκομειακής φροντίδας.">
 <script>/* Telegram opens the app with its own fragment (#tgWebApp...). That is not a route: without this
    exception the page redirected itself and Telegram showed an empty window. */
-if(location.hash&&!/^#\/?(home)?$/.test(location.hash)&&!/(^|[&?])tgWebApp/.test(location.hash.slice(1))&&location.hash!=='#enimerosi')location.replace('index-v6.html'+location.hash)</script>
+if(location.hash&&!/^#\/?(home)?$/.test(location.hash)&&!/(^|[&?])tgWebApp/.test(location.hash.slice(1)))location.replace('index-v6.html'+location.hash)</script>
 <link rel="icon" href="./media/icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
@@ -36,18 +36,44 @@ if(location.hash&&!/^#\/?(home)?$/.test(location.hash)&&!/(^|[&?])tgWebApp/.test
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script type="module">/* Inside Telegram the app tells Telegram it is ready, takes its colours and shows its back
    button. In an ordinary browser nothing of this runs. */
-import("./telegram-miniapp.mjs?v=2").then(m=>m.setUpMiniApp()).catch(()=>{});</script>
+import("./app/ui/telegram-miniapp.mjs?v=2").then(m=>m.setUpMiniApp()).catch(()=>{});</script>
 <link rel="stylesheet" href="./styles/radio.css?v=20261122-1">
 <link rel="stylesheet" href="./styles/radio-channels.css?v=20261122-1">
+<link rel="stylesheet" href="./styles/tokens.css?v=1">
+<link rel="stylesheet" href="./styles/vertical-slice.css?v=1">
 <link rel="stylesheet" href="styles/shell.css?v=69">
 <link rel="stylesheet" href="styles/shell-radio.css?v=1">
-<link rel="stylesheet" href="styles/home-enimerosi.css?v=6">
 </head>
 <body class="b-home">
 <main class="b-main" id="main">
  <div class="b-wrap">
   <h1>Καλή μελέτη</h1>
   <p class="b-lead" id="summary">Διάλεξε από πού θα συνεχίσεις.</p>
+  <section class="ekab-journey" data-vertical-slice aria-labelledby="journey-title">
+   <div class="ekab-journey__header">
+    <div><h2 id="journey-title">Η διαδρομή μου</h2><p>Διάλεξε διαδρομή, κάνε μια σύντομη αρχική αξιολόγηση και πάρε το επόμενο βήμα.</p></div>
+    <span class="ekab-sync" data-sync-state role="status">Έτοιμο για αποθήκευση</span>
+   </div>
+   <div class="ekab-route-grid" role="region" aria-label="Εκπαιδευτικές διαδρομές">
+    <a class="ekab-route-card" data-route-id="saek" href="study.html?type=saek"><strong>ΣΑΕΚ</strong><small>Κάλυψη της επιλεγμένης ύλης και επόμενη μικρή μονάδα.</small><span class="ekab-route-card__status">Κύρια διαδρομή</span></a>
+    <a class="ekab-route-card" data-route-id="eoppep" href="eoppep.html"><strong>Προετοιμασία ΕΟΠΠΕΠ</strong><small>Διαμορφωτική εξάσκηση με σαφή όρια και έκδοση.</small><span class="ekab-route-card__status">Διαμορφωτική προετοιμασία</span></a>
+    <a class="ekab-route-card" data-route-id="seminars" href="seminar-prep.html?section=study"><strong>Σεμινάρια</strong><small>Ανεξάρτητα outcomes, συμμετοχή και προσωπικό portfolio.</small><span class="ekab-route-card__status">Προαιρετική διαδρομή</span></a>
+    <a class="ekab-route-card" data-route-id="international" data-status="locked" href="global-standard.html"><strong>Διεθνές πρότυπο</strong><small>Αντιστοίχιση μόνο με ονομασμένο πρότυπο και έκδοση.</small><span class="ekab-route-card__status">Δεν είναι διαθέσιμο ακόμη</span></a>
+   </div>
+   <div class="ekab-diagnostic" data-diagnostic hidden>
+    <h3>Αρχική αξιολόγηση</h3><p class="ekab-diagnostic__progress">1 σύντομη ερώτηση · Δεν είναι επίσημο αποτέλεσμα ούτε άδεια άσκησης.</p>
+    <form data-diagnostic-form>
+     <fieldset><legend>Πόσο άνετα νιώθεις με την εκτίμηση σε διαδοχικά βήματα;</legend>
+      <div class="ekab-diagnostic__choices"><label><input data-choice type="radio" name="choice" value="start"> Θέλω να ξεκινήσω από τα βασικά</label><label><input type="radio" name="choice" value="continue"> Έχω βασική εξοικείωση</label><label><input type="radio" name="choice" value="review"> Θέλω στοχευμένη επανάληψη</label></div>
+     </fieldset><button type="submit">Αποθήκευση και δημιουργία σχεδίου</button>
+    </form>
+   </div>
+   <div class="ekab-plan" data-plan hidden>
+    <h3>Το σχέδιό μου</h3><p>Το πρώτο βήμα αποθηκεύτηκε στη συσκευή. Μπορείς να συνεχίσεις και χωρίς σύνδεση.</p>
+    <div class="ekab-plan__items"><div class="ekab-plan__item"><span><strong>1. Μικρή μονάδα ΣΑΕΚ</strong><br><small>Στόχος → εξήγηση → άσκηση → έλεγχος</small></span><a class="b-btn" href="study.html?type=saek">Συνέχισε</a></div><div class="ekab-plan__item"><span><strong>2. Επανάληψη</strong><br><small>Θα προστεθεί μετά τον πρώτο έλεγχο κατανόησης.</small></span><span class="ekab-route-card__status">Σε αναμονή</span></div></div>
+   </div>
+   <button class="ekab-secondary" type="button" data-diagnostic-start>Έναρξη αρχικής αξιολόγησης</button>
+  </section>
   <section class="b-livebar" aria-label="Ζωντανή ενημέρωση">
    <div class="lb-item lb-gps">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>
@@ -63,18 +89,6 @@ import("./telegram-miniapp.mjs?v=2").then(m=>m.setUpMiniApp()).catch(()=>{});</s
    </div>
   </section>
   <div class="b-toast" role="status" aria-live="polite" hidden></div>
-  <aside class="enimerosi" data-enimerosi aria-labelledby="enimerosi-h">
-   <div class="enimerosi-head">
-    <h2 id="enimerosi-h">Ενημέρωση</h2>
-    <button class="enimerosi-open" type="button" data-enimerosi-open aria-haspopup="dialog">Όλη η ενημέρωση</button>
-    <button class="enimerosi-close" type="button" data-enimerosi-close hidden>Κλείσιμο</button>
-   </div>
-   <div class="enimerosi-list" data-enimerosi-list>
-    <p class="enimerosi-state">Φόρτωση ενημερώσεων…</p>
-   </div>
-   <!-- Mobile home: section selection + menu only; no feed/preview/weather here. -->
-   <p class="enimerosi-note" data-enimerosi-note role="status" hidden></p>
-  </aside>
   <section class="b-section" aria-labelledby="w-h">
    <div class="b-row"><h2 id="w-h">Τα widget μου</h2><button class="b-btn ghost b-edit" type="button" data-widgets-edit>Επεξεργασία</button></div>
    <div class="b-tiles"></div>
@@ -85,7 +99,7 @@ import("./telegram-miniapp.mjs?v=2").then(m=>m.setUpMiniApp()).catch(()=>{});</s
     <span class="b-continue-go" id="cont-go-label">Συνέχεια</span>
     <svg viewBox="0 0 24 24" aria-hidden="true" class="b-continue-chev"><path d="m9 6 6 6-6 6"/></svg>
    </a>
-   <a class="b-nextbest" id="next-best" href="#" hidden><span>Πιο χρήσιμο τώρα: <b id="nb-name"></b></span><span class="b-nextbest-gain"><b id="nb-gain"></b> πιθανότητα επιτυχίας ΣΑΕΚ</span></a>
+  <a class="b-nextbest" id="next-best" href="#" hidden><span>Πιο χρήσιμο τώρα: <b id="nb-name"></b></span><span class="b-nextbest-gain"><b id="nb-gain"></b> ένδειξη επόμενου βήματος</span></a>
   </section>
   <dialog class="b-sheet" id="widgets-sheet" aria-labelledby="ws-h">
    <div class="ws-head"><h2 id="ws-h">Widget αρχικής</h2><button class="b-btn" type="button" data-close>Τέλος</button></div>
@@ -111,25 +125,9 @@ import {parseExams,nextExam,daysUntil,EXAM_TYPES,STORAGE_KEY} from './services/s
 shell();
 
 const total=COURSES.reduce((n,c)=>n+c.chapters,0);
-// The line under «Καλή μελέτη» rotates through all the material; numbers come from the published readme-stats.json.
-const LEAD={first:'',rest:['Διεθνές πρότυπο: πλήρες πρόγραμμα σπουδών paramedic σε 6 επίπεδα.','Εργαστήρια ΗΚΓ, ακρόασης και παράδοσης ασθενούς.','Φάρμακα: ενδείξεις και δόσεις.'],i:0,timer:0};
-fetch(new URL('readme-stats.json',document.baseURI),{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(s=>{if(!s)return;
- LEAD.rest=[`ΕΟΠΠΕΠ: ${s.eoppep} θέματα με απαντήσεις και προσομοίωση εξέτασης.`,`${s.saekQuestions} ερωτήσεις ΣΑΕΚ για εξάσκηση.`,...LEAD.rest,`Λεξικό: ${s.lexicon} ιατρικοί όροι.`];}).catch(()=>{});
-function lead(first){
- const el=document.getElementById('summary');if(!el)return;
- LEAD.first=first;if(!LEAD.timer)el.textContent=first;
- if(LEAD.timer||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- el.style.transition='opacity .35s ease';if(matchMedia('(max-width: 720px)').matches)el.style.minHeight='2lh';
- LEAD.timer=setInterval(()=>{
-  if(document.hidden)return;
-  const all=[LEAD.first,...LEAD.rest];LEAD.i=(LEAD.i+1)%all.length;
-  el.style.opacity='0';
-  setTimeout(()=>{el.textContent=all[LEAD.i];el.style.opacity='1'},350);
- },4000);
-}
 const paint=()=>{
  const done=COURSES.reduce((n,c)=>n+readCount(c),0);
- lead(done?`Έχεις διαβάσει ${done} από ${total} κεφάλαια ΣΑΕΚ.`:`ΣΑΕΚ: ${COURSES.length} μαθήματα, ${total} κεφάλαια.`);
+ document.getElementById('summary').textContent=done?`Έχεις διαβάσει ${done} από ${total} κεφάλαια ΣΑΕΚ.`:`${COURSES.length} μαθήματα, ${total} κεφάλαια. Ξεκίνα από όποιο θέλεις.`;
 
  // Last chapter opened here; otherwise the first unread chapter of a started course; otherwise the very first.
  let c=null,ch=1,kind='Συνέχισε από εκεί που έμεινες';
@@ -164,7 +162,7 @@ addEventListener('storage',paint);addEventListener('pageshow',paint);
 
 </script>
 <script type="module" src="app/home/home-widgets.js?v=20261208-3"></script>
-<script type="module" src="app/home/enimerosi.mjs?v=2"></script>
+<script type="module" src="app/learning/vertical-slice.js?v=1"></script>
 <script type="module" src="services/report/weekly.mjs?v=1"></script>
 <script type="module" src="app/home/site-rating.mjs?v=20261208-2"></script>
 <script src="./app/radio/shift-presence.js?v=20261204-1" defer></script>

@@ -3,22 +3,47 @@ layout: null
 permalink: /study.html
 ---
 <!doctype html>
-<html lang="el">
+<html lang="el" data-route="study" data-shell="app" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Μελέτη — Διασωστική Σπουδή</title>
+<title>Μελέτη — ΕΚΑΒ Σπουδή</title>
 <link rel="icon" href="./media/icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="styles/shell.css?v=69">
+<link rel="stylesheet" href="styles/tokens.css?v=1">
+<link rel="stylesheet" href="styles/lesson-flow.css?v=1">
 </head>
 <body>
 <main class="b-main" id="main">
  <div class="b-wrap">
   <h1>Μελέτη</h1>
-  <p class="b-lead">ΣΑΕΚ, πιστοποίηση ΕΟΠΠΕΠ και σεμινάρια.</p>
+  <p class="b-lead">ΣΑΕΚ, προετοιμασία ΕΟΠΠΕΠ και σεμινάρια.</p>
+
+ <section class="ekab-lesson" data-lesson-flow aria-labelledby="lesson-title">
+  <div class="ekab-lesson__head">
+   <h2 id="lesson-title">Μονάδα 1 · Εκτίμηση σε διαδοχικά βήματα</h2>
+   <p>Στόχος: να αναγνωρίζεις τη σειρά της μαθησιακής διαδικασίας πριν προχωρήσεις στην επόμενη ενότητα.</p>
+   <div class="ekab-lesson__meta"><span>ΣΑΕΚ · έκδοση εργασίας</span><span data-progress>0 από 1 έλεγχος ολοκληρώθηκε</span><span data-sync role="status">Έτοιμο για αποθήκευση</span></div>
+  </div>
+  <div class="ekab-lesson__body">
+   <div>
+    <section class="ekab-lesson__block"><h3>Καθαρή εξήγηση</h3><p>Μια ολοκληρωμένη μονάδα ακολουθεί σταθερά: στόχος, εξήγηση, χρήσιμο παράδειγμα, καθοδηγούμενη άσκηση, έλεγχος, ανατροφοδότηση και επανάληψη. Η ολοκλήρωση δεν προκύπτει μόνο από την κύλιση.</p></section>
+    <section class="ekab-lesson__block"><h3>Χρήσιμο παράδειγμα</h3><div class="ekab-lesson__example">Όταν δεν είσαι βέβαιος/η, σταμάτησε στο σημείο του ελέγχου, κράτησε την προσπάθεια και επέστρεψε στην εξήγηση. Το ιστορικό δεν διαγράφεται.</div></section>
+    <section class="ekab-lesson__block"><h3>Καθοδηγούμενη άσκηση</h3><p>Βήμα 1 από 1: επίλεξε τη σωστή σειρά.</p>
+     <form class="ekab-lesson__practice" data-check>
+      <label><input data-answer type="radio" name="answer" value="sequence"> Στόχος → εξήγηση → άσκηση → έλεγχος → feedback → επανάληψη</label>
+      <label><input type="radio" name="answer" value="scroll"> Κύλιση → ολοκλήρωση → επανάληψη αν υπάρχει χρόνος</label>
+      <div class="ekab-lesson__action"><button type="submit">Υποβολή απάντησης</button><button class="secondary" type="button" data-retry>Καθαρισμός προσπάθειας</button></div>
+     </form>
+     <div class="ekab-lesson__feedback" data-feedback tabindex="-1" role="status" hidden><strong>Ανατροφοδότηση</strong><p data-feedback-text></p><p><small>Όριο: δοκιμαστικός διαμορφωτικός έλεγχος. Η πηγή και τα δικαιώματα χρειάζονται τελικό έλεγχο πριν από τη δημοσίευση.</small></p></div>
+    </section>
+   </div>
+   <aside class="ekab-lesson__next" data-next hidden><h3>Επόμενο βήμα</h3><p>Προγραμμάτισε σύντομη επανάληψη ή συνέχισε στο υπάρχον περιεχόμενο χωρίς να αλλάξει το ιστορικό σου.</p><a class="b-btn" href="study-plan.html">Άνοιξε το σχέδιό μου</a></aside>
+  </div>
+ </section>
 
   <div class="b-seg" role="tablist" aria-label="Ενότητες μελέτης">
    <button type="button" role="tab" id="tab-saek" aria-controls="saek" aria-selected="true">ΣΑΕΚ</button>
@@ -79,5 +104,6 @@ const paint=()=>{
 };
 paint();addEventListener('storage',paint);addEventListener('pageshow',paint);
 </script>
+<script type="module" src="app/learning/lesson-flow.js?v=1"></script>
 </body>
 </html>

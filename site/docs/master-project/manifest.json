@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "projectId": "ekab-spoudi-master-project",
+  "projectVersion": "2026.12.17-preflight",
+  "language": "el",
+  "status": "local_preflight",
+  "authority": "internal_project_contract",
+  "sections": [
+    { "id": "00", "title": "Κεντρικός στόχος και κανόνες έργου", "status": "approved" },
+    { "id": "01", "title": "Υφιστάμενη LIVE/GitHub κατάσταση", "status": "review" },
+    { "id": "02", "title": "Master Blueprint λειτουργιών και εκπαίδευσης", "status": "approved" },
+    { "id": "03", "title": "UI/UX Blueprint", "status": "approved" },
+    { "id": "04", "title": "Διεθνές Πρότυπο και ακαδημαϊκή δομή", "status": "partial" },
+    { "id": "05", "title": "Τεχνική αρχιτεκτονική και υποδομή", "status": "partial" },
+    { "id": "06", "title": "Deep Research, πηγές και επιστημονική επικύρωση", "status": "blocked" },
+    { "id": "07", "title": "Traceability 01 ↔ 02 ↔ κώδικας", "status": "in_progress" },
+    { "id": "08", "title": "Implementation roadmap", "status": "approved" },
+    { "id": "09", "title": "Validation, QA, release και rollback", "status": "in_progress" },
+    { "id": "10", "title": "Ανοιχτά θέματα και αποφάσεις", "status": "in_progress" }
+  ],
+  "projections": [
+    { "id": "projection_saek", "label": "ΣΑΕΚ", "authority": "saek_curriculum", "progressKey": "saek_completion" },
+    { "id": "projection_eoppep", "label": "Προετοιμασία ΕΟΠΠΕΠ", "authority": "formative_preparation", "progressKey": "eoppep_readiness" },
+    { "id": "projection_seminars", "label": "Σεμινάρια", "authority": "seminar_module", "progressKey": "seminar_portfolio" },
+    { "id": "projection_international", "label": "Διεθνές πρότυπο", "authority": "named_benchmark", "progressKey": "international_progression" }
+  ],
+  "gates": ["G0_baseline", "G1_schema", "G2_persistence", "G3_saek_slice", "G4_high_risk_review", "G5_integration", "G6_release"],
+  "infrastructure": { "provider": "Hetzner Cloud", "location": "HEL1", "plannedServers": 3, "plannedType": "CPX32", "provisioning": "requires_explicit_approval" },
+  "nonClaims": ["Δεν είναι πανεπιστήμιο", "Δεν είναι επίσημη εξέταση", "Δεν είναι άδεια άσκησης", "Δεν είναι επίσημη κλινική επάρκεια", "Δεν είναι διεθνής ισοδυναμία"]
+}

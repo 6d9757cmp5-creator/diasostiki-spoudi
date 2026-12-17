@@ -1,4 +1,4 @@
-/* Διασωστική Σπουδή — progress per section (Εσύ): what the student knows and where, instead of one total.
+/* ΕΚΑΒ Σπουδή — progress per section (Εσύ): what the student knows and where, instead of one total.
  * Pure functions, no DOM, no network, no writes. Memory uses the shared learning model (model.js):
  * R = 0.9^(t/S); an answered question is "for review" when R < 0.9. A section's weakest part is the group
  * (course, set, topic) with the lowest share of correct answers among groups with at least MIN_GROUP answers.
@@ -57,9 +57,7 @@ export function timelineEvents(rec) {
 
 /** Global standard (ekab.gs.answers.v1): {id: {g: lesson level or set, ev}}. Totals are checked against the
  * data files by the test, so the progress page does not download them. */
-// The global-standard bank now contains the full 34-lesson question set.
-// Keep this contract explicit so progress summaries cannot silently omit the
-// newly equalized lesson questions.
+// Canonical global-standard dataset after the academic branch reconciliation: 34 lesson questions plus exam-set items.
 export const GS_TOTAL = 494, PHARMA_TOTAL = 152;
 export function globalStandardCatalog(data) {
   const out = [];

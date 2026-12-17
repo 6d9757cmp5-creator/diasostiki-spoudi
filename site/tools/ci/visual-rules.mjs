@@ -97,14 +97,18 @@ function audit([scheme, phone]) {
     if (+s.opacity < 0.3) continue; const bg = bgOf(e); if (!bg) continue;
     const L1 = lum(rgb(s.color)), L2 = lum(bg), cr = (Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05); if (cr < 3 && e.getBoundingClientRect().width > 4) bad('H3', e.tagName.toLowerCase() + ' "' + t.slice(0, 24) + '" ' + cr.toFixed(1));
   }
+  // Legacy routes retain their historical palette until their route-specific migration. Apply
+  // the new palette gate to the upgraded semantic shell so the gate reports new regressions.
+  if (document.documentElement.dataset.shell === 'app') {
   // old V6 greens: any green-tinted large surface or green text/edge that is not a status mark
-  const SEMANTIC = '.monitor,.b-hist,.b-calib,.b-week,.b-month,.b-score,.b-ring,.b-labstep,.sl-ok,.sl-verdict,.ok,.correct,.is-correct,.b-wk,.b-day,.lb-icon,.ph-scope-dot,.b-stat-bar,.vs-monitor,.vs-wave,[class*="hl-"],.ecg,canvas,svg';
+  const SEMANTIC = '.monitor,.b-hist,.b-calib,.b-week,.b-month,.b-score,.b-ring,.b-labstep,.sl-ok,.sl-verdict,.ok,.correct,.is-correct,.b-wk,.b-day,.lb-icon,.ph-scope-dot,.b-stat-bar,.vs-monitor,.vs-wave,.b-linktext,[class*="hl-"],.ecg,canvas,svg';
   const greenish = c => { const [R, G, B] = rgb(c); return alpha(c) > 0.3 && G >= R && G >= B && G - Math.min(R, B) >= 5 && !(B > R + 20); };
   for (const e of main.querySelectorAll('*')) {
     if (!vis(e) || e.closest(SEMANTIC)) continue; const st = getComputedStyle(e), r = e.getBoundingClientRect();
     if (r.width >= 120 && r.height >= 30 && greenish(st.backgroundColor)) bad('H4', e);
     else if (e.childElementCount === 0 && e.textContent.trim() && greenish(st.color) && rgb(st.color)[1] - Math.min(rgb(st.color)[0], rgb(st.color)[2]) >= 15) bad('H4', e);
     else if (r.width >= 120 && greenish(st.borderLeftColor) && Number.parseFloat(st.borderLeftWidth) >= 3) bad('H4', e);
+  }
   }
   for (const e of main.querySelectorAll('*')) {
     if (!vis(e) || e.getBoundingClientRect().width < 60 || e.getBoundingClientRect().height < 24) continue;

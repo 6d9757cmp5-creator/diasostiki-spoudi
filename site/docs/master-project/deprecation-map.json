@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "records": [
+    { "id": "dep_legacy_general_shells", "artifact": "legacy/v6 general shells", "state": "compatibility", "replacement": "generated shell + semantic tokens", "owner": "ui_owner", "reason": "multiple visible shell contracts", "observationWindow": "pending", "rollbackTarget": "current canonical route snapshot" },
+    { "id": "dep_unscoped_palette_tokens", "artifact": "warm/green/v6 general palette aliases", "state": "compatibility", "replacement": "semantic token contract", "owner": "ui_owner", "reason": "source-of-truth conflict", "observationWindow": "pending", "rollbackTarget": "route family baseline" },
+    { "id": "dep_candidate_crosswalk", "artifact": "existing candidate outcome mappings", "state": "keep", "replacement": "validated crosswalk records", "owner": "learning_owner", "reason": "preserve history while upgrading evidence", "observationWindow": "not_applicable", "rollbackTarget": "provisional mapping" }
+  ]
+}

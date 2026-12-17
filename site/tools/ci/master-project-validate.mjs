@@ -2,11 +2,11 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 
 const root = path.resolve(process.argv[2] || new URL('../..', import.meta.url).pathname);
-const read = async name => JSON.parse(await fs.readFile(path.join(root, 'master-project', name), 'utf8'));
+const read = async name => JSON.parse(await fs.readFile(path.join(root, 'docs', 'master-project', name), 'utf8'));
 const fail = message => { throw new Error(message); };
 
 export async function validateMasterProject(projectRoot = root) {
-  const dir = path.join(projectRoot, 'master-project');
+  const dir = path.join(projectRoot, 'docs', 'master-project');
   const [manifest, crosswalk, registry, deprecation] = await Promise.all(['manifest.json', 'crosswalk.json', 'validation-registry.json', 'deprecation-map.json'].map(name => fs.readFile(path.join(dir, name), 'utf8').then(JSON.parse)));
   if (manifest.schemaVersion !== 1 || crosswalk.schemaVersion !== 1 || registry.schemaVersion !== 1 || deprecation.schemaVersion !== 1) fail('schemaVersion must be 1');
   if (manifest.sections.length !== 11) fail('Master Project must contain sections 00–10');

@@ -107,6 +107,32 @@ function textWithSource(post) {
   return paragraph;
 }
 
+export function createNewsFigure(post, doc = globalThis.document) {
+  if (!post.image) return null;
+  const figure = doc.createElement('figure');
+  figure.className = 'enimerosi-figure';
+  const img = doc.createElement('img');
+  const caption = doc.createElement('figcaption');
+  img.alt = post.image.alt;
+  img.loading = 'lazy'; img.decoding = 'async'; img.width = 1120; img.height = 760;
+  caption.textContent = post.image.caption;
+  img.addEventListener('error', () => {
+    const visual = doc.createElement('div');
+    visual.className = 'enimerosi-editorial-visual';
+    visual.setAttribute('aria-hidden', 'true');
+    const symbol = doc.createElement('span');
+    symbol.innerHTML = icon(ICONS[iconForPost(post)] || ICONS.news);
+    const category = doc.createElement('span');
+    category.textContent = post.topic;
+    visual.append(symbol, category);
+    caption.textContent = 'Γραφικό Ενημέρωσης · Η φωτογραφία πηγής δεν φορτώθηκε.';
+    figure.replaceChildren(visual, caption);
+  }, { once: true });
+  figure.append(img, caption);
+  img.src = post.image.url;
+  return figure;
+}
+
 function card(post, { liked }) {
   const article = document.createElement('article');
   article.className = `enimerosi-card${isPinned(post) ? ' is-pinned' : ''}`;
@@ -133,21 +159,8 @@ function card(post, { liked }) {
   title.textContent = post.title;
   article.append(top, title, textWithSource(post));
 
-  if (post.image) {
-    const figure = document.createElement('figure');
-    figure.className = 'enimerosi-figure';
-    const img = document.createElement('img');
-    img.src = post.image.url;
-    img.alt = post.image.alt;
-    img.loading = 'lazy'; img.decoding = 'async'; img.width = 1120; img.height = 760;
-    figure.append(img);
-    if (post.image.caption) {
-      const caption = document.createElement('figcaption');
-      caption.textContent = post.image.caption;
-      figure.append(caption);
-    }
-    article.append(figure);
-  }
+  const figure = createNewsFigure(post);
+  if (figure) article.append(figure);
 
   if (post.detail) {
     const detail = document.createElement('p');

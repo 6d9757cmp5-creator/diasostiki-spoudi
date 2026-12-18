@@ -1,0 +1,236 @@
+{
+  "version": 1,
+  "transitionDay": "2026-12-18",
+  "queue": [
+    {
+      "key": "enimerosi:saek-stegastiko-dikaiologitika-2026",
+      "topic": "enimerosi",
+      "kind": "enimerosi",
+      "refId": "saek-stegastiko-dikaiologitika-2026",
+      "day": "2026-12-18",
+      "priority": 0,
+      "enqueuedAt": "2026-12-18T13:46:57.773Z"
+    },
+    {
+      "key": "enimerosi:asep-5k2023-dikaiologitika-2026",
+      "topic": "enimerosi",
+      "kind": "enimerosi",
+      "refId": "asep-5k2023-dikaiologitika-2026",
+      "day": "2026-12-18",
+      "priority": 0,
+      "enqueuedAt": "2026-12-18T13:46:57.775Z"
+    }
+  ],
+  "sent": [
+    {
+      "key": "enimerosi:ekab-be-safe-2026",
+      "topic": "enimerosi",
+      "sentAt": "2026-12-14T16:20:00.000Z",
+      "messageId": null,
+      "slotKey": null,
+      "seeded": true
+    },
+    {
+      "key": "enimerosi:eody-anapnefstikes-2026-w49",
+      "topic": "enimerosi",
+      "sentAt": "2026-12-14T18:15:37.328Z",
+      "messageId": 138,
+      "slotKey": null,
+      "seeded": true
+    },
+    {
+      "key": "enimerosi:ecdc-anapnefstikoi-ioi-2026-w49",
+      "topic": "enimerosi",
+      "sentAt": "2026-12-16T08:46:36.437Z",
+      "messageId": 180,
+      "slotKey": null,
+      "seeded": true
+    },
+    {
+      "key": "enimerosi:moh-asthenofora-larisa-2026",
+      "topic": "enimerosi",
+      "sentAt": "2026-12-16T08:46:36.437Z",
+      "messageId": 180,
+      "slotKey": null,
+      "seeded": true
+    },
+    {
+      "key": "enimerosi:who-tep-notia-oukrania-2026",
+      "topic": "enimerosi",
+      "sentAt": "2026-12-16T08:46:36.437Z",
+      "messageId": 180,
+      "slotKey": null,
+      "seeded": true
+    },
+    {
+      "key": "enimerosi:ema-farmakeftiki-nomothesia-2026",
+      "topic": "enimerosi",
+      "sentAt": "2026-12-16T08:46:36.437Z",
+      "messageId": 180,
+      "slotKey": null,
+      "seeded": true
+    },
+    {
+      "key": "enimerosi:ema-mflusiva-2026",
+      "topic": "enimerosi",
+      "sentAt": "2026-12-16T08:46:36.437Z",
+      "messageId": 180,
+      "slotKey": null,
+      "seeded": true
+    },
+    {
+      "key": "enimerosi:moh-tep-eyaggelismos-2026",
+      "topic": "enimerosi",
+      "sentAt": "2026-12-16T08:46:36.437Z",
+      "messageId": 180,
+      "slotKey": null,
+      "seeded": true
+    },
+    {
+      "key": "enimerosi:who-trauma-kits-oukraia-2026",
+      "topic": "enimerosi",
+      "sentAt": "2026-12-14T20:33:16.615Z",
+      "messageId": 162,
+      "slotKey": null,
+      "seeded": true
+    },
+    {
+      "key": "enimerosi:ecdc-prolipsi-gripi-2026",
+      "topic": "enimerosi",
+      "sentAt": "2026-12-14T20:33:16.984Z",
+      "messageId": 163,
+      "slotKey": null,
+      "seeded": true
+    },
+    {
+      "key": "enimerosi:ifrc-ekrixi-serbia-2026",
+      "topic": "enimerosi",
+      "sentAt": "2026-12-14T20:33:17.160Z",
+      "messageId": 164,
+      "slotKey": null,
+      "seeded": true
+    },
+    {
+      "key": "enimerosi:eoppep-odigoi-katartisis-diasostis",
+      "topic": "enimerosi",
+      "sentAt": "2026-12-14T22:18:17.682Z",
+      "messageId": 165,
+      "slotKey": null,
+      "seeded": true
+    },
+    {
+      "key": "enimerosi:aha-guidelines-2025",
+      "topic": "enimerosi",
+      "sentAt": "2026-12-14T22:18:18.162Z",
+      "messageId": 166,
+      "slotKey": null,
+      "seeded": true
+    },
+    {
+      "key": "enimerosi:erc-guidelines-2025",
+      "topic": "enimerosi",
+      "sentAt": "2026-12-14T22:18:18.373Z",
+      "messageId": 167,
+      "slotKey": null,
+      "seeded": true
+    },
+    {
+      "key": "enimerosi:rcuk-bls-2025",
+      "topic": "enimerosi",
+      "sentAt": "2026-12-14T22:18:18.570Z",
+      "messageId": 168,
+      "slotKey": null,
+      "seeded": true
+    },
+    {
+      "key": "enimerosi:asep-ekpaidefsi-ekab-2025",
+      "topic": "enimerosi",
+      "sentAt": "2026-12-14T22:18:18.764Z",
+      "messageId": 169,
+      "slotKey": null,
+      "seeded": true
+    },
+    {
+      "key": "enimerosi:eody-deltio-septemvrios-2026",
+      "topic": "enimerosi",
+      "sentAt": "2026-12-14T22:18:23.035Z",
+      "messageId": 170,
+      "slotKey": null,
+      "seeded": true
+    },
+    {
+      "key": "enimerosi:ekab-erasmus-era-2026",
+      "topic": "enimerosi",
+      "sentAt": "2026-12-14T22:18:23.555Z",
+      "messageId": 171,
+      "slotKey": null,
+      "seeded": true
+    },
+    {
+      "key": "enimerosi:ng112-2026",
+      "topic": "enimerosi",
+      "sentAt": "2026-12-14T22:18:23.749Z",
+      "messageId": 172,
+      "slotKey": null,
+      "seeded": true
+    },
+    {
+      "key": "enimerosi:ekab-era-oloklirosi-2026",
+      "topic": "enimerosi",
+      "sentAt": "2026-12-14T22:18:23.981Z",
+      "messageId": 173,
+      "slotKey": null,
+      "seeded": true
+    },
+    {
+      "key": "enimerosi:nomos-5367-saek-praktiki-2026",
+      "topic": "enimerosi",
+      "sentAt": "2026-12-16T21:05:05.242Z",
+      "messageId": 187,
+      "slotKey": null,
+      "seeded": true
+    },
+    {
+      "key": "enimerosi:eof-algon-40503-2026",
+      "topic": "enimerosi",
+      "sentAt": "2026-12-16T21:05:05.716Z",
+      "messageId": 188,
+      "slotKey": null,
+      "seeded": true
+    },
+    {
+      "key": "enimerosi:ps-neos-archigos-2026",
+      "topic": "enimerosi",
+      "sentAt": "2026-12-16T21:05:05.941Z",
+      "messageId": 189,
+      "slotKey": null,
+      "seeded": true
+    },
+    {
+      "key": "enimerosi:who-horizonx-2026",
+      "topic": "enimerosi",
+      "sentAt": "2026-12-16T21:05:06.182Z",
+      "messageId": 190,
+      "slotKey": null,
+      "seeded": true
+    },
+    {
+      "key": "enimerosi:eu-serbia-civil-protection-2026",
+      "topic": "enimerosi",
+      "sentAt": "2026-12-16T21:05:06.550Z",
+      "messageId": 191,
+      "slotKey": null,
+      "seeded": true
+    },
+    {
+      "key": "enimerosi:rcuk-cpqr-football-2026",
+      "topic": "enimerosi",
+      "sentAt": "2026-12-16T21:05:10.909Z",
+      "messageId": 192,
+      "slotKey": null,
+      "seeded": true
+    }
+  ],
+  "reservations": [],
+  "dropped": []
+}

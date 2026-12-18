@@ -84,17 +84,24 @@ export function tipText(tips, week = isoWeek()) {
 /** «Ενημέρωση» posts eligible for the shared Telegram queue: validated data,
  * strict importance filter, never already sent, not stale, and published on or
  * after the decongestion transition day (no pre-transition backlog is queued).
+ * One narrow exception: an unsent deadline card (pinReason 'deadline') whose
+ * deadline is still in the future stays eligible whatever its source date —
+ * a deadline notice is timely until its deadline, and the queue day for such
+ * a card is the enqueue day (see enqueueEnimerosiInto), never its source day.
  * The queue gate in notify.mjs decides how many may go out, and when. */
 export function enimerosiEligible(data, state = {}, now = new Date(), transitionDay = NOTIFY_TRANSITION_DAY) {
   const { posts, errors } = validateFeed(data);
   if (errors.length) throw new Error('enimerosi posts.json is invalid: ' + errors.join('; '));
   const sent = state && typeof state.sent === 'object' && state.sent ? state.sent : {};
   const urgentAt = post => Date.parse(post.deadline || post.eventStart || post.expiresAt || post.publishedAt);
+  const todayKey = athensDayKey(now);
+  const hasFutureDeadline = post => todayKey >= transitionDay && post.pinReason === 'deadline' && post.deadline &&
+    validDayKey(athensDayKey(post.deadline)) && athensDayKey(post.deadline) >= todayKey;
   return posts
     .filter(post => post.telegram === true &&
       (post.importance === 'high' || post.importance === 'sos' || post.pinReason) &&
       !sent[post.id] && !isStaleForTelegram(post, now) &&
-      athensDayKey(post.publishedAt) >= transitionDay)
+      (athensDayKey(post.publishedAt) >= transitionDay || hasFutureDeadline(post)))
     .sort((a, b) =>
       (b.importance === 'sos') - (a.importance === 'sos') ||
       urgentAt(a) - urgentAt(b) ||
@@ -676,7 +683,12 @@ async function main() {
     for (const post of eligible) {
       const soon = value => value && Date.parse(value) - Date.now() <= 2 * 86400000 && Date.parse(value) >= Date.now() - 86400000;
       const priority = post.importance === 'sos' ? 3 : (soon(post.deadline) || soon(post.eventStart)) ? 2 : 0;
-      if (enqueueItem(state, { key: `enimerosi:${post.id}`, topic: 'enimerosi', kind: 'enimerosi', refId: post.id, day: athensDayKey(post.publishedAt), priority })) {
+      // Queue day is the card's Athens publication day; a deadline-exception
+      // card (source date before the transition, deadline still ahead) queues
+      // for today instead, so it is not born expired.
+      const publishedKey = athensDayKey(post.publishedAt);
+      const day = publishedKey >= transitionDay ? publishedKey : athensDayKey(new Date());
+      if (enqueueItem(state, { key: `enimerosi:${post.id}`, topic: 'enimerosi', kind: 'enimerosi', refId: post.id, day, priority })) {
         say(`Ενημέρωση (ουρά) · ${post.id}`, telegramText(post));
         added++;
       }

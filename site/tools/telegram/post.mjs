@@ -101,6 +101,7 @@ export function enimerosiEligible(data, state = {}, now = new Date(), transition
     .filter(post => post.telegram === true &&
       (post.importance === 'high' || post.importance === 'sos' || post.pinReason) &&
       !sent[post.id] && !isStaleForTelegram(post, now) &&
+      athensDayKey(post.publishedAt) <= todayKey &&
       (athensDayKey(post.publishedAt) >= transitionDay || hasFutureDeadline(post)))
     .sort((a, b) =>
       (b.importance === 'sos') - (a.importance === 'sos') ||

@@ -971,7 +971,8 @@ async function main() {
       },
       log: message => console.log(message),
     });
-    console.log(`notify: ${result.action} (${result.reason})${result.key ? ' ' + result.key : ''}${result.slotKey ? ' slot ' + result.slotKey : ''}${result.messageId ? ' message ' + result.messageId : ''}`);
+    const safeMessageId = Number.isSafeInteger(result.messageId) ? result.messageId : null;
+    console.log(`notify: ${result.action} (${result.reason})${result.key ? ' ' + result.key : ''}${result.slotKey ? ' slot ' + result.slotKey : ''}${safeMessageId ? ' message ' + safeMessageId : ''}`);
     if (result.action === 'blocked' || result.action === 'sent-unrecorded') process.exitCode = 1;
     return;
   }

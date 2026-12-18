@@ -485,7 +485,8 @@ export async function executeNotify({ state, now = () => new Date(), render, sen
       await tryPersist();
       return { action: 'blocked', reason: 'send-not-attempted', key: plan.item.key, slotKey: plan.slotKey };
     }
-    completeSend(state, plan.item, plan.slotKey, posted.message_id, now());
+    const messageId = Number.isSafeInteger(posted?.message_id) ? posted.message_id : null;
+    completeSend(state, plan.item, plan.slotKey, messageId, now());
     const recorded = await tryPersist();
     if (afterSent) {
       try { await afterSent(rendered, posted); } catch (error) {
@@ -495,7 +496,7 @@ export async function executeNotify({ state, now = () => new Date(), render, sen
     return {
       action: recorded ? 'sent' : 'sent-unrecorded',
       reason: recorded ? 'sent' : 'sent-but-persist-failed',
-      key: plan.item.key, slotKey: plan.slotKey, messageId: posted.message_id ?? null,
+      key: plan.item.key, slotKey: plan.slotKey, messageId,
     };
   }
   await tryPersist();

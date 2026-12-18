@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updatedAt": "2026-12-17",
+  "updatedAt": "2026-12-18",
   "description": "Ειδησεογραφική στήλη: μόνο ειδήσεις από επίσημες πηγές Ελλάδας και διεθνείς οργανισμούς. Όχι καθημερινή ύλη.",
   "topics": [
     "ΚΑΡΠΑ/ΑΕΑ",
@@ -113,8 +113,8 @@
         "url": "https://www.ekab.gr/deltiatipou/ekav-s-a-f-e-panellinia-evdomada-ekpaidefsis-prolipsis-2026-%f0%9f%9a%91/"
       },
       "detail": {
-        "label": "12–19 Δεκεμβρίου 2026",
-        "value": "Σχολεία, φορείς και επιχειρήσεις σε όλη τη χώρα"
+        "label": "Κρήτη 18–19 Δεκεμβρίου",
+        "value": "Ηράκλειο 18/12 · Χερσόνησος 19/12 09:00–14:00"
       },
       "importance": "high",
       "pinReason": "event-7-days",
@@ -616,19 +616,19 @@
       "topic": "Μαζικές απώλειες",
       "kind": "news",
       "title": "Σερβία: ενεργοποίηση Μηχανισμού Πολιτικής Προστασίας ΕΕ μετά την έκρηξη στο Μπάριτς",
-      "text": "Ενημέρωση 17/12: οι πρώτες ευρωπαϊκές ομάδες έφτασαν στη Σερβία στις 16 Δεκεμβρίου 2026 — μονάδες CBRN από Ιταλία και Ρουμανία και ομάδα δειγματοληψίας από Σλοβενία, με κινητά εργαστήρια. Θα ελέγξουν αέρα, νερό και έδαφος μετά την έκρηξη στο Μπάριτς, σύμφωνα με την {source}.",
+      "text": "Ενημέρωση 18/12: η ΕΕ κινητοποιεί 60 εκατ. ευρώ για καθαρισμό, αποκατάσταση υποδομών και στήριξη οικογενειών στο Μπάριτς, ανακοίνωσε η Πρόεδρος της Επιτροπής στις 17 Δεκεμβρίου 2026 στο Βελιγράδι. Περίπου 80 ειδικοί από Ιταλία, Ρουμανία και Σλοβενία ελέγχουν αέρα, έδαφος και νερό, σύμφωνα με την {source}.",
       "publishedAt": "2026-12-16",
       "source": {
         "name": "Αντιπροσωπεία της ΕΕ στη Σερβία",
-        "url": "https://europa.rs/serbia-activates-the-eu-civil-protection-mechanism/?lang=en"
+        "url": "https://europa.rs/von-der-leyen-in-belgrade-eu-to-provide-e60-million-for-recovery-after-the-baric-tragedy/?lang=en"
       },
       "action": {
         "label": "Πάμε",
-        "url": "https://europa.rs/serbia-activates-the-eu-civil-protection-mechanism/?lang=en"
+        "url": "https://europa.rs/von-der-leyen-in-belgrade-eu-to-provide-e60-million-for-recovery-after-the-baric-tragedy/?lang=en"
       },
       "detail": {
-        "label": "Άφιξη ομάδων 16 Δεκεμβρίου",
-        "value": "Ιταλία, Ρουμανία, Σλοβενία · κινητά εργαστήρια CBRN"
+        "label": "Ενημέρωση 17 Δεκεμβρίου",
+        "value": "60 εκατ. ευρώ · ~80 ειδικοί επί τόπου"
       },
       "importance": "high",
       "telegram": false
@@ -819,20 +819,20 @@
       "id": "who-ebola-kongo-2026",
       "topic": "Επιδημίες / λοιμώξεις",
       "kind": "news",
-      "title": "ΠΟΥ για Έμπολα στο Κονγκό: η μετάδοση διακόπηκε σε τέσσερις επαρχίες χωρίς βία",
-      "text": "Στην ενημέρωση της 16ης Δεκεμβρίου 2026, ο Γενικός Διευθυντής του ΠΟΥ ανέφερε ότι η μετάδοση του Έμπολα Bundibugyo διακόπηκε στις τέσσερις επαρχίες της ΛΔ Κονγκό χωρίς βία, ενώ συνεχίζεται όπου υπάρχουν συγκρούσεις. Δοκιμές εμβολίων και θεραπειών έχουν πάνω από 3.000 συμμετέχοντες, σύμφωνα με τον {source}.",
+      "title": "ΠΟΥ: 13.346 κρούσματα Έμπολα στη ΛΔ Κονγκό, θνητότητα 50%",
+      "text": "Έως τις 14 Δεκεμβρίου 2026 καταγράφηκαν 13.346 επιβεβαιωμένα κρούσματα Έμπολα Bundibugyo και 6.678 θάνατοι, με 3.760 αναρρώσεις, ανακοίνωσε ο {source} στις 17 Δεκεμβρίου. Η επιδημία παραμένει έκτακτη κατάσταση διεθνούς ενδιαφέροντος· έως τις 16 Δεκεμβρίου αναφέρθηκαν 138 επιθέσεις σε δομές υγείας.",
       "publishedAt": "2026-12-16",
       "source": {
         "name": "ΠΟΥ",
-        "url": "https://www.who.int/news-room/speeches/item/who-director-general-s-opening-remarks-at-the-acanu-media-briefing---16-december-2026"
+        "url": "https://www.who.int/news/item/17-12-2026-who-director-general-returns-to-the-democratic-republic-of-the-congo-to-stress-need-for-peace-to-support-the-fight-against-ebola"
       },
       "action": {
         "label": "Πάμε",
-        "url": "https://www.who.int/news-room/speeches/item/who-director-general-s-opening-remarks-at-the-acanu-media-briefing---16-december-2026"
+        "url": "https://www.who.int/news/item/17-12-2026-who-director-general-returns-to-the-democratic-republic-of-the-congo-to-stress-need-for-peace-to-support-the-fight-against-ebola"
       },
       "detail": {
-        "label": "Ενημέρωση",
-        "value": "16 Δεκεμβρίου 2026 · η επιδημία παραμένει PHEIC"
+        "label": "Στοιχεία έως 14 Δεκεμβρίου",
+        "value": "13.346 κρούσματα · 6.678 θάνατοι · 3.760 αναρρώσεις"
       },
       "importance": "normal",
       "telegram": false
@@ -904,6 +904,72 @@
       "text": "Εκδόθηκε η προκήρυξη 8Κ/2026 (ΦΕΚ 72/15.12.2026) για 1.111 θέσεις μόνιμου προσωπικού και ΙΔΑΧ στο Δημόσιο, αποκλειστικά για άτομα με αναπηρία τουλάχιστον 50% (ΠΕ 514, ΤΕ 302, ΔΕ 273, ΥΕ 22). Αιτήσεις ηλεκτρονικά, με πιστοποιητικό ΚΕΠΑ σε ισχύ, από Τετάρτη 30 Δεκεμβρίου 2026, 08:00 έως Τετάρτη 20 Ιανουαρίου 2027, 14:00 στο {source}.",
       "title": "ΑΣΕΠ 8Κ/2026: 1.111 θέσεις για άτομα με αναπηρία 50% και άνω, αιτήσεις από 30 Δεκεμβρίου",
       "topic": "Προσλήψεις / ΑΣΕΠ"
+    },
+    {
+      "id": "eopyy-otp-parapemptika-2027",
+      "topic": "Δικαιώματα ασθενή",
+      "kind": "announcement",
+      "title": "ΕΟΠΥΥ: κωδικός OTP στα παραπεμπτικά εξετάσεων από 11 Ιανουαρίου",
+      "text": "Από τις 11 Ιανουαρίου 2027, η εκτέλεση παραπεμπτικών για αξονική, μαγνητική, μαστογραφία, υπερηχογράφημα, σπινθηρογράφημα και PET/CT θα γίνεται με κωδικό μίας χρήσης στο πιστοποιημένο κινητό του δικαιούχου, ανακοίνωσε ο {source} στις 17 Δεκεμβρίου 2026. Πιστοποιήστε το κινητό σας μέσω άυλης συνταγογράφησης ή Φακέλου Ασφάλισης Υγείας.",
+      "publishedAt": "2026-12-17",
+      "source": {
+        "name": "ΕΟΠΥΥ",
+        "url": "https://www.eopyy.gov.gr/el/arthra/enimerosi-gia-tin-efarmogi-tis-diadikasias-taytopoiisis-dikaiouhon-meso-kodikou-otp-one-time-password-kata-tin-ektelesi-parapemptikon-diagnostikon-eksetaseon/"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.eopyy.gov.gr/el/arthra/enimerosi-gia-tin-efarmogi-tis-diadikasias-taytopoiisis-dikaiouhon-meso-kodikou-otp-one-time-password-kata-tin-ektelesi-parapemptikon-diagnostikon-eksetaseon/"
+      },
+      "detail": {
+        "label": "Έναρξη 11 Ιανουαρίου 2027",
+        "value": "CT · MRI · μαστογραφία · υπέρηχος · PET/CT"
+      },
+      "importance": "high",
+      "telegram": false
+    },
+    {
+      "id": "ema-tachymist-etripamil-2026",
+      "topic": "Φάρμακα",
+      "kind": "drug",
+      "title": "EMA: θετική γνώμη για ρινικό σπρέι ετριπαμίλης στην υπερκοιλιακή ταχυκαρδία",
+      "text": "Στις 10 Δεκεμβρίου 2026 η επιτροπή CHMP έδωσε θετική γνώμη για το Tachymist (ετριπαμίλη 70 mg, ρινικό σπρέι), για μετατροπή επεισοδίων παροξυσμικής υπερκοιλιακής ταχυκαρδίας σε φλεβοκομβικό ρυθμό σε ενήλικες, σύμφωνα με τον {source}. Ακολουθεί η απόφαση άδειας κυκλοφορίας από την Ευρωπαϊκή Επιτροπή.",
+      "publishedAt": "2026-12-11",
+      "source": {
+        "name": "EMA",
+        "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/tachymist"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/tachymist"
+      },
+      "detail": {
+        "label": "Γνώμη CHMP 10 Δεκεμβρίου",
+        "value": "Ετριπαμίλη 70 mg ρινικό σπρέι · ενήλικες με PSVT"
+      },
+      "importance": "normal",
+      "telegram": false
+    },
+    {
+      "id": "aade-strawbar-anaklisi-2026",
+      "topic": "Τοξικολογία / δηλητηριάσεις",
+      "kind": "news",
+      "title": "ΑΑΔΕ: νέα ανάκληση STRAWBAR λόγω μεθανόλης πάνω από το όριο",
+      "text": "Η {source} ανακάλεσε στις 17 Δεκεμβρίου 2026 τα αποστάγματα φράουλας STRAWBAR ORIGIN (παρτίδες 001, 004) και STRAWBAR PLATINUM (παρτίδες 001, 003), επειδή η μεθανόλη υπερβαίνει το ανώτατο όριο. Όσοι προμηθεύτηκαν τις συγκεκριμένες παρτίδες καλούνται να μην τις καταναλώσουν.",
+      "publishedAt": "2026-12-17",
+      "source": {
+        "name": "ΑΑΔΕ",
+        "url": "https://www.aade.gr/deltia-typoy-anakoinoseis/deltio-typoy-17122026-0"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.aade.gr/deltia-typoy-anakoinoseis/deltio-typoy-17122026-0"
+      },
+      "detail": {
+        "label": "Ανάκληση 17 Δεκεμβρίου",
+        "value": "ORIGIN 001/004 · PLATINUM 001/003 · μην καταναλώνετε"
+      },
+      "importance": "high",
+      "telegram": false
     }
   ]
 }

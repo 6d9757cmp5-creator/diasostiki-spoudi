@@ -119,6 +119,50 @@
       "deadline": "2027-01-06"
     },
     {
+      "id": "pyrosvestiki-600-epi-thiteia-2026",
+      "topic": "Πολιτική προστασία",
+      "kind": "news",
+      "title": "Πυροσβεστική: 600 νέοι πυροσβέστες επί θητεία αναλαμβάνουν καθήκοντα σε όλη τη χώρα",
+      "text": "Εξακόσιοι πυροσβέστες επί θητεία αποφοίτησαν στις 18 Δεκεμβρίου στην Τρίπολη και αναλαμβάνουν καθήκοντα σε Πυροσβεστικές Υπηρεσίες σε όλη τη χώρα, με τοποθετήσεις εκτός Αττικής, σύμφωνα με το {source}. Είναι η πρώτη μεγάλη σειρά του θεσμού· για το 2027 έχει εξασφαλιστεί η πρόσληψη επιπλέον 600.",
+      "publishedAt": "2026-12-18",
+      "source": {
+        "name": "Πυροσβεστικό Σώμα Ελλάδας",
+        "url": "https://www.fireservice.gr/%CE%B1%CE%BD%CE%B1%CE%BA%CE%BF%CE%B9%CE%BD%CF%8E%CF%83%CE%B5%CE%B9%CF%82/%CF%84%CE%B5%CE%BB%CE%B5%CF%84%CE%AE-%CE%B1%CF%80%CE%BF%CF%86%CE%BF%CE%AF%CF%84%CE%B7%CF%83%CE%B7%CF%82-%CF%84%CE%B7%CF%82-2%CE%B7%CF%82-%CE%B5%CE%BA%CF%80%CE%B1%CE%B9%CE%B4%CE%B5%CF%85%CF%84%CE%B9-9842/"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.fireservice.gr/%CE%B1%CE%BD%CE%B1%CE%BA%CE%BF%CE%B9%CE%BD%CF%8E%CF%83%CE%B5%CE%B9%CF%82/%CF%84%CE%B5%CE%BB%CE%B5%CF%84%CE%AE-%CE%B1%CF%80%CE%BF%CF%86%CE%BF%CE%AF%CF%84%CE%B7%CF%83%CE%B7%CF%82-%CF%84%CE%B7%CF%82-2%CE%B7%CF%82-%CE%B5%CE%BA%CF%80%CE%B1%CE%B9%CE%B4%CE%B5%CF%85%CF%84%CE%B9-9842/"
+      },
+      "detail": {
+        "label": "18 Δεκεμβρίου 2026 · Τρίπολη",
+        "value": "600 απόφοιτοι · τοποθετήσεις εκτός Αττικής · +600 το 2027"
+      },
+      "importance": "normal",
+      "telegram": true
+    },
+    {
+      "id": "ema-piperacillin-psusa-2026",
+      "topic": "Φάρμακα",
+      "kind": "drug",
+      "title": "EMA: προειδοποίηση για σοβαρές δερματικές αντιδράσεις στα σκευάσματα πιπερακιλλίνης",
+      "text": "Ο {source} δημοσίευσε στις 18 Δεκεμβρίου την αξιολόγηση ασφάλειας PSUSA για την πιπερακιλλίνη: στις πληροφορίες προϊόντος προστίθενται, με άγνωστη συχνότητα, σοβαρές δερματικές αντιδράσεις (Stevens-Johnson, τοξική επιδερμική νεκρόλυση, DRESS, AGEP), αυτοάνοση αιμολυτική αναιμία και ουδετεροπενία. Η σχέση οφέλους-κινδύνου μένει αμετάβλητη.",
+      "publishedAt": "2026-12-18",
+      "source": {
+        "name": "EMA",
+        "url": "https://www.ema.europa.eu/en/medicines/psusa/psusa-00002424-202603"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.ema.europa.eu/en/medicines/psusa/psusa-00002424-202603"
+      },
+      "detail": {
+        "label": "PSUSA πιπερακιλλίνης",
+        "value": "Εφαρμογή έως 25/2/2027 · συχνότητα άγνωστη"
+      },
+      "importance": "normal",
+      "telegram": true
+    },
+    {
       "id": "eusem-yemd-congress-track-2026",
       "topic": "Συνέδρια / ημερίδες",
       "kind": "news",
@@ -247,6 +291,28 @@
       "detail": {
         "label": "Στοιχεία ΠΟΥ Ευρώπης",
         "value": "Νοσηλευτές από εξωτερικό +2/3 το 2014–2023 · 72% εκτός Περιφέρειας (εκτίμηση)"
+      },
+      "importance": "normal",
+      "telegram": true
+    },
+    {
+      "id": "moh-psyxiatriki-efivon-agia-varvara-2026",
+      "topic": "Ψυχιατρικά επείγοντα",
+      "kind": "news",
+      "title": "Νέα Ψυχιατρική Κλινική Εφήβων και Νέων 16–21 ετών στην Αγία Βαρβάρα",
+      "text": "Ξεκίνησε η λειτουργία της Ψυχιατρικής Κλινικής Εφήβων και Νέων «Ιωάννης Α. Αγγελικούσης» στην Αγία Βαρβάρα, για ηλικίες 16–21 ετών, ανακοίνωσε το {source} στις 17 Δεκεμβρίου. Μονάδα του Π.Γ.Ν. «Αττικόν», η μοναδική ολοκληρωμένη ψυχιατρική νοσηλεία για αυτή την ηλικία· ξεκινά με 4 κλίνες, στόχος 15, σε 24ωρη βάση.",
+      "publishedAt": "2026-12-17",
+      "source": {
+        "name": "Υπουργείο Υγείας",
+        "url": "https://www.moh.gov.gr/articles/ministry/grafeio-typoy/press-releases/15053-enarksh-leitoyrgias-ths-psyxiatrikhs-klinikhs-efhbwn-kai-newn-laquo-iwannhs-a-aggelikoyshs-raquo-sthn-agia-barbara"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.moh.gov.gr/articles/ministry/grafeio-typoy/press-releases/15053-enarksh-leitoyrgias-ths-psyxiatrikhs-klinikhs-efhbwn-kai-newn-laquo-iwannhs-a-aggelikoyshs-raquo-sthn-agia-barbara"
+      },
+      "detail": {
+        "label": "Δυναμικότητα",
+        "value": "4 κλίνες τώρα · σταδιακά 15 · ηλικίες 16–21 ετών"
       },
       "importance": "normal",
       "telegram": true

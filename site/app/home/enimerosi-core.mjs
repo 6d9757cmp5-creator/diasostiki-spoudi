@@ -45,6 +45,9 @@ export const OFFICIAL_DOMAINS = Object.freeze([
 const DAY = 86400000;
 const ID_RE = /^[a-z0-9][a-z0-9-]{2,79}$/;
 const INTERNAL_RE = /^[a-z0-9][a-z0-9-]*\.html(?:#[a-z0-9][a-z0-9-]*)?$/i;
+/* Same-site copies of official press images whose hosts block hotlinking;
+   the card keeps its official source link and photo credit. */
+const LOCAL_IMAGE_RE = /^content\/enimerosi\/images\/[a-z0-9][a-z0-9-]*\.(?:jpg|png|webp)$/;
 
 export const parseDate = value => {
   if (typeof value !== 'string' || !value) return null;
@@ -100,7 +103,7 @@ export function validateFeed(data) {
       fail('detail label/value is invalid'); continue;
     }
     if (post.image !== undefined &&
-        (!post.image || !allowedUrl(post.image.url) || /^https:/.test(post.image.url) === false ||
+        (!post.image || !(allowedUrl(post.image.url) || LOCAL_IMAGE_RE.test(post.image.url)) ||
          !textOk(post.image.alt, 4, 160) || !textOk(post.image.caption, 2, 120))) {
       fail('image needs official https url, alt and caption'); continue;
     }

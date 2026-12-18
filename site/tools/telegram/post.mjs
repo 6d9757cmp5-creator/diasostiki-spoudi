@@ -5,8 +5,10 @@
               list of small changes: the Ανακοινώσεις topic.
    - content  A watched content file grew: one line with the number measured in the file, Ανακοινώσεις.
    - tip      Monday: the tip of the week from tips.json, Καθημερινή Πρόκληση.
-   - enimerosi Important «Ενημέρωση» posts only (content/enimerosi/posts.json), Ανακοινώσεις,
-              at most six per Athens day, each post once (enimerosi-state.json on the state branch).
+   - enimerosi Important «Ενημέρωση» posts only (content/enimerosi/posts.json). Release, content and
+              enimerosi runs only enqueue into the shared decongestion queue (notify.mjs): at most
+              3 notifications a day across Ανακοινώσεις and Ενημέρωση, in the 11:30/15:00/20:30
+              Athens slots. The notify mode sends at most one queued item per slot.
    - quiz     Every day: one game from the ΣΑΕΚ self-check bank, Καθημερινή Πρόκληση.
    - check    Says what the setup still lacks: token, group, topics, admin rights.
 
@@ -23,12 +25,14 @@
      node tools/telegram/post.mjs quiz --dry-run
      node tools/telegram/post.mjs check
 */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, renameSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { trustedExecutable } from '../ci/trusted-executables.mjs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { validateFeed, telegramCandidates, telegramText, absoluteUrl, digestSelection, digestText, digestSlot, athensDay } from '../../app/home/enimerosi-core.mjs';
+import { validateFeed, telegramText, absoluteUrl, isStaleForTelegram } from '../../app/home/enimerosi-core.mjs';
+import { createHash } from 'node:crypto';
+import { parseNotifyStateText, sanitizeNotifyState, enqueueItem, planNotify, executeNotify, markReservationSent, releaseReservation, reconcileReservation, mergeNotifyStates, seedNotifyState, athensDayKey, validDayKey, NOTIFY_TRANSITION_DAY } from './notify.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const SITE = 'https://6d9757cmp5-creator.github.io/diasostiki-spoudi/';
@@ -77,13 +81,27 @@ export function tipText(tips, week = isoWeek()) {
   return `${tip.title}\n\n${tip.text}${source}`.slice(0, LIMITS.text);
 }
 
-/** «Ενημέρωση» posts for Ανακοινώσεις: validated data, strict importance filter, dedupe, daily cap. */
-export function enimerosiSelection(data, state = {}, now = new Date(), extra = 0) {
+/** «Ενημέρωση» posts eligible for the shared Telegram queue: validated data,
+ * strict importance filter, never already sent, not stale, and published on or
+ * after the decongestion transition day (no pre-transition backlog is queued).
+ * The queue gate in notify.mjs decides how many may go out, and when. */
+export function enimerosiEligible(data, state = {}, now = new Date(), transitionDay = NOTIFY_TRANSITION_DAY) {
   const { posts, errors } = validateFeed(data);
   if (errors.length) throw new Error('enimerosi posts.json is invalid: ' + errors.join('; '));
-  const bonus = Math.max(0, Math.min(6, Number.parseInt(extra, 10) || 0));
-  return telegramCandidates(posts, state, now, 6 + bonus);
+  const sent = state && typeof state.sent === 'object' && state.sent ? state.sent : {};
+  const urgentAt = post => Date.parse(post.deadline || post.eventStart || post.expiresAt || post.publishedAt);
+  return posts
+    .filter(post => post.telegram === true &&
+      (post.importance === 'high' || post.importance === 'sos' || post.pinReason) &&
+      !sent[post.id] && !isStaleForTelegram(post, now) &&
+      athensDayKey(post.publishedAt) >= transitionDay)
+    .sort((a, b) =>
+      (b.importance === 'sos') - (a.importance === 'sos') ||
+      urgentAt(a) - urgentAt(b) ||
+      Date.parse(b.publishedAt) - Date.parse(a.publishedAt) ||
+      a.id.localeCompare(b.id));
 }
+export const enimerosiSelection = enimerosiEligible;
 export { telegramText as enimerosiText };
 
 /* The quiz pool: ΣΑΕΚ self-checks whose answer and three wrong options fit Telegram's limits. A question
@@ -418,10 +436,19 @@ export const TOPIC_DESCRIPTIONS = Object.freeze({
 /* ---------- Telegram ---------- */
 
 function api(token) {
-  return async (method, body = {}) => {
+  return async (method, body = {}, options = {}) => {
     // A single network hiccup («fetch failed», 15/12/2026 scheduled run) must
     // not lose the whole post: retry the request itself a few times. An
-    // answer from Telegram (even an error) is never retried here.
+    // answer from Telegram (even an error) is never retried here. Sending
+    // methods are the exception: Telegram has no idempotency key, so a
+    // network failure after Telegram processed the request would make a
+    // blind retry deliver the message twice. A failed send* call is
+    // therefore never retried here (callers may also pass retry:false);
+    // the notify gate treats it as an uncertain outcome and blocks instead
+    // of resending. The error carries errorCode so the gate can tell a
+    // definite 4xx refusal from a 429 and from an uncertain 5xx/network
+    // failure without parsing message text.
+    const maxAttempts = (options.retry === false || method.startsWith('send')) ? 1 : 3;
     let r;
     for (let attempt = 1; ; attempt++) {
       try {
@@ -432,13 +459,17 @@ function api(token) {
         });
         break;
       } catch (error) {
-        if (attempt >= 3) throw error;
+        if (attempt >= maxAttempts) throw error;
         await new Promise(resolve => setTimeout(resolve, attempt * 3000));
       }
     }
     const out = await r.json().catch(() => ({}));
     // The description never contains the token, so it is safe to print.
-    if (!out.ok) throw new Error(`${method}: ${out.error_code || r.status} ${out.description || 'no description'}`);
+    if (!out.ok) {
+      const error = new Error(`${method}: ${out.error_code || r.status} ${out.description || 'no description'}`);
+      error.errorCode = out.error_code || r.status;
+      throw error;
+    }
     return out.result;
   };
 }
@@ -446,10 +477,62 @@ function api(token) {
 // What Telegram or an error sends back is printed on one line, so it cannot add fake lines to the log.
 export const oneLine = value => String(value ?? '').replace(/[\r\n\u2028\u2029]+/g, ' ');
 
+/**
+ * Durably writes one state file to the state branch through the GitHub
+ * Contents API and verifies it by read-back hash. When mergeRemoteText is
+ * given, the remote copy is merged into the text on EVERY attempt — not
+ * only after a 409 — because a writer that loaded an older base would
+ * otherwise PUT its stale text under the fresh sha it just read and
+ * silently erase a concurrent writer's send record. A write conflict
+ * (409/422) re-reads, merges again and retries. Throws when the save did
+ * not land or the read-back differs; callers that gate a Telegram send on
+ * this must treat a throw as "do not send".
+ */
+export async function durablePutState({ token, repo, fetchImpl = fetch }, path, text, mergeRemoteText = null, message = 'Telegram: ουρά ειδοποιήσεων [skip ci]') {
+  const contents = (init = {}) => fetchImpl(
+    `https://api.github.com/repos/${repo}/contents/site/${path}${init.method === 'PUT' ? '' : '?ref=state'}`,
+    { ...init, headers: { authorization: `token ${token}`, 'content-type': 'application/json', ...(init.headers || {}) } });
+  const digest = t => createHash('sha256').update(t).digest('hex');
+  let current = text;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const head = await contents();
+    let sha = '';
+    if (head.status === 200) {
+      const remote = await head.json();
+      sha = remote.sha || '';
+      if (mergeRemoteText) {
+        const remoteText = Buffer.from(String(remote.content || '').replace(/\n/g, ''), 'base64').toString('utf8');
+        current = mergeRemoteText(current, remoteText);
+      }
+    } else if (head.status !== 404) {
+      throw new Error(`state load ${path}: HTTP ${head.status}`);
+    }
+    const body = {
+      message,
+      content: Buffer.from(current, 'utf8').toString('base64'),
+      branch: 'state',
+      author: { name: 'PsychoGR', email: '312213822+6d9757cmp5-creator@users.noreply.github.com' },
+      committer: { name: 'PsychoGR', email: '312213822+6d9757cmp5-creator@users.noreply.github.com' },
+      ...(sha ? { sha } : {}),
+    };
+    const put = await contents({ method: 'PUT', body: JSON.stringify(body) });
+    if (put.status === 200 || put.status === 201) {
+      const back = await contents();
+      if (back.status !== 200) throw new Error(`state verify ${path}: HTTP ${back.status}`);
+      const remoteText = Buffer.from(String((await back.json()).content || '').replace(/\n/g, ''), 'base64').toString('utf8');
+      if (digest(remoteText) !== digest(current)) throw new Error(`state verify ${path}: read-back mismatch`);
+      return current;
+    }
+    if ((put.status === 409 || put.status === 422) && attempt < 3) continue;
+    throw new Error(`state save ${path}: HTTP ${put.status}`);
+  }
+  throw new Error(`state save ${path}: conflict after retries`);
+}
+
 async function main() {
   const [mode] = process.argv.slice(2).filter(a => !a.startsWith('--'));
   const dry = process.argv.includes('--dry-run');
-  const modes = ['release', 'content', 'tip', 'quiz', 'check', 'test-message', 'commands', 'webhook', 'make-admin', 'describe-topics', 'enimerosi', 'enimerosi-digest'];
+  const modes = ['release', 'content', 'tip', 'quiz', 'check', 'test-message', 'commands', 'webhook', 'make-admin', 'describe-topics', 'enimerosi', 'enimerosi-digest', 'notify', 'notify-reconcile'];
   if (!modes.includes(mode)) {
     console.error(`Usage: node tools/telegram/post.mjs <${modes.join('|')}> [--dry-run]`);
     process.exit(2);
@@ -462,6 +545,147 @@ async function main() {
   const topics = file('tools/telegram/topics.json');
   const where = key => ({ chat_id: channel, ...(key === 'general' ? {} : { message_thread_id: topics[key] }) });
   const say = (what, text) => console.log(`--- ${what}, ${text.length} characters${dry || !ready ? ', not sent' : ''} ---\n${text}`);
+
+  /* Shared decongestion queue (notify.mjs): release/content/enimerosi only
+     enqueue; the notify mode sends at most one item per Athens slot. The state
+     file lives on the state branch; the workflow loads and saves it. A state
+     that exists but cannot be read or validated blocks every send. */
+  const notifyPath = 'tools/telegram/notify-state.json';
+  const enimerosiStatePath = 'tools/telegram/enimerosi-state.json';
+  /* Reads a state file distinguishing "absent" from "corrupt": absent may
+     seed a fresh state, corrupt must block. Treating a torn or truncated
+     write as absent would reset the sent history and allow duplicates. */
+  const readStateText = path => {
+    try { return readFileSync(join(ROOT, ...path.split('/')), 'utf8'); }
+    catch (error) {
+      if (error && error.code === 'ENOENT') return null;
+      throw error;
+    }
+  };
+  /* The enimerosi mirror state: absent means "nothing sent yet" on a first
+     run, but a file that exists and cannot be parsed must block — silently
+     resetting it would forget sent history. (The notify sent log stays the
+     authoritative dedupe; this mirror only feeds eligibility.) */
+  const loadEnimerosiState = () => {
+    const text = readStateText(enimerosiStatePath);
+    if (text === null) return { sent: {} };
+    const parsed = JSON.parse(text); // a parse error throws: fail closed
+    if (!parsed || typeof parsed.sent !== 'object' || !parsed.sent) throw new Error('enimerosi-state.json is invalid');
+    return parsed;
+  };
+  const loadNotifyState = () => {
+    const text = readStateText(notifyPath);
+    if (text === null) {
+      // Only a genuinely absent file seeds a fresh state, on the go-live
+      // day. If the enimerosi history cannot be read, seeding an empty
+      // history would forget past sends, so that blocks too.
+      try { return seedNotifyState(loadEnimerosiState()); }
+      catch { console.log(`${mode}: enimerosi state unreadable, cannot seed notify state, blocked`); return null; }
+    }
+    const parsed = parseNotifyStateText(text);
+    if (parsed.state) return parsed.state;
+    if (parsed.error === 'state-invalid') {
+      // One defect is repairable without duplicate risk: queued entries
+      // with a malformed day (never sendable, dropped and recorded).
+      // Anything else stays blocked.
+      try {
+        const fixed = sanitizeNotifyState(JSON.parse(text));
+        if (fixed) {
+          console.log(`${mode}: notify state repaired, dropped invalid-day entries: ${fixed.repaired.join(', ')}`);
+          return fixed.state;
+        }
+      } catch { /* fall through to blocked */ }
+    }
+    console.log(`${mode}: notify state ${parsed.error}, blocked`);
+    return null;
+  };
+  /* Local writes go through a temp file + rename, so a crash mid-write
+     cannot leave a torn state file behind. */
+  const writeStateFile = (path, text) => {
+    const target = join(ROOT, ...path.split('/'));
+    writeFileSync(target + '.tmp', text);
+    renameSync(target + '.tmp', target);
+  };
+  const saveNotifyState = state => writeStateFile(notifyPath, JSON.stringify(state, null, 2) + '\n');
+  const saveEnimerosiState = st => writeStateFile(enimerosiStatePath, JSON.stringify(st, null, 2) + '\n');
+
+  /* Durable persistence on the state branch, through the GitHub Contents
+     API. A reservation only prevents duplicates once this save has landed,
+     so the notify gate persists through here BEFORE calling Telegram and
+     aborts the send when it throws (requireDurable). Each save merges the
+     remote copy in place (mergeNotifyStates via Object.assign, so the
+     caller's state becomes the merged truth the gate re-validates) and is
+     verified by read-back hash. Outside GitHub Actions (no token) it
+     falls back to the local file unless the caller requires durable. */
+  const ghToken = process.env.GITHUB_TOKEN;
+  const ghRepo = process.env.GITHUB_REPOSITORY;
+  const durableConfigured = Boolean(ghToken && ghRepo);
+  const persistNotifyState = async (state, { requireDurable = false } = {}) => {
+    saveNotifyState(state);
+    if (!durableConfigured) {
+      if (requireDurable) throw new Error('durable state save unavailable (GITHUB_TOKEN/GITHUB_REPOSITORY missing)');
+      return false;
+    }
+    await durablePutState({ token: ghToken, repo: ghRepo }, notifyPath, JSON.stringify(state, null, 2) + '\n', (localText, remoteText) => {
+      const local = parseNotifyStateText(localText);
+      const remote = parseNotifyStateText(remoteText);
+      if (local.error || remote.error) throw new Error('state merge: a copy is invalid');
+      Object.assign(state, mergeNotifyStates(local.state, remote.state));
+      return JSON.stringify(state, null, 2) + '\n';
+    });
+    saveNotifyState(state);
+    return true;
+  };
+  const persistEnimerosiState = async st => {
+    saveEnimerosiState(st);
+    if (!durableConfigured) return;
+    await durablePutState({ token: ghToken, repo: ghRepo }, enimerosiStatePath, JSON.stringify(st, null, 2) + '\n', (localText, remoteText) => {
+      const remote = JSON.parse(remoteText);
+      for (const [id, entry] of Object.entries(remote.sent || {})) if (!st.sent[id]) st.sent[id] = entry;
+      return JSON.stringify(st, null, 2) + '\n';
+    }, 'Telegram: ενημέρωση που στάλθηκε [skip ci]');
+    saveEnimerosiState(st);
+  };
+  const enqueueNotify = async item => {
+    const state = loadNotifyState();
+    if (!state) { console.log(`${mode}: notify state unreadable, queued nothing`); process.exitCode = 1; return false; }
+    const added = enqueueItem(state, item);
+    if (added && !dry) {
+      try { await persistNotifyState(state); }
+      catch (error) {
+        // The local file holds the item and the workflow's backup save may
+        // still land it, but a failed durable save must be loud, not silent.
+        console.log(`${mode}: durable enqueue save failed for ${item.key} (${oneLine(error.message)})`);
+        process.exitCode = 1;
+      }
+    }
+    console.log(`${mode}: ${added ? 'queued' : 'already seen'} ${item.key}`);
+    return added;
+  };
+  /* Enqueues every currently eligible Ενημέρωση post into the given notify
+     state; returns how many were newly added. Dedupe by stable key makes
+     this idempotent, so the notify slot runs it too: a push-triggered
+     enqueue run can be superseded in the workflow concurrency queue, and
+     the slot run must not lose the item with the cancelled run. Queue day
+     is the card's Athens publication day and eligibility starts at the
+     state's transition (go-live) day, so no pre-transition backlog queues. */
+  const enqueueEnimerosiInto = state => {
+    const transitionDay = validDayKey(state.transitionDay) ? state.transitionDay : NOTIFY_TRANSITION_DAY;
+    const eligible = enimerosiEligible(file('content/enimerosi/posts.json'), loadEnimerosiState(), new Date(), transitionDay);
+    let added = 0;
+    for (const post of eligible) {
+      const soon = value => value && Date.parse(value) - Date.now() <= 2 * 86400000 && Date.parse(value) >= Date.now() - 86400000;
+      const priority = post.importance === 'sos' ? 3 : (soon(post.deadline) || soon(post.eventStart)) ? 2 : 0;
+      if (enqueueItem(state, { key: `enimerosi:${post.id}`, topic: 'enimerosi', kind: 'enimerosi', refId: post.id, day: athensDayKey(post.publishedAt), priority })) {
+        say(`Ενημέρωση (ουρά) · ${post.id}`, telegramText(post));
+        added++;
+      }
+    }
+    return added;
+  };
+  const textKey = (kind, text) => `${kind}:${createHash('sha256').update(text).digest('hex').slice(0, 16)}`;
+
+
 
   if (mode === 'check') {
     if (!token) return console.log('Λείπει το secret TELEGRAM_BOT_TOKEN.');
@@ -508,14 +732,11 @@ async function main() {
   }
 
   if (mode === 'test-message') {
-    if (dry || !ready) { console.log('dry-run: δεν στάλθηκε τίποτα.'); return; }
-    const topic = topics.announcements;
-    const r = await call('sendMessage', {
-      chat_id: channel,
-      message_thread_id: topic,
-      text: '🧪 Δοκιμαστικό μήνυμα — το bot λειτουργεί! Απάντησε /help ή /site για να ελέγξεις τις εντολές.',
-    });
-    console.log(oneLine(r.message_id ? `✅ Στάλθηκε (message_id=${r.message_id})` : `❌ Αποτυχία: ${JSON.stringify(r)}`));
+    // No public test sends: the two notification topics are decongestion-gated.
+    // This mode only reports the shared queue state.
+    const state = loadNotifyState();
+    if (!state) return console.log('test-message: notify state unreadable');
+    console.log(`test-message: queue ${state.queue.length}, sent ${state.sent.length}, reservations ${state.reservations.length}, dropped ${state.dropped.length} — nothing sent`);
     return;
   }
 
@@ -616,6 +837,7 @@ async function main() {
     return;
   }
 
+
   const send = async (key, method, body) => {
     if (!topics[key]) { console.log(`${mode}: no topic number for ${key} in topics.json, posted nothing`); return null; }
     const result = await call(method, { ...where(key), ...body });
@@ -626,65 +848,181 @@ async function main() {
   if (mode === 'release') {
     const now = file('version.json');
     const before = previous('version.json');
-    if (before === undefined) return console.log('release: the previous version.json could not be read, posted nothing');
-    const text = announceText(now, before) || changesText(now, before);
-    if (!text) return console.log('release: nothing new to say, posted nothing');
-    say('Ανακοινώσεις', text);
-    if (dry || !ready) return;
-    return send('announcements', 'sendMessage', { text, reply_markup: openButton('Άνοιγμα', SITE) });
+    if (before === undefined) return console.log('release: the previous version.json could not be read, queued nothing');
+    // One short announcement per release, for new tools or important fixes
+    // only: small-change lists stay on the site and never notify.
+    const text = announceText(now, before);
+    if (!text) return console.log('release: no announcement-worthy change, queued nothing');
+    say('Ανακοινώσεις (ουρά)', text);
+    if (dry) return;
+    await enqueueNotify({ key: textKey('release', text), topic: 'announcements', kind: 'release', day: athensDayKey(new Date()), text });
+    return;
   }
 
   if (mode === 'content' || mode === 'tip') {
     const text = mode === 'content' ? contentText(file('tools/telegram/content-watch.json')) : tipText(file('tools/telegram/tips.json'));
     if (!text) return console.log(`${mode}: nothing to say, posted nothing`);
     say(mode, text);
-    if (dry || !ready) return;
-    // Ανακοινώσεις only the app; the Monday tip belongs to the Καθημερινή Πρόκληση.
-    return send(mode === 'tip' ? 'quiz' : 'announcements', 'sendMessage', { text, reply_markup: openButton('Άνοιγμα', SITE) });
+    if (dry) return;
+    if (mode === 'tip') {
+      if (!ready) return;
+      // The Monday tip belongs to the Καθημερινή Πρόκληση, outside the decongestion gate.
+      return send('quiz', 'sendMessage', { text, reply_markup: openButton('Άνοιγμα', SITE) });
+    }
+    await enqueueNotify({ key: textKey('content', text), topic: 'announcements', kind: 'content', day: athensDayKey(new Date()), text });
+    return;
   }
 
-  if (mode === 'enimerosi-digest') {
-    const slot = digestSlot();
-    if (!slot && !dry && !process.env.TELEGRAM_DIGEST_FORCE) return console.log('enimerosi-digest: not a summary slot in Athens, posted nothing');
-    const digestStatePath = 'tools/telegram/enimerosi-state.json';
-    let state = { sent: {} };
-    try { state = file(digestStatePath); } catch { state = { sent: {} }; }
-    if (!state || typeof state.sent !== 'object' || !state.sent) state = { sent: {} };
-    const slotKey = `${athensDay(new Date())} ${slot || 'manual'}`;
-    state.digestSlots = Array.isArray(state.digestSlots) ? state.digestSlots : [];
-    if (slot && state.digestSlots.includes(slotKey) && !dry) return console.log(`enimerosi-digest: slot ${slotKey} already sent`);
-    const picked = digestSelection(file('content/enimerosi/posts.json'), state);
-    if (!picked.length) return console.log('enimerosi-digest: nothing waiting for a summary, posted nothing');
-    const text = digestText(picked, slot || '');
-    say(`Σύνοψη Ροής (thread ${topics.enimerosi}) · ${picked.map((post) => post.id).join(', ')}`, text);
-    if (dry || !ready) return;
-    const posted = await send('enimerosi', 'sendMessage', { text, parse_mode: 'HTML', reply_markup: openButton('Πάμε', SITE + 'index.html#enimerosi'), link_preview_options: { is_disabled: true } });
-    if (!posted) return;
-    for (const post of picked) state.sent[post.id] = { sentAt: new Date().toISOString(), messageId: posted.message_id, digest: slotKey };
-    if (slot) state.digestSlots = [...state.digestSlots, slotKey].slice(-30);
-    writeFileSync(join(ROOT, ...digestStatePath.split('/')), JSON.stringify(state, null, 2) + '\n');
+  if (mode === 'enimerosi' || mode === 'enimerosi-digest') {
+    // Both modes only enqueue now; the digest summary is retired and the
+    // notify slots send one card at a time under the shared cap.
+    const state = loadNotifyState();
+    if (!state) { process.exitCode = 1; return console.log('enimerosi: notify state unreadable, queued nothing'); }
+    let added;
+    try { added = enqueueEnimerosiInto(state); }
+    catch (error) { process.exitCode = 1; return console.log(`enimerosi: eligibility check failed (${oneLine(error.message)}), queued nothing`); }
+    if (!added) return console.log('enimerosi: nothing new to queue');
+    if (!dry) {
+      try { await persistNotifyState(state); }
+      catch (error) { console.log(`enimerosi: durable enqueue save failed (${oneLine(error.message)})`); process.exitCode = 1; }
+    }
+    return console.log(`enimerosi: queued ${added}`);
+  }
+
+  if (mode === 'notify') {
+    const state = loadNotifyState();
+    if (!state) { process.exitCode = 1; return console.log('notify: state unreadable or invalid, sent nothing'); }
+    // Self-healing enqueue (see enqueueEnimerosiInto): the slot run
+    // re-checks eligibility itself, so an item whose push-triggered
+    // enqueue run was superseded in the concurrency queue is not lost.
+    let added = 0;
+    try { added = enqueueEnimerosiInto(state); }
+    catch (error) { process.exitCode = 1; return console.log(`notify: eligibility check failed (${oneLine(error.message)}), sent nothing`); }
+    if (added && !dry) {
+      try { await persistNotifyState(state, { requireDurable: ready }); }
+      catch (error) { process.exitCode = 1; return console.log(`notify: enqueue persist failed (${oneLine(error.message)}), sent nothing`); }
+    }
+    // Re-check topicality at send time; an item that no longer qualifies is
+    // dropped and the next queued item may take this slot. A missing topic
+    // number is a definite non-send decided before any reservation, so it
+    // drops the item instead of blocking the queue.
+    const transitionDay = validDayKey(state.transitionDay) ? state.transitionDay : NOTIFY_TRANSITION_DAY;
+    const renderItem = item => {
+      let rendered = null;
+      if (item.kind === 'enimerosi') {
+        // The notify sent log is authoritative: even if enimerosi-state.json
+        // lost a save, an item recorded as sent here never goes out again.
+        if (state.sent.some(entry => entry.key === item.key)) return null;
+        let post = null;
+        try {
+          post = enimerosiEligible(file('content/enimerosi/posts.json'), loadEnimerosiState(), new Date(), transitionDay).find(p => p.id === item.refId);
+        } catch { return null; }
+        if (!post) return null;
+        // Telegram carries the title and one correct link only; the full
+        // card lives on the site.
+        rendered = {
+          key: 'enimerosi', method: 'sendMessage', post,
+          body: { text: `<b>${post.title.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')}</b>`, parse_mode: 'HTML', reply_markup: openButton('Πάμε', absoluteUrl(post.source.url)), link_preview_options: { is_disabled: true } },
+        };
+      } else if (item.kind === 'weekly') {
+        const payload = item.payload || {};
+        if (payload.photo) rendered = { key: item.topic, method: 'sendPhoto', body: { photo: payload.photo, caption: payload.caption || '', ...(payload.button ? { reply_markup: openButton(payload.button, payload.url || SITE) } : {}) } };
+        else if (payload.text) rendered = { key: item.topic, method: 'sendMessage', body: { text: payload.text, ...(payload.html ? { parse_mode: 'HTML' } : {}), link_preview_options: { is_disabled: true }, ...(payload.button ? { reply_markup: openButton(payload.button, payload.url || SITE) } : {}) } };
+      } else if (item.text) {
+        const title = item.text.split('\n').map(line => line.trim()).filter(Boolean).slice(0, 2).join('\n');
+        rendered = { key: 'announcements', method: 'sendMessage', body: { text: title, reply_markup: openButton('Άνοιγμα', SITE) } };
+      }
+      if (rendered && !topics[rendered.key]) return { noTopic: true, key: rendered.key };
+      return rendered;
+    };
+    if (dry || !ready) {
+      const plan = planNotify(state);
+      if (plan.action === 'send') {
+        const rendered = renderItem(plan.item);
+        if (rendered && !rendered.noTopic) say(`notify ${plan.slotKey} · ${plan.item.key}`, rendered.body.text || rendered.body.caption || '');
+        if (rendered && rendered.noTopic) console.log(`notify: no topic number for ${rendered.key}, would drop ${plan.item.key}`);
+      }
+      return console.log(`notify: ${plan.action} (${plan.reason})${plan.key ? ' ' + plan.key : ''}, sent nothing`);
+    }
+    // executeNotify persists the reservation durably BEFORE the Telegram
+    // call, re-validates the merged state and the slot window, and only
+    // then sends; the pin and the enimerosi-state mirror run as afterSent,
+    // after the send itself is recorded, so their failure can no longer
+    // strand a delivered message without a send record.
+    const result = await executeNotify({
+      state,
+      render: renderItem,
+      send: async rendered => {
+        say(`notify · ${rendered.key}`, rendered.body.text || rendered.body.caption || '');
+        const posted = await call(rendered.method, { ...where(rendered.key), ...rendered.body }, { retry: false });
+        console.log('notify: posted');
+        return posted;
+      },
+      persist: s => persistNotifyState(s, { requireDurable: true }),
+      afterSent: async (rendered, posted) => {
+        if (rendered.post && rendered.post.importance === 'sos') {
+          await call('pinChatMessage', { chat_id: channel, message_id: posted.message_id, disable_notification: true });
+        }
+        if (rendered.post) {
+          const enimerosiState = loadEnimerosiState();
+          enimerosiState.sent[rendered.post.id] = { sentAt: new Date().toISOString(), messageId: posted.message_id };
+          await persistEnimerosiState(enimerosiState);
+        }
+      },
+      log: message => console.log(message),
+    });
+    const rawMessageId = Number(result.messageId);
+    const safeMessageId = Number.isSafeInteger(rawMessageId) ? rawMessageId : null;
+    console.log(`notify: ${result.action} (${result.reason})${result.key ? ' ' + result.key : ''}${result.slotKey ? ' slot ' + result.slotKey : ''}${safeMessageId ? ' message ' + safeMessageId : ''}`);
+    if (result.action === 'blocked' || result.action === 'sent-unrecorded') process.exitCode = 1;
     return;
   }
-  if (mode === 'enimerosi') {
-    const statePath = 'tools/telegram/enimerosi-state.json';
-    let state = { sent: {} };
-    try { state = file(statePath); } catch { state = { sent: {} }; }
-    if (!state || typeof state.sent !== 'object' || !state.sent) state = { sent: {} };
-    const picked = enimerosiSelection(file('content/enimerosi/posts.json'), state, new Date(), process.env.TELEGRAM_ENIMEROSI_EXTRA);
-    if (!picked.length) return console.log('enimerosi: nothing important and unsent, posted nothing');
-    for (const post of picked) {
-      const text = telegramText(post);
-      say(`Ενημέρωση (thread ${topics.enimerosi}) · ${post.id}`, text);
-      if (dry || !ready) continue;
-      const posted = await send('enimerosi', 'sendMessage', {
-        text, parse_mode: 'HTML', reply_markup: openButton('Πάμε', SITE + 'index.html#enimerosi'),
-        link_preview_options: { url: absoluteUrl(post.source.url), prefer_large_media: true, show_above_text: true }
-      });
-      if (!posted) return;
-      if (post.importance === 'sos') await call('pinChatMessage', { chat_id: channel, message_id: posted.message_id, disable_notification: true }); state.sent[post.id] = { sentAt: new Date().toISOString(), messageId: posted.message_id };
-      writeFileSync(join(ROOT, ...statePath.split('/')), JSON.stringify(state, null, 2) + '\n');
+
+  // Human reconciliation of an uncertain reservation: the only way a
+  // blocked queue moves again. The owner checks the Telegram topic by eye
+  // first — message present -> --outcome=sent with its real id; message
+  // absent and still wanted -> --outcome=not-sent releases the reservation
+  // and the item waits for a later slot within its window; message absent
+  // and no longer wanted -> --outcome=drop. Nothing here resends anything,
+  // and nothing is recorded without --apply (the workflow adds it only
+  // when dry_run is false).
+  if (mode === 'notify-reconcile') {
+    const state = loadNotifyState();
+    if (!state) { process.exitCode = 1; return console.log('notify-reconcile: state unreadable or invalid, changed nothing'); }
+    const arg = name => {
+      const found = process.argv.find(a => a.startsWith(`--${name}=`));
+      return found ? found.slice(name.length + 3) : null;
+    };
+    const key = arg('key'), outcome = arg('outcome'), messageId = arg('message-id'), reason = arg('reason');
+    if (!key || !outcome) {
+      console.log(`notify-reconcile: ${state.reservations.length} reservation(s) awaiting reconciliation`);
+      for (const r of state.reservations) console.log(`  ${r.key} · slot ${r.slotKey} · reserved ${r.reservedAt || '?'} · attempt ${r.attemptId || '?'}`);
+      return console.log('notify-reconcile: re-run with --key=<key> --outcome=sent --message-id=<id>, --outcome=not-sent, or --outcome=drop --reason=<reason> (plus --apply to record)');
     }
-    return;
+    const reservation = state.reservations.find(entry => entry.key === key);
+    if (!reservation) { process.exitCode = 1; return console.log(`notify-reconcile: no reservation for ${oneLine(key)}`); }
+    if (outcome === 'sent' && (!messageId || Number.isNaN(Number(messageId)))) {
+      process.exitCode = 1;
+      return console.log('notify-reconcile: --message-id=<id> is required for outcome=sent');
+    }
+    if (!['sent', 'not-sent', 'drop'].includes(outcome)) {
+      process.exitCode = 1;
+      return console.log(`notify-reconcile: unknown outcome ${oneLine(outcome)}`);
+    }
+    console.log(`notify-reconcile: ${key} reserved ${reservation.reservedAt || '?'} for slot ${reservation.slotKey} (attempt ${reservation.attemptId || '?'}) -> ${outcome}${outcome === 'sent' ? ` (message ${messageId})` : ''}`);
+    if (dry || !process.argv.includes('--apply')) return console.log('notify-reconcile: dry run, add --apply to record it');
+    let done = false;
+    if (outcome === 'sent') done = markReservationSent(state, key, Number(messageId));
+    else if (outcome === 'not-sent') done = releaseReservation(state, key);
+    else done = reconcileReservation(state, key, { sent: false, reason: reason || 'reconciled-not-sent' });
+    if (!done) { process.exitCode = 1; return console.log(`notify-reconcile: no reservation for ${oneLine(key)}`); }
+    await persistNotifyState(state, { requireDurable: durableConfigured });
+    if (outcome === 'sent' && key.startsWith('enimerosi:')) {
+      const enimerosiState = loadEnimerosiState();
+      enimerosiState.sent[key.slice('enimerosi:'.length)] = { sentAt: new Date().toISOString(), messageId: Number(messageId) };
+      await persistEnimerosiState(enimerosiState);
+    }
+    return console.log(`notify-reconcile: recorded ${key} as ${outcome}`);
   }
 
   // quiz

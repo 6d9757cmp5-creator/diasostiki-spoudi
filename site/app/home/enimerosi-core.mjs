@@ -227,7 +227,7 @@ export function athensDateKey(date = new Date()) {
   return get('year') + '-' + get('month') + '-' + get('day');
 }
 
-const isStaleForTelegram = (post, now) => {
+export const isStaleForTelegram = (post, now) => {
   if (post.expiresAt && parseDate(post.expiresAt) < now) return true;
   if (post.eventEnd && parseDate(post.eventEnd) < now) return true;
   if (!post.eventEnd && post.eventStart && parseDate(post.eventStart) < now - DAY) return true;
@@ -238,8 +238,9 @@ const isStaleForTelegram = (post, now) => {
 };
 
 /**
- * Strict Telegram filter for the Ανακοινώσεις topic: only posts explicitly
- * marked important, never already sent, at most six per Athens day in total.
+ * Strict Telegram eligibility filter: only posts explicitly marked important
+ * and never already sent. How many may go out, and when, is decided by the
+ * shared decongestion queue in tools/telegram/notify.mjs, not here.
  */
 export function telegramCandidates(posts, state = {}, now = new Date(), limit = 6) {
   const sent = state && typeof state.sent === 'object' && state.sent ? state.sent : {};

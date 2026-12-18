@@ -95,6 +95,140 @@
   ],
   "posts": [
     {
+      "id": "efka-vae-diasostes-2027",
+      "topic": "ΒΑΕ / συνταξιοδότηση",
+      "kind": "news",
+      "title": "Βαρέα και Ανθυγιεινά: αίτηση διασωστών και οδηγών ΕΚΑΒ έως 6 Ιανουαρίου 2027",
+      "text": "Οι υπηρετούντες οδηγοί και βοηθοί ασθενοφόρων–διασώστες του ΕΚΑΒ με συνταξιοδοτική προστασία Δημοσίου μπορούν να υπαχθούν προαιρετικά στα Βαρέα και Ανθυγιεινά με αίτηση στην εκκαθάριση μισθοδοσίας του φορέα τους έως τις 6 Ιανουαρίου 2027, σύμφωνα με το έγγραφο του {source} της 10ης Δεκεμβρίου. Η προθεσμία είναι αποκλειστική.",
+      "publishedAt": "2026-12-10",
+      "source": {
+        "name": "e-ΕΦΚΑ",
+        "url": "https://diavgeia.gov.gr/doc/ΕΩΑΨ46ΜΑΠΣ-Π3Β"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://diavgeia.gov.gr/doc/ΕΩΑΨ46ΜΑΠΣ-Π3Β"
+      },
+      "detail": {
+        "label": "Αποκλειστική προθεσμία",
+        "value": "6 Ιανουαρίου 2027 · αίτηση στην εκκαθάριση μισθοδοσίας"
+      },
+      "importance": "high",
+      "telegram": true,
+      "pinReason": "deadline",
+      "deadline": "2027-01-06"
+    },
+    {
+      "id": "ecdc-anapnefstikoi-ioi-2026-w50",
+      "topic": "Επιδημίες / λοιμώξεις",
+      "kind": "news",
+      "title": "ECDC εβδομάδα 50: γρίπη 17%, COVID-19 12%, RSV 3% στην ΕΕ/ΕΟΧ",
+      "text": "Την εβδομάδα 7–13 Δεκεμβρίου 2026 η θετικότητα γρίπης σε συμπτωματικούς ασθενείς πρωτοβάθμιας φροντίδας ΕΕ/ΕΟΧ ανέβηκε στο 17% από 15%, η COVID-19 στο 12% από 11% και ο RSV έμεινε στο 3%, σύμφωνα με το {source}. Η δραστηριότητα αναπνευστικών λοιμώξεων αυξάνεται και η περίοδος γρίπης θα συνεχιστεί μέσα στις γιορτές.",
+      "publishedAt": "2026-12-18",
+      "source": {
+        "name": "ECDC",
+        "url": "https://www.ecdc.europa.eu/en/publications-data/weekly-respiratory-virus-update-week-50-december-2026"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.ecdc.europa.eu/en/publications-data/weekly-respiratory-virus-update-week-50-december-2026"
+      },
+      "detail": {
+        "label": "Εβδομάδα 50/2026 · 7–13 Δεκεμβρίου",
+        "value": "Γρίπη 17% · COVID-19 12% · RSV 3% (πρωτοβάθμια φροντίδα)"
+      },
+      "importance": "high",
+      "telegram": true
+    },
+    {
+      "id": "who-odigies-gripi-covid-rsv-2026",
+      "topic": "Επιδημίες / λοιμώξεις",
+      "kind": "news",
+      "title": "ΠΟΥ: πρώτη κοινή καθοδήγηση για γρίπη, COVID-19 και RSV",
+      "text": "Ο {source} παρουσίασε την πρώτη παγκόσμια καθοδήγηση για ολοκληρωμένη πρόληψη γρίπης, COVID-19 και RSV, με συντονισμένη χρήση εμβολίων, αντιιικών και μέτρων δημόσιας υγείας στα εθνικά προγράμματα. Κυκλοφόρησε στις 28 Οκτωβρίου και αναδεικνύεται στις 18 Δεκεμβρίου· το 2027 δοκιμάζεται πιλοτικά για τη γρίπη.",
+      "publishedAt": "2026-12-18",
+      "source": {
+        "name": "ΠΟΥ",
+        "url": "https://www.who.int/news-room/feature-stories/detail/new-who-guidance-to-support-integrated-prevention-and-control-of-respiratory-viruses"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.who.int/news-room/feature-stories/detail/new-who-guidance-to-support-integrated-prevention-and-control-of-respiratory-viruses"
+      },
+      "detail": {
+        "label": "Πιλοτική εφαρμογή 2027",
+        "value": "Γρίπη · συμμετοχή μέσω γραφείων ΠΟΥ"
+      },
+      "importance": "normal",
+      "telegram": true
+    },
+    {
+      "id": "grnet-onaseio-pharos-2026",
+      "topic": "ΕΣΥ / νοσοκομεία",
+      "kind": "news",
+      "title": "Το Ωνάσειο πρώτο νοσοκομείο στο Pharos για μοντέλα τεχνητής νοημοσύνης στην καρδιολογία",
+      "text": "Η {source} και το Ωνάσειο υπέγραψαν στις 18 Δεκεμβρίου μνημόνιο συνεργασίας στο ελληνικό εργοστάσιο τεχνητής νοημοσύνης Pharos. Το Ωνάσειο θα διαθέτει ανωνυμοποιημένα καρδιολογικά δεδομένα για μοντέλα πρόγνωσης, με πρόσβαση μόνο κατόπιν έγκρισης επιτροπής. Πρώτες υπηρεσίες στις αρχές του 2027, μετά επέκταση στο ΕΣΥ.",
+      "publishedAt": "2026-12-18",
+      "source": {
+        "name": "ΕΔΥΤΕ (GRNET)",
+        "url": "https://grnet.gr/2026/12/18/pr_mindigitalgr-grnet-and-onaseio-hospital-collaboration-pharos/"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://grnet.gr/2026/12/18/pr_mindigitalgr-grnet-and-onaseio-hospital-collaboration-pharos/"
+      },
+      "detail": {
+        "label": "Πρώτες υπηρεσίες",
+        "value": "Αρχές 2027 · επέκταση σε νοσοκομεία ΕΣΥ"
+      },
+      "importance": "normal",
+      "telegram": true
+    },
+    {
+      "id": "eu-ebola-chrimatodotisi-2026",
+      "topic": "Επιδημίες / λοιμώξεις",
+      "kind": "news",
+      "title": "ΕΕ: πρόσθετα 3,4 εκατ. ευρώ στον ΠΟΥ για την Έμπολα στη ΛΔ Κονγκό",
+      "text": "Η Ευρωπαϊκή Επιτροπή δίνει πρόσθετα 3,4 εκατ. ευρώ στον ΠΟΥ για την ανταπόκριση στην Έμπολα Bundibugyo στη ΛΔ Κονγκό, με το σύνολο της χρηματοδότησης ΕΕ προς ΠΟΥ να φτάνει τα 8,4 εκατ. ευρώ, ανακοίνωσε η {source} στις 18 Δεκεμβρίου. Η στήριξη καλύπτει άμεση ανταπόκριση και αποθέματα αντιμέτρων σε Ντακάρ και Ναϊρόμπι.",
+      "publishedAt": "2026-12-18",
+      "source": {
+        "name": "Ευρωπαϊκή Επιτροπή",
+        "url": "https://civil-protection-humanitarian-aid.ec.europa.eu/news-stories/news/commission-provides-additional-eur34-million-world-health-organization-tackle-ebola-and-strengthen-2026-12-18_en"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://civil-protection-humanitarian-aid.ec.europa.eu/news-stories/news/commission-provides-additional-eur34-million-world-health-organization-tackle-ebola-and-strengthen-2026-12-18_en"
+      },
+      "detail": {
+        "label": "Χρηματοδότηση ΕΕ προς ΠΟΥ",
+        "value": "+3,4 εκατ. ευρώ · σύνολο 8,4 εκατ. ευρώ"
+      },
+      "importance": "normal",
+      "telegram": true
+    },
+    {
+      "id": "who-migrant-health-workers-2026",
+      "topic": "Δημόσια υγεία",
+      "kind": "news",
+      "title": "ΠΟΥ Ευρώπης: οι μετανάστες υγειονομικοί στηρίζουν τα συστήματα υγείας της Ευρώπης",
+      "text": "Για την Παγκόσμια Ημέρα Μεταναστών (18 Δεκεμβρίου), ο {source} αναφέρει ότι οι νοσηλευτές εκπαιδευμένοι στο εξωτερικό αυξήθηκαν κατά δύο τρίτα το 2014–2023 όπου υπάρχουν στοιχεία, ενώ οι ετήσιες εισροές τους σχεδόν πενταπλασιάστηκαν το 2012–2023. Ο ΠΟΥ ζητεί δίκαιη πρόσληψη, αναγνώριση προσόντων και στήριξη της ψυχικής υγείας τους.",
+      "publishedAt": "2026-12-18",
+      "source": {
+        "name": "ΠΟΥ",
+        "url": "https://www.who.int/europe/news-room/feature-stories/item/migrant-health-workers-strengthen-health-systems-in-the-european-region"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.who.int/europe/news-room/feature-stories/item/migrant-health-workers-strengthen-health-systems-in-the-european-region"
+      },
+      "detail": {
+        "label": "Στοιχεία ΠΟΥ Ευρώπης",
+        "value": "Νοσηλευτές από εξωτερικό +2/3 το 2014–2023 · 72% εκτός Περιφέρειας (εκτίμηση)"
+      },
+      "importance": "normal",
+      "telegram": true
+    },
+    {
       "id": "who-first-aid-ukraine-2026",
       "topic": "Πρώτες βοήθειες",
       "kind": "news",
@@ -359,7 +493,7 @@
       "kind": "news",
       "title": "ECDC: μέτρα πρόληψης καθώς ανεβαίνει η γρίπη στην Ευρώπη",
       "text": "Το {source} αναφέρει σταθερή άνοδο γρίπης στην ΕΕ/ΕΟΧ, αύξηση COVID-19 σε ορισμένες χώρες και άνοδο RSV σε μικρά παιδιά. Η επίπτωση σε νοσοκομεία παραμένει περιορισμένη.",
-      "publishedAt": "2026-12-13",
+      "publishedAt": "2026-12-14",
       "source": {
         "name": "ECDC",
         "url": "https://www.ecdc.europa.eu/en/news-events/ecdc-urges-preventive-measures-flu-and-other-respiratory-viruses-spread-across-europe"
@@ -843,7 +977,7 @@
       "kind": "news",
       "title": "ΠΟΥ: 13.346 κρούσματα Έμπολα στη ΛΔ Κονγκό, θνητότητα 50%",
       "text": "Έως τις 14 Δεκεμβρίου 2026 καταγράφηκαν 13.346 επιβεβαιωμένα κρούσματα Έμπολα Bundibugyo και 6.678 θάνατοι, με 3.760 αναρρώσεις, ανακοίνωσε ο {source} στις 17 Δεκεμβρίου. Η επιδημία παραμένει έκτακτη κατάσταση διεθνούς ενδιαφέροντος· έως τις 16 Δεκεμβρίου αναφέρθηκαν 138 επιθέσεις σε δομές υγείας.",
-      "publishedAt": "2026-12-16",
+      "publishedAt": "2026-12-17",
       "source": {
         "name": "ΠΟΥ",
         "url": "https://www.who.int/news/item/17-12-2026-who-director-general-returns-to-the-democratic-republic-of-the-congo-to-stress-need-for-peace-to-support-the-fight-against-ebola"

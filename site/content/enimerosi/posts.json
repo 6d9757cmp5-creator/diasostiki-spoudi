@@ -95,6 +95,28 @@
   ],
   "posts": [
     {
+      "id": "who-first-aid-ukraine-2026",
+      "topic": "Πρώτες βοήθειες",
+      "kind": "news",
+      "title": "ΠΟΥ Ευρώπης: εκπαίδευση πολιτών σε πρώτες βοήθειες στην Ουκρανία",
+      "text": "Πάνω από 220 κάτοικοι σε κοινότητες επτά περιοχών πρώτης γραμμής στην Ουκρανία εκπαιδεύτηκαν Οκτώβριο–Νοέμβριο 2026 σε πρώτες βοήθειες με έμφαση στον έλεγχο αιμορραγίας και έλαβαν ατομικά κιτ, ανακοίνωσε ο {source} στις 17 Δεκεμβρίου. Η πρωτοβουλία αφορά κοινότητες εντός 50 χλμ. από εχθροπραξίες, όπου το ασθενοφόρο συχνά δεν φτάνει.",
+      "publishedAt": "2026-12-17",
+      "source": {
+        "name": "ΠΟΥ",
+        "url": "https://www.who.int/europe/news-room/feature-stories/item/first-aid-in-ukraine---we-need-to-know-how-to-save-lives"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.who.int/europe/news-room/feature-stories/item/first-aid-in-ukraine---we-need-to-know-how-to-save-lives"
+      },
+      "detail": {
+        "label": "Εκπαίδευση Οκτώβριο–Νοέμβριο 2026",
+        "value": "220+ κάτοικοι · 7 περιοχές · ατομικά κιτ πρώτων βοηθειών"
+      },
+      "importance": "normal",
+      "telegram": false
+    },
+    {
       "id": "ekab-be-safe-2026",
       "topic": "Εκδηλώσεις ΕΚΑΒ",
       "kind": "event",

@@ -485,7 +485,8 @@ export async function executeNotify({ state, now = () => new Date(), render, sen
       await tryPersist();
       return { action: 'blocked', reason: 'send-not-attempted', key: plan.item.key, slotKey: plan.slotKey };
     }
-    const messageId = Number.isSafeInteger(posted?.message_id) ? posted.message_id : null;
+    const rawMessageId = Number(posted?.message_id);
+    const messageId = Number.isSafeInteger(rawMessageId) ? rawMessageId : null;
     completeSend(state, plan.item, plan.slotKey, messageId, now());
     const recorded = await tryPersist();
     if (afterSent) {

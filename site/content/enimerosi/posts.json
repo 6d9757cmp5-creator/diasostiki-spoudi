@@ -119,6 +119,29 @@
       "deadline": "2027-01-06"
     },
     {
+      "id": "eusem-yemd-congress-track-2026",
+      "topic": "Συνέδρια / ημερίδες",
+      "kind": "news",
+      "title": "EUSEM: ανοικτή πρόσκληση για εκπρόσωπο νέων ιατρών στο συνέδριο, έως 15 Ιανουαρίου",
+      "text": "Η EUSEM άνοιξε στις 18 Δεκεμβρίου πρόσκληση για νέο ιατρό επειγόντων που θα εκπροσωπήσει τους νέους ιατρούς (YEMD) στην Επιστημονική Επιτροπή του συνεδρίου της, σύμφωνα με το {source}. Αφορά μόνο πλήρη μέλη EUSEM σε εκπαίδευση, κάτω των 35 ετών ή εντός πέντε ετών από την ειδικότητα· αιτήσεις με βιογραφικό έως 15 Ιανουαρίου 2027.",
+      "publishedAt": "2026-12-18",
+      "source": {
+        "name": "EUSEM",
+        "url": "https://eusem.org/news/1190-open-call-yemd-congress-track-lead-deadline-15-january-2027"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://eusem.org/news/1190-open-call-yemd-congress-track-lead-deadline-15-january-2027"
+      },
+      "detail": {
+        "label": "Προθεσμία αίτησης",
+        "value": "15 Ιανουαρίου 2027 · μόνο πλήρη μέλη EUSEM (YEMD)"
+      },
+      "importance": "normal",
+      "telegram": true,
+      "deadline": "2027-01-15"
+    },
+    {
       "id": "ecdc-anapnefstikoi-ioi-2026-w50",
       "topic": "Επιδημίες / λοιμώξεις",
       "kind": "news",

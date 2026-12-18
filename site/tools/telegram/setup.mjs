@@ -10,10 +10,12 @@
    A right the bot does not have is reported and skipped; nothing else stops.
 
    Run: node tools/telegram/setup.mjs <setup|weekly|contacts> [--dry-run] */
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, renameSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { STUDY_TECHNIQUES, SOURCES as STUDY_SOURCES } from '../../services/study-plan/plan.mjs';
+import { parseNotifyStateText, sanitizeNotifyState, enqueueItem, seedNotifyState } from './notify.mjs';
 import { oneLine } from './post.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -438,6 +440,48 @@ async function main() {
     for (const p of today) {
       const where = { chat_id: chat, ...(p.topic && p.topic !== 'general' ? { message_thread_id: topics[p.topic] } : {}), disable_notification: Boolean(p.silent) };
       console.log(`--- weekly ${p.date} → ${p.topic}${p.silent ? ' (silent)' : ''} ---\n${p.text || p.question}`);
+      // Decongestion (2026-12-17): weekly posts to Ανακοινώσεις/Ενημέρωση go
+      // through the shared notify queue and its combined cap; other topics
+      // (quiz, general) keep their existing direct path.
+      if (p.topic === 'announcements' || p.topic === 'enimerosi') {
+        if (p.type !== 'text' && p.type !== 'image') { console.log(`weekly: ${p.type} for ${p.topic} cannot be queued, skipped`); continue; }
+        if (dry) { console.log('weekly: dry-run, not queued'); continue; }
+        const notifyPath = join(ROOT, 'tools', 'telegram', 'notify-state.json');
+        let notifyState = null;
+        if (existsSync(notifyPath)) {
+          const parsed = parseNotifyStateText(readFileSync(notifyPath, 'utf8'));
+          if (parsed.state) notifyState = parsed.state;
+          else if (parsed.error === 'state-invalid') {
+            try {
+              const fixed = sanitizeNotifyState(JSON.parse(readFileSync(notifyPath, 'utf8')));
+              if (fixed) { notifyState = fixed.state; console.log(`weekly: notify state repaired, dropped invalid-day entries: ${fixed.repaired.join(', ')}`); }
+            } catch { /* stays blocked below */ }
+          }
+          if (!notifyState) { console.log('weekly: notify state unreadable, queued nothing'); weeklyFailed = true; continue; }
+        } else {
+          let enimerosiState = { sent: {} };
+          try { enimerosiState = JSON.parse(readFileSync(join(ROOT, 'tools', 'telegram', 'enimerosi-state.json'), 'utf8')); } catch { enimerosiState = { sent: {} }; }
+          notifyState = seedNotifyState(enimerosiState);
+        }
+        const payload = p.type === 'image'
+          ? { photo: p.image_url || null, caption: p.caption || '', text: p.caption || '', button: p.button || null, url: p.url || (p.path ? SITE + p.path : SITE) }
+          : { text: p.text, html: Boolean(p.html), button: p.button || null, url: p.url || (p.path ? SITE + p.path : SITE) };
+        // The key carries a content hash: two different weekly posts for the
+        // same day/topic/type (Monday theme + rotated post) are two events,
+        // while a rerun of the same post still dedupes.
+        const weeklyKey = `weekly:${p.date}:${p.topic}:${p.type}:${createHash('sha256').update(payload.text || payload.caption || '').digest('hex').slice(0, 12)}`;
+        const added = enqueueItem(notifyState, { key: weeklyKey, topic: p.topic, kind: 'weekly', day: p.date, payload });
+        // Atomic local write (temp + rename), only when something was added;
+        // the workflow's merge-aware save persists it to the state branch,
+        // and the notify gate re-checks the durable state before any send,
+        // so this enqueue cannot duplicate.
+        if (added) {
+          writeFileSync(notifyPath + '.tmp', JSON.stringify(notifyState, null, 2) + '\n');
+          renameSync(notifyPath + '.tmp', notifyPath);
+        }
+        console.log(`weekly: ${added ? 'queued' : 'already seen'} ${weeklyKey}`);
+        continue;
+      }
       if (p.type === 'text') {
         await step('weekly post', () => call('sendMessage', { ...where, text: p.text, link_preview_options: { is_disabled: true },
           ...(p.html ? { parse_mode: 'HTML' } : {}),

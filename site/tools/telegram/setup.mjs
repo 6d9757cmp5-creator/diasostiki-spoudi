@@ -23,8 +23,12 @@ export const SITE = 'https://6d9757cmp5-creator.github.io/diasostiki-spoudi/';
 
 export const TITLE = 'Διασωστική Σπουδή';
 
-const CONTACTS = 'Επικοινωνία · diasostikii+info@gmail.com\nΥποστήριξη · diasostikii+support@gmail.com';
-export const DESCRIPTION = `Διασωστική Σπουδή · Διασώστες, ΣΑΕΚ, ΕΟΠΠΕΠ\nΔωρεάν, χωρίς διαφημίσεις. Εφαρμογή: ${SITE}\n${CONTACTS}`;
+// The group description shows the topics and one contact address (255-character limit).
+// The support address stays in the bot's /start and /help, the site and the README.
+const CONTACTS = '✉️ diasostikii+info@gmail.com';
+export const DESCRIPTION = 'Διασωστική Σπουδή · Διασώστες, ΣΑΕΚ, ΕΟΠΠΕΠ\n' +
+  '📰 Ενημέρωση · 📣 Ανακοινώσεις · 🎯 Καθημερινή Πρόκληση · 🙋 Απορίες · 💬 Γενικά\n' +
+  `Δωρεάν, χωρίς διαφημίσεις. Εφαρμογή: ${SITE}\n${CONTACTS}`;
 
 export const TAGS = Object.freeze(['συμβουλή', 'κουίζ', 'όρος', 'οδηγός', 'νέα', 'χαλαρά']);
 export const tag = (name, group = 'ekab_spoudi') => `#${name}@${group}`;

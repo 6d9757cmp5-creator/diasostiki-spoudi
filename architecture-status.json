@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "checkedAt": "2026-12-18T08:57:28.590Z",
+  "checkedAt": "2026-12-18T13:46:20.169Z",
   "routeCounts": {
     "ok": 92,
     "error": 0,
@@ -8,7 +8,7 @@
   },
   "inventoryVerified": true,
   "grading": {
-    "checkedAt": "2026-12-18T05:01:25.376Z",
+    "checkedAt": "2026-12-18T12:01:27.819Z",
     "sections": {
       "saek": "available",
       "eoppep": "available",
@@ -38,7 +38,7 @@
       "sourceScan": true
     },
     "version": "27.1.345",
-    "commit": "76dfade"
+    "commit": "0ffc294"
   },
   "gates": {
     "siteChecks": {

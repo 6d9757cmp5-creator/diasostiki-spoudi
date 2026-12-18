@@ -336,13 +336,17 @@ test('enimerosi eligibility: important only, once, transition day gates the back
   const sent = { sent: Object.fromEntries(picked.map(post => [post.id, { sentAt: now.toISOString() }])) };
   assert.deepEqual(enimerosiSelection(fresh, sent, now), []);
   // The transition day gates the backlog: posts published before it never
-  // queue, even with a live deadline or telegram eligibility; a post
-  // published on the transition day does.
+  // queue — with one narrow exception: an unsent deadline card whose
+  // deadline is still in the future stays eligible (a deadline notice is
+  // timely until its deadline). A post published on the transition day does.
   const late = { ...data, updatedAt: '2026-12-17', posts: data.posts.map(post => ({ ...post, telegram: post.id === 'asep-5k2023-dikaiologitika-2026' || post.id === 'mypraktiki-saek-2026' ? true : post.telegram })) };
   const pickedLate = enimerosiSelection(late, { sent: {} }, now).map(post => post.id);
-  assert.ok(!pickedLate.includes('asep-5k2023-dikaiologitika-2026'));
-  assert.ok(!pickedLate.includes('mypraktiki-saek-2026'));
+  assert.ok(pickedLate.includes('asep-5k2023-dikaiologitika-2026'), 'future-deadline card queues despite pre-transition source date');
+  assert.ok(!pickedLate.includes('mypraktiki-saek-2026'), 'non-deadline backlog stays gated');
   assert.ok(!pickedLate.includes('erc-guidelines-2025'));
+  // Once its deadline has passed, the exception no longer applies.
+  const afterDeadline = enimerosiSelection(late, { sent: {} }, new Date('2026-12-24T10:00:00+02:00')).map(post => post.id);
+  assert.ok(!afterDeadline.includes('asep-5k2023-dikaiologitika-2026'), 'past-deadline card never queues');
   const onDay = { ...late, posts: late.posts.map(post => post.id === 'asep-5k2023-dikaiologitika-2026' ? { ...post, publishedAt: '2026-12-17' } : post) };
   assert.ok(enimerosiSelection(onDay, { sent: {} }, now).map(post => post.id).includes('asep-5k2023-dikaiologitika-2026'));
   const text = enimerosiText(picked[0]);

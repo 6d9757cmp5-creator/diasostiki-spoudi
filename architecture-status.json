@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "checkedAt": "2026-12-18T07:25:09.963Z",
+  "checkedAt": "2026-12-18T07:27:44.390Z",
   "routeCounts": {
     "ok": 92,
     "error": 0,
@@ -25,7 +25,7 @@
       "tools": 26,
       "services": 17,
       "registry": 30,
-      "tests": 56,
+      "tests": 59,
       "pages": 86,
       "books": 10,
       "eoppepQuestions": 314,
@@ -38,7 +38,7 @@
       "sourceScan": true
     },
     "version": "27.1.345",
-    "commit": "aba7b56"
+    "commit": "76dfade"
   },
   "gates": {
     "siteChecks": {

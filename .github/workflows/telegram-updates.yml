@@ -19,14 +19,15 @@ on:
   schedule:
     # Every day 15:47 UTC: the quiz, 17:47 in Greece in winter, when studying usually starts.
     - cron: '47 15 * * *'
-    # Feed summary 10:00 / 21:30 Athens (two a day): both DST variants fire,
-    # post.mjs keeps only the Athens slot and sends each slot once.
-    - cron: '0 7 * * *'
-    - cron: '0 8 * * *'
-
-
+    # Decongestion slots 11:30 / 15:00 / 20:30 Athens (owner rule 2026-12-17):
+    # both DST variants fire, notify.mjs keeps only the Athens slot window and
+    # sends at most one queued notification per slot, 3 a day combined.
+    - cron: '30 8 * * *'
+    - cron: '30 9 * * *'
+    - cron: '0 12 * * *'
+    - cron: '0 13 * * *'
+    - cron: '30 17 * * *'
     - cron: '30 18 * * *'
-    - cron: '30 19 * * *'
     # Every morning 08:33 UTC (10:33 in Greece in winter): the post of the day (Monday the tip or an ERC
     # exercise, and so on: site/tools/telegram/setup.mjs), apart from the quiz so that two notifications
     # never arrive together.
@@ -36,25 +37,42 @@ on:
       mode:
         description: What to send
         type: choice
-        options: [check, test-message, quiz, tip, release, content, enimerosi, enimerosi-digest, commands, webhook, make-admin, describe-topics, setup, weekly, contacts]
+        options: [check, test-message, quiz, tip, release, content, enimerosi, enimerosi-digest, notify, notify-reconcile, commands, webhook, make-admin, describe-topics, setup, weekly, contacts]
         default: check
       user_id:
         description: Telegram user_id for make-admin mode (send /myid to @ekab_spoudi_bot to get it)
         type: string
         default: ''
-      enimerosi_extra:
-        description: 'One-off extra Ενημέρωση stories beyond the daily 6 (manual dispatch only, 0-6)'
-        required: false
-        default: '0'
       dry_run:
         description: Print the text without sending it
         type: boolean
         default: true
+      notify_key:
+        description: notify-reconcile only — the reserved key to reconcile
+        type: string
+        default: ''
+      notify_outcome:
+        description: notify-reconcile only — sent (message found in the topic), not-sent (verified absent, stays queued) or drop (verified absent, do not send)
+        type: choice
+        options: ['', sent, not-sent, drop]
+        default: ''
+      notify_message_id:
+        description: notify-reconcile only — Telegram message id when outcome is sent
+        type: string
+        default: ''
+      notify_reason:
+        description: notify-reconcile only — drop reason when outcome is drop
+        type: string
+        default: ''
 permissions:
   contents: write
 # Write access is only for the state branch: once a day the quiz job saves site/tools/telegram/quiz-state.json
 # via the GitHub Contents API to the unprotected `state` branch, so tomorrow's run can close the poll and
 # report real vote counts. Nothing is pushed to main.
+# One run at a time: state loads and saves below assume no two runs of this
+# workflow interleave. A pending run can still be superseded by a newer one,
+# so the notify mode re-checks enqueue eligibility itself instead of relying
+# on an earlier push-triggered enqueue run having survived.
 concurrency:
   group: telegram-channel
   cancel-in-progress: false
@@ -62,6 +80,8 @@ jobs:
   post:
     if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    # A stuck run must not hold the telegram-channel queue into the next slot.
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -71,7 +91,7 @@ jobs:
         with:
           node-version: '22'
       - name: The text is well formed before anything is sent
-        run: node --test site/tools/telegram/post.test.mjs site/tools/telegram/content.test.mjs site/tools/telegram/setup.test.mjs
+        run: node --test site/tools/telegram/post.test.mjs site/tools/telegram/content.test.mjs site/tools/telegram/setup.test.mjs site/tools/telegram/notify.test.mjs site/tools/telegram/notify-durability.test.mjs site/tools/telegram/state-store.test.mjs
       - name: Load quiz state from state branch
         run: |
           # Only data comes back: jq reads the JSON and base64 decodes the file, nothing downloaded is run.
@@ -96,9 +116,32 @@ jobs:
       - name: Load enimerosi state from state branch
         run: |
           # Dedupe for «Ενημέρωση»: which important posts already went to the Ενημέρωση topic.
-          if state=$(curl -sf -H "Authorization: token ${{ github.token }}" \
-            "https://api.github.com/repos/${{ github.repository }}/contents/site/tools/telegram/enimerosi-state.json?ref=state"); then
-            printf '%s' "$state" | jq -r '.content // "e30="' | base64 -d > site/tools/telegram/enimerosi-state.json || true
+          # Strict: 404 means genuinely absent; any other failure stops the
+          # job, because treating a failed load as "absent" would reset the
+          # sent history and allow duplicates.
+          code=$(curl -s -o /tmp/enimerosi-state-get.json -w "%{http_code}" -H "Authorization: token ${{ github.token }}" \
+            "https://api.github.com/repos/${{ github.repository }}/contents/site/tools/telegram/enimerosi-state.json?ref=state")
+          if [ "$code" = "200" ]; then
+            jq -r '.content // "e30="' /tmp/enimerosi-state-get.json | base64 -d > site/tools/telegram/enimerosi-state.json
+          elif [ "$code" = "404" ]; then
+            echo "enimerosi-state.json: not on the state branch yet (first run)"
+          else
+            echo "enimerosi-state.json load failed: HTTP $code"; exit 1
+          fi
+      - name: Load notify state from state branch
+        run: |
+          # Shared decongestion queue for Ανακοινώσεις + Ενημέρωση (notify.mjs).
+          # Strict, same reason as above: only a real 404 may seed a fresh
+          # state (post.mjs then seeds from the enimerosi history on the
+          # go-live day); a failed or corrupt load must block, never reset.
+          code=$(curl -s -o /tmp/notify-state-get.json -w "%{http_code}" -H "Authorization: token ${{ github.token }}" \
+            "https://api.github.com/repos/${{ github.repository }}/contents/site/tools/telegram/notify-state.json?ref=state")
+          if [ "$code" = "200" ]; then
+            jq -r '.content // "e30="' /tmp/notify-state-get.json | base64 -d > site/tools/telegram/notify-state.json
+          elif [ "$code" = "404" ]; then
+            echo "notify-state.json: not on the state branch yet (first run, will seed)"
+          else
+            echo "notify-state.json load failed: HTTP $code"; exit 1
           fi
       - name: Post
         env:
@@ -109,8 +152,13 @@ jobs:
           SCHEDULE: ${{ github.event.schedule }}
           MODE: ${{ inputs.mode }}
           DRY: ${{ inputs.dry_run }}
-          TELEGRAM_ENIMEROSI_EXTRA: ${{ inputs.enimerosi_extra }}
           MAKE_ADMIN_USER_ID: ${{ inputs.user_id }}
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          NOTIFY_KEY: ${{ inputs.notify_key }}
+          NOTIFY_OUTCOME: ${{ inputs.notify_outcome }}
+          NOTIFY_MESSAGE_ID: ${{ inputs.notify_message_id }}
+          NOTIFY_REASON: ${{ inputs.notify_reason }}
         run: |
           mode="$MODE"
           # Re-register the bot commands whenever the code defining them changes, and
@@ -121,7 +169,7 @@ jobs:
           if [ -z "$mode" ]; then
             if [ "$EVENT" = "schedule" ]; then
               case "$SCHEDULE" in
-                "0 7 * * *"|"0 8 * * *"|"30 18 * * *"|"30 19 * * *") mode=enimerosi-digest ;;
+                "30 8 * * *"|"30 9 * * *"|"0 12 * * *"|"0 13 * * *"|"30 17 * * *"|"30 18 * * *") mode=notify ;;
               "33 8 * * *") mode=weekly ;;
                 *) mode=quiz ;;
               esac
@@ -140,10 +188,18 @@ jobs:
           case "$mode" in setup|weekly|contacts) script=setup.mjs ;; esac
           # Record the mode before posting, so state can still be saved if posting fails part-way.
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          extra_args=""
+          if [ "$mode" = "notify-reconcile" ]; then
+            [ -n "$NOTIFY_KEY" ] && extra_args="$extra_args --key=$NOTIFY_KEY"
+            [ -n "$NOTIFY_OUTCOME" ] && extra_args="$extra_args --outcome=$NOTIFY_OUTCOME"
+            [ -n "$NOTIFY_MESSAGE_ID" ] && extra_args="$extra_args --message-id=$NOTIFY_MESSAGE_ID"
+            [ -n "$NOTIFY_REASON" ] && extra_args="$extra_args --reason=$NOTIFY_REASON"
+            [ "$DRY" != "true" ] && extra_args="$extra_args --apply"
+          fi
           if [ "$DRY" = "true" ]; then
-            node "site/tools/telegram/$script" "$mode" --dry-run
+            node "site/tools/telegram/$script" "$mode" --dry-run $extra_args
           else
-            node "site/tools/telegram/$script" "$mode"
+            node "site/tools/telegram/$script" "$mode" $extra_args
           fi
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
         id: post
@@ -208,24 +264,22 @@ jobs:
             echo "quiz-state.json saved to state branch"
           fi
 
+      # The notify state is the source of truth for dedupe, so it is saved
+      # first; the enimerosi mirror follows. post.mjs already persists both
+      # durably during the run (the reservation lands before any send);
+      # these merge-aware saves are the backstop for enqueue-only runs.
+      - name: Save the shared notify queue, so no notification goes twice
+        # always(): a reservation written before a failed send must persist.
+        if: always() && (steps.post.outputs.mode == 'release' || steps.post.outputs.mode == 'content' || steps.post.outputs.mode == 'enimerosi' || steps.post.outputs.mode == 'enimerosi-digest' || steps.post.outputs.mode == 'notify' || steps.post.outputs.mode == 'notify-reconcile' || steps.post.outputs.mode == 'weekly') && inputs.dry_run != true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: node site/tools/telegram/state-save.mjs notify
+
       - name: Save which enimerosi posts were sent, so none goes twice
         # always(): even if sending failed part-way, posts already sent must not go again.
-        if: always() && (steps.post.outputs.mode == 'enimerosi' || steps.post.outputs.mode == 'enimerosi-digest') && inputs.dry_run != true
-        run: |
-          if [ -f site/tools/telegram/enimerosi-state.json ]; then
-            save_state() {
-              content=$(base64 -w0 site/tools/telegram/enimerosi-state.json)
-              sha=$(curl -s -H "Authorization: token ${{ github.token }}" \
-                "https://api.github.com/repos/${{ github.repository }}/contents/site/tools/telegram/enimerosi-state.json?ref=state" \
-                | jq -r '.sha // ""' 2>/dev/null || echo "")
-              body=$(jq -cn --arg m "Telegram: ενημέρωση που στάλθηκε [skip ci]" --arg c "$content" --arg s "$sha" \
-                '{message:$m,content:$c,branch:"state",author:{name:"PsychoGR",email:"312213822+6d9757cmp5-creator@users.noreply.github.com"},committer:{name:"PsychoGR",email:"312213822+6d9757cmp5-creator@users.noreply.github.com"}} + (if $s=="" then {} else {sha:$s} end)')
-              code=$(curl -s -o /tmp/state-save.json -w "%{http_code}" -X PUT \
-                -H "Authorization: token ${{ github.token }}" -H "Content-Type: application/json" \
-                "https://api.github.com/repos/${{ github.repository }}/contents/site/tools/telegram/enimerosi-state.json" -d "$body")
-              echo "state save enimerosi-state.json: HTTP $code"
-              [ "$code" = "200" ] || [ "$code" = "201" ]
-            }
-            save_state || { cat /tmp/state-save.json; echo "retrying with fresh sha"; save_state; }
-            echo "enimerosi-state.json saved to state branch"
-          fi
+        if: always() && (steps.post.outputs.mode == 'enimerosi' || steps.post.outputs.mode == 'enimerosi-digest' || steps.post.outputs.mode == 'notify' || steps.post.outputs.mode == 'notify-reconcile') && inputs.dry_run != true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: node site/tools/telegram/state-save.mjs enimerosi

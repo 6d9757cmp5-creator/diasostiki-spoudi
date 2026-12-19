@@ -95,6 +95,119 @@
   ],
   "posts": [
     {
+      "id": "moh-edyte-onaseio-pharos-2026",
+      "topic": "Υπουργείο Υγείας",
+      "kind": "news",
+      "title": "ΕΔΥΤΕ και Ωνάσειο: συνεργασία για μοντέλα τεχνητής νοημοσύνης στην υγεία",
+      "text": "ΕΔΥΤΕ (GRNET) και Ωνάσειο Νοσοκομείο υπέγραψαν στις 18 Δεκεμβρίου 2026 μνημόνιο συνεργασίας στο έργο Pharos, την πρώτη συνεργασία του με νοσοκομείο, ανακοίνωσε το {source}. Το Ωνάσειο θα δίνει ανωνυμοποιημένα απεικονιστικά και κλινικά δεδομένα για μοντέλα πρόβγνωσης καρδιολογικών νόσων, με ορίζοντα τις αρχές του 2027.",
+      "publishedAt": "2026-12-18",
+      "source": {
+        "name": "Υπουργείο Υγείας",
+        "url": "https://www.moh.gov.gr/articles/ministry/grafeio-typoy/press-releases/15054-edyte-kai-wnaseio-synergazontai-gia-thn-anaptyksh-montelwn-texnhths-nohmosynhs-sthn-ygeia-mesw-toy-pharos"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.moh.gov.gr/articles/ministry/grafeio-typoy/press-releases/15054-edyte-kai-wnaseio-synergazontai-gia-thn-anaptyksh-montelwn-texnhths-nohmosynhs-sthn-ygeia-mesw-toy-pharos"
+      },
+      "detail": {
+        "label": "Δελτίο 15054 · 18 Δεκεμβρίου",
+        "value": "Pharos · ανωνυμοποιημένα δεδομένα · ορίζοντας αρχές 2027"
+      },
+      "importance": "normal",
+      "telegram": false
+    },
+    {
+      "id": "ees-peiraias-astegoi-2026",
+      "topic": "Εθελοντισμός",
+      "kind": "news",
+      "title": "Ε.Ε.Σ. Πειραιάς: 67 άστεγοι εξυπηρετήθηκαν σε δράση με Σαμαρείτες-Διασώστες",
+      "text": "Κινητά κλιμάκια του Ελληνικού Ερυθρού Σταυρού εξυπηρέτησαν 67 αστέγους στον Πειραιά την Πέμπτη 17 Δεκεμβρίου 2026, με διανομή ειδών πρώτης ανάγκης, υπνόσακων και υποστρωμάτων, ανακοίνωσε ο {source}. Παρασχήθηκαν Πρώτες Βοήθειες και ψυχοκοινωνική υποστήριξη, με εθελοντές Σαμαρείτες-Διασώστες.",
+      "publishedAt": "2026-12-18",
+      "source": {
+        "name": "Ελληνικός Ερυθρός Σταυρός",
+        "url": "https://www.redcross.gr/o-ellinikos-erythros-stavros-sto-plevro-ton-astegon-tou-peiraia-3/"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.redcross.gr/o-ellinikos-erythros-stavros-sto-plevro-ton-astegon-tou-peiraia-3/"
+      },
+      "detail": {
+        "label": "Δράση 17 Δεκεμβρίου",
+        "value": "67 άνθρωποι · λιμάνι, πλατεία Τερψιθέας, Δημοτικό Θέατρο"
+      },
+      "importance": "normal",
+      "telegram": false
+    },
+    {
+      "id": "eak-cisco-firewall-2026",
+      "topic": "Πολιτική προστασία",
+      "kind": "news",
+      "title": "ΕΑΚ: σοβαρή ευπάθεια Cisco Firewall υπό ενεργή εκμετάλλευση, άμεση αναβάθμιση",
+      "text": "Η Εθνική Αρχή Κυβερνοασφάλειας προειδοποιεί για σοβαρή ευπάθεια σε Cisco Secure Firewall ASA και FTD με VPN, που μπορεί να δώσει πλήρη έλεγχο της συσκευής. Στην Ελλάδα εντοπίστηκαν περίπου 350 πύλες, ανάμεσά τους νοσοκομεία και δημόσιοι φορείς. Οι φορείς καλούνται σε άμεση αναβάθμιση και έλεγχο παραβίασης.",
+      "publishedAt": "2026-12-18",
+      "source": {
+        "name": "Εθνική Αρχή Κυβερνοασφάλειας",
+        "url": "https://cyber.gov.gr/amesi-kinitopoiisi-gia-energi-ekmetalleysi-eypatheias-se-systimata-cisco-firewall-ti-prepei-na-kanoyn-oi-foreis/"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://cyber.gov.gr/amesi-kinitopoiisi-gia-energi-ekmetalleysi-eypatheias-se-systimata-cisco-firewall-ti-prepei-na-kanoyn-oi-foreis/"
+      },
+      "detail": {
+        "label": "Δελτίο ΕΑΚ 18 Δεκεμβρίου",
+        "value": "~350 πύλες στην Ελλάδα · αναβάθμιση και έλεγχος παραβίασης"
+      },
+      "importance": "high",
+      "telegram": true
+    },
+    {
+      "id": "ees-gevmata-astegon-2026",
+      "topic": "Εθελοντισμός",
+      "kind": "event",
+      "title": "Ε.Ε.Σ.: ζεστά εορταστικά γεύματα για αστέγους σε Αθήνα 23/12 και Πειραιά 30/12",
+      "text": "Ο Ελληνικός Ερυθρός Σταυρός, με τη Λέσχη Αρχιμαγείρων Αττικής «Ακρόπολις», προσφέρει ζεστά γεύματα σε αστέγους: Τετάρτη 23 Δεκεμβρίου 12:00–15:00 στο Θησείο και Τετάρτη 30 Δεκεμβρίου 12:00–15:00 στην πλατεία Ελ. Βενιζέλου στον Πειραιά. Παράλληλα, ψυχοκοινωνική υποστήριξη και Πρώτες Βοήθειες, ανακοίνωσε ο {source}.",
+      "publishedAt": "2026-12-17",
+      "eventStart": "2026-12-23",
+      "eventEnd": "2026-12-30",
+      "expiresAt": "2026-12-30",
+      "source": {
+        "name": "Ελληνικός Ερυθρός Σταυρός",
+        "url": "https://www.redcross.gr/o-ellinikos-erythros-stavros-tha-prosferei-zesta-eortastika-gevmata-stous-astegous-se-athina-23-12-kai-peiraia-30-12/"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.redcross.gr/o-ellinikos-erythros-stavros-tha-prosferei-zesta-eortastika-gevmata-stous-astegous-se-athina-23-12-kai-peiraia-30-12/"
+      },
+      "detail": {
+        "label": "23/12 Θησείο · 30/12 Πειραιάς",
+        "value": "12:00–15:00 · γεύματα, ψυχοκοινωνική υποστήριξη, Πρώτες Βοήθειες"
+      },
+      "importance": "normal",
+      "telegram": false
+    },
+    {
+      "id": "ifrc-aitiopia-ekklisi-2026",
+      "topic": "Μαζικές απώλειες",
+      "kind": "news",
+      "title": "IFRC: έκκληση για την Αιθιοπία, στόχος 911.050 άνθρωποι έως το 2028",
+      "text": "Η {source} ξεκίνησε έκκληση έκτακτης ανάγκης για την Αιθιοπία (MDRET042), όπου ξηρασία, πλημμύρες, ανασφάλεια και επιδημίες πλήττουν τις ίδιες κοινότητες. Στόχος 911.050 άνθρωποι έως τις 31 Μαρτίου 2028· απαιτούμενη χρηματοδότηση 20 εκατ. ελβετικά φράγκα σε επίπεδο Ομοσπονδίας, 9,1 εκατ. άνθρωποι σε κίνδυνο.",
+      "publishedAt": "2026-12-07",
+      "source": {
+        "name": "IFRC",
+        "url": "https://www.ifrc.org/emergency/ethiopia-complex-emergency-2026"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.ifrc.org/emergency/ethiopia-complex-emergency-2026"
+      },
+      "detail": {
+        "label": "Έκκληση MDRET042",
+        "value": "911.050 άνθρωποι · 20 εκατ. CHF · έως 31/3/2028"
+      },
+      "importance": "normal",
+      "telegram": false
+    },
+    {
       "id": "who-nipah-india-2026",
       "topic": "Επιδημίες / λοιμώξεις",
       "kind": "news",

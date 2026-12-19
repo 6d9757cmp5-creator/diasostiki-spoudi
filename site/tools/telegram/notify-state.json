@@ -1,17 +1,7 @@
 {
   "version": 1,
   "transitionDay": "2026-12-18",
-  "queue": [
-    {
-      "key": "enimerosi:eak-cisco-firewall-2026",
-      "topic": "enimerosi",
-      "kind": "enimerosi",
-      "refId": "eak-cisco-firewall-2026",
-      "day": "2026-12-18",
-      "priority": 0,
-      "enqueuedAt": "2026-12-19T13:55:15.477Z"
-    }
-  ],
+  "queue": [],
   "sent": [
     {
       "key": "enimerosi:ekab-be-safe-2026",
@@ -276,15 +266,15 @@
       "messageId": 209,
       "slotKey": "2026-12-19 15:30",
       "channelMessageId": 15
-    }
-  ],
-  "reservations": [
+    },
     {
       "key": "enimerosi:eak-cisco-firewall-2026",
-      "slotKey": "2026-12-19 16:30",
-      "reservedAt": "2026-12-19T14:31:36.965Z",
-      "attemptId": "enimerosi:eak-cisco-firewall-2026@2026-12-19 16:30"
+      "topic": "enimerosi",
+      "sentAt": "2026-12-19T14:31:39.326Z",
+      "messageId": 210,
+      "slotKey": "2026-12-19 16:30"
     }
   ],
+  "reservations": [],
   "dropped": []
 }

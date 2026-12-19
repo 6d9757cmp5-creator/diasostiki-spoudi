@@ -32,4 +32,8 @@
  /* font-size 0 beats the legacy rule `font-size:15px!important`; it goes away with U2 */
  html.ls-icons.ls-icons .b-side :is(a,.b-side-btn){font-size:0!important;justify-content:center;gap:0;padding:8px}
  html.ls-icons .b-brand{font-size:0;width:auto}
+ /* one figure per row at the width of the helper column (the old rule made 220px tiles with !important) */
+ html.b-legacy body main.reader-main .ls-grid .saek-source-section{grid-template-columns:minmax(0,1fr)!important}
+ html.b-legacy body main.reader-main .ls-grid .saek-source-image{height:auto!important;max-height:340px}
+ html.b-legacy body main.reader-main .ls-grid .saek-source-figure{display:block!important;width:100%!important;max-width:none!important;box-sizing:border-box;margin:0 0 12px!important}
 }

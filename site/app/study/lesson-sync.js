@@ -86,7 +86,7 @@ function sync(){
  }
 }
 if([...LESSONS].some(k=>k.startsWith(file+'#'))){
- const css=el('link');css.rel='stylesheet';css.href=new URL('../../styles/lesson-sync.css?v=3',import.meta.url).href;document.head.append(css);
+ const css=el('link');css.rel='stylesheet';css.href=new URL('../../styles/lesson-sync.css?v=6',import.meta.url).href;document.head.append(css);
  const run=()=>{sync();
   document.addEventListener('toggle',e=>{if(e.target.matches?.('details.reader-fold'))setTimeout(sync,60)},true);
   WIDE.addEventListener('change',sync);

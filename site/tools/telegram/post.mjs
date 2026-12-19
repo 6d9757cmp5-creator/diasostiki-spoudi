@@ -994,11 +994,13 @@ async function main() {
           if (typeof channelBody.text === 'string') channelBody.text += promoFooter;
           else if (typeof channelBody.caption === 'string') channelBody.caption += promoFooter;
           const mirrored = await call(rendered.method, { chat_id: newsChannel, ...channelBody }, { retry: false });
-          console.log(`notify: mirrored to channel ${newsChannel} message ${mirrored.message_id}`);
+          const channelMessageId = Number(mirrored.message_id);
+          if (!Number.isSafeInteger(channelMessageId)) throw new Error('channel mirror returned a non-numeric message id');
+          console.log(`notify: mirrored to channel ${newsChannel} message ${channelMessageId}`);
           const entry = state.sent.find(e => e.messageId === posted.message_id);
-          if (entry) { entry.channelMessageId = mirrored.message_id; await persistNotifyState(state, { requireDurable: true }); }
+          if (entry) { entry.channelMessageId = channelMessageId; await persistNotifyState(state, { requireDurable: true }); }
           if (rendered.post && rendered.post.importance === 'sos') {
-            await call('pinChatMessage', { chat_id: newsChannel, message_id: mirrored.message_id, disable_notification: true });
+            await call('pinChatMessage', { chat_id: newsChannel, message_id: channelMessageId, disable_notification: true });
           }
         } catch (error) {
           console.log(`notify: channel mirror failed (${oneLine(error.message)}); group send stands, channel copy missing`);

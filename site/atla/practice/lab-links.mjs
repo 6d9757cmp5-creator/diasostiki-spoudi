@@ -18,10 +18,9 @@ export const SAEK_LABS=Object.freeze({
 function style(doc){
  if(doc.getElementById('lab-lesson-links-style'))return;
  const s=doc.createElement('style');s.id='lab-lesson-links-style';
- s.textContent='.lab-lesson-links{margin:14px 0;padding:12px 14px;border:1px solid #b1d1b9;border-radius:12px;background:#f3f8f4;color:#1e3d26}'+
-  '.lab-lesson-links-title{margin:0 0 8px;font-weight:800}.lab-lesson-links a{display:block;padding:9px 0;min-height:44px;box-sizing:border-box;color:#276036;text-decoration:none}'+
-  '.lab-lesson-links a strong{display:block}.lab-lesson-links a small{display:block;color:#425f4a;font-size:.8rem}'+
-  'html[data-theme="dark"] .lab-lesson-links{background:#203b27;border-color:#4c7b59;color:#eaf5ed}html[data-theme="dark"] .lab-lesson-links a{color:#bee1c8}html[data-theme="dark"] .lab-lesson-links a small{color:#b6d3be}';
+ s.textContent='.lab-lesson-links{margin:14px 0;padding:12px 14px;border:1px solid var(--line,#c9d3cc);border-radius:12px;background:var(--surface,#f3f8f4);color:var(--ink,#1e3d26)}'+
+  '.lab-lesson-links-title{margin:0 0 8px;font-weight:800}.lab-lesson-links a{display:block;padding:9px 0;min-height:44px;box-sizing:border-box;text-decoration:none}'+
+  '.lab-lesson-links a,.lab-lesson-links a strong{color:var(--link,#0a58ca)!important}.lab-lesson-links a strong{display:block}.lab-lesson-links a small{display:block;color:var(--muted,#425f4a)!important;font-size:.8rem}';
  doc.head.append(s);
 }
 export function panel(doc,links,base){

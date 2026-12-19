@@ -264,7 +264,8 @@
       "topic": "enimerosi",
       "sentAt": "2026-12-19T13:31:10.087Z",
       "messageId": 209,
-      "slotKey": "2026-12-19 15:30"
+      "slotKey": "2026-12-19 15:30",
+      "channelMessageId": 15
     }
   ],
   "reservations": [],

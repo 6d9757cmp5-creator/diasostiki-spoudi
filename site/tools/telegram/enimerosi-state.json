@@ -120,6 +120,10 @@
     "ecdc-anapnefstikoi-ioi-2026-w50": {
       "sentAt": "2026-12-19T09:31:04.359Z",
       "messageId": 204
+    },
+    "efka-vae-diasostes-2027": {
+      "sentAt": "2026-12-19T10:30:23.666Z",
+      "messageId": 205
     }
   },
   "digestSlots": [

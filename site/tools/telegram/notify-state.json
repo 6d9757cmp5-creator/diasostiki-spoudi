@@ -267,6 +267,13 @@
       "seeded": true
     }
   ],
-  "reservations": [],
+  "reservations": [
+    {
+      "key": "enimerosi:saek-stegastiko-dikaiologitika-2026",
+      "slotKey": "2026-12-19 09:30",
+      "reservedAt": "2026-12-19T07:31:13.720Z",
+      "attemptId": "enimerosi:saek-stegastiko-dikaiologitika-2026@2026-12-19 09:30"
+    }
+  ],
   "dropped": []
 }

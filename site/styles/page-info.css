@@ -1,0 +1,758 @@
+/* Information and account pages (legal, manual, sources, subscription, leaderboard, mentor-media-credits):
+   only the rules these pages use, split from legacy.css (U2, family 6). */
+/* The new shell around an existing page: its own top bar, side menu and tab bar replace the old ones,
+   and the old colour tokens point at the shell's, so every page keeps its features and gains the new look. */
+
+/* Old menus and headers: the new top bar, side menu and tab bar replace them */
+html.b-legacy :is(.v6-global-topbar,.v6-global-sidebar,.style-preview-nav,body>header.top,.saek-header-back,body>nav.nav,#sidebar,.sidebar-beta-mobile-toggle,.sidebar-beta-backdrop){display:none!important}
+
+/* Room for the top bar and the side menu */
+html.b-legacy body{padding:var(--top) 0 0 var(--side)!important;margin:0!important;background:var(--bg)!important;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","Noto Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+html.b-legacy body>main,html.b-legacy body>.maincol,html.b-legacy body>.v6-global-main{max-width:1040px;margin:0 auto!important;padding:24px 32px 96px!important;box-sizing:border-box}
+@media (max-width:720px){
+ html.b-legacy body{padding:var(--top) 0 calc(64px + env(safe-area-inset-bottom)) 0!important}
+ html.b-legacy body>main,html.b-legacy body>.maincol,html.b-legacy body>.v6-global-main{padding:16px 16px 32px!important}
+}
+
+/* Old tokens follow the shell's (light) */
+html.b-legacy,html.b-legacy body{
+ --paper:var(--raise);--panel:var(--raise);--card:var(--raise);--surface-2:var(--surface);--light:var(--surface);
+ --text:var(--ink);--sub:var(--muted);--quiet:var(--muted);--navy:var(--ink);--blue:var(--link);--green:#248a3d;--green-dark:#1d6e31;--green-pale:rgba(52,199,89,.12);--warm:var(--surface);--gold:#a05a00;
+ --v6-paper:var(--raise);--v6-surface:var(--raise);--v6-soft:var(--surface);--v6-ink:var(--ink);--v6-muted:var(--muted);--v6-line:var(--line);--v6-accent:var(--accent);--v6-accent-strong:var(--accent);--v6-green:#248a3d;--v6-gold:#a05a00;
+ --preview-bg:var(--bg);--preview-surface:var(--raise);--preview-ink:var(--ink);--preview-border:var(--line);--preview-hover:var(--surface);--preview-link:var(--link);--preview-accent:var(--accent-soft);--preview-accent-ink:var(--ink);--preview-focus:var(--focus);
+ --h-bg:var(--bg);--h-card:var(--raise);--h-ink:var(--ink);--h-line:var(--line);
+ --en-paper:var(--raise);--en-ink:var(--ink);--en-muted:var(--muted);--en-border:var(--line);--en-primary:var(--accent);--en-soft:var(--surface);
+ --bp-paper:var(--raise);--bp-ink:var(--ink);--bp-muted:var(--muted);--bp-line:var(--line)
+}
+
+/* Surfaces, controls and type in the shell's style */
+html.b-legacy :is(.panel,.card,.fold,.reader-fold,.learning-course,.v6-card,.tool-card,.metric){background:var(--raise)!important;border:1px solid var(--line)!important;border-radius:var(--radius)!important;box-shadow:var(--shadow)!important;color:var(--ink)}
+html.b-legacy :is(h1,h2,h3){color:var(--ink);letter-spacing:-.01em}
+html.b-legacy h1{font-size:clamp(26px,4vw,32px);font-weight:700}
+html.b-legacy :is(.muted,.small.muted,small){color:var(--muted)}
+html.b-legacy a:not(.btn):not(.b-btn):not([class*="b-"]){color:var(--link)}
+html.b-legacy :is(.btn,button.btn,a.btn){min-height:44px;border:0!important;border-radius:var(--radius-in)!important;background:var(--accent)!important;color:#fff!important;font-weight:500;box-shadow:none!important;text-decoration:none}
+html.b-legacy :is(.btn.secondary,.btn.ghost,.btn.soft,.read-button){background:var(--accent-soft)!important;color:var(--ink)!important}
+html.b-legacy .read-button[aria-pressed="true"]{background:rgba(52,199,89,.16)!important;color:#1d6e31!important}
+html.b-legacy :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){border:0;border-radius:var(--radius-in);background:var(--accent-soft);color:var(--ink)}
+html.b-legacy details>summary{cursor:pointer}
+html.b-legacy .lesson-sos{background:var(--sos)!important;border-left:4px solid var(--sos-line)!important;border-radius:0 var(--radius-in) var(--radius-in) 0}
+html.b-legacy .lesson-progress .bar{background:rgba(118,118,128,.16)!important;border-radius:4px}
+html.b-legacy .lesson-progress .bar>*{background:var(--accent)!important}
+html.b-legacy :is(.update-banner,.recovery-banner){border-radius:var(--radius)}
+
+/* Dark: the same mapping; old pages keep their own dark rules for the rest */
+html.b-legacy[data-theme="dark"] body,html.b-legacy[data-theme="dark"] body.dark-mode{background:var(--bg)!important;color:var(--ink)}
+html.b-legacy[data-theme="dark"] .read-button[aria-pressed="true"]{color:#30d158!important}
+
+/* The shell's colours win over the page's own (old stylesheets set the same names on :root and body) */
+html.b-legacy,html.b-legacy body{--bg:#f5f5f7!important;--surface:#f2f2f7!important;--raise:#fff!important;--ink:#1d1d1f!important;--muted:#6e6e73!important;--line:rgba(0,0,0,.08)!important;--accent:#0071e3!important;--accent-hover:#0077ed!important;--accent-soft:rgba(0,113,227,.1)!important;--accent-ink:#fff!important;--link:#0066cc!important;--glass:rgba(255,255,255,.72)!important;--shadow:0 2px 10px rgba(0,0,0,.04)!important;--sos:#fff8e6!important;--sos-line:#d9a520!important;--focus:rgba(0,113,227,.35)!important}
+@media (prefers-color-scheme:dark){html.b-legacy:not([data-theme="light"]),html.b-legacy:not([data-theme="light"]) body{--bg:#000!important;--surface:#1c1c1e!important;--raise:#1c1c1e!important;--ink:#f5f5f7!important;--muted:#98989d!important;--line:rgba(255,255,255,.1)!important;--accent:#0071e3!important;--accent-hover:#0a84ff!important;--accent-soft:rgba(10,132,255,.2)!important;--accent-ink:#fff!important;--link:#4da3ff!important;--glass:rgba(28,28,30,.72)!important;--shadow:none!important;--sos:#2a2414!important;--sos-line:#b8892a!important;--focus:rgba(10,132,255,.5)!important}}
+html.b-legacy[data-theme="dark"],html.b-legacy[data-theme="dark"] body{--bg:#000!important;--surface:#1c1c1e!important;--raise:#1c1c1e!important;--ink:#f5f5f7!important;--muted:#98989d!important;--line:rgba(255,255,255,.1)!important;--accent:#0071e3!important;--accent-hover:#0a84ff!important;--accent-soft:rgba(10,132,255,.2)!important;--accent-ink:#fff!important;--link:#4da3ff!important;--glass:rgba(28,28,30,.72)!important;--shadow:none!important;--sos:#2a2414!important;--sos-line:#b8892a!important;--focus:rgba(10,132,255,.5)!important}
+
+/* Shell controls keep their own look whatever the page styles buttons, links and inputs with */
+html.b-legacy :is(.b-top,.b-side,.b-tabbar,.b-results) :is(button,a,input){font-family:inherit!important;letter-spacing:0!important;text-transform:none!important}
+html.b-legacy .b-top .b-icon{border:0!important;background:none!important;box-shadow:none!important;min-height:44px!important;width:44px!important;padding:0!important;color:var(--ink)!important}
+html.b-legacy .b-top .b-icon:hover{background:var(--accent-soft)!important}
+html.b-legacy .b-search input{height:36px!important;min-height:36px!important;margin:0!important;padding:0 64px 0 36px!important;border:0!important;border-radius:var(--radius-in)!important;background:var(--accent-soft)!important;color:var(--ink)!important;font-size:14px!important;box-shadow:none!important}
+html.b-legacy .b-search svg{position:absolute!important}
+html.b-legacy .b-side a,html.b-legacy .b-side .b-side-btn{color:var(--ink)!important;text-decoration:none!important;border:0!important;box-shadow:none!important;background:none;font-size:15px!important;font-weight:400}
+html.b-legacy .b-side a[aria-current="page"]{background:var(--accent-soft)!important;font-weight:600}
+html.b-legacy .b-side a:hover,html.b-legacy .b-side .b-side-btn:hover{background:var(--raise)!important}
+html.b-legacy .b-side .old{color:var(--muted)!important;font-size:14px!important}
+html.b-legacy .b-tabbar a{text-decoration:none!important}
+html.b-legacy .b-results a{text-decoration:none!important;color:var(--ink)!important}
+html.b-legacy .b-results .b-res-foot a{color:var(--link)!important}
+html.b-legacy body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","Noto Sans",system-ui,sans-serif!important}
+html.b-legacy :is(h1,h2,h3,h4,.overline,.eyebrow,.kicker){font-family:inherit!important}
+html.b-legacy :is(.overline,.eyebrow,.kicker){text-transform:none!important;letter-spacing:0!important;color:var(--muted)!important;font-size:14px!important;font-weight:600!important}
+
+/* On older pages the accent is also used for text: a darker blue (lighter in dark mode) keeps 4.5:1 everywhere */
+/* one blue for primary actions in both themes (as on the home page), white text; old v6 accent locked to it */
+html.b-legacy,html.b-legacy body{--accent:#0071e3!important;--accent-ink:#fff!important;--v6-accent:#0071e3!important;--blue:#0071e3!important}
+html.b-legacy :is(.btn,button.btn,a.btn){background:var(--accent)!important;color:var(--accent-ink)!important}
+html.b-legacy .b-brand,html.b-legacy .b-brand span{color:var(--ink)!important}
+html.b-legacy .b-btn{color:var(--accent-ink)!important}
+
+/* The top-bar "‹ Parent" does the breadcrumb's job */
+html.b-legacy .reader-breadcrumb{display:none!important}
+
+/* Decorative gradients and tinted tiles of older pages become plain surfaces */
+html.b-legacy main :is(.hub-action,.hub-top,.saek-gallery-card,.panel){background-image:none!important;background-color:var(--raise)!important;border:1px solid var(--line)!important;border-radius:var(--radius)!important;box-shadow:var(--shadow)!important;color:var(--ink)}
+/* "Next step" block (experience-v4): plain surface, readable text in both themes */
+html.b-legacy main :is([class*="eyebrow"],[class*="kicker"],[class*="overline"]){text-transform:none!important;letter-spacing:0!important;color:var(--muted)!important;font-weight:600!important}
+html.b-legacy main h2{font-size:clamp(22px,3vw,28px)}
+
+/* SAEK page: courses first, one small progress ring (details live in Progress) */
+html.b-legacy body:has(main.saek-hub) .learning-context{display:none!important}
+/* styles/v6-subsections.css lists #imageRetryButton inside :is(), which gives its button rule ID weight; :is(#_) matches the same weight here */
+/* SAEK material: compact rows instead of tall image cards */
+/* Course pages: one way to reach chapters (the "N κεφάλαια" button in the title); progress lives in Πρόοδος */
+html.b-legacy :is(.learning-context,.ex-section-nav){display:none!important}
+html.b-legacy main.reader-main .lesson-progress,html.b-legacy main.reader-main .lesson-progress+.bar,html.b-legacy main.reader-main .lesson-progress+.bar+p.small.muted{display:none!important}
+/* Older pages keep some tinted dark panels: a slightly lighter secondary text keeps 4.5:1 on them */
+html.b-legacy[data-theme="dark"],html.b-legacy[data-theme="dark"] body{--muted:#aeaeb2!important}
+@media (prefers-color-scheme:dark){html.b-legacy:not([data-theme="light"]),html.b-legacy:not([data-theme="light"]) body{--muted:#aeaeb2!important}}
+
+/* Old section tabs repeat the menu; the practical exam's completeness audit is internal */
+
+/* Bibliography: the counts of the internal source review are not for students */
+
+/* Lesson pages (Apple-style reader): one column, one chapter at a time.
+   Title row with the chapter menu, then the chapter's title, its video, its text and Previous/Next. */
+html.b-legacy body>main.reader-main:has(.reader-chapters){max-width:780px!important}
+html.b-legacy main.reader-main .saek-series{display:none!important}
+html.b-legacy main.reader-main>section.panel:not(.course-sources):not(.saek-series){display:flex!important;flex-wrap:wrap;align-items:center;gap:8px 12px;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0 auto 16px!important}
+html.b-legacy main.reader-main>section.panel:not(.course-sources):not(.saek-series) :is(.eyebrow,.subtitle,.saek-source-actions .small.muted,#saek-course-videos-shortcut){display:none!important}
+html.b-legacy main.reader-main .saek-lesson-heading{display:flex!important;align-items:center;gap:12px;flex:1 1 auto;margin:0!important}
+html.b-legacy main.reader-main .saek-lesson-heading .reader-title{margin:0!important;font-size:clamp(22px,3vw,28px)!important}
+html.b-legacy main.reader-main :is(.saek-compact-toc>summary,.saek-source-action){min-height:44px!important;display:inline-flex!important;align-items:center;padding:10px 18px!important;border:0!important;border-radius:var(--radius-in)!important;background:var(--accent-soft)!important;color:var(--ink)!important;font-size:15px!important;font-weight:500!important;text-decoration:none!important;box-shadow:none!important}
+html.b-legacy main.reader-main .saek-compact-toc{position:relative}
+html.b-legacy main.reader-main .saek-compact-toc[open] .chapter-toc-links{position:absolute;z-index:40;top:calc(100% + 6px);left:0;width:min(360px,calc(100vw - 32px));max-height:60vh;overflow:auto;padding:6px;border:1px solid var(--line);border-radius:var(--radius);background:var(--raise);box-shadow:0 16px 40px rgba(0,0,0,.18)}
+html.b-legacy main.reader-main .chapter-toc-links a{display:block;padding:10px 12px;border-radius:var(--radius-in);color:var(--ink)!important;text-decoration:none!important;font-size:15px}
+html.b-legacy main.reader-main .chapter-toc-links a:hover,html.b-legacy main.reader-main .chapter-toc-links a[aria-current="true"]{background:var(--accent-soft)}
+/* only the open chapter is shown; its header is a title, not a toggle */
+html.b-legacy main.reader-main .reader-chapters>details.reader-fold:not([open]){display:none!important}
+html.b-legacy main.reader-main .reader-chapters>details.reader-fold[open]>summary{pointer-events:none;list-style:none}
+html.b-legacy main.reader-main .reader-chapters>details.reader-fold[open]>summary::-webkit-details-marker{display:none}
+html.b-legacy main.reader-main .reader-chapters>details.reader-fold[open]>summary::after{display:none!important}
+html.b-legacy main.reader-main .reader-chapters>details.reader-fold[open]>summary :is(.chapter-heading){font-size:20px;font-weight:600}
+html.b-legacy main.reader-main .reader-chapters>details.reader-fold{border:0!important;box-shadow:none!important;background:none!important}
+html.b-legacy main.reader-main .reader-chapters>details.reader-fold>.body{padding:0!important}
+html.b-legacy main.reader-main .reader-chapters :is(.saek-study-split,.reader-layout){display:block!important}
+html.b-legacy main.reader-main .reader-chapters .reader-main{max-width:none!important;width:auto!important}
+html.b-legacy main.reader-main .b-lesson-video{margin:4px 0 16px}
+html.b-legacy main.reader-main .b-lesson-video video{display:block;width:100%;aspect-ratio:16/9;height:auto;background:#000;border-radius:var(--radius-in)}
+html.b-legacy main.reader-main .b-lesson-video video{width:auto;max-width:100%;max-height:min(44vh,440px);margin:0 auto}
+/* Chapter reading order: video, text, SOS, images, 3D, more explanation, self-check, practice, sources, done + Previous/Next */
+html.b-legacy main.reader-main .reader-fold[open]>.body{display:flex!important;flex-direction:column;gap:12px}
+html.b-legacy main.reader-main .reader-fold[open]>.body :is(.reader-layout,.reader-layout>.reader-main,.saek-study-split,.saek-study-text){display:contents!important}
+html.b-legacy main.reader-main .reader-fold .b-lesson-video{order:0}
+html.b-legacy main.reader-main .reader-fold .reader-paragraph{order:1;margin:0!important}
+html.b-legacy main.reader-main .reader-fold .lesson-sos{order:2;margin:0!important}
+html.b-legacy main.reader-main .reader-fold .saek-anatomy-jump{order:4;margin:0!important}
+html.b-legacy main.reader-main .reader-fold .lesson-more{order:5;margin:0!important}
+html.b-legacy main.reader-main .reader-fold .knowledge-check{order:6;margin:0!important}
+html.b-legacy main.reader-main .reader-fold .atlas-chapter-practice{order:7;margin:0!important}
+html.b-legacy main.reader-main .reader-fold :is(.compact-sources,.chapter-source-note){order:8;margin:0!important}
+html.b-legacy main.reader-main .reader-fold .reader-actions{order:9;margin:8px 0 0!important}
+/* the video's own controls are enough */
+html.b-legacy main.reader-main .b-lesson-video .ekab-video-controls,html.b-legacy main.reader-main .b-lesson-video+.ekab-video-controls{display:none!important}
+/* sources once per chapter; "next course" only on the last chapter */
+html.b-legacy main.reader-main>.course-sources{display:none!important}
+html.b-legacy main.reader-main .course-pagination{display:none!important}
+html.b-legacy main.reader-main:has(.reader-chapters>details.reader-fold:last-child[open]) .course-pagination{display:flex!important}
+/* One reading width for the whole lesson; text uses all of it */
+html.b-legacy main.reader-main:has(.reader-chapters)>*{max-width:760px;margin-left:auto!important;margin-right:auto!important;width:100%}
+html.b-legacy main.reader-main .reader-fold .reader-paragraph{max-width:none!important;font-size:17px;line-height:1.6}
+/* Chapter images: two small figures side by side; tap one to enlarge */
+html.b-legacy main.reader-main .saek-source-figure{margin:0!important;padding:10px!important;border:1px solid var(--line)!important;border-radius:var(--radius-in)!important;background:var(--raise)!important;box-shadow:none!important}
+html.b-legacy main.reader-main .saek-source-title{margin:0 0 8px!important;font-size:14px!important;font-weight:600!important;color:var(--ink)!important}
+html.b-legacy main.reader-main .saek-source-image{display:block;width:100%!important;height:200px!important;object-fit:contain;background:#fff;border-radius:8px;cursor:zoom-in}
+
+/* ---- Lesson reader, Apple style ----------------------------------------------------------
+   Caption row (course · chapter N of M + "Κεφάλαια"), large chapter title, video, text,
+   "Σημαντικό" callout, images, one inset grouped list for the extras, then the buttons:
+   primary = solid blue, secondary = grey fill, as agreed for the whole app. */
+html.b-legacy main.reader-main .saek-lesson-heading .reader-title{font-size:15px!important;font-weight:500!important;color:var(--muted)!important;letter-spacing:0}
+html.b-legacy main.reader-main #saek-course-images-shortcut{display:none!important}
+html.b-legacy main.reader-main .reader-chapters>details.reader-fold[open]>summary{display:block!important;padding:0!important;margin:0 0 16px!important;border:0!important;background:none!important}
+html.b-legacy main.reader-main .reader-fold>summary .chapter-index,html.b-legacy main.reader-main .reader-fold>summary small{display:none!important}
+html.b-legacy main.reader-main .reader-fold>summary .chapter-heading{display:block;font-size:clamp(26px,3.4vw,34px)!important;line-height:1.15;font-weight:700!important;letter-spacing:-.02em;color:var(--ink)!important}
+html.b-legacy main.reader-main .b-lesson-video video{border-radius:var(--radius)}
+/* "Σημαντικό" callout instead of the SOS strip */
+html.b-legacy main.reader-main .reader-fold .lesson-sos{padding:14px 16px!important;border:0!important;border-radius:var(--radius)!important;background:var(--accent-soft)!important;color:var(--ink)!important;font-size:16px;line-height:1.5}
+html.b-legacy main.reader-main .reader-fold .lesson-sos strong{display:block;margin-bottom:2px;font-weight:600;color:var(--link)!important;font-size:0}
+html.b-legacy main.reader-main .reader-fold .lesson-sos strong::before{content:"Σημαντικό";font-size:13px}
+/* one inset grouped list (iOS Settings) for 3D, explanations, self-check, practice and sources */
+html.b-legacy main.reader-main .b-group{order:6;display:block;border-radius:var(--radius);background:var(--raise);border:1px solid var(--line);box-shadow:var(--shadow);overflow:hidden}
+html.b-legacy main.reader-main .b-group>details{margin:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;padding:0!important}
+html.b-legacy main.reader-main .b-group>details+details{border-top:1px solid var(--line)!important}
+html.b-legacy main.reader-main .b-group>details>summary{display:flex!important;align-items:center;gap:10px;min-height:52px;padding:0 16px!important;margin:0!important;border:0!important;background:none!important;color:var(--ink)!important;font:500 16px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important;cursor:pointer;list-style:none}
+html.b-legacy main.reader-main .b-group>details>summary::-webkit-details-marker{display:none}
+html.b-legacy main.reader-main .b-group>details>summary::before{display:none!important}
+html.b-legacy main.reader-main .b-group>details>summary::after{content:""!important;display:block!important;margin-left:auto;width:8px;height:8px;border-right:2px solid var(--muted);border-top:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s ease-out;position:static!important;background:none!important}
+html.b-legacy main.reader-main .b-group>details[open]>summary::after{transform:rotate(135deg)}
+html.b-legacy main.reader-main .b-group>details>summary *{color:inherit!important;font:inherit!important}
+html.b-legacy main.reader-main .b-group>details>:not(summary){padding:0 16px 16px!important;margin:0!important;border:0!important;background:none!important;box-shadow:none!important}
+/* buttons: primary blue, secondary grey */
+html.b-legacy main.reader-main .reader-fold .reader-actions{display:grid!important;gap:12px;padding:0!important;border:0!important;background:none!important}
+html.b-legacy main.reader-main .reader-fold .read-button{width:100%;min-height:44px!important;padding:10px 18px!important;border:0!important;border-radius:var(--radius-in)!important;background:var(--accent)!important;color:var(--accent-ink)!important;font:500 15px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif!important;box-shadow:none!important}
+html.b-legacy main.reader-main .reader-fold .read-button[aria-pressed="true"]{background:var(--accent-soft)!important;color:var(--ink)!important}
+html.b-legacy main.reader-main .reader-fold #saekChapterPrev{justify-self:start;background:var(--accent-soft)!important;color:var(--ink)!important}
+html.b-legacy main.reader-main .reader-fold #saekChapterNext{justify-self:end;background:var(--accent)!important;color:var(--accent-ink)!important}
+html.b-legacy main.reader-main .reader-fold .atlas-chapter-practice{order:6}
+
+/* Buttons on every page in the new shell follow the home page (.b-btn): primary blue, secondary grey, 44px, 10px corners */
+html.b-legacy main :is(.btn,button.btn,a.btn){min-height:44px!important;padding:10px 18px!important;border:0!important;border-radius:var(--radius-in)!important;font:500 15px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif!important;box-shadow:none!important;text-transform:none!important;letter-spacing:0!important}
+html.b-legacy main :is(.btn.secondary,.btn.ghost,.btn.soft){background:var(--accent-soft)!important;color:var(--ink)!important}
+html.b-legacy main :is(.panel,.card,.hub-action,.hub-media-card,.course-list,.hub-top){border-radius:var(--radius)!important}
+/* Buttons use exactly the home page primary (#0071e3, white text) in both themes */
+html.b-legacy main.reader-main .reader-fold .read-button:not([aria-pressed="true"]),html.b-legacy main.reader-main .reader-fold #saekChapterNext,html.b-legacy main :is(.btn:not(.secondary):not(.ghost):not(.soft):not(.read-button),button.btn:not(.secondary):not(.ghost):not(.soft):not(.read-button)){background:#0071e3!important;color:#fff!important}
+html.b-legacy main.reader-main .reader-fold .read-button:not([aria-pressed="true"]):hover,html.b-legacy main.reader-main .reader-fold #saekChapterNext:hover{background:#0077ed!important}
+html.b-legacy main.reader-main .saek-compact-toc>summary::after,html.b-legacy main.reader-main .saek-compact-toc>summary::before{display:none!important}
+html.b-legacy main.reader-main .saek-compact-toc>summary{list-style:none}
+html.b-legacy main.reader-main .saek-compact-toc>summary::-webkit-details-marker{display:none}
+html.b-legacy main.reader-main .b-group>details>summary,html.b-legacy main.reader-main .b-group>details.atlas-chapter-practice>summary{font-weight:500!important}
+html.b-legacy main.reader-main .b-group>details>summary *{font-weight:500!important}
+/* SAEK videos / images galleries: content in the first screen, card titles at the home page size */
+html.b-legacy main h1{margin-bottom:6px}
+html.b-legacy .saek-gallery-card{border:1px solid var(--line)!important;border-radius:var(--radius)!important;background:var(--raise)!important;box-shadow:var(--shadow)!important;overflow:hidden}
+html.b-legacy .saek-gallery-card h2,html.b-legacy .saek-gallery-card h3{margin:0 0 4px!important;font-size:16px!important;line-height:1.3!important;font-weight:600!important;letter-spacing:0!important;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html.b-legacy .saek-gallery-card :is(p,small){font-size:13px!important;color:var(--muted)!important}
+html.b-legacy .saek-gallery-card-body{padding:12px 14px!important}
+html.b-legacy .saek-gallery-card-body a{font-size:14px!important;text-decoration:none!important;font-weight:500}
+
+/* Hubs (ΣΑΕΚ, ΕΟΠΠΕΠ) in the home page system: white cards, black titles, no emoji icons, sources before the footer */
+html.b-legacy .saek-gallery-card :is(p,small){opacity:1!important}
+
+/* Anatomy promo on the SAEK page: a breathing, slowly turning skeleton with a scan line; opens 3D anatomy (Tools) */
+/* Minimum text size 13px and the 10/12/16 radii of the design system on study pages */
+html.b-legacy main :is(.saek-anatomy-link,.atlas-practice-disclaimer,.saek-video-badge,.ekab-guide-reopen-button,.seminar-external,.seminar-card-stats,.seminar-hint,.seminar-backup>summary,.practical-video-order){font-size:13px!important}
+html.b-legacy main :is(small,label,legend,.small,.stat-question-link span,.practical-page-button span){font-size:max(13px,.8125rem)!important}
+html.b-legacy main :is(.stat-question-link,.practical-page-button){border-radius:12px!important}
+html.b-legacy main .note{color:var(--ink)!important;background:var(--surface)!important;border-color:var(--line)!important}
+/* Older pages size small text in rem/em (0.77–0.8): a 17px base keeps it at 13px or more */
+html.b-legacy{font-size:17px!important}
+html.b-legacy main .ekab-guide-reopen-button{border-radius:var(--radius-in)!important}
+html.b-legacy main .saek-video-thumb{border-radius:0!important}
+
+/* Seminars: no eyebrow labels; the top-left "‹ Σεμινάρια" replaces the in-page back button */
+html.b-legacy main :is(.eyebrow){display:none!important}
+/* "▶ Εισαγωγή" keeps its secondary-button look on older pages; icon only on phones */
+html.b-legacy main .b-intro{display:inline-flex!important;align-items:center;gap:6px;min-height:44px!important;padding:10px 16px!important;border:0!important;border-radius:var(--radius-in)!important;background:var(--accent-soft)!important;color:var(--ink)!important;font:500 15px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif!important;box-shadow:none!important}
+@media (max-width:720px){html.b-legacy main .b-course-row>.b-intro{width:44px;padding:0!important;justify-content:center;font-size:0!important}html.b-legacy main .b-course-row>.b-intro svg{width:16px;height:16px}}
+
+/* ---- Practical exam (ΕΟΠΠΕΠ): title + one line, neutral colours, videos first, original pages and notes at the end */
+html.b-legacy body{background:var(--bg)!important}
+/* original pages: two small thumbnails */
+/* notes at the end, quiet */
+
+/* ---- Seminars inside Study: one accent (blue, white text), neutral everything else */
+html.b-legacy main :is(.seminar-tab.active,.seminar-unit.active){background:var(--accent)!important;border-color:var(--accent)!important;color:#fff!important}
+html.b-legacy main .seminar-unit{border-radius:10px!important}
+html.b-legacy main #seminarStudy .btn.secondary.full,html.b-legacy main .btn.secondary.full{background:var(--accent)!important;color:#fff!important;border:0!important;border-radius:10px!important;min-height:44px}
+/* green/cream tints left on older study pages become neutral surfaces */
+html.b-legacy main :is(.chapter-toc-links,.saek-anatomy-link,.tag){background:var(--surface)!important;color:var(--ink)!important;border-color:var(--line)!important}
+html.b-legacy main .tag strong{color:var(--ink)!important}
+html.b-legacy main.study-map-main section,html.b-legacy main section:has(>.tag){background:var(--raise)!important;border-color:var(--line)!important}
+/* text drawn in the button blue becomes the link colour (readable on both themes) — set by shell.js (.b-linktext) */
+html.b-legacy .b-linktext{color:var(--link)!important}
+html.b-legacy main :is(#_,.saek-anatomy-link){background:var(--surface)!important;color:var(--ink)!important;border-color:var(--line)!important}
+html.b-legacy main :is(td,th){background-color:transparent!important}
+html.b-legacy main > section{background-color:var(--raise)!important}
+html.b-legacy main > section.sub-page{background:none!important;border:0!important;box-shadow:none!important;padding:0 16px!important}
+html.b-legacy .ekab-manual-link{color:var(--link)!important}
+html.b-legacy body>footer,html.b-legacy footer{background:transparent!important}
+html.b-legacy :is(#_,.ekab-manual-link){color:var(--link)!important}
+html.b-legacy :is(#_,.b-tabbar) a,html.b-legacy :is(#_,.b-tabbar) a span{color:var(--muted)!important}
+html.b-legacy :is(#_,.b-tabbar) a[aria-current="page"],html.b-legacy :is(#_,.b-tabbar) a[aria-current="page"] span{color:var(--link)!important}
+html.b-legacy main :is(#_,.saek-source-figure) h4{color:var(--ink)!important}
+html.b-legacy main :is(#_,.btn.secondary.full){background:var(--accent)!important;color:#fff!important;border:0!important;border-radius:10px!important;min-height:44px}
+
+/* ---- Handbook pages per course (study_map.html): grouped list, course opens the lesson, page opens the PDF */
+
+/* ---- One palette, as on the home page: page / card / nested, neutral fills for secondary controls.
+   Every old variable (v6, en-, navy, warm, sos) points at these three surfaces so no other tone can appear. */
+html.b-legacy,html.b-legacy body{--bg:#f5f5f7!important;--raise:#fff!important;--surface:#f2f2f7!important;--ink:#1d1d1f!important;--muted:#6e6e73!important;--line:rgba(0,0,0,.08)!important;--accent-soft:rgba(118,118,128,.12)!important;--sos:#f2f2f7!important;--sos-line:transparent!important;--v6-surface:#fff!important;--v6-paper:#fff!important;--v6-soft:#f2f2f7!important;--v6-ink:#1d1d1f!important;--v6-muted:#6e6e73!important;--v6-line:rgba(0,0,0,.08)!important;--v6-green:#1d1d1f!important;--v6-gold:#6e6e73!important;--v6-accent-strong:#0071e3!important;--en-paper:#fff!important;--en-soft:#f2f2f7!important;--en-ink:#1d1d1f!important;--en-muted:#6e6e73!important;--en-border:rgba(0,0,0,.08)!important;--en-primary:#0071e3!important;--navy:#fff!important;--light:#f2f2f7!important;--warm:#f2f2f7!important;--green:#1d1d1f!important;--paper:#fff!important;--card:#fff!important;--panel:#fff!important}
+@media (prefers-color-scheme:dark){html.b-legacy:not([data-theme="light"]),html.b-legacy:not([data-theme="light"]) body{--bg:#000!important;--raise:#1c1c1e!important;--surface:#2c2c2e!important;--ink:#f5f5f7!important;--muted:#98989d!important;--line:rgba(255,255,255,.1)!important;--accent-soft:rgba(118,118,128,.18)!important;--sos:#2c2c2e!important;--sos-line:transparent!important;--v6-surface:#1c1c1e!important;--v6-paper:#1c1c1e!important;--v6-soft:#2c2c2e!important;--v6-ink:#f5f5f7!important;--v6-muted:#98989d!important;--v6-line:rgba(255,255,255,.1)!important;--v6-green:#f5f5f7!important;--v6-gold:#98989d!important;--v6-accent-strong:#0071e3!important;--en-paper:#1c1c1e!important;--en-soft:#2c2c2e!important;--en-ink:#f5f5f7!important;--en-muted:#98989d!important;--en-border:rgba(255,255,255,.1)!important;--en-primary:#0071e3!important;--navy:#1c1c1e!important;--light:#2c2c2e!important;--warm:#2c2c2e!important;--green:#f5f5f7!important;--paper:#1c1c1e!important;--card:#1c1c1e!important;--panel:#1c1c1e!important}}
+html.b-legacy[data-theme="dark"],html.b-legacy[data-theme="dark"] body{--bg:#000!important;--raise:#1c1c1e!important;--surface:#2c2c2e!important;--ink:#f5f5f7!important;--muted:#98989d!important;--line:rgba(255,255,255,.1)!important;--accent-soft:rgba(118,118,128,.18)!important;--sos:#2c2c2e!important;--sos-line:transparent!important;--v6-surface:#1c1c1e!important;--v6-paper:#1c1c1e!important;--v6-soft:#2c2c2e!important;--v6-ink:#f5f5f7!important;--v6-muted:#98989d!important;--v6-line:rgba(255,255,255,.1)!important;--v6-green:#f5f5f7!important;--v6-gold:#98989d!important;--v6-accent-strong:#0071e3!important;--en-paper:#1c1c1e!important;--en-soft:#2c2c2e!important;--en-ink:#f5f5f7!important;--en-muted:#98989d!important;--en-border:rgba(255,255,255,.1)!important;--en-primary:#0071e3!important;--navy:#1c1c1e!important;--light:#2c2c2e!important;--warm:#2c2c2e!important;--green:#f5f5f7!important;--paper:#1c1c1e!important;--card:#1c1c1e!important;--panel:#1c1c1e!important}
+html.b-legacy :is(#_,body){background:var(--bg)!important}
+/* secondary buttons: neutral fill, ink text */
+html.b-legacy main :is(#_,.btn.secondary:not(.full),.btn.ghost,#saekChapterPrev,.atlas-practice-btn){background:var(--accent-soft)!important;color:var(--ink)!important;border:0!important;box-shadow:none!important}
+/* inside the grouped list every row is the card colour; open content too */
+html.b-legacy main.reader-main :is(#_,.b-group) :is(details,summary,.lesson-more,.knowledge-check,.atlas-chapter-practice,.saek-anatomy-jump,.compact-sources){background:transparent!important}
+html.b-legacy main :is(#_,textarea,input:not([type=checkbox]):not([type=radio]),select){background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:10px!important}
+/* "Σημαντικό" callout: nested surface, label in the link colour */
+html.b-legacy main :is(#_,.lesson-sos){background:var(--surface)!important;border:0!important;color:var(--ink)!important}
+/* chapter list inside a lesson */
+html.b-legacy main :is(#_,.chapter-toc,.chapter-toc-links) {background:var(--raise)!important}
+html.b-legacy main :is(#_,.chapter-toc-links) a{background:transparent!important;color:var(--ink)!important}
+
+/* nested controls share one fill (= #2C2C2E on a dark card, #F2F2F7 on a light one); inner link tiles are hairline rows, not a third tone */
+html.b-legacy main :is(#_,.b-intro,.hub-semester-tabs,.hub-course-count,.map-page,.practical-jump a,.b-seg){background:var(--accent-soft)!important}
+html.b-legacy main :is(#_,#eopRead,#eopPractice,.practical-verified,.practical-page-button,.stat,.saek-anatomy-link){background:transparent!important;border:1px solid var(--line)!important}
+html.b-legacy main :is(#_,#saekChapterPrev){background:var(--accent-soft)!important}
+html.b-legacy main :is(#_,.chapter-toc)>summary{background:transparent!important}
+html.b-legacy main :is(#_,.box,article:not(.seminar-card)){background:var(--raise)!important;border-color:var(--line)!important;color:var(--ink)!important}
+/* the page itself has no panel behind the content (old #0a0a0a main) */
+html.b-legacy :is(#_,main){background:transparent!important}
+/* "Ολοκλήρωσα την ανάγνωση" is the chapter's primary action: blue until done, then grey "Διαβάστηκε" */
+html.b-legacy main :is(#_,.read-button):not([aria-pressed="true"]){background:var(--accent)!important;color:#fff!important}
+html.b-legacy main :is(#_,.read-button)[aria-pressed="true"]{background:var(--accent-soft)!important;color:var(--ink)!important}
+
+/* ---- EOPPEP catalogue: an open question reads like a lesson chapter (one column, 760px) -------------------- */
+html.b-reading.b-legacy main :is(#allQuestionsPanel,#topicsFold,.intro-note,.ekab-guide-reopen,#eoppepHomeSummary,.subtitle,.page-head,.pagehead,h1){display:none!important}
+html.b-reading.b-legacy main #homeView{display:block!important}
+html.b-reading.b-legacy main #catalogReader{max-width:760px!important;width:100%!important;margin:0 auto!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+html.b-legacy main #catalogReaderContent{display:grid!important;grid-template-columns:1fr 1fr;gap:16px;padding:0!important;background:none!important;border:0!important}
+html.b-legacy main #catalogReaderContent>*{grid-column:1/-1;margin:0!important}
+html.b-legacy main #catalogReaderContent :is(.catalog-reader-navigation,.catalog-reader-footer){display:contents!important}
+/* order: caption, question, answer, important points, sources, mark read, prev/next, review, note */
+html.b-legacy main .catalog-reader-head{order:1;display:block!important}
+html.b-legacy main .catalog-reader-head>div{display:flex;flex-wrap:wrap;gap:4px 8px;color:var(--muted)!important;font-size:15px!important;font-weight:500}
+html.b-legacy main .catalog-reader-head>div *{background:none!important;border:0!important;padding:0!important;color:var(--muted)!important;font:inherit!important}
+html.b-legacy main #catalogReaderClose{display:none!important}
+html.b-legacy main #catalogReaderQuestion{order:2;font-size:clamp(24px,3vw,30px)!important;line-height:1.2!important;font-weight:700!important;letter-spacing:-.01em;color:var(--ink)!important}
+html.b-legacy main #catalogReaderContent>h4{display:none!important}
+html.b-legacy main .catalog-ready-sos{order:4;padding:16px!important;border:0!important;border-radius:12px!important;background:var(--surface)!important;color:var(--ink)!important}
+html.b-legacy main .catalog-ready-sos>h4{font-size:0!important;margin:0 0 6px!important;color:var(--link)!important}
+html.b-legacy main .catalog-ready-sos>h4::before{content:"Σημαντικό";font-size:13px;font-weight:600}
+html.b-legacy main .catalog-ready-sos>p{display:none!important}
+html.b-legacy main .catalog-ready-sos li{color:var(--ink)!important}
+html.b-legacy main .catalog-reader-sources{order:5;border:1px solid var(--line)!important;border-radius:12px!important;background:var(--raise)!important;padding:0 16px!important}
+html.b-legacy main .catalog-reader-sources>summary{min-height:52px;display:flex!important;align-items:center;color:var(--ink)!important;font-weight:500!important;background:none!important}
+html.b-legacy main #catalogReaderMarkRead{order:6;grid-column:1/-1;min-height:50px!important;font-size:16px!important}
+html.b-legacy main :is(#_,#catalogReaderMarkRead):not([aria-pressed="true"]){background:var(--accent)!important;color:#fff!important;border:0!important}
+html.b-legacy main :is(#_,#catalogReaderMarkRead)[aria-pressed="true"]{background:var(--accent-soft)!important;color:var(--ink)!important;border:0!important}
+html.b-legacy main #catalogReaderPrevious{order:7;grid-column:1;justify-self:start}
+html.b-legacy main #catalogReaderNext{order:7;grid-column:2;justify-self:end}
+html.b-legacy main :is(#_,#catalogReaderNext){background:var(--accent)!important;color:#fff!important;border:0!important}
+html.b-legacy main :is(#_,#catalogReaderPrevious,#catalogReaderMarkReview){background:var(--accent-soft)!important;color:var(--ink)!important;border:0!important}
+html.b-legacy main :is(#catalogReaderPrevious,#catalogReaderNext,#catalogReaderMarkReview){min-height:44px!important;border-radius:999px!important;padding:0 18px!important;font-weight:500!important;width:auto!important}
+/* the item being read slides when changing question/chapter */
+html.b-legacy :is(#catalogReaderContent,main.reader-main .reader-chapters){view-transition-name:b-page}
+::view-transition-group(b-page){animation-duration:.32s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+html:active-view-transition-type(forward)::view-transition-old(b-page){animation-name:b-out-left}
+html:active-view-transition-type(forward)::view-transition-new(b-page){animation-name:b-in-right}
+html:active-view-transition-type(backward)::view-transition-old(b-page){animation-name:b-out-right}
+html:active-view-transition-type(backward)::view-transition-new(b-page){animation-name:b-in-left}
+@keyframes b-out-left{to{transform:translateX(-24%);opacity:0}}
+@keyframes b-in-right{from{transform:translateX(24%);opacity:0}}
+@keyframes b-out-right{to{transform:translateX(24%);opacity:0}}
+@keyframes b-in-left{from{transform:translateX(-24%);opacity:0}}
+@media (prefers-reduced-motion:reduce){::view-transition-group(b-page),::view-transition-old(b-page),::view-transition-new(b-page){animation:none!important}}
+html.b-reading.b-legacy main :is(#_,#allQuestionsPanel,#topicsFold,.intro-note,.ekab-guide-reopen,#eoppepHomeSummary){display:none!important}
+/* question caption: "Ομάδα Α · Ερώτηση 1 / 105 · topic", quiet grey like the lesson caption */
+html.b-legacy main :is(#_,#catalogReaderNumber){display:inline!important;color:var(--muted)!important;font-size:15px!important;font-weight:500!important;text-transform:none!important;letter-spacing:0!important;margin:0!important}
+html.b-legacy main :is(#_,#catalogReaderTopic){display:inline!important;background:none!important;border:0!important;padding:0!important;color:var(--muted)!important;font-size:15px!important;font-weight:400!important}
+html.b-legacy main :is(#_,#catalogReaderTopic)::before{content:"· ";}
+html.b-reading.b-legacy main #homeView :is(#_,#allQuestionsPanel,#topicsFold,.ekab-guide-reopen,.intro-note){display:none!important}
+/* list state: only the list of questions, one column; the empty reader/placeholder is not shown */
+html.b-legacy main :is(#_,#catalogReaderContent)[hidden]{display:none!important}
+html.b-legacy:not(.b-reading) main #homeView :is(#_,#catalogReader){display:none!important}
+html.b-legacy:not(.b-reading) main #homeView.catalog-open-desktop{display:block!important}
+html.b-legacy:not(.b-reading) main #homeView :is(#_,#allQuestionsPanel){display:block!important;max-width:760px;margin:0 auto 24px!important}
+html.b-legacy main #allQuestionsPanel>.body>p.small.muted:first-child{display:none!important}
+/* catalogue list: one card with hairline rows, full width */
+html.b-legacy main :is(#_,.all-question-item){display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:14px 16px!important;border:0!important;border-radius:0!important;background:transparent!important;color:var(--ink)!important;text-align:left;font-size:16px!important;line-height:1.4}
+html.b-legacy main :is(#_,.all-question-item):hover{background:var(--accent-soft)!important}
+/* the app guide is the footer link; no floating "Πώς λειτουργεί η εφαρμογή" pill on study pages */
+html.b-legacy main :is(#_,.ekab-guide-reopen){display:none!important}
+/* EOPPEP catalogue page */
+/* the app may keep the list inside the summary card (phones): show only the list from that card */
+html.b-catalog.b-legacy main :is(#_,#eoppepHomeSummary){display:block!important;padding:0!important;margin:0!important;border:0!important;background:none!important;box-shadow:none!important}
+html.b-catalog.b-legacy main :is(#_,#eoppepHomeSummary)>:not(#allQuestionsPanel){display:none!important}
+html.b-reading.b-legacy main :is(#_,#eoppepHomeSummary){display:none!important}
+html.b-catalog.b-legacy main .b-cat-head{max-width:760px;margin:0 auto 24px}
+html.b-catalog.b-legacy main .b-cat-head h1{margin:0 0 4px}
+html.b-catalog.b-legacy main .b-cat-head p{margin:0;color:var(--muted);font-size:16px}
+html.b-reading.b-legacy main .b-cat-head{display:none}
+html.b-catalog.b-legacy main :is(#_,#allQuestionsPanel)>summary{display:none!important}
+html.b-catalog.b-legacy main :is(#_,#allQuestionsPanel){border:0!important;background:none!important;box-shadow:none!important;padding:0!important}
+html.b-catalog.b-legacy main :is(#_,#allQuestionsPanel)>.body{padding:0!important;background:none!important;border:0!important}
+
+/* ---- Seminar theory: one column like a lesson ------------------------------------------------- */
+html.b-legacy :is(#_,#seminarTheory) .seminar-lesson{view-transition-name:b-page}
+/* lessons: the chapter list opens inside the screen on phones */
+html.b-legacy main.reader-main :is(#_,.saek-compact-toc)[open] .chapter-toc-links{left:auto!important;right:0!important}
+/* no colourful emoji-like icon before "3D ανατομία" */
+html.b-legacy main :is(#_,.saek-anatomy-jump)>summary :is(img,svg,.icon,[class*="icon"]){display:none!important}
+html.b-legacy main :is(#_,.saek-anatomy-jump)>summary::before{content:none!important}
+/* explanations inside practice are plain text, not blue */
+html.b-legacy main .atlas-chapter-practice :is(p,label,.atlas-practice-prompt){color:var(--ink)!important}
+html.b-legacy main .atlas-chapter-practice small,html.b-legacy main .atlas-chapter-practice .small{color:var(--muted)!important}
+/* account dialog on inner pages: same as home (no green header) */
+html.b-legacy :is(#_,#accountDialog),html.b-legacy :is(#_,#accountDialog) :is(.dialog-inner,.account-dialog,.account-dialog-heading){background:var(--raise)!important;color:var(--ink)!important}
+html.b-legacy :is(#_,#accountDialog) .account-dialog-heading{border-bottom:1px solid var(--line)!important}
+html.b-legacy :is(#_,#accountDialog) :is(details,.fold,.storage-advanced,.backup-card){background:var(--surface)!important;border:0!important;color:var(--ink)!important}
+html.b-legacy :is(#_,#accountDialog) .account-local-note,html.b-legacy :is(#_,#accountDialog) [data-appwrite-status]{color:var(--muted)!important}
+/* catalogue: per-topic progress belongs to Εσύ */
+html.b-catalog.b-legacy main :is(#_,#topicsFold){display:none!important}
+/* video thumbnails without a picture: neutral, not green/gold */
+html.b-legacy :is(#_,.saek-video-thumb){background:linear-gradient(160deg,#3a3a3c,#1c1c1e)!important}
+
+/* seminar theory: no card behind the text (like lessons); "Θέματα" is a visible grey pill */
+/* ECG practice links inside lessons: neutral cards with a beating heart (they lead to the ECG tool) */
+html.b-legacy main :is(#_,.ecg-lesson-links) a{background:var(--surface)!important;border:1px solid var(--line)!important;color:var(--ink)!important;border-radius:12px!important}
+html.b-legacy main :is(#_,.ecg-lesson-links) a small{color:var(--muted)!important}
+html.b-legacy main :is(#_,.ecg-lesson-links) a>:first-child::before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;background:var(--link);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z'/%3E%3C/svg%3E") center/contain no-repeat;animation:b-beat 2.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){html.b-legacy main .ecg-lesson-links a>:first-child::before{animation:none}}
+html.b-legacy main :is(#_,.ecg-lesson-links){order:5;display:grid;gap:8px;margin:0!important;padding:16px!important;border:1px solid var(--line)!important;border-radius:16px!important;background:var(--raise)!important;color:var(--ink)!important}
+html.b-legacy main :is(#_,.ecg-lesson-links) a{display:block;padding:10px 12px!important;text-decoration:none!important}
+html.b-legacy main :is(#_,.ecg-lesson-links) a small{display:block;margin-top:2px}
+html.b-legacy [id^="drug-"]{scroll-margin-top:calc(var(--top,64px) + 16px)}
+/* reading pages look the same everywhere: text sits on the page background (no grey panel behind the chapter);
+   only the grouped extras, callouts and cards keep their card surface */
+html.b-legacy main.reader-main :is(#_,section.reader-chapters,details.reader-fold,details.reader-fold>.body,.saek-lesson-heading,.reader-fold>summary){background:transparent!important;border:0!important;box-shadow:none!important}
+html.b-legacy main.reader-main :is(#_,section.reader-chapters){padding:0!important}
+/* ---- Highlighter colours inside lessons / questions ------------------------------------------------------ */
+html.b-legacy main :is(#_,.lesson-sos,.catalog-ready-sos){background:var(--hl-sos)!important;border:0!important;border-left:3px solid var(--hl-sos-ink)!important;border-radius:12px!important}
+html.b-legacy main .lesson-sos strong::before,html.b-legacy main :is(#_,.catalog-ready-sos)>h4{color:var(--hl-sos-ink)!important}
+html.b-legacy main.reader-main .reader-fold .lesson-sos strong{color:var(--hl-sos-ink)!important}
+html.b-legacy main :is(#_,.saek-anatomy-jump){background:var(--hl-3d)!important}
+html.b-legacy main :is(#_,.saek-anatomy-jump)>summary{color:var(--hl-3d-ink)!important}
+html.b-legacy main :is(#_,.saek-anatomy-link){background:transparent!important;color:var(--ink)!important;border-color:var(--hl-3d-ink)!important}
+html.b-legacy main :is(#_,.ecg-lesson-links){background:var(--hl-ecg)!important;border:0!important;border-left:3px solid var(--hl-ecg-ink)!important}
+html.b-legacy main :is(#_,.ecg-lesson-links) a{background:var(--raise)!important}
+html.b-legacy main :is(#_,.ecg-lesson-links) a>:first-child::before{background:var(--hl-ecg-ink)!important}
+html.b-legacy main .b-drugs{background:var(--hl-drug)!important;border:0!important;border-left:3px solid var(--hl-drug-ink)!important}
+html.b-legacy main .b-drugs-title{color:var(--hl-drug-ink)!important}
+html.b-legacy main .b-drugs a{background:var(--raise)!important}
+/* tool cards sit after the text and pictures, before the grouped extras */
+html.b-legacy main.reader-main :is(#_,.b-drugs,.ecg-lesson-links){order:5!important}
+html.b-legacy main.reader-main :is(#_,.b-group){order:6!important}
+html.b-legacy main :is(#_,.b-drugs) a{display:inline-flex!important;align-items:center;min-height:36px;padding:0 14px!important;border-radius:999px!important;background:var(--raise)!important;color:var(--ink)!important;text-decoration:none!important;font-weight:500}
+html.b-legacy main :is(#_,.b-drugs-title){color:var(--hl-drug-ink)!important;font-weight:600}
+/* "Πρακτική σειρά" is a normal row of the grouped list */
+html.b-legacy main.reader-main .b-group>.lesson-process>summary *{color:inherit!important}
+html.b-legacy main :is(#_,.b-drugs){padding:16px!important;margin:0!important;border-radius:12px!important}
+
+/* ---- Practice pages ------------------------------------------------------------------------------------ */
+html.b-legacy main .b-foot{max-width:760px;margin:24px auto 0;color:var(--muted);font-size:13px;line-height:1.45}
+html.b-legacy [hidden]:is([data-b-info],[data-b-foot]){display:none!important}
+html.b-legacy main :is(#_,.saek-exams-head,.oral-head,.vs-hero){padding:0!important;margin:0 0 24px!important;border:0!important;background:none!important;box-shadow:none!important}
+html.b-legacy main :is(#_,.saek-exams-head,.oral-head,.vs-hero) *{background-color:transparent!important}
+html.b-legacy main :is(.saek-exams-head h2,.oral-head h1,.vs-hero h1,.supp-page-title,#setup>h2){font-size:clamp(28px,3.4vw,34px)!important;font-weight:700!important;letter-spacing:-.02em;color:var(--ink)!important;margin:0 0 4px!important}
+html.b-legacy main :is(.saek-exams-head p,.oral-head p,.vs-hero p){color:var(--muted)!important;font-size:16px!important}
+html.b-legacy main :is(#_,.saek-exam-estimate){background:var(--accent-soft)!important;color:var(--ink)!important;border:0!important}
+html.b-legacy main :is(#_,#setup){border:0!important;background:none!important;padding:0!important;box-shadow:none!important}
+/* skills labs (vitals, airway, auscultation, equipment, handover): their own green palette → the three tones */
+html.b-legacy,html.b-legacy body{--paper:var(--raise)!important;--edge:var(--line)!important;--navy:var(--ink)!important;--teal:var(--link)!important;--text:var(--ink)!important}
+html.b-legacy main :is(#_,.b-info){width:24px!important;height:24px!important;min-height:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:var(--accent-soft)!important;color:var(--link)!important;font:600 13px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif!important;vertical-align:middle}
+html.b-legacy main :is(#_,.vs-session,.vs-task,.vs-step-nav,.hl-narrative,.oral-tag,.vs-badge,.vs-count,.vs-step-nav a,.vs-step-nav button){background:var(--surface)!important;border-color:var(--line)!important;color:var(--ink)!important}
+html.b-legacy main :is(#_,.vs-session,.vs-task,.hl-narrative,.vs-layout,.vs-content) li{background:var(--surface)!important;border-color:var(--line)!important}
+html.b-legacy main :is(#_,.vs-hero a,.vs-hero button){background:var(--accent-soft)!important;color:var(--ink)!important;border:0!important}
+html.b-legacy main :is(#_,.vs-hero h1) :is(em,span,b){color:inherit!important}
+html.b-legacy main :is([class*="vs-"],[class*="hl-"],[class*="oral-"]):is([class*="label"],[class*="kicker"],[class*="eyebrow"],h3,h4,small){text-transform:none!important;letter-spacing:0!important}
+/* the vital-signs monitor keeps its dark device look (it is a simulated monitor) */
+html.b-legacy main :is(#_,.vs-monitor){background:#0b0f14!important}
+html.b-legacy main :is(#_,.vs-readout){background:#11161d!important}
+
+/* ---- Quiz feedback (rule 10): neutral options; only the answer that was checked shows soft green/red ---------- */
+html.b-legacy{--ok:rgba(52,199,89,.14);--ok-ink:#1d7a3a;--bad:rgba(255,59,48,.12);--bad-ink:#c4281c}
+@media (prefers-color-scheme:dark){html.b-legacy:not([data-theme="light"]){--ok:rgba(48,209,88,.16);--ok-ink:#5bd37d;--bad:rgba(255,69,58,.16);--bad-ink:#ff7a70}}
+html.b-legacy[data-theme="dark"]{--ok:rgba(48,209,88,.16);--ok-ink:#5bd37d;--bad:rgba(255,69,58,.16);--bad-ink:#ff7a70}
+html.b-legacy main :is(#_,.seminar-mcq-option,.supp-options>*,.supplementary-mixed-options>*,.option,.choice){background:var(--raise)!important;border:1px solid var(--line)!important;color:var(--ink)!important;border-radius:12px!important}
+html.b-legacy main :is(#_,.seminar-mcq-option,.supp-options>*,.supplementary-mixed-options>*,.option,.choice):is(.is-correct,.correct){background:var(--ok)!important;border-color:var(--ok-ink)!important}
+html.b-legacy main :is(#_,.seminar-mcq-option,.supp-options>*,.supplementary-mixed-options>*,.option,.choice):is(.is-incorrect,.wrong){background:var(--bad)!important;border-color:var(--bad-ink)!important}
+html.b-legacy main :is(#_,.seminar-mcq-feedback,.supp-feedback,[class*="feedback"]):is(.is-correct,.correct,.ok){background:var(--ok)!important;border:0!important;border-left:3px solid var(--ok-ink)!important;color:var(--ink)!important}
+html.b-legacy main :is(#_,.seminar-mcq-feedback,.supp-feedback,[class*="feedback"]):is(.is-incorrect,.wrong,.bad){background:var(--bad)!important;border:0!important;border-left:3px solid var(--bad-ink)!important;color:var(--ink)!important}
+/* seminars in practice mode: the theory reader stays hidden */
+html.b-legacy main :is(#_,.b-info){width:28px!important;height:28px!important;background:none!important;display:inline-grid!important;place-items:center}
+/* contrast fixes: oral exam mode label, monitor captions, ECG link inside the vitals lab */
+html.b-legacy main :is(#_,.oral-mode) :is(span,strong){color:var(--ink)!important}
+html.b-legacy main :is(#_,.vs-readout) small,html.b-legacy main :is(#_,.vs-readout) span>small{color:#aeaeb2!important;opacity:1!important}
+html.b-legacy main :is(#_,.vs-monitor) :is(small,span){color:#c7c7cc}
+html.b-legacy main a[href$="mentor-ecg.html"]:is(#_,.b-linktext){background:var(--accent-soft)!important;color:var(--ink)!important}
+html.b-legacy main :is(#_,.vs-readout) :is(small,span>small){color:#f2f2f7!important}
+/* seminar tests: show the seminar title above the test (the theory caption is hidden in practice mode) */
+/* SAEK test: multiple-choice options and the help line under each setting */
+html.b-legacy main :is(#_,.exam-option){display:block;width:100%;min-height:48px;padding:12px 16px!important;text-align:left;background:var(--raise)!important;border:1px solid var(--line)!important;border-radius:12px!important;color:var(--ink)!important;font:400 16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif!important;cursor:pointer}
+html.b-legacy main :is(#_,.exam-option):hover:not(:disabled){border-color:var(--link)!important}
+html.b-legacy main :is(#_,.exam-option).correct{background:var(--ok)!important;border-color:var(--ok-ink)!important}
+html.b-legacy main :is(#_,.exam-option).wrong{background:var(--bad)!important;border-color:var(--bad-ink)!important}
+html.b-legacy main :is(#_,.exam-option):disabled{opacity:1!important;cursor:default}
+html.b-legacy main :is(#_,.saek-exam-reference){background:var(--surface)!important;border:0!important;color:var(--ink)!important}
+
+/* ---- Liquid Glass on every button of the older pages ------------------------------------------------------ */
+html.b-legacy.b-legacy.b-legacy body main :is(.btn,button.btn,a.btn,.read-button,.exam-option,#saekChapterPrev,#saekChapterNext,#catalogReaderPrevious,#catalogReaderNext,#catalogReaderMarkRead,#catalogReaderMarkReview,#seminarPrevUnit,#seminarNextUnit,.seminar-unit,.practical-jump a,.map-page,.b-drugs a,.hub-course-count,.saek-source-action,.saek-compact-toc>summary,.atlas-practice-btn){background-image:var(--lg-sheen)!important;box-shadow:inset 0 1px 0 var(--lg-btn-edge),inset 0 -1px 1px rgba(0,0,0,.1),0 2px 8px rgba(0,0,0,.08)!important;transition:transform .15s ease-out,filter .2s}
+/* primary (blue glass) */
+html.b-legacy.b-legacy.b-legacy body main :is(.btn:not(.secondary):not(.ghost):not(.danger-button),.btn.secondary.full,#saekChapterNext,#catalogReaderNext,#seminarNextUnit,.read-button:not([aria-pressed="true"]),#catalogReaderMarkRead:not([aria-pressed="true"])){box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 1px rgba(0,0,0,.18)!important}
+/* secondary (clear glass) */
+html.b-legacy.b-legacy.b-legacy body main :is(.btn.secondary:not(.full):not(.read-button):not(#catalogReaderMarkRead):not(#catalogReaderNext),.btn.ghost,#saekChapterPrev,#catalogReaderPrevious,#catalogReaderMarkReview,#seminarPrevUnit,.read-button[aria-pressed="true"],.practical-jump a,.map-page,.b-drugs a,.hub-course-count,.saek-source-action,.saek-compact-toc>summary,.atlas-practice-btn){background-color:var(--lg-btn)!important;-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border:1px solid var(--lg-btn-line)!important}
+html.b-legacy.b-legacy.b-legacy body main :is(.btn,.read-button,.exam-option,.seminar-unit,.practical-jump a,.map-page,.b-drugs a):active{transform:scale(.97)}
+html.b-legacy.b-legacy.b-legacy body main :is(.btn,.read-button):hover:not(:disabled){filter:brightness(1.06)}
+/* answer options keep their soft green/red after checking */
+html.b-legacy.b-legacy.b-legacy body main :is(.exam-option,.seminar-mcq-option,.supp-options>*):is(.correct,.wrong,.is-correct,.is-incorrect){background-image:none!important}
+/* SAEK test results: neutral figures; one row per question that opens its details */
+html.b-legacy main :is(#_,.saek-exams-stats) > *{background:var(--surface)!important;border:0!important;color:var(--ink)!important}
+html.b-legacy main :is(#_,#examWeakChapters) a{background:var(--surface)!important;border:0!important;color:var(--link)!important}
+/* EOPPEP test: the question type replaces the old bank setting */
+html.b-legacy main :is(#_,#practiceBankField){display:none!important}
+/* no all-caps labels anywhere in the content */
+html.b-legacy main :not(abbr):not(kbd){text-transform:none!important}
+html.b-legacy main :is(h3,h4,small,span,p,label,legend,div)[class]{letter-spacing:normal}
+
+/* ---- Test settings (SAEK and EOPPEP practice): one form for both, as iOS Settings on Liquid Glass.
+   Groups with a plain heading; each row has the setting name and one short explanation on the left and the
+   control on the right (stacked on phones). Small choices are segmented controls, long lists are menus.
+   One count line and the start button at the end, one grey note under it. --------------------------------- */
+html.b-legacy main :is(#_,.b-form){max-width:760px!important;margin:0 auto 24px!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;display:block}
+html.b-legacy main :is(#_,.b-form)[hidden],html.b-legacy main :is(#_,.b-form).hidden{display:none!important}
+html.b-legacy main :is(#_,.b-form)>h2{margin:0 0 20px!important}
+html.b-legacy main :is(#_,.b-fgroup){margin:0 0 24px!important;padding:0!important;border:0!important;background:none!important}
+html.b-legacy main :is(#_,.b-fcard){display:block!important;padding:0!important;margin:0!important;gap:0!important;border-radius:18px!important;overflow:hidden;background:var(--lg-bg)!important;-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:1px solid var(--lg-line)!important;box-shadow:inset 0 1px 0 var(--lg-edge),var(--lg-shadow)!important}
+html.b-legacy main :is(#_,.b-frow){position:relative;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,340px);column-gap:24px;row-gap:2px;align-items:center;min-height:60px;margin:0!important;padding:12px 16px!important;border:0!important;background:none!important}
+html.b-legacy main :is(#_,.b-frow)[hidden]{display:none!important}
+html.b-legacy main :is(#_,.b-frow)>label{grid-column:1;grid-row:1;margin:0!important;font-size:16px!important;font-weight:600!important;color:var(--ink)!important;text-transform:none!important;letter-spacing:0!important}
+html.b-legacy main :is(#_,.b-frow)>:is(select,.b-fseg){grid-column:2;grid-row:1/span 2;justify-self:stretch;margin:0!important}
+html.b-legacy main :is(#_,.b-frow)>:is(.b-opt-help,p){grid-column:1;grid-row:2;margin:0!important;font-size:13px!important;line-height:1.4!important;color:var(--muted)!important}
+html.b-legacy main :is(#_,.b-form) select[data-seg-ready]{display:none!important}
+html.b-legacy main :is(#_,.b-form) select{-webkit-appearance:none;appearance:none;width:100%;min-height:40px!important;padding:0 36px 0 12px!important;border:0!important;border-radius:10px!important;background:rgba(118,118,128,.14) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 10px center/16px!important;color:var(--ink)!important;font-size:15px!important;font-weight:500!important;cursor:pointer;box-shadow:none!important}
+html.b-legacy main :is(#_,.b-form) select:focus-visible{outline:none;box-shadow:0 0 0 3px var(--focus)!important}
+/* segmented control */
+html.b-legacy main :is(#_,.b-fseg){display:flex;gap:2px;padding:3px;border-radius:12px;background:rgba(118,118,128,.14)}
+html.b-legacy main :is(#_,.b-fseg) button{flex:1 1 0;min-width:0;min-height:36px;padding:0 8px!important;border:0!important;border-radius:9px!important;background:none!important;color:var(--ink)!important;font:500 14px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;box-shadow:none!important;transition:background-color .2s ease-out,box-shadow .2s ease-out,transform .15s ease-out}
+html.b-legacy main :is(#_,.b-fseg) button[aria-checked="true"]{background:var(--seg-on) var(--lg-sheen)!important;font-weight:600!important;box-shadow:inset 0 1px 0 var(--lg-btn-edge),0 1px 4px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.04)!important}
+html.b-legacy main :is(#_,.b-fseg) button:active{transform:scale(.96)}
+html.b-legacy main :is(#_,.b-fseg) button:focus-visible{outline:none;box-shadow:0 0 0 3px var(--focus)!important}
+:root{--seg-on:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--seg-on:#636366}}
+:root[data-theme="dark"]{--seg-on:#636366}
+/* search on top (EOPPEP) */
+html.b-legacy main :is(#_,.b-fsearch){position:relative;margin:0 0 24px!important}
+html.b-legacy main :is(#_,.b-fsearch) svg{position:absolute;left:14px;top:50%;width:18px;height:18px;transform:translateY(-50%);fill:none;stroke:var(--muted);stroke-width:2.2;stroke-linecap:round;pointer-events:none}
+html.b-legacy main :is(#_,.b-fsearch) input{width:100%;min-height:44px!important;padding:0 14px 0 42px!important;border:0!important;border-radius:12px!important;background:rgba(118,118,128,.14)!important;color:var(--ink)!important;font-size:16px!important}
+html.b-legacy main :is(#_,.b-fsearch) input:focus{outline:none;box-shadow:0 0 0 3px var(--focus)!important}
+/* start row */
+html.b-legacy main :is(#_,.b-fstart){display:flex;align-items:center;justify-content:space-between;gap:12px 16px;flex-wrap:wrap;margin:4px 0 0!important;padding:0 4px!important}
+html.b-legacy main :is(#_,.b-fstart)>p{margin:0!important;font-size:15px!important;color:var(--muted)!important}
+html.b-legacy main :is(#_,.b-factions){display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin:0 0 0 auto!important}
+html.b-legacy main :is(#_,.b-factions) .btn{min-height:44px!important;padding:0 20px!important;border-radius:12px!important;font-size:16px!important}
+html.b-legacy main :is(#_,.b-factions) .btn[hidden]{display:none!important}
+html.b-legacy main :is(#_,.b-fnote){margin:16px 4px 0!important;font-size:13px!important;line-height:1.4;color:var(--muted)!important}
+@media (max-width:720px){
+ html.b-legacy main :is(#_,.b-frow){grid-template-columns:1fr;row-gap:6px;padding:12px 14px!important}
+ html.b-legacy main :is(#_,.b-frow)>:is(select,.b-fseg){grid-column:1;grid-row:2}
+ html.b-legacy main :is(#_,.b-frow)>:is(.b-opt-help,p){grid-column:1;grid-row:3}
+ html.b-legacy main :is(#_,.b-fstart){flex-direction:column;align-items:stretch}
+ html.b-legacy main :is(#_,.b-factions){margin:0!important;flex-direction:column-reverse}
+ html.b-legacy main :is(#_,.b-factions) .btn{width:100%}
+}
+html.b-legacy main :is(#_,.saek-exams-head){max-width:760px;margin-left:auto!important;margin-right:auto!important}
+/* label sits beside its control: centred when there is no explanation, explanation directly under it */
+html.b-legacy main :is(#_,.b-frow)>label{align-self:end}
+html.b-legacy main :is(#_,.b-frow)>:is(.b-opt-help,p){align-self:start}
+html.b-legacy main :is(#_,.b-frow):not(:has(>.b-opt-help:not(:empty)))>label{grid-row:1/span 2;align-self:center}
+@media (max-width:720px){html.b-legacy main :is(#_,.b-frow)>label,html.b-legacy main :is(#_,.b-frow):not(:has(>.b-opt-help:not(:empty)))>label{grid-row:1;align-self:auto}}
+@media (max-width:420px){html.b-legacy main :is(#_,.b-fseg) button{padding:0 4px!important;font-size:13px!important}}
+/* ---- Settings form, pass 2: explanations behind ⓘ; menus and search in Liquid Glass; only the blue start
+   button stands out, other actions are plain links. ---------------------------------------------------- */
+/* glass menus */
+html.b-legacy main :is(#_,.b-form) select{background:var(--lg-btn) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 10px center/16px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E"),var(--lg-sheen)!important;background-repeat:no-repeat,no-repeat!important;background-position:right 10px center,0 0!important;background-size:16px,100% 100%!important;-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border:1px solid var(--lg-btn-line)!important;box-shadow:inset 0 1px 0 var(--lg-btn-edge),inset 0 -1px 1px rgba(0,0,0,.08),0 2px 8px rgba(0,0,0,.06)!important;transition:transform .15s ease-out,filter .2s}
+html.b-legacy main :is(#_,.b-form) select:hover{filter:brightness(1.05)}
+html.b-legacy main :is(#_,.b-form) select:active{transform:scale(.98)}
+html.b-legacy main :is(#_,.b-form) select:focus-visible{box-shadow:inset 0 1px 0 var(--lg-btn-edge),0 0 0 3px var(--focus)!important}
+html.b-legacy main :is(#_,.b-fseg){background:var(--lg-btn)!important;border:1px solid var(--lg-btn-line);box-shadow:inset 0 1px 2px rgba(0,0,0,.06)}
+/* glass search */
+html.b-legacy main :is(#_,.b-fsearch) input{background:var(--lg-bg)!important;-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:1px solid var(--lg-line)!important;box-shadow:inset 0 1px 0 var(--lg-edge),var(--lg-shadow)!important}
+html.b-legacy main :is(#_,.b-fsearch) input:focus{box-shadow:inset 0 1px 0 var(--lg-edge),0 0 0 3px var(--focus)!important}
+/* bottom: the blue button stands out, the rest are links */
+html.b-legacy main :is(#_,.b-factions) .btn:is(.ghost,.secondary){min-height:44px!important;padding:0 8px!important;background:none!important;background-image:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--link)!important;font-weight:500!important}
+html.b-legacy main :is(#_,.b-factions) .btn:is(.ghost,.secondary):hover{text-decoration:underline;filter:none}
+html.b-legacy main :is(#_,.b-factions){align-items:center}
+html.b-legacy main :is(#_,.b-factions) .btn:not(.ghost):not(.secondary){order:9}
+@media (max-width:720px){html.b-legacy main :is(#_,.b-factions){flex-direction:column}html.b-legacy main :is(#_,.b-factions) .btn:not(.ghost):not(.secondary){order:-1}}
+html.b-legacy main :is(#_,.b-fsearch) svg{z-index:1}
+html.b-legacy main :is(#_,.b-fstart){margin-top:14px!important}
+/* Εγχειρίδιο ανά μάθημα: semester segmented control */
+html.b-legacy.b-legacy.b-legacy body main :is(#_,.b-map-seg) [role=tab]{background:none!important;background-image:none!important;box-shadow:none!important;border:0!important;color:var(--ink)!important;font-weight:500!important;border-radius:9px!important}
+html.b-legacy.b-legacy.b-legacy body main :is(#_,.b-map-seg) [role=tab][aria-selected=true]{background:var(--seg-on) var(--lg-sheen)!important;box-shadow:inset 0 1px 0 var(--lg-btn-edge),0 1px 4px rgba(0,0,0,.14)!important;font-weight:600!important}
+
+/* ---- Θέματα επειγόντων: plain title with ⓘ, glass search, categories as one row of glass chips, topics in an
+   even grid (3 / 2 / 1 columns), no panels behind content, link instead of big buttons. --------------------- */
+html.b-legacy main :is(#_,header.hero){padding:0!important;margin:0 0 20px!important;background:none!important;border:0!important;box-shadow:none!important;color:var(--ink)!important}
+html.b-legacy main :is(#_,header.hero) h1{color:var(--ink)!important;margin:0!important;font-size:clamp(28px,3.4vw,34px)!important;font-weight:700!important;letter-spacing:-.02em}
+html.b-legacy main:has(#protocol-categories) :is(#_,section.panel,aside.panel,.panel){padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+html.b-legacy main:has(#protocol-categories) :is(#_,#protocol-search){width:100%;min-height:44px!important;padding:0 14px 0 42px!important;border-radius:12px!important;background:var(--lg-bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 14px center/18px!important;-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:1px solid var(--lg-line)!important;box-shadow:inset 0 1px 0 var(--lg-edge),var(--lg-shadow)!important;font-size:16px!important}
+html.b-legacy main :is(#_,.catalog-layout){display:block!important;margin-top:16px}
+html.b-legacy main :is(#_,#protocol-categories){display:flex!important;flex-wrap:wrap;gap:8px;margin:0 0 20px!important}
+html.b-legacy main :is(#_,#protocol-list){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+html.b-legacy main :is(#_,#protocol-list) article.topic{display:flex;flex-direction:column;gap:4px;margin:0!important;padding:16px!important;border-radius:18px!important;background:var(--lg-bg)!important;-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:1px solid var(--lg-line)!important;box-shadow:inset 0 1px 0 var(--lg-edge),var(--lg-shadow)!important}
+@media (max-width:1000px){html.b-legacy main :is(#_,#protocol-list){grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){html.b-legacy main :is(#_,#protocol-list){grid-template-columns:1fr;gap:10px}html.b-legacy main :is(#_,#protocol-categories){flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-16px!important;padding-right:16px}}
+
+/* ---- Επαφές: sections in two columns on wide screens, glass call tiles, poster link as a glass row ------- */
+@media (min-width:1100px){html.b-legacy main.main:has(.contact-grid){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}html.b-legacy main.main:has(.contact-grid)>:is(section,footer,p){margin:0!important}html.b-legacy main.main:has(.contact-grid)>footer{grid-column:1/-1}}
+html.b-legacy main :is(#_,.contact-grid) .contact-call{background:var(--lg-bg) var(--lg-sheen)!important;-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:1px solid var(--lg-line)!important;box-shadow:inset 0 1px 0 var(--lg-edge),var(--lg-shadow)!important;border-radius:18px!important;transition:transform .15s ease-out}
+html.b-legacy main :is(#_,.contact-grid) .contact-call:active{transform:scale(.97)}
+html.b-legacy main :is(#_,.contact-grid) .contact-call strong{font-size:clamp(20px,2.4vw,28px)!important;line-height:1.15!important;color:var(--link)!important}
+html.b-legacy main :is(#_,.contact-grid) .contact-call :is(span,small){color:var(--muted)!important}
+html.b-legacy main :is(#_,.aed-official-poster-link){background:var(--lg-bg)!important;color:var(--ink)!important;border:1px solid var(--lg-line)!important;box-shadow:inset 0 1px 0 var(--lg-edge),var(--lg-shadow)!important;border-radius:18px!important}
+html.b-legacy main :is(#_,.aed-official-poster-link) :is(strong,small){color:var(--ink)!important}
+html.b-legacy main :is(#_,.aed-official-poster-link) small{color:var(--muted)!important}
+html.b-legacy main :is(#_,.aed-official-symbol){background:#ff3b30 var(--lg-sheen)!important;color:#fff!important;border-radius:12px!important}
+
+/* ---- Old page headers that the retired V6 shell used to hide: the new top bar replaces all of them. ------- */
+html.b-legacy :is(.top,.legacy-utilities,.legacy-utilities+header,.pm-header,.vs-topbar,.pm-skip,.vs-skip,.ekab-nav-back,a[data-ekab-back-spot],.ekab-appbar,.saek-gallery-header,body>header.header,body>header:has(>.head-inner),.v6-global-topbar,.v6-global-sidebar){display:none!important}
+html.b-legacy main :is(#_,.ph-hero) :is(h1,#mainTitle){color:var(--ink)!important;-webkit-text-fill-color:currentColor;background:none!important}
+
+/* ==== (older pages) Liquid Glass material, made visible on a plain black / grey background ================================
+   With nothing colourful behind it, glass shows through light, not blur: a bright rim that catches light at
+   the top-left and fades down the sides, a soft specular sheen at the top, an inner glow, and depth below.
+   One material for every glass surface (tiles, cards, bars, controls, sheets); blue glass for primary
+   buttons. Pressing pushes the glass in. ------------------------------------------------------------------ */
+:root{
+ --g-fill:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,255,255,.72));
+ --g-rim:linear-gradient(155deg,rgba(255,255,255,1),rgba(255,255,255,.55) 30%,rgba(0,0,0,.06) 62%,rgba(0,0,0,.10));
+ --g-spec:radial-gradient(120% 70% at 18% 0%,rgba(255,255,255,.9),rgba(255,255,255,0) 55%);
+ --g-depth:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(0,0,0,.04),0 1px 2px rgba(0,0,0,.06),0 10px 28px rgba(0,0,0,.09);
+ --g-depth-hover:inset 0 1px 0 #fff,0 2px 4px rgba(0,0,0,.07),0 16px 36px rgba(0,0,0,.13);
+ --g-blue:linear-gradient(180deg,#3d9bff,#0071e3 55%,#0062c9);
+ --g-blue-rim:linear-gradient(155deg,rgba(255,255,255,.85),rgba(255,255,255,.25) 35%,rgba(0,40,100,.35));
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+ --g-fill:linear-gradient(180deg,rgba(255,255,255,.115),rgba(255,255,255,.045));
+ --g-rim:linear-gradient(155deg,rgba(255,255,255,.55),rgba(255,255,255,.16) 30%,rgba(255,255,255,.05) 62%,rgba(255,255,255,.14));
+ --g-spec:radial-gradient(120% 70% at 18% 0%,rgba(255,255,255,.13),rgba(255,255,255,0) 55%);
+ --g-depth:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(0,0,0,.35),0 1px 2px rgba(0,0,0,.5),0 12px 32px rgba(0,0,0,.55);
+ --g-depth-hover:inset 0 1px 0 rgba(255,255,255,.26),0 2px 4px rgba(0,0,0,.5),0 18px 40px rgba(0,0,0,.65);}}
+:root[data-theme="dark"]{
+ --g-fill:linear-gradient(180deg,rgba(255,255,255,.115),rgba(255,255,255,.045));
+ --g-rim:linear-gradient(155deg,rgba(255,255,255,.55),rgba(255,255,255,.16) 30%,rgba(255,255,255,.05) 62%,rgba(255,255,255,.14));
+ --g-spec:radial-gradient(120% 70% at 18% 0%,rgba(255,255,255,.13),rgba(255,255,255,0) 55%);
+ --g-depth:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(0,0,0,.35),0 1px 2px rgba(0,0,0,.5),0 12px 32px rgba(0,0,0,.55);
+ --g-depth-hover:inset 0 1px 0 rgba(255,255,255,.26),0 2px 4px rgba(0,0,0,.5),0 18px 40px rgba(0,0,0,.65)}
+/* the glass surfaces */
+html.b-legacy.b-legacy.b-legacy body :is(.b-glist>a,.b-stat,.b-feature,.b-fcard,.b-tip,.b-results,.b-bell-sheet,.b-sheet,.b-continue,.b-course-row,
+ main #protocol-list article.topic,main .contact-grid .contact-call,main .aed-official-poster-link,.b-fsearch input,main #protocol-search){
+ border:1px solid transparent!important;
+ background:var(--g-spec) padding-box,var(--g-fill) padding-box,var(--g-rim) border-box!important;
+ -webkit-backdrop-filter:blur(30px) saturate(190%);backdrop-filter:blur(30px) saturate(190%);
+ box-shadow:var(--g-depth)!important}
+/* bars: lighter rim, no heavy depth (they float over content) */
+html.b-legacy.b-legacy.b-legacy body :is(.b-top){background:var(--g-fill)!important;-webkit-backdrop-filter:blur(30px) saturate(190%);backdrop-filter:blur(30px) saturate(190%);box-shadow:inset 0 -1px 0 var(--line),0 1px 0 rgba(255,255,255,.04)!important;border:0!important}
+html.b-legacy.b-legacy.b-legacy body :is(.b-tabbar){border:1px solid transparent!important;background:var(--g-spec) padding-box,var(--g-fill) padding-box,var(--g-rim) border-box!important;-webkit-backdrop-filter:blur(30px) saturate(190%);backdrop-filter:blur(30px) saturate(190%);box-shadow:var(--g-depth)!important}
+/* the selected thumb of a segmented control: a raised piece of glass */
+/* glass controls: menus and secondary buttons */
+html.b-legacy.b-legacy.b-legacy body :is(.b-btn.ghost,.b-intro,.b-sem-topics,main #protocol-categories button.category:not([aria-pressed=true]),.b-glist .b-li-ic){
+ border:1px solid transparent!important;background-color:transparent!important;
+ background-image:var(--g-spec),var(--g-fill),var(--g-rim)!important;background-origin:padding-box,padding-box,border-box!important;background-clip:padding-box,padding-box,border-box!important;
+ box-shadow:var(--g-depth)!important}
+/* blue glass: primary buttons */
+html.b-legacy.b-legacy.b-legacy body :is(.b-btn:not(.ghost),main .b-factions .btn:not(.ghost):not(.secondary),main #protocol-categories button.category[aria-pressed=true],main .btn:not(.ghost):not(.secondary):not(.compact):not([class*="link"])){
+ border:1px solid transparent!important;color:#fff!important;
+ background:var(--g-blue) padding-box,var(--g-blue-rim) border-box!important;
+ box-shadow:none!important}
+/* touch: hover lifts the light, pressing pushes the glass in */
+@media (hover:hover){html.b-legacy.b-legacy.b-legacy body :is(.b-glist>a,a.b-stat,.b-feature,main #protocol-list article.topic,main .contact-grid .contact-call):hover{box-shadow:var(--g-depth-hover)!important;transform:translateY(-2px)}}
+html.b-legacy.b-legacy.b-legacy body :is(.b-glist>a,a.b-stat,.b-feature,.b-btn,main .btn,main .contact-grid .contact-call,main .b-fseg button,.b-seg [role=tab]):active{transform:scale(.97)!important;filter:brightness(.96)}
+html.b-legacy.b-legacy.b-legacy body :is(.b-glist>a,a.b-stat,.b-feature,.b-btn,main .btn,main .contact-grid .contact-call){transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .25s ease-out,filter .2s}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){html.b-legacy.b-legacy.b-legacy body :is(.b-top,.b-tabbar){background:var(--raise)!important}}
+/* icons: monochrome glyph on a piece of glass; colour only where it carries meaning (--ic) */
+/* segmented controls: the track is recessed, the chosen segment is the raised glass */
+/* menus: one clean glass pill with its chevron */
+html.b-legacy.b-legacy.b-legacy body main :is(#examSetup,#setup,#_) select{-webkit-appearance:none!important;appearance:none!important;border:1px solid transparent!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 10px center/16px padding-box,var(--g-spec) padding-box,var(--g-fill) padding-box,var(--g-rim) border-box!important;box-shadow:var(--g-depth)!important}
+
+/* ---- Εργαστήριο ΗΚΓ (page around the monitor): sections as glass, no green, plain choices --------------- */
+
+/* ---- Φάρμακα: closed drug cards in an even glass grid (2 / 3 / 4 columns); an opened card spans the whole row
+   so it reads as one column. Βιβλιογραφία: compact source cards in a grid. ------------------------------- */
+html.b-legacy.b-legacy.b-legacy body main :is(#_,#sources-list){display:grid!important;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;padding:0!important;list-style:none}
+/* the scope mark is a small dot (its meaning is in its label / title), the English name plain text */
+/* sources at the end: compact grid */
+html.b-legacy.b-legacy.b-legacy body main :is(#_,#sourceList){display:grid!important;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+html.b-legacy.b-legacy.b-legacy body main :is(#_,#sourceList)>article{margin:0!important;padding:10px 12px!important;border-radius:12px!important;background:rgba(118,118,128,.1)!important;border:0!important;display:flex;flex-direction:column;gap:2px;font-size:14px}
+html.b-legacy.b-legacy.b-legacy body main :is(#_,#sourceList)>article small{color:var(--muted)!important;font-size:12.5px}
+/* Βιβλιογραφία: status lines short */
+
+/* ---- Βιβλιογραφία: start-here line as a glass row, glass search, compact counts ---------------------------- */
+
+/* ---- Skills labs: topics as a grid of glass chips (one or two rows instead of a tall stack) ---------------- */
+/* Επιδιόρθωση: status line in glass, readable in both themes */
+html.b-legacy.b-legacy.b-legacy body main #status.status{min-height:44px;display:flex;align-items:center;padding:10px 14px!important;border:1px solid transparent!important;border-radius:12px!important;color:var(--ink)!important;background:var(--g-fill) padding-box,var(--g-rim) border-box!important;box-shadow:var(--g-depth)!important}
+html.b-legacy.b-legacy.b-legacy body main #status.status:empty{display:none}
+/* long single words (Ηλεκτροκαρδιογράφημα) break inside the topic chips instead of being cut */
+html.b-legacy.b-legacy.b-legacy body main :is(h1,h2,h3){color:var(--ink)}
+/* surfaces that had a fixed white background (unreadable in the dark theme): glass in both themes */
+html.b-legacy.b-legacy.b-legacy body main :is(details.law-item,.vs-panel>details,.vs-panel details,#ecg-caption,.ecg-status){color:var(--ink)!important;border:1px solid transparent!important;border-radius:14px!important;background:var(--g-fill) padding-box,var(--g-rim) border-box!important;box-shadow:var(--g-depth)!important}
+html.b-legacy.b-legacy.b-legacy body main :is(details.law-item,.vs-panel details) :is(h2,h3,summary,span,p,li,strong){color:inherit}
+html.b-legacy.b-legacy.b-legacy body main :is(details.law-item,.vs-panel details) :is(p,li){color:var(--muted)!important}
+
+/* ==== Material, v2 (user decision 01/12: the shiny glass looked fake) =========================================
+   Apple-like system material: flat translucent fill with blur, a 1px hairline edge, a soft low shadow.
+   No sheen, no gradients, no glow. Layouts are unchanged: only the shared tokens change. ----------------- */
+:root{
+ --g-spec:linear-gradient(transparent,transparent);
+ --g-fill:linear-gradient(rgba(255,255,255,.82),rgba(255,255,255,.82));
+ --g-rim:linear-gradient(rgba(0,0,0,.08),rgba(0,0,0,.08));
+ --g-depth:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+ --g-depth-hover:0 1px 2px rgba(0,0,0,.06),0 8px 22px rgba(0,0,0,.08);
+ --g-blue:linear-gradient(#0071e3,#0071e3);--g-blue-rim:linear-gradient(#0071e3,#0071e3);
+ --lg-sheen:linear-gradient(transparent,transparent);--lg-btn:rgba(118,118,128,.12);--lg-btn-edge:transparent;
+ --lg-bg:rgba(255,255,255,.78);--lg-edge:transparent;--lg-line:rgba(0,0,0,.08);--lg-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+ --seg-on:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+ --g-fill:linear-gradient(rgba(44,44,46,.72),rgba(44,44,46,.72));
+ --g-rim:linear-gradient(rgba(255,255,255,.09),rgba(255,255,255,.09));
+ --g-depth:0 1px 2px rgba(0,0,0,.4);--g-depth-hover:0 2px 10px rgba(0,0,0,.5);
+ --lg-btn:rgba(118,118,128,.24);--lg-bg:rgba(30,30,32,.72);--lg-line:rgba(255,255,255,.08);--lg-shadow:0 1px 2px rgba(0,0,0,.4);--seg-on:#636366}}
+:root[data-theme="dark"]{
+ --g-fill:linear-gradient(rgba(44,44,46,.72),rgba(44,44,46,.72));
+ --g-rim:linear-gradient(rgba(255,255,255,.09),rgba(255,255,255,.09));
+ --g-depth:0 1px 2px rgba(0,0,0,.4);--g-depth-hover:0 2px 10px rgba(0,0,0,.5);
+ --lg-btn:rgba(118,118,128,.24);--lg-bg:rgba(30,30,32,.72);--lg-line:rgba(255,255,255,.08);--lg-shadow:0 1px 2px rgba(0,0,0,.4);--seg-on:#636366}
+
+/* ---- Side menu in the same material as the top bar (user: the header glass is the one to keep) ------------
+   One look on every page: translucent with blur, hairline edge; the current section is a soft blue pill with a
+   blue icon (as in macOS/iPadOS sidebars); other items calm, a light hover. --------------------------------- */
+html.b-legacy.b-legacy.b-legacy body .b-side{background:var(--g-fill)!important;-webkit-backdrop-filter:blur(30px) saturate(190%)!important;backdrop-filter:blur(30px) saturate(190%)!important;border-right:1px solid var(--line)!important;box-shadow:none!important}
+html.b-legacy.b-legacy.b-legacy body .b-side :is(a,.b-side-btn){color:var(--ink)!important;font-weight:500!important;background:none!important;border-radius:10px!important;transition:background-color .15s ease-out}
+html.b-legacy.b-legacy.b-legacy body .b-side :is(a,.b-side-btn) svg{stroke:var(--muted)!important}
+@media (hover:hover){html.b-legacy.b-legacy.b-legacy body .b-side :is(a,.b-side-btn):hover{background:rgba(118,118,128,.14)!important}}
+html.b-legacy.b-legacy.b-legacy body .b-side a[aria-current="page"]{background:rgba(0,113,227,.16)!important;color:var(--ink)!important;font-weight:600!important}
+html.b-legacy.b-legacy.b-legacy body .b-side a[aria-current="page"] svg{stroke:var(--accent)!important}
+html.b-legacy.b-legacy.b-legacy body .b-side .b-side-sub{border-top:1px solid var(--line)!important}
+
+/* ==== Apple palette, v3 (01/12, final): solid cards, page-coloured side menu, blur only on the top bar =========
+   Light: page #f5f5f7, cards #ffffff, hairline rgba(0,0,0,.06), soft shadow.
+   Dark:  page #000000, cards #1c1c1e, hairline rgba(255,255,255,.06), no shadow.
+   Controls (segments, menus, secondary buttons): rgba(118,118,128,.12) light / .24 dark. Accent #0071e3 / #0a84ff. */
+:root{
+ --g-spec:linear-gradient(transparent,transparent);
+ --g-fill:linear-gradient(#fff,#fff);
+ --g-rim:linear-gradient(rgba(0,0,0,.06),rgba(0,0,0,.06));
+ --lg-sheen:linear-gradient(transparent,transparent);--lg-btn-edge:transparent;--lg-edge:transparent;--g-depth:0 1px 3px rgba(0,0,0,.06);--g-depth-hover:0 4px 16px rgba(0,0,0,.08);
+ --lg-bg:rgba(245,245,247,.8);--lg-line:rgba(0,0,0,.08);--lg-shadow:none;--lg-btn:rgba(118,118,128,.12);--seg-on:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+ --g-spec:linear-gradient(transparent,transparent);--lg-sheen:linear-gradient(transparent,transparent);--lg-btn-edge:transparent;--lg-edge:transparent;--g-fill:linear-gradient(#1c1c1e,#1c1c1e);--g-rim:linear-gradient(rgba(255,255,255,.06),rgba(255,255,255,.06));
+ --g-depth:none;--g-depth-hover:none;--lg-bg:rgba(0,0,0,.72);--lg-line:rgba(255,255,255,.1);--lg-btn:rgba(118,118,128,.24);--seg-on:#636366}}
+:root[data-theme="dark"]{
+ --g-spec:linear-gradient(transparent,transparent);--lg-sheen:linear-gradient(transparent,transparent);--lg-btn-edge:transparent;--lg-edge:transparent;--g-fill:linear-gradient(#1c1c1e,#1c1c1e);--g-rim:linear-gradient(rgba(255,255,255,.06),rgba(255,255,255,.06));
+ --g-depth:none;--g-depth-hover:none;--lg-bg:rgba(0,0,0,.72);--lg-line:rgba(255,255,255,.1);--lg-btn:rgba(118,118,128,.24);--seg-on:#636366}
+/* surfaces are solid: no blur on cards and tiles */
+html.b-legacy.b-legacy.b-legacy body :is(.b-glist>a,.b-stat,.b-feature,.b-fcard,.b-continue,.b-course-row,main #protocol-list article.topic,main .contact-grid .contact-call,.viewer-column,.inspector){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* top bar: the only blurred surface, page-coloured */
+html.b-legacy.b-legacy.b-legacy body .b-top{background:var(--lg-bg)!important;-webkit-backdrop-filter:blur(20px) saturate(180%)!important;backdrop-filter:blur(20px) saturate(180%)!important;border-bottom:1px solid var(--lg-line)!important;box-shadow:none!important}
+/* side menu: same background as the page, a hairline, soft blue for the current section */
+html.b-legacy.b-legacy.b-legacy body .b-side{background:var(--bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-right:1px solid var(--lg-line)!important}
+html.b-legacy.b-legacy.b-legacy body .b-side a[aria-current="page"]{background:rgba(0,113,227,.12)!important}
+html.b-legacy.b-legacy.b-legacy body .b-tabbar{background:var(--lg-bg)!important}
+
+/* ---- One page title, one size; section headings smaller; no small labels above titles (PAGE_ANATOMY Δ2) ---- */
+html.b-legacy.b-legacy.b-legacy body main .b-page-title{font-size:clamp(28px,3.4vw,34px)!important;line-height:1.15!important;font-weight:700!important;letter-spacing:-.02em!important;color:var(--ink)!important;margin-top:0!important}
+html.b-legacy.b-legacy.b-legacy body main :is(h1,h2):not(.b-page-title):not(.ecg-visually-hidden){font-size:clamp(18px,2vw,20px)!important;line-height:1.25!important}
+html.b-legacy.b-legacy.b-legacy body main :is(.vs-eyebrow,#sl-eyebrow,#hl-eyebrow){display:none!important}
+
+/* ---- Contrast fixes (PAGE_ANATOMY Η3): old fixed colours replaced by the palette ------------------------------ */
+html.b-legacy.b-legacy.b-legacy body main :is(.ecg-count,time){color:var(--ink)!important}
+html.b-legacy.b-legacy.b-legacy body main .course-icon{color:var(--ink)!important;background:rgba(118,118,128,.16)!important}
+html.b-legacy.b-legacy.b-legacy body main h2.reader-title:not(.b-page-title){font-size:15px!important;font-weight:500!important;color:var(--muted)!important}
+
+/* ---- Skills labs follow the page rules + lab guide (tools/lab-guide.mjs) ---------------------------------- */
+/* one navigation only: the cross-lab chips under the title and the old 'Επιστροφή' link go (Εξάσκηση has them) */
+html.b-legacy.b-legacy.b-legacy body main :is(.vs-hero-links,a[href^="paramedic.html"]){display:none!important}
+html.b-legacy.b-legacy.b-legacy body main p:has(>a[href^="paramedic.html"]:only-child){display:none!important}
+/* cards: the page's solid card; no grey panels inside */
+html.b-legacy.b-legacy.b-legacy body main :is(.vs-panel,.vs-aside,.sl-card,.hl-card){border:1px solid transparent!important;border-radius:18px!important;color:var(--ink)!important;background:var(--g-fill) padding-box,var(--g-rim) border-box!important;box-shadow:var(--g-depth)!important}
+html.b-legacy.b-legacy.b-legacy body main :is(.vs-session,.sl-statements li,.sl-tf,.vs-step-nav){background:none!important;border:0!important;box-shadow:none!important}
+/* buttons: primary = system blue, secondary = control grey */
+html.b-legacy.b-legacy.b-legacy body main :is(.vs-primary,.sl-check,#vs-check,#hl-check){background:var(--accent)!important;color:#fff!important;border:0!important;border-radius:12px!important;min-height:44px!important;padding:0 20px!important;box-shadow:none!important;font-weight:600!important}
+html.b-legacy.b-legacy.b-legacy body main :is(#vs-reset,#hl-reset,#sl-reset,.vs-toolbar button,.sl-move,#vs-animation-toggle){background:var(--lg-btn)!important;color:var(--ink)!important;border:0!important;border-radius:12px!important;box-shadow:none!important}
+/* vitals: the three steps as one segmented control */
+html.b-legacy.b-legacy.b-legacy body main .vs-step-nav{display:flex!important;gap:2px!important;padding:3px!important;border-radius:12px!important;background:var(--lg-btn)!important;margin-bottom:12px!important}
+html.b-legacy.b-legacy.b-legacy body main .vs-step-nav button{flex:1;min-height:44px!important;border:0!important;border-radius:9px!important;background:none!important;color:var(--ink)!important;font-weight:500!important;box-shadow:none!important}
+html.b-legacy.b-legacy.b-legacy body main .vs-step-nav button:is([aria-pressed=true],[aria-selected=true],[aria-current=true],[aria-current=step],.active){background:var(--seg-on)!important;font-weight:600!important;box-shadow:0 1px 3px rgba(0,0,0,.12)!important}
+/* the 'Τι κάνεις εδώ' card */
+/* one exercise at a time */
+/* phone: the exercise comes before the monitor in the vitals lab; the guide line does not stick over the work */
+
+/* ---- Old V6 greens left in shared styles (found by the checker): palette colours ---------------------------- */
+html.b-legacy.b-legacy.b-legacy body main :is(.vs-index,.cq-group){background:var(--lg-btn)!important;color:var(--ink)!important;border:0!important}
+/* Ημερολόγιο εξετάσεων */
+html.b-legacy.b-legacy.b-legacy body main .plan-exam{border:1px solid transparent!important;border-left-width:1px!important;border-radius:18px!important;background:var(--g-fill) padding-box,var(--g-rim) border-box!important;box-shadow:var(--g-depth)!important;color:var(--ink)!important}
+html.b-legacy.b-legacy.b-legacy body main .plan-date{color:var(--muted)!important}
+html.b-legacy.b-legacy.b-legacy body main .plan-today{background:var(--lg-btn)!important;color:var(--ink)!important}
+html.b-legacy.b-legacy.b-legacy body main :is(.plan-form select,.plan-form input[type=date],.plan-courses fieldset){border-color:var(--line)!important}
+html.b-legacy.b-legacy.b-legacy body main .plan-week{color:var(--ink)!important}

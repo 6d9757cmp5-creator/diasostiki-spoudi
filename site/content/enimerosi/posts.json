@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updatedAt": "2026-12-18",
+  "updatedAt": "2026-12-19",
   "description": "Ειδησεογραφική στήλη: μόνο ειδήσεις από επίσημες πηγές Ελλάδας και διεθνείς οργανισμούς. Όχι καθημερινή ύλη.",
   "topics": [
     "ΚΑΡΠΑ/ΑΕΑ",
@@ -94,6 +94,60 @@
     "Κοινότητα / ομάδα Telegram"
   ],
   "posts": [
+    {
+      "id": "aha-asa-ich-guideline-2026",
+      "topic": "Οδηγίες AHA",
+      "kind": "news",
+      "title": "AHA/ASA: νέα οδηγία 2026 για την αυτόματη ενδοεγκεφαλική αιμορραγία",
+      "text": "Η νέα οδηγία αντικαθιστά εκείνη του 2022 και δίνει έμφαση στην ταχύτητα: απεικόνιση εντός 25 λεπτών, έναρξη αναστροφής αντιπηκτικής αγωγής και νευροχειρουργική εκτίμηση εντός 60 λεπτών από την άφιξη, σύμφωνα με την {source}. Για συστολική πίεση 140–220 mmHg συστήνεται στόχος 130–140 mmHg μέσα σε 30–60 λεπτά από την έναρξη της θεραπείας. Η οδηγία αφορά τις ομάδες που διαχειρίζονται αιμορραγικά εγκεφαλικά, από την προνοσοκομειακή φάση έως την πρώιμη νοσοκομειακή φροντίδα.",
+      "publishedAt": "2026-12-17",
+      "source": {
+        "name": "AHA/ASA",
+        "url": "https://professional.heart.org/en/science-news/2026-guideline-for-the-management-of-spontaneous-intracerebral-hemorrhage/top-things-to-know"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://professional.heart.org/en/science-news/2026-guideline-for-the-management-of-spontaneous-intracerebral-hemorrhage/top-things-to-know"
+      },
+      "importance": "high",
+      "telegram": true
+    },
+    {
+      "id": "ilcor-costr-2026",
+      "topic": "ΚΑΡΠΑ/ΑΕΑ",
+      "kind": "news",
+      "title": "ILCOR 2026: νέα διεθνής συναίνεση για την αναζωογόνηση",
+      "text": "Η συναίνεση CoSTR 2026 κρατά αμετάβλητες τις βασικές συστάσεις ΚΑΡΠΑ (100–120 συμπιέσεις ανά λεπτό) και δίνει σαφή καθοδήγηση αερισμού ενηλίκων: 2 εμφυσήσεις ανά 30 συμπιέσεις ή 10 αναπνοές ανά λεπτό, με όγκο που σηκώνει ορατά τον θώρακα, σύμφωνα με την {source}. Η θρομβόλυση ρουτίνας κατά την ανακοπή δεν συστήνεται, ενώ η ενδομυϊκή αδρεναλίνη παραμένει ερευνητική. Αφορά διασώστες και εκπαιδευτές βασικής και εξειδικευμένης υποστήριξης ζωής.",
+      "publishedAt": "2026-11-05",
+      "source": {
+        "name": "ILCOR",
+        "url": "https://professional.heart.org/en/science-news/2026-international-liaison-committee-on-resuscitation-consensus-on-science-with-treatment-recommenda/top-things-to-know"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://professional.heart.org/en/science-news/2026-international-liaison-committee-on-resuscitation-consensus-on-science-with-treatment-recommenda/top-things-to-know"
+      },
+      "importance": "high",
+      "telegram": true
+    },
+    {
+      "id": "ema-mounjaro-antisylliptika-2026",
+      "topic": "Φάρμακα",
+      "kind": "drug",
+      "title": "EMA: το Mounjaro μπορεί να μειώσει την αξιοπιστία του αντισυλληπτικού χαπιού",
+      "text": "Η επιτροπή CHMP του {source} υιοθέτησε επίσημη ενημέρωση προς επαγγελματίες υγείας: γυναίκες που παίρνουν αντισυλληπτικό χάπι και ξεκινούν Mounjaro (τιρζεπατίδη) προσθέτουν μέθοδο φραγμού για 4 εβδομάδες στην έναρξη και μετά από κάθε αύξηση δόσης, ή αλλάζουν σε μη στοματική μέθοδο. Η σύσταση είναι προληπτική, λόγω περιορισμένων δεδομένων για την επίδραση της τιρζεπατίδης στα στοματικά αντισυλληπτικά. Αφορά γυναίκες σε αναπαραγωγική ηλικία που χρησιμοποιούν τιρζεπατίδη.",
+      "publishedAt": "2026-11-13",
+      "source": {
+        "name": "EMA",
+        "url": "https://www.ema.europa.eu/en/news/meeting-highlights-committee-medicinal-products-human-use-chmp-9-12-november-2026"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.ema.europa.eu/en/news/meeting-highlights-committee-medicinal-products-human-use-chmp-9-12-november-2026"
+      },
+      "importance": "high",
+      "telegram": true
+    },
     {
       "id": "efka-vae-diasostes-2027",
       "topic": "ΒΑΕ / συνταξιοδότηση",

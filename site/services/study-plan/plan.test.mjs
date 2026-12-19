@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {reviewGap,buildPlan,examItems,daysUntil,parseExams,nextExam,SAEK_COURSES,PRACTICAL_ITEMS} from './plan.mjs';
+import {buildAgenda,reviewGap,buildPlan,examItems,daysUntil,parseExams,nextExam,SAEK_COURSES,PRACTICAL_ITEMS} from './plan.mjs';
 const bank=JSON.parse(readFileSync(new URL('../../official_questions.json',import.meta.url),'utf8'));
 
 test('review gap follows Cepeda et al. 2008: about 10–20% of the time left',()=>{
@@ -51,4 +51,30 @@ test('saved exams are validated and the nearest upcoming one is used',()=>{
  assert.equal(nextExam(exams,['saek'],new Date('2026-11-12T10:00:00')).id,'c');
  assert.equal(daysUntil('2026-11-15',new Date('2026-11-12T23:00:00')),3);
  assert.equal(nextExam(exams,['saek'],new Date('2026-12-21T10:00:00')),null,'past exams are ignored');
+});
+
+test('agenda: missed days stay as backlog with a reason; postponing never deletes them',()=>{
+ const items=PRACTICAL_ITEMS.slice();
+ const created=new Date('2026-12-01T10:00:00'),today=new Date('2026-12-05T10:00:00');
+ const exam={id:String(created.getTime()),type:'eoppep-practical',date:'2026-12-21',courses:[],done0:[],postponed:{}};
+ const a=buildAgenda({exam,items,done:new Set(),today});
+ assert.ok(a.overdue.length>0,'four days passed and nothing was done: backlog exists');
+ assert.ok(a.overdue.every(o=>o.why.startsWith('Εκκρεμεί από')&&o.due<'2026-12-05'));
+ assert.ok(a.today.add.every(x=>x.why.startsWith('Νέα ύλη')));
+ // done items leave the backlog
+ const first=a.overdue[0].item.id;
+ const b=buildAgenda({exam,items,done:new Set([first]),today});
+ assert.equal(b.overdue.length,a.overdue.length-1);
+ // postponing keeps it in the backlog
+ const c=buildAgenda({exam:{...exam,postponed:{[first]:'2026-12-08'}},items,done:new Set(),today});
+ assert.equal(c.overdue.length,a.overdue.length);
+ assert.equal(c.overdue.find(o=>o.item.id===first).postponedTo,'2026-12-08');
+ // exam day passed: nothing to plan
+ assert.equal(buildAgenda({exam,items,today:new Date('2026-12-22T10:00:00')}).today,null);
+});
+
+test('saved exams keep their baseline and postponements',()=>{
+ const [e]=parseExams(JSON.stringify([{id:'1',type:'saek',date:'2026-12-20',courses:['01'],done0:['01:1'],postponed:{'01:2':'2026-12-09','x':'bad'}}]));
+ assert.deepEqual(e.done0,['01:1']);
+ assert.deepEqual(e.postponed,{'01:2':'2026-12-09'});
 });

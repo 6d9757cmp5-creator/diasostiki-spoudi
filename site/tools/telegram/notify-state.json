@@ -1,7 +1,17 @@
 {
   "version": 1,
   "transitionDay": "2026-12-18",
-  "queue": [],
+  "queue": [
+    {
+      "key": "enimerosi:eak-cisco-firewall-2026",
+      "topic": "enimerosi",
+      "kind": "enimerosi",
+      "refId": "eak-cisco-firewall-2026",
+      "day": "2026-12-18",
+      "priority": 0,
+      "enqueuedAt": "2026-12-19T13:55:15.477Z"
+    }
+  ],
   "sent": [
     {
       "key": "enimerosi:ekab-be-safe-2026",

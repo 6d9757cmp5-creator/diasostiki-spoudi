@@ -271,6 +271,13 @@
       "channelMessageId": 12
     }
   ],
-  "reservations": [],
+  "reservations": [
+    {
+      "key": "enimerosi:eusem-ebeem-part-a-2027",
+      "slotKey": "2026-12-19 14:30",
+      "reservedAt": "2026-12-19T12:30:32.264Z",
+      "attemptId": "enimerosi:eusem-ebeem-part-a-2027@2026-12-19 14:30"
+    }
+  ],
   "dropped": []
 }

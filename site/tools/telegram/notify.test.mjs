@@ -194,6 +194,21 @@ test('state-save conflict merge: a stale writer cannot resurrect a sent item or 
   assert.equal(validNotifyState(merged), true);
 });
 
+test('state-save conflict merge: the channel mirror id survives when only the local copy has it', () => {
+  const remote = emptyNotifyState();
+  enqueueItem(remote, news('a', '2026-12-19'), at('2026-12-19T09:00:00+02:00'));
+  reserveItem(remote, remote.queue[0], '2026-12-19 09:30', at('2026-12-19T09:30:00+02:00'));
+  completeSend(remote, remote.queue[0], '2026-12-19 09:30', 202, at('2026-12-19T09:30:05+02:00'));
+  // The local copy recorded the channel mirror after the group send.
+  const local = emptyNotifyState();
+  local.sent.push({ ...remote.sent[0], channelMessageId: 8 });
+  const merged = mergeNotifyStates(local, remote);
+  assert.equal(merged.sent.length, 1);
+  assert.equal(merged.sent[0].messageId, 202);
+  assert.equal(merged.sent[0].channelMessageId, 8);
+  assert.equal(validNotifyState(merged), true);
+});
+
 test('future-dated items wait for their own day; invalid days never enter or block', () => {
   const state = emptyNotifyState();
   enqueueItem(state, news('future', '2026-12-20'), at('2026-12-18T09:00:00+02:00'));

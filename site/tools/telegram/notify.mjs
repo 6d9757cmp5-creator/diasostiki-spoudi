@@ -1,10 +1,12 @@
-/* Shared decongestion gate for the two notification topics (📣 Ανακοινώσεις and
-   📰 Ενημέρωση), owner rule 2026-12-17.
+/* Shared notification gate for the two topics (📣 Ανακοινώσεις and
+   📰 Ενημέρωση), owner rule 2026-12-19 (supersedes the 2026-12-17 cap).
 
-   One durable queue and one sent log cover both topics: at most 3 notifications
-   per Europe/Athens calendar day combined, at least 3 real hours between
-   notifications, sent only in the 11:30 / 15:00 / 20:30 Athens slots, at most
-   one message per slot. A queued item may be sent only until the end of the
+   Importance is the gate, not a daily count: only important events and
+   changes are enqueued (exams, deadlines, dosage/recall/guideline changes,
+   app releases). Sends spread through the Athens day in hourly slots
+   09:30–20:30, at most one message per slot and at least 55 minutes apart,
+   so the channel stays alive without bursts. Deadline and SOS items go
+   first at every slot. A queued item may be sent only until the end of the
    Athens day after its own day, and only after a topicality re-check by the
    caller; after that it expires unsent. Missed slots are never batched.
 
@@ -22,9 +24,14 @@
    (markReservationSent / releaseReservation); it is never resent
    automatically. */
 
-export const NOTIFY_SLOTS = Object.freeze(['11:30', '15:00', '20:30']);
-export const NOTIFY_DAILY_CAP = 3;
-export const NOTIFY_MIN_GAP_MS = 3 * 60 * 60 * 1000;
+export const NOTIFY_SLOTS = Object.freeze([
+  '09:30', '10:30', '11:30', '12:30', '13:30', '14:30',
+  '15:30', '16:30', '17:30', '18:30', '19:30', '20:30',
+]);
+/* The slot count bounds the day; the importance gate at enqueue is the real
+   limiter (owner, 2026-12-19: as many as needed, only the important ones). */
+export const NOTIFY_DAILY_CAP = NOTIFY_SLOTS.length;
+export const NOTIFY_MIN_GAP_MS = 55 * 60 * 1000;
 export const NOTIFY_SLOT_WINDOW_MIN = 45;
 export const NOTIFY_TRANSITION_DAY = '2026-12-17';
 
@@ -248,10 +255,10 @@ export function planNotify(state, now = new Date()) {
   // it waits for its own Athens day instead of notifying ahead of time.
   const due = state.queue.filter(item => item.day <= today);
   if (!due.length) return { action: 'none', reason: 'not-due', slotKey };
-  // Last slot of the day: a real deadline or immediate usefulness goes first.
-  const item = slot === NOTIFY_SLOTS[NOTIFY_SLOTS.length - 1]
-    ? [...due].sort((a, b) => (b.priority || 0) - (a.priority || 0) || String(a.enqueuedAt).localeCompare(String(b.enqueuedAt)))[0]
-    : due[0];
+  // SOS and real deadlines go first at every slot; then oldest first.
+  const item = [...due].sort((a, b) =>
+    (b.priority || 0) - (a.priority || 0) ||
+    String(a.enqueuedAt).localeCompare(String(b.enqueuedAt)))[0];
   return { action: 'send', item, slot, slotKey };
 }
 

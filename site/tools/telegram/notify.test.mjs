@@ -11,12 +11,15 @@ const at = iso => new Date(iso);
 const news = (id, day) => ({ key: `enimerosi:${id}`, topic: 'enimerosi', kind: 'enimerosi', refId: id, day });
 const ann = (id, day) => ({ key: `release:${id}`, topic: 'announcements', kind: 'release', day, text: 'x' });
 
-test('slots: only 11:30/15:00/20:30 Athens windows send', () => {
+test('slots: hourly 09:30-20:30 Athens windows send', () => {
+  assert.equal(currentSlot(at('2026-12-17T09:30:00+02:00')), '09:30');
   assert.equal(currentSlot(at('2026-12-17T11:30:00+02:00')), '11:30');
   assert.equal(currentSlot(at('2026-12-17T12:14:00+02:00')), '11:30');
   assert.equal(currentSlot(at('2026-12-17T12:16:00+02:00')), null);
-  assert.equal(currentSlot(at('2026-12-17T15:00:00+02:00')), '15:00');
+  assert.equal(currentSlot(at('2026-12-17T12:30:00+02:00')), '12:30');
+  assert.equal(currentSlot(at('2026-12-17T15:00:00+02:00')), '14:30');
   assert.equal(currentSlot(at('2026-12-17T20:30:00+02:00')), '20:30');
+  assert.equal(currentSlot(at('2026-12-17T21:16:00+02:00')), null);
   assert.equal(currentSlot(at('2026-12-17T23:30:00+02:00')), null);
   assert.equal(currentSlot(at('2026-12-17T03:00:00+02:00')), null);
 });
@@ -33,7 +36,7 @@ test('empty queue and outside slot send nothing', () => {
   const state = emptyNotifyState();
   assert.deepEqual(planNotify(state, at('2026-12-17T11:30:00+02:00')), { action: 'none', reason: 'queue-empty', slotKey: '2026-12-17 11:30' });
   enqueueItem(state, news('a', '2026-12-17'), at('2026-12-17T09:00:00+02:00'));
-  assert.equal(planNotify(state, at('2026-12-17T13:00:00+02:00')).reason, 'outside-slot');
+  assert.equal(planNotify(state, at('2026-12-17T21:30:00+02:00')).reason, 'outside-slot');
 });
 
 test('one per slot, rerun in same slot sends nothing more', () => {
@@ -53,29 +56,31 @@ test('one per slot, rerun in same slot sends nothing more', () => {
   assert.equal(planNotify(stale, at('2026-12-17T11:32:00+02:00')).action, 'blocked');
 });
 
-test('combined daily cap of 3 across both topics', () => {
+test('no small daily cap: the 12 hourly slots bound the day', () => {
   const state = emptyNotifyState();
   const day = '2026-12-17';
   state.sent = [
     { key: 'enimerosi:a', topic: 'enimerosi', sentAt: '2026-12-17T09:30:00.000Z', messageId: 1, slotKey: `${day} 11:30` },
-    { key: 'release:b', topic: 'announcements', sentAt: '2026-12-17T13:00:00.000Z', messageId: 2, slotKey: `${day} 15:00` },
-    { key: 'enimerosi:c', topic: 'enimerosi', sentAt: '2026-12-17T18:30:00.000Z', messageId: 3, slotKey: `${day} 20:30` },
+    { key: 'release:b', topic: 'announcements', sentAt: '2026-12-17T13:00:00.000Z', messageId: 2, slotKey: `${day} 15:30` },
+    { key: 'enimerosi:c', topic: 'enimerosi', sentAt: '2026-12-17T16:30:00.000Z', messageId: 3, slotKey: `${day} 18:30` },
   ];
   enqueueItem(state, news('d', day), at('2026-12-17T19:00:00+02:00'));
-  assert.equal(planNotify(state, at('2026-12-17T20:35:00+02:00')).reason, 'slot-used');
-  state.sent.pop();
-  state.sent.push({ key: 'release:x', topic: 'announcements', sentAt: '2026-12-17T10:00:00.000Z', messageId: 4, slotKey: null });
+  // A 4th send the same day is fine now (importance, not count, is the gate).
+  assert.equal(planNotify(state, at('2026-12-17T20:35:00+02:00')).action, 'send');
+  // Only the slot count (12) bounds the day.
+  for (let i = 0; i < 9; i++) {
+    state.sent.push({ key: `enimerosi:x${i}`, topic: 'enimerosi', sentAt: '2026-12-17T08:00:00.000Z', messageId: 10 + i, slotKey: null });
+  }
   assert.equal(planNotify(state, at('2026-12-17T20:35:00+02:00')).reason, 'daily-cap');
 });
 
-test('at least 3 real hours between notifications', () => {
+test('at least 55 minutes between notifications', () => {
   const state = emptyNotifyState();
-  state.sent = [{ key: 'release:a', topic: 'announcements', sentAt: '2026-12-17T13:20:00.000Z', messageId: 1, slotKey: '2026-12-17 15:00' }];
-  enqueueItem(state, news('b', '2026-12-17'), at('2026-12-17T16:00:00+02:00'));
-  // 20:30 Athens is 18:30Z, only 3h10m after 13:20Z+... use a tighter case:
-  state.sent[0].sentAt = '2026-12-17T16:00:00.000Z'; // 18:00 Athens
+  state.sent = [{ key: 'release:a', topic: 'announcements', sentAt: '2026-12-17T18:00:00.000Z', messageId: 1, slotKey: '2026-12-17 19:30' }];
+  enqueueItem(state, news('b', '2026-12-17'), at('2026-12-17T19:00:00+02:00'));
+  // 20:30 Athens is 18:30Z, only 30 minutes after the 18:00Z send.
   assert.equal(planNotify(state, at('2026-12-17T20:30:00+02:00')).reason, 'min-gap');
-  state.sent[0].sentAt = '2026-12-17T15:29:00.000Z'; // 17:29 Athens, 3h01m before slot
+  state.sent[0].sentAt = '2026-12-17T17:34:00.000Z'; // 19:34 Athens, 56 minutes before slot
   assert.equal(planNotify(state, at('2026-12-17T20:30:00+02:00')).action, 'send');
 });
 

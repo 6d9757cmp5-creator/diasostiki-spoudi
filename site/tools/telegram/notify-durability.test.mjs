@@ -319,18 +319,21 @@ test('send-error classification follows the owner rule', () => {
 
 test('DST edges: both cron variants land in exactly one Athens slot window', async () => {
   const { currentSlot } = await import('./notify.mjs');
-  // Winter (+02): 09:30Z is the 11:30 slot; the 08:30Z variant is outside.
+  // Winter (+02): hourly slots; 09:30Z is 11:30, 08:30Z is 10:30, 07:30Z is 09:30.
   assert.equal(currentSlot(at('2026-12-18T09:30:00Z')), '11:30');
-  assert.equal(currentSlot(at('2026-12-18T08:30:00Z')), null);
-  // Summer (+03): 08:30Z is the 11:30 slot; the 09:30Z variant is past the window.
+  assert.equal(currentSlot(at('2026-12-18T08:30:00Z')), '10:30');
+  assert.equal(currentSlot(at('2026-12-18T07:30:00Z')), '09:30');
+  assert.equal(currentSlot(at('2026-12-18T06:30:00Z')), null);
+  // Summer (+03): 08:30Z is 11:30; 09:30Z is 12:30; 19:30Z is past the last window.
   assert.equal(currentSlot(at('2026-07-01T08:30:00Z')), '11:30');
-  assert.equal(currentSlot(at('2026-07-01T09:30:00Z')), null);
+  assert.equal(currentSlot(at('2026-07-01T09:30:00Z')), '12:30');
+  assert.equal(currentSlot(at('2026-07-01T19:30:00Z')), null);
   // Spring-forward day (2026-03-29): slots still exist in Athens time.
   assert.equal(currentSlot(at('2026-03-29T08:30:00Z')), '11:30');
   assert.equal(currentSlot(at('2026-03-29T17:30:00Z')), '20:30');
   // Autumn fallback day (2026-10-25): 20:30 Athens is 18:30Z.
   assert.equal(currentSlot(at('2026-10-25T18:30:00Z')), '20:30');
-  assert.equal(currentSlot(at('2026-10-25T17:30:00Z')), null);
+  assert.equal(currentSlot(at('2026-10-25T17:30:00Z')), '19:30');
 });
 
 test('missing topic number drops the item before any reservation; the next item sends', async () => {

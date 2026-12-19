@@ -274,6 +274,13 @@
       "channelMessageId": 9
     }
   ],
-  "reservations": [],
+  "reservations": [
+    {
+      "key": "enimerosi:ecdc-anapnefstikoi-ioi-2026-w50",
+      "slotKey": "2026-12-19 11:30",
+      "reservedAt": "2026-12-19T09:30:59.556Z",
+      "attemptId": "enimerosi:ecdc-anapnefstikoi-ioi-2026-w50@2026-12-19 11:30"
+    }
+  ],
   "dropped": []
 }

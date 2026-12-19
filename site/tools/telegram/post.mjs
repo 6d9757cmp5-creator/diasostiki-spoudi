@@ -551,6 +551,12 @@ async function main() {
   const ready = Boolean(token && channel);
   const call = ready ? api(token) : null;
   const topics = file('tools/telegram/topics.json');
+  // Public news channel (owner, 2026-12-19): every notify send to the group
+  // topics is mirrored to the channel, same queue, same importance gate,
+  // same slots. The channel is the public broadcast face; the group stays
+  // the discussion home. No discussion link, so channel posts never
+  // auto-forward into the group's General topic.
+  const newsChannel = process.env.TELEGRAM_NEWS_CHANNEL || '@diasostiki_spoudi';
   const where = key => ({ chat_id: channel, ...(key === 'general' ? {} : { message_thread_id: topics[key] }) });
   const say = (what, text) => console.log(`--- ${what}, ${text.length} characters${dry || !ready ? ', not sent' : ''} ---\n${text}`);
 
@@ -952,7 +958,10 @@ async function main() {
       const plan = planNotify(state);
       if (plan.action === 'send') {
         const rendered = renderItem(plan.item);
-        if (rendered && !rendered.noTopic) say(`notify ${plan.slotKey} · ${plan.item.key}`, rendered.body.text || rendered.body.caption || '');
+        if (rendered && !rendered.noTopic) {
+          say(`notify ${plan.slotKey} · ${plan.item.key}`, rendered.body.text || rendered.body.caption || '');
+          console.log(`notify: would mirror to channel ${newsChannel}`);
+        }
         if (rendered && rendered.noTopic) console.log(`notify: no topic number for ${rendered.key}, would drop ${plan.item.key}`);
       }
       return console.log(`notify: ${plan.action} (${plan.reason})${plan.key ? ' ' + plan.key : ''}, sent nothing`);
@@ -973,6 +982,22 @@ async function main() {
       },
       persist: s => persistNotifyState(s, { requireDurable: true }),
       afterSent: async (rendered, posted) => {
+        // Mirror the same message to the public news channel. The group
+        // send above is authoritative and already recorded; a channel
+        // failure is logged and fails the run visibly, never silently
+        // retried (the reservation already settled as sent).
+        try {
+          const mirrored = await call(rendered.method, { chat_id: newsChannel, ...rendered.body }, { retry: false });
+          console.log(`notify: mirrored to channel ${newsChannel} message ${mirrored.message_id}`);
+          const entry = state.sent.find(e => e.messageId === posted.message_id);
+          if (entry) { entry.channelMessageId = mirrored.message_id; await persistNotifyState(state, { requireDurable: true }); }
+          if (rendered.post && rendered.post.importance === 'sos') {
+            await call('pinChatMessage', { chat_id: newsChannel, message_id: mirrored.message_id, disable_notification: true });
+          }
+        } catch (error) {
+          console.log(`notify: channel mirror failed (${oneLine(error.message)}); group send stands, channel copy missing`);
+          process.exitCode = 1;
+        }
         if (rendered.post && rendered.post.importance === 'sos') {
           await call('pinChatMessage', { chat_id: channel, message_id: posted.message_id, disable_notification: true });
         }

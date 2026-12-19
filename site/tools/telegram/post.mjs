@@ -551,6 +551,12 @@ async function main() {
   const ready = Boolean(token && channel);
   const call = ready ? api(token) : null;
   const topics = file('tools/telegram/topics.json');
+  // Public news channel (owner, 2026-12-19): every notify send to the group
+  // topics is mirrored to the channel, same queue, same importance gate,
+  // same slots. The channel is the public broadcast face; the group stays
+  // the discussion home. No discussion link, so channel posts never
+  // auto-forward into the group's General topic.
+  const newsChannel = process.env.TELEGRAM_NEWS_CHANNEL || '@diasostiki_spoudi';
   const where = key => ({ chat_id: channel, ...(key === 'general' ? {} : { message_thread_id: topics[key] }) });
   const say = (what, text) => console.log(`--- ${what}, ${text.length} characters${dry || !ready ? ', not sent' : ''} ---\n${text}`);
 
@@ -952,7 +958,10 @@ async function main() {
       const plan = planNotify(state);
       if (plan.action === 'send') {
         const rendered = renderItem(plan.item);
-        if (rendered && !rendered.noTopic) say(`notify ${plan.slotKey} · ${plan.item.key}`, rendered.body.text || rendered.body.caption || '');
+        if (rendered && !rendered.noTopic) {
+          say(`notify ${plan.slotKey} · ${plan.item.key}`, rendered.body.text || rendered.body.caption || '');
+          console.log(`notify: would mirror to channel ${newsChannel}`);
+        }
         if (rendered && rendered.noTopic) console.log(`notify: no topic number for ${rendered.key}, would drop ${plan.item.key}`);
       }
       return console.log(`notify: ${plan.action} (${plan.reason})${plan.key ? ' ' + plan.key : ''}, sent nothing`);
@@ -973,6 +982,30 @@ async function main() {
       },
       persist: s => persistNotifyState(s, { requireDurable: true }),
       afterSent: async (rendered, posted) => {
+        // Mirror the same message to the public news channel. The group
+        // send above is authoritative and already recorded; a channel
+        // failure is logged and fails the run visibly, never silently
+        // retried (the reservation already settled as sent).
+        try {
+          // The channel is the broadcast face: every mirrored post also
+          // promotes the discussion group, Instagram and the live app.
+          const promoFooter = '\n\n💬 Ομάδα συζήτησης: https://t.me/ekab_spoudi\n📸 Instagram: https://www.instagram.com/diasostiki_spoudi/\n🚑 Εφαρμογή: ' + SITE;
+          const channelBody = { ...rendered.body };
+          if (typeof channelBody.text === 'string') channelBody.text += promoFooter;
+          else if (typeof channelBody.caption === 'string') channelBody.caption += promoFooter;
+          const mirrored = await call(rendered.method, { chat_id: newsChannel, ...channelBody }, { retry: false });
+          const channelMessageId = Number(mirrored.message_id);
+          if (!Number.isSafeInteger(channelMessageId)) throw new Error('channel mirror returned a non-numeric message id');
+          console.log(`notify: mirrored to channel ${newsChannel} message ${channelMessageId}`);
+          const entry = state.sent.find(e => e.messageId === posted.message_id);
+          if (entry) { entry.channelMessageId = channelMessageId; await persistNotifyState(state, { requireDurable: true }); }
+          if (rendered.post && rendered.post.importance === 'sos') {
+            await call('pinChatMessage', { chat_id: newsChannel, message_id: channelMessageId, disable_notification: true });
+          }
+        } catch (error) {
+          console.log(`notify: channel mirror failed (${oneLine(error.message)}); group send stands, channel copy missing`);
+          process.exitCode = 1;
+        }
         if (rendered.post && rendered.post.importance === 'sos') {
           await call('pinChatMessage', { chat_id: channel, message_id: posted.message_id, disable_notification: true });
         }
@@ -1134,6 +1167,23 @@ async function main() {
         clearedWeekly = true;
       } catch (e) { console.log(`quiz: could not post weekly ranking, ${logSafe(e)}`); }
     }
+  }
+
+  // Sunday: rotating promotion on the public channel — each week spotlights
+  // one of the three homes (live app, discussion group, Instagram) and
+  // always links all three, so the channel keeps recycling its audience.
+  if (isSunday) {
+    const newsChannel = process.env.TELEGRAM_NEWS_CHANNEL || '@diasostiki_spoudi';
+    const weekIndex = Math.floor(day / 7) % 3;
+    const promos = [
+      `🚑 Η εφαρμογή «Διασωστική Σπουδή» είναι δωρεάν: ύλη, εργαλεία και ενημέρωση για σπουδαστές και διασώστες.\nΆνοιξέ την: ${SITE}\n💬 Ομάδα: https://t.me/ekab_spoudi\n📸 Instagram: https://www.instagram.com/diasostiki_spoudi/`,
+      `💬 Στην ομάδα της Διασωστικής Σπουδής συζητάμε εξετάσεις, πρακτικές και απορίες — έλα κι εσύ: https://t.me/ekab_spoudi\n🚑 Εφαρμογή: ${SITE}\n📸 Instagram: https://www.instagram.com/diasostiki_spoudi/`,
+      `📸 Στο Instagram ανεβάζουμε πρώτες βοήθειες, εργαλεία και quiz κάθε εβδομάδα: https://www.instagram.com/diasostiki_spoudi/\n🚑 Εφαρμογή: ${SITE}\n💬 Ομάδα: https://t.me/ekab_spoudi`,
+    ];
+    try {
+      await call('sendMessage', { chat_id: newsChannel, text: promos[weekIndex], link_preview_options: { is_disabled: true } });
+      console.log('quiz: posted Sunday channel promo');
+    } catch (e) { console.log(`quiz: could not post Sunday channel promo, ${logSafe(e)}`); }
   }
 
   if (posted) writeState({ day, kind: format, messageId: posted.message_id }, clearedWeekly);

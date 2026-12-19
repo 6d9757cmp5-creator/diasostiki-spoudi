@@ -1,8 +1,8 @@
 /* R4-01: lesson with contents, text and a helper column (wide screens only; see app/study/lesson-sync.js). */
 @media (min-width:1200px){
- html.b-legacy body main.reader-main .reader-fold[open]:has(>.body.ls-grid){overflow:visible!important}
- html.b-legacy body main.reader-main:has(.ls-grid){max-width:1200px!important}
- html.b-legacy body main.reader-main .reader-chapters:has(.ls-grid){max-width:none!important}
+ html.b-legacy body main.reader-main .reader-fold.ls-open[open]{overflow:visible!important}
+ html.b-legacy body main.reader-main.ls-wide{max-width:1160px!important}
+ html.b-legacy body main.reader-main .reader-chapters.ls-wide-in{max-width:none!important}
  html.b-legacy body main.reader-main .reader-fold[open]>.body.ls-grid{display:grid!important;grid-template-columns:170px minmax(0,580px) minmax(280px,1fr);column-gap:28px;row-gap:0;align-items:start;max-width:none}
  html.b-legacy body main.reader-main .reader-fold[open]>.body.ls-grid>*{grid-column:2;min-width:0;order:0}
  .ls-grid :is(.reader-paragraph,.lesson-sos,.reader-actions,.ecg-lesson-links,.lab-lesson-links,.b-group,.b-drugs,.chapter-source-note,.lesson-more,.knowledge-check,.atlas-chapter-practice,.atlas-chapter-practice-inner,.saek-anatomy-jump,.reader-fold-extra){grid-column:2!important}
@@ -15,7 +15,7 @@
  .ls-outline button[aria-current=true]{color:var(--ink);font-weight:700}
  .ls-grid>.ls-aside-tabs{grid-column:3!important;grid-row:2/span 1;display:flex;gap:8px;margin:0 0 10px}
  .ls-aside-tabs button{min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid var(--line);background:var(--raise);color:var(--ink);font:inherit;cursor:pointer}
- .ls-aside-tabs button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink,#fff);border-color:var(--accent)}
+ .ls-aside-tabs button[aria-pressed=true]{background:var(--accent);color:var(--raise);border-color:var(--accent)}
  .ls-grid :is(figure.b-lesson-video,aside.saek-study-images){grid-column:3!important;grid-row:3/span 40;position:sticky;top:84px;align-self:start;display:none!important;margin:0}
  .ls-grid .ls-aside-on:is(figure.b-lesson-video,aside.saek-study-images){display:block!important}
  /* hide the figures inside the flattened split when the helper column is closed or text-only */

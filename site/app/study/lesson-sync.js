@@ -10,14 +10,10 @@ const file=location.pathname.split('/').pop();
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 
 function sections(body){
- const q=s=>body.querySelector(s);
- const list=[
-  {id:'basics',label:'Βασικά',node:q('.reader-paragraph'),aside:'video'},
-  {id:'more',label:'Περισσότερη εξήγηση',node:q('details.lesson-more'),aside:'images',open:true},
-  {id:'check',label:'Έλεγχος',node:q('details.knowledge-check'),aside:'images',open:true},
-  {id:'practice',label:'Εξάσκηση',node:q('.atlas-chapter-practice-inner')?.closest('.atlas-chapter-practice,details,div')||q('.atlas-chapter-practice-inner'),aside:'images'}
- ];
- return list.filter(s=>s.node);
+ // The outline uses the lesson's own headings, so it matches what the user reads.
+ const nodes=[...body.querySelectorAll('.lesson-more h3,.knowledge-check>summary,.atlas-chapter-practice>summary,.atlas-chapter-practice h3')];
+ const seen=new Set();
+ return nodes.map((node,i)=>({id:'s'+i,label:node.textContent.replace(/\s+/g,' ').trim(),node,aside:i===0?'video':'images',open:true})).filter(s=>s.label&&!seen.has(s.label)&&seen.add(s.label));
 }
 function asideItems(body){
  return {video:body.querySelector('figure.b-lesson-video'),images:body.querySelector('aside.saek-study-images')};
@@ -29,6 +25,11 @@ function showAside(body,which){
  if(!shown){const first=Object.entries(items).find(([,n])=>n);if(first){first[1].classList.add('ls-aside-on');shown=first[0]}}
  body.querySelectorAll('.ls-aside-tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.which===shown)));
 }
+function flag(lesson,on){
+ lesson.classList.toggle('ls-open',on);
+ lesson.closest('main')?.classList.toggle('ls-wide',on);
+ lesson.closest('.reader-chapters')?.classList.toggle('ls-wide-in',on);
+}
 function build(lesson){
  const body=lesson.querySelector(':scope>.body');
  if(!body||body.classList.contains('ls-grid'))return;
@@ -36,6 +37,7 @@ function build(lesson){
  const items=asideItems(body);
  if(!secs.length||!(items.video||items.images))return;
  body.classList.add('ls-grid');
+ flag(lesson,true);
  const bar=el('div','ls-bar');
  const fold=el('button','ls-fold','Πλαϊνές στήλες');fold.type='button';fold.setAttribute('aria-pressed','true');
  const only=el('button','ls-textonly','Μόνο κείμενο');only.type='button';only.setAttribute('aria-pressed','false');
@@ -44,7 +46,7 @@ function build(lesson){
  const ul=el('ul');
  for(const s of secs){
   const li=el('li');const b=el('button','',s.label);b.type='button';b.dataset.sec=s.id;
-  b.addEventListener('click',()=>{if(s.open&&s.node.tagName==='DETAILS')s.node.open=true;s.node.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});showAside(body,s.aside);mark(s.id)});
+  b.addEventListener('click',()=>{for(let d=s.node.closest('details');d;d=d.parentElement?.closest('details'))d.open=true;s.node.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});showAside(body,s.aside);mark(s.id)});
   li.append(b);ul.append(li);s.btn=b;
  }
  outline.append(ul);
@@ -63,6 +65,7 @@ function build(lesson){
 }
 function teardown(lesson){
  const body=lesson.querySelector(':scope>.body');if(!body)return;
+ flag(lesson,false);
  body.classList.remove('ls-grid','ls-collapsed','ls-text-only');
  body.querySelectorAll(':scope>.ls-bar,:scope>.ls-outline,:scope>.ls-aside-tabs').forEach(n=>n.remove());
  body.querySelectorAll('.ls-aside-on').forEach(n=>n.classList.remove('ls-aside-on'));
@@ -82,7 +85,7 @@ function sync(){
  }
 }
 if([...LESSONS].some(k=>k.startsWith(file+'#'))){
- const css=el('link');css.rel='stylesheet';css.href=new URL('../../styles/lesson-sync.css?v=1',import.meta.url).href;document.head.append(css);
+ const css=el('link');css.rel='stylesheet';css.href=new URL('../../styles/lesson-sync.css?v=2',import.meta.url).href;document.head.append(css);
  const run=()=>{sync();
   document.addEventListener('toggle',e=>{if(e.target.matches?.('details.reader-fold'))setTimeout(sync,60)},true);
   WIDE.addEventListener('change',sync);

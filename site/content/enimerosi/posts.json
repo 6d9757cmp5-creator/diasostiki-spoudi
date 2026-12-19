@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updatedAt": "2026-12-18",
+  "updatedAt": "2026-12-19",
   "description": "Ειδησεογραφική στήλη: μόνο ειδήσεις από επίσημες πηγές Ελλάδας και διεθνείς οργανισμούς. Όχι καθημερινή ύλη.",
   "topics": [
     "ΚΑΡΠΑ/ΑΕΑ",
@@ -94,30 +94,6 @@
     "Κοινότητα / ομάδα Telegram"
   ],
   "posts": [
-    {
-      "id": "efka-vae-diasostes-2027",
-      "topic": "ΒΑΕ / συνταξιοδότηση",
-      "kind": "news",
-      "title": "Βαρέα και Ανθυγιεινά: αίτηση διασωστών και οδηγών ΕΚΑΒ έως 6 Ιανουαρίου 2027",
-      "text": "Οι υπηρετούντες οδηγοί και βοηθοί ασθενοφόρων–διασώστες του ΕΚΑΒ με συνταξιοδοτική προστασία Δημοσίου μπορούν να υπαχθούν προαιρετικά στα Βαρέα και Ανθυγιεινά με αίτηση στην εκκαθάριση μισθοδοσίας του φορέα τους έως τις 6 Ιανουαρίου 2027, σύμφωνα με το έγγραφο του {source} της 10ης Δεκεμβρίου. Η προθεσμία είναι αποκλειστική.",
-      "publishedAt": "2026-12-10",
-      "source": {
-        "name": "e-ΕΦΚΑ",
-        "url": "https://diavgeia.gov.gr/doc/ΕΩΑΨ46ΜΑΠΣ-Π3Β"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://diavgeia.gov.gr/doc/ΕΩΑΨ46ΜΑΠΣ-Π3Β"
-      },
-      "detail": {
-        "label": "Αποκλειστική προθεσμία",
-        "value": "6 Ιανουαρίου 2027 · αίτηση στην εκκαθάριση μισθοδοσίας"
-      },
-      "importance": "high",
-      "telegram": true,
-      "pinReason": "deadline",
-      "deadline": "2027-01-06"
-    },
     {
       "id": "pyrosvestiki-600-epi-thiteia-2026",
       "topic": "Πολιτική προστασία",
@@ -296,6 +272,24 @@
       "telegram": true
     },
     {
+      "id": "aha-asa-ich-guideline-2026",
+      "topic": "Οδηγίες AHA",
+      "kind": "news",
+      "title": "AHA/ASA: νέα οδηγία 2026 για την αυτόματη ενδοεγκεφαλική αιμορραγία",
+      "text": "Η νέα οδηγία αντικαθιστά εκείνη του 2022: απεικόνιση εντός 25 λεπτών, αναστροφή αντιπηκτικής αγωγής και νευροχειρουργική εκτίμηση εντός 60 λεπτών από την άφιξη, σύμφωνα με την {source}. Για συστολική πίεση 140–220 mmHg ο στόχος είναι 130–140 mmHg μέσα σε 30–60 λεπτά. Αφορά τις ομάδες που διαχειρίζονται αιμορραγικά εγκεφαλικά.",
+      "publishedAt": "2026-12-17",
+      "source": {
+        "name": "AHA/ASA",
+        "url": "https://professional.heart.org/en/science-news/2026-guideline-for-the-management-of-spontaneous-intracerebral-hemorrhage/top-things-to-know"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://professional.heart.org/en/science-news/2026-guideline-for-the-management-of-spontaneous-intracerebral-hemorrhage/top-things-to-know"
+      },
+      "importance": "high",
+      "telegram": true
+    },
+    {
       "id": "moh-psyxiatriki-efivon-agia-varvara-2026",
       "topic": "Ψυχιατρικά επείγοντα",
       "kind": "news",
@@ -340,444 +334,182 @@
       "telegram": false
     },
     {
-      "id": "ekab-be-safe-2026",
-      "topic": "Εκδηλώσεις ΕΚΑΒ",
-      "kind": "event",
-      "title": "ΕΚΑΒ be S.A.F.E.: εβδομάδα Πρώτων Βοηθειών σε όλη τη χώρα",
-      "text": "Από 12 έως 19 Δεκεμβρίου 2026, πιστοποιημένοι εκπαιδευτές του ΕΚΑΒ εκπαιδεύουν πολίτες σε Πρώτες Βοήθειες, ΚΑΡΠΑ και χρήση ΑΕΑ. Το πρόγραμμα ανά περιοχή είναι στην ανακοίνωση του {source}.",
-      "publishedAt": "2026-12-09",
-      "eventStart": "2026-12-12",
-      "eventEnd": "2026-12-19",
-      "expiresAt": "2026-12-19",
+      "id": "who-ebola-kongo-2026",
+      "topic": "Επιδημίες / λοιμώξεις",
+      "kind": "news",
+      "title": "ΠΟΥ: 13.346 κρούσματα Έμπολα στη ΛΔ Κονγκό, θνητότητα 50%",
+      "text": "Έως τις 14 Δεκεμβρίου 2026 καταγράφηκαν 13.346 επιβεβαιωμένα κρούσματα Έμπολα Bundibugyo και 6.678 θάνατοι, με 3.760 αναρρώσεις, ανακοίνωσε ο {source} στις 17 Δεκεμβρίου. Η επιδημία παραμένει έκτακτη κατάσταση διεθνούς ενδιαφέροντος· έως τις 16 Δεκεμβρίου αναφέρθηκαν 138 επιθέσεις σε δομές υγείας.",
+      "publishedAt": "2026-12-17",
       "source": {
-        "name": "ΕΚΑΒ",
-        "url": "https://www.ekab.gr/deltiatipou/ekav-s-a-f-e-panellinia-evdomada-ekpaidefsis-prolipsis-2026-%f0%9f%9a%91/"
+        "name": "ΠΟΥ",
+        "url": "https://www.who.int/news/item/17-12-2026-who-director-general-returns-to-the-democratic-republic-of-the-congo-to-stress-need-for-peace-to-support-the-fight-against-ebola"
       },
       "action": {
         "label": "Πάμε",
-        "url": "https://www.ekab.gr/deltiatipou/ekav-s-a-f-e-panellinia-evdomada-ekpaidefsis-prolipsis-2026-%f0%9f%9a%91/"
+        "url": "https://www.who.int/news/item/17-12-2026-who-director-general-returns-to-the-democratic-republic-of-the-congo-to-stress-need-for-peace-to-support-the-fight-against-ebola"
       },
       "detail": {
-        "label": "Κρήτη 18–19 Δεκεμβρίου",
-        "value": "Ηράκλειο 18/12 · Χερσόνησος 19/12 09:00–14:00"
+        "label": "Στοιχεία έως 14 Δεκεμβρίου",
+        "value": "13.346 κρούσματα · 6.678 θάνατοι · 3.760 αναρρώσεις"
       },
-      "importance": "high",
-      "pinReason": "event-7-days",
-      "image": {
-        "url": "https://www.ekab.gr/files/2026/12/7f75731e-42fc-8cb4-d4f7-fb80fa314740.png",
-        "alt": "Επίσημη αφίσα της Πανελλήνιας Εβδομάδας Εκπαίδευσης και Πρόληψης ΕΚΑΒ be S.A.F.E.",
-        "caption": "Επίσημη εικόνα καμπάνιας ΕΚΑΒ be S.A.F.E. · Πηγή: ΕΚΑΒ"
-      },
-      "telegram": true
+      "importance": "normal",
+      "telegram": false
     },
     {
-      "id": "eody-anapnefstikes-2026-w49",
+      "id": "eody-anapnefstikes-2026-w50",
       "topic": "ΕΟΔΥ",
       "kind": "news",
-      "title": "ΕΟΔΥ: η γρίπη πάνω από το επιδημικό κατώφλι, άνοδος εισαγωγών",
-      "text": "Την εβδομάδα 30/11–6/12/2026 καταγράφηκαν 173 νέες εισαγωγές γρίπης και 265 COVID-19. Η υποπαραλλαγή PJ.2.1 εντοπίστηκε σε 3 δείγματα, χωρίς στοιχεία βαρύτερης νόσησης, σύμφωνα με τον {source}.",
-      "publishedAt": "2026-12-10",
-      "expiresAt": "2026-12-17",
+      "title": "ΕΟΔΥ εβδομάδα 50: 455 εισαγωγές γρίπης, σημαντική άνοδος και στην COVID-19",
+      "text": "Στην έκθεση της 17ης Δεκεμβρίου 2026 για την εβδομάδα 50 (7–13 Δεκεμβρίου), ο {source} κατέγραψε 455 νέες εισαγωγές γρίπης έναντι 178, με 11 νέα σοβαρά κρούσματα σε ΜΕΘ και τέσσερις νέους θανάτους. Οι εισαγωγές COVID-19 έφτασαν τις 372 έναντι 265. Ο ΕΟΔΥ συστήνει εμβολιασμό σε όσους πληρούν τις προϋποθέσεις.",
+      "publishedAt": "2026-12-17",
       "source": {
         "name": "ΕΟΔΥ",
-        "url": "https://eody.gov.gr/images/%CE%95%CE%9A%CE%98%CE%95%CE%A3%CE%97_%CE%95%CE%9D%CE%99%CE%91%CE%99%CE%91%CE%A3_%CE%95%CE%A0%CE%99%CE%A4%CE%97%CE%A1%CE%97%CE%A3%CE%97%CE%A3_%CE%91%CE%9D%CE%91%CE%A0%CE%9D%CE%95%CE%A5%CE%A3%CE%A4%CE%99%CE%9A%CE%A9%CE%9D_%CE%99%CE%A9%CE%9D_WEEK_49_2026.pdf"
+        "url": "https://eody.gov.gr/images/%CE%95%CE%9A%CE%98%CE%95%CE%A3%CE%97_%CE%95%CE%9D%CE%99%CE%91%CE%99%CE%91%CE%A3_%CE%95%CE%A0%CE%99%CE%A4%CE%97%CE%A1%CE%97%CE%A3%CE%97%CE%A3_%CE%91%CE%9D%CE%91%CE%A0%CE%9D%CE%95%CE%A5%CE%A3%CE%A4%CE%99%CE%9A%CE%A9%CE%9D_%CE%99%CE%A9%CE%9D_WEEK_50_2026_copy.pdf"
       },
       "action": {
         "label": "Πάμε",
-        "url": "https://eody.gov.gr/images/%CE%95%CE%9A%CE%98%CE%95%CE%A3%CE%97_%CE%95%CE%9D%CE%99%CE%91%CE%99%CE%91%CE%A3_%CE%95%CE%A0%CE%99%CE%A4%CE%97%CE%A1%CE%97%CE%A3%CE%97%CE%A3_%CE%91%CE%9D%CE%91%CE%A0%CE%9D%CE%95%CE%A5%CE%A3%CE%A4%CE%99%CE%9A%CE%A9%CE%9D_%CE%99%CE%A9%CE%9D_WEEK_49_2026.pdf"
+        "url": "https://eody.gov.gr/images/%CE%95%CE%9A%CE%98%CE%95%CE%A3%CE%97_%CE%95%CE%9D%CE%99%CE%91%CE%99%CE%91%CE%A3_%CE%95%CE%A0%CE%99%CE%A4%CE%97%CE%A1%CE%97%CE%A3%CE%97%CE%A3_%CE%91%CE%9D%CE%91%CE%A0%CE%9D%CE%95%CE%A5%CE%A3%CE%A4%CE%99%CE%9A%CE%A9%CE%9D_%CE%99%CE%A9%CE%9D_WEEK_50_2026_copy.pdf"
       },
       "detail": {
-        "label": "Εβδομάδα 49/2026",
-        "value": "173 εισαγωγές γρίπης · 265 COVID-19"
+        "label": "Εβδομάδα 50/2026",
+        "value": "7–13 Δεκεμβρίου · σύνολο περιόδου: 41 ΜΕΘ, 12 θάνατοι γρίπης"
       },
       "importance": "high",
-      "telegram": true
+      "telegram": false
     },
     {
-      "id": "erc-guidelines-2025",
-      "topic": "Οδηγίες ERC",
-      "kind": "protocol",
-      "title": "Οδηγίες ERC 2025: η τρέχουσα βάση για ΚΑΡΠΑ και ΑΕΑ",
-      "text": "Οι οδηγίες του {source} καλύπτουν βασική και εξειδικευμένη υποστήριξη ζωής, παιδιατρικά, ειδικές καταστάσεις, φροντίδα μετά την ανακοπή και Πρώτες Βοήθειες. Δες τα κεφάλαια στην επίσημη σελίδα.",
-      "publishedAt": "2025-10-22",
-      "source": {
-        "name": "ERC",
-        "url": "https://www.erc.edu/news/2025-erc-guidelines-is-released"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "protocols.html"
-      },
-      "detail": {
-        "label": "Κεφάλαια",
-        "value": "BLS, ALS, παιδιατρικά, μετά την ανακοπή, Πρώτες Βοήθειες"
-      },
-      "importance": "high",
-      "telegram": true
-    },
-    {
-      "id": "eoppep-odigoi-katartisis-diasostis",
-      "topic": "ΕΟΠΠΕΠ θεωρία",
+      "id": "eopyy-otp-parapemptika-2027",
+      "topic": "Δικαιώματα ασθενή",
       "kind": "announcement",
-      "title": "Οδηγός Κατάρτισης για Διασώστη – Πλήρωμα Ασθενοφόρου",
-      "text": "Στους 130 νέους Οδηγούς Κατάρτισης του {source} περιλαμβάνεται η ειδικότητα «Διασώστης – Πλήρωμα Ασθενοφόρου». Χρήσιμο σημείο αναφοράς για ύλη και πιστοποίηση.",
-      "publishedAt": "2025-04-14",
+      "title": "ΕΟΠΥΥ: κωδικός OTP στα παραπεμπτικά εξετάσεων από 11 Ιανουαρίου",
+      "text": "Από τις 11 Ιανουαρίου 2027, η εκτέλεση παραπεμπτικών για αξονική, μαγνητική, μαστογραφία, υπερηχογράφημα, σπινθηρογράφημα και PET/CT θα γίνεται με κωδικό μίας χρήσης στο πιστοποιημένο κινητό του δικαιούχου, ανακοίνωσε ο {source} στις 17 Δεκεμβρίου 2026. Πιστοποιήστε το κινητό σας μέσω άυλης συνταγογράφησης ή Φακέλου Ασφάλισης Υγείας.",
+      "publishedAt": "2026-12-17",
       "source": {
-        "name": "ΕΟΠΠΕΠ",
-        "url": "https://www.eoppep.gr/exetaseis-pistopoiisi/apofoitoi-saek-sek/odigoi-katartisis/"
+        "name": "ΕΟΠΥΥ",
+        "url": "https://www.eopyy.gov.gr/el/arthra/enimerosi-gia-tin-efarmogi-tis-diadikasias-taytopoiisis-dikaiouhon-meso-kodikou-otp-one-time-password-kata-tin-ektelesi-parapemptikon-diagnostikon-eksetaseon/"
       },
       "action": {
         "label": "Πάμε",
-        "url": "eoppep.html"
+        "url": "https://www.eopyy.gov.gr/el/arthra/enimerosi-gia-tin-efarmogi-tis-diadikasias-taytopoiisis-dikaiouhon-meso-kodikou-otp-one-time-password-kata-tin-ektelesi-parapemptikon-diagnostikon-eksetaseon/"
       },
       "detail": {
-        "label": "Ειδικότητα",
-        "value": "Διασώστης – Πλήρωμα Ασθενοφόρου, στους 130 οδηγούς"
+        "label": "Έναρξη 11 Ιανουαρίου 2027",
+        "value": "CT · MRI · μαστογραφία · υπέρηχος · PET/CT"
       },
       "importance": "high",
-      "telegram": true
+      "telegram": false
     },
     {
-      "id": "ecdc-anapnefstikoi-ioi-2026-w49",
-      "topic": "Επιδημίες / λοιμώξεις",
+      "id": "aade-strawbar-anaklisi-2026",
+      "topic": "Τοξικολογία / δηλητηριάσεις",
       "kind": "news",
-      "title": "ECDC: άνοδος γρίπης και αναπνευστικών ιών στην Ευρώπη",
-      "text": "Η δραστηριότητα γρίπης ανεβαίνει στις περισσότερες χώρες ΕΕ/ΕΟΧ, η COVID-19 μένει αυξημένη και ο RSV αυξάνεται σταδιακά, κυρίως σε παιδιά 0–4 ετών, σύμφωνα με το {source}.",
-      "publishedAt": "2026-12-11",
+      "title": "ΑΑΔΕ: νέα ανάκληση STRAWBAR λόγω μεθανόλης πάνω από το όριο",
+      "text": "Η {source} ανακάλεσε στις 17 Δεκεμβρίου 2026 τα αποστάγματα φράουλας STRAWBAR ORIGIN (παρτίδες 001, 004) και STRAWBAR PLATINUM (παρτίδες 001, 003), επειδή η μεθανόλη υπερβαίνει το ανώτατο όριο. Όσοι προμηθεύτηκαν τις συγκεκριμένες παρτίδες καλούνται να μην τις καταναλώσουν.",
+      "publishedAt": "2026-12-17",
       "source": {
-        "name": "ECDC",
-        "url": "https://www.ecdc.europa.eu/en/publications-data/weekly-respiratory-virus-update-week-49-december-2026"
+        "name": "ΑΑΔΕ",
+        "url": "https://www.aade.gr/deltia-typoy-anakoinoseis/deltio-typoy-17122026-0"
       },
       "action": {
         "label": "Πάμε",
-        "url": "https://www.ecdc.europa.eu/en/publications-data/weekly-respiratory-virus-update-week-49-december-2026"
+        "url": "https://www.aade.gr/deltia-typoy-anakoinoseis/deltio-typoy-17122026-0"
+      },
+      "detail": {
+        "label": "Ανάκληση 17 Δεκεμβρίου",
+        "value": "ORIGIN 001/004 · PLATINUM 001/003 · μην καταναλώνετε"
       },
       "importance": "high",
-      "telegram": true,
-      "detail": {
-        "label": "Εβδομάδα 49/2026",
-        "value": "Γρίπη ↑ · COVID-19 αυξημένη · RSV σταδιακή άνοδος"
-      }
+      "telegram": false
     },
     {
-      "id": "who-trauma-kits-oukraia-2026",
+      "id": "eu-serbia-civil-protection-2026",
       "topic": "Μαζικές απώλειες",
       "kind": "news",
-      "title": "ΠΟΥ: πάνω από 1.100 κιτ τραύματος σε νοσοκομεία της Ουκρανίας",
-      "text": "Ο {source} παραδίδει κιτ τραύματος και επείγουσας χειρουργικής σε βασικές δομές υγείας, για περίθαλψη πάνω από 27.000 τραυματιών σε συμβάντα μαζικών απωλειών.",
-      "publishedAt": "2026-12-11",
+      "title": "Σερβία: ενεργοποίηση Μηχανισμού Πολιτικής Προστασίας ΕΕ μετά την έκρηξη στο Μπάριτς",
+      "text": "Ενημέρωση 18/12: η ΕΕ κινητοποιεί 60 εκατ. ευρώ για καθαρισμό, αποκατάσταση υποδομών και στήριξη οικογενειών στο Μπάριτς, ανακοίνωσε η Πρόεδρος της Επιτροπής στις 17 Δεκεμβρίου 2026 στο Βελιγράδι. Περίπου 80 ειδικοί από Ιταλία, Ρουμανία και Σλοβενία ελέγχουν αέρα, έδαφος και νερό, σύμφωνα με την {source}.",
+      "publishedAt": "2026-12-16",
       "source": {
-        "name": "ΠΟΥ",
-        "url": "https://www.who.int/europe/news/item/11-12-2026-who-delivers-trauma-kits-to-support-hospitals-in-ukraine-amid-a-sharp-rise-in-civilian-casualties"
+        "name": "Αντιπροσωπεία της ΕΕ στη Σερβία",
+        "url": "https://europa.rs/von-der-leyen-in-belgrade-eu-to-provide-e60-million-for-recovery-after-the-baric-tragedy/?lang=en"
       },
       "action": {
         "label": "Πάμε",
-        "url": "https://www.who.int/europe/news/item/11-12-2026-who-delivers-trauma-kits-to-support-hospitals-in-ukraine-amid-a-sharp-rise-in-civilian-casualties"
+        "url": "https://europa.rs/von-der-leyen-in-belgrade-eu-to-provide-e60-million-for-recovery-after-the-baric-tragedy/?lang=en"
       },
-      "importance": "high",
-      "telegram": true,
       "detail": {
-        "label": "Κιτ τραύματος",
-        "value": "Κάθε τυπικό κιτ στηρίζει 25 νοσηλευόμενους τραυματίες"
-      }
-    },
-    {
-      "id": "moh-tep-eyaggelismos-2026",
-      "image": {
-        "url": "https://www.moh.gov.gr/photos/w_1200px/articles/202612/d3ae37_tep_evagelismos_10.12_1.jpg",
-        "alt": "Εγκαίνια του νέου Τμήματος Επειγόντων Περιστατικών του νοσοκομείου Ευαγγελισμός",
-        "caption": "Εγκαίνια νέου ΤΕΠ Ευαγγελισμού. Φωτογραφία: Υπουργείο Υγείας · Πηγή: Υπουργείο Υγείας"
-      },
-      "topic": "ΕΣΥ / νοσοκομεία",
-      "kind": "news",
-      "title": "Εγκαίνια νέου ΤΕΠ στον «Ευαγγελισμό»",
-      "text": "Το πλήρως ανακαινισμένο Τμήμα Επειγόντων Περιστατικών του Γ.Ν.Α. «Ο Ευαγγελισμός – Πολυκλινική» εγκαινιάστηκε στις 10 Δεκεμβρίου 2026, σύμφωνα με το {source}.",
-      "publishedAt": "2026-12-10",
-      "source": {
-        "name": "Υπουργείο Υγείας",
-        "url": "https://www.moh.gov.gr/articles/ministry/grafeio-typoy/press-releases/15038-egkainia-toy-neoy-tmhmatos-epeigontwn-peristatikwn-toy-g-n-a-laquo-o-eyaggelismos-raquo"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://www.moh.gov.gr/articles/ministry/grafeio-typoy/press-releases/15038-egkainia-toy-neoy-tmhmatos-epeigontwn-peristatikwn-toy-g-n-a-laquo-o-eyaggelismos-raquo"
+        "label": "Ενημέρωση 17 Δεκεμβρίου",
+        "value": "60 εκατ. ευρώ · ~80 ειδικοί επί τόπου"
       },
       "importance": "high",
-      "telegram": true
+      "telegram": false
     },
     {
-      "id": "ekab-erasmus-era-2026",
-      "image": {
-        "url": "https://www.ekab.gr/files/2026/11/3.jpg",
-        "alt": "Εκπαιδευόμενοι διασώστες ΕΚΑΒ σε πρακτική εκπαίδευση στη Γερμανία",
-        "caption": "Πρακτική εκπαίδευση διασωστών ΣΑΕΚ ΕΚΑΒ (Erasmus+ ERA). Φωτογραφία: ΕΚΑΒ · Πηγή: ΕΚΑΒ"
-      },
-      "topic": "Εκπαίδευση ΕΚΑΒ / ΚΕΚ",
-      "kind": "event",
-      "title": "Διασώστες ΣΑΕΚ ΕΚΑΒ σε εκπαίδευση στη Γερμανία με Erasmus+",
-      "text": "Εννέα εκπαιδευόμενοι διασώστες από Θεσσαλονίκη και Ηράκλειο εκπαιδεύτηκαν στο Ανόβερο σε προνοσοκομειακή φροντίδα, τραύμα, διάσωση και τηλεϊατρική, σύμφωνα με το {source}.",
-      "publishedAt": "2026-09-17",
-      "source": {
-        "name": "ΕΚΑΒ",
-        "url": "https://www.ekab.gr/files/2026/09/PRESS-RELEASE-ERASMUS.pdf"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://www.ekab.gr/files/2026/09/PRESS-RELEASE-ERASMUS.pdf"
-      },
-      "importance": "high",
-      "telegram": true,
-      "detail": {
-        "label": "Έργο ERA",
-        "value": "21 Σεπτεμβρίου – 2 Οκτωβρίου 2026, Ανόβερο"
-      }
-    },
-    {
-      "id": "aha-guidelines-2025",
-      "topic": "Οδηγίες AHA",
-      "kind": "protocol",
-      "title": "Οδηγίες AHA 2025: πνιγμονή, οπιοειδή και αλυσίδα επιβίωσης",
-      "text": "Η πρώτη πλήρης αναθεώρηση από το 2020 φέρνει νέα καθοδήγηση για πνιγμονή και ύποπτη υπερδοσολογία οπιοειδών και μία ενιαία αλυσίδα επιβίωσης, σύμφωνα με την {source}.",
-      "publishedAt": "2025-10-22",
-      "source": {
-        "name": "AHA",
-        "url": "https://newsroom.heart.org/news/updated-cpr-guidelines-tackle-choking-response-opioid-related-emergencies-and-a-revised-chain-of-survival"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://newsroom.heart.org/news/updated-cpr-guidelines-tackle-choking-response-opioid-related-emergencies-and-a-revised-chain-of-survival"
-      },
-      "importance": "high",
-      "telegram": true,
-      "detail": {
-        "label": "Αλλαγές",
-        "value": "5 χτυπήματα πλάτης + 5 κοιλιακές ωθήσεις στην πνιγμονή"
-      }
-    },
-    {
-      "id": "ema-farmakeftiki-nomothesia-2026",
-      "topic": "Φάρμακα",
-      "kind": "news",
-      "title": "EMA: νέα φαρμακευτική νομοθεσία ΕΕ, ισχυρότερα εργαλεία για ελλείψεις",
-      "text": "Η νομοθεσία εκσυγχρονίζει ανάπτυξη και έγκριση φαρμάκων, με ισχυρότερη πρόληψη ελλείψεων και κίνητρα κατά της μικροβιακής αντοχής, σύμφωνα με τον {source}.",
-      "publishedAt": "2026-12-03",
-      "source": {
-        "name": "EMA",
-        "url": "https://www.ema.europa.eu/en/news/ema-welcomes-publication-new-eu-pharmaceutical-legislation"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://www.ema.europa.eu/en/news/ema-welcomes-publication-new-eu-pharmaceutical-legislation"
-      },
-      "importance": "high",
-      "telegram": true
-    },
-    {
-      "id": "ecdc-prolipsi-gripi-2026",
-      "topic": "Επιδημίες / λοιμώξεις",
-      "kind": "news",
-      "title": "ECDC: μέτρα πρόληψης καθώς ανεβαίνει η γρίπη στην Ευρώπη",
-      "text": "Το {source} αναφέρει σταθερή άνοδο γρίπης στην ΕΕ/ΕΟΧ, αύξηση COVID-19 σε ορισμένες χώρες και άνοδο RSV σε μικρά παιδιά. Η επίπτωση σε νοσοκομεία παραμένει περιορισμένη.",
-      "publishedAt": "2026-12-14",
-      "source": {
-        "name": "ECDC",
-        "url": "https://www.ecdc.europa.eu/en/news-events/ecdc-urges-preventive-measures-flu-and-other-respiratory-viruses-spread-across-europe"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://www.ecdc.europa.eu/en/news-events/ecdc-urges-preventive-measures-flu-and-other-respiratory-viruses-spread-across-europe"
-      },
-      "importance": "high",
-      "telegram": true
-    },
-    {
-      "id": "who-tep-notia-oukrania-2026",
-      "topic": "Μαζικές απώλειες",
-      "kind": "news",
-      "title": "ΠΟΥ: νέο ΤΕΠ για 1,2 εκατ. ανθρώπους στη νότια Ουκρανία",
-      "text": "Με στήριξη του {source} χτίζεται νέο αρθρωτό Τμήμα Επειγόντων σε νοσοκομείο της περιοχής Μικολάιβ, για επείγουσα φροντίδα και τραύμα σε Μικολάιβ και Χερσώνα.",
-      "publishedAt": "2026-11-30",
-      "source": {
-        "name": "ΠΟΥ",
-        "url": "https://www.who.int/europe/news/item/30-11-2026-who-supports-emergency-services-for-1.2-million-people-in-southern-ukraine"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://www.who.int/europe/news/item/30-11-2026-who-supports-emergency-services-for-1.2-million-people-in-southern-ukraine"
-      },
-      "importance": "high",
-      "telegram": true
-    },
-    {
-      "id": "ifrc-ekrixi-serbia-2026",
-      "topic": "Μαζικές απώλειες",
-      "kind": "news",
-      "title": "Ερυθρός Σταυρός Σερβίας: ανταπόκριση σε έκρηξη στο Μπάριτς",
-      "text": "Ο Ερυθρός Σταυρός Σερβίας με στήριξη {source} δίνει πρώτες βοήθειες μετά την έκρηξη εργοστασίου εκρηκτικών, με πάνω από 1.772 τραυματίες και περίπου 6.000 εκκενώσεις.",
-      "publishedAt": "2026-12-13",
-      "source": {
-        "name": "IFRC",
-        "url": "https://www.ifrc.org/press-release/red-cross-serbia-responds-deadly-explosion-baric"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://www.ifrc.org/press-release/red-cross-serbia-responds-deadly-explosion-baric"
-      },
-      "importance": "high",
-      "telegram": true,
-      "detail": {
-        "label": "13 Δεκεμβρίου 2026",
-        "value": "70 εργαζόμενοι και εθελοντές στο πεδίο"
-      }
-    },
-    {
-      "id": "rcuk-bls-2025",
+      "id": "rcuk-cpqr-football-2026",
       "topic": "ΚΑΡΠΑ/ΑΕΑ",
-      "kind": "protocol",
-      "title": "RCUK 2025: κλήση αμέσως για κάθε άτομο χωρίς αντίδραση",
-      "text": "Οι οδηγίες βασικής υποστήριξης ζωής του {source} τονίζουν άμεση κλήση έκτακτης ανάγκης, έγκαιρες θωρακικές συμπιέσεις και χρήση ΑΕΑ από οποιονδήποτε.",
-      "publishedAt": "2025-10-27",
+      "kind": "news",
+      "title": "RCUK: κωδικός εκμάθησης CPR στη φανέλα γυναικείας ομάδας",
+      "text": "Το Resuscitation Council UK βάζει τον κωδικό CPQR στη φανέλα της γυναικείας ομάδας Middlesex FA· σκανάροντας, ο καθένας ανοίγει δωρεάν εκπαίδευση CPR. Στο Ηνωμένο Βασίλειο γίνονται πάνω από 40.000 εξωνοσοκομειακές ανακοπές τον χρόνο και επιβιώνει λιγότερος από 1 στους 10, σύμφωνα με το {source}.",
+      "publishedAt": "2026-12-16",
       "source": {
         "name": "Resuscitation Council UK",
-        "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-basic-life-support-guidelines"
+        "url": "https://www.resus.org.uk/about-us/news-and-events/resuscitation-council-uk-rcuk-and-middlesex-fa-team-bring-lifesaving-cpr"
       },
       "action": {
         "label": "Πάμε",
-        "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-basic-life-support-guidelines"
+        "url": "https://www.resus.org.uk/about-us/news-and-events/resuscitation-council-uk-rcuk-and-middlesex-fa-team-bring-lifesaving-cpr"
       },
-      "importance": "high",
-      "telegram": true
-    },
-    {
-      "id": "ema-mflusiva-2026",
-      "topic": "Φάρμακα",
-      "kind": "drug",
-      "title": "EMA: θετική γνώμη για mRNA εμβόλιο γρίπης άνω των 50",
-      "text": "Η επιτροπή CHMP του {source} συνέστησε άδεια για το mFlusiva, εμβόλιο mRNA για προστασία ατόμων 50 ετών και άνω από εποχική γρίπη.",
-      "publishedAt": "2026-12-10",
-      "source": {
-        "name": "EMA",
-        "url": "https://www.ema.europa.eu/en/news/meeting-highlights-committee-medicinal-products-human-use-chmp-7-10-december-2026"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://www.ema.europa.eu/en/news/meeting-highlights-committee-medicinal-products-human-use-chmp-7-10-december-2026"
-      },
-      "importance": "high",
-      "telegram": true
-    },
-    {
-      "id": "ng112-2026",
-      "image": {
-        "url": "content/enimerosi/images/ng112-2026.jpg",
-        "alt": "Επίσημη εικόνα Next Generation 112 με κινητό τηλέφωνο",
-        "caption": "Επίσημη εικόνα NG112. Φωτογραφία: Πολιτική Προστασία · Πηγή: Πολιτική Προστασία"
-      },
-      "topic": "166 / 112",
-      "kind": "news",
-      "title": "Next Generation 112: εκδήλωση για τις νέες δυνατότητες",
-      "text": "Παρουσιάστηκε το έργο αναβάθμισης του 112 από την {source}, με νέες τεχνολογίες για την Πολιτική Προστασία και την έκτακτη επικοινωνία.",
-      "publishedAt": "2026-10-05",
-      "source": {
-        "name": "Πολιτική Προστασία",
-        "url": "https://civilprotection.gov.gr/en/node/76185"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://civilprotection.gov.gr/en/node/76185"
-      },
-      "importance": "high",
-      "telegram": true
-    },
-    {
-      "id": "moh-asthenofora-larisa-2026",
-      "image": {
-        "url": "https://www.moh.gov.gr/photos/w_1200px/articles/202608/ekav2.webp",
-        "alt": "Ασθενοφόρο ΕΚΑΒ σε παραλαβή νέων ασθενοφόρων",
-        "caption": "Παραλαβή ασθενοφόρων ΕΚΑΒ. Φωτογραφία: Υπουργείο Υγείας · Πηγή: Υπουργείο Υγείας"
-      },
-      "topic": "Νέα ΕΚΑΒ",
-      "kind": "news",
-      "title": "Έξι νέα ασθενοφόρα παραδόθηκαν στο ΕΚΑΒ Λάρισας",
-      "text": "Στο ΕΚΑΒ Λάρισας παραδόθηκαν έξι νέα ασθενοφόρα, δωρεά της οικογένειας Κοντοπούλου, παρουσία ηγεσίας {source} και ΕΚΑΒ.",
-      "publishedAt": "2026-11-30",
-      "source": {
-        "name": "Υπουργείο Υγείας",
-        "url": "https://www.moh.gov.gr/articles/ministry/grafeio-typoy/press-releases/15009-shmeia-omilias-toy-ypoyrgoy-ygeias-adwni-gewrgiadh-sthn-paroysiash-toy-biblioy-toy-giwrgoy-soyrla-ston-bolo"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://www.moh.gov.gr/articles/ministry/grafeio-typoy/press-releases/15009-shmeia-omilias-toy-ypoyrgoy-ygeias-adwni-gewrgiadh-sthn-paroysiash-toy-biblioy-toy-giwrgoy-soyrla-ston-bolo"
-      },
-      "importance": "high",
-      "telegram": true,
       "detail": {
-        "label": "Πηγή",
-        "value": "Δελτίο Υπ. Υγείας 01/12/2026 · τελετή 30/11/2026"
-      }
-    },
-    {
-      "id": "ekab-era-oloklirosi-2026",
-      "image": {
-        "url": "https://www.ekab.gr/files/2026/11/1.jpg",
-        "alt": "Διασώστες ΕΚΑΒ σε εκπαίδευση στη Γερμανία στο πλαίσιο του έργου ERA",
-        "caption": "Εκπαίδευση διασωστών ΕΚΑΒ στη Γερμανία (ERA). Φωτογραφία: ΕΚΑΒ · Πηγή: ΕΚΑΒ"
-      },
-      "topic": "Εκπαίδευση ΕΚΑΒ / ΚΕΚ",
-      "kind": "event",
-      "title": "ΕΚΑΒ ERA: ολοκληρώθηκε η 1η εκπαίδευση διασωστών στη Γερμανία",
-      "text": "Εννέα σπουδαστές ΣΑΕΚ {source} και μία εκπαιδεύτρια ολοκλήρωσαν δεκαήμερη εκπαίδευση στο Αννόβερο, στο πλαίσιο Erasmus+ ERA.",
-      "publishedAt": "2026-10-29",
-      "source": {
-        "name": "ΕΚΑΒ",
-        "url": "https://www.ekab.gr/files/2026/10/ΔΕΛΤΙΟ-ΤΥΠΟΥ.pdf"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://www.ekab.gr/files/2026/10/ΔΕΛΤΙΟ-ΤΥΠΟΥ.pdf"
+        "label": "CPQR στη φανέλα",
+        "value": "Δωρεάν εκπαίδευση CPR για παίκτριες, φιλάθλους και κοινότητα"
       },
       "importance": "high",
       "telegram": true
     },
     {
-      "id": "eody-deltio-septemvrios-2026",
-      "image": {
-        "url": "content/enimerosi/images/eody-deltio-septemvrios-2026.jpg",
-        "alt": "Εργαστηριακή ανάλυση δειγμάτων για αναπνευστικές λοιμώξεις",
-        "caption": "Εργαστηριακή επιτήρηση αναπνευστικών λοιμώξεων. Φωτογραφία: ΕΟΔΥ · Πηγή: ΕΟΔΥ"
-      },
-      "topic": "ΕΟΔΥ",
+      "id": "who-toolkit-via-gynaikon-2026",
+      "topic": "Ψυχιατρικά επείγοντα",
       "kind": "news",
-      "title": "ΕΟΔΥ: εικόνα αναπνευστικών λοιμώξεων και εμβολιασμοί 2026–2027",
-      "text": "Το ενημερωτικό δελτίο {source} παρουσιάζει δεδομένα γρίπης, COVID-19 και RSV και συστάσεις εμβολιασμού για την περίοδο 2026–2027.",
-      "publishedAt": "2026-09-01",
+      "title": "ΠΟΥ Ευρώπης: εργαλειοθήκη για επαγγελματίες υγείας όταν ασθενής αποκαλύπτει βία",
+      "text": "Το Περιφερειακό Γραφείο Ευρώπης του ΠΟΥ παρουσίασε στις 16 Δεκεμβρίου 2026 εργαλειοθήκη για επαγγελματίες υγείας: πώς ρωτούν για βία, στηρίζουν επιζώντες και τους παραπέμπουν για περαιτέρω βοήθεια. Αφορά και επαγγελματίες πρώτης επαφής, σύμφωνα με τον {source}.",
+      "publishedAt": "2026-12-16",
       "source": {
-        "name": "ΕΟΔΥ",
-        "url": "https://eody.gov.gr/el/nea/enimerotika-deltia/enemerotiko-deltio-eody-septembrios-2026.html"
+        "name": "ΠΟΥ Ευρώπης",
+        "url": "https://www.who.int/europe/news/item/16-12-2026-what-do-you-do-when-a-patient-in-your-care-discloses-violence"
       },
       "action": {
         "label": "Πάμε",
-        "url": "https://eody.gov.gr/el/nea/enimerotika-deltia/enemerotiko-deltio-eody-septembrios-2026.html"
+        "url": "https://www.who.int/europe/news/item/16-12-2026-what-do-you-do-when-a-patient-in-your-care-discloses-violence"
       },
-      "importance": "high",
-      "telegram": true
+      "detail": {
+        "label": "Υλικό",
+        "value": "Καθοδήγηση βήμα προς βήμα και πόροι σε 11 γλώσσες"
+      },
+      "importance": "normal",
+      "telegram": false
     },
     {
-      "id": "asep-ekpaidefsi-ekab-2025",
-      "topic": "Πρώτες βοήθειες",
-      "kind": "event",
-      "title": "ΑΣΕΠ: εκπαίδευση εργαζομένων στο ΕΚΑΒ για επείγοντα",
-      "text": "Εξειδικευμένη εκπαίδευση προνοσοκομειακής αντιμετώπισης επειγόντων έγινε στο ΕΚΑΒ για εργαζομένους {source}, με διασώστες-εκπαιδευτές.",
-      "publishedAt": "2025-11-13",
+      "action": {
+        "label": "Πάμε",
+        "url": "https://info.asep.gr/node/80663"
+      },
+      "deadline": "2027-01-20",
+      "detail": {
+        "label": "Προθεσμία",
+        "value": "Αιτήσεις 30 Δεκεμβρίου 2026, 08:00 – 20 Ιανουαρίου 2027, 14:00 · ηλεκτρονικά στο ΑΣΕΠ"
+      },
+      "id": "asep-8k2026-amea-2026",
+      "importance": "high",
+      "kind": "news",
+      "pinReason": "deadline",
+      "publishedAt": "2026-12-16",
       "source": {
         "name": "ΑΣΕΠ",
-        "url": "https://info.asep.gr/node/77812"
+        "url": "https://info.asep.gr/node/80663"
       },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://info.asep.gr/node/77812"
-      },
-      "importance": "high",
-      "telegram": true
+      "telegram": false,
+      "text": "Εκδόθηκε η προκήρυξη 8Κ/2026 (ΦΕΚ 72/15.12.2026) για 1.111 θέσεις μόνιμου προσωπικού και ΙΔΑΧ στο Δημόσιο, αποκλειστικά για άτομα με αναπηρία τουλάχιστον 50% (ΠΕ 514, ΤΕ 302, ΔΕ 273, ΥΕ 22). Αιτήσεις ηλεκτρονικά, με πιστοποιητικό ΚΕΠΑ σε ισχύ, από Τετάρτη 30 Δεκεμβρίου 2026, 08:00 έως Τετάρτη 20 Ιανουαρίου 2027, 14:00 στο {source}.",
+      "title": "ΑΣΕΠ 8Κ/2026: 1.111 θέσεις για άτομα με αναπηρία 50% και άνω, αιτήσεις από 30 Δεκεμβρίου",
+      "topic": "Προσλήψεις / ΑΣΕΠ"
     },
     {
       "id": "ps-neos-archigos-2026",
@@ -829,73 +561,6 @@
       "telegram": true
     },
     {
-      "id": "nomos-5367-saek-praktiki-2026",
-      "topic": "Πρακτική άσκηση",
-      "kind": "announcement",
-      "title": "ΣΑΕΚ: έως 60 μήνες η πρακτική για καταρτιζόμενους ΑμεΑ",
-      "text": "Με τον νόμο 5367/2026 (ΦΕΚ 212/Α΄/11.12.2026) η προθεσμία ολοκλήρωσης πρακτικής άσκησης ΣΑΕΚ για καταρτιζόμενους ΑμεΑ παρατείνεται από 36 σε 60 μήνες. Οι καταρτιζόμενοι οπλίτες μπορούν να κάνουν πρακτική και κατά τη θητεία, σε φορείς του Υπουργείου Εθνικής Άμυνας, σύμφωνα με το {source}.",
-      "publishedAt": "2026-12-11",
-      "source": {
-        "name": "ΦΕΚ Α΄ 212/11.12.2026 · Εθνικό Τυπογραφείο",
-        "url": "https://search.et.gr/el/fek/?fekId=809827",
-        "pdf": "https://api.et.gr/apiFEK/1/2026/212/pdf"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://search.et.gr/el/fek/?fekId=809827"
-      },
-      "detail": {
-        "label": "Ν. 5367/2026 · ΦΕΚ 212/Α΄/11.12.2026",
-        "value": "Πρακτική ΣΑΕΚ: ΑμεΑ 36 → 60 μήνες · οπλίτες και κατά τη θητεία"
-      },
-      "importance": "high",
-      "telegram": true
-    },
-    {
-      "id": "eu-serbia-civil-protection-2026",
-      "topic": "Μαζικές απώλειες",
-      "kind": "news",
-      "title": "Σερβία: ενεργοποίηση Μηχανισμού Πολιτικής Προστασίας ΕΕ μετά την έκρηξη στο Μπάριτς",
-      "text": "Ενημέρωση 18/12: η ΕΕ κινητοποιεί 60 εκατ. ευρώ για καθαρισμό, αποκατάσταση υποδομών και στήριξη οικογενειών στο Μπάριτς, ανακοίνωσε η Πρόεδρος της Επιτροπής στις 17 Δεκεμβρίου 2026 στο Βελιγράδι. Περίπου 80 ειδικοί από Ιταλία, Ρουμανία και Σλοβενία ελέγχουν αέρα, έδαφος και νερό, σύμφωνα με την {source}.",
-      "publishedAt": "2026-12-16",
-      "source": {
-        "name": "Αντιπροσωπεία της ΕΕ στη Σερβία",
-        "url": "https://europa.rs/von-der-leyen-in-belgrade-eu-to-provide-e60-million-for-recovery-after-the-baric-tragedy/?lang=en"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://europa.rs/von-der-leyen-in-belgrade-eu-to-provide-e60-million-for-recovery-after-the-baric-tragedy/?lang=en"
-      },
-      "detail": {
-        "label": "Ενημέρωση 17 Δεκεμβρίου",
-        "value": "60 εκατ. ευρώ · ~80 ειδικοί επί τόπου"
-      },
-      "importance": "high",
-      "telegram": false
-    },
-    {
-      "id": "rcuk-cpqr-football-2026",
-      "topic": "ΚΑΡΠΑ/ΑΕΑ",
-      "kind": "news",
-      "title": "RCUK: κωδικός εκμάθησης CPR στη φανέλα γυναικείας ομάδας",
-      "text": "Το Resuscitation Council UK βάζει τον κωδικό CPQR στη φανέλα της γυναικείας ομάδας Middlesex FA· σκανάροντας, ο καθένας ανοίγει δωρεάν εκπαίδευση CPR. Στο Ηνωμένο Βασίλειο γίνονται πάνω από 40.000 εξωνοσοκομειακές ανακοπές τον χρόνο και επιβιώνει λιγότερος από 1 στους 10, σύμφωνα με το {source}.",
-      "publishedAt": "2026-12-16",
-      "source": {
-        "name": "Resuscitation Council UK",
-        "url": "https://www.resus.org.uk/about-us/news-and-events/resuscitation-council-uk-rcuk-and-middlesex-fa-team-bring-lifesaving-cpr"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://www.resus.org.uk/about-us/news-and-events/resuscitation-council-uk-rcuk-and-middlesex-fa-team-bring-lifesaving-cpr"
-      },
-      "detail": {
-        "label": "CPQR στη φανέλα",
-        "value": "Δωρεάν εκπαίδευση CPR για παίκτριες, φιλάθλους και κοινότητα"
-      },
-      "importance": "high",
-      "telegram": true
-    },
-    {
       "id": "who-horizonx-2026",
       "topic": "Μαζικές απώλειες",
       "kind": "news",
@@ -918,52 +583,66 @@
       "telegram": true
     },
     {
-      "id": "asep-5k2023-dikaiologitika-2026",
-      "topic": "Προσλήψεις / ΑΣΕΠ",
+      "id": "jiacra-v-2026",
+      "topic": "Επιδημίες / λοιμώξεις",
       "kind": "news",
-      "title": "ΑΣΕΠ 5Κ/2023: δικαιολογητικά ΔΕ έως 23 Δεκεμβρίου στις 14:00",
-      "text": "Το ΑΣΕΠ καλεί υποψηφίους ΔΕ της 5Κ/2023 που είναι στον πίνακα κλήσης να υποβάλουν ηλεκτρονικά δικαιολογητικά έως Τετάρτη 23 Δεκεμβρίου 2026, 14:00. Η 5Κ/2023 αφορά φορείς του Υπουργείου Υγείας, μεταξύ αυτών θέσεις ΔΕ Πληρωμάτων Ασθενοφόρων του ΕΚΑΒ. Ελέγξτε τον αριθμό μητρώου σας στον πίνακα της {source}· η εκπρόθεσμη υποβολή αποκλείει.",
-      "publishedAt": "2026-12-09",
+      "title": "JIACRA V: η μείωση αντιβιοτικών συνδέεται με χαμηλότερη αντοχή, η χρήση ξανανέβηκε",
+      "text": "ECDC, EFSA και EMA δημοσίευσαν στις 15 Δεκεμβρίου 2026 την έκθεση JIACRA V για αντιμικροβιακά και μικροβιακή αντοχή στην ΕΕ. Η κατανάλωση στα ζώα παραγωγής τροφίμων έπεσε 45% το 2015–2024, αλλά το 2022–2024 αυξήθηκε περίπου 6% σε ανθρώπους και ζώα. Οι φορείς ζητούν πρόληψη λοιμώξεων και υπεύθυνη συνταγογράφηση, σύμφωνα με το {source}.",
+      "publishedAt": "2026-12-15",
       "source": {
-        "name": "ΑΣΕΠ",
-        "url": "https://info.asep.gr/node/80600"
+        "name": "ECDC",
+        "url": "https://www.ecdc.europa.eu/en/news-events/multi-agency-report-emphasises-need-sustained-action-antimicrobial-use-tackle"
       },
       "action": {
         "label": "Πάμε",
-        "url": "https://info.asep.gr/node/80600"
+        "url": "https://www.ecdc.europa.eu/en/news-events/multi-agency-report-emphasises-need-sustained-action-antimicrobial-use-tackle"
       },
       "detail": {
-        "label": "Προθεσμία",
-        "value": "Τετάρτη 23 Δεκεμβρίου 2026, 14:00 · ηλεκτρονικά"
+        "label": "Δεδομένα",
+        "value": "2022–2024 · τάσεις 2014–2024 σε ΕΕ/ΕΟΧ"
       },
-      "importance": "high",
-      "telegram": true,
-      "pinReason": "deadline",
-      "deadline": "2026-12-23"
+      "importance": "normal",
+      "telegram": false
     },
     {
-      "id": "saek-stegastiko-dikaiologitika-2026",
-      "topic": "Μισθοδοσία / επιδόματα",
+      "id": "eof-centrum-kids-gummies-2026",
+      "topic": "Φάρμακα",
       "kind": "news",
-      "title": "Στεγαστικό επίδομα ΣΑΕΚ: δικαιολογητικά στη σχολή έως 21 Δεκεμβρίου",
-      "text": "Οι καταρτιζόμενοι δημόσιων ΣΑΕΚ με πρωτοκολλημένη αίτηση στεγαστικού επιδόματος 2025–2026 προσκομίζουν τα εκκρεμή δικαιολογητικά και την εκτυπωμένη αίτηση στη ΣΑΕΚ φοίτησής τους έως Δευτέρα 21 Δεκεμβρίου 2026. Οι ηλεκτρονικές αιτήσεις έχουν κλείσει· αίτηση χωρίς τα απαραίτητα δικαιολογητικά δεν αξιολογείται, σύμφωνα με το {source}.",
-      "publishedAt": "2026-12-11",
+      "title": "ΕΟΦ: απαγόρευση κυκλοφορίας για το CENTRUM KIDS GUMMIES φράουλα–βατόμουρο",
+      "text": "Με απόφαση της 15ης Δεκεμβρίου 2026 (αρ. πρωτ. 140952), ο {source} απαγορεύει την κυκλοφορία του συμπληρώματος διατροφής CENTRUM KIDS GUMMIES με γεύση φράουλα και βατόμουρο της Haleon Ελλάς, καθώς η γνωστοποίηση 11322/29-01-2024 κρίθηκε άκυρη. Η απαγόρευση αφορά το προϊόν με τη συγκεκριμένη γνωστοποίηση, ανεξαρτήτως παρτίδας.",
+      "publishedAt": "2026-12-15",
       "source": {
-        "name": "ΥΠΑΙΘΑ",
-        "url": "https://stegastiko.minedu.gov.gr"
+        "name": "ΕΟΦ",
+        "url": "https://www.eof.gr/en/%ce%b1%cf%80%ce%b1%ce%b3%cf%8c%cf%81%ce%b5%cf%85%cf%83%ce%b7-%ce%ba%cf%85%ce%ba%ce%bb%ce%bf%cf%86%ce%bf%cf%81%ce%af%ce%b1%cf%82-%cf%84%ce%bf%cf%85-%cf%80%cf%81%ce%bf%cf%8a%cf%8c%ce%bd%cf%84%ce%bf-5/"
       },
       "action": {
         "label": "Πάμε",
-        "url": "https://stegastiko.minedu.gov.gr"
+        "url": "https://www.eof.gr/en/%ce%b1%cf%80%ce%b1%ce%b3%cf%8c%cf%81%ce%b5%cf%85%cf%83%ce%b7-%ce%ba%cf%85%ce%ba%ce%bb%ce%bf%cf%86%ce%bf%cf%81%ce%af%ce%b1%cf%82-%cf%84%ce%bf%cf%80%cf%81%ce%bf%cf%8a%cf%8c%ce%bd%cf%84%ce%bf-5/"
       },
       "detail": {
-        "label": "Έως Δευτέρα 21 Δεκεμβρίου 2026",
-        "value": "Στη δημόσια ΣΑΕΚ φοίτησης, με εκτυπωμένη αίτηση"
+        "label": "Απόφαση 140952",
+        "value": "15 Δεκεμβρίου 2026 · γνωστοποίηση 11322/29-01-2024"
+      },
+      "importance": "normal",
+      "telegram": false
+    },
+    {
+      "id": "ecdc-prolipsi-gripi-2026",
+      "topic": "Επιδημίες / λοιμώξεις",
+      "kind": "news",
+      "title": "ECDC: μέτρα πρόληψης καθώς ανεβαίνει η γρίπη στην Ευρώπη",
+      "text": "Το {source} αναφέρει σταθερή άνοδο γρίπης στην ΕΕ/ΕΟΧ, αύξηση COVID-19 σε ορισμένες χώρες και άνοδο RSV σε μικρά παιδιά. Η επίπτωση σε νοσοκομεία παραμένει περιορισμένη.",
+      "publishedAt": "2026-12-14",
+      "source": {
+        "name": "ECDC",
+        "url": "https://www.ecdc.europa.eu/en/news-events/ecdc-urges-preventive-measures-flu-and-other-respiratory-viruses-spread-across-europe"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.ecdc.europa.eu/en/news-events/ecdc-urges-preventive-measures-flu-and-other-respiratory-viruses-spread-across-europe"
       },
       "importance": "high",
-      "telegram": true,
-      "pinReason": "deadline",
-      "deadline": "2026-12-21"
+      "telegram": true
     },
     {
       "id": "mypraktiki-saek-2026",
@@ -1012,160 +691,117 @@
       "pinReason": "deadline"
     },
     {
-      "id": "jiacra-v-2026",
+      "id": "ifrc-ekrixi-serbia-2026",
+      "topic": "Μαζικές απώλειες",
+      "kind": "news",
+      "title": "Ερυθρός Σταυρός Σερβίας: ανταπόκριση σε έκρηξη στο Μπάριτς",
+      "text": "Ο Ερυθρός Σταυρός Σερβίας με στήριξη {source} δίνει πρώτες βοήθειες μετά την έκρηξη εργοστασίου εκρηκτικών, με πάνω από 1.772 τραυματίες και περίπου 6.000 εκκενώσεις.",
+      "publishedAt": "2026-12-13",
+      "source": {
+        "name": "IFRC",
+        "url": "https://www.ifrc.org/press-release/red-cross-serbia-responds-deadly-explosion-baric"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.ifrc.org/press-release/red-cross-serbia-responds-deadly-explosion-baric"
+      },
+      "importance": "high",
+      "telegram": true,
+      "detail": {
+        "label": "13 Δεκεμβρίου 2026",
+        "value": "70 εργαζόμενοι και εθελοντές στο πεδίο"
+      }
+    },
+    {
+      "id": "ecdc-anapnefstikoi-ioi-2026-w49",
       "topic": "Επιδημίες / λοιμώξεις",
       "kind": "news",
-      "title": "JIACRA V: η μείωση αντιβιοτικών συνδέεται με χαμηλότερη αντοχή, η χρήση ξανανέβηκε",
-      "text": "ECDC, EFSA και EMA δημοσίευσαν στις 15 Δεκεμβρίου 2026 την έκθεση JIACRA V για αντιμικροβιακά και μικροβιακή αντοχή στην ΕΕ. Η κατανάλωση στα ζώα παραγωγής τροφίμων έπεσε 45% το 2015–2024, αλλά το 2022–2024 αυξήθηκε περίπου 6% σε ανθρώπους και ζώα. Οι φορείς ζητούν πρόληψη λοιμώξεων και υπεύθυνη συνταγογράφηση, σύμφωνα με το {source}.",
-      "publishedAt": "2026-12-15",
+      "title": "ECDC: άνοδος γρίπης και αναπνευστικών ιών στην Ευρώπη",
+      "text": "Η δραστηριότητα γρίπης ανεβαίνει στις περισσότερες χώρες ΕΕ/ΕΟΧ, η COVID-19 μένει αυξημένη και ο RSV αυξάνεται σταδιακά, κυρίως σε παιδιά 0–4 ετών, σύμφωνα με το {source}.",
+      "publishedAt": "2026-12-11",
       "source": {
         "name": "ECDC",
-        "url": "https://www.ecdc.europa.eu/en/news-events/multi-agency-report-emphasises-need-sustained-action-antimicrobial-use-tackle"
+        "url": "https://www.ecdc.europa.eu/en/publications-data/weekly-respiratory-virus-update-week-49-december-2026"
       },
       "action": {
         "label": "Πάμε",
-        "url": "https://www.ecdc.europa.eu/en/news-events/multi-agency-report-emphasises-need-sustained-action-antimicrobial-use-tackle"
+        "url": "https://www.ecdc.europa.eu/en/publications-data/weekly-respiratory-virus-update-week-49-december-2026"
       },
+      "importance": "high",
+      "telegram": true,
       "detail": {
-        "label": "Δεδομένα",
-        "value": "2022–2024 · τάσεις 2014–2024 σε ΕΕ/ΕΟΧ"
-      },
-      "importance": "normal",
-      "telegram": false
+        "label": "Εβδομάδα 49/2026",
+        "value": "Γρίπη ↑ · COVID-19 αυξημένη · RSV σταδιακή άνοδος"
+      }
     },
     {
-      "id": "who-toolkit-via-gynaikon-2026",
-      "topic": "Ψυχιατρικά επείγοντα",
+      "id": "who-trauma-kits-oukraia-2026",
+      "topic": "Μαζικές απώλειες",
       "kind": "news",
-      "title": "ΠΟΥ Ευρώπης: εργαλειοθήκη για επαγγελματίες υγείας όταν ασθενής αποκαλύπτει βία",
-      "text": "Το Περιφερειακό Γραφείο Ευρώπης του ΠΟΥ παρουσίασε στις 16 Δεκεμβρίου 2026 εργαλειοθήκη για επαγγελματίες υγείας: πώς ρωτούν για βία, στηρίζουν επιζώντες και τους παραπέμπουν για περαιτέρω βοήθεια. Αφορά και επαγγελματίες πρώτης επαφής, σύμφωνα με τον {source}.",
-      "publishedAt": "2026-12-16",
-      "source": {
-        "name": "ΠΟΥ Ευρώπης",
-        "url": "https://www.who.int/europe/news/item/16-12-2026-what-do-you-do-when-a-patient-in-your-care-discloses-violence"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://www.who.int/europe/news/item/16-12-2026-what-do-you-do-when-a-patient-in-your-care-discloses-violence"
-      },
-      "detail": {
-        "label": "Υλικό",
-        "value": "Καθοδήγηση βήμα προς βήμα και πόροι σε 11 γλώσσες"
-      },
-      "importance": "normal",
-      "telegram": false
-    },
-    {
-      "id": "who-ebola-kongo-2026",
-      "topic": "Επιδημίες / λοιμώξεις",
-      "kind": "news",
-      "title": "ΠΟΥ: 13.346 κρούσματα Έμπολα στη ΛΔ Κονγκό, θνητότητα 50%",
-      "text": "Έως τις 14 Δεκεμβρίου 2026 καταγράφηκαν 13.346 επιβεβαιωμένα κρούσματα Έμπολα Bundibugyo και 6.678 θάνατοι, με 3.760 αναρρώσεις, ανακοίνωσε ο {source} στις 17 Δεκεμβρίου. Η επιδημία παραμένει έκτακτη κατάσταση διεθνούς ενδιαφέροντος· έως τις 16 Δεκεμβρίου αναφέρθηκαν 138 επιθέσεις σε δομές υγείας.",
-      "publishedAt": "2026-12-17",
+      "title": "ΠΟΥ: πάνω από 1.100 κιτ τραύματος σε νοσοκομεία της Ουκρανίας",
+      "text": "Ο {source} παραδίδει κιτ τραύματος και επείγουσας χειρουργικής σε βασικές δομές υγείας, για περίθαλψη πάνω από 27.000 τραυματιών σε συμβάντα μαζικών απωλειών.",
+      "publishedAt": "2026-12-11",
       "source": {
         "name": "ΠΟΥ",
-        "url": "https://www.who.int/news/item/17-12-2026-who-director-general-returns-to-the-democratic-republic-of-the-congo-to-stress-need-for-peace-to-support-the-fight-against-ebola"
+        "url": "https://www.who.int/europe/news/item/11-12-2026-who-delivers-trauma-kits-to-support-hospitals-in-ukraine-amid-a-sharp-rise-in-civilian-casualties"
       },
       "action": {
         "label": "Πάμε",
-        "url": "https://www.who.int/news/item/17-12-2026-who-director-general-returns-to-the-democratic-republic-of-the-congo-to-stress-need-for-peace-to-support-the-fight-against-ebola"
-      },
-      "detail": {
-        "label": "Στοιχεία έως 14 Δεκεμβρίου",
-        "value": "13.346 κρούσματα · 6.678 θάνατοι · 3.760 αναρρώσεις"
-      },
-      "importance": "normal",
-      "telegram": false
-    },
-    {
-      "id": "eody-anapnefstikes-2026-w50",
-      "topic": "ΕΟΔΥ",
-      "kind": "news",
-      "title": "ΕΟΔΥ εβδομάδα 50: 455 εισαγωγές γρίπης, σημαντική άνοδος και στην COVID-19",
-      "text": "Στην έκθεση της 17ης Δεκεμβρίου 2026 για την εβδομάδα 50 (7–13 Δεκεμβρίου), ο {source} κατέγραψε 455 νέες εισαγωγές γρίπης έναντι 178, με 11 νέα σοβαρά κρούσματα σε ΜΕΘ και τέσσερις νέους θανάτους. Οι εισαγωγές COVID-19 έφτασαν τις 372 έναντι 265. Ο ΕΟΔΥ συστήνει εμβολιασμό σε όσους πληρούν τις προϋποθέσεις.",
-      "publishedAt": "2026-12-17",
-      "source": {
-        "name": "ΕΟΔΥ",
-        "url": "https://eody.gov.gr/images/%CE%95%CE%9A%CE%98%CE%95%CE%A3%CE%97_%CE%95%CE%9D%CE%99%CE%91%CE%99%CE%91%CE%A3_%CE%95%CE%A0%CE%99%CE%A4%CE%97%CE%A1%CE%97%CE%A3%CE%97%CE%A3_%CE%91%CE%9D%CE%91%CE%A0%CE%9D%CE%95%CE%A5%CE%A3%CE%A4%CE%99%CE%9A%CE%A9%CE%9D_%CE%99%CE%A9%CE%9D_WEEK_50_2026_copy.pdf"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://eody.gov.gr/images/%CE%95%CE%9A%CE%98%CE%95%CE%A3%CE%97_%CE%95%CE%9D%CE%99%CE%91%CE%99%CE%91%CE%A3_%CE%95%CE%A0%CE%99%CE%A4%CE%97%CE%A1%CE%97%CE%A3%CE%97%CE%A3_%CE%91%CE%9D%CE%91%CE%A0%CE%9D%CE%95%CE%A5%CE%A3%CE%A4%CE%99%CE%9A%CE%A9%CE%9D_%CE%99%CE%A9%CE%9D_WEEK_50_2026_copy.pdf"
-      },
-      "detail": {
-        "label": "Εβδομάδα 50/2026",
-        "value": "7–13 Δεκεμβρίου · σύνολο περιόδου: 41 ΜΕΘ, 12 θάνατοι γρίπης"
+        "url": "https://www.who.int/europe/news/item/11-12-2026-who-delivers-trauma-kits-to-support-hospitals-in-ukraine-amid-a-sharp-rise-in-civilian-casualties"
       },
       "importance": "high",
-      "telegram": false
-    },
-    {
-      "id": "eof-centrum-kids-gummies-2026",
-      "topic": "Φάρμακα",
-      "kind": "news",
-      "title": "ΕΟΦ: απαγόρευση κυκλοφορίας για το CENTRUM KIDS GUMMIES φράουλα–βατόμουρο",
-      "text": "Με απόφαση της 15ης Δεκεμβρίου 2026 (αρ. πρωτ. 140952), ο {source} απαγορεύει την κυκλοφορία του συμπληρώματος διατροφής CENTRUM KIDS GUMMIES με γεύση φράουλα και βατόμουρο της Haleon Ελλάς, καθώς η γνωστοποίηση 11322/29-01-2024 κρίθηκε άκυρη. Η απαγόρευση αφορά το προϊόν με τη συγκεκριμένη γνωστοποίηση, ανεξαρτήτως παρτίδας.",
-      "publishedAt": "2026-12-15",
-      "source": {
-        "name": "ΕΟΦ",
-        "url": "https://www.eof.gr/en/%ce%b1%cf%80%ce%b1%ce%b3%cf%8c%cf%81%ce%b5%cf%85%cf%83%ce%b7-%ce%ba%cf%85%ce%ba%ce%bb%ce%bf%cf%86%ce%bf%cf%81%ce%af%ce%b1%cf%82-%cf%84%ce%bf%cf%85-%cf%80%cf%81%ce%bf%cf%8a%cf%8c%ce%bd%cf%84%ce%bf-5/"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://www.eof.gr/en/%ce%b1%cf%80%ce%b1%ce%b3%cf%8c%cf%81%ce%b5%cf%85%cf%83%ce%b7-%ce%ba%cf%85%ce%ba%ce%bb%ce%bf%cf%86%ce%bf%cf%81%ce%af%ce%b1%cf%82-%cf%84%ce%bf%cf%80%cf%81%ce%bf%cf%8a%cf%8c%ce%bd%cf%84%ce%bf-5/"
-      },
+      "telegram": true,
       "detail": {
-        "label": "Απόφαση 140952",
-        "value": "15 Δεκεμβρίου 2026 · γνωστοποίηση 11322/29-01-2024"
-      },
-      "importance": "normal",
-      "telegram": false
+        "label": "Κιτ τραύματος",
+        "value": "Κάθε τυπικό κιτ στηρίζει 25 νοσηλευόμενους τραυματίες"
+      }
     },
     {
-      "action": {
-        "label": "Πάμε",
-        "url": "https://info.asep.gr/node/80663"
-      },
-      "deadline": "2027-01-20",
-      "detail": {
-        "label": "Προθεσμία",
-        "value": "Αιτήσεις 30 Δεκεμβρίου 2026, 08:00 – 20 Ιανουαρίου 2027, 14:00 · ηλεκτρονικά στο ΑΣΕΠ"
-      },
-      "id": "asep-8k2026-amea-2026",
-      "importance": "high",
-      "kind": "news",
-      "pinReason": "deadline",
-      "publishedAt": "2026-12-16",
-      "source": {
-        "name": "ΑΣΕΠ",
-        "url": "https://info.asep.gr/node/80663"
-      },
-      "telegram": false,
-      "text": "Εκδόθηκε η προκήρυξη 8Κ/2026 (ΦΕΚ 72/15.12.2026) για 1.111 θέσεις μόνιμου προσωπικού και ΙΔΑΧ στο Δημόσιο, αποκλειστικά για άτομα με αναπηρία τουλάχιστον 50% (ΠΕ 514, ΤΕ 302, ΔΕ 273, ΥΕ 22). Αιτήσεις ηλεκτρονικά, με πιστοποιητικό ΚΕΠΑ σε ισχύ, από Τετάρτη 30 Δεκεμβρίου 2026, 08:00 έως Τετάρτη 20 Ιανουαρίου 2027, 14:00 στο {source}.",
-      "title": "ΑΣΕΠ 8Κ/2026: 1.111 θέσεις για άτομα με αναπηρία 50% και άνω, αιτήσεις από 30 Δεκεμβρίου",
-      "topic": "Προσλήψεις / ΑΣΕΠ"
-    },
-    {
-      "id": "eopyy-otp-parapemptika-2027",
-      "topic": "Δικαιώματα ασθενή",
+      "id": "nomos-5367-saek-praktiki-2026",
+      "topic": "Πρακτική άσκηση",
       "kind": "announcement",
-      "title": "ΕΟΠΥΥ: κωδικός OTP στα παραπεμπτικά εξετάσεων από 11 Ιανουαρίου",
-      "text": "Από τις 11 Ιανουαρίου 2027, η εκτέλεση παραπεμπτικών για αξονική, μαγνητική, μαστογραφία, υπερηχογράφημα, σπινθηρογράφημα και PET/CT θα γίνεται με κωδικό μίας χρήσης στο πιστοποιημένο κινητό του δικαιούχου, ανακοίνωσε ο {source} στις 17 Δεκεμβρίου 2026. Πιστοποιήστε το κινητό σας μέσω άυλης συνταγογράφησης ή Φακέλου Ασφάλισης Υγείας.",
-      "publishedAt": "2026-12-17",
+      "title": "ΣΑΕΚ: έως 60 μήνες η πρακτική για καταρτιζόμενους ΑμεΑ",
+      "text": "Με τον νόμο 5367/2026 (ΦΕΚ 212/Α΄/11.12.2026) η προθεσμία ολοκλήρωσης πρακτικής άσκησης ΣΑΕΚ για καταρτιζόμενους ΑμεΑ παρατείνεται από 36 σε 60 μήνες. Οι καταρτιζόμενοι οπλίτες μπορούν να κάνουν πρακτική και κατά τη θητεία, σε φορείς του Υπουργείου Εθνικής Άμυνας, σύμφωνα με το {source}.",
+      "publishedAt": "2026-12-11",
       "source": {
-        "name": "ΕΟΠΥΥ",
-        "url": "https://www.eopyy.gov.gr/el/arthra/enimerosi-gia-tin-efarmogi-tis-diadikasias-taytopoiisis-dikaiouhon-meso-kodikou-otp-one-time-password-kata-tin-ektelesi-parapemptikon-diagnostikon-eksetaseon/"
+        "name": "ΦΕΚ Α΄ 212/11.12.2026 · Εθνικό Τυπογραφείο",
+        "url": "https://search.et.gr/el/fek/?fekId=809827",
+        "pdf": "https://api.et.gr/apiFEK/1/2026/212/pdf"
       },
       "action": {
         "label": "Πάμε",
-        "url": "https://www.eopyy.gov.gr/el/arthra/enimerosi-gia-tin-efarmogi-tis-diadikasias-taytopoiisis-dikaiouhon-meso-kodikou-otp-one-time-password-kata-tin-ektelesi-parapemptikon-diagnostikon-eksetaseon/"
+        "url": "https://search.et.gr/el/fek/?fekId=809827"
       },
       "detail": {
-        "label": "Έναρξη 11 Ιανουαρίου 2027",
-        "value": "CT · MRI · μαστογραφία · υπέρηχος · PET/CT"
+        "label": "Ν. 5367/2026 · ΦΕΚ 212/Α΄/11.12.2026",
+        "value": "Πρακτική ΣΑΕΚ: ΑμεΑ 36 → 60 μήνες · οπλίτες και κατά τη θητεία"
       },
       "importance": "high",
-      "telegram": false
+      "telegram": true
+    },
+    {
+      "id": "saek-stegastiko-dikaiologitika-2026",
+      "topic": "Μισθοδοσία / επιδόματα",
+      "kind": "news",
+      "title": "Στεγαστικό επίδομα ΣΑΕΚ: δικαιολογητικά στη σχολή έως 21 Δεκεμβρίου",
+      "text": "Οι καταρτιζόμενοι δημόσιων ΣΑΕΚ με πρωτοκολλημένη αίτηση στεγαστικού επιδόματος 2025–2026 προσκομίζουν τα εκκρεμή δικαιολογητικά και την εκτυπωμένη αίτηση στη ΣΑΕΚ φοίτησής τους έως Δευτέρα 21 Δεκεμβρίου 2026. Οι ηλεκτρονικές αιτήσεις έχουν κλείσει· αίτηση χωρίς τα απαραίτητα δικαιολογητικά δεν αξιολογείται, σύμφωνα με το {source}.",
+      "publishedAt": "2026-12-11",
+      "source": {
+        "name": "ΥΠΑΙΘΑ",
+        "url": "https://stegastiko.minedu.gov.gr"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://stegastiko.minedu.gov.gr"
+      },
+      "detail": {
+        "label": "Έως Δευτέρα 21 Δεκεμβρίου 2026",
+        "value": "Στη δημόσια ΣΑΕΚ φοίτησης, με εκτυπωμένη αίτηση"
+      },
+      "importance": "high",
+      "telegram": true,
+      "pinReason": "deadline",
+      "deadline": "2026-12-21"
     },
     {
       "id": "ema-tachymist-etripamil-2026",
@@ -1190,26 +826,444 @@
       "telegram": false
     },
     {
-      "id": "aade-strawbar-anaklisi-2026",
-      "topic": "Τοξικολογία / δηλητηριάσεις",
+      "id": "efka-vae-diasostes-2027",
+      "topic": "ΒΑΕ / συνταξιοδότηση",
       "kind": "news",
-      "title": "ΑΑΔΕ: νέα ανάκληση STRAWBAR λόγω μεθανόλης πάνω από το όριο",
-      "text": "Η {source} ανακάλεσε στις 17 Δεκεμβρίου 2026 τα αποστάγματα φράουλας STRAWBAR ORIGIN (παρτίδες 001, 004) και STRAWBAR PLATINUM (παρτίδες 001, 003), επειδή η μεθανόλη υπερβαίνει το ανώτατο όριο. Όσοι προμηθεύτηκαν τις συγκεκριμένες παρτίδες καλούνται να μην τις καταναλώσουν.",
-      "publishedAt": "2026-12-17",
+      "title": "Βαρέα και Ανθυγιεινά: αίτηση διασωστών και οδηγών ΕΚΑΒ έως 6 Ιανουαρίου 2027",
+      "text": "Οι υπηρετούντες οδηγοί και βοηθοί ασθενοφόρων–διασώστες του ΕΚΑΒ με συνταξιοδοτική προστασία Δημοσίου μπορούν να υπαχθούν προαιρετικά στα Βαρέα και Ανθυγιεινά με αίτηση στην εκκαθάριση μισθοδοσίας του φορέα τους έως τις 6 Ιανουαρίου 2027, σύμφωνα με το έγγραφο του {source} της 10ης Δεκεμβρίου. Η προθεσμία είναι αποκλειστική.",
+      "publishedAt": "2026-12-10",
       "source": {
-        "name": "ΑΑΔΕ",
-        "url": "https://www.aade.gr/deltia-typoy-anakoinoseis/deltio-typoy-17122026-0"
+        "name": "e-ΕΦΚΑ",
+        "url": "https://diavgeia.gov.gr/doc/ΕΩΑΨ46ΜΑΠΣ-Π3Β"
       },
       "action": {
         "label": "Πάμε",
-        "url": "https://www.aade.gr/deltia-typoy-anakoinoseis/deltio-typoy-17122026-0"
+        "url": "https://diavgeia.gov.gr/doc/ΕΩΑΨ46ΜΑΠΣ-Π3Β"
       },
       "detail": {
-        "label": "Ανάκληση 17 Δεκεμβρίου",
-        "value": "ORIGIN 001/004 · PLATINUM 001/003 · μην καταναλώνετε"
+        "label": "Αποκλειστική προθεσμία",
+        "value": "6 Ιανουαρίου 2027 · αίτηση στην εκκαθάριση μισθοδοσίας"
       },
       "importance": "high",
-      "telegram": false
+      "telegram": true,
+      "pinReason": "deadline",
+      "deadline": "2027-01-06"
+    },
+    {
+      "id": "eody-anapnefstikes-2026-w49",
+      "topic": "ΕΟΔΥ",
+      "kind": "news",
+      "title": "ΕΟΔΥ: η γρίπη πάνω από το επιδημικό κατώφλι, άνοδος εισαγωγών",
+      "text": "Την εβδομάδα 30/11–6/12/2026 καταγράφηκαν 173 νέες εισαγωγές γρίπης και 265 COVID-19. Η υποπαραλλαγή PJ.2.1 εντοπίστηκε σε 3 δείγματα, χωρίς στοιχεία βαρύτερης νόσησης, σύμφωνα με τον {source}.",
+      "publishedAt": "2026-12-10",
+      "expiresAt": "2026-12-17",
+      "source": {
+        "name": "ΕΟΔΥ",
+        "url": "https://eody.gov.gr/images/%CE%95%CE%9A%CE%98%CE%95%CE%A3%CE%97_%CE%95%CE%9D%CE%99%CE%91%CE%99%CE%91%CE%A3_%CE%95%CE%A0%CE%99%CE%A4%CE%97%CE%A1%CE%97%CE%A3%CE%97%CE%A3_%CE%91%CE%9D%CE%91%CE%A0%CE%9D%CE%95%CE%A5%CE%A3%CE%A4%CE%99%CE%9A%CE%A9%CE%9D_%CE%99%CE%A9%CE%9D_WEEK_49_2026.pdf"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://eody.gov.gr/images/%CE%95%CE%9A%CE%98%CE%95%CE%A3%CE%97_%CE%95%CE%9D%CE%99%CE%91%CE%99%CE%91%CE%A3_%CE%95%CE%A0%CE%99%CE%A4%CE%97%CE%A1%CE%97%CE%A3%CE%97%CE%A3_%CE%91%CE%9D%CE%91%CE%A0%CE%9D%CE%95%CE%A5%CE%A3%CE%A4%CE%99%CE%9A%CE%A9%CE%9D_%CE%99%CE%A9%CE%9D_WEEK_49_2026.pdf"
+      },
+      "detail": {
+        "label": "Εβδομάδα 49/2026",
+        "value": "173 εισαγωγές γρίπης · 265 COVID-19"
+      },
+      "importance": "high",
+      "telegram": true
+    },
+    {
+      "id": "moh-tep-eyaggelismos-2026",
+      "image": {
+        "url": "https://www.moh.gov.gr/photos/w_1200px/articles/202612/d3ae37_tep_evagelismos_10.12_1.jpg",
+        "alt": "Εγκαίνια του νέου Τμήματος Επειγόντων Περιστατικών του νοσοκομείου Ευαγγελισμός",
+        "caption": "Εγκαίνια νέου ΤΕΠ Ευαγγελισμού. Φωτογραφία: Υπουργείο Υγείας · Πηγή: Υπουργείο Υγείας"
+      },
+      "topic": "ΕΣΥ / νοσοκομεία",
+      "kind": "news",
+      "title": "Εγκαίνια νέου ΤΕΠ στον «Ευαγγελισμό»",
+      "text": "Το πλήρως ανακαινισμένο Τμήμα Επειγόντων Περιστατικών του Γ.Ν.Α. «Ο Ευαγγελισμός – Πολυκλινική» εγκαινιάστηκε στις 10 Δεκεμβρίου 2026, σύμφωνα με το {source}.",
+      "publishedAt": "2026-12-10",
+      "source": {
+        "name": "Υπουργείο Υγείας",
+        "url": "https://www.moh.gov.gr/articles/ministry/grafeio-typoy/press-releases/15038-egkainia-toy-neoy-tmhmatos-epeigontwn-peristatikwn-toy-g-n-a-laquo-o-eyaggelismos-raquo"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.moh.gov.gr/articles/ministry/grafeio-typoy/press-releases/15038-egkainia-toy-neoy-tmhmatos-epeigontwn-peristatikwn-toy-g-n-a-laquo-o-eyaggelismos-raquo"
+      },
+      "importance": "high",
+      "telegram": true
+    },
+    {
+      "id": "ema-mflusiva-2026",
+      "topic": "Φάρμακα",
+      "kind": "drug",
+      "title": "EMA: θετική γνώμη για mRNA εμβόλιο γρίπης άνω των 50",
+      "text": "Η επιτροπή CHMP του {source} συνέστησε άδεια για το mFlusiva, εμβόλιο mRNA για προστασία ατόμων 50 ετών και άνω από εποχική γρίπη.",
+      "publishedAt": "2026-12-10",
+      "source": {
+        "name": "EMA",
+        "url": "https://www.ema.europa.eu/en/news/meeting-highlights-committee-medicinal-products-human-use-chmp-7-10-december-2026"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.ema.europa.eu/en/news/meeting-highlights-committee-medicinal-products-human-use-chmp-7-10-december-2026"
+      },
+      "importance": "high",
+      "telegram": true
+    },
+    {
+      "id": "ekab-be-safe-2026",
+      "topic": "Εκδηλώσεις ΕΚΑΒ",
+      "kind": "event",
+      "title": "ΕΚΑΒ be S.A.F.E.: εβδομάδα Πρώτων Βοηθειών σε όλη τη χώρα",
+      "text": "Από 12 έως 19 Δεκεμβρίου 2026, πιστοποιημένοι εκπαιδευτές του ΕΚΑΒ εκπαιδεύουν πολίτες σε Πρώτες Βοήθειες, ΚΑΡΠΑ και χρήση ΑΕΑ. Το πρόγραμμα ανά περιοχή είναι στην ανακοίνωση του {source}.",
+      "publishedAt": "2026-12-09",
+      "eventStart": "2026-12-12",
+      "eventEnd": "2026-12-19",
+      "expiresAt": "2026-12-19",
+      "source": {
+        "name": "ΕΚΑΒ",
+        "url": "https://www.ekab.gr/deltiatipou/ekav-s-a-f-e-panellinia-evdomada-ekpaidefsis-prolipsis-2026-%f0%9f%9a%91/"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.ekab.gr/deltiatipou/ekav-s-a-f-e-panellinia-evdomada-ekpaidefsis-prolipsis-2026-%f0%9f%9a%91/"
+      },
+      "detail": {
+        "label": "Κρήτη 18–19 Δεκεμβρίου",
+        "value": "Ηράκλειο 18/12 · Χερσόνησος 19/12 09:00–14:00"
+      },
+      "importance": "high",
+      "pinReason": "event-7-days",
+      "image": {
+        "url": "https://www.ekab.gr/files/2026/12/7f75731e-42fc-8cb4-d4f7-fb80fa314740.png",
+        "alt": "Επίσημη αφίσα της Πανελλήνιας Εβδομάδας Εκπαίδευσης και Πρόληψης ΕΚΑΒ be S.A.F.E.",
+        "caption": "Επίσημη εικόνα καμπάνιας ΕΚΑΒ be S.A.F.E. · Πηγή: ΕΚΑΒ"
+      },
+      "telegram": true
+    },
+    {
+      "id": "asep-5k2023-dikaiologitika-2026",
+      "topic": "Προσλήψεις / ΑΣΕΠ",
+      "kind": "news",
+      "title": "ΑΣΕΠ 5Κ/2023: δικαιολογητικά ΔΕ έως 23 Δεκεμβρίου στις 14:00",
+      "text": "Το ΑΣΕΠ καλεί υποψηφίους ΔΕ της 5Κ/2023 που είναι στον πίνακα κλήσης να υποβάλουν ηλεκτρονικά δικαιολογητικά έως Τετάρτη 23 Δεκεμβρίου 2026, 14:00. Η 5Κ/2023 αφορά φορείς του Υπουργείου Υγείας, μεταξύ αυτών θέσεις ΔΕ Πληρωμάτων Ασθενοφόρων του ΕΚΑΒ. Ελέγξτε τον αριθμό μητρώου σας στον πίνακα της {source}· η εκπρόθεσμη υποβολή αποκλείει.",
+      "publishedAt": "2026-12-09",
+      "source": {
+        "name": "ΑΣΕΠ",
+        "url": "https://info.asep.gr/node/80600"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://info.asep.gr/node/80600"
+      },
+      "detail": {
+        "label": "Προθεσμία",
+        "value": "Τετάρτη 23 Δεκεμβρίου 2026, 14:00 · ηλεκτρονικά"
+      },
+      "importance": "high",
+      "telegram": true,
+      "pinReason": "deadline",
+      "deadline": "2026-12-23"
+    },
+    {
+      "id": "ema-farmakeftiki-nomothesia-2026",
+      "topic": "Φάρμακα",
+      "kind": "news",
+      "title": "EMA: νέα φαρμακευτική νομοθεσία ΕΕ, ισχυρότερα εργαλεία για ελλείψεις",
+      "text": "Η νομοθεσία εκσυγχρονίζει ανάπτυξη και έγκριση φαρμάκων, με ισχυρότερη πρόληψη ελλείψεων και κίνητρα κατά της μικροβιακής αντοχής, σύμφωνα με τον {source}.",
+      "publishedAt": "2026-12-03",
+      "source": {
+        "name": "EMA",
+        "url": "https://www.ema.europa.eu/en/news/ema-welcomes-publication-new-eu-pharmaceutical-legislation"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.ema.europa.eu/en/news/ema-welcomes-publication-new-eu-pharmaceutical-legislation"
+      },
+      "importance": "high",
+      "telegram": true
+    },
+    {
+      "id": "who-tep-notia-oukrania-2026",
+      "topic": "Μαζικές απώλειες",
+      "kind": "news",
+      "title": "ΠΟΥ: νέο ΤΕΠ για 1,2 εκατ. ανθρώπους στη νότια Ουκρανία",
+      "text": "Με στήριξη του {source} χτίζεται νέο αρθρωτό Τμήμα Επειγόντων σε νοσοκομείο της περιοχής Μικολάιβ, για επείγουσα φροντίδα και τραύμα σε Μικολάιβ και Χερσώνα.",
+      "publishedAt": "2026-11-30",
+      "source": {
+        "name": "ΠΟΥ",
+        "url": "https://www.who.int/europe/news/item/30-11-2026-who-supports-emergency-services-for-1.2-million-people-in-southern-ukraine"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.who.int/europe/news/item/30-11-2026-who-supports-emergency-services-for-1.2-million-people-in-southern-ukraine"
+      },
+      "importance": "high",
+      "telegram": true
+    },
+    {
+      "id": "moh-asthenofora-larisa-2026",
+      "image": {
+        "url": "https://www.moh.gov.gr/photos/w_1200px/articles/202608/ekav2.webp",
+        "alt": "Ασθενοφόρο ΕΚΑΒ σε παραλαβή νέων ασθενοφόρων",
+        "caption": "Παραλαβή ασθενοφόρων ΕΚΑΒ. Φωτογραφία: Υπουργείο Υγείας · Πηγή: Υπουργείο Υγείας"
+      },
+      "topic": "Νέα ΕΚΑΒ",
+      "kind": "news",
+      "title": "Έξι νέα ασθενοφόρα παραδόθηκαν στο ΕΚΑΒ Λάρισας",
+      "text": "Στο ΕΚΑΒ Λάρισας παραδόθηκαν έξι νέα ασθενοφόρα, δωρεά της οικογένειας Κοντοπούλου, παρουσία ηγεσίας {source} και ΕΚΑΒ.",
+      "publishedAt": "2026-11-30",
+      "source": {
+        "name": "Υπουργείο Υγείας",
+        "url": "https://www.moh.gov.gr/articles/ministry/grafeio-typoy/press-releases/15009-shmeia-omilias-toy-ypoyrgoy-ygeias-adwni-gewrgiadh-sthn-paroysiash-toy-biblioy-toy-giwrgoy-soyrla-ston-bolo"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.moh.gov.gr/articles/ministry/grafeio-typoy/press-releases/15009-shmeia-omilias-toy-ypoyrgoy-ygeias-adwni-gewrgiadh-sthn-paroysiash-toy-biblioy-toy-giwrgoy-soyrla-ston-bolo"
+      },
+      "importance": "high",
+      "telegram": true,
+      "detail": {
+        "label": "Πηγή",
+        "value": "Δελτίο Υπ. Υγείας 01/12/2026 · τελετή 30/11/2026"
+      }
+    },
+    {
+      "id": "ema-mounjaro-antisylliptika-2026",
+      "topic": "Φάρμακα",
+      "kind": "drug",
+      "title": "EMA: το Mounjaro μπορεί να μειώσει την αξιοπιστία του αντισυλληπτικού χαπιού",
+      "text": "Η επιτροπή CHMP του {source} υιοθέτησε επίσημη ενημέρωση: γυναίκες με αντισυλληπτικό χάπι που ξεκινούν Mounjaro (τιρζεπατίδη) προσθέτουν μέθοδο φραγμού για 4 εβδομάδες στην έναρξη και μετά από κάθε αύξηση δόσης, ή αλλάζουν σε μη στοματική μέθοδο. Η σύσταση είναι προληπτική, λόγω περιορισμένων δεδομένων.",
+      "publishedAt": "2026-11-13",
+      "source": {
+        "name": "EMA",
+        "url": "https://www.ema.europa.eu/en/news/meeting-highlights-committee-medicinal-products-human-use-chmp-9-12-november-2026"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.ema.europa.eu/en/news/meeting-highlights-committee-medicinal-products-human-use-chmp-9-12-november-2026"
+      },
+      "importance": "high",
+      "telegram": true
+    },
+    {
+      "id": "ilcor-costr-2026",
+      "topic": "ΚΑΡΠΑ/ΑΕΑ",
+      "kind": "news",
+      "title": "ILCOR 2026: νέα διεθνής συναίνεση για την αναζωογόνηση",
+      "text": "Η συναίνεση CoSTR 2026 κρατά τις βασικές συστάσεις ΚΑΡΠΑ (100–120 συμπιέσεις ανά λεπτό) και ορίζει αερισμό ενηλίκων: 2 εμφυσήσεις ανά 30 συμπιέσεις ή 10 αναπνοές ανά λεπτό, με όγκο που σηκώνει ορατά τον θώρακα, σύμφωνα με την {source}. Η θρομβόλυση ρουτίνας δεν συστήνεται· η ενδομυϊκή αδρεναλίνη μένει ερευνητική.",
+      "publishedAt": "2026-11-05",
+      "source": {
+        "name": "ILCOR",
+        "url": "https://professional.heart.org/en/science-news/2026-international-liaison-committee-on-resuscitation-consensus-on-science-with-treatment-recommenda/top-things-to-know"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://professional.heart.org/en/science-news/2026-international-liaison-committee-on-resuscitation-consensus-on-science-with-treatment-recommenda/top-things-to-know"
+      },
+      "importance": "high",
+      "telegram": true
+    },
+    {
+      "id": "ekab-era-oloklirosi-2026",
+      "image": {
+        "url": "https://www.ekab.gr/files/2026/11/1.jpg",
+        "alt": "Διασώστες ΕΚΑΒ σε εκπαίδευση στη Γερμανία στο πλαίσιο του έργου ERA",
+        "caption": "Εκπαίδευση διασωστών ΕΚΑΒ στη Γερμανία (ERA). Φωτογραφία: ΕΚΑΒ · Πηγή: ΕΚΑΒ"
+      },
+      "topic": "Εκπαίδευση ΕΚΑΒ / ΚΕΚ",
+      "kind": "event",
+      "title": "ΕΚΑΒ ERA: ολοκληρώθηκε η 1η εκπαίδευση διασωστών στη Γερμανία",
+      "text": "Εννέα σπουδαστές ΣΑΕΚ {source} και μία εκπαιδεύτρια ολοκλήρωσαν δεκαήμερη εκπαίδευση στο Αννόβερο, στο πλαίσιο Erasmus+ ERA.",
+      "publishedAt": "2026-10-29",
+      "source": {
+        "name": "ΕΚΑΒ",
+        "url": "https://www.ekab.gr/files/2026/10/ΔΕΛΤΙΟ-ΤΥΠΟΥ.pdf"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.ekab.gr/files/2026/10/ΔΕΛΤΙΟ-ΤΥΠΟΥ.pdf"
+      },
+      "importance": "high",
+      "telegram": true
+    },
+    {
+      "id": "ng112-2026",
+      "image": {
+        "url": "content/enimerosi/images/ng112-2026.jpg",
+        "alt": "Επίσημη εικόνα Next Generation 112 με κινητό τηλέφωνο",
+        "caption": "Επίσημη εικόνα NG112. Φωτογραφία: Πολιτική Προστασία · Πηγή: Πολιτική Προστασία"
+      },
+      "topic": "166 / 112",
+      "kind": "news",
+      "title": "Next Generation 112: εκδήλωση για τις νέες δυνατότητες",
+      "text": "Παρουσιάστηκε το έργο αναβάθμισης του 112 από την {source}, με νέες τεχνολογίες για την Πολιτική Προστασία και την έκτακτη επικοινωνία.",
+      "publishedAt": "2026-10-05",
+      "source": {
+        "name": "Πολιτική Προστασία",
+        "url": "https://civilprotection.gov.gr/en/node/76185"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://civilprotection.gov.gr/en/node/76185"
+      },
+      "importance": "high",
+      "telegram": true
+    },
+    {
+      "id": "ekab-erasmus-era-2026",
+      "image": {
+        "url": "https://www.ekab.gr/files/2026/11/3.jpg",
+        "alt": "Εκπαιδευόμενοι διασώστες ΕΚΑΒ σε πρακτική εκπαίδευση στη Γερμανία",
+        "caption": "Πρακτική εκπαίδευση διασωστών ΣΑΕΚ ΕΚΑΒ (Erasmus+ ERA). Φωτογραφία: ΕΚΑΒ · Πηγή: ΕΚΑΒ"
+      },
+      "topic": "Εκπαίδευση ΕΚΑΒ / ΚΕΚ",
+      "kind": "event",
+      "title": "Διασώστες ΣΑΕΚ ΕΚΑΒ σε εκπαίδευση στη Γερμανία με Erasmus+",
+      "text": "Εννέα εκπαιδευόμενοι διασώστες από Θεσσαλονίκη και Ηράκλειο εκπαιδεύτηκαν στο Ανόβερο σε προνοσοκομειακή φροντίδα, τραύμα, διάσωση και τηλεϊατρική, σύμφωνα με το {source}.",
+      "publishedAt": "2026-09-17",
+      "source": {
+        "name": "ΕΚΑΒ",
+        "url": "https://www.ekab.gr/files/2026/09/PRESS-RELEASE-ERASMUS.pdf"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.ekab.gr/files/2026/09/PRESS-RELEASE-ERASMUS.pdf"
+      },
+      "importance": "high",
+      "telegram": true,
+      "detail": {
+        "label": "Έργο ERA",
+        "value": "21 Σεπτεμβρίου – 2 Οκτωβρίου 2026, Ανόβερο"
+      }
+    },
+    {
+      "id": "eody-deltio-septemvrios-2026",
+      "image": {
+        "url": "content/enimerosi/images/eody-deltio-septemvrios-2026.jpg",
+        "alt": "Εργαστηριακή ανάλυση δειγμάτων για αναπνευστικές λοιμώξεις",
+        "caption": "Εργαστηριακή επιτήρηση αναπνευστικών λοιμώξεων. Φωτογραφία: ΕΟΔΥ · Πηγή: ΕΟΔΥ"
+      },
+      "topic": "ΕΟΔΥ",
+      "kind": "news",
+      "title": "ΕΟΔΥ: εικόνα αναπνευστικών λοιμώξεων και εμβολιασμοί 2026–2027",
+      "text": "Το ενημερωτικό δελτίο {source} παρουσιάζει δεδομένα γρίπης, COVID-19 και RSV και συστάσεις εμβολιασμού για την περίοδο 2026–2027.",
+      "publishedAt": "2026-09-01",
+      "source": {
+        "name": "ΕΟΔΥ",
+        "url": "https://eody.gov.gr/el/nea/enimerotika-deltia/enemerotiko-deltio-eody-septembrios-2026.html"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://eody.gov.gr/el/nea/enimerotika-deltia/enemerotiko-deltio-eody-septembrios-2026.html"
+      },
+      "importance": "high",
+      "telegram": true
+    },
+    {
+      "id": "asep-ekpaidefsi-ekab-2025",
+      "topic": "Πρώτες βοήθειες",
+      "kind": "event",
+      "title": "ΑΣΕΠ: εκπαίδευση εργαζομένων στο ΕΚΑΒ για επείγοντα",
+      "text": "Εξειδικευμένη εκπαίδευση προνοσοκομειακής αντιμετώπισης επειγόντων έγινε στο ΕΚΑΒ για εργαζομένους {source}, με διασώστες-εκπαιδευτές.",
+      "publishedAt": "2025-11-13",
+      "source": {
+        "name": "ΑΣΕΠ",
+        "url": "https://info.asep.gr/node/77812"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://info.asep.gr/node/77812"
+      },
+      "importance": "high",
+      "telegram": true
+    },
+    {
+      "id": "rcuk-bls-2025",
+      "topic": "ΚΑΡΠΑ/ΑΕΑ",
+      "kind": "protocol",
+      "title": "RCUK 2025: κλήση αμέσως για κάθε άτομο χωρίς αντίδραση",
+      "text": "Οι οδηγίες βασικής υποστήριξης ζωής του {source} τονίζουν άμεση κλήση έκτακτης ανάγκης, έγκαιρες θωρακικές συμπιέσεις και χρήση ΑΕΑ από οποιονδήποτε.",
+      "publishedAt": "2025-10-27",
+      "source": {
+        "name": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-basic-life-support-guidelines"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-basic-life-support-guidelines"
+      },
+      "importance": "high",
+      "telegram": true
+    },
+    {
+      "id": "erc-guidelines-2025",
+      "topic": "Οδηγίες ERC",
+      "kind": "protocol",
+      "title": "Οδηγίες ERC 2025: η τρέχουσα βάση για ΚΑΡΠΑ και ΑΕΑ",
+      "text": "Οι οδηγίες του {source} καλύπτουν βασική και εξειδικευμένη υποστήριξη ζωής, παιδιατρικά, ειδικές καταστάσεις, φροντίδα μετά την ανακοπή και Πρώτες Βοήθειες. Δες τα κεφάλαια στην επίσημη σελίδα.",
+      "publishedAt": "2025-10-22",
+      "source": {
+        "name": "ERC",
+        "url": "https://www.erc.edu/news/2025-erc-guidelines-is-released"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "protocols.html"
+      },
+      "detail": {
+        "label": "Κεφάλαια",
+        "value": "BLS, ALS, παιδιατρικά, μετά την ανακοπή, Πρώτες Βοήθειες"
+      },
+      "importance": "high",
+      "telegram": true
+    },
+    {
+      "id": "aha-guidelines-2025",
+      "topic": "Οδηγίες AHA",
+      "kind": "protocol",
+      "title": "Οδηγίες AHA 2025: πνιγμονή, οπιοειδή και αλυσίδα επιβίωσης",
+      "text": "Η πρώτη πλήρης αναθεώρηση από το 2020 φέρνει νέα καθοδήγηση για πνιγμονή και ύποπτη υπερδοσολογία οπιοειδών και μία ενιαία αλυσίδα επιβίωσης, σύμφωνα με την {source}.",
+      "publishedAt": "2025-10-22",
+      "source": {
+        "name": "AHA",
+        "url": "https://newsroom.heart.org/news/updated-cpr-guidelines-tackle-choking-response-opioid-related-emergencies-and-a-revised-chain-of-survival"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://newsroom.heart.org/news/updated-cpr-guidelines-tackle-choking-response-opioid-related-emergencies-and-a-revised-chain-of-survival"
+      },
+      "importance": "high",
+      "telegram": true,
+      "detail": {
+        "label": "Αλλαγές",
+        "value": "5 χτυπήματα πλάτης + 5 κοιλιακές ωθήσεις στην πνιγμονή"
+      }
+    },
+    {
+      "id": "eoppep-odigoi-katartisis-diasostis",
+      "topic": "ΕΟΠΠΕΠ θεωρία",
+      "kind": "announcement",
+      "title": "Οδηγός Κατάρτισης για Διασώστη – Πλήρωμα Ασθενοφόρου",
+      "text": "Στους 130 νέους Οδηγούς Κατάρτισης του {source} περιλαμβάνεται η ειδικότητα «Διασώστης – Πλήρωμα Ασθενοφόρου». Χρήσιμο σημείο αναφοράς για ύλη και πιστοποίηση.",
+      "publishedAt": "2025-04-14",
+      "source": {
+        "name": "ΕΟΠΠΕΠ",
+        "url": "https://www.eoppep.gr/exetaseis-pistopoiisi/apofoitoi-saek-sek/odigoi-katartisis/"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "eoppep.html"
+      },
+      "detail": {
+        "label": "Ειδικότητα",
+        "value": "Διασώστης – Πλήρωμα Ασθενοφόρου, στους 130 οδηγούς"
+      },
+      "importance": "high",
+      "telegram": true
     }
   ]
 }

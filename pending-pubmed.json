@@ -1,8 +1,66 @@
 {
   "schema_version": 1,
-  "checked_at": "2026-12-18T08:17:52.932Z",
+  "checked_at": "2026-12-19T07:56:34.599Z",
   "scope": "ATLA internal pending review, never live learner content",
   "items": [
+    {
+      "id": "pubmed-43203027",
+      "pmid": "43203027",
+      "title": "Can the Brazilian Population Recognize Stroke and Act Promptly? A Systematic Review with Meta-Analysis of Observational Studies.",
+      "published_at": "2026",
+      "journal": "Arquivos brasileiros de cardiologia",
+      "doi": "10.36660/abc.20260170",
+      "publication_types": [
+        "Journal Article",
+        "Systematic Review",
+        "Meta-Analysis"
+      ],
+      "provenance": "NCBI-PubMed-summary-metadata-not-article-endorsement",
+      "source_quality": "unassessed",
+      "independent_review": "required",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/43203027/",
+      "topic_ids": [
+        "prehospital",
+        "stroke-neurology"
+      ],
+      "first_detected": "2026-12-19T07:56:34.599Z",
+      "last_detected": "2026-12-19T07:56:34.599Z",
+      "status": "pending-review",
+      "integrity_checked": "metadata-only-not-retraction-database-verified",
+      "content_imported": false,
+      "clinical_approval": false,
+      "atla_ai_retrieval_enabled": false,
+      "note": "Bibliographic discovery only. Check full text, methods, license and clinical relevance before manual acceptance."
+    },
+    {
+      "id": "pubmed-43199233",
+      "pmid": "43199233",
+      "title": "[Guideline for emergency management of traumatic brain injury in severe cold and low-temperature environments (2026 edition)].",
+      "published_at": "2026 Dec 22",
+      "journal": "Zhonghua yi xue za zhi",
+      "doi": "10.3760/cma.j.cn112137-20260716-01776",
+      "publication_types": [
+        "Journal Article",
+        "English Abstract",
+        "Practice Guideline"
+      ],
+      "provenance": "NCBI-PubMed-summary-metadata-not-article-endorsement",
+      "source_quality": "unassessed",
+      "independent_review": "required",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/43199233/",
+      "topic_ids": [
+        "prehospital",
+        "trauma"
+      ],
+      "first_detected": "2026-12-19T07:56:34.599Z",
+      "last_detected": "2026-12-19T07:56:34.599Z",
+      "status": "pending-review",
+      "integrity_checked": "metadata-only-not-retraction-database-verified",
+      "content_imported": false,
+      "clinical_approval": false,
+      "atla_ai_retrieval_enabled": false,
+      "note": "Bibliographic discovery only. Check full text, methods, license and clinical relevance before manual acceptance."
+    },
     {
       "id": "pubmed-43193926",
       "pmid": "43193926",
@@ -22,7 +80,7 @@
         "prehospital"
       ],
       "first_detected": "2026-12-18T08:17:52.932Z",
-      "last_detected": "2026-12-18T08:17:52.932Z",
+      "last_detected": "2026-12-19T07:56:34.599Z",
       "status": "pending-review",
       "integrity_checked": "metadata-only-not-retraction-database-verified",
       "content_imported": false,
@@ -50,7 +108,7 @@
         "medication-safety"
       ],
       "first_detected": "2026-12-18T08:17:52.932Z",
-      "last_detected": "2026-12-18T08:17:52.932Z",
+      "last_detected": "2026-12-19T07:56:34.599Z",
       "status": "pending-review",
       "integrity_checked": "metadata-only-not-retraction-database-verified",
       "content_imported": false,
@@ -77,7 +135,7 @@
         "sepsis-shock"
       ],
       "first_detected": "2026-12-14T17:28:00.886Z",
-      "last_detected": "2026-12-18T08:17:52.932Z",
+      "last_detected": "2026-12-19T07:56:34.599Z",
       "status": "pending-review",
       "integrity_checked": "metadata-only-not-retraction-database-verified",
       "content_imported": false,
@@ -105,7 +163,7 @@
         "trauma"
       ],
       "first_detected": "2026-12-10T16:54:09.442Z",
-      "last_detected": "2026-12-18T08:17:52.932Z",
+      "last_detected": "2026-12-19T07:56:34.599Z",
       "status": "pending-review",
       "integrity_checked": "metadata-only-not-retraction-database-verified",
       "content_imported": false,
@@ -134,7 +192,7 @@
         "trauma"
       ],
       "first_detected": "2026-12-10T16:54:09.442Z",
-      "last_detected": "2026-12-18T08:17:52.932Z",
+      "last_detected": "2026-12-19T07:56:34.599Z",
       "status": "pending-review",
       "integrity_checked": "metadata-only-not-retraction-database-verified",
       "content_imported": false,
@@ -161,7 +219,7 @@
         "stroke-neurology"
       ],
       "first_detected": "2026-12-10T16:54:09.442Z",
-      "last_detected": "2026-12-18T08:17:52.932Z",
+      "last_detected": "2026-12-19T07:56:34.599Z",
       "status": "pending-review",
       "integrity_checked": "metadata-only-not-retraction-database-verified",
       "content_imported": false,
@@ -188,7 +246,7 @@
         "prehospital"
       ],
       "first_detected": "2026-12-10T16:54:09.442Z",
-      "last_detected": "2026-12-18T08:17:52.932Z",
+      "last_detected": "2026-12-19T07:56:34.599Z",
       "status": "pending-review",
       "integrity_checked": "metadata-only-not-retraction-database-verified",
       "content_imported": false,
@@ -216,7 +274,7 @@
         "resuscitation"
       ],
       "first_detected": "2026-12-04T20:01:26.467Z",
-      "last_detected": "2026-12-18T08:17:52.932Z",
+      "last_detected": "2026-12-19T07:56:34.599Z",
       "status": "pending-review",
       "integrity_checked": "metadata-only-not-retraction-database-verified",
       "content_imported": false,
@@ -244,7 +302,7 @@
         "resuscitation"
       ],
       "first_detected": "2026-12-15T21:43:37.204Z",
-      "last_detected": "2026-12-18T08:17:52.932Z",
+      "last_detected": "2026-12-19T07:56:34.599Z",
       "status": "pending-review",
       "integrity_checked": "metadata-only-not-retraction-database-verified",
       "content_imported": false,
@@ -271,7 +329,7 @@
         "sepsis-shock"
       ],
       "first_detected": "2026-12-04T20:01:26.467Z",
-      "last_detected": "2026-12-18T08:17:52.932Z",
+      "last_detected": "2026-12-19T07:56:34.599Z",
       "status": "pending-review",
       "integrity_checked": "metadata-only-not-retraction-database-verified",
       "content_imported": false,
@@ -298,7 +356,7 @@
         "prehospital"
       ],
       "first_detected": "2026-12-04T20:01:26.467Z",
-      "last_detected": "2026-12-18T08:17:52.932Z",
+      "last_detected": "2026-12-19T07:56:34.599Z",
       "status": "pending-review",
       "integrity_checked": "metadata-only-not-retraction-database-verified",
       "content_imported": false,
@@ -325,7 +383,7 @@
         "prehospital"
       ],
       "first_detected": "2026-12-11T18:13:24.580Z",
-      "last_detected": "2026-12-18T08:17:52.932Z",
+      "last_detected": "2026-12-19T07:56:34.599Z",
       "status": "pending-review",
       "integrity_checked": "metadata-only-not-retraction-database-verified",
       "content_imported": false,
@@ -353,7 +411,7 @@
         "simulation-training"
       ],
       "first_detected": "2026-12-04T20:01:26.467Z",
-      "last_detected": "2026-12-18T08:17:52.932Z",
+      "last_detected": "2026-12-19T07:56:34.599Z",
       "status": "pending-review",
       "integrity_checked": "metadata-only-not-retraction-database-verified",
       "content_imported": false,
@@ -380,7 +438,7 @@
         "prehospital"
       ],
       "first_detected": "2026-12-04T20:01:26.467Z",
-      "last_detected": "2026-12-18T08:17:52.932Z",
+      "last_detected": "2026-12-19T07:56:34.599Z",
       "status": "pending-review",
       "integrity_checked": "metadata-only-not-retraction-database-verified",
       "content_imported": false,
@@ -409,7 +467,7 @@
         "trauma"
       ],
       "first_detected": "2026-12-04T20:01:26.467Z",
-      "last_detected": "2026-12-18T08:17:52.932Z",
+      "last_detected": "2026-12-19T07:56:34.599Z",
       "status": "pending-review",
       "integrity_checked": "metadata-only-not-retraction-database-verified",
       "content_imported": false,
@@ -436,7 +494,7 @@
         "cardiac-emergency"
       ],
       "first_detected": "2026-12-04T20:01:26.467Z",
-      "last_detected": "2026-12-18T08:17:52.932Z",
+      "last_detected": "2026-12-19T07:56:34.599Z",
       "status": "pending-review",
       "integrity_checked": "metadata-only-not-retraction-database-verified",
       "content_imported": false,
@@ -465,7 +523,7 @@
         "prehospital"
       ],
       "first_detected": "2026-12-04T20:01:26.467Z",
-      "last_detected": "2026-12-18T08:17:52.932Z",
+      "last_detected": "2026-12-19T07:56:34.599Z",
       "status": "pending-review",
       "integrity_checked": "metadata-only-not-retraction-database-verified",
       "content_imported": false,
@@ -492,7 +550,7 @@
         "prehospital"
       ],
       "first_detected": "2026-12-04T20:01:26.467Z",
-      "last_detected": "2026-12-18T08:17:52.932Z",
+      "last_detected": "2026-12-19T07:56:34.599Z",
       "status": "pending-review",
       "integrity_checked": "metadata-only-not-retraction-database-verified",
       "content_imported": false,
@@ -519,7 +577,7 @@
         "prehospital"
       ],
       "first_detected": "2026-12-04T20:01:26.467Z",
-      "last_detected": "2026-12-18T08:17:52.932Z",
+      "last_detected": "2026-12-19T07:56:34.599Z",
       "status": "pending-review",
       "integrity_checked": "metadata-only-not-retraction-database-verified",
       "content_imported": false,
@@ -548,7 +606,7 @@
         "stroke-neurology"
       ],
       "first_detected": "2026-12-04T20:01:26.467Z",
-      "last_detected": "2026-12-18T08:17:52.932Z",
+      "last_detected": "2026-12-19T07:56:34.599Z",
       "status": "pending-review",
       "integrity_checked": "metadata-only-not-retraction-database-verified",
       "content_imported": false,
@@ -575,7 +633,7 @@
         "prehospital"
       ],
       "first_detected": "2026-12-04T20:01:26.467Z",
-      "last_detected": "2026-12-18T08:17:52.932Z",
+      "last_detected": "2026-12-19T07:56:34.599Z",
       "status": "pending-review",
       "integrity_checked": "metadata-only-not-retraction-database-verified",
       "content_imported": false,
@@ -603,7 +661,7 @@
         "prehospital"
       ],
       "first_detected": "2026-12-04T20:01:26.467Z",
-      "last_detected": "2026-12-18T08:17:52.932Z",
+      "last_detected": "2026-12-19T07:56:34.599Z",
       "status": "pending-review",
       "integrity_checked": "metadata-only-not-retraction-database-verified",
       "content_imported": false,
@@ -631,7 +689,7 @@
         "stroke-neurology"
       ],
       "first_detected": "2026-12-04T20:01:26.467Z",
-      "last_detected": "2026-12-18T08:17:52.932Z",
+      "last_detected": "2026-12-19T07:56:34.599Z",
       "status": "pending-review",
       "integrity_checked": "metadata-only-not-retraction-database-verified",
       "content_imported": false,
@@ -659,7 +717,7 @@
         "trauma"
       ],
       "first_detected": "2026-11-06T14:08:09.874Z",
-      "last_detected": "2026-12-18T08:17:52.932Z",
+      "last_detected": "2026-12-19T07:56:34.599Z",
       "status": "pending-review",
       "integrity_checked": "metadata-only-not-retraction-database-verified",
       "content_imported": false,
@@ -687,7 +745,7 @@
         "pediatric-emergency"
       ],
       "first_detected": "2026-11-06T09:24:19.664Z",
-      "last_detected": "2026-12-18T08:17:52.932Z",
+      "last_detected": "2026-12-19T07:56:34.599Z",
       "status": "pending-review",
       "integrity_checked": "metadata-only-not-retraction-database-verified",
       "content_imported": false,
@@ -715,7 +773,7 @@
         "simulation-training"
       ],
       "first_detected": "2026-11-04T09:19:11.623Z",
-      "last_detected": "2026-12-18T08:17:52.932Z",
+      "last_detected": "2026-12-19T07:56:34.599Z",
       "status": "pending-review",
       "integrity_checked": "metadata-only-not-retraction-database-verified",
       "content_imported": false,
@@ -742,7 +800,7 @@
         "prehospital"
       ],
       "first_detected": "2026-11-02T09:28:46.857Z",
-      "last_detected": "2026-12-18T08:17:52.932Z",
+      "last_detected": "2026-12-19T07:56:34.599Z",
       "status": "pending-review",
       "integrity_checked": "metadata-only-not-retraction-database-verified",
       "content_imported": false,
@@ -770,7 +828,7 @@
         "trauma"
       ],
       "first_detected": "2026-11-02T09:28:46.857Z",
-      "last_detected": "2026-12-18T08:17:52.932Z",
+      "last_detected": "2026-12-19T07:56:34.599Z",
       "status": "pending-review",
       "integrity_checked": "metadata-only-not-retraction-database-verified",
       "content_imported": false,
@@ -798,7 +856,7 @@
         "trauma"
       ],
       "first_detected": "2026-11-02T09:28:46.857Z",
-      "last_detected": "2026-12-18T08:17:52.932Z",
+      "last_detected": "2026-12-19T07:56:34.599Z",
       "status": "pending-review",
       "integrity_checked": "metadata-only-not-retraction-database-verified",
       "content_imported": false,
@@ -826,7 +884,7 @@
         "simulation-training"
       ],
       "first_detected": "2026-11-02T09:28:46.857Z",
-      "last_detected": "2026-12-18T08:17:52.932Z",
+      "last_detected": "2026-12-19T07:56:34.599Z",
       "status": "pending-review",
       "integrity_checked": "metadata-only-not-retraction-database-verified",
       "content_imported": false,
@@ -853,7 +911,7 @@
         "resuscitation"
       ],
       "first_detected": "2026-11-02T09:28:46.857Z",
-      "last_detected": "2026-12-18T08:17:52.932Z",
+      "last_detected": "2026-12-19T07:56:34.599Z",
       "status": "pending-review",
       "integrity_checked": "metadata-only-not-retraction-database-verified",
       "content_imported": false,
@@ -882,7 +940,7 @@
         "prehospital"
       ],
       "first_detected": "2026-11-02T09:28:46.857Z",
-      "last_detected": "2026-12-18T08:17:52.932Z",
+      "last_detected": "2026-12-19T07:56:34.599Z",
       "status": "pending-review",
       "integrity_checked": "metadata-only-not-retraction-database-verified",
       "content_imported": false,
@@ -909,7 +967,7 @@
         "prehospital"
       ],
       "first_detected": "2026-11-02T09:28:46.857Z",
-      "last_detected": "2026-12-18T08:17:52.932Z",
+      "last_detected": "2026-12-19T07:56:34.599Z",
       "status": "pending-review",
       "integrity_checked": "metadata-only-not-retraction-database-verified",
       "content_imported": false,
@@ -937,7 +995,7 @@
         "pediatric-emergency"
       ],
       "first_detected": "2026-11-02T09:28:46.857Z",
-      "last_detected": "2026-12-18T08:17:52.932Z",
+      "last_detected": "2026-12-19T07:56:34.599Z",
       "status": "pending-review",
       "integrity_checked": "metadata-only-not-retraction-database-verified",
       "content_imported": false,
@@ -965,7 +1023,7 @@
         "prehospital"
       ],
       "first_detected": "2026-11-02T09:28:46.857Z",
-      "last_detected": "2026-12-18T08:17:52.932Z",
+      "last_detected": "2026-12-19T07:56:34.599Z",
       "status": "pending-review",
       "integrity_checked": "metadata-only-not-retraction-database-verified",
       "content_imported": false,
@@ -993,7 +1051,7 @@
         "prehospital"
       ],
       "first_detected": "2026-11-02T09:28:46.857Z",
-      "last_detected": "2026-12-18T08:17:52.932Z",
+      "last_detected": "2026-12-19T07:56:34.599Z",
       "status": "pending-review",
       "integrity_checked": "metadata-only-not-retraction-database-verified",
       "content_imported": false,
@@ -1021,7 +1079,7 @@
         "resuscitation"
       ],
       "first_detected": "2026-11-02T09:28:46.857Z",
-      "last_detected": "2026-12-18T08:17:52.932Z",
+      "last_detected": "2026-12-19T07:56:34.599Z",
       "status": "pending-review",
       "integrity_checked": "metadata-only-not-retraction-database-verified",
       "content_imported": false,
@@ -1049,7 +1107,7 @@
         "prehospital"
       ],
       "first_detected": "2026-11-09T09:53:18.521Z",
-      "last_detected": "2026-12-18T08:17:52.932Z",
+      "last_detected": "2026-12-19T07:56:34.599Z",
       "status": "pending-review",
       "integrity_checked": "metadata-only-not-retraction-database-verified",
       "content_imported": false,
@@ -1076,7 +1134,7 @@
         "prehospital"
       ],
       "first_detected": "2026-11-02T09:28:46.857Z",
-      "last_detected": "2026-12-18T08:17:52.932Z",
+      "last_detected": "2026-12-19T07:56:34.599Z",
       "status": "pending-review",
       "integrity_checked": "metadata-only-not-retraction-database-verified",
       "content_imported": false,
@@ -1106,7 +1164,7 @@
         "trauma"
       ],
       "first_detected": "2026-11-04T09:19:11.623Z",
-      "last_detected": "2026-12-18T08:17:52.932Z",
+      "last_detected": "2026-12-19T07:56:34.599Z",
       "status": "pending-review",
       "integrity_checked": "metadata-only-not-retraction-database-verified",
       "content_imported": false,
@@ -1134,7 +1192,7 @@
         "resuscitation"
       ],
       "first_detected": "2026-11-02T09:28:46.857Z",
-      "last_detected": "2026-12-18T08:17:52.932Z",
+      "last_detected": "2026-12-19T07:56:34.599Z",
       "status": "pending-review",
       "integrity_checked": "metadata-only-not-retraction-database-verified",
       "content_imported": false,
@@ -1161,7 +1219,7 @@
         "stroke-neurology"
       ],
       "first_detected": "2026-11-02T09:28:46.857Z",
-      "last_detected": "2026-12-18T08:17:52.932Z",
+      "last_detected": "2026-12-19T07:56:34.599Z",
       "status": "pending-review",
       "integrity_checked": "metadata-only-not-retraction-database-verified",
       "content_imported": false,
@@ -1189,7 +1247,7 @@
         "pediatric-emergency"
       ],
       "first_detected": "2026-11-02T09:28:46.857Z",
-      "last_detected": "2026-12-18T08:17:52.932Z",
+      "last_detected": "2026-12-19T07:56:34.599Z",
       "status": "pending-review",
       "integrity_checked": "metadata-only-not-retraction-database-verified",
       "content_imported": false,

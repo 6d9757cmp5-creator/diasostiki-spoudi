@@ -1,0 +1,19 @@
+{
+  "name": "ekab-spoudi-hetzner-guard",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-22",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  // Secrets HCLOUD_TOKEN and TELEGRAM_BOT_TOKEN live in Cloudflare only. Dashboard values are kept on deploy.
+  "keep_vars": true,
+  "triggers": { "crons": ["*/15 * * * *"] },
+  "durable_objects": { "bindings": [{ "name": "GUARD", "class_name": "GuardState" }] },
+  "migrations": [{ "tag": "guard-v1", "new_sqlite_classes": ["GuardState"] }],
+  "vars": {
+    // Remaining credit in euro when the guard is first deployed, and the promo expiry (ISO date; empty until the owner checks it).
+    "CREDIT_EUR": "20",
+    "PROMO_EXPIRES": "",
+    "VAT_RATE": "0.24",
+    "GUARD_CHAT_ID": ""
+  }
+}

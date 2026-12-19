@@ -3,15 +3,6 @@
   "transitionDay": "2026-12-18",
   "queue": [
     {
-      "key": "enimerosi:saek-stegastiko-dikaiologitika-2026",
-      "topic": "enimerosi",
-      "kind": "enimerosi",
-      "refId": "saek-stegastiko-dikaiologitika-2026",
-      "day": "2026-12-18",
-      "priority": 0,
-      "enqueuedAt": "2026-12-18T13:46:57.773Z"
-    },
-    {
       "key": "enimerosi:asep-5k2023-dikaiologitika-2026",
       "topic": "enimerosi",
       "kind": "enimerosi",
@@ -265,15 +256,15 @@
       "messageId": 192,
       "slotKey": null,
       "seeded": true
-    }
-  ],
-  "reservations": [
+    },
     {
       "key": "enimerosi:saek-stegastiko-dikaiologitika-2026",
-      "slotKey": "2026-12-19 09:30",
-      "reservedAt": "2026-12-19T07:31:13.720Z",
-      "attemptId": "enimerosi:saek-stegastiko-dikaiologitika-2026@2026-12-19 09:30"
+      "topic": "enimerosi",
+      "sentAt": "2026-12-19T07:31:16.086Z",
+      "messageId": 202,
+      "slotKey": "2026-12-19 09:30"
     }
   ],
+  "reservations": [],
   "dropped": []
 }

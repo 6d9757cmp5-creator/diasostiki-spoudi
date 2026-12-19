@@ -354,6 +354,9 @@ export function mergeNotifyStates(local, remote) {
   for (const entry of local.sent) {
     const existing = sent.get(entry.key);
     if (!existing || (existing.messageId == null && entry.messageId != null)) sent.set(entry.key, entry);
+    else if (existing.channelMessageId == null && entry.channelMessageId != null) {
+      sent.set(entry.key, { ...existing, channelMessageId: entry.channelMessageId });
+    }
   }
   const dropped = byKey(remote.dropped);
   for (const entry of local.dropped) if (!dropped.has(entry.key)) dropped.set(entry.key, entry);

@@ -136,6 +136,10 @@
     "ype7-kritis-prosklisi-iatron-2026": {
       "sentAt": "2026-12-19T13:31:12.832Z",
       "messageId": 209
+    },
+    "eak-cisco-firewall-2026": {
+      "sentAt": "2026-12-19T14:31:41.858Z",
+      "messageId": 210
     }
   },
   "digestSlots": [

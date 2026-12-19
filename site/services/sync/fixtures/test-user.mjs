@@ -1,0 +1,31 @@
+/**
+ * Test user (step 0.2): one fictional learner used by every later step that must prove "no progress lost".
+ * Finished chapter (course 05 / 3), half-finished chapter (course 06 / 1: last position saved, not marked read),
+ * question answers with repeats and reader notes, activity time, a PDF position, a SAEK exam history, a study plan,
+ * a pending offline write and two devices' conflicting entries. All data is synthetic.
+ */
+export const TEST_USER_ID='test-user-0001';
+const device=(n)=>('a'.repeat(31)+n).slice(-32);
+export const DEVICE_A=device('a'),DEVICE_B=device('b');
+export const STORAGE=Object.freeze({
+ 'ekab.saek.read.v1.05.3':'1',
+ 'ekab.saek.read.v1.05.4':'1',
+ 'ekab.saek.lastchapter.06':'1',
+ 'ekab.saek.lastchapter.05':'4',
+ 'ekab.study.resume.v1':JSON.stringify({course:'06',chapter:1,at:1766160000000}),
+ 'ekab.placement.v1':JSON.stringify({next:{href:'saek-course-05.html#lesson-3'}}),
+ 'ekab.pdf.page.testdoc-1':'7',
+ 'ekab.theme.v1':'dark',
+ ['ekab.activity.v1.'+DEVICE_A+'.saek.study']:'1800',
+ ['ekab.activity.v1.'+DEVICE_A+'.eoppep.exam']:'600',
+ 'ekab-eoppep-official-v15':JSON.stringify({
+  'EOP-A-001':{seen:3,weak:1,selfCorrect:2,selfAttempts:3,streak:2,draft:'',reviewHistory:[1766000000000,1766100000000],nextReviewAt:1766500000000,readerNotes:'Σημείωση δοκιμαστικού χρήστη.'},
+  'EOP-B-010':{seen:1,weak:1,selfCorrect:0,selfAttempts:1,streak:0,draft:'μισή απάντηση',sosNotes:'Επανάληψη την Παρασκευή.'}
+ }),
+ 'ekab.saek.exams.v1':JSON.stringify({history:{'SAEK-001':{a:2,c:1}},runs:[]})
+});
+/** Two devices wrote the same key while apart: the merge must keep both devices' learning. */
+export const CONFLICT={key:'t:'+DEVICE_A+':saek:study',a:{v:1800,clock:{[DEVICE_A]:3},at:1766200000000,writer:DEVICE_A},b:{v:2400,clock:{[DEVICE_B]:2},at:1766300000000,writer:DEVICE_B}};
+/** A write made offline and not yet uploaded. */
+export const PENDING_OFFLINE={key:'r:05:5',value:'1',at:1766400000000};
+export function seed(storage){for(const [k,v] of Object.entries(STORAGE))storage.setItem(k,v);return storage}

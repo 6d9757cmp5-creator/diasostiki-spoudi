@@ -363,7 +363,7 @@ async function playIntro(cid,name){
 function introButton(cid,name){
  const b=document.createElement('button');b.type='button';b.className='b-intro';
  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Εισαγωγή';
- b.setAttribute('aria-label','Εισαγωγικό βίντεο: '+name);
+ b.setAttribute('aria-label','Εισαγωγή, εισαγωγικό βίντεο: '+name);
  b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();void playIntro(cid,name)});
  return b;
 }

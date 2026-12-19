@@ -129,7 +129,7 @@
 :root[data-theme="dark"] .a3-pop,
 :root[data-theme="dark"] .a3-card { background: #1c1c1e; border-color: rgba(255, 255, 255, .06); box-shadow: none; }
 :root[data-theme="dark"] .a3-btn { background: rgba(118, 118, 128, .24); color: #f5f5f7; }
-:root[data-theme="dark"] .a3-btn.a3-on { background: #0a84ff; color: #fff; }
+:root[data-theme="dark"] .a3-btn.a3-on { background: #0071e3; color: #fff; }
 :root[data-theme="dark"] .a3-card h3,
 :root[data-theme="dark"] .a3-card h4,
 :root[data-theme="dark"] .a3-in,
@@ -141,7 +141,7 @@
 :root[data-theme="dark"] .a3-links span,
 :root[data-theme="dark"] .a3-hint { color: #98989d; }
 :root[data-theme="dark"] .a3-e-flow { border-top-color: #0a84ff; }
-:root[data-theme="dark"] .a3-active { background: #0a84ff; }
+:root[data-theme="dark"] .a3-active { background: #0071e3; }
 :root[data-theme="dark"] .a3-sum { background: #1c1c1e; border-color: rgba(255, 255, 255, .06); box-shadow: none; }
 :root[data-theme="dark"] .a3-sum p,
 :root[data-theme="dark"] .a3-pick { color: #f5f5f7; }
@@ -165,7 +165,7 @@
     :root:not([data-theme="light"]) .a3-pop,
   :root:not([data-theme="light"]) .a3-card { background: #1c1c1e; border-color: rgba(255, 255, 255, .06); box-shadow: none; }
   :root:not([data-theme="light"]) .a3-btn { background: rgba(118, 118, 128, .24); color: #f5f5f7; }
-  :root:not([data-theme="light"]) .a3-btn.a3-on { background: #0a84ff; color: #fff; }
+  :root:not([data-theme="light"]) .a3-btn.a3-on { background: #0071e3; color: #fff; }
   :root:not([data-theme="light"]) .a3-card h3,
   :root:not([data-theme="light"]) .a3-card h4,
   :root:not([data-theme="light"]) .a3-in,
@@ -177,7 +177,7 @@
   :root:not([data-theme="light"]) .a3-links span,
   :root:not([data-theme="light"]) .a3-hint { color: #98989d; }
   :root:not([data-theme="light"]) .a3-e-flow { border-top-color: #0a84ff; }
-  :root:not([data-theme="light"]) .a3-active { background: #0a84ff; }
+  :root:not([data-theme="light"]) .a3-active { background: #0071e3; }
 }
 
 @media (max-width: 640px) {

@@ -21,7 +21,7 @@ html.b-legacy main>section.sim-page .alg-flow{max-width:760px}
 :root[data-theme="dark"] .alg-seg{background:rgba(118,118,128,.24)}
 :root[data-theme="dark"] .alg-seg button{color:#f5f5f7}
 :root[data-theme="dark"] .alg-seg button[aria-selected=true]{background:#636366;box-shadow:none}
-:root[data-theme="dark"] .alg-n{background:#0a84ff}
+:root[data-theme="dark"] .alg-n{background:#0071e3}
 :root[data-theme="dark"] .alg-card{background:#1c1c1e;border-color:rgba(255,255,255,.06);box-shadow:none}
 :root[data-theme="dark"] :is(.alg-card b,.alg-card p){color:#f5f5f7}
 :root[data-theme="dark"] :is(.alg-card .alg-warn,.alg-sub,.alg-src){color:#98989d}
@@ -31,7 +31,7 @@ html.b-legacy main>section.sim-page .alg-flow{max-width:760px}
  :root:not([data-theme="light"]) .alg-seg{background:rgba(118,118,128,.24)}
  :root:not([data-theme="light"]) .alg-seg button{color:#f5f5f7}
  :root:not([data-theme="light"]) .alg-seg button[aria-selected=true]{background:#636366;box-shadow:none}
- :root:not([data-theme="light"]) .alg-n{background:#0a84ff}
+ :root:not([data-theme="light"]) .alg-n{background:#0071e3}
  :root:not([data-theme="light"]) .alg-card{background:#1c1c1e;border-color:rgba(255,255,255,.06);box-shadow:none}
  :root:not([data-theme="light"]) :is(.alg-card b,.alg-card p){color:#f5f5f7}
  :root:not([data-theme="light"]) :is(.alg-card .alg-warn,.alg-sub,.alg-src){color:#98989d}

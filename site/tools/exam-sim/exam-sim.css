@@ -39,7 +39,7 @@
 :root[data-theme="dark"] :is(.sim-top,.sim-lbl,.sim-wait,.sim-grade small){color:#98989d}
 :root[data-theme="dark"] :is(.sim-2,.sim-seg,.sim-nums button.done){background:rgba(118,118,128,.24)}
 :root[data-theme="dark"] .sim-seg button[aria-checked="true"]{background:#636366}
-:root[data-theme="dark"] .sim-1{background:#0a84ff}
+:root[data-theme="dark"] .sim-1{background:#0071e3}
 :root[data-theme="dark"] .sim-nums button[aria-current="true"]{border-color:#0a84ff;color:#0a84ff}
 :root[data-theme="dark"] .sim-ref summary{color:#0a84ff}
 @media (prefers-color-scheme:dark){
@@ -49,7 +49,7 @@
  :root:not([data-theme="light"]) :is(.sim-top,.sim-lbl,.sim-wait,.sim-grade small){color:#98989d}
  :root:not([data-theme="light"]) :is(.sim-2,.sim-seg,.sim-nums button.done){background:rgba(118,118,128,.24)}
  :root:not([data-theme="light"]) .sim-seg button[aria-checked="true"]{background:#636366}
- :root:not([data-theme="light"]) .sim-1{background:#0a84ff}
+ :root:not([data-theme="light"]) .sim-1{background:#0071e3}
  :root:not([data-theme="light"]) .sim-nums button[aria-current="true"]{border-color:#0a84ff;color:#0a84ff}
  :root:not([data-theme="light"]) .sim-ref summary{color:#0a84ff}
 }
@@ -74,10 +74,10 @@ html.b-legacy .sim-seg button[aria-checked="true"]{background:#fff!important;box
 html.b-legacy main>section.sim-page{background:none!important;border:0!important;box-shadow:none!important;padding:0 16px!important}
 html.b-legacy .sim-actions button.sim-1{background:#0071e3!important;color:#fff!important;box-shadow:none!important}
 html.b-legacy .sim-actions button.sim-2{background:rgba(118,118,128,.12)!important;color:#1d1d1f!important;box-shadow:none!important}
-:root[data-theme="dark"] .sim-actions button.sim-1{background:#0a84ff!important}
+:root[data-theme="dark"] .sim-actions button.sim-1{background:#0071e3!important}
 :root[data-theme="dark"] .sim-actions button.sim-2{background:rgba(118,118,128,.24)!important;color:#f5f5f7!important}
 @media (prefers-color-scheme:dark){
- :root:not([data-theme="light"]) .sim-actions button.sim-1{background:#0a84ff!important}
+ :root:not([data-theme="light"]) .sim-actions button.sim-1{background:#0071e3!important}
  :root:not([data-theme="light"]) .sim-actions button.sim-2{background:rgba(118,118,128,.24)!important;color:#f5f5f7!important}
 }
 @media (prefers-reduced-motion:reduce){.sim-actions button{transition:none}}

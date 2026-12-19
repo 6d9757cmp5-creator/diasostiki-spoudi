@@ -45,7 +45,7 @@
   if(!all)lastSemester=index;
   tabs.forEach((tab,i)=>{const selected=!all&&i===index;tab.setAttribute('aria-pressed',String(selected))});
   panels.forEach((panel,i)=>{panel.hidden=!all&&i!==index});
-  if(allButton){allButton.setAttribute('aria-pressed',String(all));allButton.setAttribute('aria-label',all?'Επιστροφή στο επιλεγμένο εξάμηνο':'Προβολή και των 20 μαθημάτων')}
+  if(allButton){allButton.setAttribute('aria-pressed',String(all));allButton.setAttribute('aria-label',all?'Επιστροφή στο επιλεγμένο εξάμηνο':'20 μαθήματα: προβολή όλων')}
   if(lists)lists.dataset.view=all?'all':'semester';
   if(help)help.textContent=all?'Εμφανίζονται και τα 20 μαθήματα, ομαδοποιημένα ανά εξάμηνο.':'Επίλεξε εξάμηνο και άνοιξε το μάθημά σου.';
   if(saveSelection)try{localStorage.setItem(KEY,String(index))}catch{}

@@ -34,11 +34,11 @@ function paintTrust(pass, request=fetch, schedule=setTimeout, cancel=clearTimeou
    if(closed)return;
    if(runs.every(r=>r.status==='completed'&&r.conclusion==='success')){set('passed','Πέρασαν οι έλεγχοι');return;}
    if(runs.some(r=>r.status==='completed'&&r.conclusion!=='success')){set('failed','Δεν πέρασαν όλοι');return;}
-   set('pending','Οι έλεγχοι GitHub τρέχουν…');
+   set('pending','Οι έλεγχοι τρέχουν…');
    if(attempt<5)timer=schedule(refresh,60000);
-  }catch{if(!closed)set('unknown','Το GitHub δεν απάντησε');}
+  }catch{if(!closed)set('unknown','Δεν απάντησε ο έλεγχος');}
  }
- set('loading','Έλεγχος από GitHub…');
+ set('loading','Έλεγχος…');
  void refresh();
  return ()=>{closed=true;if(timer!==undefined)cancel(timer);};
 }

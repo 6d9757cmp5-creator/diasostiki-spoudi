@@ -3,15 +3,6 @@
   "transitionDay": "2026-12-18",
   "queue": [
     {
-      "key": "enimerosi:eusem-ebeem-part-a-2027",
-      "topic": "enimerosi",
-      "kind": "enimerosi",
-      "refId": "eusem-ebeem-part-a-2027",
-      "day": "2026-12-19",
-      "priority": 0,
-      "enqueuedAt": "2026-12-19T05:51:20.510Z"
-    },
-    {
       "key": "enimerosi:ype7-kritis-prosklisi-iatron-2026",
       "topic": "enimerosi",
       "kind": "enimerosi",
@@ -269,15 +260,15 @@
       "messageId": 206,
       "slotKey": "2026-12-19 13:30",
       "channelMessageId": 12
-    }
-  ],
-  "reservations": [
+    },
     {
       "key": "enimerosi:eusem-ebeem-part-a-2027",
-      "slotKey": "2026-12-19 14:30",
-      "reservedAt": "2026-12-19T12:30:32.264Z",
-      "attemptId": "enimerosi:eusem-ebeem-part-a-2027@2026-12-19 14:30"
+      "topic": "enimerosi",
+      "sentAt": "2026-12-19T12:30:34.464Z",
+      "messageId": 207,
+      "slotKey": "2026-12-19 14:30"
     }
   ],
+  "reservations": [],
   "dropped": []
 }

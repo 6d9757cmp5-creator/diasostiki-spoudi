@@ -1,0 +1,52 @@
+/**
+ * Shared entry from SAEK chapters into the practice labs: vital signs and handover. (Pharmacology already has its own «Φάρμακα στο κεφάλαιο» box in shell.js.)
+ * (The ECG lab has its own curated list in ecg-links.mjs.) One table, one panel, one rule:
+ * a link only opens the lab. It writes no progress, score or note; results stay where each lab keeps them.
+ * Curated against the chapter titles (2026-12-19); only places whose subject the lab really teaches.
+ */
+const VITALS={lab:'Εργαστήριο ζωτικών σημείων',href:'mentor-vitals.html#vs-topics-heading',title:'Εξάσκηση στα ζωτικά σημεία',
+ note:'Μέτρηση και ερμηνεία πάνω σε εκπαιδευτικό monitor με συνθετικά δεδομένα.'};
+const HANDOVER={lab:'Εργαστήριο παράδοσης ασθενή',href:'mentor-handover.html',title:'Εξάσκηση στην παράδοση ασθενή',
+ note:'Συνθετικό περιστατικό και σωστή καταγραφή και παράδοση.'};
+export const SAEK_LABS=Object.freeze({
+ 'saek-course-05.html#lesson-3':[VITALS],'saek-course-05.html#lesson-11':[VITALS],
+ 'saek-course-06.html#lesson-1':[VITALS],'saek-course-17.html#lesson-7':[VITALS],
+ 'saek-course-03.html#lesson-9':[HANDOVER],'saek-course-06.html#lesson-10':[HANDOVER],
+ 'saek-course-18.html#lesson-12':[HANDOVER],'saek-course-19.html#lesson-3':[HANDOVER],
+ 'saek-course-19.html#lesson-12':[HANDOVER],'saek-course-20.html#lesson-7':[HANDOVER]
+});
+function style(doc){
+ if(doc.getElementById('lab-lesson-links-style'))return;
+ const s=doc.createElement('style');s.id='lab-lesson-links-style';
+ s.textContent='.lab-lesson-links{margin:14px 0;padding:12px 14px;border:1px solid #b1d1b9;border-radius:12px;background:#f3f8f4;color:#1e3d26}'+
+  '.lab-lesson-links-title{margin:0 0 8px;font-weight:800}.lab-lesson-links a{display:block;padding:9px 0;min-height:44px;box-sizing:border-box;color:#276036;text-decoration:none}'+
+  '.lab-lesson-links a strong{display:block}.lab-lesson-links a small{display:block;color:#425f4a;font-size:.8rem}'+
+  'html[data-theme="dark"] .lab-lesson-links{background:#203b27;border-color:#4c7b59;color:#eaf5ed}html[data-theme="dark"] .lab-lesson-links a{color:#bee1c8}html[data-theme="dark"] .lab-lesson-links a small{color:#b6d3be}';
+ doc.head.append(s);
+}
+export function panel(doc,links,base){
+ const box=doc.createElement('aside');box.className='lab-lesson-links';box.setAttribute('aria-label','Εξάσκηση στο εργαστήριο');
+ const h=doc.createElement('p');h.className='lab-lesson-links-title';h.textContent=links.length>1?'Εξάσκηση στα εργαστήρια':links[0].lab;box.append(h);
+ for(const link of links){
+  const a=doc.createElement('a');a.href=new URL(link.href,base).href;
+  const t=doc.createElement('strong');t.textContent=link.title;
+  const n=doc.createElement('small');n.textContent=link.note;
+  a.append(t,n);box.append(a);
+ }
+ return box;
+}
+/** SAEK lesson page: one box at the end of each matching chapter. Returns how many were added. */
+export function installSaekLabLinks(doc=document,base=new URL('../../',import.meta.url),file=location.pathname.split('/').pop()){
+ let n=0;
+ for(const [key,links] of Object.entries(SAEK_LABS)){
+  const [page,id]=key.split('#');if(page!==file)continue;
+  const chapter=doc.getElementById(id);if(!chapter||chapter.querySelector('.lab-lesson-links'))continue;
+  chapter.append(panel(doc,links,base));n++;
+ }
+ if(n)style(doc);
+ return n;
+}
+if(typeof document!=='undefined'){
+ const boot=()=>installSaekLabLinks();
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
+}

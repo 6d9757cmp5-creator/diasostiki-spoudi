@@ -487,7 +487,7 @@ function drugLinks(f,body,g){
   if(!seen.size)return;
   const box=document.createElement('aside');box.className='b-drugs';
   box.innerHTML='<p class="b-drugs-title">Φάρμακα στο κεφάλαιο</p><div>'+[...seen.values()].slice(0,6).map(([id,label])=>`<a href="${at('farmaka.html')}#drug-${id}">${label}</a>`).join('')+'</div>';
-  body.insertBefore(box,g);
+  body.insertBefore(box,g&&g.parentNode===body?g:null);
  });
 }
 

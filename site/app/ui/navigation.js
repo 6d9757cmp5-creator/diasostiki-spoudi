@@ -36,7 +36,7 @@ function init(){
  // με !important και διαφορετικό χρώμα και μέγεθος: #0066cc 16px, #0066cc 14px, και το
  // χρώμα κειμένου στις νέες σελίδες. Τρεις φορές η ίδια κλάση κερδίζει σε ειδικότητα.
  if(!document.getElementById('ekab-foot-style')){const st=document.createElement('style');st.id='ekab-foot-style';
-  st.textContent=':is(#_,.ekab-manual-link):is(#_,.ekab-manual-link){color:#0071e3!important;font-size:15px!important;'
+  st.textContent=':is(#_,.ekab-manual-link):is(#_,.ekab-manual-link){color:#0066cc!important;font-size:15px!important;'
    +'display:inline-flex!important;align-items:center;min-height:44px;text-decoration:none}'
    +':root[data-theme="dark"] :is(#_,.ekab-manual-link):is(#_,.ekab-manual-link){color:#0a84ff!important}'
    +'@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(#_,.ekab-manual-link):is(#_,.ekab-manual-link){color:#0a84ff!important}}';

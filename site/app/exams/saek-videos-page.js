@@ -29,7 +29,7 @@
  function close(){stop();if(dialog.open)dialog.close();}
  function card(e){
   const item=el('article',null,'saek-gallery-card saek-video-card'+(e.intro?' is-intro':''));
-  const btn=el('button',null,'saek-gallery-image-button saek-video-thumb');btn.type='button';btn.setAttribute('aria-label','Αναπαραγωγή: '+e.title);
+  const btn=el('button',null,'saek-gallery-image-button saek-video-thumb');btn.type='button';btn.setAttribute('aria-label',(e.intro?'Εισαγωγή':'Κεφ. '+e.chapter)+', αναπαραγωγή: '+e.title);
   btn.append(el('span',e.intro?'Εισαγωγή':'Κεφ. '+e.chapter,'saek-video-badge'),el('span','▶','saek-video-play'));
   btn.addEventListener('click',()=>open(e));
   const body=el('div',null,'saek-gallery-card-body');

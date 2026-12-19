@@ -130,7 +130,7 @@ html[data-theme="dark"] button{background:#3d704b;color:#fff}
       <p id="example-note" role="status">Όλα τα ενσωματωμένα παραδείγματα παράγονται μαθηματικά και δεν προέρχονται από ασθενείς ή κλινική βάση δεδομένων.</p>
     </section>
     <section aria-label="Ρυθμίσεις καταγραφής" class="controls">
-      <label hidden>Αρχείο καταγραφής JSON <input id="recording" type="file" accept=".json,application/json"></label>
+      <label hidden>Αρχείο καταγραφής <input id="recording" type="file" accept=".json,application/json"></label>
       <label>Ταχύτητα <select id="speed"><option value="25">25 mm/s</option><option value="50">50 mm/s</option></select></label>
       <label>Ενίσχυση <select id="gain"><option value="5">5 mm/mV</option><option value="10" selected>10 mm/mV</option><option value="20">20 mm/mV</option></select></label>
       <label>Λωρίδα ρυθμού <select id="rhythm"></select></label>
@@ -258,7 +258,7 @@ examples.addEventListener('change', () => {
   paper.replaceChildren();
   recording = undefined;
   if (!examples.value) {
-    status.textContent = 'Επίλεξε έτοιμο παράδειγμα ή αρχείο JSON.';
+    status.textContent = 'Επίλεξε έτοιμο παράδειγμα ή αρχείο από τον υπολογιστή σου.';
     exampleNote.textContent = 'Τα έτοιμα παραδείγματα είναι τεχνητές καμπύλες, όχι καταγραφές ασθενών.';
     return;
   }
@@ -277,7 +277,7 @@ file.addEventListener('change', async () => {
   const selected = file.files[0];
   if (!selected) return;
   examples.value = '';
-  exampleNote.textContent = 'Εξωτερική καταγραφή JSON: χρησιμοποίησε μόνο νόμιμα αποκτημένα, αποταυτοποιημένα δεδομένα.';
+  exampleNote.textContent = 'Εξωτερική καταγραφή: χρησιμοποίησε μόνο νόμιμα αποκτημένα, αποταυτοποιημένα δεδομένα.';
   const attempt = ++loadNumber;
   recording = undefined;
   paper.hidden = true;

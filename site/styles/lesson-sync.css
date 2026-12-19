@@ -25,4 +25,11 @@
  .ls-grid.ls-collapsed :is(.reader-paragraph,.lesson-sos,.reader-actions,.ecg-lesson-links,.lab-lesson-links,.b-group,.b-drugs,.chapter-source-note,.lesson-more,.knowledge-check,.atlas-chapter-practice,.atlas-chapter-practice-inner,.saek-anatomy-jump),.ls-grid.ls-text-only :is(.reader-paragraph,.lesson-sos,.reader-actions,.ecg-lesson-links,.lab-lesson-links,.b-group,.b-drugs,.chapter-source-note,.lesson-more,.knowledge-check,.atlas-chapter-practice,.atlas-chapter-practice-inner,.saek-anatomy-jump){grid-column:1!important}
  .ls-grid.ls-collapsed>*,.ls-grid.ls-text-only>*{grid-column:1!important}
  .ls-grid.ls-collapsed>.ls-bar,.ls-grid.ls-text-only>.ls-bar{grid-column:1!important}
+ /* inside a wide lesson the menu shows icons only (66px), so the text gets the room */
+ html.ls-icons{--side:66px}
+ html.ls-icons .b-side{padding:16px 8px 24px;overflow-x:hidden}
+ html.ls-icons .b-side h2{display:none}
+ /* font-size 0 beats the legacy rule `font-size:15px!important`; it goes away with U2 */
+ html.ls-icons.ls-icons .b-side :is(a,.b-side-btn){font-size:0!important;justify-content:center;gap:0;padding:8px}
+ html.ls-icons .b-brand{font-size:0;width:auto}
 }

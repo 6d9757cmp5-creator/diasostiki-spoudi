@@ -1,0 +1,130 @@
+---
+layout: null
+permalink: /placement.html
+---
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Πού βρίσκεσαι — Διασωστική Σπουδή</title>
+<meta name="description" content="Σύντομη αρχική αξιολόγηση: απάντησε σε ερωτήσεις και δες από πού να ξεκινήσεις τη μελέτη.">
+<link rel="icon" href="./media/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="styles/shell.css?v=69">
+<style>
+.pl-opts{display:grid;gap:10px;margin:16px 0}
+.pl-opts button{min-height:56px;text-align:left;padding:12px 16px;border-radius:14px;border:1px solid var(--line);background:var(--raise);color:var(--ink);font:inherit;cursor:pointer;line-height:1.4}
+.pl-opts button[aria-disabled=true]{cursor:default}
+.pl-opts button.ok{border-color:var(--ok,#1a7f37);box-shadow:inset 0 0 0 2px var(--ok,#1a7f37)}
+.pl-opts button.bad{border-color:#b3261e;box-shadow:inset 0 0 0 2px #b3261e}
+.pl-count{margin:0;color:var(--muted);font-size:.95rem}
+.pl-q{margin:6px 0 0;font-size:1.25rem;line-height:1.4}
+.pl-feedback{margin:12px 0;font-weight:600}
+.pl-row{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.pl-next{display:block;margin:14px 0;padding:16px;border-radius:16px;background:var(--surface);color:var(--ink);text-decoration:none}
+.pl-next b{display:block;font-size:1.1rem}
+.pl-list{margin:10px 0 0;padding:0;list-style:none}
+.pl-list li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.pl-skip{display:inline-block;margin-top:18px;color:var(--muted)}
+</style>
+</head>
+<body>
+<main class="b-main" id="main">
+ <div class="b-wrap">
+  <h1>Πού βρίσκεσαι;</h1>
+  <p class="b-lead" id="pl-lead">Διάλεξε διαδρομή και απάντησε σε λίγες ερωτήσεις.</p>
+  <section id="pl-start" class="b-section" aria-label="Διαδρομή">
+   <div class="pl-row">
+    <button type="button" class="b-btn" data-route="saek">ΣΑΕΚ · 40 ερωτήσεις</button>
+    <button type="button" class="b-btn" data-route="eoppep">ΕΟΠΠΕΠ · 20 ερωτήσεις</button>
+   </div>
+   <p id="pl-saved" hidden><a id="pl-resume" class="b-btn ghost" href="#">Συνέχισε από εκεί που έμεινες</a></p>
+   <a class="pl-skip" href="study.html">Παράλειψη</a>
+  </section>
+  <section id="pl-question" class="b-section" aria-live="polite" hidden>
+   <p class="pl-count" id="pl-count"></p>
+   <h2 class="pl-q" id="pl-q"></h2>
+   <div class="pl-opts" id="pl-opts"></div>
+   <p class="pl-feedback" id="pl-feedback" role="status"></p>
+   <div class="pl-row"><button type="button" class="b-btn" id="pl-next" hidden>Επόμενη</button><button type="button" class="b-btn ghost" id="pl-later">Συνέχισε αργότερα</button></div>
+  </section>
+  <section id="pl-result" class="b-section" hidden>
+   <h2 id="pl-score"></h2>
+   <p id="pl-level"></p>
+   <a class="pl-next" id="pl-go" href="#"><b id="pl-go-label"></b><span id="pl-go-why"></span></a>
+   <details><summary>Αναλυτικά</summary><ul class="pl-list" id="pl-detail"></ul></details>
+   <div class="pl-row"><button type="button" class="b-btn ghost" id="pl-again">Νέα αξιολόγηση</button></div>
+  </section>
+  <p id="pl-error" role="alert" hidden>Οι ερωτήσεις δεν φορτώθηκαν. Δοκίμασε ξανά με σύνδεση.</p>
+ </div>
+</main>
+<script type="module">
+import {shell} from './shell.js?v=20261210-1';
+import {STORAGE_KEY,ROUTES,pickQuestions,buildOptions,summarize} from './services/study-plan/placement.mjs?v=1';
+shell();
+const $=id=>document.getElementById(id);
+const load=()=>{try{const s=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');return s&&s.v===1&&ROUTES[s.route]&&Array.isArray(s.ids)&&s.answers&&typeof s.answers==='object'?s:null}catch{return null}};
+const save=s=>{try{localStorage.setItem(STORAGE_KEY,JSON.stringify(s))}catch{}};
+let state=load(),bank=[],mcq={};
+const show=id=>{for(const n of ['pl-start','pl-question','pl-result'])$(n).hidden=n!==id};
+const banks={
+ saek:()=>fetch('saek-exams-bank.json').then(r=>r.json()).then(d=>d.items||[]),
+ eoppep:()=>fetch('official_questions.json').then(r=>r.json()).then(d=>Array.isArray(d)?d:d.questions||[])
+};
+async function ensure(route){
+ bank=await banks[route]();
+ if(route==='saek'){try{mcq=await (await fetch('content/saek/exam-mcq.json')).json()}catch{mcq={}}}
+}
+function start(route){
+ state={v:1,route,seed:String(Date.now()),ids:[],answers:{},startedAt:new Date().toISOString()};
+ state.ids=pickQuestions(route,bank,{seed:state.seed});save(state);next();
+}
+const current=()=>state.ids.find(id=>!state.answers[id]);
+function next(){
+ const id=current();
+ if(!id){state.finishedAt=state.finishedAt||new Date().toISOString();save(state);return finish()}
+ const q=bank.find(x=>x.id===id),n=state.ids.indexOf(id)+1;
+ show('pl-question');$('pl-count').textContent='Ερώτηση '+n+' από '+state.ids.length;
+ $('pl-q').textContent=q.question;$('pl-feedback').textContent='';$('pl-next').hidden=true;
+ const box=$('pl-opts');box.replaceChildren();
+ const record=(ok,message)=>{state.answers[id]={ok,at:Date.now()};save(state);$('pl-feedback').textContent=message;$('pl-next').hidden=false;$('pl-next').textContent=current()?'Επόμενη':'Δες το αποτέλεσμα';$('pl-next').focus()};
+ const opts=state.route==='saek'?buildOptions(q,mcq,state.seed):null;
+ if(opts){
+  opts.forEach(o=>{const b=document.createElement('button');b.type='button';b.textContent=o.text;
+   b.addEventListener('click',()=>{if(state.answers[id])return;
+    for(const x of box.children)x.setAttribute('aria-disabled','true');
+    b.classList.add(o.right?'ok':'bad');if(!o.right)[...box.children][opts.findIndex(z=>z.right)].classList.add('ok');
+    record(o.right,o.right?'Σωστό.':'Λάθος. Η σωστή απάντηση είναι σημειωμένη.')});box.append(b)});
+ }else{
+  const show1=document.createElement('button');show1.type='button';show1.textContent='Δείξε την απάντηση';
+  show1.addEventListener('click',()=>{box.replaceChildren();const p=document.createElement('p');p.textContent=q.answer;box.append(p);
+   for(const [label,ok] of [['Το ήξερα',true],['Δεν το ήξερα',false]]){const b=document.createElement('button');b.type='button';b.textContent=label;
+    b.addEventListener('click',()=>{for(const x of box.querySelectorAll('button'))x.setAttribute('aria-disabled','true');if(!state.answers[id])record(ok,ok?'Καλά.':'Θα το δεις στην ύλη.')});box.append(b)}});
+  box.append(show1);
+ }
+}
+function finish(){
+ const r=summarize(state.route,state,bank);show('pl-result');
+ $('pl-score').textContent=r.right+' από '+r.total+' σωστά';$('pl-level').textContent=r.level;
+ $('pl-go').href=r.next.href;$('pl-go-label').textContent='Ξεκίνα από εδώ: '+r.next.label;$('pl-go-why').textContent=r.next.why;
+ const ul=$('pl-detail');ul.replaceChildren();
+ const rows=state.route==='saek'?r.courses.map(c=>[c.course,c.right+'/'+c.total]):['A','B'].map(g=>['Ομάδα '+(g==='A'?'Α':'Β'),r.groups[g].right+'/'+r.groups[g].total]);
+ for(const [a,b] of rows){const li=document.createElement('li');const x=document.createElement('span');x.textContent=a;const y=document.createElement('b');y.textContent=b;li.append(x,y);ul.append(li)}
+ state.next=r.next;save(state);
+}
+for(const b of document.querySelectorAll('[data-route]'))b.addEventListener('click',async()=>{try{await ensure(b.dataset.route);start(b.dataset.route)}catch{$('pl-error').hidden=false}});
+$('pl-next').addEventListener('click',next);
+$('pl-later').addEventListener('click',()=>{location.href='study.html'});
+$('pl-again').addEventListener('click',()=>{try{localStorage.removeItem(STORAGE_KEY)}catch{}state=null;$('pl-saved').hidden=true;show('pl-start')});
+if(state){
+ const route=state.route,done=Object.keys(state.answers).length;
+ const go=async()=>{try{await ensure(route);state.finishedAt||current()?next():finish()}catch{$('pl-error').hidden=false}};
+ if(state.finishedAt||!current()){go()}
+ else{$('pl-saved').hidden=false;$('pl-resume').textContent='Συνέχισε ('+done+' από '+state.ids.length+')';$('pl-resume').addEventListener('click',e=>{e.preventDefault();go()})}
+}
+</script>
+</body>
+</html>

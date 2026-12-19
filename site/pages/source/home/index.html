@@ -54,6 +54,7 @@ import("./telegram-miniapp.mjs?v=2").then(m=>m.setUpMiniApp()).catch(()=>{});</s
     <span class="b-continue-go" id="cont-go-label">Συνέχεια</span>
     <svg viewBox="0 0 24 24" aria-hidden="true" class="b-continue-chev"><path d="m9 6 6 6-6 6"/></svg>
    </a>
+   <p class="b-lead" id="place-link" hidden><a href="placement.html">Δες πού βρίσκεσαι · λίγα λεπτά</a></p>
    <a class="b-nextbest" id="next-best" href="#" hidden><span>Πιο χρήσιμο τώρα: <b id="nb-name"></b></span><span class="b-nextbest-gain"><b id="nb-gain"></b> πιθανότητα επιτυχίας ΣΑΕΚ</span></a>
   </section>
   <section class="b-livebar" aria-label="Ζωντανή ενημέρωση">
@@ -138,7 +139,9 @@ const paint=()=>{
  if(!last)last=/^(\d{2}):(\d+)$/.exec(store.get('ekab.beta.last')||'');
  if(last){c=COURSES.find(x=>x.id===last[1]);ch=+last[2]||1}
  if(!c){c=COURSES.find(x=>{const n=readCount(x);return n>0&&n<x.chapters});if(c){ch=1;while(ch<c.chapters&&isRead(c.id,ch))ch++}}
- if(!c){c=COURSES[0];ch=1;kind='Ξεκίνα την ύλη'}
+ let place=null;try{place=JSON.parse(store.get('ekab.placement.v1')||'null')?.next||null}catch(_){}
+ if(!c&&place){const m=/^saek-course-(\d\d)\.html#lesson-(\d+)$/.exec(place.href||'');const pc=m&&COURSES.find(x=>x.id===m[1]);if(pc){c=pc;ch=+m[2];kind='Ξεκίνα από εδώ'}}
+ if(!c){c=COURSES[0];ch=1;kind='Ξεκίνα την ύλη';const pl=document.getElementById('place-link');if(pl&&!place)pl.hidden=false}
  const resume={kind,title:`${c.title} · Κεφάλαιο ${ch}`,href:`saek-course-${c.id}.html#lesson-${ch}`};
  // The card adapts to what the student is doing: exam soon, cards due, repeated mistakes, else the lesson.
  focusData().then(d=>{

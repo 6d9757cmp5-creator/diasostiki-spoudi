@@ -95,6 +95,50 @@
   ],
   "posts": [
     {
+      "id": "aha-acc-hcm-2026",
+      "topic": "Οδηγίες AHA",
+      "kind": "news",
+      "title": "AHA/ACC 2026: επαναβεβαίωση της οδηγίας για την υπερτροφική μυοκαρδιοπάθεια",
+      "text": "Οι ACC και AHA επαναβεβαίωσαν στις 14 Δεκεμβρίου 2026 την οδηγία του 2024 για την υπερτροφική μυοκαρδιοπάθεια, χωρίς αλλαγή στις συστάσεις, σύμφωνα με τον {source}. Η έκδοση 2026 αντικαθιστά τυπικά εκείνη του 2024, με μία προσθήκη για τους αναστολείς καρδιακής μυοσίνης στη συμπτωματική αποφρακτική HCM.",
+      "publishedAt": "2026-12-14",
+      "source": {
+        "name": "AHA/ACC",
+        "url": "https://professional.heart.org/en/science-news/2026-guideline-for-the-management-of-hypertrophic-cardiomyopathy/top-things-to-know"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://professional.heart.org/en/science-news/2026-guideline-for-the-management-of-hypertrophic-cardiomyopathy/top-things-to-know"
+      },
+      "detail": {
+        "label": "Αντικαθιστά τυπικά την οδηγία 2024",
+        "value": "Καμία αλλαγή συστάσεων · προσθήκη αναστολέων καρδιακής μυοσίνης"
+      },
+      "importance": "normal",
+      "telegram": false
+    },
+    {
+      "id": "ilcor-nls-5341-aeragogos-2026",
+      "topic": "Παιδιατρικά / PBLS",
+      "kind": "news",
+      "title": "ILCOR: σχέδιο συστάσεων για τον αεραγωγό στη νεογνική αναζωογόνηση σε διαβούλευση",
+      "text": "Η {source} έθεσε σε δημόσια διαβούλευση σχέδιο συστάσεων για τον αερισμό νεογνών μετά τη γέννηση, όταν η μάσκα δεν επαρκεί: υπεργλωττιδικός αεραγωγός ή τραχειακός σωλήνας, ανάλογα με πόρους και εκπαίδευση. Είναι σχέδιο, όχι τελική οδηγία· η ισχύουσα πρακτική δεν αλλάζει μέχρι την τελική δημοσίευση.",
+      "publishedAt": "2026-12-11",
+      "source": {
+        "name": "ILCOR",
+        "url": "https://costr.ilcor.org/document/nls-5341-supraglottic-airways-vs-tracheal-tubes-for-neonatal-resuscitation-syr"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://costr.ilcor.org/document/nls-5341-supraglottic-airways-vs-tracheal-tubes-for-neonatal-resuscitation-syr"
+      },
+      "detail": {
+        "label": "NLS 5341 · Draft for Public Comment",
+        "value": "Σχέδιο, όχι τελική οδηγία · πίνακες τεκμηρίων 11/12"
+      },
+      "importance": "normal",
+      "telegram": true
+    },
+    {
       "id": "pyrosvestiki-sxoli-archipyrosveston-2026",
       "topic": "Πολιτική προστασία",
       "kind": "news",

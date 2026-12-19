@@ -11,7 +11,7 @@ import {
   isoWeek, announceText, changesText, tipText, quizPool, quizOfDay, quizMeta, flashcardOfDay,
   introOfDay, decoratedQuestion, labelledQuestion, trueFalseOfDay, mistakeOfDay, flashcardText, statsText,
   LIMITS, SITE, photoChapters, photoQuizOfDay, APP_LINK, BOT_COMMANDS, NARROWER_SCOPES, listsToClear, SCOPES_TO_SET, LANGUAGES_TO_SET, listsToSet, scopeName,
-  enimerosiSelection, enimerosiText} from './post.mjs';
+  enimerosiSelection, enimerosiText, durablePutState} from './post.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = f => JSON.parse(readFileSync(join(ROOT, ...f.split('/')), 'utf8'));
@@ -353,4 +353,39 @@ test('enimerosi eligibility: important only, once, transition day gates the back
   assert.match(text, /<b>.+<\/b>/);
   assert.match(text, /Πηγή: /);
   assert.doesNotMatch(text, /Πάμε: https:\/\//); assert.doesNotMatch(text, / — https:\/\//);
+});
+
+test('durable state verify tolerates a lagging read-back and a concurrent merge', async () => {
+  const b64 = t => Buffer.from(t, 'utf8').toString('base64');
+  const jsonRes = (status, obj) => ({ status, json: async () => obj });
+  const makeFetch = reads => {
+    let getCount = 0;
+    return async (url, init = {}) => {
+      if (init.method === 'PUT') return jsonRes(200, {});
+      getCount += 1;
+      const text = reads[Math.min(getCount - 1, reads.length - 1)];
+      return jsonRes(200, { sha: 'abc', content: b64(text) });
+    };
+  };
+  const ours = '{"sent":[{"key":"a","channelMessageId":9}]}\n';
+  const stale = '{"sent":[{"key":"a"}]}\n';
+  // First GET (pre-PUT head) stale, first verify read stale, second fresh.
+  const lagging = makeFetch([stale, stale, ours]);
+  const saved = await durablePutState({ token: 't', repo: 'r', fetchImpl: lagging }, 'tools/telegram/notify-state.json', ours);
+  assert.equal(saved, ours);
+  // Concurrent merge advanced the file after our PUT: remote contains ours.
+  const advanced = '{"sent":[{"key":"a","channelMessageId":9},{"key":"b"}]}\n';
+  const merge = (localText, remoteText) => {
+    const local = JSON.parse(localText); const remote = JSON.parse(remoteText);
+    for (const e of local.sent) { const r = remote.sent.find(x => x.key === e.key); if (!r) remote.sent.push(e); else if (r.channelMessageId == null && e.channelMessageId != null) r.channelMessageId = e.channelMessageId; }
+    return JSON.stringify(remote) + '\n';
+  };
+  const concurrent = makeFetch([stale, advanced, advanced, advanced]);
+  const saved2 = await durablePutState({ token: 't', repo: 'r', fetchImpl: concurrent }, 'tools/telegram/notify-state.json', ours, merge);
+  assert.equal(saved2, ours);
+  // A genuinely different remote still fails closed.
+  const foreign = makeFetch([stale, '{"sent":[{"key":"z"}]}\n']);
+  await assert.rejects(
+    durablePutState({ token: 't', repo: 'r', fetchImpl: foreign }, 'tools/telegram/notify-state.json', ours, merge),
+    /read-back mismatch/);
 });

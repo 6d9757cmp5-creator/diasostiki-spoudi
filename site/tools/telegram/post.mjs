@@ -525,10 +525,26 @@ export async function durablePutState({ token, repo, fetchImpl = fetch }, path, 
     };
     const put = await contents({ method: 'PUT', body: JSON.stringify(body) });
     if (put.status === 200 || put.status === 201) {
-      const back = await contents();
-      if (back.status !== 200) throw new Error(`state verify ${path}: HTTP ${back.status}`);
-      const remoteText = Buffer.from(String((await back.json()).content || '').replace(/\n/g, ''), 'base64').toString('utf8');
-      if (digest(remoteText) !== digest(current)) throw new Error(`state verify ${path}: read-back mismatch`);
+      // Read-after-write can lag on GitHub's side, and a concurrent merge
+      // may legitimately advance the file right after our PUT. Re-read a
+      // few times; then accept when merging our text into the remote copy
+      // loses nothing (the remote already contains everything we wrote).
+      let verified = false;
+      let lastRemoteText = '';
+      for (let readAttempt = 1; readAttempt <= 3 && !verified; readAttempt++) {
+        if (readAttempt > 1) await new Promise(resolve => setTimeout(resolve, 1500));
+        const back = await contents();
+        if (back.status !== 200) throw new Error(`state verify ${path}: HTTP ${back.status}`);
+        lastRemoteText = Buffer.from(String((await back.json()).content || '').replace(/\n/g, ''), 'base64').toString('utf8');
+        if (digest(lastRemoteText) === digest(current)) verified = true;
+      }
+      if (!verified && mergeRemoteText) {
+        try {
+          const canonical = t => JSON.stringify(JSON.parse(t));
+          if (canonical(mergeRemoteText(current, lastRemoteText)) === canonical(lastRemoteText)) verified = true;
+        } catch { /* invalid copies fall through to the mismatch below */ }
+      }
+      if (!verified) throw new Error(`state verify ${path}: read-back mismatch`);
       return current;
     }
     if ((put.status === 409 || put.status === 422) && attempt < 3) continue;

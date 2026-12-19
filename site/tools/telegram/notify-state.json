@@ -1,17 +1,7 @@
 {
   "version": 1,
   "transitionDay": "2026-12-18",
-  "queue": [
-    {
-      "key": "enimerosi:ype7-kritis-prosklisi-iatron-2026",
-      "topic": "enimerosi",
-      "kind": "enimerosi",
-      "refId": "ype7-kritis-prosklisi-iatron-2026",
-      "day": "2026-12-18",
-      "priority": 0,
-      "enqueuedAt": "2026-12-19T07:54:47.766Z"
-    }
-  ],
+  "queue": [],
   "sent": [
     {
       "key": "enimerosi:ekab-be-safe-2026",
@@ -268,15 +258,15 @@
       "messageId": 207,
       "slotKey": "2026-12-19 14:30",
       "channelMessageId": 13
-    }
-  ],
-  "reservations": [
+    },
     {
       "key": "enimerosi:ype7-kritis-prosklisi-iatron-2026",
-      "slotKey": "2026-12-19 15:30",
-      "reservedAt": "2026-12-19T13:31:08.042Z",
-      "attemptId": "enimerosi:ype7-kritis-prosklisi-iatron-2026@2026-12-19 15:30"
+      "topic": "enimerosi",
+      "sentAt": "2026-12-19T13:31:10.087Z",
+      "messageId": 209,
+      "slotKey": "2026-12-19 15:30"
     }
   ],
+  "reservations": [],
   "dropped": []
 }

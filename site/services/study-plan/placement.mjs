@@ -27,7 +27,7 @@ export function pickQuestions(route,bank,{count,seed}={}){
  }
  const by=new Map();
  for(const q of bank){if(!by.has(q.courseId))by.set(q.courseId,[]);by.get(q.courseId).push(q)}
- const lists=[...by.keys()].sort().map(id=>shuffle(by.get(id),seed+':'+id));
+ const lists=[...by.keys()].sort((x,y)=>String(x).localeCompare(String(y))).map(id=>shuffle(by.get(id),seed+':'+id));
  const out=[];
  for(let round=0;out.length<n&&round<50;round++)for(const l of lists){if(out.length<n&&l[round])out.push(l[round].id)}
  return shuffle(out,seed+':order');

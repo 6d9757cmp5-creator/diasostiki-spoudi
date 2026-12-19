@@ -3,15 +3,6 @@
   "transitionDay": "2026-12-18",
   "queue": [
     {
-      "key": "enimerosi:efka-vae-diasostes-2027",
-      "topic": "enimerosi",
-      "kind": "enimerosi",
-      "refId": "efka-vae-diasostes-2027",
-      "day": "2026-12-18",
-      "priority": 0,
-      "enqueuedAt": "2026-12-18T16:50:09.234Z"
-    },
-    {
       "key": "enimerosi:pyrosvestiki-sxoli-archipyrosveston-2026",
       "topic": "enimerosi",
       "kind": "enimerosi",
@@ -271,15 +262,15 @@
       "messageId": 204,
       "slotKey": "2026-12-19 11:30",
       "channelMessageId": 10
-    }
-  ],
-  "reservations": [
+    },
     {
       "key": "enimerosi:efka-vae-diasostes-2027",
-      "slotKey": "2026-12-19 12:30",
-      "reservedAt": "2026-12-19T10:30:18.915Z",
-      "attemptId": "enimerosi:efka-vae-diasostes-2027@2026-12-19 12:30"
+      "topic": "enimerosi",
+      "sentAt": "2026-12-19T10:30:21.070Z",
+      "messageId": 205,
+      "slotKey": "2026-12-19 12:30"
     }
   ],
+  "reservations": [],
   "dropped": []
 }

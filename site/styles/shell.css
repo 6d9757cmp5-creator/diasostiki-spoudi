@@ -1346,3 +1346,13 @@ html body :is(#_,.b-seg) [role=tab],html body :is(#_,.b-tabs) [role=tab]{min-hei
 html body main :is(#_,.b-fseg) button,html body main .b-you :is(#_,.b-form) select{min-height:44px!important}
 html body :is(#_,.b-btn.ghost),html body :is(#_,.b-pass) button{min-height:44px}
 }
+
+/* «Αα» button and its panel (R4-04) */
+.b-aa{width:auto;min-width:44px;padding:0 10px;font-size:16px;font-weight:600;color:var(--ink)}
+.b-aa-panel{position:fixed;top:calc(var(--top) + 6px);right:12px;z-index:60;width:min(320px,calc(100vw - 24px));padding:12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--raise);box-shadow:0 12px 32px rgba(0,0,0,.14)}
+.b-aa-group{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 12px}
+.b-aa-group:last-child{margin:0}
+.b-aa-group>span{grid-column:1/-1;font-size:13.5px;color:var(--muted)}
+.b-aa-group button{min-height:44px;padding:0 6px;border:1px solid var(--line);border-radius:var(--radius-in);background:var(--bg);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.b-aa-group button[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft);font-weight:600}
+html .b-tools .b-icon[hidden]{display:none}

@@ -196,6 +196,24 @@ export function shell(current,opts={}){
  });
  paintTheme();
 
+ // «Αα»: one place for text size and appearance (R4-04). Same storage keys as before (ekab.text.v1, ekab.theme.v1).
+ tbtn.hidden=true;
+ const aa=document.createElement('button');aa.type='button';aa.className='b-icon b-aa';aa.textContent='Αα';aa.setAttribute('aria-label','Αα, μέγεθος κειμένου και εμφάνιση');aa.setAttribute('aria-haspopup','dialog');aa.setAttribute('aria-expanded','false');
+ const panel=document.createElement('div');panel.className='b-aa-panel';panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Μέγεθος κειμένου και εμφάνιση');
+ const readText=()=>{try{return JSON.parse(store.get('ekab.text.v1')||'{}')||{}}catch{return {}}};
+ const group=(title,key,opts)=>`<div class="b-aa-group" role="group" aria-label="${title}"><span>${title}</span>${opts.map(([v,l])=>`<button type="button" data-aa="${key}" data-v="${v}" aria-pressed="false">${l}</button>`).join('')}</div>`;
+ panel.innerHTML=group('Κείμενο','size',[['m','Κανονικό'],['l','Μεγάλο'],['xl','Πολύ μεγάλο']])+group('Εμφάνιση','theme',[['auto','Αυτόματα'],['light','Φωτεινή'],['dark','Σκούρα']]);
+ const paintAa=()=>{const t=readText(),th=store.get('ekab.theme.v1');panel.querySelectorAll('[data-aa]').forEach(b=>{const on=b.dataset.aa==='size'?(b.dataset.v==='m'?!(t.size==='l'||t.size==='xl'):t.size===b.dataset.v):(b.dataset.v==='auto'?th!=='light'&&th!=='dark':th===b.dataset.v);b.setAttribute('aria-pressed',String(on))})};
+ panel.addEventListener('click',e=>{const b=e.target.closest('[data-aa]');if(!b)return;
+  if(b.dataset.aa==='size'){const t=readText();t.size=b.dataset.v;store.set('ekab.text.v1',JSON.stringify(t));applyText(t)}
+  else{const v=b.dataset.v;store.set('ekab.theme.v1',v==='auto'?null:v);applyTheme(v);document.body.classList.toggle('dark-mode',currentTheme()==='dark');paintTheme()}
+  paintAa()});
+ const setAa=open=>{panel.hidden=!open;aa.setAttribute('aria-expanded',String(open));if(open){paintAa();panel.querySelector('[aria-pressed="true"]')?.focus()}};
+ aa.addEventListener('click',()=>setAa(panel.hidden));
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){setAa(false);aa.focus()}});
+ document.addEventListener('click',e=>{if(!panel.hidden&&!panel.contains(e.target)&&e.target!==aa)setAa(false)});
+ tbtn.insertAdjacentElement('beforebegin',aa);top.append(panel);
+
  // Search
  const q=top.querySelector('#b-q'),res=top.querySelector('#b-res');let sel=-1,timer;
  const close=()=>{res.hidden=true;q.setAttribute('aria-expanded','false');sel=-1};

@@ -273,6 +273,13 @@
       "channelMessageId": 10
     }
   ],
-  "reservations": [],
+  "reservations": [
+    {
+      "key": "enimerosi:efka-vae-diasostes-2027",
+      "slotKey": "2026-12-19 12:30",
+      "reservedAt": "2026-12-19T10:30:18.915Z",
+      "attemptId": "enimerosi:efka-vae-diasostes-2027@2026-12-19 12:30"
+    }
+  ],
   "dropped": []
 }

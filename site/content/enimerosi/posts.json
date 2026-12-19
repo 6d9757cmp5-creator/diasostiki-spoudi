@@ -95,6 +95,72 @@
   ],
   "posts": [
     {
+      "id": "pde-apinidotes-20-2026",
+      "topic": "Απινίδωση",
+      "kind": "news",
+      "title": "Δυτική Ελλάδα: άλλοι 20 απινιδωτές σε κομβικά σημεία",
+      "text": "Η {source} εγκατέστησε άλλους 20 Αυτόματους Εξωτερικούς Απινιδωτές, σε κουτιά ασφαλούς φύλαξης, σε εκπαιδευτικές δομές, αθλητικούς χώρους, κοινωνικούς φορείς, υπηρεσίες και κοινότητες. Στις 18 Δεκεμβρίου στην Πάτρα εκπαιδεύτηκαν οι εκπρόσωποι των φορέων σε ΚΑΡΠΑ και χρήση απινιδωτή.",
+      "publishedAt": "2026-12-18",
+      "source": {
+        "name": "Περιφέρεια Δυτικής Ελλάδας",
+        "url": "https://pde.gov.gr/el/enimerotika-deltia/%ce%ac%ce%bb%ce%bb%ce%bf%ce%b9-20-%ce%bd%ce%ad%ce%bf%ce%b9-%ce%b1%cf%80%ce%b9%ce%bd%ce%b9%ce%b4%cf%89%cf%84%ce%ad%cf%82-%cf%83%ce%b5-%ce%ba%ce%bf%ce%bc%ce%b2%ce%b9%ce%ba%ce%ac-%cf%83%ce%b7%ce%bc%ce%b5/"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://pde.gov.gr/el/enimerotika-deltia/%ce%ac%ce%bb%ce%bb%ce%bf%ce%b9-20-%ce%bd%ce%ad%ce%bf%ce%b9-%ce%b1%cf%80%ce%b9%ce%bd%ce%b9%ce%b4%cf%89%cf%84%ce%ad%cf%82-%cf%83%ce%b5-%ce%ba%ce%bf%ce%bc%ce%b2%ce%b9%ce%ba%ce%ac-%cf%83%ce%b7%ce%bc%ce%b5/"
+      },
+      "detail": {
+        "label": "Δίκτυο Περιφέρειας",
+        "value": "20 νέοι + 30 προηγούμενων ετών · υπεύθυνος και αναπληρωτής ανά σημείο"
+      },
+      "importance": "normal",
+      "telegram": false
+    },
+    {
+      "id": "ifrc-oukrania-cheimonas-2026",
+      "topic": "Μαζικές απώλειες",
+      "kind": "news",
+      "title": "IFRC: έλλειμμα άνω των 230 εκατ. CHF για την Ουκρανία ενόψει χειμώνα",
+      "text": "Η {source} προειδοποίησε στις 15 Δεκεμβρίου 2026 ότι ο φετινός χειμώνας στην Ουκρανία αναμένεται δυσκολότερος, με επιθέσεις σε ενέργεια, θέρμανση και ύδρευση. Η έκκληση 2026–27 υπερβαίνει τα 500 εκατ. CHF, με έλλειμμα άνω των 230 εκατ.· στηρίζονται εκκενώσεις 5.000–8.000 ανθρώπων τον μήνα και ζητείται συνέχιση της στήριξης από δωρητές.",
+      "publishedAt": "2026-12-15",
+      "source": {
+        "name": "IFRC",
+        "url": "https://www.ungeneva.org/en/news-media/press-briefing/2026/12/un-geneva-press-briefing-3"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.ungeneva.org/en/news-media/press-briefing/2026/12/un-geneva-press-briefing-3"
+      },
+      "detail": {
+        "label": "Ενημέρωση ΟΗΕ Γενεύης · 15 Δεκεμβρίου",
+        "value": "Έλλειμμα >230 εκατ. CHF · έκκληση >500 εκατ. CHF · εκκενώσεις 5.000–8.000/μήνα"
+      },
+      "importance": "normal",
+      "telegram": false
+    },
+    {
+      "id": "ec-enflonsia-rsv-2026",
+      "topic": "Φάρμακα",
+      "kind": "drug",
+      "title": "Ευρωπαϊκή Επιτροπή: το Enflonsia επεκτείνεται σε παιδιά έως 24 μηνών για δεύτερη περίοδο RSV",
+      "text": "Η {source} επέκτεινε στις 9 Δεκεμβρίου 2026 την άδεια του Enflonsia (clesrovimab) για πρόληψη νόσου κατώτερου αναπνευστικού από RSV σε παιδιά έως 24 μηνών που παραμένουν ευάλωτα σε βαριά νόσο στη δεύτερη περίοδό τους, μετά από θετική γνώμη CHMP στις 12 Νοεμβρίου. Η δόση δεύτερης περιόδου είναι 210 mg.",
+      "publishedAt": "2026-12-09",
+      "source": {
+        "name": "Ευρωπαϊκή Επιτροπή",
+        "url": "https://ec.europa.eu/health/documents/community-register/2026/20261209171751/dec_171751_en.pdf"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://ec.europa.eu/health/documents/community-register/2026/20261209171751/dec_171751_en.pdf"
+      },
+      "detail": {
+        "label": "Απόφαση C(2026) 9339 · 9 Δεκεμβρίου",
+        "value": "EU/1/25/1984 · γνώμη CHMP 12 Νοεμβρίου · δόση 210 mg"
+      },
+      "importance": "normal",
+      "telegram": false
+    },
+    {
       "id": "moh-psifiaki-karta-athliti-2026",
       "topic": "Αθλητικοί τραυματισμοί",
       "kind": "news",

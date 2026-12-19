@@ -3,15 +3,6 @@
   "transitionDay": "2026-12-18",
   "queue": [
     {
-      "key": "enimerosi:pyrosvestiki-sxoli-archipyrosveston-2026",
-      "topic": "enimerosi",
-      "kind": "enimerosi",
-      "refId": "pyrosvestiki-sxoli-archipyrosveston-2026",
-      "day": "2026-12-18",
-      "priority": 0,
-      "enqueuedAt": "2026-12-19T05:51:20.509Z"
-    },
-    {
       "key": "enimerosi:eusem-ebeem-part-a-2027",
       "topic": "enimerosi",
       "kind": "enimerosi",
@@ -270,15 +261,15 @@
       "messageId": 205,
       "slotKey": "2026-12-19 12:30",
       "channelMessageId": 11
-    }
-  ],
-  "reservations": [
+    },
     {
       "key": "enimerosi:pyrosvestiki-sxoli-archipyrosveston-2026",
-      "slotKey": "2026-12-19 13:30",
-      "reservedAt": "2026-12-19T11:31:01.738Z",
-      "attemptId": "enimerosi:pyrosvestiki-sxoli-archipyrosveston-2026@2026-12-19 13:30"
+      "topic": "enimerosi",
+      "sentAt": "2026-12-19T11:31:03.511Z",
+      "messageId": 206,
+      "slotKey": "2026-12-19 13:30"
     }
   ],
+  "reservations": [],
   "dropped": []
 }

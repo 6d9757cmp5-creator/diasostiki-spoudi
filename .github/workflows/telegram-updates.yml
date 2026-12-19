@@ -37,7 +37,7 @@ on:
       mode:
         description: What to send
         type: choice
-        options: [check, test-message, quiz, tip, release, content, enimerosi, enimerosi-digest, notify, notify-reconcile, commands, webhook, make-admin, describe-topics, setup, weekly, contacts]
+        options: [check, test-message, quiz, tip, release, content, enimerosi, enimerosi-digest, notify, notify-reconcile, commands, webhook, make-admin, describe-topics, setup, weekly, contacts, greeting]
         default: check
       user_id:
         description: Telegram user_id for make-admin mode (send /myid to @ekab_spoudi_bot to get it)
@@ -62,6 +62,10 @@ on:
         default: ''
       notify_reason:
         description: notify-reconcile only — drop reason when outcome is drop
+        type: string
+        default: ''
+      greeting_text:
+        description: greeting only — the greeting text to post
         type: string
         default: ''
 permissions:
@@ -159,6 +163,7 @@ jobs:
           NOTIFY_OUTCOME: ${{ inputs.notify_outcome }}
           NOTIFY_MESSAGE_ID: ${{ inputs.notify_message_id }}
           NOTIFY_REASON: ${{ inputs.notify_reason }}
+          GREETING_TEXT: ${{ inputs.greeting_text }}
         run: |
           mode="$MODE"
           # Re-register the bot commands whenever the code defining them changes, and

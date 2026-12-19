@@ -95,6 +95,164 @@
   ],
   "posts": [
     {
+      "id": "pyrosvestiki-sxoli-archipyrosveston-2026",
+      "topic": "Πολιτική προστασία",
+      "kind": "news",
+      "title": "Πυροσβεστική: 700 εισακτέοι στη Σχολή Αρχιπυροσβεστών, αιτήσεις έως 30 Δεκεμβρίου",
+      "text": "Το {source} προκήρυξε στις 18 Δεκεμβρίου διαγωνισμό για 700 θέσεις εισακτέων στη Σχολή Αρχιπυροσβεστών μέσω εξετάσεων. Αφορά Αρχιπυροσβέστες και Υπαρχιπυροσβέστες μη παραγωγικής Σχολής με δέκα έτη υπηρεσίας· αιτήσεις ηλεκτρονικά από 21 έως 30 Δεκεμβρίου στις 15:00.",
+      "publishedAt": "2026-12-18",
+      "source": {
+        "name": "Πυροσβεστικό Σώμα Ελλάδας",
+        "url": "https://www.fireservice.gr/%ce%b1%ce%bd%ce%b1%ce%ba%ce%bf%ce%b9%ce%bd%cf%8e%cf%83%ce%b5%ce%b9%cf%82/%cf%80%cf%81%ce%bf%ce%ba%ce%ae%cf%81%cf%85%ce%be%ce%b7-%ce%b4%ce%b9%ce%b1%ce%b3%cf%89%ce%bd%ce%b9%cf%83%ce%bc%ce%bf%cf%8d-%ce%b3%ce%b9%ce%b1-%cf%84%ce%b7%ce%bd-%ce%b5%ce%b9%cf%83%ce%b1%ce%b3%cf%89-3-9860/"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.fireservice.gr/%ce%b1%ce%bd%ce%b1%ce%ba%ce%bf%ce%b9%ce%bd%cf%8e%cf%83%ce%b5%ce%b9%cf%82/%cf%80%cf%81%ce%bf%ce%ba%ce%ae%cf%81%cf%85%ce%be%ce%b7-%ce%b4%ce%b9%ce%b1%ce%b3%cf%89%ce%bd%ce%b9%cf%83%ce%bc%ce%bf%cf%8d-%ce%b3%ce%b9%ce%b1-%cf%84%ce%b7%ce%bd-%ce%b5%ce%b9%cf%83%ce%b1%ce%b3%cf%89-3-9860/"
+      },
+      "detail": {
+        "label": "Αιτήσεις 21–30 Δεκεμβρίου 2026",
+        "value": "700 θέσεις · 10 έτη υπηρεσίας · λήξη 30/12 στις 15:00"
+      },
+      "importance": "high",
+      "telegram": true,
+      "pinReason": "deadline",
+      "deadline": "2026-12-30"
+    },
+    {
+      "id": "who-mpox-clade-ia-germania-2026",
+      "topic": "Επιδημίες / λοιμώξεις",
+      "kind": "news",
+      "title": "ΠΟΥ: πρώτη εστία mpox clade Ia με κοινοτική μετάδοση εκτός Αφρικής, στη Γερμανία",
+      "text": "Πέντε συνδεδεμένα κρούσματα mpox clade Ia εντοπίστηκαν στο Αμβούργο και το Σλέσβιχ-Χόλσταϊν, ανακοίνωσε ο {source} στις 18 Δεκεμβρίου. Είναι η πρώτη τεκμηριωμένη εστία clade Ia με κοινοτική μετάδοση εκτός Αφρικής· έως τις 16 Δεκεμβρίου δεν αναφέρθηκαν δευτερογενή κρούσματα στις στενές επαφές.",
+      "publishedAt": "2026-12-18",
+      "source": {
+        "name": "ΠΟΥ",
+        "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON633"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON633"
+      },
+      "detail": {
+        "label": "Στοιχεία έως 16 Δεκεμβρίου",
+        "value": "5 κρούσματα · κανένα δευτερογενές στις στενές επαφές"
+      },
+      "importance": "normal",
+      "telegram": true
+    },
+    {
+      "id": "asep-4k2026-oristika-pe-2026",
+      "topic": "Προσλήψεις / ΑΣΕΠ",
+      "kind": "news",
+      "title": "ΑΣΕΠ 4Κ/2026: οριστικά αποτελέσματα ΠΕ για 64 μόνιμες θέσεις στην Υγεία",
+      "text": "Το {source} εξέδωσε στις 17 Δεκεμβρίου τα οριστικά αποτελέσματα της προκήρυξης 4Κ/2026 για την κατηγορία ΠΕ: 64 μόνιμες θέσεις σε φορείς του Υπουργείου Υγείας με σειρά προτεραιότητας. Οι υποψήφιοι βλέπουν τους πίνακες στην ιστοσελίδα του ΑΣΕΠ· ο πίνακας διοριστέων θα δημοσιευθεί σε ΦΕΚ και στη Διαύγεια.",
+      "publishedAt": "2026-12-17",
+      "source": {
+        "name": "ΑΣΕΠ",
+        "url": "https://info.asep.gr/node/80671"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://info.asep.gr/node/80671"
+      },
+      "detail": {
+        "label": "Οριστικά αποτελέσματα ΠΕ",
+        "value": "64 θέσεις · πίνακας διοριστέων σε ΦΕΚ και Διαύγεια"
+      },
+      "importance": "high",
+      "telegram": true
+    },
+    {
+      "id": "ilcor-fbao-draft-2026",
+      "topic": "ΚΑΡΠΑ/ΑΕΑ",
+      "kind": "news",
+      "title": "ILCOR: σχέδιο νέων συστάσεων για την πνιγμονή σε δημόσια διαβούλευση",
+      "text": "Η {source} έθεσε στις 15 Δεκεμβρίου 2026 σε δημόσια διαβούλευση σχέδιο συστάσεων για την απόφραξη αεραγωγού από ξένο σώμα. Το κείμενο είναι σχέδιο και όχι τελική οδηγία· οι ισχύουσες συστάσεις για την πνιγμονή δεν αλλάζουν μέχρι την τελική δημοσίευση.",
+      "publishedAt": "2026-12-15",
+      "source": {
+        "name": "ILCOR",
+        "url": "https://costr.ilcor.org/document/fa-7113-removal-of-foreign-body-airway-obstruction-syr"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://costr.ilcor.org/document/fa-7113-removal-of-foreign-body-airway-obstruction-syr"
+      },
+      "detail": {
+        "label": "FA 7113 · Draft for Public Comment",
+        "value": "Σχέδιο, όχι τελική οδηγία · σχόλια έως την τελική CoSTR"
+      },
+      "importance": "normal",
+      "telegram": true
+    },
+    {
+      "id": "ec-foundayo-orforglipron-2026",
+      "topic": "Φάρμακα",
+      "kind": "drug",
+      "title": "Ευρωπαϊκή Επιτροπή: άδεια κυκλοφορίας ΕΕ για το δισκίο GLP-1 Foundayo",
+      "text": "Η {source} χορήγησε στις 14 Δεκεμβρίου 2026 άδεια κυκλοφορίας στην ΕΕ για το Foundayo (orforglipron), δισκίο GLP-1 για διαχείριση βάρους και διαβήτη τύπου 2 σε ενήλικες, μετά από θετική γνώμη της CHMP του EMA στις 15 Οκτωβρίου. Η τιμή και η διαθεσιμότητα στην Ελλάδα εξαρτώνται από εθνικές αποφάσεις.",
+      "publishedAt": "2026-12-14",
+      "source": {
+        "name": "Ευρωπαϊκή Επιτροπή",
+        "url": "https://ec.europa.eu/health/documents/community-register/2026/20261214171390/dec_171390_en.pdf"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://ec.europa.eu/health/documents/community-register/2026/20261214171390/dec_171390_en.pdf"
+      },
+      "detail": {
+        "label": "Απόφαση C(2026) 9487 · 14 Δεκεμβρίου",
+        "value": "EU/1/26/2084 · γνώμη CHMP 15 Οκτωβρίου"
+      },
+      "importance": "normal",
+      "telegram": false
+    },
+    {
+      "id": "acc-aha-primary-prevention-2026",
+      "topic": "Οδηγίες AHA",
+      "kind": "news",
+      "title": "ACC/AHA 2026: νέα οδηγία πρωτογενούς πρόληψης καρδιαγγειακής νόσου",
+      "text": "Οι ACC και AHA δημοσίευσαν στις 10 Δεκεμβρίου 2026 νέα οδηγία πρωτογενούς πρόληψης καρδιαγγειακής νόσου, που αντικαθιστά εκείνη του 2019, σύμφωνα με τον {source}. Η πρόληψη ξεκινά από την παιδική ηλικία και συνεχίζεται σε όλη τη ζωή, με εξατομικευμένη εκτίμηση κινδύνου 10 και 30 ετών.",
+      "publishedAt": "2026-12-10",
+      "source": {
+        "name": "AHA/ACC",
+        "url": "https://newsroom.heart.org/news/updated-accaha-guideline-emphasizes-primary-prevention-of-heart-disease-stroke-across-the-life-course"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://newsroom.heart.org/news/updated-accaha-guideline-emphasizes-primary-prevention-of-heart-disease-stroke-across-the-life-course"
+      },
+      "detail": {
+        "label": "Αντικαθιστά την οδηγία 2019",
+        "value": "JACC + Circulation · πρόληψη από την παιδική ηλικία"
+      },
+      "importance": "high",
+      "telegram": true
+    },
+    {
+      "id": "eusem-ebeem-part-a-2027",
+      "topic": "Συνέδρια / ημερίδες",
+      "kind": "news",
+      "title": "EUSEM: αιτήσεις για την εξέταση EBEEM Part A έως 5 Ιανουαρίου 2027",
+      "text": "Η {source} ανακοίνωσε ότι οι αιτήσεις για την εαρινή εξέταση EBEEM Part A κλείνουν στις 5 Ιανουαρίου 2027. Η εξέταση γίνεται διαδικτυακά στις 18 Μαρτίου 2027 και αφορά επαγγελματίες επειγόντων με τουλάχιστον 18 μήνες εμπειρίας στην Επείγουσα Ιατρική.",
+      "publishedAt": "2026-12-04",
+      "source": {
+        "name": "EUSEM",
+        "url": "https://eusem.org/news/1188-apply-for-the-ebeem-part-a-exam-by-05-january-2027"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://eusem.org/news/1188-apply-for-the-ebeem-part-a-exam-by-05-january-2027"
+      },
+      "detail": {
+        "label": "Προθεσμία αίτησης",
+        "value": "5 Ιανουαρίου 2027 · εξέταση online 18 Μαρτίου 2027"
+      },
+      "importance": "high",
+      "telegram": true,
+      "pinReason": "deadline",
+      "deadline": "2027-01-05"
+    },
+    {
       "id": "pyrosvestiki-600-epi-thiteia-2026",
       "topic": "Πολιτική προστασία",
       "kind": "news",
@@ -337,20 +495,20 @@
       "id": "who-ebola-kongo-2026",
       "topic": "Επιδημίες / λοιμώξεις",
       "kind": "news",
-      "title": "ΠΟΥ: 13.346 κρούσματα Έμπολα στη ΛΔ Κονγκό, θνητότητα 50%",
-      "text": "Έως τις 14 Δεκεμβρίου 2026 καταγράφηκαν 13.346 επιβεβαιωμένα κρούσματα Έμπολα Bundibugyo και 6.678 θάνατοι, με 3.760 αναρρώσεις, ανακοίνωσε ο {source} στις 17 Δεκεμβρίου. Η επιδημία παραμένει έκτακτη κατάσταση διεθνούς ενδιαφέροντος· έως τις 16 Δεκεμβρίου αναφέρθηκαν 138 επιθέσεις σε δομές υγείας.",
-      "publishedAt": "2026-12-17",
+      "title": "ΠΟΥ: 13.392 κρούσματα Έμπολα στη ΛΔ Κονγκό, η Νιγηρία κήρυξε λήξη",
+      "text": "Έως τις 15 Δεκεμβρίου 2026 καταγράφηκαν 13.392 επιβεβαιωμένα κρούσματα Έμπολα Bundibugyo και 6.710 θάνατοι, με 3.782 αναρρώσεις, ανακοίνωσε ο {source} στις 18 Δεκεμβρίου. Η Νιγηρία κήρυξε λήξη στις 7 Δεκεμβρίου· η Κένυα αναμένεται ελεύθερη στις 23 Δεκεμβρίου αν δεν υπάρξει νέο κρούσμα. Ενημέρωση 19/12.",
+      "publishedAt": "2026-12-18",
       "source": {
         "name": "ΠΟΥ",
-        "url": "https://www.who.int/news/item/17-12-2026-who-director-general-returns-to-the-democratic-republic-of-the-congo-to-stress-need-for-peace-to-support-the-fight-against-ebola"
+        "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON636"
       },
       "action": {
         "label": "Πάμε",
-        "url": "https://www.who.int/news/item/17-12-2026-who-director-general-returns-to-the-democratic-republic-of-the-congo-to-stress-need-for-peace-to-support-the-fight-against-ebola"
+        "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON636"
       },
       "detail": {
-        "label": "Στοιχεία έως 14 Δεκεμβρίου",
-        "value": "13.346 κρούσματα · 6.678 θάνατοι · 3.760 αναρρώσεις"
+        "label": "Στοιχεία έως 15 Δεκεμβρίου",
+        "value": "13.392 κρούσματα · 6.710 θάνατοι · 3.782 αναρρώσεις"
       },
       "importance": "normal",
       "telegram": false

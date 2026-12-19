@@ -1209,7 +1209,7 @@ html.ekab-dys body,html.ekab-dys body :not(svg,svg *,code,pre,kbd){font-family:V
 html.ekab-dys main{letter-spacing:.03em;word-spacing:.12em}
 html.ekab-dys main :is(p,li,dd,blockquote){line-height:1.75!important}
 
-/* Εσύ › Εμφάνιση: the settings form of the test pages (styles/legacy.css), here for a new-shell page. */
+/* Εσύ › Εμφάνιση: the settings form of the test pages (the page-*.css sheets), here for a new-shell page. */
 html main .b-you :is(#_,.b-form){max-width:760px!important;margin:0 auto 24px!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;display:block}
 html main .b-you :is(#_,.b-form)[hidden],html main .b-you :is(#_,.b-form).hidden{display:none!important}
 html main .b-you :is(#_,.b-form)>h2{margin:0 0 20px!important}

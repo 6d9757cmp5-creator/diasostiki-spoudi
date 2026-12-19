@@ -41,5 +41,5 @@ if (import.meta.url === `file://${process.argv[1].replace(/\\/g, '/')}` || proce
     else if (cmd === 'down') await down(a);
     else if (cmd === 'verify-empty') { const l = await leftovers(); console.log(JSON.stringify(l)); process.exit(Object.values(l).some(Boolean) ? 1 : 0); }
     else { console.log('Χρήση: up <όνομα> [τύπος] [κλειδί-ssh] | renew <id> | down <id> | verify-empty'); process.exit(2); }
-  } catch (e) { console.error(String(e.message || e)); process.exit(1); }
+  } catch (e) { console.error(String(e.message || e).replace(/\p{C}/gu, ' ').slice(0, 300)); process.exit(1); }
 }

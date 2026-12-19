@@ -987,7 +987,13 @@ async function main() {
         // failure is logged and fails the run visibly, never silently
         // retried (the reservation already settled as sent).
         try {
-          const mirrored = await call(rendered.method, { chat_id: newsChannel, ...rendered.body }, { retry: false });
+          // The channel is the broadcast face: every mirrored post also
+          // promotes the discussion group, Instagram and the live app.
+          const promoFooter = '\n\n💬 Ομάδα συζήτησης: https://t.me/ekab_spoudi\n📸 Instagram: https://www.instagram.com/diasostiki_spoudi/\n🚑 Εφαρμογή: ' + SITE;
+          const channelBody = { ...rendered.body };
+          if (typeof channelBody.text === 'string') channelBody.text += promoFooter;
+          else if (typeof channelBody.caption === 'string') channelBody.caption += promoFooter;
+          const mirrored = await call(rendered.method, { chat_id: newsChannel, ...channelBody }, { retry: false });
           console.log(`notify: mirrored to channel ${newsChannel} message ${mirrored.message_id}`);
           const entry = state.sent.find(e => e.messageId === posted.message_id);
           if (entry) { entry.channelMessageId = mirrored.message_id; await persistNotifyState(state, { requireDurable: true }); }
@@ -1159,6 +1165,23 @@ async function main() {
         clearedWeekly = true;
       } catch (e) { console.log(`quiz: could not post weekly ranking, ${logSafe(e)}`); }
     }
+  }
+
+  // Sunday: rotating promotion on the public channel — each week spotlights
+  // one of the three homes (live app, discussion group, Instagram) and
+  // always links all three, so the channel keeps recycling its audience.
+  if (isSunday) {
+    const newsChannel = process.env.TELEGRAM_NEWS_CHANNEL || '@diasostiki_spoudi';
+    const weekIndex = Math.floor(day / 7) % 3;
+    const promos = [
+      `🚑 Η εφαρμογή «Διασωστική Σπουδή» είναι δωρεάν: ύλη, εργαλεία και ενημέρωση για σπουδαστές και διασώστες.\nΆνοιξέ την: ${SITE}\n💬 Ομάδα: https://t.me/ekab_spoudi\n📸 Instagram: https://www.instagram.com/diasostiki_spoudi/`,
+      `💬 Στην ομάδα της Διασωστικής Σπουδής συζητάμε εξετάσεις, πρακτικές και απορίες — έλα κι εσύ: https://t.me/ekab_spoudi\n🚑 Εφαρμογή: ${SITE}\n📸 Instagram: https://www.instagram.com/diasostiki_spoudi/`,
+      `📸 Στο Instagram ανεβάζουμε πρώτες βοήθειες, εργαλεία και quiz κάθε εβδομάδα: https://www.instagram.com/diasostiki_spoudi/\n🚑 Εφαρμογή: ${SITE}\n💬 Ομάδα: https://t.me/ekab_spoudi`,
+    ];
+    try {
+      await call('sendMessage', { chat_id: newsChannel, text: promos[weekIndex], link_preview_options: { is_disabled: true } });
+      console.log('quiz: posted Sunday channel promo');
+    } catch (e) { console.log(`quiz: could not post Sunday channel promo, ${logSafe(e)}`); }
   }
 
   if (posted) writeState({ day, kind: format, messageId: posted.message_id }, clearedWeekly);

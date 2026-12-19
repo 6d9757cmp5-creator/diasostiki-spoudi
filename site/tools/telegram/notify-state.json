@@ -272,6 +272,13 @@
       "channelMessageId": 11
     }
   ],
-  "reservations": [],
+  "reservations": [
+    {
+      "key": "enimerosi:pyrosvestiki-sxoli-archipyrosveston-2026",
+      "slotKey": "2026-12-19 13:30",
+      "reservedAt": "2026-12-19T11:31:01.738Z",
+      "attemptId": "enimerosi:pyrosvestiki-sxoli-archipyrosveston-2026@2026-12-19 13:30"
+    }
+  ],
   "dropped": []
 }

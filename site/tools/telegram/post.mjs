@@ -540,7 +540,7 @@ export async function durablePutState({ token, repo, fetchImpl = fetch }, path, 
 async function main() {
   const [mode] = process.argv.slice(2).filter(a => !a.startsWith('--'));
   const dry = process.argv.includes('--dry-run');
-  const modes = ['release', 'content', 'tip', 'quiz', 'check', 'test-message', 'commands', 'webhook', 'make-admin', 'describe-topics', 'enimerosi', 'enimerosi-digest', 'notify', 'notify-reconcile'];
+  const modes = ['release', 'content', 'tip', 'quiz', 'check', 'test-message', 'commands', 'webhook', 'make-admin', 'describe-topics', 'enimerosi', 'enimerosi-digest', 'notify', 'notify-reconcile', 'greeting'];
   if (!modes.includes(mode)) {
     console.error(`Usage: node tools/telegram/post.mjs <${modes.join('|')}> [--dry-run]`);
     process.exit(2);
@@ -746,6 +746,27 @@ async function main() {
       console.log(`Webhook τελευταίο σφάλμα: ${oneLine(wh.last_error_message)} (${age}) — ${live ? 'ΣΥΜΒΑΙΝΕΙ ΤΩΡΑ' : 'παλιό, το bot απαντά κανονικά'}`);
     } else {
       console.log('Webhook: κανένα σφάλμα καταγεγραμμένο.');
+    }
+    return;
+  }
+
+  if (mode === 'greeting') {
+    // Daily greetings (owner, 2026-12-19): a short human hello in the
+    // group's Γενικά topic and on the public channel. The text arrives via
+    // the GREETING_TEXT dispatch input; greetings are not news and never
+    // enter the notify queue.
+    const text = (process.env.GREETING_TEXT || '').trim();
+    if (!text) return console.log('greeting: no GREETING_TEXT given, nothing sent');
+    say('greeting', text);
+    if (dry || !ready) return console.log('greeting: dry run, nothing sent');
+    const posted = await call('sendMessage', { chat_id: channel, text, link_preview_options: { is_disabled: true } }, { retry: false });
+    console.log(`greeting: posted to group ${Number(posted.message_id)}`);
+    try {
+      const mirrored = await call('sendMessage', { chat_id: newsChannel, text, link_preview_options: { is_disabled: true } }, { retry: false });
+      console.log(`greeting: mirrored to channel ${newsChannel} message ${Number(mirrored.message_id)}`);
+    } catch (error) {
+      console.log(`greeting: channel mirror failed (${oneLine(error.message)}); group greeting stands`);
+      process.exitCode = 1;
     }
     return;
   }

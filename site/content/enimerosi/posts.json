@@ -95,6 +95,116 @@
   ],
   "posts": [
     {
+      "id": "moh-psifiaki-karta-athliti-2026",
+      "topic": "Αθλητικοί τραυματισμοί",
+      "kind": "news",
+      "title": "Ψηφιακή Κάρτα Υγείας Αθλητή από το καλοκαίρι του 2027 για 452.961 αθλητές",
+      "text": "Υπεγράφη στις 16 Δεκεμβρίου 2026 η προγραμματική συμφωνία για την Ψηφιακή Κάρτα Υγείας Αθλητή, υποσύστημα του Εθνικού Φακέλου Υγείας, ανακοίνωσε το {source}. Η ετήσια κάρτα, προϋπόθεση για προπονήσεις και αγώνες 452.961 αθλητών, θα εκδίδεται ψηφιακά μέσω e-Kouros, gov.gr και gov.wallet, με εφαρμογή από το καλοκαίρι του 2027.",
+      "publishedAt": "2026-12-16",
+      "source": {
+        "name": "Υπουργείο Υγείας",
+        "url": "https://www.moh.gov.gr/articles/ministry/grafeio-typoy/press-releases/15052-ypografh-programmatikhs-symfwnias-gia-thn-anaptyksh-ths-pshfiakhs-kartas-ygeias-athlhth"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.moh.gov.gr/articles/ministry/grafeio-typoy/press-releases/15052-ypografh-programmatikhs-symfwnias-gia-thn-anaptyksh-ths-pshfiakhs-kartas-ygeias-athlhth"
+      },
+      "detail": {
+        "label": "Δελτίο 15052 · 16 Δεκεμβρίου",
+        "value": "452.961 αθλητές · προϋπολογισμός 1.241.200 ευρώ · εφαρμογή καλοκαίρι 2027"
+      },
+      "importance": "normal",
+      "telegram": false
+    },
+    {
+      "id": "ecdc-shamonda-aimodosia-2026",
+      "topic": "Επιδημίες / λοιμώξεις",
+      "kind": "news",
+      "title": "ECDC: αντισώματα Shamonda σε αιμοδότες στη Βαυαρία, ο κίνδυνος για το κοινό μένει χαμηλός",
+      "text": "Αντισώματα του ιού Shamonda (SHAV) ανιχνεύθηκαν σε πέντε δείγματα αιμοδοτών στη Βαυαρία, όπου κυκλοφόρησε σε ζώα το καλοκαίρι του 2026, ανακοίνωσε το {source}. Δείχνει περισσότερες λοιμώξεις από το μοναδικό συμπτωματικό κρούσμα στη Γαλλία, χωρίς εστίες σοβαρής νόσου. Η εκτίμηση ECDC–EFSA μένει αμετάβλητη, με χαμηλό κίνδυνο για το κοινό.",
+      "publishedAt": "2026-12-16",
+      "source": {
+        "name": "ECDC",
+        "url": "https://www.ecdc.europa.eu/en/news-events/risk-general-population-remains-low-following-shamonda-virus-antibody-detections-blood"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.ecdc.europa.eu/en/news-events/risk-general-population-remains-low-following-shamonda-virus-antibody-detections-blood"
+      },
+      "detail": {
+        "label": "ECDC · 16 Δεκεμβρίου",
+        "value": "5 δείγματα αιμοδοτών Βαυαρίας · κίνδυνος χαμηλός για το κοινό"
+      },
+      "importance": "normal",
+      "telegram": false
+    },
+    {
+      "id": "who-bhutan-malaria-2026",
+      "topic": "Δημόσια υγεία",
+      "kind": "news",
+      "title": "ΠΟΥ: το Μπουτάν πιστοποιήθηκε ελεύθερο ελονοσίας",
+      "text": "Ο {source} πιστοποίησε στις 16 Δεκεμβρίου 2026 το Μπουτάν ως ελεύθερο ελονοσίας, μετά από έξι δεκαετίες προσπάθειας και συνεργασίας με την Ινδία. Η πιστοποίηση δίνεται όταν αποδεικνύεται διακοπή της ενδογενούς μετάδοσης για τρία συνεχόμενα έτη· το τελευταίο ενδογενές κρούσμα ήταν τον Νοέμβριο του 2021. Είναι η 48η χώρα που πιστοποιείται.",
+      "publishedAt": "2026-12-16",
+      "source": {
+        "name": "ΠΟΥ",
+        "url": "https://www.who.int/news/item/16-12-2026-bhutan-certified-malaria-free-by-who"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.who.int/news/item/16-12-2026-bhutan-certified-malaria-free-by-who"
+      },
+      "detail": {
+        "label": "ΠΟΥ · 16 Δεκεμβρίου",
+        "value": "48η χώρα παγκοσμίως · τελευταίο ενδογενές κρούσμα 11/2021"
+      },
+      "importance": "normal",
+      "telegram": false
+    },
+    {
+      "id": "ifrc-mali-ekklisi-2026",
+      "topic": "Μαζικές απώλειες",
+      "kind": "news",
+      "title": "IFRC: έκκληση έκτακτης ανάγκης για το Μάλι, 5,2 εκατ. άνθρωποι σε ανάγκη",
+      "text": "Η {source} ξεκίνησε έκκληση έκτακτης ανάγκης για το Μάλι (MDRML022), όπου ανασφάλεια, εκτοπισμός και επισιτιστική κρίση πλήττουν τις ίδιες κοινότητες. Περίπου 5,2 εκατ. άνθρωποι χρειάζονται βοήθεια και 410.000 είναι εκτοπισμένοι· τον Νοέμβριο έφτασαν πάνω από 160.000 από τη Γουινέα. Ο Ερυθρός Σταυρός του Μάλι στηρίζει 18.348 ανθρώπους.",
+      "publishedAt": "2026-12-17",
+      "source": {
+        "name": "IFRC",
+        "url": "https://www.ifrc.org/emergency/mali-complex-emergency-2026"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.ifrc.org/emergency/mali-complex-emergency-2026"
+      },
+      "detail": {
+        "label": "Έκκληση MDRML022",
+        "value": "5,2 εκατ. σε ανάγκη · 410.000 εκτοπισμένοι · 18.348 στηρίζονται"
+      },
+      "importance": "normal",
+      "telegram": false
+    },
+    {
+      "id": "ees-imerida-pyrosvestiki-2026",
+      "topic": "Συνέδρια / ημερίδες",
+      "kind": "news",
+      "title": "Ε.Ε.Σ.: 849 έκτακτες ανταποκρίσεις το 2026, απολογισμός με την Πυροσβεστική",
+      "text": "Ο Ε.Ε.Σ. παρουσίασε στις 14 Δεκεμβρίου, σε Ημερίδα με την Πυροσβεστική, τον απολογισμό του 2026: 849 έκτακτες ανταποκρίσεις σε πυρκαγιές, πλημμύρες και σεισμούς, με 3.343 εθελοντές. Καταγράφηκαν 7.922 συμμετοχές σε 499 δράσεις πεδίου και 435.844 ωφελούμενοι. Η συνεργασία με το Πυροσβεστικό Σώμα ενισχύεται για την αντιπυρική περίοδο 2027.",
+      "publishedAt": "2026-12-15",
+      "source": {
+        "name": "Ελληνικός Ερυθρός Σταυρός",
+        "url": "https://www.redcross.gr/o-ellinikos-erythros-stavros-diorganose-me-megali-epitychia-imerida-me-thema-prin-kata-ti-diarkeia-kai-meta-tin-ektakti-anagki-o-ellinikos-erythros-stavros-dipla-sto-pyrosvestiko-soma-elladas/"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.redcross.gr/o-ellinikos-erythros-stavros-diorganose-me-megali-epitychia-imerida-me-thema-prin-kata-ti-diarkeia-kai-meta-tin-ektakti-anagki-o-ellinikos-erythros-stavros-dipla-sto-pyrosvestiko-soma-elladas/"
+      },
+      "detail": {
+        "label": "Ημερίδα 14 Δεκεμβρίου",
+        "value": "849 ανταποκρίσεις · 3.343 εθελοντές · 435.844 ωφελούμενοι"
+      },
+      "importance": "normal",
+      "telegram": false
+    },
+    {
       "id": "ees-peiraias-astegoi-2026",
       "topic": "Εθελοντισμός",
       "kind": "news",

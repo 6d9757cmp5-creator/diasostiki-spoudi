@@ -278,6 +278,13 @@
       "channelMessageId": 15
     }
   ],
-  "reservations": [],
+  "reservations": [
+    {
+      "key": "enimerosi:eak-cisco-firewall-2026",
+      "slotKey": "2026-12-19 16:30",
+      "reservedAt": "2026-12-19T14:31:36.965Z",
+      "attemptId": "enimerosi:eak-cisco-firewall-2026@2026-12-19 16:30"
+    }
+  ],
   "dropped": []
 }

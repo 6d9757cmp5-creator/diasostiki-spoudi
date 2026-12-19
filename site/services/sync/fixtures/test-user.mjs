@@ -12,7 +12,7 @@ export const STORAGE=Object.freeze({
  'ekab.saek.read.v1.05.4':'1',
  'ekab.saek.lastchapter.06':'1',
  'ekab.saek.lastchapter.05':'4',
- 'ekab.study.resume.v1':JSON.stringify({course:'06',chapter:1,at:1766160000000}),
+ 'ekab.study.resume.v1':JSON.stringify({kind:'saek',course:'06',chapter:1,title:'Δοκιμαστικό κεφάλαιο',at:1766160000000}),
  'ekab.placement.v1':JSON.stringify({next:{href:'saek-course-05.html#lesson-3'}}),
  'ekab.pdf.page.testdoc-1':'7',
  'ekab.theme.v1':'dark',

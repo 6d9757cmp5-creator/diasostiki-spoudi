@@ -808,3 +808,6 @@ html.b-legacy.b-legacy.b-legacy body main .plan-date{color:var(--muted)!importan
 html.b-legacy.b-legacy.b-legacy body main .plan-today{background:var(--lg-btn)!important;color:var(--ink)!important}
 html.b-legacy.b-legacy.b-legacy body main :is(.plan-form select,.plan-form input[type=date],.plan-courses fieldset){border-color:var(--line)!important}
 html.b-legacy.b-legacy.b-legacy body main .plan-week{color:var(--ink)!important}
+
+/* B1: the file chooser must not be wider than its column (9px overflow at 320px). */
+html.b-legacy .field input[type=file]{box-sizing:border-box;width:100%;max-width:100%}

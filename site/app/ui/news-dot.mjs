@@ -16,9 +16,10 @@ export async function watchNewsDot(base = '') {
   } catch { return; }
   if (!latest) return;
   const links = () => [...document.querySelectorAll('#b-side a, .b-tabbar a')].filter((a) => /#enimerosi$/.test(a.getAttribute('href') || ''));
+  const bell = () => [...document.querySelectorAll('.b-top .b-bell')];
   const paint = () => {
     const unread = latest > get();
-    for (const a of links()) {
+    for (const a of [...links(), ...bell()]) {
       let dot = a.querySelector('.b-news-dot');
       if (unread && !dot) {
         dot = document.createElement('i'); dot.className = 'b-news-dot';
@@ -29,6 +30,7 @@ export async function watchNewsDot(base = '') {
   };
   const seen = () => { put(latest); paint(); };
   paint();
+  addEventListener('ekab:bell-ready', paint);
   if (location.hash === '#enimerosi') seen();
   addEventListener('hashchange', () => { if (location.hash === '#enimerosi') seen(); });
   new MutationObserver(() => { if (document.querySelector('.enimerosi[data-open]')) seen(); })

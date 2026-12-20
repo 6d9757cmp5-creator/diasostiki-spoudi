@@ -2,3 +2,7 @@
 .b-news-dot{position:relative;display:inline-block;width:9px;height:9px;margin-inline-start:6px;border-radius:50%;background:#ff3b30;vertical-align:middle;font-style:normal}
 .b-tabbar .b-news-dot{position:absolute;top:6px;left:calc(50% + 10px);margin:0}
 .b-tabbar a{position:relative}
+
+/* R4-61: the bell shows the same dot, and its sheet starts with a row that opens «Ενημέρωση». */
+.b-bell .b-news-dot{position:absolute;top:8px;right:8px;margin:0}
+.b-bell-news{display:flex;align-items:center;min-height:48px;padding:0 14px;font-weight:600;color:inherit;text-decoration:none;border-bottom:1px solid var(--line,#d2d2d7)}

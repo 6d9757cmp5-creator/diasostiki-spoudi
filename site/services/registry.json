@@ -143,6 +143,16 @@
       ]
     },
     {
+      "id": "certificate",
+      "kind": "tool",
+      "status": "canonical",
+      "owner": "app/progress",
+      "implementation": [
+        "certificate.html",
+        "app/progress/certificate.mjs"
+      ]
+    },
+    {
       "id": "assignment",
       "kind": "tool",
       "status": "canonical",

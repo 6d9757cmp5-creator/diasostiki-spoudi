@@ -152,6 +152,7 @@ function present(){
  $('#qmeta').textContent=`Ομάδα ${groupLetter(q.group)} · Θέμα ${q.number}`;
  $('#qOriginal').href=qSourceLink(q);
  $('#qcount').textContent=`${index+1} / ${pool.length}`;
+ rememberSession();
  $('#qstatus').textContent=labelStatus(q);
  $('#qstatus').classList.toggle('review',q.answerStatus==='editorial_review_needed');
  $('#qtitle').textContent=q.question;
@@ -190,6 +191,20 @@ function openScheduledQuestion(questionId){
  if(index<0){pool=bank.slice();index=pool.findIndex(q=>q.id===questionId)}
  if(index<0)return;
  showExam();$('#setup').classList.add('hidden');$('#study').classList.remove('hidden');present();
+}
+// R4-66: the practice run (which questions, which one) is kept for 12 hours so a reload after a phone call puts the user back on the same question.
+const SESSION_KEY='ekab.eoppep.session.v1';
+function rememberSession(){try{localStorage.setItem(SESSION_KEY,JSON.stringify({ids:pool.map(q=>q.id),i:index,at:Date.now()}))}catch{/* optional */}}
+function resumeSession(){
+ try{
+  const nav=performance.getEntriesByType?.('navigation')?.[0]?.type;
+  if(nav!=='reload'&&nav!=='back_forward')return false;
+  const sv=JSON.parse(localStorage.getItem(SESSION_KEY)||'null');
+  if(!sv||!Array.isArray(sv.ids)||Date.now()-sv.at>12*36e5)return false;
+  const byId=new Map(bank.map(q=>[q.id,q])),list=sv.ids.map(id=>byId.get(id));
+  if(!list.length||list.some(q=>!q)||!(sv.i>=0&&sv.i<list.length))return false;
+  pool=list;index=sv.i;showExam();$('#setup').classList.add('hidden');$('#study').classList.remove('hidden');present();return true;
+ }catch{return false}
 }
 function advance(n){index+=n;if(index>=pool.length){pool=makePool();index=0}if(index<0)index=0;present()}
 // The 314-question catalog is a READER, not the exam/self-assessment flow.
@@ -378,7 +393,7 @@ if(allQuestionsPanel&&allQuestionsToggle){
 }
 $('#openExam').onclick=showExam;$('#goHome').onclick=showHome;
 $('#begin').onclick=()=>{pool=makePool();if(!pool.length)return updateMatches();index=0;$('#setup').classList.add('hidden');$('#study').classList.remove('hidden');present()};
-$('#end').onclick=()=>{$('#study').classList.add('hidden');$('#setup').classList.remove('hidden');updateMatches()};
+$('#end').onclick=()=>{try{localStorage.removeItem(SESSION_KEY)}catch{/* optional */}$('#study').classList.add('hidden');$('#setup').classList.remove('hidden');updateMatches()};
 $('#resetFilters').onclick=()=>{$('#group').value='all';$('#statusFilter').value='all';$('#topic').value='all';$('#order').value='smart';$('#search').value='';updateMatches()};
 for(const el of ['#group','#topic','#order','#statusFilter','#search'])$(el).addEventListener('input',updateMatches);
 $('#draft').oninput=e=>{if(pool[index]){st(pool[index]).draft=e.target.value;save()}};
@@ -447,6 +462,7 @@ async function init(){state=saved();try{const response=await fetch(BANK_URL);if(
  // Shortcuts from the new EOPPEP hub: select reading or active recall.
  if(!requested){
   const route=new URLSearchParams(location.search);
+  if(!route.get('view')&&resumeSession())return;
   const group=['A','B'].includes(route.get('group'))?route.get('group'):'all';
   if(route.get('mode')==='exam'){
    showExam();$('#group').value=group;updateMatches();

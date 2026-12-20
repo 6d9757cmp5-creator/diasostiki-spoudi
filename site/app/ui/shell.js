@@ -139,7 +139,7 @@ export function shell(current,opts={}){
  const isCur=href=>href.includes('#')?location.hash===href.slice(href.indexOf('#')):href===sec&&!location.hash;
  const item=([href,ic,label])=>`<a href="${at(href)}"${isCur(href)?' aria-current="page"':''}>${svg(ic)}${label}</a>`;
  side.innerHTML=NAV.map(item).join('')+
-  `<div class="b-side-sub"><a href="${at('global-standard.html')}"${here==='global-standard.html'?' aria-current="page"':''}>${svg('globe')}Διεθνές πρότυπο</a><a href="${at('study-plan.html')}"${here==='study-plan.html'?' aria-current="page"':''}>${svg('cal')}Ημερολόγιο εξετάσεων</a><button type="button" class="b-side-btn" data-account-open>${svg('user')}Λογαριασμός</button></div>`+
+  `<div class="b-side-sub"><a href="${at('global-standard.html')}"${here==='global-standard.html'?' aria-current="page"':''}>${svg('globe')}Διεθνές πρότυπο</a><a href="${at('study-plan.html')}"${here==='study-plan.html'?' aria-current="page"':''}>${svg('cal')}Ημερολόγιο εξετάσεων</a><button type="button" class="b-side-btn" data-account-open>${svg('user')}Λογαριασμός</button><a class="b-side-tg" href="${COMMUNITY_URL}" target="_blank" rel="noopener noreferrer">${svg('chat')}Κανάλι στο Telegram</a></div>`+
   '';
  // Phone: the five sections as a tab bar at the bottom, within reach of the thumb.
  const tabs=document.createElement('nav');tabs.className='b-tabbar';tabs.setAttribute('aria-label','Ενότητες');

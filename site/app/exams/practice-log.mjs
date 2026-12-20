@@ -34,7 +34,8 @@ export function mountPracticeLog(root) {
   const list = el('ul', { className: 'pl-list' });
   root.replaceChildren(
     el('p', { className: 'pl-warn' }, el('b', { textContent: 'Δική μου καταγραφή. ' }), 'Δεν είναι επίσημη βεβαίωση. Μην γράφεις στοιχεία ασθενών (ονόματα, ΑΜΚΑ, τηλέφωνα, ημερομηνίες γέννησης). Μένει μόνο σε αυτή τη συσκευή.'),
-    form, sum, list);
+    form, sum, list,
+    el('p', { className: 'pl-msg' }, 'Για φορείς και επόπτες: ', el('a', { href: 'supervisors.html', textContent: 'Υπό κατασκευή' }), '.'));
 
   const paint = () => {
     const rows = readLog().sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);

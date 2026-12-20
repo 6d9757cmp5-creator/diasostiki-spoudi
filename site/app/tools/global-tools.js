@@ -63,6 +63,9 @@ function entries(parts){
  }
  return results;
 }
+function newsEntries(news){
+ return (Array.isArray(news)?news:news?.posts||[]).filter(p=>p&&p.title&&p.text).map(p=>({kind:'news',title:p.title,subtitle:'Ενημέρωση · '+(p.topic||''),preview:String(p.text).split('{source}').join(p.source?.name||'').slice(0,160),href:'index.html#enimerosi',searchText:String(p.text).split('{source}').join(p.source?.name||'')+' '+(p.detail?.value||'')+' '+(p.detail?.label||''),keywords:(p.topic||'')+' ενημερωση νεα'}));
+}
 async function loadSearch(){
  if(!searchCache){
   searchCache=Promise.allSettled(FILES.map(fetchJson)).then(rs=>{
@@ -70,12 +73,13 @@ async function loadSearch(){
    const parts=rs.map(r=>r.status==='fulfilled'?r.value:null);
    const data=entries(parts);
    if(data.length<560)throw Error('Ελλιπές ευρετήριο: '+data.length+' αποτελέσματα');
-   return data;
+   // R4-53: the news are searchable too; if they cannot load, everything else still works.
+   return fetchJson('content/enimerosi/posts.json').then(news=>{data.push(...newsEntries(news));return data}).catch(()=>data);
   }).catch(e=>{searchCache=null;throw e});
  }
  return searchCache;
 }
-const weight={saek:4,eoppep:4,seminar:5,practical:3,practice:3,page:2};
+const weight={saek:4,eoppep:4,seminar:5,practical:3,practice:3,page:2,news:2};
 // Abbreviations and spellings students use for the same thing (single words, matched like the query).
 const SYNONYMS=[['gcs','glasgow','γλασκωβη'],['καρπα','cpr','αναζωογονηση'],['αεα','aed','απινιδωτης','απινιδωτη'],
  ['αδρεναλινη','επινεφρινη','adrenaline','epinephrine'],['ηκγ','ecg','ηλεκτροκαρδιογραφημα'],['stemi','εμφραγμα'],
@@ -160,6 +164,7 @@ window.EkabGlobalSearch={async query(query,category='Όλα'){
  if(category==='Μαθήματα')found=found.filter(item=>item.kind==='saek');
  else if(category==='Ερωτήσεις')found=found.filter(item=>item.kind==='eoppep');
  else if(category==='Σεμινάρια')found=found.filter(item=>item.kind==='seminar');
+ else if(category==='Ενημέρωση')found=found.filter(item=>item.kind==='news');
  else if(category==='Φάρμακα')found=found.filter(item=>item.href.startsWith('farmaka.html'));
  else if(category==='Εργαλεία')found=found.filter(item=>['practice','practical'].includes(item.kind)||(item.kind==='page'&&!item.href.startsWith('farmaka.html')));
  return pickDiverse(found,30);
@@ -168,7 +173,7 @@ window.EkabGlobalSearch={async query(query,category='Όλα'){
 async groups(query,per=3){
  const found=find(query,await loadSearch()),drug=i=>String(i.href||'').startsWith('farmaka.html');
  return [['Μαθήματα',i=>['saek','seminar','practical'].includes(i.kind)],['Ερωτήσεις',i=>['eoppep','practice'].includes(i.kind)],
-  ['Φάρμακα',drug],['Εργαλεία',i=>i.kind==='page'&&!drug(i)]]
+  ['Φάρμακα',drug],['Ενημέρωση',i=>i.kind==='news'],['Εργαλεία',i=>i.kind==='page'&&!drug(i)]]
   .map(([name,f])=>{const all=found.filter(f);return {name,total:all.length,items:all.slice(0,per),best:found.indexOf(all[0])}}).filter(g=>g.total)
   .sort((a,b)=>a.best-b.best); // the group holding the best match comes first
 }};

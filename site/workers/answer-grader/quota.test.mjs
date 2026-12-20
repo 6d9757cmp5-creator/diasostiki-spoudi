@@ -84,4 +84,8 @@ try{
  assert.equal((await postToReports(legacy,'/issues','test-token',{})).status,201);
  assert.equal(calls.length,2);
  assert.ok(calls.every(x=>x[1]==='POST'&&x[2]==='manual'));
+ calls=[];
+ await assert.rejects(postToReports('other/unknown','/issues','test-token',{}),/Invalid reports repository/);
+ await assert.rejects(postToReports(REPORT_REPO,'/issues/../secrets','test-token',{}),/Invalid report endpoint/);
+ assert.equal(calls.length,0,'invalid destinations cannot send reports');
 }finally{globalThis.fetch=savedFetch}

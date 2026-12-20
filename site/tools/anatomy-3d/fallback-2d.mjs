@@ -55,7 +55,7 @@ export function showFallback(host){
   for(const e of found){
    const li=el('li');li.style.cssText='display:grid;gap:6px;padding:12px;border-radius:12px;background:var(--raise,#fff)';
    const title=el('h3','',e.name+(e.sides?' (δεξιό και αριστερό)':''));title.style.margin='0';
-   const meta=el('p','small muted',e.system+' · '+e.latin);meta.style.margin='0';
+   const meta=el('p','small muted',e.system);meta.style.margin='0';
    const where=el('p','',e.where);where.style.margin='0';
    const img=el('img');img.src=IMG+e.img;img.alt=e.alt;img.loading='lazy';img.style.cssText='max-width:100%;max-height:260px;object-fit:contain';
    li.append(title,meta,where,img);list.append(li);

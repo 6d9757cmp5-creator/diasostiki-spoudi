@@ -2,11 +2,11 @@
  * R4-01 (large screen): a lesson with three parts — contents on the left, text in the middle, the helper
  * (figure or video) on the right that follows the part being read. The side columns close with one button.
  * Small screens keep the existing single column (figure under the paragraph). No data is read or written.
- * First page only: lessons are added to LESSONS after the owner-approved checks of the first page.
+ * Applies to every chapter of every SAEK course page, after the first page (course 02, chapter 7) was checked against the sample.
  */
-const LESSONS=new Set(['saek-course-02.html#lesson-7']);
 const WIDE=matchMedia('(min-width:1200px)');
 const file=location.pathname.split('/').pop();
+const isCourse=/^saek-course-\d\d\.html$/.test(file);
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 
 function sections(body){
@@ -27,9 +27,10 @@ function showAside(body,which){
 }
 function flag(lesson,on){
  lesson.classList.toggle('ls-open',on);
- lesson.closest('main')?.classList.toggle('ls-wide',on);
- document.documentElement.classList.toggle('ls-icons',on);
- lesson.closest('.reader-chapters')?.classList.toggle('ls-wide-in',on);
+ const any=!!document.querySelector('details.ls-open');
+ document.querySelectorAll('main.reader-main').forEach(m=>m.classList.toggle('ls-wide',any));
+ document.querySelectorAll('.reader-chapters').forEach(m=>m.classList.toggle('ls-wide-in',any));
+ document.documentElement.classList.toggle('ls-icons',any);
 }
 function build(lesson){
  const body=lesson.querySelector(':scope>.body');
@@ -72,11 +73,9 @@ function teardown(lesson){
  body.querySelectorAll('.ls-aside-on').forEach(n=>n.classList.remove('ls-aside-on'));
 }
 function sync(){
- for(const key of LESSONS){
-  const [page,id]=key.split('#');if(page!==file)continue;
-  const lesson=document.getElementById(id);if(!lesson)continue;
+ for(const lesson of document.querySelectorAll('details.reader-fold[id^="lesson-"]')){
+  const body=lesson.querySelector(':scope>.body');
   if(lesson.open&&WIDE.matches){
-   const body=lesson.querySelector(':scope>.body');
    // runtime scripts add the video and figures late: rebuild once if a part has appeared since
    const have=body?.querySelectorAll('.ls-aside-tabs button').length||0;
    const now=(body?.querySelector('figure.b-lesson-video')?1:0)+(body?.querySelector('aside.saek-study-images')?1:0);
@@ -85,7 +84,7 @@ function sync(){
   }else teardown(lesson);
  }
 }
-if([...LESSONS].some(k=>k.startsWith(file+'#'))){
+if(isCourse){
  const css=el('link');css.rel='stylesheet';css.href=new URL('../../styles/lesson-sync.css?v=6',import.meta.url).href;document.head.append(css);
  const run=()=>{sync();
   document.addEventListener('toggle',e=>{if(e.target.matches?.('details.reader-fold'))setTimeout(sync,60)},true);

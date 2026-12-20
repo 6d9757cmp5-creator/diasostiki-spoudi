@@ -24,6 +24,15 @@ permalink: /progress-v6.html
   <div class="b-feature b-next"><span class="b-feature-text"><span class="b-next-l">Επόμενο βήμα</span><b id="nextTitle">Ετοιμάζεται…</b><span id="nextDescription"></span></span><a class="b-btn" id="nextLink" href="study.html">Συνέχεια</a></div>
 
 
+  <div class="b-seg b-you-tabs" role="tablist" aria-label="Εσύ">
+   <button type="button" role="tab" id="ytab-where" aria-controls="ypart-where" aria-selected="true">Πού είμαι</button>
+   <button type="button" role="tab" id="ytab-hard" aria-controls="ypart-hard" aria-selected="false">Τι με δυσκολεύει</button>
+   <button type="button" role="tab" id="ytab-mine" aria-controls="ypart-mine" aria-selected="false">Τα δικά μου</button>
+  </div>
+
+  <div class="b-you-parts">
+  <section class="b-you-part" id="ypart-where" role="tabpanel" aria-labelledby="ytab-where">
+   <h2 class="b-you-part-h">Πού είμαι</h2>
   <div class="b-odds-head"><h2 class="b-lgroup-h b-you-h">Εκτίμηση <button type="button" class="b-info" popovertarget="oddsInfo" aria-label="Πώς υπολογίζεται"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button></h2>
    <div class="b-pass" role="radiogroup" aria-label="Βάση επιτυχίας"><span>Βάση</span><button type="button" role="radio" aria-checked="false" data-pass="0.5">50%</button><button type="button" role="radio" aria-checked="false" data-pass="0.6">60%</button><button type="button" role="radio" aria-checked="false" data-pass="0.7">70%</button></div></div>
   <div class="b-tip" id="oddsInfo" popover><ul>
@@ -38,7 +47,7 @@ permalink: /progress-v6.html
       <div class="b-odds-num"><strong id="passSaek">—</strong><span>εκτίμηση</span></div></div>
      <p class="b-odds-line" id="expSaek">Χρειάζονται λίγες απαντήσεις για εκτίμηση.</p>
      <dl class="b-odds-kv">
-      <div><dt>Ικανότητα θ</dt><dd id="thetaSaek">—</dd></div>
+      <div><dt>Επίπεδο</dt><dd id="thetaSaek">—</dd></div>
       <div><dt>Κάλυψη ύλης</dt><dd id="covSaek">—</dd></div>
       <div><dt>Κατακτημένες</dt><dd id="mastSaek">—</dd></div>
       <div><dt>Μνήμη τώρα</dt><dd id="memSaek">—</dd></div>
@@ -49,7 +58,7 @@ permalink: /progress-v6.html
       <div class="b-odds-num"><strong id="passEop">—</strong><span>εκτίμηση</span></div></div>
      <p class="b-odds-line" id="expEop">Χρειάζονται λίγες απαντήσεις για εκτίμηση.</p>
      <dl class="b-odds-kv">
-      <div><dt>Ικανότητα θ</dt><dd id="thetaEop">—</dd></div>
+      <div><dt>Επίπεδο</dt><dd id="thetaEop">—</dd></div>
       <div><dt>Κάλυψη ύλης</dt><dd id="covEop">—</dd></div>
       <div><dt>Κατακτημένες</dt><dd id="mastEop">—</dd></div>
       <div><dt>Μνήμη τώρα</dt><dd id="memEop">—</dd></div>
@@ -61,7 +70,6 @@ permalink: /progress-v6.html
    <a class="b-stat b-now-exam" id="youExam" href="study-plan.html"><span class="b-stat-l">Εξέταση</span><strong id="youExamN">—</strong><span class="b-stat-s" id="youExamSub">Βάλε ημερομηνία εξέτασης</span></a>
    <a class="b-stat b-now-queue" id="youQueueTile" href="saek-exams.html"><span class="b-stat-l">Αξιολόγηση με τεχνητή νοημοσύνη</span><strong id="youQueue">0</strong><span class="b-stat-s" id="youQueueSub">όλες αξιολογημένες</span></a>
   </div>
-
   <h2 class="b-lgroup-h b-you-h">Πρόοδος</h2>
   <div class="b-stats">
    <article class="b-stat"><span class="b-stat-l">Μελέτη ΣΑΕΚ</span><strong id="saekRead">—</strong><span class="b-stat-s">κεφάλαια διαβασμένα</span><span class="b-stat-bar"><i id="saekBar" style="--pct:0%"></i></span></article>
@@ -69,34 +77,41 @@ permalink: /progress-v6.html
    <article class="b-stat"><span class="b-stat-l">Εξάσκηση ΣΑΕΚ</span><strong id="saekAttempted">—</strong><span class="b-stat-s">ερωτήσεις που αξιολόγησες</span><span class="b-stat-bar"><i id="saekAttemptedBar" style="--pct:0%"></i></span></article>
    <article class="b-stat"><span class="b-stat-l">Εξάσκηση ΕΟΠΠΕΠ</span><strong id="eopAttempted">—</strong><span class="b-stat-s">ερωτήσεις που αυτοαξιολόγησες</span><span class="b-stat-bar"><i id="eopAttemptedBar" style="--pct:0%"></i></span></article>
   </div>
-
+   <div class="b-details">
+   <article class="b-stat" id="youProjection"><span class="b-stat-l">Ημέρα εξέτασης</span><strong id="youProjPct">—</strong><span class="b-stat-s" id="youProjSub">Βάλε ημερομηνία στο Ημερολόγιο</span><span class="b-stat-bar"><i id="youProjBar" style="--pct:0%"></i></span><span class="b-stat-s b-need" id="youProjNeed"></span><span class="b-stat-s" id="youProjRange"></span><span class="b-stat-s" id="youProjReady"></span></article>
+   <article class="b-stat" id="youTrend"><span class="b-stat-l">Τάση 14 ημερών</span><strong id="youTrendPct">—</strong><span class="b-stat-s" id="youTrendSub">σωστές απαντήσεις</span><svg class="b-spark" id="youSpark" viewBox="0 0 140 40" preserveAspectRatio="none" aria-hidden="true"></svg></article>
+   <article class="b-stat b-month-card"><span class="b-stat-l">Τελευταίες 4 εβδομάδες</span><span class="b-month" id="youMonth" aria-hidden="true"></span><span class="b-stat-s" id="youMonthSub"></span></article>
+   </div>
+  </section>
+  <section class="b-you-part" id="ypart-hard" role="tabpanel" aria-labelledby="ytab-hard">
+   <h2 class="b-you-part-h">Τι με δυσκολεύει</h2>
   <h2 class="b-lgroup-h b-you-h">Ανά ενότητα</h2>
   <div class="b-details">
    <article class="b-stat b-courses b-sections" id="youSections"><span class="b-stat-l">Τι ξέρεις και πού · σωστές απαντήσεις, από το πιο αδύναμο</span><ol class="b-course-bars" id="youSectionBars"></ol><span class="b-stat-s" id="youSimLine"></span></article>
   </div>
-
-  <h2 class="b-lgroup-h b-you-h">Λεπτομέρειες</h2>
-  <div class="b-details">
+   <div class="b-details">
    <article class="b-stat" id="youMemory"><span class="b-stat-l">Μνήμη</span><strong id="youMemPct">—</strong><span class="b-stat-s" id="youMemSub">μέση ανάκληση σήμερα</span><span class="b-hist" id="youMemHist" aria-hidden="true"></span><span class="b-stat-s" id="youMemLegend"></span></article>
-   <article class="b-stat" id="youTrend"><span class="b-stat-l">Τάση 14 ημερών</span><strong id="youTrendPct">—</strong><span class="b-stat-s" id="youTrendSub">σωστές απαντήσεις</span><svg class="b-spark" id="youSpark" viewBox="0 0 140 40" preserveAspectRatio="none" aria-hidden="true"></svg></article>
-   <article class="b-stat" id="youProjection"><span class="b-stat-l">Ημέρα εξέτασης</span><strong id="youProjPct">—</strong><span class="b-stat-s" id="youProjSub">Βάλε ημερομηνία στο Ημερολόγιο</span><span class="b-stat-bar"><i id="youProjBar" style="--pct:0%"></i></span><span class="b-stat-s b-need" id="youProjNeed"></span><span class="b-stat-s" id="youProjRange"></span><span class="b-stat-s" id="youProjReady"></span></article>
-   <article class="b-stat" id="youAccuracy"><span class="b-stat-l">Ακρίβεια του μοντέλου</span><strong id="youAccPct">—</strong><span class="b-stat-s" id="youAccSub"></span><span class="b-calib" id="youAccBins" aria-hidden="true"></span><span class="b-stat-s" id="youAccLegend"></span></article>
+   <article class="b-stat" id="youAccuracy"><span class="b-stat-l">Πόσο σωστές ήταν οι προβλέψεις</span><strong id="youAccPct">—</strong><span class="b-stat-s" id="youAccSub"></span><span class="b-calib" id="youAccBins" aria-hidden="true"></span><span class="b-stat-s" id="youAccLegend"></span></article>
    <article class="b-stat b-courses" id="youCourses"><span class="b-stat-l">Μαθήματα ΣΑΕΚ · από το πιο αδύναμο</span><ol class="b-course-bars" id="youCourseBars"></ol><a class="b-weak-go" id="youWeakGo" href="saek-exams.html" hidden>Επανάληψη αδύναμων</a><details class="b-more"><summary>Όλα τα μαθήματα</summary><ol class="b-course-bars" id="youCourseAll"></ol></details></article>
-   <article class="b-stat b-month-card"><span class="b-stat-l">Τελευταίες 4 εβδομάδες</span><span class="b-month" id="youMonth" aria-hidden="true"></span><span class="b-stat-s" id="youMonthSub"></span></article>
-   <a class="b-stat" id="youLast" href="saek-exams.html" hidden><span class="b-stat-l">Τελευταίο τεστ ΣΑΕΚ</span><span class="b-stat-s" id="youLastSub"></span><span class="b-score" id="youLastBar"></span><span class="b-stat-s" id="youLastLegend"></span></a>
    <article class="b-stat" id="youRepeat" hidden><span class="b-stat-l">Για επανάληψη</span><a class="b-rep" id="youRepeatSaekRow" href="saek-exams.html"><strong id="youRepeatSaek">0</strong><span>ερωτήσεις ΣΑΕΚ με λάθη</span></a><a class="b-rep" id="youRepeatEopRow" href="theory.html?mode=exam&amp;section=practice"><strong id="youRepeatEop">0</strong><span>ερωτήσεις ΕΟΠΠΕΠ θέλουν επανάληψη</span></a></article>
-  </div>
-
+   </div>
+  </section>
+  <section class="b-you-part" id="ypart-mine" role="tabpanel" aria-labelledby="ytab-mine">
+   <h2 class="b-you-part-h">Τα δικά μου</h2>
+   <div class="b-details">
+   <a class="b-stat" id="youLast" href="saek-exams.html" hidden><span class="b-stat-l">Τελευταίο τεστ ΣΑΕΚ</span><span class="b-stat-s" id="youLastSub"></span><span class="b-score" id="youLastBar"></span><span class="b-stat-s" id="youLastLegend"></span></a>
+   </div>
   <div class="b-lists"><section class="b-lgroup" aria-label="Οργάνωση"><div class="b-glist">
    <a href="study-plan.html"><span class="b-li-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span class="b-li-t"><b>Ημερολόγιο εξετάσεων</b><span>Πλάνο ως την ημερομηνία εξέτασης</span></span><svg class="b-li-go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a><a href="practice.html?type=seminars"><span class="b-li-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg></span><span class="b-li-t"><b>Σεμινάρια</b><span>Η πρόοδος των σεμιναρίων</span></span><svg class="b-li-go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a><a href="global-standard.html"><span class="b-li-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span><span class="b-li-t"><b>Διεθνές πρότυπο</b><span>Δοκιμαστική ενότητα · μαθήματα και ερωτήσεις από διεθνή πρότυπα</span></span><svg class="b-li-go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a><a href="leaderboard.html"><span class="b-li-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg></span><span class="b-li-t"><b>Κατάταξη και ομάδες</b><span>Προαιρετικά, με ψευδώνυμο</span></span><svg class="b-li-go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a><a href="#" data-donate hidden><span class="b-li-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3v2M12 3v2"/></svg></span><span class="b-li-t"><b>Στήριξε την εφαρμογή</b><span>Κέρασέ με έναν εσπρέσο</span></span><svg class="b-li-go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a><a href="#" data-account-open role="button"><span class="b-li-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span class="b-li-t"><b>Λογαριασμός</b><span>Σύνδεση και συγχρονισμός συσκευών</span></span><svg class="b-li-go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
   </div></section></div>
-
   <h2 class="b-lgroup-h b-you-h">Ρυθμίσεις</h2>
   <form class="b-form" id="youText" onsubmit="return false"><div class="b-fcard">
    <div class="b-frow"><label for="textSize">Μέγεθος κειμένου</label><select id="textSize" data-seg><option value="m" data-s="Κανονικό">Κανονικό μέγεθος</option><option value="l" data-s="Μεγάλο">Μεγάλο μέγεθος</option><option value="xl" data-s="Πολύ μεγάλο">Πολύ μεγάλο μέγεθος</option></select></div>
    <div class="b-frow"><label for="textDys">Κείμενο για δυσλεξία</label><select id="textDys" data-seg><option value="0" data-s="Όχι">Όχι</option><option value="1" data-s="Ναι">Ναι</option></select><p class="b-opt-help">Πιο ευανάγνωστη γραμματοσειρά (Verdana) με μεγαλύτερα κενά ανάμεσα σε γράμματα, λέξεις και γραμμές. Ισχύει σε όλη την εφαρμογή, σε αυτή τη συσκευή.</p></div>
    <div class="b-frow" id="remRow"><label for="remHour">Υπενθύμιση μελέτης</label><select id="remHour"><option value="">Όχι</option><option value="8">08:00</option><option value="10">10:00</option><option value="12">12:00</option><option value="14">14:00</option><option value="16">16:00</option><option value="18">18:00</option><option value="19">19:00</option><option value="20">20:00</option><option value="21">21:00</option><option value="22">22:00</option></select><p class="b-opt-help" id="remHelp">Μία ειδοποίηση την ημέρα, την ώρα που διαλέγεις, για τις κάρτες που περιμένουν επανάληψη. Χωρίς λογαριασμό· κλείνει από εδώ ή από τις ρυθμίσεις της συσκευής. Στο iPhone χρειάζεται πρώτα «Προσθήκη στην οθόνη Αφετηρίας».</p></div>
   </div></form>
+  </section>
+  </div>
  </div>
 </main>
 <script src="app/ui/settings-form.js?v=3" defer></script>
@@ -121,6 +136,14 @@ import('./services/monetization/monetization.mjs?v=4').then(({linkDonate})=>link
   sel.addEventListener('change',async()=>{const before=reminder();sel.disabled=true;help.textContent=text;
    try{await setReminder(sel.value===''?null:Number(sel.value))}catch(e){help.textContent=e.message;sel.value=before?String(before.hour):''}
    sel.disabled=false})})}
+</script>
+<script type="module">
+// R4-51: «Εσύ» σε τρία μέρη. Σε μεγάλη οθόνη φαίνονται και τα τρία δίπλα-δίπλα, στο κινητό μία καρτέλα τη φορά.
+{const PARTS=['where','hard','mine'],tabs=document.querySelector('.b-you-tabs');
+ const show=id=>{for(const x of PARTS){const on=x===id;const t=document.getElementById('ytab-'+x);t.setAttribute('aria-selected',String(on));t.tabIndex=on?0:-1;document.getElementById('ypart-'+x).classList.toggle('is-on',on)}};
+ show('where');
+ tabs.addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(b)show(b.id.slice(5))});
+ tabs.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const i=PARTS.indexOf(document.activeElement.id.slice(5));if(i<0)return;const n=PARTS[(i+(e.key==='ArrowRight'?1:-1)+PARTS.length)%PARTS.length];show(n);document.getElementById('ytab-'+n).focus()})}
 </script>
 <script type="module" src="app/progress/progress-v6.mjs?v=20261208-1"></script>
 </body>

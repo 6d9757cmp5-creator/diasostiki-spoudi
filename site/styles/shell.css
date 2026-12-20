@@ -1369,4 +1369,20 @@ html .b-side-sub .b-side-tg{display:none}
 @media (max-width:720px){
   html .b-tools .b-group{display:none}
   html .b-side-sub .b-side-tg{display:flex}
+
+/* R4-51: «Εσύ» σε τρία μέρη — τρεις στήλες σε μεγάλη οθόνη, τρεις καρτέλες σε κινητό */
+.b-you-part-h{margin:0 0 12px;font-size:20px;font-weight:600}
+@media (min-width:1200px){
+  .b-wrap.b-you{max-width:1240px}
+  .b-you-tabs{display:none}
+  .b-you-parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;align-items:start}
+  .b-you-parts :is(.b-odds-grid,.b-details,.b-now){grid-template-columns:minmax(0,1fr)}
+  .b-you-parts .b-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* στενή στήλη: ετικέτα πάνω, επιλογή από κάτω (οι παλιότεροι κανόνες έχουν δύο στήλες 1fr / 340px) */
+  html main .b-you .b-you-parts :is(#_,.b-frow){grid-template-columns:minmax(0,1fr)}
+  html main .b-you .b-you-parts :is(#_,.b-frow)>:is(label,select,.b-fseg,.b-opt-help,p){grid-column:1;grid-row:auto}
+}
+@media (max-width:1199px){
+  .b-you-part-h{display:none}
+  .b-you-part:not(.is-on){display:none}
 }

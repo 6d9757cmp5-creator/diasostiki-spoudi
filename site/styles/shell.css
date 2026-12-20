@@ -1363,3 +1363,10 @@ html .b-tools .b-icon[hidden]{display:none}
 @media (max-width:720px){.b-modes{grid-template-columns:minmax(0,1fr)}}
 
 .b-five{margin-top:12px}
+
+/* R4-62: στο κινητό το Telegram μπαίνει στο μενού με το όνομά του· στη μεγάλη οθόνη μένει το εικονίδιο πάνω και δεν διπλασιάζεται. */
+html .b-side-sub .b-side-tg{display:none}
+@media (max-width:720px){
+  html .b-tools .b-group{display:none}
+  html .b-side-sub .b-side-tg{display:flex}
+}

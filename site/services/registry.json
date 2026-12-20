@@ -143,6 +143,16 @@
       ]
     },
     {
+      "id": "cases",
+      "kind": "tool",
+      "status": "canonical",
+      "owner": "app/exams",
+      "implementation": [
+        "cases.html",
+        "app/exams/case-engine.mjs"
+      ]
+    },
+    {
       "id": "practice-log",
       "kind": "tool",
       "status": "canonical",

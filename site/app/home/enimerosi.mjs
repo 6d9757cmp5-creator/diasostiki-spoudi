@@ -133,6 +133,8 @@ export function createNewsFigure(post, doc = globalThis.document) {
   return figure;
 }
 
+const chapterLinks = new Map();
+
 function card(post, { liked }) {
   const article = document.createElement('article');
   article.className = `enimerosi-card${isPinned(post) ? ' is-pinned' : ''}`;
@@ -200,6 +202,15 @@ function card(post, { liked }) {
     go.href = post.action.url;
     go.textContent = post.action.label || 'Πάμε';
     actions.append(go);
+  }
+  const chapter = chapterLinks.get(post.id);
+  if (chapter) {
+    const study = document.createElement('a');
+    study.className = 'enimerosi-go enimerosi-chapter';
+    study.href = `saek-course-${String(chapter.course).padStart(2, '0')}.html#lesson-${chapter.lesson}`;
+    study.textContent = 'Δες το κεφάλαιο';
+    study.setAttribute('aria-label', `Δες το κεφάλαιο: ${chapter.chapter}`);
+    actions.append(study);
   }
 
   const share = document.createElement('button');
@@ -375,6 +386,10 @@ export async function bootEnimerosi() {
     const check = validateFeed(feed);
     if (check.errors.length) throw new Error(check.errors.join('; '));
     posts = check.posts;
+    try {
+      const linked = await (await fetch('content/enimerosi/chapter-links.json', { headers: { accept: 'application/json' } })).json();
+      for (const item of linked.links || []) chapterLinks.set(item.post, item);
+    } catch { /* optional */ }
     render();
     void fetchLikes().then((fetchedLikes) => { likes = fetchedLikes; render(); });
   } catch {

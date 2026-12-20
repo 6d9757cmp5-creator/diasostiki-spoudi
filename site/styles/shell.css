@@ -58,8 +58,8 @@ button,input{font:inherit;color:inherit}
 
 /* Page */
 .b-main{margin-left:var(--side);padding:calc(var(--top) + 32px) 32px 64px;min-height:100vh}
-.b-wrap{max-width:1040px;margin:0 auto}
-.b-main h1{margin:0 0 8px;font-size:32px;line-height:1.2;letter-spacing:-.02em;font-weight:700}
+.b-wrap{max-width:960px;margin:0 auto}
+.b-main h1{margin:0 0 8px;font-size:26px;line-height:1.2;letter-spacing:-.02em;font-weight:700}
 .b-lead{margin:0 0 32px;color:var(--muted);font-size:17px}
 .b-section{margin:0 0 32px}
 .b-section>h2,.b-row h2{margin:0 0 16px;font-size:20px;font-weight:600;letter-spacing:-.01em}
@@ -1148,8 +1148,10 @@ html .b-side a[aria-current="page"]{background:rgba(0,113,227,.12)!important}
 html .b-tabbar{background:var(--lg-bg)!important}
 
 /* ---- One page title, one size; section headings smaller; no small labels above titles (PAGE_ANATOMY Δ2) ---- */
-html main .b-page-title{font-size:clamp(28px,3.4vw,34px)!important;line-height:1.15!important;font-weight:700!important;letter-spacing:-.02em!important;color:var(--ink)!important;margin-top:0!important}
-html main :is(h1,h2):not(.b-page-title):not(.ecg-visually-hidden){font-size:clamp(18px,2vw,20px)!important;line-height:1.25!important}
+html main .b-page-title{font-size:clamp(22px,2.2vw,26px)!important;line-height:1.15!important;font-weight:700!important;letter-spacing:-.02em!important;color:var(--ink)!important;margin-top:0!important}
+html main :is(h1,h2):not(.b-page-title):not(.ecg-visually-hidden){font-size:16px!important;line-height:1.25!important}
+/* U1: page title 22–26px, section title 16px, inside a lesson about 20px (approved table, «Εμφάνιση και απλότητα») */
+html main :is(.b-reader,article,.lesson,.b-lesson) :is(h1,h2):not(.b-page-title){font-size:20px!important}
 html main :is(.vs-eyebrow,#sl-eyebrow,#hl-eyebrow){display:none!important}
 
 /* ---- Contrast fixes (PAGE_ANATOMY Η3): old fixed colours replaced by the palette ------------------------------ */

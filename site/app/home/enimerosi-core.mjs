@@ -167,47 +167,26 @@ const likeScore = entry => {
 };
 
 /**
- * Common order for everyone: at most two pinned, then decayed group likes
- * (post + a quarter of its topic), plus freshness. About one in five of the
- * remaining slots goes to a topic with no likes yet, for discovery.
- * likesById values are counts, or { count, score } with score already decayed
- * by the server from each like's date (half-life 30 days).
+ * R4-44: one order for everyone. First everything pinned (SOS, deadline, event, proclamation, new guideline), then the
+ * rest from newest to oldest. Hearts are kept as a signal but never change the order. `likesById` is accepted so
+ * existing callers keep working.
  */
+// eslint-disable-next-line no-unused-vars
 export function rankPosts(posts, likesById = {}, now = new Date()) {
-  const topicScore = new Map();
-  for (const post of posts) {
-    topicScore.set(post.topic, (topicScore.get(post.topic) || 0) + likeScore(likesById[post.id]));
-  }
-  const scored = posts.map(post => {
-    const age = Math.max(0, ageDays(post, now));
-    const freshness = 2 * Math.exp(-age / 14);
-    const score = likeScore(likesById[post.id]) +
-      0.25 * (topicScore.get(post.topic) || 0) + freshness;
-    return { post, score, pinned: isPinned(post, now) };
-  });
-  const byScore = (a, b) => b.score - a.score ||
-    parseDate(b.post.publishedAt) - parseDate(a.post.publishedAt) ||
-    a.post.id.localeCompare(b.post.id);
-  const pinned = scored.filter(item => item.pinned)
-    .sort((a, b) => PIN_ORDER[a.post.pinReason] - PIN_ORDER[b.post.pinReason] || byScore(a, b))
-    .slice(0, 2);
-  const pinnedIds = new Set(pinned.map(item => item.post.id));
-  const rest = scored.filter(item => !pinnedIds.has(item.post.id)).sort(byScore);
-  const ordered = [];
-  const used = new Set();
-  let slot = 0;
-  while (ordered.length < rest.length) {
-    slot += 1;
-    let pick = null;
-    if (slot % 5 === 0) {
-      pick = rest.find(item => !used.has(item.post.id) &&
-        (topicScore.get(item.post.topic) || 0) === 0) || null;
-    }
-    if (!pick) pick = rest.find(item => !used.has(item.post.id));
-    used.add(pick.post.id);
-    ordered.push(pick);
-  }
-  return [...pinned, ...ordered].map(item => item.post);
+  const byNewest = (a, b) => parseDate(b.publishedAt) - parseDate(a.publishedAt) || a.id.localeCompare(b.id);
+  const pinned = posts.filter(post => isPinned(post, now))
+    .sort((a, b) => PIN_ORDER[a.pinReason] - PIN_ORDER[b.pinReason] || byNewest(a, b));
+  const pinnedIds = new Set(pinned.map(post => post.id));
+  return [...pinned, ...posts.filter(post => !pinnedIds.has(post.id)).sort(byNewest)];
+}
+
+/** «Λήγει σε 3 ημέρες» for a post with a deadline still ahead, else ''. */
+export function deadlineLabel(post, now = new Date()) {
+  if (!post.deadline) return '';
+  const day = value => Date.parse(athensDateKey(value) + 'T00:00:00Z');
+  const left = Math.round((day(parseDate(post.deadline)) - day(now)) / DAY);
+  if (!Number.isFinite(left) || left < 0) return '';
+  return left === 0 ? 'Λήγει σήμερα' : left === 1 ? 'Λήγει αύριο' : `Λήγει σε ${left} ημέρες`;
 }
 
 export function relativeTime(value, now = new Date()) {

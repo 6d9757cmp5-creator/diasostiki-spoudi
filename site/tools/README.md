@@ -43,6 +43,6 @@
 
 [analytics-report](analytics-report/) — κάθε Δευτέρα (`.github/workflows/analytics-report.yml`) τραβά από το Google
 Analytics 4 τα ανώνυμα γεγονότα μάθησης (`services/analytics/analytics.mjs`: απαντήσεις, τεστ, κεφάλαια, εργαστήρια,
-κάρτα αρχικής), τα ενώνει με τις τράπεζες ερωτήσεων και ανοίγει issue στο private `ekab-spoudi-reports`: οι πιο
+κάρτα αρχικής), τα ενώνει με τις τράπεζες ερωτήσεων και ανοίγει issue στο private `diasostiki-spoudi-reports`: οι πιο
 δύσκολες ερωτήσεις, βαθμοί τεστ, σελίδες όπου μένουν λίγο. Χρειάζεται τα secrets `GA4_SERVICE_ACCOUNT`,
 `GA4_PROPERTY_ID` και `ISSUES_REPORT_TOKEN`. Δοκιμή: `node tools/analytics-report/weekly.test.mjs`.

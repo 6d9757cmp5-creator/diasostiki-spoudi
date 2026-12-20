@@ -1,4 +1,4 @@
-import { iconForPost, isPinned, rankPosts, relativeTime, validateFeed } from './enimerosi-core.mjs?v=4';
+import { deadlineLabel, iconForPost, isPinned, rankPosts, relativeTime, validateFeed } from './enimerosi-core.mjs?v=5';
 
 /* News cards keep original source links, available visuals, and anonymous reactions. */
 const ICONS = {
@@ -213,7 +213,8 @@ function card(post, { liked }) {
   const time = document.createElement('time');
   time.className = 'enimerosi-time';
   time.dateTime = post.publishedAt;
-  time.textContent = relativeTime(post.publishedAt);
+  const due = deadlineLabel(post);
+  time.textContent = relativeTime(post.publishedAt) + (due ? ' · ' + due : '');
   const info = document.createElement('button');
   info.type = 'button';
   info.className = 'enimerosi-info';
@@ -301,6 +302,7 @@ export async function bootEnimerosi() {
   const liked = likedSet();
   let posts = [];
   let likes = {};
+  let shown = 10; // R4-42: ten at a time, nothing is deleted
   const render = () => {
     const focusedId = document.activeElement?.closest?.('[data-post]')?.dataset.post;
     const scrollTop = list.scrollTop;
@@ -312,13 +314,21 @@ export async function bootEnimerosi() {
       list.replaceChildren(empty);
       return;
     }
-    list.replaceChildren(...visible.map((post) => card(post, { liked: liked.has(post.id) })));
+    const cards = visible.slice(0, shown).map((post) => card(post, { liked: liked.has(post.id) }));
+    if (visible.length > shown) {
+      const more = document.createElement('button');
+      more.type = 'button'; more.className = 'enimerosi-more'; more.dataset.more = '1';
+      more.textContent = 'Δες παλιότερα';
+      cards.push(more);
+    }
+    list.replaceChildren(...cards);
     paintPeek(visible);
     list.scrollTop = scrollTop;
     if (focusedId) list.querySelector(`[data-post="${CSS.escape(focusedId)}"] [data-like]`)?.focus({ preventScroll: true });
   };
 
   list.addEventListener('click', async (event) => {
+    if (event.target.closest('[data-more]')) { shown += 10; render(); return; }
     const shareButton = event.target.closest('[data-share]');
     if (shareButton) {
       const post = posts.find((item) => item.id === shareButton.dataset.share);

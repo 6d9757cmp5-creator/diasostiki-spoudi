@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { computeResult } from './final-grade.mjs';
+import { computeResult } from './overall-result.mjs';
 
 const data = { levels: [
   { key: '1', lessons: [{ id: 'a', quiz: [1] }, { id: 'b', quiz: [1] }] },

@@ -310,4 +310,4 @@ const _again2 = () => { clearTimeout(window.__youModelT); window.__youModelT = s
 window.addEventListener('storage', e => { if (!e.key || e.key.startsWith('ekab')) _again2(); });
 window.addEventListener('ekab:cloud-applied', _again2);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) _again2(); });
-import('./final-grade.mjs').then((m) => m.mountFinalGrade(document.getElementById('youFinal'), 'global-standard/global-standard.json')).catch(() => {});
+import('./overall-result.mjs').then((m) => m.mountFinalGrade(document.getElementById('youFinal'), 'global-standard/global-standard.json')).catch(() => {});

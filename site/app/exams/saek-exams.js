@@ -300,6 +300,9 @@ async function init(){
   if(course){$('examSemester').value=course.semester;coursesMenu();$('examCourse').value=course.courseId;}
   if(state.active&&!validSession()){state.active=null;save()}
   updateSetup();
+  // R4-66: after a phone call or an app switch the page may be restored or reloaded — return to the question in progress.
+  const navType=performance.getEntriesByType?.('navigation')?.[0]?.type;
+  if((navType==='reload'||navType==='back_forward')&&validSession()&&Date.now()-(state.active.startedAt||0)<12*36e5){openView('examLive');renderQuestion()}
   setTimeout(drainQueue,1500);addEventListener('online',drainQueue);
   applyDone();
   if(new URLSearchParams(location.search).get('review')==='last'&&state.lastReview){reviewList(state.lastReview);$('examResultsStats').replaceChildren();openView('examResults')}

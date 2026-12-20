@@ -17,6 +17,8 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","Noto Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:var(--link)}
 :focus-visible{outline:none;box-shadow:0 0 0 3px var(--focus);border-radius:var(--radius-in)}
+/* E1: the keyboard focus ring must survive every "no shadow" rule above (WCAG 2.4.7). */
+html body :is(.b-btn,.ekab-report-link,.b-q,#b-q,a,button,input,select,textarea,summary,[tabindex]):focus-visible:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f){box-shadow:0 0 0 3px var(--focus)!important}
 button,input{font:inherit;color:inherit}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 

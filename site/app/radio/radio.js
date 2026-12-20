@@ -97,6 +97,47 @@
     if (Number.isFinite(left) && Number.isFinite(top)) setLauncherPosition(left, top, true);
   });
 
+  // R4-70: while the user has not moved the radio, keep it off the main buttons of the page. It tries the right
+  // and left bottom corners and a few heights, and falls back to the default corner when everything is busy.
+  const busy = "main button, main a[href], main input, main select, main textarea, main summary, .b-tabbar a, .cookie-bar button, [data-cookie] button";
+  let autoQueued = false;
+  const autoPlace = () => {
+    autoQueued = false;
+    if (launch.dataset.radioPosition === "custom" || launchDrag || launch.closest(".b-top")) return;
+    const w = launch.offsetWidth || 48, h = launch.offsetHeight || 48, m = 12;
+    if (!w || window.innerWidth > 720) { launch.removeAttribute("data-radio-position"); return; }
+    const tabs = document.querySelector(".b-tabbar");
+    const floor = (tabs && tabs.offsetHeight ? tabs.getBoundingClientRect().top : window.innerHeight) - 10;
+    const rects = [...document.querySelectorAll(busy)].map((el) => el.getBoundingClientRect())
+      .filter((r) => r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < window.innerHeight);
+    const covered = (left, top) => rects.reduce((sum, r) => {
+      const x = Math.min(r.right, left + w) - Math.max(r.left, left), y = Math.min(r.bottom, top + h) - Math.max(r.top, top);
+      return x > 0 && y > 0 ? sum + x * y : sum;
+    }, 0);
+    const lefts = [window.innerWidth - w - m, m];
+    let best = null;
+    for (let k = 0; k < 10; k += 1) {
+      const top = floor - h - k * (h + 8);
+      if (top < 64) break;
+      for (const left of lefts) {
+        const area = covered(left, top);
+        if (!best || area < best.area) best = { left, top, area };
+        if (area === 0) break;
+      }
+      if (best.area === 0) break;
+    }
+    if (best && best.area < covered(lefts[0], floor - h)) {
+      launch.dataset.radioPosition = "auto";
+      launch.style.setProperty("--radio-left", `${Math.round(best.left)}px`);
+      launch.style.setProperty("--radio-top", `${Math.round(best.top)}px`);
+    } else launch.removeAttribute("data-radio-position");
+  };
+  const queueAuto = () => { if (autoQueued) return; autoQueued = true; requestAnimationFrame(autoPlace); };
+  window.addEventListener("resize", queueAuto);
+  window.addEventListener("scroll", queueAuto, { passive: true });
+  window.addEventListener("load", () => setTimeout(autoPlace, 600));
+  setTimeout(autoPlace, 1200);
+
   const updateStatus = (message, state = "idle") => {
     status.textContent = message;
     status.dataset.state = state;

@@ -47,7 +47,7 @@ function examCard(exam){
  if(M&&(exam.type==='eoppep-theory'||exam.type==='saek')){
   const f=el('p','plan-forecast');card.append(f);
   forecastFor(exam,M).then(r=>{if(!r){f.textContent='Η πρόβλεψη επιτυχίας ξεκινά μετά τις πρώτες απαντήσεις σε τεστ.';return}
-   f.replaceChildren(el('strong','',Math.round(r.keep*100)+'%'),' πιθανότητα επιτυχίας την ημέρα της εξέτασης με τον ρυθμό σου · ',
+   f.replaceChildren(el('strong','',Math.round(r.keep*100)+'%'),' εκτίμηση την ημέρα της εξέτασης με τον ρυθμό σου · ',
     r.need===0?'με επαναλήψεις αρκεί για 80%.':r.reachable?el('strong','',r.need+' νέες ερωτήσεις/ημέρα'):'το 80% δεν φτάνεται — δώσε προτεραιότητα στα αδύναμα.',r.need>0&&r.reachable?' για 80%.':'')}).catch(()=>{f.remove()});
  }
  const agenda=buildAgenda({exam,items,done}),today=agenda.today,practical=exam.type==='eoppep-practical';

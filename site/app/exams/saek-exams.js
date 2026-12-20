@@ -216,8 +216,9 @@ function reviewList(a){
   if(st.form==='mcq'&&Array.isArray(st.options)){line('Η επιλογή σου',st.options[st.choice]?.text||'—');}
   else line('Η απάντησή σου',(st.draft||'').trim()||'—');
   line('Σωστή απάντηση',q.answer);
+  if(st.grade&&st.grade!=='correct')line('Από πού προέρχεται',q.sourceSection);
   if(st.feedback&&window.EkabAIGrade?.render){const box=document.createElement('div');box.className='ai-grading-result';window.EkabAIGrade.render(box,st.feedback);body.append(box)}
-  const link=document.createElement('a');link.href=q.href;link.textContent='Άνοιγμα κεφαλαίου: '+q.chapterTitle;body.append(link);
+  const link=document.createElement('a');link.href=q.href;link.textContent=(st.grade&&st.grade!=='correct'?'Διάβασε το σημείο στο κεφάλαιο: ':'Άνοιγμα κεφαλαίου: ')+q.chapterTitle;body.append(link);
   d.append(body);host.append(d)});
 }
 // Results graded from another page (the bell's background grading) are applied here.

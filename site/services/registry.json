@@ -143,6 +143,16 @@
       ]
     },
     {
+      "id": "practice-log",
+      "kind": "tool",
+      "status": "canonical",
+      "owner": "app/exams",
+      "implementation": [
+        "practice-log.html",
+        "app/exams/practice-log.mjs"
+      ]
+    },
+    {
       "id": "pdf-library",
       "kind": "tool",
       "status": "canonical",

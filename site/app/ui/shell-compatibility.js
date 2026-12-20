@@ -27,11 +27,11 @@
  const items=[
   ['index.html','home','Σήμερα',[]],
   ['study.html','book','Μελέτη',['study.html','library.html','urgent.html','saek.html',/^saek-course-/,'saek-images.html','theory.html','eoppep.html','practical_exam.html','written_exam.html','exam_focus.html','apantiseis.html','anatomia.html','fysiologia.html','ektimisi.html','diasostis.html','dimosia_ygeia.html','agglika.html','pdf-library.html','eclass.html','piges.html']],
-  ['saek-exams.html','target','Εξάσκηση',['practice.html','supplementary_practice.html','saek-exams.html']],
+  ['saek-exams.html','target','Εξάσκηση',['practice.html','supplementary_practice.html','saek-exams.html','practice-log.html']],
   ['tools.html','tools','Εργαλεία',['tools.html','paramedic.html','protocols.html',/^mentor-/,'study-plan.html','farmaka.html','profession-law.html','contacts.html','search.html','seminar-prep.html','manual.html','repair.html',/^ui-tools\//,/^tools\//]],
   ['progress-v6.html','progress','Πρόοδος',['progress-v6.html']]
  ];
- const section=new URLSearchParams(location.search);const practicePage=section.get('section')==='practice'||section.get('mode')==='exam'||['practice.html','saek-exams.html','practical_exam.html','supplementary_practice.html'].includes(page);const active=practicePage?items[2]:['study.html','seminar-prep.html'].includes(page)?items[1]:items.find(x=>x[3].some(v=>v instanceof RegExp?v.test(page):v===page));
+ const section=new URLSearchParams(location.search);const practicePage=section.get('section')==='practice'||section.get('mode')==='exam'||['practice.html','saek-exams.html','practical_exam.html','supplementary_practice.html','practice-log.html'].includes(page);const active=practicePage?items[2]:['study.html','seminar-prep.html'].includes(page)?items[1]:items.find(x=>x[3].some(v=>v instanceof RegExp?v.test(page):v===page));
  const shell=document.createElement('div');shell.className='v6-page-shell';
  const side=document.createElement('aside');side.className='v6-global-sidebar';side.setAttribute('aria-label','Πλοήγηση εφαρμογής');
  side.innerHTML='<a class="v6-shell-brand" href="index.html"><span class="v6-shell-brand-mark" aria-hidden="true">✚</span><span><b>Διασωστική Σπουδή</b><small>Προσωπικός χώρος μάθησης</small></span></a>'

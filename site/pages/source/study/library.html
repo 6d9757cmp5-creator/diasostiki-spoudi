@@ -1,0 +1,30 @@
+---
+layout: null
+permalink: /library.html
+---
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8">
+<title>Βιβλιοθήκη — Διασωστική Σπουδή</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Βίντεο, εικόνες, PDF, βιβλιογραφία και εγχειρίδιο σε ένα μέρος, με αναζήτηση και φίλτρα.">
+<link rel="stylesheet" href="styles/shell.css?v=70"><link rel="stylesheet" href="styles/library-hub.css?v=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="./media/icon.svg" type="image/svg+xml">
+</head>
+<body>
+<main class="b-main b-library" id="main">
+ <div class="b-wrap">
+  <h1>Βιβλιοθήκη</h1>
+  <p class="b-lead">Όλο το υλικό μελέτης σε ένα μέρος.</p>
+  <label class="lib-search" for="libQ"><span>Αναζήτηση στη βιβλιοθήκη</span><input id="libQ" type="search" placeholder="π.χ. ανατομία, εγχειρίδιο" autocomplete="off"></label>
+  <div class="lib-filters" role="group" aria-label="Είδος υλικού" id="libFilters"></div>
+  <p class="lib-count" id="libCount" role="status" aria-live="polite"></p>
+  <div class="b-glist lib-list" id="libList"></div>
+ </div>
+</main>
+<script type="module">
+import {shell} from './shell.js?v=20261210-1';
+shell();
+import('./app/study/library-hub.mjs').then(m=>m.libraryHub()).catch(()=>{});
+</script>
+<script src="./app/radio/radio-config.js?v=20261122-1" defer></script><script src="./radio-widget-loader.js?v=20261214-1" defer></script>
+</body></html>

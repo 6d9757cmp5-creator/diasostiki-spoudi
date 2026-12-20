@@ -1,0 +1,13 @@
+/* R4-08: Βιβλιοθήκη — search, chips and one row per material page. */
+.lib-search{display:block;margin:6px 0 12px}
+.lib-search span{display:block;margin:0 0 6px;font-size:14px;color:var(--muted)}
+.lib-search input{width:100%;min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--raise);color:var(--ink);font:inherit;font-size:16px}
+.lib-filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.lib-filters button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--raise);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.lib-filters button[aria-pressed="true"]{background:#0066cc;border-color:#0066cc;color:#fff}
+.lib-count{margin:0 0 10px;font-size:14px;color:var(--muted)}
+html body .lib-list{display:flex!important;flex-direction:column;gap:8px}
+html body .lib-list>a{flex-direction:row!important;justify-content:flex-start!important;aspect-ratio:auto!important;text-align:left!important;min-height:64px!important;padding:10px 16px!important}
+html body .lib-list .b-li-t{align-items:flex-start!important}
+html body .lib-list .b-li-t b{display:block!important;-webkit-line-clamp:unset!important;overflow:visible!important;font-size:16px}
+html body .lib-list .b-li-t>span{position:static!important;width:auto!important;height:auto!important;clip:auto!important;white-space:normal!important;font-size:13px;color:var(--muted)}

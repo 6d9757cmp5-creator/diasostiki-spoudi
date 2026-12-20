@@ -268,6 +268,30 @@ export function bindFeedRoute(root, { document = globalThis.document, window = g
   syncRoute();
 }
 
+// R4-41: the home page shows only the three most important titles (one on a phone, by CSS) and a button to the full page.
+function paintPeek(visible, doc = globalThis.document) {
+  const box = doc?.querySelector?.('[data-enimerosi-peek]');
+  if (!box) return;
+  const ul = box.querySelector('.b-peek-list');
+  const open = () => { if (globalThis.location.hash !== '#enimerosi') globalThis.location.hash = 'enimerosi'; };
+  ul.replaceChildren(...visible.slice(0, 3).map((post) => {
+    const li = doc.createElement('li');
+    const button = doc.createElement('button');
+    button.type = 'button';
+    button.className = 'b-peek-item';
+    const topic = doc.createElement('span');
+    topic.textContent = post.topic;
+    const title = doc.createElement('b');
+    title.textContent = post.title;
+    button.append(topic, title);
+    button.addEventListener('click', open);
+    li.append(button);
+    return li;
+  }));
+  box.querySelector('[data-peek-all]').onclick = open;
+  box.hidden = false;
+}
+
 export async function bootEnimerosi() {
   const root = document.querySelector('[data-enimerosi]');
   if (!root) return;
@@ -289,6 +313,7 @@ export async function bootEnimerosi() {
       return;
     }
     list.replaceChildren(...visible.map((post) => card(post, { liked: liked.has(post.id) })));
+    paintPeek(visible);
     list.scrollTop = scrollTop;
     if (focusedId) list.querySelector(`[data-post="${CSS.escape(focusedId)}"] [data-like]`)?.focus({ preventScroll: true });
   };

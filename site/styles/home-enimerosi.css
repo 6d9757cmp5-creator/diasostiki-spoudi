@@ -51,7 +51,7 @@
 
 /* Υπολογιστής: στήλη δεξιά, μονοκόμματη από πάνω ως κάτω, χωρίς όρια. */
 @media (min-width:1101px){
-  .b-home .b-main{margin-right:336px}
+  .b-home .b-main{margin-right:0}
   .enimerosi{position:fixed;top:0;right:0;bottom:0;width:336px;z-index:15;overflow-y:auto;
     overscroll-behavior:contain;background:var(--bg);padding:calc(var(--top) + 16px) 16px 32px;
     scrollbar-width:thin}
@@ -189,7 +189,7 @@
 .enimerosi[data-open="true"] .enimerosi-card h3{font-size:22px}
 body.enimerosi-lock{overflow:hidden}
 
-/* Owner rule 2026-12-16: nothing Feed/Update related on the homepage on any screen: no section selection, no menu, no weather, no cards. Update opens only from its separate main tab/section as a full page alone. */
+/* R4-41 (owner package 4) replaces the rule of 2026-12-16: the home page shows a short preview (.b-peek) and a button to the full page; the full feed itself still opens only from its own route. */
 .enimerosi:not([data-open]){display:none!important}
 
 /* The full news route needs a close control at every viewport width. */
@@ -199,3 +199,22 @@ body.enimerosi-lock{overflow:hidden}
 /* An unavailable source photo is replaced by a labeled editorial card. */
 .enimerosi-editorial-visual{display:flex;align-items:center;gap:14px;min-height:84px;padding:14px 18px;border:1px solid var(--line);border-radius:var(--radius-in);background:var(--raise);color:var(--text);font-weight:700;overflow-wrap:anywhere}
 .enimerosi-editorial-visual svg{display:block;width:36px;height:36px}
+
+/* Μικρή ενημέρωση στην αρχική (R4-41): 3 τίτλοι σε υπολογιστή, 1 στο κινητό. */
+.b-peek{margin:0 0 24px}
+.b-peek[hidden]{display:none}
+.b-peek .b-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px}
+.b-peek h2{margin:0;font-size:20px;font-weight:600}
+.b-peek-list{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:var(--radius);background:var(--raise);overflow:hidden}
+.b-peek-list li+li{border-top:1px solid var(--line)}
+.b-peek-item{display:grid;gap:2px;width:100%;min-height:56px;padding:10px 16px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.b-peek-item span{font-size:13px;color:var(--muted)}
+.b-peek-item b{font-size:15px;line-height:1.35;font-weight:600}
+.b-peek-item:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+@media (max-width:720px){.b-peek-list li:nth-child(n+2){display:none}}
+@media (min-width:1101px){
+  .b-home .b-wrap{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);column-gap:32px;align-items:start}
+  .b-home .b-wrap>*{grid-column:1}
+  .b-home .b-wrap>h1,.b-home .b-wrap>#summary,.b-home .b-wrap>.b-home-help,.b-home .b-wrap>address{grid-column:1/-1}
+  .b-home .b-peek{grid-column:2;grid-row:3/span 4}
+}

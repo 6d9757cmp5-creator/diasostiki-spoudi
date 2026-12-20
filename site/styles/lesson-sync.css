@@ -1,0 +1,39 @@
+/* R4-01: lesson with contents, text and a helper column (wide screens only; see app/study/lesson-sync.js). */
+@media (min-width:1200px){
+ html.b-legacy body main.reader-main .reader-fold.ls-open[open]{overflow:visible!important}
+ html.b-legacy body main.reader-main.ls-wide{max-width:1160px!important}
+ html.b-legacy body main.reader-main .reader-chapters.ls-wide-in{max-width:none!important}
+ html.b-legacy body main.reader-main .reader-fold[open]>.body.ls-grid{display:grid!important;grid-template-columns:170px minmax(0,580px) minmax(280px,1fr);column-gap:28px;row-gap:0;align-items:start;max-width:none}
+ html.b-legacy body main.reader-main .reader-fold[open]>.body.ls-grid>*{grid-column:2;min-width:0;order:0}
+ .ls-grid :is(.reader-paragraph,.lesson-sos,.reader-actions,.ecg-lesson-links,.lab-lesson-links,.b-group,.b-drugs,.chapter-source-note,.lesson-more,.knowledge-check,.atlas-chapter-practice,.atlas-chapter-practice-inner,.saek-anatomy-jump,.reader-fold-extra){grid-column:2!important}
+ .ls-grid>.ls-bar{grid-column:2/4!important;display:flex;gap:10px;justify-content:flex-end;margin:0 0 14px}
+ .ls-bar button{min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid var(--line);background:var(--raise);color:var(--ink);font:inherit;cursor:pointer}
+ .ls-bar button[aria-pressed=true]{border-color:var(--accent)}
+ .ls-grid>.ls-outline{grid-column:1!important;grid-row:2/span 30;position:sticky;top:84px;align-self:start}
+ .ls-outline ul{list-style:none;margin:0;padding:0 0 0 14px;border-left:1px solid var(--line)}
+ .ls-outline button{display:block;width:100%;text-align:left;min-height:44px;padding:8px 10px;border:0;background:none;color:var(--muted);font:inherit;cursor:pointer;border-radius:8px}
+ .ls-outline button[aria-current=true]{color:var(--ink);font-weight:700}
+ .ls-grid>.ls-aside-tabs{grid-column:3!important;grid-row:2/span 1;display:flex;gap:8px;margin:0 0 10px}
+ .ls-aside-tabs button{min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid var(--line);background:var(--raise);color:var(--ink);font:inherit;cursor:pointer}
+ .ls-aside-tabs button[aria-pressed=true]{background:var(--accent);color:var(--raise);border-color:var(--accent)}
+ .ls-grid :is(figure.b-lesson-video,aside.saek-study-images){grid-column:3!important;grid-row:3/span 40;position:sticky;top:84px;align-self:start;display:none!important;margin:0}
+ .ls-grid .ls-aside-on:is(figure.b-lesson-video,aside.saek-study-images){display:block!important}
+ /* hide the figures inside the flattened split when the helper column is closed or text-only */
+ .ls-grid.ls-collapsed,.ls-grid.ls-text-only{grid-template-columns:minmax(0,680px)!important;justify-content:center}
+ .ls-grid.ls-collapsed>:is(.ls-outline,.ls-aside-tabs),.ls-grid.ls-text-only>:is(.ls-outline,.ls-aside-tabs){display:none}
+ .ls-grid.ls-collapsed :is(figure.b-lesson-video,aside.saek-study-images),.ls-grid.ls-text-only :is(figure.b-lesson-video,aside.saek-study-images){display:none!important}
+ .ls-grid.ls-collapsed :is(.reader-paragraph,.lesson-sos,.reader-actions,.ecg-lesson-links,.lab-lesson-links,.b-group,.b-drugs,.chapter-source-note,.lesson-more,.knowledge-check,.atlas-chapter-practice,.atlas-chapter-practice-inner,.saek-anatomy-jump),.ls-grid.ls-text-only :is(.reader-paragraph,.lesson-sos,.reader-actions,.ecg-lesson-links,.lab-lesson-links,.b-group,.b-drugs,.chapter-source-note,.lesson-more,.knowledge-check,.atlas-chapter-practice,.atlas-chapter-practice-inner,.saek-anatomy-jump){grid-column:1!important}
+ .ls-grid.ls-collapsed>*,.ls-grid.ls-text-only>*{grid-column:1!important}
+ .ls-grid.ls-collapsed>.ls-bar,.ls-grid.ls-text-only>.ls-bar{grid-column:1!important}
+ /* inside a wide lesson the menu shows icons only (66px), so the text gets the room */
+ html.ls-icons{--side:66px}
+ html.ls-icons .b-side{padding:16px 8px 24px;overflow-x:hidden}
+ html.ls-icons .b-side h2{display:none}
+ /* font-size 0 beats the legacy rule `font-size:15px!important`; it goes away with U2 */
+ html.ls-icons.ls-icons .b-side :is(a,.b-side-btn){font-size:0!important;justify-content:center;gap:0;padding:8px}
+ html.ls-icons .b-brand{font-size:0;width:auto}
+ /* one figure per row at the width of the helper column (the old rule made 220px tiles with !important) */
+ html.b-legacy body main.reader-main .ls-grid .saek-source-section{grid-template-columns:minmax(0,1fr)!important}
+ html.b-legacy body main.reader-main .ls-grid .saek-source-image{height:auto!important;max-height:340px}
+ html.b-legacy body main.reader-main .ls-grid .saek-source-figure{display:block!important;width:100%!important;max-width:none!important;box-sizing:border-box;margin:0 0 12px!important}
+}

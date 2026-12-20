@@ -1,4 +1,4 @@
-import { deadlineLabel, iconForPost, isPinned, rankPosts, relativeTime, validateFeed } from './enimerosi-core.mjs?v=5';
+import { deadlineLabel, forHome, iconForPost, isPinned, rankPosts, relativeTime, validateFeed } from './enimerosi-core.mjs?v=6';
 
 /* News cards keep original source links, available visuals, and anonymous reactions. */
 const ICONS = {
@@ -286,7 +286,7 @@ function paintPeek(visible, doc = globalThis.document) {
   if (!box) return;
   const ul = box.querySelector('.b-peek-list');
   const open = () => { if (globalThis.location.hash !== '#enimerosi') globalThis.location.hash = 'enimerosi'; };
-  ul.replaceChildren(...visible.slice(0, 3).map((post) => {
+  ul.replaceChildren(...forHome(visible).slice(0, 3).map((post) => {
     const li = doc.createElement('li');
     const button = doc.createElement('button');
     button.type = 'button';

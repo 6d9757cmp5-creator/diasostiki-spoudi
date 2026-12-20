@@ -219,6 +219,8 @@ function renderQuestion(host,q,onResolved){
    so one question can never reveal another's answer (build-rules §4). */
 /* Each answer joins the question's timeline (time, 1 or 0), so "Εσύ" shows this section separately,
    with memory from the shared learning model. Device only; nothing is sent. */
+/* R4-20: best percentage per lesson check and per exam, kept apart from the synced answer log (`ekab.gs.scores.v1`). */
+function gsScore(id,pct){try{const k='ekab.gs.scores.v1';let s=JSON.parse(localStorage.getItem(k)||'{}');if(!s||typeof s!=='object'||Array.isArray(s))s={};if(!(s[id]>=pct)){s[id]=pct;localStorage.setItem(k,JSON.stringify(s))}}catch(e){}}
 function gsRecord(id,ok,group){
  if(!id)return;
  try{const k='ekab.gs.answers.v1';let s=JSON.parse(localStorage.getItem(k)||'{}');if(!s||typeof s!=='object'||Array.isArray(s))s={};
@@ -404,7 +406,8 @@ function renderReader(id){
  if(l.quiz&&l.quiz.length){
   const qh=document.createElement('p');qh.className='gs-h3';qh.textContent='Έλεγξε τον εαυτό σου';art.append(qh);
   const qroot=document.createElement('div');qroot.id=`gs-assessment-${l.id}`;art.append(qroot);
-  runQuiz(qroot,l.quiz,{scrollTop:false,group:lv.title,onComplete:ok=>{
+  runQuiz(qroot,l.quiz,{scrollTop:false,group:lv.title,onComplete:(ok,pct)=>{
+   gsScore(l.id,pct);
    if(ok&&!gsPassed(l.id))gsRecord('done.'+l.id,true,lv.title);
    drawNext();
   }});
@@ -460,7 +463,8 @@ function startExam(ex){
  const qroot=document.createElement('div');
  root.append(back,qroot);
  const lvl=/^[0-9]+$/.test(ex.key)?+ex.key:null;
- runQuiz(qroot,ex.questions,{group:ex.label,onComplete:(ok)=>{
+ runQuiz(qroot,ex.questions,{group:ex.label,onComplete:(ok,pct)=>{
+  gsScore('exam-'+ex.key,pct);
   const card=qroot.querySelector('.gs-card'),msg=document.createElement('p');msg.className='gs-result';
   if(!ok){msg.textContent='Χρειάζεσαι 70%. Ξαναδιάβασε τα μαθήματα του επιπέδου και πάτα «Ξανά».';card?.insertBefore(msg,card.querySelector('.b-btn'));return;}
   if(!gsPassed('exam-'+ex.key))gsRecord('done.exam-'+ex.key,true,ex.label);if(lvl!=null)unlockLevel(lvl);renderLearnList();

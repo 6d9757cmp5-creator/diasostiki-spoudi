@@ -1,0 +1,2 @@
+/* R4-67: on long pages the search stays at the top while the user scrolls (Φάρμακα, Βιβλιογραφία). */
+html main .ph-quick-search,html main .sources-filters{position:sticky;top:calc(var(--top,56px) + 6px);z-index:25;padding:8px 12px;border-radius:14px;background:var(--bg,#fff);box-shadow:0 1px 0 var(--line,#d2d2d7),0 6px 16px rgb(0 0 0/.06)}

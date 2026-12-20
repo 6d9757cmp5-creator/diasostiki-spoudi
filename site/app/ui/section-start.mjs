@@ -27,6 +27,8 @@ function practiceStart() {
 }
 
 export function sectionStart(page) {
+  // R4-59: the material lists on Μελέτη read as rows with a line of words, not as a grid of equal boxes.
+  if (page === 'study.html') document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('../../styles/library-hub.css?v=2', import.meta.url).href }));
   const start = { 'study.html': studyStart, 'practice.html': practiceStart }[page]?.();
   const anchor = document.querySelector('main .b-wrap .b-seg');
   if (!start || !anchor || document.querySelector('.b-start')) return;

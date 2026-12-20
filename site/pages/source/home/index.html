@@ -120,6 +120,7 @@ import {COURSES,shell,readCount,isRead,store} from './shell.js?v=20261210-1';
 import {chooseFocus} from './services/study-navigation/home-focus.mjs?v=1';
 import {parseExams,nextExam,daysUntil,EXAM_TYPES,STORAGE_KEY} from './services/study-plan/plan.mjs';
 shell();
+import('./app/ui/tour.mjs').then(m=>m.startTourOnce()).catch(()=>{});
 
 const total=COURSES.reduce((n,c)=>n+c.chapters,0);
 // The line under «Καλή μελέτη» rotates through all the material; numbers come from the published readme-stats.json.

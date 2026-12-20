@@ -222,3 +222,8 @@ body.enimerosi-lock{overflow:hidden}
 /* R4-42: «Δες παλιότερα» at the end of the full feed */
 .enimerosi-more{display:block;width:100%;min-height:48px;margin:12px 0;border:1px solid var(--line,#d2d2d7);border-radius:14px;background:var(--raise,#fff);color:var(--ink,#1d1d1f);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
 .enimerosi-more:focus-visible{outline:3px solid var(--focus,#0a84ff);outline-offset:2px}
+
+/* R4-60: starred tools on the Home page */
+.b-mytools h2{margin:0 0 8px;font-size:20px;font-weight:600}
+.b-mytools-list{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
+.b-mytools-list .b-btn{min-height:44px}

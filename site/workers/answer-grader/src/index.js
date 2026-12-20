@@ -12,6 +12,7 @@ import { SOURCE_COMPLETENESS, protectCompleteness } from '../../../functions/ans
 import { guardHighRiskFullCredit } from '../../../functions/answer-grader/safety-contrast-guard.mjs';
 import { forwardSiteRating, SiteRatings } from './site-ratings.mjs';
 import { forwardEnimerosiLikes } from './enimerosi-likes.mjs';
+import { REPORT_REPO, postToReports } from './report-repo.mjs';
 export { SiteRatings };
 import { checkGradingHealth, readGradingHealth, mayRunGradingHealth } from './grading-health.mjs';
 import { replyPayload, welcomePayload, moderationAction, penaltyFor, WARNING, commandToTidy } from '../telegram-bot.mjs';
@@ -695,10 +696,7 @@ async function reportMistake(request,env,origin){
   try{await kv.put(key,String(n+1),{expirationTtl:60*60*48})}catch{}
  }
  const safe=t=>t.replace(/@/g,'@\u200b').replace(/\r/g,'').replace(/`/g,'ʼ');
- const repo=env.GITHUB_REPO||'6d9757cmp5-creator/ekab-spoudi-reports';
- const issue=(t,body,label)=>fetch('https://api.github.com/repos/'+repo+'/issues',{method:'POST',signal:AbortSignal.timeout(8000),
-  headers:{'Authorization':'Bearer '+env.GITHUB_ISSUES_TOKEN,'Accept':'application/vnd.github+json','User-Agent':'ekab-spoudi-report','Content-Type':'application/json','X-GitHub-Api-Version':'2022-11-28'},
-  body:JSON.stringify({title:t.slice(0,120),body,labels:[label]})}).catch(()=>null);
+ const issue=(t,body,label)=>reportsApi(env,'/issues',{title:t.slice(0,120),body,labels:[label]});
  if(feedback){
   const week=/^\d{4}-W\d{2}$/.test(String(input?.week||''))?input.week:'';
   const body=['**Βαθμός:** '+rating+'/5',...(text?['','**Σχόλιο:**','',safe(text).split('\n').map(l=>'> '+l).join('\n')]:[]),'',
@@ -733,10 +731,7 @@ async function rememberReport(env,issue,text){
  try{await kv.put(RECENT_REPORTS,JSON.stringify(list),{expirationTtl:60*60*24*90})}catch{}
 }
 function reportsApi(env,path,body){
- const repo=env.GITHUB_REPO||'6d9757cmp5-creator/ekab-spoudi-reports';
- return fetch('https://api.github.com/repos/'+repo+path,{method:'POST',signal:AbortSignal.timeout(8000),
-  headers:{'Authorization':'Bearer '+env.GITHUB_ISSUES_TOKEN,'Accept':'application/vnd.github+json','User-Agent':'ekab-spoudi-report','Content-Type':'application/json','X-GitHub-Api-Version':'2022-11-28'},
-  body:JSON.stringify(body)}).catch(()=>null);
+ return postToReports(env.GITHUB_REPO||REPORT_REPO,path,env.GITHUB_ISSUES_TOKEN,body).catch(()=>null);
 }
 
 /** /lathos from Telegram: the reply text for the student. Files a new issue or joins an earlier one. */

@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readChapterIds, pickFive, record } from './pentalepto.mjs';
+
+const bank = Array.from({ length: 8 }, (_, i) => ({ id: `saek-01-${i + 1}` }));
+test('only chapters marked as read count', () => {
+  const ids = readChapterIds([['ekab.saek.read.v1.01.1', '1'], ['ekab.saek.read.v1.01.2', '0'], ['ekab.saek.read.v1.21.1', '1'], ['other', '1']]);
+  assert.deepEqual([...ids], ['saek-01-1']);
+});
+test('nothing read gives nothing', () => assert.deepEqual(pickFive(bank, new Set()), []));
+test('five at most, wrong first, then never asked, then oldest', () => {
+  const read = new Set(bank.map((q) => q.id));
+  let h = {};
+  h = record(h, 'saek-01-1', true, 1000);
+  h = record(h, 'saek-01-2', false, 5000);
+  h = record(h, 'saek-01-3', true, 500);
+  const ids = pickFive(bank, read, h, { now: 9000 }).map((q) => q.id);
+  assert.equal(ids.length, 5);
+  assert.equal(ids[0], 'saek-01-2');
+  assert.deepEqual(ids.slice(1, 4), ['saek-01-4', 'saek-01-5', 'saek-01-6']);
+  assert.equal(ids[4], 'saek-01-7');
+});
+test('when all were asked, the one asked longest ago comes first', () => {
+  const read = new Set(['saek-01-1', 'saek-01-2']);
+  let h = record({}, 'saek-01-1', true, 1000);
+  h = record(h, 'saek-01-2', true, 500);
+  assert.equal(pickFive(bank, read, h, { now: 9000 })[0].id, 'saek-01-2');
+});

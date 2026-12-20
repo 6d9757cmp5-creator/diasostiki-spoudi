@@ -10,3 +10,4 @@
 .pl-list li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--raise)}
 .pl-t{display:grid;min-width:0;overflow-wrap:anywhere}.pl-t span{font-size:14px;color:var(--muted)}
 .pl-del{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.pl-msg a{color:var(--ink);text-decoration:underline}

@@ -1,0 +1,39 @@
+/**
+ * R4-15 «Πεντάλεπτο της ημέρας»: five short questions from chapters the user has already read,
+ * starting with the ones that are about to be forgotten. Pure functions: no storage, no network.
+ * «About to be forgotten» = last answered wrong, or not asked for the longest time (never asked comes first).
+ */
+export const HISTORY_KEY = 'ekab.pentalepto.v1';
+export const COUNT = 5;
+const READ = /^ekab\.saek\.read\.v1\.(0[1-9]|1[0-9]|20)\.([1-9]|[1-9]\d)$/;
+
+/** Ids like «saek-03-7» of every chapter marked as read, from the pairs of [key, value] in storage. */
+export function readChapterIds(entries) {
+  const out = new Set();
+  for (const [key, value] of entries) {
+    const m = READ.exec(String(key));
+    if (m && value === '1') out.add(`saek-${m[1]}-${Number(m[2])}`);
+  }
+  return out;
+}
+
+/**
+ * Up to `count` questions. history[id] = {at: ms, ok: boolean}.
+ * Order: wrong last time → never asked → asked longest ago. Ties keep the book order, so the result is stable.
+ */
+export function pickFive(bank, readIds, history = {}, { count = COUNT, now = Date.now() } = {}) {
+  const rank = (q) => {
+    const h = history[q.id];
+    if (!h || !Number.isFinite(h.at)) return 1;
+    if (h.ok === false) return 0;
+    return 2 + (now - h.at) / -1e12;
+  };
+  return bank
+    .filter((q) => readIds.has(q.id))
+    .map((q, i) => ({ q, i, r: rank(q), at: history[q.id]?.at ?? 0 }))
+    .sort((a, b) => a.r - b.r || a.at - b.at || a.i - b.i)
+    .slice(0, count)
+    .map((x) => x.q);
+}
+
+export const record = (history, id, ok, now = Date.now()) => ({ ...history, [id]: { at: now, ok: ok === true } });

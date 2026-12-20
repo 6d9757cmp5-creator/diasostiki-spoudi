@@ -1,0 +1,113 @@
+---
+layout: null
+permalink: /pentalepto.html
+---
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Πεντάλεπτο της ημέρας — Διασωστική Σπουδή</title>
+<meta name="description" content="Πέντε σύντομες ερωτήσεις από όσα έχεις διαβάσει και πάνε να ξεχαστούν.">
+<link rel="icon" href="./media/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="styles/shell.css?v=69">
+<style>
+.pl-opts{display:grid;gap:10px;margin:16px 0}
+.pl-opts button{min-height:56px;text-align:left;padding:12px 16px;border-radius:14px;border:1px solid var(--line);background:var(--raise);color:var(--ink);font:inherit;cursor:pointer;line-height:1.4}
+.pl-opts button[aria-disabled=true]{cursor:default}
+.pl-opts button.ok{border-color:var(--ok,#1a7f37);box-shadow:inset 0 0 0 2px var(--ok,#1a7f37)}
+.pl-opts button.bad{border-color:#b3261e;box-shadow:inset 0 0 0 2px #b3261e}
+.pl-count{margin:0;color:var(--muted);font-size:.95rem}
+.pl-q{margin:6px 0 0;font-size:1.25rem;line-height:1.4}
+.pl-feedback{margin:12px 0;font-weight:600}
+.pl-row{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.pl-next{display:block;margin:14px 0;padding:16px;border-radius:16px;background:var(--surface);color:var(--ink);text-decoration:none}
+.pl-next b{display:block;font-size:1.1rem}
+.pl-list{margin:10px 0 0;padding:0;list-style:none}
+.pl-list li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.pl-skip{display:inline-block;margin-top:18px;color:var(--muted)}
+.pl-why{margin:0 0 12px}
+</style>
+</head>
+<body>
+<main class="b-main" id="main">
+ <div class="b-wrap">
+  <h1>Πεντάλεπτο της ημέρας</h1>
+  <p class="b-lead" id="pl-lead">Πέντε ερωτήσεις από κεφάλαια που έχεις διαβάσει.</p>
+  <section id="pl-empty" class="b-section" hidden>
+   <p>Δεν έχεις σημειώσει ακόμη κεφάλαιο ως διαβασμένο. Διάβασε ένα κεφάλαιο και γύρνα εδώ.</p>
+   <div class="pl-row"><a class="b-btn" href="study.html">Πήγαινε στη Μελέτη</a></div>
+  </section>
+  <section id="pl-question" class="b-section" aria-live="polite" hidden>
+   <p class="pl-count" id="pl-count"></p>
+   <h2 class="pl-q" id="pl-q"></h2>
+   <div class="pl-opts" id="pl-opts"></div>
+   <p class="pl-feedback" id="pl-feedback" role="status"></p>
+   <p class="pl-why" id="pl-why" hidden><a id="pl-lesson" href="#">Δες το σημείο στο μάθημα</a></p>
+   <div class="pl-row"><button type="button" class="b-btn" id="pl-next" hidden>Επόμενη</button></div>
+  </section>
+  <section id="pl-result" class="b-section" hidden>
+   <h2 id="pl-score"></h2>
+   <p id="pl-level"></p>
+   <div class="pl-row"><a class="b-btn" href="index.html">Τέλος</a><button type="button" class="b-btn ghost" id="pl-again">Άλλες πέντε</button></div>
+  </section>
+  <p id="pl-error" role="alert" hidden>Οι ερωτήσεις δεν φορτώθηκαν. Δοκίμασε ξανά με σύνδεση.</p>
+ </div>
+</main>
+<script type="module">
+import {shell} from './shell.js?v=20261210-1';
+import {buildOptions} from './services/study-plan/placement.mjs?v=1';
+import {HISTORY_KEY,readChapterIds,pickFive,record} from './services/study-plan/pentalepto.mjs';
+shell();
+const $=id=>document.getElementById(id);
+const show=id=>{for(const n of ['pl-empty','pl-question','pl-result'])$(n).hidden=n!==id};
+const readHistory=()=>{try{const h=JSON.parse(localStorage.getItem(HISTORY_KEY)||'{}');return h&&typeof h==='object'?h:{}}catch{return {}}};
+const writeHistory=h=>{try{localStorage.setItem(HISTORY_KEY,JSON.stringify(h))}catch{}};
+let bank=[],mcq={},list=[],index=0,right=0,seed='';
+const storage=()=>{const out=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);out.push([k,localStorage.getItem(k)])}}catch{}return out};
+function begin(){
+ seed=String(Date.now());
+ list=pickFive(bank,readChapterIds(storage()),readHistory());
+ index=0;right=0;
+ if(!list.length){show('pl-empty');return}
+ ask();
+}
+function ask(){
+ const q=list[index];show('pl-question');
+ $('pl-count').textContent='Ερώτηση '+(index+1)+' από '+list.length;
+ $('pl-q').textContent=q.question;$('pl-feedback').textContent='';$('pl-why').hidden=true;$('pl-next').hidden=true;
+ const box=$('pl-opts');box.replaceChildren();delete box.dataset.done;
+ const done=(ok,text)=>{
+  if(ok)right++;
+  writeHistory(record(readHistory(),q.id,ok));
+  $('pl-feedback').textContent=text;
+  if(!ok){$('pl-lesson').href=q.href;$('pl-why').hidden=false}
+  $('pl-next').hidden=false;$('pl-next').textContent=index+1<list.length?'Επόμενη':'Δες το αποτέλεσμα';$('pl-next').focus();
+ };
+ const opts=buildOptions(q,mcq,seed);
+ if(opts){
+  opts.forEach(o=>{const b=document.createElement('button');b.type='button';b.textContent=o.text;
+   b.addEventListener('click',()=>{if(box.dataset.done)return;box.dataset.done='1';
+    for(const x of box.children)x.setAttribute('aria-disabled','true');
+    b.classList.add(o.right?'ok':'bad');if(!o.right)[...box.children][opts.findIndex(z=>z.right)].classList.add('ok');
+    done(o.right,o.right?'Σωστό.':'Λάθος. Η σωστή απάντηση είναι σημειωμένη.')});box.append(b)});
+ }else{
+  const reveal=document.createElement('button');reveal.type='button';reveal.textContent='Δείξε την απάντηση';
+  reveal.addEventListener('click',()=>{box.replaceChildren();const p=document.createElement('p');p.textContent=q.answer;box.append(p);
+   for(const [label,ok] of [['Το ήξερα',true],['Δεν το ήξερα',false]]){const b=document.createElement('button');b.type='button';b.textContent=label;
+    b.addEventListener('click',()=>{if(box.dataset.done)return;box.dataset.done='1';for(const x of box.querySelectorAll('button'))x.setAttribute('aria-disabled','true');done(ok,ok?'Καλά.':'Θα το δεις στην ύλη.')});box.append(b)}});
+  box.append(reveal);
+ }
+}
+$('pl-next').addEventListener('click',()=>{index++;if(index<list.length)ask();else{show('pl-result');$('pl-score').textContent=right+' από '+list.length+' σωστά';$('pl-level').textContent=right===list.length?'Τα θυμάσαι όλα.':'Όσα έχασες θα ξαναρωτηθούν σύντομα.'}});
+$('pl-again').addEventListener('click',begin);
+Promise.all([
+ fetch('saek-exams-bank.json').then(r=>r.json()).then(d=>d.items||[]),
+ fetch('content/saek/exam-mcq.json').then(r=>r.json()).catch(()=>({}))
+]).then(([b,m])=>{bank=b;mcq=m;begin()}).catch(()=>{$('pl-error').hidden=false});
+</script>
+</body>
+</html>

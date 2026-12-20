@@ -12,7 +12,7 @@ const write = process.argv.includes('--write');
 const PAGES = process.env.ONLY ? process.env.ONLY.split(',') : ['index.html', 'study.html', 'study.html?type=eoppep', 'practice.html', 'practice.html?type=skills', 'tools.html', 'progress-v6.html',
   'saek.html', 'saek-course-01.html', 'eoppep.html', 'theory.html?view=catalog', 'theory.html?mode=exam&section=practice', 'practical_exam.html',
   'seminar-prep.html?section=study', 'saek-exams.html', 'study_map.html', 'saek-videos.html', 'saek-images.html', 'eclass.html', 'pdf-library.html',
-  'farmaka.html', 'study-plan.html', 'placement.html', 'contacts.html', 'profession-law.html', 'protocols.html', 'mentor-library.html', 'search.html',
+  'farmaka.html', 'study-plan.html', 'placement.html', 'pentalepto.html', 'contacts.html', 'profession-law.html', 'protocols.html', 'mentor-library.html', 'search.html',
   'ui-tools/anatomy-3d/index.html', 'mentor-ecg.html', 'mentor-vitals.html', 'mentor-airway.html', 'mentor-auscultation.html', 'mentor-equipment.html', 'mentor-handover.html',
   'algorithms.html', 'exam-sim.html', 'leaderboard.html', 'legal.html', 'manual.html', 'sources.html', 'subscription.html', 'mentor-media-credits.html', 'global-standard.html', 'arxitektoniki.html',
   'saek-course-02.html', 'saek-course-03.html', 'saek-course-04.html', 'saek-course-05.html', 'saek-course-06.html', 'saek-course-07.html', 'saek-course-08.html', 'saek-course-09.html', 'saek-course-10.html', 'saek-course-11.html', 'saek-course-12.html', 'saek-course-13.html', 'saek-course-14.html', 'saek-course-15.html', 'saek-course-16.html', 'saek-course-17.html', 'saek-course-18.html', 'saek-course-19.html', 'saek-course-20.html'];

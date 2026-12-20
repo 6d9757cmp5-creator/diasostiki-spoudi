@@ -123,7 +123,7 @@ export function shell(current,opts={}){
  {const l=document.createElement('link');l.rel='stylesheet';l.href=at('styles/lite-mode.css?v=1');document.head.append(l);import('./app/ui/lite-mode.mjs').then(m=>m.watchLite()).catch(()=>{});}
  import('./app/ui/resume-place.mjs').then(m=>m.watchPlace()).catch(()=>{});
  if(/^(study|practice)\.html$/.test(location.pathname.split('/').pop()||''))import('./app/ui/section-start.mjs').then(m=>m.sectionStart(location.pathname.split('/').pop())).catch(()=>{});
- {const l=document.createElement('link');l.rel='stylesheet';l.href=at('styles/news-dot.css?v=1');document.head.append(l);import('./app/ui/news-dot.mjs').then(m=>m.watchNewsDot(at(''))).catch(()=>{});}
+ {const l=document.createElement('link');l.rel='stylesheet';l.href=at('styles/news-dot.css?v=2');document.head.append(l);import('./app/ui/news-dot.mjs').then(m=>m.watchNewsDot(at(''))).catch(()=>{});}
  applyTheme(store.get('ekab.theme.v1'));
  const here=relPath();
  const top=document.createElement('header');top.className='b-top';
@@ -149,7 +149,7 @@ export function shell(current,opts={}){
   '';
  // Phone: the five sections as a tab bar at the bottom, within reach of the thumb.
  const tabs=document.createElement('nav');tabs.className='b-tabbar';tabs.setAttribute('aria-label','Ενότητες');
- tabs.innerHTML=NAV.map(([href,ic,label])=>`<a href="${at(href)}"${isCur(href)?' aria-current="page"':''}>${svg(ic)}<span>${label}</span></a>`).join('');
+ tabs.innerHTML=NAV.filter(([,,label])=>label!=='Ενημέρωση').map(([href,ic,label])=>`<a href="${at(href)}"${isCur(href)?' aria-current="page"':''}>${svg(ic)}<span>${label}</span></a>`).join('');
  const backdrop=document.createElement('button');backdrop.type='button';backdrop.className='b-backdrop';backdrop.tabIndex=-1;backdrop.setAttribute('aria-label','Κλείσιμο μενού');
 
  if(here==='theory.html'&&/mode=exam/.test(location.search))parent=['practice.html?type=eoppep','Εξάσκηση'];
@@ -624,6 +624,8 @@ function openBell(){
   (list.length?'<ul>'+list.slice(0,20).map(x=>`<li class="${x.read?'':'is-new'}"><${x.href?`a href="${at(x.href)}"`:'span'} data-id="${String(x.id).replace(/"/g,'')}"><b></b><span></span><small>${when(x.at||Date.now())}</small></${x.href?'a':'span'}></li>`).join('')+'</ul>':'<p class="b-bell-empty">Δεν υπάρχουν ειδοποιήσεις.</p>');
  // titles/bodies as text (no HTML from storage)
  sheet.querySelectorAll('[data-id]').forEach((el,i)=>{el.querySelector('b').textContent=list[i].title;el.querySelector('span').textContent=list[i].body||''});
+ // R4-61: «Ενημέρωση» opens from the bell (the bottom bar keeps five sections).
+ {const a=document.createElement('a');a.className='b-bell-news';a.href=at('index.html#enimerosi');a.textContent='Ενημέρωση · νέα για διασώστες και σπουδές';a.addEventListener('click',()=>{try{sheet.hidePopover()}catch{}});sheet.querySelector('.b-bell-head')?.after(a);}
  sheet.querySelector('.b-bell-all')?.addEventListener('click',()=>{writeNotices(readNotices().map(x=>({...x,read:true})));paintBell();openBell()});
  sheet.querySelectorAll('[data-id]').forEach(el=>el.addEventListener('click',()=>{writeNotices(readNotices().map(x=>x.id===el.dataset.id?{...x,read:true}:x));paintBell()}));
  try{sheet.showPopover()}catch{}
@@ -632,7 +634,7 @@ function mountBell(){
  const tools=document.querySelector('.b-top .b-tools');if(!tools||tools.querySelector('.b-bell'))return;
  const b=document.createElement('button');b.type='button';b.className='b-icon b-bell';b.innerHTML=BELL+'<span class="b-bell-n" hidden></span>';
  b.addEventListener('click',openBell);
- tools.insertBefore(b,tools.querySelector('#radioLaunch')||tools.querySelector('[data-theme-toggle]'));paintBell();
+ tools.insertBefore(b,tools.querySelector('#radioLaunch')||tools.querySelector('[data-theme-toggle]'));paintBell();dispatchEvent(new Event('ekab:bell-ready'));
 }
 addEventListener('storage',e=>{if(e.key===NOTICES)paintBell()});
 /* In-app reminders, at most one of each kind: the exam countdown 7, 3 and 1 days before and on the day

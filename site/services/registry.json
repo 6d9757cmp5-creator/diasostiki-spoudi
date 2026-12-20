@@ -122,6 +122,16 @@
       ]
     },
     {
+      "id": "library-hub",
+      "kind": "tool",
+      "status": "canonical",
+      "owner": "study/library",
+      "implementation": [
+        "library.html",
+        "app/study/library-hub.mjs"
+      ]
+    },
+    {
       "id": "pdf-library",
       "kind": "tool",
       "status": "canonical",

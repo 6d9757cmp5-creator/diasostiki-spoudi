@@ -102,7 +102,7 @@
 
   // R4-70: while the user has not moved the radio, keep it off the main buttons of the page. It tries the right
   // and left bottom corners and a few heights, and falls back to the default corner when everything is busy.
-  const busy = "main button, main a[href], main input, main select, main textarea, main summary, .b-tabbar a, .cookie-bar button, [data-cookie] button";
+  const busy = "main button, main a[href], main input, main select, main textarea, main summary, .b-tabbar a, .cookie-bar button, [data-cookie] button, .b-consent button, .b-consent a";
   let autoQueued = false;
   const autoPlace = () => {
     autoQueued = false;

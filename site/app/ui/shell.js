@@ -118,6 +118,7 @@ const relPath=()=>location.pathname.startsWith(ROOT.pathname)?location.pathname.
 
 export function shell(current,opts={}){
  applyBranding();
+ import('./app/ui/back-layers.mjs').then(m=>m.watchLayers()).catch(()=>{});
  applyTheme(store.get('ekab.theme.v1'));
  const here=relPath();
  const top=document.createElement('header');top.className='b-top';

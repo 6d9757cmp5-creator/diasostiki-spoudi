@@ -64,6 +64,11 @@
   const launcherPositionKey = "ekab-radio-launcher-position-v1";
   const voxalConnected = () => window.EKAB_CHANNEL_HUB?.isConnected?.() === true;
 
+  const placeLauncher = (left, top, mode) => {
+    launch.dataset.radioPosition = mode;
+    launch.style.setProperty("--radio-left", `${Math.round(left)}px`);
+    launch.style.setProperty("--radio-top", `${Math.round(top)}px`);
+  };
   const setLauncherPosition = (left, top, persist = true) => {
     const rect = launch.getBoundingClientRect();
     const margin = 8;
@@ -73,9 +78,7 @@
     const maxTop = Math.max(margin, window.innerHeight - rect.height - margin);
     const nextLeft = Math.min(Math.max(margin, left), maxLeft);
     const nextTop = Math.min(Math.max(topLimit, top), maxTop);
-    launch.dataset.radioPosition = "custom";
-    launch.style.setProperty("--radio-left", `${Math.round(nextLeft)}px`);
-    launch.style.setProperty("--radio-top", `${Math.round(nextTop)}px`);
+    placeLauncher(nextLeft, nextTop, "custom");
     if (persist) {
       try { localStorage.setItem(launcherPositionKey, JSON.stringify({ left: nextLeft, top: nextTop })); } catch { /* Storage is optional. */ }
     }
@@ -127,9 +130,7 @@
       if (best.area === 0) break;
     }
     if (best && best.area < covered(lefts[0], floor - h)) {
-      launch.dataset.radioPosition = "auto";
-      launch.style.setProperty("--radio-left", `${Math.round(best.left)}px`);
-      launch.style.setProperty("--radio-top", `${Math.round(best.top)}px`);
+      placeLauncher(best.left, best.top, "auto");
     } else launch.removeAttribute("data-radio-position");
   };
   const queueAuto = () => { if (autoQueued) return; autoQueued = true; requestAnimationFrame(autoPlace); };

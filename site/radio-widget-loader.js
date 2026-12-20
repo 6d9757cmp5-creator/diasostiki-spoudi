@@ -23,7 +23,7 @@
     })
     .then((markup) => {
       document.body.insertAdjacentHTML("beforeend", (/<body[^>]*>([\s\S]*)<\/body>/i.exec(markup) || [0, markup])[1]);
-      return ["app/radio/radio.js?v=20261220-2", "app/radio/radio-channels.js?v=20261208-2"].reduce(
+      return ["app/radio/radio.js?v=20261220-3", "app/radio/radio-channels.js?v=20261208-2"].reduce(
         (chain, file) => chain.then(() => new Promise((resolve, reject) => {
           const node = document.createElement("script");
           node.src = new URL(file, base).href;

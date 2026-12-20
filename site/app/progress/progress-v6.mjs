@@ -236,7 +236,7 @@ async function renderModel() {
     const fe = M.forecastExam(pool.items, pool.ab, { examAt, pace, passRatio: passRatio() });
     const rp = M.requiredPace(pool.items, pool.ab, { examAt, passRatio: passRatio(), target: 0.8 });
     $('youProjPct').textContent = pctTxt(fe.keep.pPass);
-    $('youProjSub').textContent = `πιθανότητα επιτυχίας ${pool.name} σε ${left} ${left === 1 ? 'ημέρα' : 'ημέρες'} με τον ρυθμό σου (${pace.toFixed(1)} νέες/ημέρα) · ${pctTxt(fe.stop.pPass)} αν σταματήσεις τώρα`;
+    $('youProjSub').textContent = `εκτίμηση ${pool.name} σε ${left} ${left === 1 ? 'ημέρα' : 'ημέρες'} με τον ρυθμό σου (${pace.toFixed(1)} νέες/ημέρα) · ${pctTxt(fe.stop.pPass)} αν σταματήσεις τώρα`;
     $('youProjNeed').textContent = rp.pace === 0 ? 'Με επαναλήψεις αρκεί για 80%.' : rp.reachable ? `Για 80%: ${rp.pace} νέες ερωτήσεις την ημέρα, με επανάληψη όσων σβήνουν.` : 'Το 80% δεν φτάνεται ως την εξέταση· δώσε προτεραιότητα στις αδύναμες ενότητες.';
     $('youProjBar').style.setProperty('--pct', (fe.keep.pPass * 100) + '%');
     $('youProjection').classList.toggle('lo', fe.keep.pPass < 0.5);

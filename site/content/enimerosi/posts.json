@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updatedAt": "2026-12-19",
+  "updatedAt": "2026-12-20",
   "description": "Ειδησεογραφική στήλη: μόνο ειδήσεις από επίσημες πηγές Ελλάδας και διεθνείς οργανισμούς. Όχι καθημερινή ύλη.",
   "topics": [
     "ΚΑΡΠΑ/ΑΕΑ",
@@ -94,6 +94,248 @@
     "Κοινότητα / ομάδα Telegram"
   ],
   "posts": [
+    {
+      "id": "ema-bexsero-6evdomades-2026",
+      "topic": "Φάρμακα",
+      "kind": "drug",
+      "title": "EMA: το Bexsero μπορεί πλέον να χορηγείται από τις 6 εβδομάδες",
+      "text": "Οι επικαιροποιημένες πληροφορίες προϊόντος του Bexsero (εμβόλιο μηνιγγιτιδοκόκκου ομάδας B), τελευταία ενημέρωση 18 Δεκεμβρίου 2026, επεκτείνουν την ένδειξη από τις 6 εβδομάδες ηλικίας αντί των 2 μηνών, σύμφωνα με τον {source}. Προστίθεται αναμνηστική δόση από τα 10 έτη για όσους ολοκλήρωσαν την πρωτογενή σειρά τουλάχιστον 2 έτη νωρίτερα.",
+      "publishedAt": "2026-12-18",
+      "source": {
+        "name": "EMA",
+        "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/bexsero"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/bexsero"
+      },
+      "detail": {
+        "label": "Πληροφορίες προϊόντος 18 Δεκεμβρίου",
+        "value": "Έναρξη από 6 εβδομάδων · αναμνηστική από 10 ετών"
+      },
+      "importance": "normal",
+      "telegram": false
+    },
+    {
+      "id": "ecdc-ilara-oktovrios-2026",
+      "topic": "Επιδημίες / λοιμώξεις",
+      "kind": "news",
+      "title": "ECDC: 70 κρούσματα ιλαράς στην ΕΕ/ΕΟΧ τον Οκτώβριο, 2.441 σε 12 μήνες",
+      "text": "Τον Οκτώβριο 2026 αναφέρθηκαν 70 κρούσματα ιλαράς σε 13 χώρες ΕΕ/ΕΟΧ (Ιταλία 30, Βουλγαρία 15, Πορτογαλία 9), με μείωση έναντι του προηγούμενου μήνα, σύμφωνα με το {source}. Στους 12 μήνες έως 31 Οκτωβρίου καταγράφηκαν 2.441 κρούσματα χωρίς θάνατο· το 72,8% των περιπτώσεων με γνωστή εμβολιαστική κατάσταση ήταν ανεμβολίαστοι.",
+      "publishedAt": "2026-12-18",
+      "source": {
+        "name": "ECDC",
+        "url": "https://measles-rubella-monthly.ecdc.europa.eu"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://measles-rubella-monthly.ecdc.europa.eu"
+      },
+      "detail": {
+        "label": "Δεδομένα έως 31 Οκτωβρίου",
+        "value": "70 κρούσματα Οκτωβρίου · 72,8% ανεμβολίαστοι"
+      },
+      "importance": "normal",
+      "telegram": false
+    },
+    {
+      "id": "nikaia-rentis-apinidotes-athlitika-2026",
+      "topic": "Απινίδωση",
+      "kind": "news",
+      "title": "Απινιδωτές σε όλους τους αθλητικούς χώρους του Δήμου Νίκαιας–Ρέντη",
+      "text": "Ο Δήμος Νίκαιας–Αγίου Ιωάννη Ρέντη εξόπλισε με απινιδωτές όλους τους δημοτικούς αθλητικούς χώρους, όπου καθημερινά αθλούνται παιδιά, νέοι και ενήλικες. Ο Δήμος υπενθυμίζει ότι σε ανακοπή μετρούν η άμεση κλήση έκτακτης ανάγκης, η ΚΑΡΠΑ και η έγκαιρη χρήση απινιδωτή.",
+      "publishedAt": "2026-12-17",
+      "source": {
+        "name": "Δήμος Νίκαιας–Αγίου Ιωάννη Ρέντη",
+        "url": "https://nikaia-rentis.gov.gr/apinidotes-se-olous-tous-athlitikous-xorous-dimou-nikaias-agiou-ioanni-renti/"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://nikaia-rentis.gov.gr/apinidotes-se-olous-tous-athlitikous-xorous-dimou-nikaias-agiou-ioanni-renti/"
+      },
+      "detail": {
+        "label": "Αθλητικοί χώροι Δήμου",
+        "value": "Όλοι οι δημοτικοί αθλητικοί χώροι με απινιδωτή"
+      },
+      "importance": "normal",
+      "telegram": false
+    },
+    {
+      "id": "who-score-2026",
+      "topic": "Δημόσια υγεία",
+      "kind": "news",
+      "title": "ΠΟΥ: βελτιώθηκαν τα συστήματα δεδομένων υγείας, αλλά μόνο 5% των χωρών τα αξιοποιεί βιώσιμα",
+      "text": "Η δεύτερη αξιολόγηση SCORE του ΠΟΥ σε 145 χώρες έδειξε άνοδο της καταγραφής γεννήσεων, θανάτων και αιτιών θανάτου από 54% το 2020 σε 74% το 2025, ανακοίνωσε ο {source} στις 17 Δεκεμβρίου. Μόνο 5% των χωρών αξιοποιεί βιώσιμα τα δεδομένα για πολιτική και μόνο 23% έχει πλήρη ηλεκτρονικά αρχεία σε πρωτοβάθμια φροντίδα και νοσοκομεία.",
+      "publishedAt": "2026-12-17",
+      "source": {
+        "name": "ΠΟΥ",
+        "url": "https://www.who.int/news/item/17-12-2026-who-global-assessment-reveals-stronger-health-information-systems"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.who.int/news/item/17-12-2026-who-global-assessment-reveals-stronger-health-information-systems"
+      },
+      "detail": {
+        "label": "145 χώρες · 2020–2025",
+        "value": "Καταγραφή 54%→74% · βιώσιμη χρήση δεδομένων 5%"
+      },
+      "importance": "normal",
+      "telegram": false
+    },
+    {
+      "id": "ema-lamas-ektelestiki-2026",
+      "topic": "Φάρμακα",
+      "kind": "news",
+      "title": "EMA: η María Lamas ορίστηκε νέα Εκτελεστική Διευθύντρια",
+      "text": "Το Διοικητικό Συμβούλιο του EMA όρισε στις 16 Δεκεμβρίου 2026 τη Dr María Lamas, διευθύντρια του ισπανικού AEMPS από το 2018, νέα Εκτελεστική Διευθύντρια, σύμφωνα με τον {source}. Ο διορισμός ολοκληρώνεται μετά από δήλωση στην επιτροπή SANT τον Ιανουάριο 2027· διαδέχεται την Emer Cooke (θητεία έως 30 Απριλίου 2027).",
+      "publishedAt": "2026-12-16",
+      "source": {
+        "name": "EMA",
+        "url": "https://www.ema.europa.eu/en/news/maria-lamas-nominated-new-executive-director-ema"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.ema.europa.eu/en/news/maria-lamas-nominated-new-executive-director-ema"
+      },
+      "detail": {
+        "label": "Ορισμός 16 Δεκεμβρίου",
+        "value": "Δήλωση SANT Ιανουάριο 2027 · διαδοχή Emer Cooke"
+      },
+      "importance": "normal",
+      "telegram": false
+    },
+    {
+      "id": "ecdc-hai-meth-2023",
+      "topic": "ΕΣΥ / νοσοκομεία",
+      "kind": "news",
+      "title": "ECDC: 1 στους 13 ασθενείς ΜΕΘ με νοσοκομειακή λοίμωξη το 2023",
+      "text": "Το 2023, 8.056 ασθενείς (7,4%) που νοσηλεύτηκαν πάνω από 2 ημέρες σε ΜΕΘ στην Ευρώπη εμφάνισαν τουλάχιστον μία νοσοκομειακή λοίμωξη (πνευμονία 4%, βακτηριαιμία 3%, ουρολοίμωξη 2%), σύμφωνα με το {source}. Το 62% των πνευμονιών σχετιζόταν με διασωλήνωση· αντοχή στις καρβαπενέμες: Klebsiella 19%, P. aeruginosa 25%, A. baumannii 77%.",
+      "publishedAt": "2026-12-16",
+      "source": {
+        "name": "ECDC",
+        "url": "https://www.ecdc.europa.eu/en/publications-data/healthcare-associated-infections-acquired-intensive-care-units-annual-2"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.ecdc.europa.eu/en/publications-data/healthcare-associated-infections-acquired-intensive-care-units-annual-2"
+      },
+      "detail": {
+        "label": "Δεδομένα 2023",
+        "value": "7,4% (8.056) · MRSA 12% · A. baumannii 77% καρβαπενέμη"
+      },
+      "importance": "normal",
+      "telegram": false
+    },
+    {
+      "id": "who-phi-2025-2026",
+      "topic": "Δημόσια υγεία",
+      "kind": "news",
+      "title": "ΠΟΥ: 401 οξέα συμβάντα δημόσιας υγείας αναφέρθηκαν το 2025",
+      "text": "Το 2025 αναφέρθηκαν στον ΠΟΥ 401 οξέα συμβάντα δημόσιας υγείας βάσει των Διεθνών Υγειονομικών Κανονισμών, εκ των οποίων σχεδόν 80% λοιμώδη, ανακοίνωσε ο {source} στις 15 Δεκεμβρίου. Εξετάστηκαν περίπου 4,2 εκατ. ακατέργαστα σήματα και δημοσιεύθηκαν 40 αναφορές Disease Outbreak News και 27 αναφορές έκτακτης κατάστασης.",
+      "publishedAt": "2026-12-15",
+      "source": {
+        "name": "ΠΟΥ",
+        "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON635"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON635"
+      },
+      "detail": {
+        "label": "DON635 · 15 Δεκεμβρίου",
+        "value": "401 συμβάντα · ~80% λοιμώδη · 4,2 εκατ. σήματα"
+      },
+      "importance": "normal",
+      "telegram": false
+    },
+    {
+      "id": "ema-epi-emvolia-2026",
+      "topic": "Φάρμακα",
+      "kind": "news",
+      "title": "EMA: ξεκινούν οι ηλεκτρονικές πληροφορίες προϊόντος για εμβόλια στην ΕΕ",
+      "text": "Ο EMA, οι εθνικές αρχές και η Ευρωπαϊκή Επιτροπή άνοιξαν στις 14 Δεκεμβρίου 2026 τις εθελοντικές υποβολές ηλεκτρονικών πληροφοριών προϊόντος (ePI) για κεντρικά εγκεκριμένα εμβόλια, σύμφωνα με τον {source}. Τα ePI θα συνυπάρχουν με το έντυπο φύλλο· τα ογκολογικά ακολουθούν το 2027, τα εθνικά εγκεκριμένα από το β΄ εξάμηνο 2027.",
+      "publishedAt": "2026-12-14",
+      "source": {
+        "name": "EMA",
+        "url": "https://www.ema.europa.eu/en/news/electronic-product-information-epi-goes-live-submissions-start-vaccines"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.ema.europa.eu/en/news/electronic-product-information-epi-goes-live-submissions-start-vaccines"
+      },
+      "detail": {
+        "label": "Έναρξη υποβολών 14 Δεκεμβρίου",
+        "value": "Εμβόλια πρώτα · ογκολογικά 2027"
+      },
+      "importance": "normal",
+      "telegram": false
+    },
+    {
+      "id": "ecdc-mpox-noemvrios-2026",
+      "topic": "Επιδημίες / λοιμώξεις",
+      "kind": "news",
+      "title": "ECDC: μείωση κρουσμάτων mpox στην ΕΕ/ΕΟΧ τον Νοέμβριο",
+      "text": "Τον Νοέμβριο 2026 αναφέρθηκαν 184 κρούσματα mpox clade I σε 15 χώρες ΕΕ/ΕΟΧ, έναντι 313 τον Οκτώβριο και 466 τον Σεπτέμβριο, σύμφωνα με το {source}. Τα κρούσματα clade II έμειναν χαμηλά (7). Στους 12 μήνες έως Νοέμβριο καταγράφηκαν 2.613 κρούσματα clade I και 545 clade II, με 2 θανάτους ανά κλάδο.",
+      "publishedAt": "2026-12-14",
+      "source": {
+        "name": "ECDC",
+        "url": "https://mpox-monthly.ecdc.europa.eu/"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://mpox-monthly.ecdc.europa.eu/"
+      },
+      "detail": {
+        "label": "Δεδομένα έως 11 Δεκεμβρίου",
+        "value": "Clade I: 184 (Νοέμβριος) · clade II: 7"
+      },
+      "importance": "normal",
+      "telegram": false
+    },
+    {
+      "id": "ecdc-tyfoeidis-mdr-2026",
+      "topic": "Επιδημίες / λοιμώξεις",
+      "kind": "news",
+      "title": "ECDC: 311 κρούσματα ανθεκτικού τυφοειδούς πυρετού σε 7 χώρες της ΕΕ",
+      "text": "Έως τις 9 Δεκεμβρίου 2026, 7 χώρες της ΕΕ ανέφεραν 311 κρούσματα τυφοειδούς πυρετού από πολυανθεκτικό Salmonella Typhi γονότυπου 2.3.1 (142 εντός 2026), κυρίως μετά από ταξίδι στη Δυτική Αφρική, σύμφωνα με το {source}. Η τοπική μετάδοση στην ΕΕ/ΕΟΧ είναι πολύ απίθανη· πυρετός μετά από τέτοιο ταξίδι χρειάζεται άμεση ιατρική εκτίμηση.",
+      "publishedAt": "2026-12-14",
+      "source": {
+        "name": "ECDC",
+        "url": "https://www.ecdc.europa.eu/en/public-health-events"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.ecdc.europa.eu/en/public-health-events"
+      },
+      "detail": {
+        "label": "Αξιολόγηση 14 Δεκεμβρίου",
+        "value": "311 κρούσματα · 7 χώρες ΕΕ · γονότυπος 2.3.1"
+      },
+      "importance": "normal",
+      "telegram": false
+    },
+    {
+      "id": "ec-talzenna-prostatis-2026",
+      "topic": "Φάρμακα",
+      "kind": "drug",
+      "title": "ΕΕ: επέκταση του Talzenna σε μεταστατικό καρκίνο προστάτη με μεταλλάξεις HRR",
+      "text": "Η {source} ενέκρινε στις 9 Δεκεμβρίου 2026 (C(2026) 9334) την επέκταση του Talzenna (ταλαζοπαρίμπη) με ενζαλουταμίδη και ανδρογονικό αποκλεισμό σε μεταστατικό ορμονοευαίσθητο καρκίνο προστάτη με μεταλλάξεις HRR, μετά από γνώμη CHMP 12 Νοεμβρίου. Στη μελέτη TALAPRO-3 (599 ασθενείς) στα 4 έτη ζούσε χωρίς εξέλιξη το 69% έναντι 47%.",
+      "publishedAt": "2026-12-09",
+      "source": {
+        "name": "Ευρωπαϊκή Επιτροπή",
+        "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/talzenna"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/talzenna"
+      },
+      "detail": {
+        "label": "Απόφαση C(2026) 9334 · 9 Δεκεμβρίου",
+        "value": "TALAPRO-3: 69% έναντι 47% χωρίς εξέλιξη στα 4 έτη"
+      },
+      "importance": "normal",
+      "telegram": false
+    },
     {
       "id": "who-big-catch-up-2026",
       "topic": "Δημόσια υγεία",

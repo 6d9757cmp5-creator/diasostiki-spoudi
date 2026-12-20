@@ -125,7 +125,7 @@
       "id": "library-hub",
       "kind": "tool",
       "status": "canonical",
-      "owner": "study/library",
+      "owner": "app/study",
       "implementation": [
         "library.html",
         "app/study/library-hub.mjs"

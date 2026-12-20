@@ -68,7 +68,16 @@ const readHistory=()=>{try{const h=JSON.parse(localStorage.getItem(HISTORY_KEY)|
 const writeHistory=h=>{try{localStorage.setItem(HISTORY_KEY,JSON.stringify(h))}catch{}};
 let bank=[],mcq={},list=[],index=0,right=0,seed='';
 const storage=()=>{const out=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);out.push([k,localStorage.getItem(k)])}}catch{}return out};
-function begin(){
+// R4-66: a round in progress survives a call or an app switch (12 hours): it comes back at the same question.
+const LIVE='ekab.pentalepto.live.v1';
+const saveLive=at=>{try{localStorage.setItem(LIVE,JSON.stringify({ids:list.map(q=>q.id),index:at,right,seed,at:Date.now()}))}catch{}};
+const clearLive=()=>{try{localStorage.removeItem(LIVE)}catch{}};
+function restore(){try{const s=JSON.parse(localStorage.getItem(LIVE)||'null');if(!s||Date.now()-s.at>12*36e5)return false;
+ const l=s.ids.map(id=>bank.find(b=>b.id===id)).filter(Boolean);
+ if(l.length!==s.ids.length||!(s.index>=0&&s.index<l.length))return false;
+ list=l;index=s.index;right=s.right|0;seed=String(s.seed);return true}catch{return false}}
+function begin(fresh){
+ if(!fresh&&restore()){ask();return}
  seed=String(Date.now());
  list=pickFive(bank,readChapterIds(storage()),readHistory());
  index=0;right=0;
@@ -76,13 +85,13 @@ function begin(){
  ask();
 }
 function ask(){
- const q=list[index];show('pl-question');
+ const q=list[index];show('pl-question');saveLive(index);
  $('pl-count').textContent='Ερώτηση '+(index+1)+' από '+list.length;
  $('pl-q').textContent=q.question;$('pl-feedback').textContent='';$('pl-why').hidden=true;$('pl-next').hidden=true;
  const box=$('pl-opts');box.replaceChildren();delete box.dataset.done;
  const done=(ok,text)=>{
   if(ok)right++;
-  writeHistory(record(readHistory(),q.id,ok));
+  writeHistory(record(readHistory(),q.id,ok));saveLive(index+1);
   $('pl-feedback').textContent=text;
   if(!ok){$('pl-lesson').href=q.href;$('pl-why').hidden=false}
   $('pl-next').hidden=false;$('pl-next').textContent=index+1<list.length?'Επόμενη':'Δες το αποτέλεσμα';$('pl-next').focus();
@@ -102,8 +111,8 @@ function ask(){
   box.append(reveal);
  }
 }
-$('pl-next').addEventListener('click',()=>{index++;if(index<list.length)ask();else{show('pl-result');$('pl-score').textContent=right+' από '+list.length+' σωστά';$('pl-level').textContent=right===list.length?'Τα θυμάσαι όλα.':'Όσα έχασες θα ξαναρωτηθούν σύντομα.'}});
-$('pl-again').addEventListener('click',begin);
+$('pl-next').addEventListener('click',()=>{index++;if(index<list.length)ask();else{clearLive();show('pl-result');$('pl-score').textContent=right+' από '+list.length+' σωστά';$('pl-level').textContent=right===list.length?'Τα θυμάσαι όλα.':'Όσα έχασες θα ξαναρωτηθούν σύντομα.'}});
+$('pl-again').addEventListener('click',()=>begin(true));
 Promise.all([
  fetch('saek-exams-bank.json').then(r=>r.json()).then(d=>d.items||[]),
  fetch('content/saek/exam-mcq.json').then(r=>r.json()).catch(()=>({}))

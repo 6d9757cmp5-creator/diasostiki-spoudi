@@ -132,6 +132,17 @@
       ]
     },
     {
+      "id": "urgent-hub",
+      "kind": "tool",
+      "status": "canonical",
+      "owner": "app/study",
+      "implementation": [
+        "urgent.html",
+        "app/study/urgent-hub.mjs",
+        "app/ui/hub-list.mjs"
+      ]
+    },
+    {
       "id": "pdf-library",
       "kind": "tool",
       "status": "canonical",

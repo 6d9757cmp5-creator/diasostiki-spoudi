@@ -227,7 +227,7 @@ export function shell(current,opts={}){
  const close=()=>{res.hidden=true;q.setAttribute('aria-expanded','false');sel=-1};
  const ready=()=>new Promise(ok=>{const t0=Date.now();const w=()=>window.EkabGlobalSearch||Date.now()-t0>8000?ok(window.EkabGlobalSearch):setTimeout(w,100);w()});
  const target=href=>at(href||'index.html');
- const kinds={saek:'ΣΑΕΚ',eoppep:'ΕΟΠΠΕΠ',seminar:'Σεμινάριο',practical:'Πρακτικό',practice:'Εξάσκηση',page:'Σελίδα'};
+ const kinds={lexicon:'Λεξικό',saek:'ΣΑΕΚ',eoppep:'ΕΟΠΠΕΠ',seminar:'Σεμινάριο',practical:'Πρακτικό',practice:'Εξάσκηση',page:'Σελίδα'};
  const run=async()=>{
   const v=q.value.trim();if(v.length<2){close();return}
   res.innerHTML='<li class="empty">Αναζήτηση…</li>';res.hidden=false;q.setAttribute('aria-expanded','true');
@@ -236,11 +236,11 @@ export function shell(current,opts={}){
   if(q.value.trim()!==v)return;
   const all=at(`search.html?q=${encodeURIComponent(v)}`);let n=0;
   // Grouped: Μαθήματα, Ερωτήσεις, Φάρμακα, Εργαλεία, three each; the full list is one tap away.
-  res.innerHTML=(groups.length?groups.map(g=>(g.name?`<li class="b-res-h" role="presentation">${esc(g.name)}<span>${g.total}</span></li>`:'')+g.items.map(it=>`<li><a role="option" id="b-opt-${n++}" href="${esc(target(it.href))}"><b>${esc(it.title)}</b><span>${esc(String(it.href||'').startsWith('farmaka.html')?'':kinds[it.kind]||'')}${it.subtitle?(String(it.href||'').startsWith('farmaka.html')?'':' · ')+esc(it.subtitle):''}</span></a></li>`).join('')).join(''):`<li class="empty">${api?'Δεν βρέθηκε κάτι. Δοκίμασε άλλη λέξη.':'Η αναζήτηση δεν φορτώθηκε. Έλεγξε τη σύνδεση.'}</li>`)+
+  res.innerHTML=(groups.length?groups.map(g=>(g.name?`<li class="b-res-h" role="presentation">${esc(g.name)}<span>${g.total}</span></li>`:'')+g.items.map(it=>`<li><a role="option" id="b-opt-${n++}" href="${it.lexicon?'#':esc(target(it.href))}"${it.lexicon?` data-lex="${esc(it.lexicon)}"`:''}><b>${esc(it.title)}</b><span>${esc(String(it.href||'').startsWith('farmaka.html')?'':kinds[it.kind]||'')}${it.subtitle?(String(it.href||'').startsWith('farmaka.html')?'':' · ')+esc(it.subtitle):''}</span></a></li>`).join('')).join(''):`<li class="empty">${api?'Δεν βρέθηκε κάτι. Δοκίμασε άλλη λέξη.':'Η αναζήτηση δεν φορτώθηκε. Έλεγξε τη σύνδεση.'}</li>`)+
    `<li class="b-res-foot"><a role="option" id="b-opt-all" href="${all}">Όλα τα αποτελέσματα για «${esc(v)}»</a><button type="button" data-lexicon>${svg('lexicon')}Ιατρικό λεξικό</button></li>`;
   sel=-1;
  };
- res.addEventListener('click',e=>{if(e.target.closest('[data-lexicon]')){close();window.EkabOpenMedicalGlossary?.()}});
+ res.addEventListener('click',e=>{const lex=e.target.closest('[data-lex]');if(lex){e.preventDefault();close();window.EkabOpenMedicalGlossary?.(lex.dataset.lex);return}if(e.target.closest('[data-lexicon]')){close();window.EkabOpenMedicalGlossary?.()}});
  document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openSearch()}});
  // Phones: a search icon opens the field across the whole bar; "Άκυρο" closes it.
  const openSearch=()=>{top.classList.add('b-searching');q.focus();q.select()};

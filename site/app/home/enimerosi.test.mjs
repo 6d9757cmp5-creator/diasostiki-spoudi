@@ -3,7 +3,7 @@ import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import {
   TOPICS, validateFeed, isPinned, rankPosts, deadlineLabel, relativeTime,
-  telegramCandidates, telegramText, athensDateKey
+  telegramCandidates, telegramText, athensDateKey, forHome
 } from './enimerosi-core.mjs';
 
 const feed = JSON.parse(readFileSync(
@@ -233,4 +233,10 @@ test('unavailable source photo becomes a labeled graphic, not a broken image', a
   assert.equal(figure.children[0].className, 'enimerosi-editorial-visual');
   assert.match(caption.textContent, /Γραφικό Ενημέρωσης.*δεν φορτώθηκε/);
   assert.ok(!figure.children.some(child => child.tag === 'img'));
+});
+
+test('R4-41: the home preview hides hiring and pay news but the feed itself keeps them', () => {
+  const posts = [{ id: 'a', topic: 'Προσλήψεις / ΑΣΕΠ' }, { id: 'b', topic: 'ΚΑΡΠΑ/ΑΕΑ' }, { id: 'c', topic: 'Φάρμακα' }];
+  assert.deepEqual(forHome(posts).map(p => p.id), ['b', 'c']);
+  assert.equal(posts.length, 3);
 });

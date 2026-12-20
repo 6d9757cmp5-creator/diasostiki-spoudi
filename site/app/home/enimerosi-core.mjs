@@ -180,6 +180,16 @@ export function rankPosts(posts, likesById = {}, now = new Date()) {
   return [...pinned, ...posts.filter(post => !pinnedIds.has(post.id)).sort(byNewest)];
 }
 
+/**
+ * R4-41: the home preview shows only news that concern paramedics or their studies. Topics about hiring, pay,
+ * pensions, hospitals and the like stay on the full «Ενημέρωση» page. The full page is never filtered.
+ */
+export const HOME_HIDDEN_TOPICS = new Set([
+  'Προσλήψεις / ΑΣΕΠ', 'Μισθοδοσία / επιδόματα', 'ΒΑΕ / συνταξιοδότηση', 'ΕΣΥ / νοσοκομεία', 'ΦΕΚ υγείας',
+  'Δικαιώματα ασθενή', 'Αθλητικοί τραυματισμοί', 'Δημόσια υγεία', 'Συνέδρια / ημερίδες'
+]);
+export const forHome = (posts) => posts.filter(post => !HOME_HIDDEN_TOPICS.has(post.topic));
+
 /** «Λήγει σε 3 ημέρες» for a post with a deadline still ahead, else ''. */
 export function deadlineLabel(post, now = new Date()) {
   if (!post.deadline) return '';

@@ -1,6 +1,8 @@
 /** R4-16: «Τα δικά μου» in «Εσύ» lists the user's notes on lesson paragraphs, each with a link back to its chapter. */
 import { readNotes } from '../../services/notes/notes-store.js';
 
+// R4-67: keeps the three «Εσύ» tabs in view on the long page.
+document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('../../styles/sticky-search-topics.css?v=1', import.meta.url).href }));
 const host = document.getElementById('youNotes');
 if (host) {
   let notes = {};

@@ -14,7 +14,7 @@ test('five at most, wrong first, then never asked, then oldest', () => {
   h = record(h, 'saek-01-1', true, 1000);
   h = record(h, 'saek-01-2', false, 5000);
   h = record(h, 'saek-01-3', true, 500);
-  const ids = pickFive(bank, read, h, { now: 9000 }).map((q) => q.id);
+  const ids = pickFive(bank, read, h, { now: 5000 + 3 * 864e5 }).map((q) => q.id);
   assert.equal(ids.length, 5);
   assert.equal(ids[0], 'saek-01-2');
   assert.deepEqual(ids.slice(1, 4), ['saek-01-4', 'saek-01-5', 'saek-01-6']);
@@ -25,4 +25,10 @@ test('when all were asked, the one asked longest ago comes first', () => {
   let h = record({}, 'saek-01-1', true, 1000);
   h = record(h, 'saek-01-2', true, 500);
   assert.equal(pickFive(bank, read, h, { now: 9000 })[0].id, 'saek-01-2');
+});
+test('a wrong answer from today waits a few days', () => {
+  const read = new Set(['saek-01-1', 'saek-01-2']);
+  const h = record({}, 'saek-01-1', false, 1000);
+  assert.equal(pickFive(bank, read, h, { now: 2000 })[0].id, 'saek-01-2');
+  assert.equal(pickFive(bank, read, h, { now: 1000 + 2 * 864e5 })[0].id, 'saek-01-1');
 });

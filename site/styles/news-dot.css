@@ -1,0 +1,4 @@
+/* R4-47: unread dot on «Ενημέρωση». Position is relative to the menu/tab item. */
+.b-news-dot{position:relative;display:inline-block;width:9px;height:9px;margin-inline-start:6px;border-radius:50%;background:#ff3b30;vertical-align:middle;font-style:normal}
+.b-tabbar .b-news-dot{position:absolute;top:6px;left:calc(50% + 10px);margin:0}
+.b-tabbar a{position:relative}

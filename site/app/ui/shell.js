@@ -120,6 +120,7 @@ export function shell(current,opts={}){
  applyBranding();
  import('./app/ui/back-layers.mjs').then(m=>m.watchLayers()).catch(()=>{});
  import('./app/ui/return-chip.mjs').then(m=>m.watchReturn()).catch(()=>{});
+ {const l=document.createElement('link');l.rel='stylesheet';l.href=at('styles/news-dot.css?v=1');document.head.append(l);import('./app/ui/news-dot.mjs').then(m=>m.watchNewsDot(at(''))).catch(()=>{});}
  applyTheme(store.get('ekab.theme.v1'));
  const here=relPath();
  const top=document.createElement('header');top.className='b-top';

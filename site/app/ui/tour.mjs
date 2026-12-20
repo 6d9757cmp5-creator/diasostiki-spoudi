@@ -19,7 +19,7 @@ const remember = () => { try { localStorage.setItem(KEY, '1'); } catch { /* stor
 function ensureStyles() {
   if (document.querySelector('link[data-tour-css]')) return;
   const link = el('link'); link.rel = 'stylesheet'; link.dataset.tourCss = '1';
-  link.href = new URL('../../styles/tour.css?v=2', import.meta.url).href;
+  link.href = new URL('../../styles/tour.css?v=3', import.meta.url).href;
   document.head.append(link);
 }
 const menuLinks = (step) => {

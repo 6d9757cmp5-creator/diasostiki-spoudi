@@ -1,6 +1,6 @@
 <a id="top"></a>
 
-<p align="center"><picture><source media="(prefers-color-scheme: light) and (max-width: 700px)" srcset=".github/brand/hero-monitor-narrow-light.svg" /><source media="(prefers-color-scheme: light)" srcset=".github/brand/hero-monitor-light.svg" /><source media="(max-width: 700px)" srcset=".github/brand/hero-monitor-narrow.svg" /><img src=".github/brand/hero-monitor.svg" width="100%" alt="Διασωστική Σπουδή: μελέτη και επανάληψη στην προνοσοκομειακή φροντίδα" /></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: light) and (max-width: 700px)" srcset=".github/brand/hero-monitor-narrow-light.svg" /><source media="(prefers-color-scheme: light)" srcset=".github/brand/hero-monitor-light.svg" /><source media="(max-width: 700px)" srcset=".github/brand/hero-monitor-narrow.svg" /><img src=".github/brand/hero-monitor.svg" width="100%" alt="" /></picture></p>
 
 <p align="center"><strong>Ελληνικά</strong> · <a href="site/docs/README.en.md">English</a></p>
 

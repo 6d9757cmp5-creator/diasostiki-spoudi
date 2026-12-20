@@ -239,11 +239,18 @@ async function renderModel() {
     $('youProjSub').textContent = `πιθανότητα επιτυχίας ${pool.name} σε ${left} ${left === 1 ? 'ημέρα' : 'ημέρες'} με τον ρυθμό σου (${pace.toFixed(1)} νέες/ημέρα) · ${pctTxt(fe.stop.pPass)} αν σταματήσεις τώρα`;
     $('youProjNeed').textContent = rp.pace === 0 ? 'Με επαναλήψεις αρκεί για 80%.' : rp.reachable ? `Για 80%: ${rp.pace} νέες ερωτήσεις την ημέρα, με επανάληψη όσων σβήνουν.` : 'Το 80% δεν φτάνεται ως την εξέταση· δώσε προτεραιότητα στις αδύναμες ενότητες.';
     $('youProjBar').style.setProperty('--pct', (fe.keep.pPass * 100) + '%');
+    const gr = M.gradeRange(fe.keep);
+    $('youProjRange').textContent = gr ? `Βαθμός: ${gr.lo} έως ${gr.hi} στα 20` : 'Βαθμός: δεν υπάρχουν ακόμη αρκετά δεδομένα';
+    const rb = M.readyBy(pool.items, pool.ab, { pace, passRatio: passRatio(), target: 0.8 });
+    $('youProjReady').textContent = rb === null ? 'Με τον σημερινό ρυθμό δεν φτάνεις στο 80% μέσα στον επόμενο χρόνο'
+      : rb.days === 0 ? 'Είσαι ήδη στο 80%'
+      : `Έτοιμος για 80% γύρω στις ${new Date(Date.now() + rb.days * M.DAY).toLocaleDateString('el-GR', { day: 'numeric', month: 'long' })}`;
     $('youProjection').classList.toggle('lo', fe.keep.pPass < 0.5);
   } else {
     $('youProjPct').textContent = total ? pctTxt(seenNow / total) : '—';
     $('youProjSub').textContent = next ? 'κάλυψη ύλης σήμερα · η πρόβλεψη ξεκινά μετά τις πρώτες απαντήσεις' : 'κάλυψη ύλης σήμερα · βάλε ημερομηνία στο Ημερολόγιο για πρόβλεψη';
     $('youProjNeed').textContent = '';
+    $('youProjRange').textContent = ''; $('youProjReady').textContent = '';
     $('youProjBar').style.setProperty('--pct', (total ? seenNow / total * 100 : 0) + '%');
   }
 

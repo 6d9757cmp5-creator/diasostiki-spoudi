@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import {
-  TOPICS, validateFeed, isPinned, rankPosts, relativeTime,
+  TOPICS, validateFeed, isPinned, rankPosts, deadlineLabel, relativeTime,
   telegramCandidates, telegramText, athensDateKey
 } from './enimerosi-core.mjs';
 
@@ -57,7 +57,7 @@ test('pinning follows only the five rules and expires on its own', () => {
   assert.equal(isPinned(post({}), NOW), false);
 });
 
-test('at most two pinned, then group likes and freshness decide for everyone', () => {
+test('pinned first, then newest first; hearts never change the order (R4-44)', () => {
   const posts = [
     post({ id: 'pin-a', pinReason: 'sos' }),
     post({ id: 'pin-b', pinReason: 'deadline', deadline: '2026-12-16' }),
@@ -66,19 +66,16 @@ test('at most two pinned, then group likes and freshness decide for everyone', (
     post({ id: 'fresh', topic: 'Τραύμα' })
   ];
   const ranked = rankPosts(posts, { 'liked-old': { count: 20, score: 10 } }, NOW);
-  assert.deepEqual(ranked.slice(0, 2).map(item => item.id), ['pin-a', 'pin-b']);
-  assert.ok(ranked.findIndex(item => item.id === 'liked-old') <
-    ranked.findIndex(item => item.id === 'fresh'));
+  assert.deepEqual(ranked.slice(0, 3).map(item => item.id), ['pin-a', 'pin-b', 'pin-c']);
+  assert.ok(ranked.findIndex(item => item.id === 'fresh') < ranked.findIndex(item => item.id === 'liked-old'));
+  assert.equal(ranked.length, posts.length);
 });
 
-test('about one in five slots discovers a topic with no likes', () => {
-  const posts = Array.from({ length: 10 }, (_, i) => post({
-    id: 'post-' + i, topic: i < 5 ? 'Φάρμακα' : TOPICS[i]
-  }));
-  const likes = Object.fromEntries(posts.slice(0, 5).map(item => [item.id, 5]));
-  const ranked = rankPosts(posts, likes, NOW);
-  assert.notEqual(ranked[4].topic, 'Φάρμακα');
-  assert.notEqual(ranked[9].topic, 'Φάρμακα');
+test('deadline label counts days left', () => {
+  assert.equal(deadlineLabel(post({ deadline: '2026-12-16' }), NOW), 'Λήγει σε 2 ημέρες');
+  assert.equal(deadlineLabel(post({ deadline: '2026-12-15' }), NOW), 'Λήγει αύριο');
+  assert.equal(deadlineLabel(post({ deadline: '2026-12-10' }), NOW), '');
+  assert.equal(deadlineLabel(post({}), NOW), '');
 });
 
 test('relative time is short and Greek', () => {

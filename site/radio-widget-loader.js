@@ -16,6 +16,13 @@
     style.dataset.ekabRadioChannelsStyle = '1';
     document.head.append(style);
   }
+  if (!document.querySelector('link[data-ekab-radio-auto-style]')) {
+    const style = document.createElement('link');
+    style.rel = 'stylesheet';
+    style.href = new URL('styles/radio-auto.css?v=1', base).href;
+    style.dataset.ekabRadioAutoStyle = '1';
+    document.head.append(style);
+  }
   fetch(new URL("radio-widget.html?v=20261219-1", base), { cache: "force-cache" })
     .then((response) => {
       if (!response.ok) throw new Error("radio widget unavailable");

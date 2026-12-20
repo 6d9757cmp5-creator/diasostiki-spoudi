@@ -37,7 +37,7 @@ function ekabAt(p){return new URL(p,EKAB_BASE).href;}
 /* Shared on desktop, phone and tablet: chapter suggestions and starter medical book. */
 (function(){
  const sheet=document.createElement('link');sheet.rel='stylesheet';sheet.href=ekabAt('styles/global-tools.css?v=27.1.129');document.head.appendChild(sheet);
- const script=document.createElement('script');script.src=ekabAt('global-tools.js?v=20261208-2');script.async=true;document.head.appendChild(script);
+ const script=document.createElement('script');script.src=ekabAt('global-tools.js?v=20261220-1');script.async=true;document.head.appendChild(script);
 })();
 
 /* One tiny read-only resume tracker shared by Home, SAEK and EOPPEP. */

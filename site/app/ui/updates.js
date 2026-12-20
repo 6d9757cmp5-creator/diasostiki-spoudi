@@ -18,7 +18,7 @@ const EKAB_UPDATES_BASE=(()=>{
 })();
 const EKAB_UPDATE_ASSETS=Object.freeze({
  globalStyle:'styles/global-tools.css?v=27.1.130',
- globalTools:'global-tools.js?v=20261208-2',
+ globalTools:'global-tools.js?v=20261220-1',
  notesStyle:'styles/notes-panel.css?v=27.1.177',
  notes:'notes-panel.js?v=27.1.128',
  activity:'app/progress/activity-time.js?v=27.1.105',

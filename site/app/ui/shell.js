@@ -121,6 +121,7 @@ export function shell(current,opts={}){
  import('./app/ui/back-layers.mjs').then(m=>m.watchLayers()).catch(()=>{});
  import('./app/ui/return-chip.mjs').then(m=>m.watchReturn()).catch(()=>{});
  {const l=document.createElement('link');l.rel='stylesheet';l.href=at('styles/lite-mode.css?v=1');document.head.append(l);import('./app/ui/lite-mode.mjs').then(m=>m.watchLite()).catch(()=>{});}
+ {const l=document.createElement('link');l.rel='stylesheet';l.href=at('styles/offline-choice.css?v=2');document.head.append(l);import('./app/ui/offline-choice.mjs').then(m=>m.watchOffline()).catch(()=>{});}
  import('./app/ui/resume-place.mjs').then(m=>m.watchPlace()).catch(()=>{});
  if(/^(study|practice)\.html$/.test(location.pathname.split('/').pop()||''))import('./app/ui/section-start.mjs').then(m=>m.sectionStart(location.pathname.split('/').pop())).catch(()=>{});
  {const l=document.createElement('link');l.rel='stylesheet';l.href=at('styles/news-dot.css?v=2');document.head.append(l);import('./app/ui/news-dot.mjs').then(m=>m.watchNewsDot(at(''))).catch(()=>{});}
@@ -219,7 +220,7 @@ export function shell(current,opts={}){
  aa.addEventListener('click',()=>setAa(panel.hidden));
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){setAa(false);aa.focus()}});
  document.addEventListener('click',e=>{if(!panel.hidden&&!panel.contains(e.target)&&e.target!==aa)setAa(false)});
- tbtn.insertAdjacentElement('beforebegin',aa);top.append(panel);
+ tbtn.insertAdjacentElement('beforebegin',aa);top.append(panel);import('./app/ui/offline-choice.mjs').then(m=>m.mountOfflineRow(panel)).catch(()=>{});
 
  // Search
  const q=top.querySelector('#b-q'),res=top.querySelector('#b-res');let sel=-1,timer;

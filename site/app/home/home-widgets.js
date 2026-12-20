@@ -50,7 +50,7 @@ const head = (icon, title, extra = '') => `<h3 class="w-head">${svg(I[icon])}<sp
 
 /* ---------- Widgets. size: s = one cell, m = two cells wide, l = two by two. ---------- */
 const W = {
-  streak: { icon: I.flame, group: 'study', title: 'Συνέπεια μελέτης', desc: 'Συνεχόμενες ημέρες μελέτης και οι τελευταίες 7 ημέρες.', size: 's', base: true,
+  streak: { icon: I.flame, group: 'study', title: 'Συνέπεια μελέτης', desc: 'Συνεχόμενες ημέρες μελέτης και οι τελευταίες 7 ημέρες.', size: 's', base: true, hasData: () => studyDays().size > 0,
     html: () => head('flame', 'Συνέπεια μελέτης') + '<p><span class="w-num">0</span></p><p class="w-unit">ημέρες στη σειρά</p><div class="w-week" role="img"></div>',
     paint(el) {
       const set = studyDays(), today = new Date();
@@ -67,7 +67,7 @@ const W = {
       $('.w-week', el).setAttribute('aria-label', `Μελέτη ${on7} από τις τελευταίες 7 ημέρες`);
     } },
 
-  points: { icon: I.ring, group: 'study', title: 'Πόντοι', desc: 'Πόντοι από σωστές απαντήσεις, κεφάλαια και ημέρες μελέτης, με τον επόμενο στόχο.', size: 's', base: true, link: './progress-v6.html',
+  points: { icon: I.ring, group: 'study', title: 'Πόντοι', desc: 'Πόντοι από σωστές απαντήσεις, κεφάλαια και ημέρες μελέτης, με τον επόμενο στόχο.', size: 's', base: true, hasData: () => points(k => store.get(k)).total > 0, link: './progress-v6.html',
     html: () => head('ring', 'Πόντοι') + '<p><span class="w-num">0</span></p><p class="w-sub w-goal"></p>',
     paint(el) {
       // Every point comes from a stored answer, a chapter marked as read or a day of study on this device.
@@ -83,7 +83,7 @@ const W = {
       $('.w-goal', el).textContent = next ? `Επόμενος στόχος: ${next[0]} (${Math.min(next[1], next[2])}/${next[2]})` : `Πέτυχες και τους ${goals.length} στόχους`;
     } },
 
-  pulse: { icon: I.pulse, group: 'study', title: 'Παλμός μελέτης', desc: 'Το πιο αδύναμο σημείο σου από τις απαντήσεις που έχεις δώσει.', size: 's', base: true, link: './practice.html',
+  pulse: { icon: I.pulse, group: 'study', title: 'Παλμός μελέτης', desc: 'Το πιο αδύναμο σημείο σου από τις απαντήσεις που έχεις δώσει.', size: 's', base: true, hasData: () => !!weakestStudyArea(), link: './practice.html',
     html: () => head('pulse', 'Παλμός μελέτης') + '<span class="w-ring" role="img"><b>—</b></span><p class="w-sub"></p>',
     paint(el) {
       const a = weakestStudyArea(), ring = $('.w-ring', el);
@@ -111,7 +111,7 @@ const W = {
       else next.innerHTML = '<span class="w-dot"></span><span>Καμία εξέταση. <a href="./study-plan.html">Πρόσθεσε ημερομηνία</a></span>';
     } },
 
-  progress: { icon: I.ring, group: 'study', title: 'Πρόοδος ΣΑΕΚ', desc: 'Διαβασμένα κεφάλαια ανά εξάμηνο.', size: 'm', link: './saek.html',
+  progress: { icon: I.ring, group: 'study', title: 'Πρόοδος ΣΑΕΚ', desc: 'Διαβασμένα κεφάλαια ανά εξάμηνο.', size: 'm', hasData: () => SAEK_COURSES.some(c => { for (let i = 1; i <= c.chapters; i++) if (isRead(c.id, i)) return true; return false; }), link: './saek.html',
     html: () => head('ring', 'Πρόοδος ΣΑΕΚ') + '<div class="w-prog"><span class="w-ring" role="img"><b>0%</b></span><div class="w-sems"></div></div>',
     paint(el) {
       let all = 0, done = 0; const sem = {};
@@ -177,14 +177,17 @@ function build() {
     || '<p class="w-empty">Δεν έχεις widget. Πάτα «Επεξεργασία» για να προσθέσεις.</p>';
   paintAll();
 }
-function paintAll() { for (const el of document.querySelectorAll('.b-tiles [data-w]')) { try { W[el.dataset.w].paint(el); } catch (_) {} } }
+// R4-58: a data widget with nothing to show yet stays out of sight (no «0» or «—»); it appears by itself once there is data,
+// and stays in the list of «Επεξεργασία».
+const noData = (id) => { try { return !!W[id].hasData && !W[id].hasData(); } catch (_) { return false; } };
+function paintAll() { for (const el of document.querySelectorAll('.b-tiles [data-w]')) { try { W[el.dataset.w].paint(el); } catch (_) {} el.style.display = noData(el.dataset.w) ? 'none' : ''; } }
 
 /* ---------- Edit sheet: add, remove, reorder ---------- */
 function editor() {
   const btn = $('[data-widgets-edit]'), dlg = $('#widgets-sheet'); if (!btn || !dlg) return;
   const paint = () => {
     const list = order(), off = Object.keys(W).filter(id => !list.includes(id));
-    $('.ws-on', dlg).innerHTML = list.map((id, i) => `<li><span class="ws-ic">${svg(W[id].icon)}</span><span class="ws-t"><b>${W[id].title}</b></span>
+    $('.ws-on', dlg).innerHTML = list.map((id, i) => `<li><span class="ws-ic">${svg(W[id].icon)}</span><span class="ws-t"><b>${W[id].title}</b>${noData(id) ? '<small>Εμφανίζεται μόλις υπάρξουν στοιχεία</small>' : ''}</span>
       <button type="button" class="ws-b" data-up="${id}" aria-label="Πιο πάνω: ${W[id].title}" ${i === 0 ? 'disabled' : ''}>${svg('<path d="m6 15 6-6 6 6"/>')}</button>
       <button type="button" class="ws-b" data-down="${id}" aria-label="Πιο κάτω: ${W[id].title}" ${i === list.length - 1 ? 'disabled' : ''}>${svg('<path d="m6 9 6 6 6-6"/>')}</button>
       <button type="button" class="ws-b ws-rm" data-rm="${id}" aria-label="Αφαίρεση: ${W[id].title}">${svg('<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>')}</button></li>`).join('') || '<li class="ws-none">Κανένα widget στην αρχική.</li>';

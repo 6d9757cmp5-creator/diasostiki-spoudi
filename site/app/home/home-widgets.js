@@ -164,7 +164,7 @@ const W = {
     paint() {} }
 };
 Object.assign(W, TOOLS);
-const DEFAULT = ['streak', 'pulse', 'cal'];
+const DEFAULT = ['today', 'streak', 'pulse', 'cal']; // R4-02: το σημερινό πλάνο πρώτο· όσοι έχουν δική τους επιλογή (KEY) δεν αλλάζουν
 const KEY = 'ekab.home.widgets.v1';
 const order = () => { const v = json(KEY, null); return Array.isArray(v) ? v.filter(id => W[id]) : DEFAULT.slice(); };
 const save = list => store.set(KEY, JSON.stringify(list));

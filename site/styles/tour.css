@@ -1,0 +1,16 @@
+/* R4-49 tour: calm small box, outlined section in the menu. Uses the app's own colours. */
+.tour{position:fixed;right:16px;bottom:84px;z-index:95;width:min(320px,calc(100vw - 24px));padding:16px;border:1px solid var(--line);border-radius:var(--radius,16px);background:var(--raise);color:var(--ink);box-shadow:0 10px 30px rgb(0 0 0/.16)}
+.tour-count{margin:0 0 4px;font-size:13px;color:var(--muted)}
+.tour-title{margin:0 0 6px;font-size:18px;font-weight:600}
+.tour-text{margin:0 0 14px;font-size:15px;line-height:1.45}
+.tour-row{display:flex;justify-content:space-between;gap:8px}
+.tour-row button{min-height:44px;padding:0 16px;border-radius:12px;font:inherit;font-size:15px;font-weight:550;cursor:pointer}
+.tour-skip{color:var(--muted)}
+html .tour .tour-skip{border:0;background:none!important}
+html .tour .tour-next{border:0;background:#0071e3!important;color:#fff!important}
+.tour-row button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+html .tour-on{outline:2px solid var(--accent);outline-offset:-2px;border-radius:12px}
+@media (max-width:720px){.tour{left:12px;right:12px;width:auto;bottom:calc(150px + env(safe-area-inset-bottom))}}
+@media (prefers-reduced-motion:no-preference){.tour{animation:tour-in .25s ease-out}@keyframes tour-in{from{opacity:0;transform:translateY(8px)}}}
+
+.man-tour-btn{min-height:44px;padding:0 16px;border:1px solid var(--line,#c7c7cc);border-radius:12px;background:var(--raise,#fff);color:var(--ink,#1d1d1f);font:inherit;cursor:pointer}

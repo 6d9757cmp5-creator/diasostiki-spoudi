@@ -20,3 +20,6 @@
 .as-bar .b-btn{flex:1}
 .as-stage .b-btn{justify-self:start}
 a.b-btn[aria-disabled=true]{opacity:.5}
+.as-item{display:grid;gap:6px}
+.as-diff{font-size:13px;font-weight:600;color:var(--ink)}
+.as-source{font-size:14px;color:var(--link);min-height:44px;display:inline-flex;align-items:center}

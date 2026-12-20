@@ -1,6 +1,6 @@
 /**
  * R4-33…R4-37: step-by-step guide for the final assignment. Draft saved on this device after every change
- * (`ekab.assignment.v1`). Three topic suggestions, unused combinations first (duplicates are allowed).
+ * (`ekab.assignment.v1`). Three suggestions (easy / medium / demanding), tasks not given before first (duplicates are allowed).
  * Submission by e-mail with a ready subject and a code; the user attaches the file himself.
  * Marks and comments come from the reviewers outside the app, so the screen only knows «Πρόχειρο» and «Στάλθηκε από σένα».
  */
@@ -9,20 +9,20 @@ export const TO = ['diasostikii+ergasies', 'gmail.com'].join('@');
 const KEY = 'ekab.assignment.v1';
 export const STEPS = ['Θέμα', 'Ερώτημα', 'Πηγές', 'Κείμενο', 'Παραπομπές', 'Έλεγχος', 'Υποβολή'];
 
-export function combos(data) {
-  const out = [];
-  for (const t of data.topics) for (const g of t.groups) for (const q of data.questions) out.push({ key: `${t.id}|${g}|${q}`, topic: t.title, group: g, question: q });
-  return out;
-}
+export const LEVELS = { easy: 'Εύκολη', medium: 'Μέτρια', hard: 'Απαιτητική' };
 
-/** n suggestions: combinations never given before come first; the rest only if fewer than n are left. */
+/** One suggestion per difficulty; tasks not given before come first, a repeat is allowed when all were given. */
 export function suggest(data, given = [], n = 3, rnd = Math.random) {
-  const used = new Set(given), all = combos(data);
+  const used = new Set(given);
   const shuffle = (a) => { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
-  const fresh = shuffle(all.filter((c) => !used.has(c.key))), old = shuffle(all.filter((c) => used.has(c.key)));
-  const picked = [];
-  for (const c of [...fresh, ...old]) { if (!picked.some((p) => p.topic === c.topic)) picked.push(c); if (picked.length === n) break; }
-  return picked;
+  const out = [];
+  for (const diff of Object.keys(LEVELS).slice(0, n)) {
+    const pool = data.tasks.filter((t) => t.difficulty === diff);
+    const fresh = shuffle(pool.filter((t) => !used.has(t.id)));
+    const pick = fresh[0] || shuffle(pool)[0];
+    if (pick) out.push(pick);
+  }
+  return out;
 }
 
 export function makeCode(now = Date.now(), rnd = Math.random) {
@@ -45,7 +45,7 @@ const store = (d) => { try { localStorage.setItem(KEY, JSON.stringify(d)); } cat
 
 export async function mountAssignment(root, dataUrl) {
   const data = await fetch(dataUrl).then((r) => r.json());
-  const d = Object.assign({ step: 0, path: 'ΣΑΕΚ', level: 'Επίπεδο 1', topic: '', group: '', question: '', sources: '', text: '', refs: '', checks: {}, code: '', sent: false, given: [] }, load());
+  const d = Object.assign({ step: 0, path: 'ΣΑΕΚ', level: 'Επίπεδο 1', topic: '', taskId: '', question: '', sources: '', text: '', refs: '', checks: {}, code: '', sent: false, given: [] }, load());
   const save = () => store(d);
   const nav = el('ol', 'as-steps'); const stage = el('div', 'as-stage'); const bar = el('div', 'as-bar');
   root.append(nav, stage, bar);
@@ -60,11 +60,13 @@ export async function mountAssignment(root, dataUrl) {
       stage.append(field('Διαδρομή', select('path', ['ΣΑΕΚ', 'ΕΟΠΠΕΠ', 'Διεθνές πρότυπο'])), field('Επίπεδο', select('level', ['Επίπεδο 1', 'Επίπεδο 2', 'Επίπεδο 3', 'Επίπεδο 4', 'Επίπεδο 5'])));
       sugg = sugg || suggest(data, d.given);
       const list = el('div', 'as-sugg');
-      for (const s of sugg) {
-        const b = el('button', 'as-card' + (d.topic === s.topic && d.group === s.group ? ' is-on' : '')); b.type = 'button';
-        b.append(el('b', '', s.topic), el('span', '', 'Ομάδα ασθενών: ' + s.group), el('span', '', s.question));
-        b.addEventListener('click', () => { d.topic = s.topic; d.group = s.group; d.question = s.question; if (!d.given.includes(s.key)) d.given.push(s.key); save(); render(); });
-        list.append(b);
+      for (const t of sugg) {
+        const row = el('div', 'as-item');
+        const b = el('button', 'as-card' + (d.taskId === t.id ? ' is-on' : '')); b.type = 'button';
+        b.append(el('span', 'as-diff', LEVELS[t.difficulty]), el('b', '', t.title), el('span', '', t.brief));
+        b.addEventListener('click', () => { d.taskId = t.id; d.topic = t.title; d.question = t.brief; if (!d.given.includes(t.id)) d.given.push(t.id); save(); render(); });
+        const a = el('a', 'as-source', 'Δες την ύλη: ' + t.where); a.href = t.page;
+        row.append(b, a); list.append(row);
       }
       stage.append(list);
       const more = el('button', 'b-btn ghost', 'Άλλες προτάσεις'); more.type = 'button'; more.addEventListener('click', () => { sugg = suggest(data, d.given); render(); }); stage.append(more);

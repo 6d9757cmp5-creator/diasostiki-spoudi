@@ -5,6 +5,8 @@
  */
 export const HISTORY_KEY = 'ekab.pentalepto.v1';
 export const COUNT = 5;
+/** A wrong answer comes back «after a few days» (R4-14), not on the same day. */
+export const RETRY_AFTER_DAYS = 2;
 const READ = /^ekab\.saek\.read\.v1\.(0[1-9]|1[0-9]|20)\.([1-9]|[1-9]\d)$/;
 
 /** Ids like «saek-03-7» of every chapter marked as read, from the pairs of [key, value] in storage. */
@@ -19,13 +21,13 @@ export function readChapterIds(entries) {
 
 /**
  * Up to `count` questions. history[id] = {at: ms, ok: boolean}.
- * Order: wrong last time → never asked → asked longest ago. Ties keep the book order, so the result is stable.
+ * Order: wrong last time (at least RETRY_AFTER_DAYS ago; a fresher wrong answer waits) → never asked → asked longest ago. Ties keep the book order, so the result is stable.
  */
 export function pickFive(bank, readIds, history = {}, { count = COUNT, now = Date.now() } = {}) {
   const rank = (q) => {
     const h = history[q.id];
     if (!h || !Number.isFinite(h.at)) return 1;
-    if (h.ok === false) return 0;
+    if (h.ok === false) return now - h.at >= RETRY_AFTER_DAYS * 864e5 ? 0 : 3;
     return 2 + (now - h.at) / -1e12;
   };
   return bank

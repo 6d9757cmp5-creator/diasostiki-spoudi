@@ -70,7 +70,7 @@ function startButtonLabel(btn, pct) { btn.textContent = pct == null ? 'Κατέ�
 // One-time question, from the second visit on, so it never fights with the first-visit notices.
 export async function watchOffline() {
   if (!supported() || get(KEY)) return;
-  const n = (parseInt(get(VISITS) || '0', 10) || 0) + 1;
+  const n = (Number.parseInt(get(VISITS) || '0', 10) || 0) + 1;
   set(VISITS, String(n));
   if (n < 2) return;
   const st = await offlineStatus();
@@ -115,7 +115,7 @@ export function mountOfflineRow(panel) {
   btn.addEventListener('click', async () => {
     btn.disabled = true; startButtonLabel(btn, 0);
     try { await downloadAll((p) => startButtonLabel(btn, p)); } catch { info.textContent = 'Το κατέβασμα δεν ολοκληρώθηκε. Δοκίμασε ξανά.'; }
-    btn.disabled = false; btn.textContent = 'Κατέβασμα ύλης'; refresh();
+    btn.disabled = false; btn.textContent = 'Κατέβασμα ύλης'; refresh().catch(() => {});
   });
-  refresh();
+  refresh().catch(() => {});
 }

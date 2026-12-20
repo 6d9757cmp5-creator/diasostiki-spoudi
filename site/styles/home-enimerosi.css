@@ -227,3 +227,9 @@ body.enimerosi-lock{overflow:hidden}
 .b-mytools h2{margin:0 0 8px;font-size:20px;font-weight:600}
 .b-mytools-list{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
 .b-mytools-list .b-btn{min-height:44px}
+/* R4-44: six group chips, only in the full feed */
+.enimerosi:not([data-open]) .enimerosi-chips{display:none}
+.enimerosi-chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}
+.enimerosi-chips button{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--line,#d2d2d7);border-radius:999px;background:var(--raise,#fff);color:var(--ink,#1d1d1f);font:inherit;font-size:14px;cursor:pointer}
+.enimerosi-chips button[aria-pressed=true]{background:#0066cc;border-color:#0066cc;color:#fff}
+.enimerosi-chips button:focus-visible{outline:3px solid var(--focus,#0a84ff);outline-offset:2px}

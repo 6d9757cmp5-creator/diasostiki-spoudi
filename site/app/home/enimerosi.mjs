@@ -1,4 +1,4 @@
-import { deadlineLabel, forHome, iconForPost, isPinned, rankPosts, relativeTime, validateFeed } from './enimerosi-core.mjs?v=6';
+import { TOPIC_GROUPS, deadlineLabel, filterPosts, forHome, iconForPost, isPinned, rankPosts, relativeTime, validateFeed } from './enimerosi-core.mjs?v=6';
 
 /* News cards keep original source links, available visuals, and anonymous reactions. */
 const ICONS = {
@@ -322,14 +322,32 @@ export async function bootEnimerosi() {
   let posts = [];
   let likes = {};
   let shown = 10; // R4-42: ten at a time, nothing is deleted
+  let group = 'all'; // R4-44: filter with the six groups; the order inside a group stays the same
+  const chips = document.createElement('div');
+  chips.className = 'enimerosi-chips'; chips.setAttribute('role', 'group'); chips.setAttribute('aria-label', 'Ομάδες ενημέρωσης');
+  for (const [id, label] of [['all', 'Όλα'], ...TOPIC_GROUPS.map((g) => [g.id, g.label])]) {
+    const chip = document.createElement('button');
+    chip.type = 'button'; chip.dataset.group = id; chip.textContent = label;
+    chip.setAttribute('aria-pressed', String(id === group));
+    chips.append(chip);
+  }
+  chips.addEventListener('click', (event) => {
+    const chip = event.target.closest('[data-group]');
+    if (!chip) return;
+    group = chip.dataset.group; shown = 10;
+    for (const item of chips.children) item.setAttribute('aria-pressed', String(item === chip));
+    render();
+  });
+  list.before(chips);
   const render = () => {
     const focusedId = document.activeElement?.closest?.('[data-post]')?.dataset.post;
     const scrollTop = list.scrollTop;
-    const visible = rankPosts(posts, likes);
+    const ranked = rankPosts(posts, likes);
+    const visible = filterPosts(ranked, { group });
     if (!visible.length) {
       const empty = document.createElement('p');
       empty.className = 'enimerosi-state';
-      empty.textContent = 'Η Ενημέρωση δεν έχει ακόμη αναρτήσεις.';
+      empty.textContent = ranked.length ? 'Δεν υπάρχουν νέα σε αυτή την ομάδα.' : 'Η Ενημέρωση δεν έχει ακόμη αναρτήσεις.';
       list.replaceChildren(empty);
       return;
     }
@@ -341,7 +359,7 @@ export async function bootEnimerosi() {
       cards.push(more);
     }
     list.replaceChildren(...cards);
-    paintPeek(visible);
+    paintPeek(ranked);
     list.scrollTop = scrollTop;
     if (focusedId) list.querySelector(`[data-post="${CSS.escape(focusedId)}"] [data-like]`)?.focus({ preventScroll: true });
   };

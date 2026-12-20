@@ -213,6 +213,14 @@ function card(post, { liked }) {
     actions.append(study);
   }
 
+  const summary = document.createElement('button');
+  summary.type = 'button';
+  summary.className = 'enimerosi-go enimerosi-summary';
+  summary.textContent = 'Σύνοψη';
+  summary.setAttribute('aria-label', `Σύνοψη: ${post.title}`);
+  summary.addEventListener('click', () => { import('./enimerosi-reader.mjs').then((m) => m.openReader(post, summary)).catch(() => {}); });
+  actions.append(summary);
+
   const share = document.createElement('button');
   share.type = 'button';
   share.className = 'enimerosi-share';

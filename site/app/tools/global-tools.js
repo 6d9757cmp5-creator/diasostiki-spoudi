@@ -85,6 +85,39 @@ function alternatives(word){
  if(!synonymIndex){synonymIndex=new Map();for(const group of SYNONYMS){const g=group.map(normalize);for(const w of g)synonymIndex.set(w,g)}}
  return synonymIndex.get(word)||[word];
 }
+// R4-53: when nothing matches exactly, accept one small typo (two for long words) in a word of the title or keywords.
+function distance(a,b,max){
+ if(Math.abs(a.length-b.length)>max)return max+1;
+ let prev=Array.from({length:b.length+1},(_,i)=>i);
+ for(let i=1;i<=a.length;i++){
+  const cur=[i];let low=cur[0];
+  for(let j=1;j<=b.length;j++){const v=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));cur.push(v);if(v<low)low=v}
+  if(low>max)return max+1;
+  prev=cur;
+ }
+ return prev[b.length];
+}
+function fuzzyFind(words,data){
+ const allow=w=>w.length>=7?2:w.length>=4?1:0;
+ const out=[];
+ for(const item of data){
+  const tokens=(normalize(item.title)+' '+normalize(item.keywords)).split(/\s+/).filter(t=>t.length>=3);
+  let total=0;
+  const ok=words.every(w=>{
+   const max=allow(w);
+   if(!max)return tokens.some(t=>t.startsWith(w));
+   let best=9;
+   for(const t of tokens){
+    best=Math.min(best,distance(w,t,max),distance(w,t.slice(0,w.length),max));
+    if(best===0)break;
+   }
+   total+=best;return best<=max;
+  });
+  if(ok)out.push({item,score:(weight[item.kind]||0)*3-total*20});
+ }
+ out.sort((a,b)=>b.score-a.score||a.item.title.localeCompare(b.item.title,'el'));
+ return out.map(x=>x.item);
+}
 function find(query,data){
  const needle=normalize(query);
  if(!needle)return [];
@@ -108,6 +141,7 @@ function find(query,data){
   }
   scored.push({item,score});
  }
+ if(!scored.length)return fuzzyFind(words,data).slice(0,30);
  scored.sort((a,b)=>b.score-a.score||a.item.title.localeCompare(b.item.title,'el'));
  return scored.map(x=>x.item);
 }

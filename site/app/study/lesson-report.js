@@ -22,8 +22,8 @@ function decorate(lesson) {
     if (m && lessonNo) {
       const n = document.createElement('button');
       n.type = 'button'; n.className = 'ls-note'; n.textContent = 'Σημείωση';
-      n.setAttribute('aria-label', 'Η σημείωσή μου για αυτή την παράγραφο');
-      const paint = (on) => { n.classList.toggle('has-note', on); n.textContent = on ? 'Η σημείωσή μου ✓' : 'Σημείωση'; };
+            const paint = (on) => { n.classList.toggle('has-note', on); n.textContent = on ? 'Η σημείωσή μου ✓' : 'Σημείωση'; n.setAttribute('aria-label', n.textContent + ' · για αυτή την παράγραφο'); };
+      paint(false);
       badges.push([i + 1, paint]);
       n.addEventListener('click', () => import('./lesson-notes.mjs').then((mod) => mod.openNote({
         course: m[1], lesson: lessonNo[1], para: i + 1, chapter: title, snippet: clean(p.textContent), onChange: paint
@@ -34,7 +34,7 @@ function decorate(lesson) {
     b.type = 'button';
     b.className = 'ls-report';
     b.textContent = 'Λάθος εδώ;';
-    b.setAttribute('aria-label', 'Αναφορά λάθους σε αυτό το σημείο');
+    b.setAttribute('aria-label', 'Λάθος εδώ; Αναφορά λάθους σε αυτό το σημείο');
     b.addEventListener('click', () => import('../../services/report/report.mjs').then((r) => r.openReport(where())).catch(() => {}));
     tools.append(b);
     p.after(tools);

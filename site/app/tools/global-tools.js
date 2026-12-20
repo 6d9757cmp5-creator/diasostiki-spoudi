@@ -172,10 +172,14 @@ window.EkabGlobalSearch={async query(query,category='Όλα'){
 // Quick results in the top bar: a few per group, so one kind of result does not crowd out the rest.
 async groups(query,per=3){
  const found=find(query,await loadSearch()),drug=i=>String(i.href||'').startsWith('farmaka.html');
- return [['Μαθήματα',i=>['saek','seminar','practical'].includes(i.kind)],['Ερωτήσεις',i=>['eoppep','practice'].includes(i.kind)],
+ const out=[['Μαθήματα',i=>['saek','seminar','practical'].includes(i.kind)],['Ερωτήσεις',i=>['eoppep','practice'].includes(i.kind)],
   ['Φάρμακα',drug],['Ενημέρωση',i=>i.kind==='news'],['Εργαλεία',i=>i.kind==='page'&&!drug(i)]]
   .map(([name,f])=>{const all=found.filter(f);return {name,total:all.length,items:all.slice(0,per),best:found.indexOf(all[0])}}).filter(g=>g.total)
   .sort((a,b)=>a.best-b.best); // the group holding the best match comes first
+ // R4-53: dictionary entries too, after the rest (only close matches, so common words do not flood the list).
+ try{const hits=findGlossary(query,await loadGlossary()).filter(h=>h.score>=110);
+  if(hits.length)out.push({name:'Λεξικό',total:hits.length,items:hits.slice(0,per).map(h=>({kind:'lexicon',title:h.term.term,subtitle:h.term.en&&h.term.en!==h.term.term?h.term.en:'',lexicon:h.term.term})),best:found.length+1})}catch{}
+ return out;
 }};
 window.dispatchEvent(new Event('ekab:global-search-ready'));
 function mountV6Search(){

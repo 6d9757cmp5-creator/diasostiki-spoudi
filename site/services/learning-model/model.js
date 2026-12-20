@@ -128,6 +128,31 @@
   let lo=0,hi=max;for(let i=0;i<20;i++){const mid=(lo+hi)/2;if(at(mid)>=target)hi=mid;else lo=mid}
   return {pace:Math.ceil(hi),reachable:true};
  }
+ /**
+  * R4-19, grade range: the exam grade is 1–20 (10 = half correct). lo/hi are the forecast score at a cautious and a good
+  * ability estimate (the model's own lo and hi). Fewer than MIN_FOR_RANGE seen questions: no range.
+  */
+ const MIN_FOR_RANGE=20;
+ function gradeRange(fc){
+  if(!fc||fc.seen<MIN_FOR_RANGE)return null;
+  const g=x=>clamp(Math.round(x*20),1,20);
+  const lo=g(fc.lo),hi=g(fc.hi);
+  return {lo:Math.min(lo,hi),hi:Math.max(lo,hi)};
+ }
+ /**
+  * R4-19, ready by: how many days from now, at this pace (new questions per day), until the forecast for that day reaches
+  * the target. 0 = already there, null = not within maxDays. Uses forecastExam, no second model.
+  */
+ function readyBy(items,ab,{now=Date.now(),pace=0,passRatio=0.5,n=20,target=0.8,maxDays=365}={}){
+  const at=d=>forecastExam(items,ab,{examAt:now+d*DAY,now,n,passRatio,pace}).keep.pPass;
+  if(at(0)>=target)return {days:0};
+  let prev=0,d=7;
+  for(;d<=maxDays;d+=7){if(at(d)>=target)break;prev=d}
+  if(d>maxDays)return at(maxDays)>=target?{days:maxDays}:null;
+  let lo=prev,hi=d;
+  while(hi-lo>1){const mid=Math.floor((lo+hi)/2);if(at(mid)>=target)hi=mid;else lo=mid}
+  return {days:hi};
+ }
  /** Backtest on a timeline: events [{id, t, g, b}] sorted by t. Each answer predicted from earlier answers only. */
  function backtest(events,{memory=true}={}){
   const items=new Map();let theta=0,info=1,sum=0,cnt=0,brier=0,base=0,ll=0;const bins=Array.from({length:5},()=>({p:0,y:0,n:0}));
@@ -191,6 +216,6 @@
  /** All EOPPEP answers as one timeline (for the backtest). */
  function eoppepTimeline(records){return Object.entries(records||{}).flatMap(([id,r])=>eoppepEvents(id,r)).sort((a,b)=>a.t-b.t)}
  root.EkabLearningModel=Object.freeze({sigmoid,phi,binomTail,wilson,fitAbility,ability,thetaFor,stabilityDays,stabilityFromEvents,retrievability,itemState,
-  forecast,forecastExam,requiredPace,backtest,levelOf,chooseAdaptive,orderAdaptive,saekItems,eoppepItems,eoppepEvents,eoppepTimeline,
+  forecast,forecastExam,requiredPace,gradeRange,readyBy,MIN_FOR_RANGE,backtest,levelOf,chooseAdaptive,orderAdaptive,saekItems,eoppepItems,eoppepEvents,eoppepTimeline,
   B_LEVEL,GAP_READ,GAP_NEW,DAY});
 })(typeof window!=='undefined'?window:globalThis);

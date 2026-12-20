@@ -143,6 +143,16 @@
       ]
     },
     {
+      "id": "assignment",
+      "kind": "tool",
+      "status": "canonical",
+      "owner": "app/exams",
+      "implementation": [
+        "ergasia.html",
+        "app/exams/assignment.mjs"
+      ]
+    },
+    {
       "id": "cases",
       "kind": "tool",
       "status": "canonical",

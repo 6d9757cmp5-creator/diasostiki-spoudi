@@ -75,15 +75,16 @@ export function startTour() {
 /** Opens the tour once for a new user, after the cookie notice is answered so the two never overlap. */
 export function startTourOnce() {
   if (tourSeen()) return;
-  const go = () => { if (!tourSeen()) startTour(); };
+  // If the statistics notice shows up after all (slow device), wait for it again: the two never stand on top of each other.
+  const go = () => { if (tourSeen()) return; if (document.documentElement.classList.contains('b-has-consent')) startTourOnce(); else startTour(); };
   const root = document.documentElement;
-  // The notice is added a moment after load: look for up to 3 seconds, and if it appears wait until it is answered.
+  // The notice is added a moment after load: look for up to 6 seconds, and if it appears wait until it is answered.
   let waited = 0, sawNotice = false;
   const timer = setInterval(() => {
     waited += 500;
     const open = root.classList.contains('b-has-consent');
     if (open) sawNotice = true;
     if (open) return;
-    if (sawNotice || waited >= 3000) { clearInterval(timer); setTimeout(go, 600); }
+    if (sawNotice || waited >= 6000) { clearInterval(timer); setTimeout(go, 600); }
   }, 500);
 }

@@ -98,6 +98,7 @@ permalink: /progress-v6.html
   </section>
   <section class="b-you-part" id="ypart-mine" role="tabpanel" aria-labelledby="ytab-mine">
    <h2 class="b-you-part-h">Τα δικά μου</h2>
+   <section class="b-details" id="youNotes" hidden aria-labelledby="youNotesH"><h3 id="youNotesH" class="b-you-sub">Οι σημειώσεις μου στα μαθήματα</h3><div data-notes-list></div></section>
    <div class="b-details">
    <a class="b-stat" id="youLast" href="saek-exams.html" hidden><span class="b-stat-l">Τελευταίο τεστ ΣΑΕΚ</span><span class="b-stat-s" id="youLastSub"></span><span class="b-score" id="youLastBar"></span><span class="b-stat-s" id="youLastLegend"></span></a>
    </div>
@@ -146,5 +147,6 @@ import('./services/monetization/monetization.mjs?v=4').then(({linkDonate})=>link
  tabs.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const i=PARTS.indexOf(document.activeElement.id.slice(5));if(i<0)return;const n=PARTS[(i+(e.key==='ArrowRight'?1:-1)+PARTS.length)%PARTS.length];show(n);document.getElementById('ytab-'+n).focus()})}
 </script>
 <script type="module" src="app/progress/progress-v6.mjs?v=20261208-1"></script>
+<script type="module" src="app/progress/my-notes.mjs?v=1"></script>
 </body>
 </html>

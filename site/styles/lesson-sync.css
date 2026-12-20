@@ -39,6 +39,11 @@
 }
 
 /* R4-57: «Λάθος εδώ;» μετά από κάθε παράγραφο — μικρό, ήσυχο, αλλά με στόχο 44px */
-.ls-report{display:block;margin:-4px 0 8px auto;min-height:44px;padding:0 10px;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.ls-tools{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:0 4px;margin:-4px 0 8px}
+.ls-note,.ls-report{display:block;margin:0;min-height:44px;padding:0 10px;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .ls-report:hover{color:var(--ink)}
 .ls-report:focus-visible{outline:3px solid var(--focus);outline-offset:-2px;border-radius:8px}
+.ls-note{min-height:44px;padding:0 10px;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.ls-note.has-note{color:var(--ink);font-weight:600}
+.ls-note:hover{color:var(--ink)}
+.ls-note:focus-visible{outline:3px solid var(--focus);outline-offset:-2px;border-radius:8px}

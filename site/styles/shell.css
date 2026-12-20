@@ -1356,3 +1356,8 @@ html body :is(#_,.b-btn.ghost),html body :is(#_,.b-pass) button{min-height:44px}
 .b-aa-group button{min-height:44px;padding:0 6px;border:1px solid var(--line);border-radius:var(--radius-in);background:var(--bg);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
 .b-aa-group button[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft);font-weight:600}
 html .b-tools .b-icon[hidden]{display:none}
+
+/* Εξάσκηση: γρήγορη άσκηση και πλήρης εξέταση δίπλα-δίπλα (R4-07) */
+.b-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:1000px}
+.b-modes>.b-feature{margin:0}
+@media (max-width:720px){.b-modes{grid-template-columns:minmax(0,1fr)}}

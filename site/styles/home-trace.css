@@ -1,0 +1,11 @@
+/* U1: the home continue card in the approved layout: label, title, cardiogram, progress line with the button. */
+.b-continue.b-hero{display:block;padding:16px 18px}
+.b-hero .b-continue-txt{display:flex;flex-direction:column;gap:4px}
+.b-hero .b-continue-txt b{font-size:17px;white-space:normal}
+.b-trace{display:block;width:100%;height:34px;margin:8px 0 10px}
+.b-hero-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.b-hero-prog{font-size:13.5px;color:var(--muted);min-width:0}
+.b-hero .b-continue-go{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:999px;background:var(--accent);color:var(--accent-ink,#fff);font-weight:600}
+/* U1: «Η θέση μου» and «Εφημερία» as quiet rows of text, as in the approved sample, not as glass pills. */
+.b-home .b-livebar{gap:0 18px;margin:0 0 16px}
+.b-home .lb-item{border:0!important;background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;padding-left:0}

@@ -1,0 +1,12 @@
+/* R4-21: το ημερολόγιό μου — own practice log. */
+.pl-warn{margin:6px 0 16px;padding:12px 14px;border-radius:12px;background:var(--raise);border:1px solid var(--line);font-size:15px;line-height:1.5}
+.pl-form{display:grid;gap:12px;margin:0 0 18px}
+.pl-field{display:grid;gap:6px;font-size:14px;color:var(--muted)}
+.pl-field input,.pl-field select{min-height:48px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--raise);color:var(--ink);font:inherit;font-size:16px}
+.pl-add{min-height:48px;padding:0 18px;border:0;border-radius:999px;background:#0066cc;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.pl-msg{margin:0;min-height:20px;font-size:14px;color:var(--muted)}
+.pl-sum{margin:0 0 14px}.pl-total{margin:0 0 6px;font-weight:600}.pl-skill{margin:0;font-size:14px;color:var(--muted)}
+.pl-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.pl-list li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--raise)}
+.pl-t{display:grid;min-width:0;overflow-wrap:anywhere}.pl-t span{font-size:14px;color:var(--muted)}
+.pl-del{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);font:inherit;font-size:14px;cursor:pointer}

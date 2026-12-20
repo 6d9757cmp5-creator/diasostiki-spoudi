@@ -1,0 +1,27 @@
+---
+layout: null
+permalink: /practice-log.html
+---
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Το ημερολόγιό μου — Διασωστική Σπουδή</title>
+<meta name="description" content="Δική σου καταγραφή ωρών και δεξιοτήτων πρακτικής, μόνο στη συσκευή σου.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="./media/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles/shell.css?v=70"><link rel="stylesheet" href="styles/practice-log.css?v=1">
+</head>
+<body>
+<main class="b-main" id="main">
+ <div class="b-wrap">
+  <h1>Το ημερολόγιό μου</h1>
+  <p class="b-lead">Κράτα δική σου καταγραφή ωρών και δεξιοτήτων πρακτικής.</p>
+  <div id="logRoot"></div>
+ </div>
+</main>
+<script type="module">
+import {shell} from './shell.js?v=20261210-1';
+shell();
+import('./app/exams/practice-log.mjs').then(m=>m.mountPracticeLog(document.getElementById('logRoot'))).catch(()=>{});
+</script>
+<script src="./app/radio/radio-config.js?v=20261122-1" defer></script><script src="./radio-widget-loader.js?v=20261214-1" defer></script>
+</body></html>

@@ -1,17 +1,7 @@
 {
   "version": 1,
   "transitionDay": "2026-12-18",
-  "queue": [
-    {
-      "key": "enimerosi:venizeleio-stasi-ergasias-2026",
-      "topic": "enimerosi",
-      "kind": "enimerosi",
-      "refId": "venizeleio-stasi-ergasias-2026",
-      "day": "2026-12-21",
-      "priority": 2,
-      "enqueuedAt": "2026-12-21T10:52:47.918Z"
-    }
-  ],
+  "queue": [],
   "sent": [
     {
       "key": "enimerosi:ekab-be-safe-2026",
@@ -292,15 +282,15 @@
       "messageId": 219,
       "slotKey": "2026-12-21 13:30",
       "channelMessageId": 20
-    }
-  ],
-  "reservations": [
+    },
     {
       "key": "enimerosi:venizeleio-stasi-ergasias-2026",
-      "slotKey": "2026-12-21 14:30",
-      "reservedAt": "2026-12-21T12:31:54.453Z",
-      "attemptId": "enimerosi:venizeleio-stasi-ergasias-2026@2026-12-21 14:30"
+      "topic": "enimerosi",
+      "sentAt": "2026-12-21T12:31:56.599Z",
+      "messageId": 220,
+      "slotKey": "2026-12-21 14:30"
     }
   ],
+  "reservations": [],
   "dropped": []
 }

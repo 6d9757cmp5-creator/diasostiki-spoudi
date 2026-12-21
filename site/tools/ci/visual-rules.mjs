@@ -5,17 +5,22 @@
  * Usage: node tools/ci/visual-rules.mjs http://127.0.0.1:8799 [--write]
  */
 import { chromium } from 'playwright';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 
 const base = process.argv[2] || 'http://127.0.0.1:8799';
 const write = process.argv.includes('--write');
-const PAGES = process.env.ONLY ? process.env.ONLY.split(',') : ['index.html', 'study.html', 'study.html?type=eoppep', 'practice.html', 'practice.html?type=skills', 'tools.html', 'progress-v6.html',
-  'saek.html', 'saek-course-01.html', 'eoppep.html', 'theory.html?view=catalog', 'theory.html?mode=exam&section=practice', 'practical_exam.html',
-  'seminar-prep.html?section=study', 'saek-exams.html', 'study_map.html', 'saek-videos.html', 'saek-images.html', 'eclass.html', 'pdf-library.html', 'library.html','practice-log.html','cases.html','ergasia.html','certificate.html','supervisors.html','urgent.html',
-  'farmaka.html', 'study-plan.html', 'placement.html', 'pentalepto.html', 'contacts.html', 'profession-law.html', 'protocols.html', 'mentor-library.html', 'search.html',
-  'ui-tools/anatomy-3d/index.html', 'mentor-ecg.html', 'mentor-vitals.html', 'mentor-airway.html', 'mentor-auscultation.html', 'mentor-equipment.html', 'mentor-handover.html',
-  'algorithms.html', 'exam-sim.html', 'leaderboard.html', 'legal.html', 'manual.html', 'sources.html', 'subscription.html', 'mentor-media-credits.html', 'global-standard.html', 'arxitektoniki.html',
-  'saek-course-02.html', 'saek-course-03.html', 'saek-course-04.html', 'saek-course-05.html', 'saek-course-06.html', 'saek-course-07.html', 'saek-course-08.html', 'saek-course-09.html', 'saek-course-10.html', 'saek-course-11.html', 'saek-course-12.html', 'saek-course-13.html', 'saek-course-14.html', 'saek-course-15.html', 'saek-course-16.html', 'saek-course-17.html', 'saek-course-18.html', 'saek-course-19.html', 'saek-course-20.html'];
+// Every published HTML route is classified. Redirects lead to an active page; callbacks
+// and the radio widget have their own UI contracts and are covered by page smoke checks.
+const SPECIAL = new Set(['oauth-callback.html', 'telegram-callback.html', 'radio-widget.html']);
+const published = readdirSync('.').filter(path => path.endsWith('.html')).sort();
+const redirects = published.filter(path => /<meta\s+http-equiv=["']refresh["']/i.test(readFileSync(path, 'utf8')));
+const active = published.filter(path => !redirects.includes(path) && !SPECIAL.has(path));
+if (published.length < 93 || active.length < 68 || SPECIAL.size !== [...SPECIAL].filter(path => published.includes(path)).length) {
+  throw Error(`Visual route inventory incomplete: ${published.length} public routes, ${active.length} active pages`);
+}
+const variants = ['study.html?type=eoppep', 'practice.html?type=skills', 'theory.html?view=catalog',
+  'theory.html?mode=exam&section=practice', 'seminar-prep.html?section=study'];
+const PAGES = process.env.ONLY ? process.env.ONLY.split(',') : [...active, 'ui-tools/anatomy-3d/index.html', ...variants];
 const RULES = {
   A1: 'Πάνω μπάρα ημιδιάφανη με θόλωμα, χωρίς σκιά', B1: 'Πλαϊνό μενού στο φόντο της σελίδας, χωρίς θόλωμα',
   B3: 'Τρέχουσα ενότητα: απαλό μπλε, ίδια παντού', G1: 'Κάτω μπάρα κινητού με θόλωμα',
@@ -113,10 +118,12 @@ function audit([scheme, phone]) {
     const c = getComputedStyle(e).backgroundColor; if (alpha(c) < 0.5) continue; const [R, G, B] = rgb(c);
     if ((G > R + 25 && G > B + 10 && G > 60 && R < 120 && !e.closest('.monitor,.b-hist,.b-calib,.b-week,.b-month,.b-score')) || (B > R + 35 && B > G + 5 && R < 40 && B < 90)) bad('H4', e);
   }
-  const feed=document.querySelector('.enimerosi'); if(feed&&feed.textContent.includes('undefined'))bad('F1','undefined στη Ροή'); if(feed){const vs=s=>{const e=feed.querySelector(s);return !!e&&vis(e);}; const menu=[...feed.querySelectorAll('.enimerosi-menu button')].filter(vis).length; if(vs('.enimerosi-selector-label')||menu!==0)ad('F1','ετικέτα/μενού '+menu); for(const s of ['.enimerosi-head','.enimerosi-tools','.enimerosi-list','.enimerosi-weather','.enimerosi-section','.enimerosi-card'])if(vs(s))bad('F1',feed.querySelector(s));} return out;
+  const feed=document.querySelector('.enimerosi'); if(feed&&feed.textContent.includes('undefined'))bad('F1','undefined στη Ροή'); if(feed){const vs=s=>{const e=feed.querySelector(s);return !!e&&vis(e);}; const menu=[...feed.querySelectorAll('.enimerosi-menu button')].filter(vis).length; if(vs('.enimerosi-selector-label')||menu!==0)bad('F1','ετικέτα/μενού '+menu); for(const s of ['.enimerosi-head','.enimerosi-tools','.enimerosi-list','.enimerosi-weather','.enimerosi-section','.enimerosi-card'])if(vs(s))bad('F1',feed.querySelector(s));} return out;
 }
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ timeout: 20000 });
+const deadline = setTimeout(() => { void browser.close().catch(() => {}); }, 20 * 60 * 1000);
+try {
 const totals = Object.fromEntries(Object.keys(RULES).map(k => [k, { fail: 0, examples: [] }]));
 let checks = 0, errors = 0;
 // The four combinations run at the same time, each in its own context; results are tallied
@@ -125,14 +132,16 @@ const combos = [];
 for (const scheme of ['light', 'dark']) for (const [name, vp, phone] of [['desktop', { width: 1366, height: 860 }, false], ['phone', { width: 390, height: 844 }, true]]) combos.push({ scheme, name, vp, phone });
 const runs = await Promise.all(combos.map(async ({ scheme, vp, phone }) => {
   const ctx = await browser.newContext({ viewport: vp, colorScheme: scheme }); const page = await ctx.newPage(); const results = [];
+  page.setDefaultNavigationTimeout(15000);
+  try {
   for (const p of PAGES) {
     await page.goto(base + '/' + p, { waitUntil: 'networkidle' }).catch(() => {}); await page.waitForTimeout(1400);
     // The title is built by script after load; on a busy runner it can take longer than the fixed wait.
     await page.waitForSelector('.b-page-title', { state: 'visible', timeout: 6000 }).catch(() => {});
     results.push([p, await page.evaluate(audit, [scheme, phone]).catch(e => ({ ERR: [String(e).slice(0, 80)] }))]);
   }
-  await ctx.close();
   return results;
+  } finally { await ctx.close(); }
 }));
 combos.forEach(({ scheme, name }, i) => {
   for (const [p, r] of runs[i]) {
@@ -140,7 +149,6 @@ combos.forEach(({ scheme, name }, i) => {
     if (r.ERR) { console.log('ERR', p, r.ERR[0]); errors++; } for (const [k, list] of Object.entries(r)) { if (!totals[k]) continue; totals[k].fail += list.length; if (totals[k].examples.length < (process.env.MANY ? 60 : 6)) totals[k].examples.push(`${p} [${scheme}/${name}] ${list[0]}${list.length > 1 ? ` (+${list.length - 1})` : ''}`); }
   }
 });
-await browser.close();
 const lines = ['| Κανόνας | Κατάσταση |', '|---|---|'];
 let failed = 0;
 for (const [k, label] of Object.entries(RULES)) { const t = totals[k]; if (t.fail) failed++; lines.push(`| ${k} · ${label} | ${t.fail ? '✗ ' + t.fail : '✓'} |`); }
@@ -152,3 +160,7 @@ if (write) {
 }
 if (errors) console.log(`\n✗ ${errors} σελίδες δεν ελέγχθηκαν (σφάλμα ελεγκτή)`);
 process.exitCode = failed || errors ? 1 : 0;
+} finally {
+  clearTimeout(deadline);
+  await browser.close();
+}

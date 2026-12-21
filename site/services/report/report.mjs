@@ -23,8 +23,8 @@ export function openReport(where=''){
   d=document.createElement('dialog');d.id='reportSheet';d.className='b-sheet b-report-sheet';d.setAttribute('aria-labelledby','reportT');
   d.innerHTML=`<form method="dialog" class="b-report-form">
    <div class="ws-head"><h2 id="reportT">Αναφορά λάθους</h2></div>
-   <label class="b-report-label" for="reportText">Τι είναι λάθος;</label>
-   <textarea id="reportText" maxlength="1500" rows="5" required placeholder="Π.χ. η απάντηση λέει 30 συμπιέσεις ανά 2 εμφυσήσεις, αλλά στο μάθημα γράφει…"></textarea>
+   <label class="b-report-label" for="reportCategory">Τι χρειάζεται έλεγχο;</label>
+   <select id="reportCategory" required><option value="">Επίλεξε κατηγορία</option><option value="content">Περιεχόμενο μαθήματος</option><option value="answer">Απάντηση ερώτησης</option><option value="technical">Τεχνικό πρόβλημα</option></select>
    <p class="b-report-where" data-where></p>
    <p class="b-report-msg" data-msg role="status" aria-live="polite"></p>
    <div class="b-sub-actions"><button type="button" class="b-sub-later" data-cancel>Άκυρο</button><button type="submit" class="b-report-send">Αποστολή</button></div>

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { computeResult } from './overall-result.mjs';
+import { computeResult, eoppepProgress } from './overall-result.mjs';
 
 const data = { levels: [
   { key: '1', lessons: [{ id: 'a', quiz: [1] }, { id: 'b', quiz: [1] }] },
@@ -29,4 +29,10 @@ test('missing lessons keep the part incomplete', () => {
   assert.equal(r.complete, false);
   assert.equal(r.parts.courses.have, 1);
   assert.equal(r.total, null);
+});
+
+test('ΕΟΠΠΕΠ progress counts worked questions and never exceeds the bank', () => {
+  assert.deepEqual(eoppepProgress({ a: { seen: 2 }, b: { selfAttempts: 1 }, c: { seen: 0 } }, 314), { worked: 2, total: 314, pct: 1 });
+  assert.equal(eoppepProgress({}, 314).worked, 0);
+  assert.equal(eoppepProgress({ a: { seen: 1 } }, 0).pct, 0);
 });

@@ -114,7 +114,12 @@
         "value": "Έναρξη από 6 εβδομάδων · αναμνηστική από 10 ετών"
       },
       "importance": "normal",
-      "telegram": false
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/ema-bexsero-6evdomades-2026.png",
+        "alt": "Διάγραμμα: Bexsero: από τις 6 εβδομάδες. 6 εβδομάδες νέα ηλικία έναρξης; 2 μήνες προηγούμενο όριο; 10 έτη αναμνηστική δόση από",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: EMA"
+      }
     },
     {
       "id": "ecdc-ilara-oktovrios-2026",
@@ -136,7 +141,12 @@
         "value": "70 κρούσματα Οκτωβρίου · 72,8% ανεμβολίαστοι"
       },
       "importance": "normal",
-      "telegram": false
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/ecdc-ilara-oktovrios-2026.png",
+        "alt": "Διάγραμμα: Ιλαρά ΕΕ/ΕΟΧ — Οκτώβριος 2026. 2.441 κρούσματα σε 12 μήνες; 72,8% ανεμβολίαστοι (γνωστή κατάσταση); Ιταλία 30; Βουλγαρία 15; Πορτογαλία 9; Σύνολο Οκτ",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ECDC"
+      }
     },
     {
       "id": "nikaia-rentis-apinidotes-athlitika-2026",
@@ -158,7 +168,12 @@
         "value": "Όλοι οι δημοτικοί αθλητικοί χώροι με απινιδωτή"
       },
       "importance": "normal",
-      "telegram": false
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/nikaia-rentis-apinidotes-athlitika-2026.png",
+        "alt": "Διάγραμμα: Απινιδωτές σε αθλητικούς χώρους. 1 άμεση κλήση έκτακτης ανάγκης; 2 ΚΑΡΠΑ; 3 έγκαιρη χρήση απινιδωτή",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: Δήμος Νίκαιας–Ρέντη"
+      }
     },
     {
       "id": "who-score-2026",
@@ -180,7 +195,12 @@
         "value": "Καταγραφή 54%→74% · βιώσιμη χρήση δεδομένων 5%"
       },
       "importance": "normal",
-      "telegram": false
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/who-score-2026.png",
+        "alt": "Διάγραμμα: SCORE ΠΟΥ: δεδομένα υγείας. 145 χώρες αξιολογήθηκαν; 5% βιώσιμη αξιοποίηση δεδομένων; 23% πλήρη ηλεκτρονικά αρχεία; Καταγραφή 2020 54%; Καταγραφή 202",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΠΟΥ"
+      }
     },
     {
       "id": "ema-lamas-ektelestiki-2026",
@@ -202,7 +222,12 @@
         "value": "Δήλωση SANT Ιανουάριο 2027 · διαδοχή Emer Cooke"
       },
       "importance": "normal",
-      "telegram": false
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/ema-lamas-ektelestiki-2026.png",
+        "alt": "Διάγραμμα: EMA: νέα Εκτελεστική Διευθύντρια. 16/12/2026 ορισμός από Δ.Σ.; Ιαν. 2027 δήλωση στην επιτροπή SANT; 30/4/2027 λήξη θητείας Emer Cooke",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: EMA"
+      }
     },
     {
       "id": "ecdc-hai-meth-2023",
@@ -224,7 +249,12 @@
         "value": "7,4% (8.056) · MRSA 12% · A. baumannii 77% καρβαπενέμη"
       },
       "importance": "normal",
-      "telegram": false
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/ecdc-hai-meth-2023.png",
+        "alt": "Διάγραμμα: Νοσοκομειακές λοιμώξεις σε ΜΕΘ 2023. 8.056 ασθενείς (7,4%); 62% πνευμονίες με διασωλήνωση; Πνευμονία 4%; Βακτηριαιμία 3%; Ουρολοίμωξη 2%",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ECDC"
+      }
     },
     {
       "id": "who-phi-2025-2026",
@@ -246,7 +276,12 @@
         "value": "401 συμβάντα · ~80% λοιμώδη · 4,2 εκατ. σήματα"
       },
       "importance": "normal",
-      "telegram": false
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/who-phi-2025-2026.png",
+        "alt": "Διάγραμμα: Οξέα συμβάντα δημόσιας υγείας 2025. 401 συμβάντα αναφέρθηκαν; ~80% λοιμώδη; 40 αναφορές DON; 27 αναφορές έκτακτης κατάστασης",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΠΟΥ"
+      }
     },
     {
       "id": "ema-epi-emvolia-2026",
@@ -268,7 +303,12 @@
         "value": "Εμβόλια πρώτα · ογκολογικά 2027"
       },
       "importance": "normal",
-      "telegram": false
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/ema-epi-emvolia-2026.png",
+        "alt": "Διάγραμμα: Ηλεκτρονικές πληροφορίες προϊόντος (ePI). 14/12/2026 υποβολές για εμβόλια; 2027 ογκολογικά; β΄ εξ. 2027 εθνικά εγκεκριμένα",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: EMA"
+      }
     },
     {
       "id": "ecdc-mpox-noemvrios-2026",
@@ -290,7 +330,12 @@
         "value": "Clade I: 184 (Νοέμβριος) · clade II: 7"
       },
       "importance": "normal",
-      "telegram": false
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/ecdc-mpox-noemvrios-2026.png",
+        "alt": "Διάγραμμα: Mpox clade I στην ΕΕ/ΕΟΧ. 2.613 clade I σε 12 μήνες; 545 clade II σε 12 μήνες; Σεπτέμβριος 466; Οκτώβριος 313; Νοέμβριος 184",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ECDC"
+      }
     },
     {
       "id": "ecdc-tyfoeidis-mdr-2026",
@@ -312,7 +357,12 @@
         "value": "311 κρούσματα · 7 χώρες ΕΕ · γονότυπος 2.3.1"
       },
       "importance": "normal",
-      "telegram": false
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/ecdc-tyfoeidis-mdr-2026.png",
+        "alt": "Διάγραμμα: Ανθεκτικός τυφοειδής πυρετός στην ΕΕ. 311 κρούσματα συνολικά; 142 εντός 2026; 7 χώρες ΕΕ",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ECDC"
+      }
     },
     {
       "id": "ec-talzenna-prostatis-2026",
@@ -334,7 +384,12 @@
         "value": "TALAPRO-3: 69% έναντι 47% χωρίς εξέλιξη στα 4 έτη"
       },
       "importance": "normal",
-      "telegram": false
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/ec-talzenna-prostatis-2026.png",
+        "alt": "Διάγραμμα: Talzenna: επέκταση ένδειξης. 599 ασθενείς TALAPRO-3; 9/12/2026 απόφαση C(2026) 9334; Χωρίς εξέλιξη στα 4 έτη — Talzenna 69%; Χωρίς εξέλιξη στα 4 έτη ",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: Ευρωπαϊκή Επιτροπή"
+      }
     },
     {
       "id": "who-big-catch-up-2026",
@@ -356,7 +411,12 @@
         "value": "236 εκατ. δόσεις διανεμήθηκαν · 36 χώρες · 2023–Μάρτιος 2026"
       },
       "importance": "normal",
-      "telegram": false
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/who-big-catch-up-2026.png",
+        "alt": "Διάγραμμα: Big Catch-Up: εμβολιασμοί παιδιών. 159 εκατ. δόσεις εμβολίων; 21 εκατ. παιδιά; 36 χώρες",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΠΟΥ"
+      }
     },
     {
       "id": "pde-apinidotes-20-2026",
@@ -378,7 +438,12 @@
         "value": "20 νέοι + 30 προηγούμενων ετών · υπεύθυνος και αναπληρωτής ανά σημείο"
       },
       "importance": "normal",
-      "telegram": false
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/pde-apinidotes-20-2026.png",
+        "alt": "Διάγραμμα: Δυτική Ελλάδα: νέοι απινιδωτές. 20 νέοι απινιδωτές; 18/12 εκπαίδευση στην Πάτρα",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: Περιφέρεια Δυτικής Ελλάδας"
+      }
     },
     {
       "id": "ifrc-oukrania-cheimonas-2026",
@@ -400,7 +465,12 @@
         "value": "Έλλειμμα >230 εκατ. CHF · έκκληση >500 εκατ. CHF · εκκενώσεις 5.000–8.000/μήνα"
       },
       "importance": "normal",
-      "telegram": false
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/ifrc-oukrania-cheimonas-2026.png",
+        "alt": "Διάγραμμα: Ουκρανία: έκκληση χειμώνα 2026–27. 500+ εκατ. CHF έκκληση; 230+ εκατ. CHF έλλειμμα; 5–8 χιλ. εκκενώσεις τον μήνα",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: IFRC"
+      }
     },
     {
       "id": "ec-enflonsia-rsv-2026",
@@ -422,7 +492,12 @@
         "value": "EU/1/25/1984 · γνώμη CHMP 12 Νοεμβρίου · δόση 210 mg"
       },
       "importance": "normal",
-      "telegram": false
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/ec-enflonsia-rsv-2026.png",
+        "alt": "Διάγραμμα: Enflonsia: δεύτερη περίοδος RSV. 24 μήνες έως αυτή την ηλικία; 210 mg δόση δεύτερης περιόδου; 9/12/2026 απόφαση επέκτασης",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: Ευρωπαϊκή Επιτροπή"
+      }
     },
     {
       "id": "moh-psifiaki-karta-athliti-2026",
@@ -444,7 +519,12 @@
         "value": "452.961 αθλητές · προϋπολογισμός 1.241.200 ευρώ · εφαρμογή καλοκαίρι 2027"
       },
       "importance": "normal",
-      "telegram": false
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/moh-psifiaki-karta-athliti-2026.png",
+        "alt": "Διάγραμμα: Ψηφιακή Κάρτα Υγείας Αθλητή. 452.961 αθλητές; καλοκαίρι 2027 έναρξη εφαρμογής",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: Υπουργείο Υγείας"
+      }
     },
     {
       "id": "ecdc-shamonda-aimodosia-2026",
@@ -466,7 +546,12 @@
         "value": "5 δείγματα αιμοδοτών Βαυαρίας · κίνδυνος χαμηλός για το κοινό"
       },
       "importance": "normal",
-      "telegram": false
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/ecdc-shamonda-aimodosia-2026.png",
+        "alt": "Διάγραμμα: Ιός Shamonda: χαμηλός κίνδυνος. 5 δείγματα αιμοδοτών; 1 συμπτωματικό κρούσμα (Γαλλία)",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ECDC"
+      }
     },
     {
       "id": "who-bhutan-malaria-2026",
@@ -488,7 +573,12 @@
         "value": "48η χώρα παγκοσμίως · τελευταίο ενδογενές κρούσμα 11/2021"
       },
       "importance": "normal",
-      "telegram": false
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/who-bhutan-malaria-2026.png",
+        "alt": "Διάγραμμα: Μπουτάν: ελεύθερο ελονοσίας. 48η χώρα που πιστοποιείται; 3 έτη χωρίς ενδογενή μετάδοση; Νοέ. 2021 τελευταίο ενδογενές κρούσμα",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΠΟΥ"
+      }
     },
     {
       "id": "ifrc-mali-ekklisi-2026",
@@ -510,7 +600,12 @@
         "value": "5,2 εκατ. σε ανάγκη · 15 εκατ. CHF · 410.000 εκτοπισμένοι"
       },
       "importance": "normal",
-      "telegram": false
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/ifrc-mali-ekklisi-2026.png",
+        "alt": "Διάγραμμα: Μάλι: έκκληση έκτακτης ανάγκης. 5,2 εκατ. άνθρωποι σε ανάγκη; 410.000 εκτοπισμένοι; 15 εκατ. CHF απαιτούνται",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: IFRC"
+      }
     },
     {
       "id": "ees-imerida-pyrosvestiki-2026",
@@ -532,7 +627,12 @@
         "value": "849 ανταποκρίσεις · 3.343 εθελοντές · 435.844 ωφελούμενοι"
       },
       "importance": "normal",
-      "telegram": false
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/ees-imerida-pyrosvestiki-2026.png",
+        "alt": "Διάγραμμα: Ε.Ε.Σ.: απολογισμός 2026. 849 έκτακτες ανταποκρίσεις; 3.343 εθελοντές; 435.844 ωφελούμενοι",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: Ελληνικός Ερυθρός Σταυρός"
+      }
     },
     {
       "id": "ees-peiraias-astegoi-2026",
@@ -554,7 +654,12 @@
         "value": "67 άνθρωποι · λιμάνι, πλατεία Τερψιθέας, Δημοτικό Θέατρο"
       },
       "importance": "normal",
-      "telegram": false
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/ees-peiraias-astegoi-2026.png",
+        "alt": "Διάγραμμα: Ε.Ε.Σ. Πειραιάς: δράση αστέγων. 67 άστεγοι εξυπηρετήθηκαν; 17/12/2026 ημερομηνία δράσης",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: Ελληνικός Ερυθρός Σταυρός"
+      }
     },
     {
       "id": "eak-cisco-firewall-2026",
@@ -576,7 +681,12 @@
         "value": "~350 πύλες στην Ελλάδα · αναβάθμιση και έλεγχος παραβίασης"
       },
       "importance": "high",
-      "telegram": true
+      "telegram": true,
+      "image": {
+        "url": "content/enimerosi/images/eak-cisco-firewall-2026.png",
+        "alt": "Διάγραμμα: Ευπάθεια Cisco Firewall. ~350 πύλες στην Ελλάδα; άμεσα αναβάθμιση + έλεγχος",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: Εθνική Αρχή Κυβερνοασφάλειας"
+      }
     },
     {
       "id": "ees-gevmata-astegon-2026",
@@ -601,7 +711,12 @@
         "value": "12:00–15:00 · γεύματα, ψυχοκοινωνική υποστήριξη, Πρώτες Βοήθειες"
       },
       "importance": "normal",
-      "telegram": false
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/ees-gevmata-astegon-2026.png",
+        "alt": "Διάγραμμα: Εορταστικά γεύματα για αστέγους. 23/12 Αθήνα, Θησείο 12:00–15:00; 30/12 Πειραιάς 12:00–15:00",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: Ελληνικός Ερυθρός Σταυρός"
+      }
     },
     {
       "id": "ifrc-aitiopia-ekklisi-2026",
@@ -623,7 +738,12 @@
         "value": "911.050 άνθρωποι · 20 εκατ. CHF · έως 31/3/2028"
       },
       "importance": "normal",
-      "telegram": false
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/ifrc-aitiopia-ekklisi-2026.png",
+        "alt": "Διάγραμμα: Αιθιοπία: έκκληση έκτακτης ανάγκης. 911.050 στόχος ανθρώπων; 9,1 εκατ. άνθρωποι σε κίνδυνο; 31/3/2028 ορίζοντας έκκλησης",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: IFRC"
+      }
     },
     {
       "id": "who-nipah-india-2026",
@@ -645,7 +765,12 @@
         "value": "7 κρούσματα · 5 θάνατοι · παγκόσμιος κίνδυνος χαμηλός"
       },
       "importance": "normal",
-      "telegram": false
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/who-nipah-india-2026.png",
+        "alt": "Διάγραμμα: Nipah στην Τελαγκάνα, Ινδία. 7 επιβεβαιωμένα κρούσματα; 5 θάνατοι; 16/12/2026 έως αυτή την ημερομηνία",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΠΟΥ"
+      }
     },
     {
       "id": "fek-7685-pathiseis-5pct-2026",
@@ -667,7 +792,12 @@
         "value": "Πίνακας έως κωδικό 127 · εγγραφές 110–127 με ≥67%"
       },
       "importance": "normal",
-      "telegram": false
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/fek-7685-pathiseis-5pct-2026.png",
+        "alt": "Διάγραμμα: Πίνακας παθήσεων για εισαγωγή 5%. 127 τελευταίος κωδικός πίνακα; 67% ελάχιστη αναπηρία, κωδ. 110–127",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΦΕΚ Β΄ 7685"
+      }
     },
     {
       "id": "ema-klisyri-100cm2-2026",
@@ -689,7 +819,12 @@
         "value": "Πεδίο έως 100 cm² · φακελάκι 350 mg άνω των 25 cm²"
       },
       "importance": "normal",
-      "telegram": false
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/ema-klisyri-100cm2-2026.png",
+        "alt": "Διάγραμμα: Klisyri: πεδίο εφαρμογής. 100 cm² μέγιστο πεδίο; 5 ημέρες μία φορά την ημέρα; 350 mg φακελάκι άνω των 25 cm²",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: EMA"
+      }
     },
     {
       "id": "ifrc-sudan-ekklisi-2026",
@@ -711,7 +846,12 @@
         "value": "Έως 31/12/2027 · 3,2 εκατ. άνθρωποι · 80 εκατ. CHF"
       },
       "importance": "normal",
-      "telegram": false
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/ifrc-sudan-ekklisi-2026.png",
+        "alt": "Διάγραμμα: Σουδάν: παράταση έκκλησης. 3,2 εκατ. στόχος ανθρώπων; 18 πολιτείες; 31/12/2027 παράταση έως; Κάλυψη στόχου Γραμματείας 37.5%",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: IFRC"
+      }
     },
     {
       "id": "eof-votouliniki-allantiasi-2026",
@@ -733,7 +873,12 @@
         "value": "Έλεγχοι σε ιατρεία · συνδρομή ΑΑΔΕ–ΔΕΟΣ"
       },
       "importance": "high",
-      "telegram": true
+      "telegram": true,
+      "image": {
+        "url": "content/enimerosi/images/eof-votouliniki-allantiasi-2026.png",
+        "alt": "Διάγραμμα: Έλεγχοι για βοτουλινική τοξίνη. 10/12/2026 ανακοίνωση ελέγχων; ΑΑΔΕ ζητήθηκε συνδρομή",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΕΟΦ"
+      }
     },
     {
       "id": "who-kitrinospiretos-afriki-2026",
@@ -755,7 +900,12 @@
         "value": "164 κρούσματα · ≥43 θάνατοι · 10 χώρες"
       },
       "importance": "normal",
-      "telegram": false
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/who-kitrinospiretos-afriki-2026.png",
+        "alt": "Διάγραμμα: Κίτρινος πυρετός στην Αφρική 2026. 164 επιβεβαιωμένα κρούσματα; 43+ θάνατοι; 10 χώρες",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΠΟΥ"
+      }
     },
     {
       "id": "moh-eyaggelismos-meth-2026",
@@ -777,7 +927,12 @@
         "value": "32 κλίνες σε δύο ορόφους · δωρεά ΙΣΝ και ΑΜΚΕ ΑΙΓΕΑΣ"
       },
       "importance": "normal",
-      "telegram": true
+      "telegram": true,
+      "image": {
+        "url": "content/enimerosi/images/moh-eyaggelismos-meth-2026.png",
+        "alt": "Διάγραμμα: Ευαγγελισμός: ανακαινισμένες ΜΕΘ. 32 κλίνες συνολικά; 1.815 τ.μ. επιφάνεια εγκαταστάσεων; 16/12/2026 εγκαίνια",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: Υπουργείο Υγείας"
+      }
     },
     {
       "id": "eof-glucomax-2026",
@@ -799,7 +954,12 @@
         "value": "Μη εγγεγραμμένο ιατροτεχνολογικό · άγνωστος υπεύθυνος"
       },
       "importance": "high",
-      "telegram": true
+      "telegram": true,
+      "image": {
+        "url": "content/enimerosi/images/eof-glucomax-2026.png",
+        "alt": "Διάγραμμα: GLUCOMAX: μη εγγεγραμμένος μετρητής. 14/12/2026 προειδοποίηση ΕΟΦ; μη εγγεγραμμένος στο μητρώο ιατροτεχνολογικών",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΕΟΦ"
+      }
     },
     {
       "id": "ilcor-fa7334-aimostatika-2026",
@@ -821,7 +981,12 @@
         "value": "Δήλωση καλής πρακτικής · 29 μελέτες"
       },
       "importance": "normal",
-      "telegram": true
+      "telegram": true,
+      "image": {
+        "url": "content/enimerosi/images/ilcor-fa7334-aimostatika-2026.png",
+        "alt": "Διάγραμμα: Αιμοστατικοί επίδεσμοι: σχέδιο ILCOR. 1 εφαρμογή στην πηγή; 2 σταθερή πίεση; 3 σταθεροποίηση",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ILCOR"
+      }
     },
     {
       "id": "ype7-kritis-prosklisi-iatron-2026",
@@ -845,7 +1010,12 @@
       "importance": "high",
       "telegram": true,
       "pinReason": "deadline",
-      "deadline": "2027-01-08"
+      "deadline": "2027-01-08",
+      "image": {
+        "url": "content/enimerosi/images/ype7-kritis-prosklisi-iatron-2026.png",
+        "alt": "Διάγραμμα: 7η ΥΠΕ Κρήτης: θέσεις προσωπικών ιατρών. 49 κενές θέσεις; 21/12–8/1 αιτήσεις έως 15:00",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: 7η ΥΠΕ Κρήτης"
+      }
     },
     {
       "id": "aha-acc-hcm-2026",
@@ -867,7 +1037,12 @@
         "value": "Καμία αλλαγή συστάσεων · προσθήκη αναστολέων καρδιακής μυοσίνης"
       },
       "importance": "normal",
-      "telegram": false
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/aha-acc-hcm-2026.png",
+        "alt": "Διάγραμμα: Οδηγία υπερτροφικής μυοκαρδιοπάθειας. 2024 οδηγία που επαναβεβαιώνεται; 14/12/2026 επαναβεβαίωση",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: AHA/ACC"
+      }
     },
     {
       "id": "ilcor-nls-5341-aeragogos-2026",
@@ -889,7 +1064,12 @@
         "value": "Σχέδιο, όχι τελική οδηγία · πίνακες τεκμηρίων 11/12"
       },
       "importance": "normal",
-      "telegram": true
+      "telegram": true,
+      "image": {
+        "url": "content/enimerosi/images/ilcor-nls-5341-aeragogos-2026.png",
+        "alt": "Διάγραμμα: Νεογνική αναζωογόνηση: αεραγωγός. σχέδιο όχι τελική οδηγία; 2 επιλογές υπεργλωττιδικός ή τραχειακός",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ILCOR"
+      }
     },
     {
       "id": "pyrosvestiki-sxoli-archipyrosveston-2026",
@@ -913,7 +1093,12 @@
       "importance": "high",
       "telegram": true,
       "pinReason": "deadline",
-      "deadline": "2026-12-30"
+      "deadline": "2026-12-30",
+      "image": {
+        "url": "content/enimerosi/images/pyrosvestiki-sxoli-archipyrosveston-2026.png",
+        "alt": "Διάγραμμα: Σχολή Αρχιπυροσβεστών: εισακτέοι. 700 θέσεις εισακτέων; 21–30/12 αιτήσεις έως 15:00; 10 έτη απαιτούμενη υπηρεσία",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: Πυροσβεστικό Σώμα"
+      }
     },
     {
       "id": "who-mpox-clade-ia-germania-2026",
@@ -935,7 +1120,12 @@
         "value": "5 κρούσματα · κανένα δευτερογενές στις στενές επαφές"
       },
       "importance": "normal",
-      "telegram": true
+      "telegram": true,
+      "image": {
+        "url": "content/enimerosi/images/who-mpox-clade-ia-germania-2026.png",
+        "alt": "Διάγραμμα: Mpox clade Ia στη Γερμανία. 5 συνδεδεμένα κρούσματα; 0 δευτερογενή έως 16/12",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΠΟΥ"
+      }
     },
     {
       "id": "asep-4k2026-oristika-pe-2026",
@@ -957,7 +1147,12 @@
         "value": "64 θέσεις · πίνακας διοριστέων σε ΦΕΚ και Διαύγεια"
       },
       "importance": "high",
-      "telegram": true
+      "telegram": true,
+      "image": {
+        "url": "content/enimerosi/images/asep-4k2026-oristika-pe-2026.png",
+        "alt": "Διάγραμμα: ΑΣΕΠ 4Κ/2026: οριστικά ΠΕ. 64 μόνιμες θέσεις Υγείας; 17/12/2026 οριστικά αποτελέσματα",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΑΣΕΠ"
+      }
     },
     {
       "id": "ilcor-fbao-draft-2026",
@@ -979,7 +1174,12 @@
         "value": "Σχέδιο 2027: χτυπήματα πλάτης πρώτα · συσκευές χωρίς σύσταση"
       },
       "importance": "normal",
-      "telegram": true
+      "telegram": true,
+      "image": {
+        "url": "content/enimerosi/images/ilcor-fbao-draft-2026.png",
+        "alt": "Διάγραμμα: Πνιγμονή: σχέδιο συστάσεων ILCOR. 1 χτυπήματα στην πλάτη; 2 κοιλιακές ωθήσεις άνω του έτους; σχέδιο όχι τελική οδηγία",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ILCOR"
+      }
     },
     {
       "id": "ec-foundayo-orforglipron-2026",
@@ -1001,7 +1201,12 @@
         "value": "EU/1/26/2084 · γνώμη CHMP 15 Οκτωβρίου"
       },
       "importance": "normal",
-      "telegram": false
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/ec-foundayo-orforglipron-2026.png",
+        "alt": "Διάγραμμα: Foundayo: άδεια κυκλοφορίας ΕΕ. 14/12/2026 άδεια κυκλοφορίας; 15/10/2026 θετική γνώμη CHMP",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: Ευρωπαϊκή Επιτροπή"
+      }
     },
     {
       "id": "acc-aha-primary-prevention-2026",
@@ -1023,7 +1228,12 @@
         "value": "JACC + Circulation · πρόληψη από την παιδική ηλικία"
       },
       "importance": "high",
-      "telegram": true
+      "telegram": true,
+      "image": {
+        "url": "content/enimerosi/images/acc-aha-primary-prevention-2026.png",
+        "alt": "Διάγραμμα: Πρωτογενής πρόληψη καρδιαγγειακής νόσου. 2019 → 2026 νέα οδηγία αντικαθιστά; 10 & 30 έτη εκτίμηση κινδύνου",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ACC/AHA"
+      }
     },
     {
       "id": "eusem-ebeem-part-a-2027",
@@ -1047,7 +1257,12 @@
       "importance": "high",
       "telegram": true,
       "pinReason": "deadline",
-      "deadline": "2027-01-05"
+      "deadline": "2027-01-05",
+      "image": {
+        "url": "content/enimerosi/images/eusem-ebeem-part-a-2027.png",
+        "alt": "Διάγραμμα: Εξέταση EBEEM Part A. 5/1/2027 κλείσιμο αιτήσεων; 18/3/2027 εξέταση διαδικτυακά; 18 μήνες ελάχιστη εμπειρία",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: EUSEM"
+      }
     },
     {
       "id": "pyrosvestiki-600-epi-thiteia-2026",
@@ -1069,7 +1284,12 @@
         "value": "600 απόφοιτοι · τοποθετήσεις εκτός Αττικής · +600 το 2027"
       },
       "importance": "normal",
-      "telegram": true
+      "telegram": true,
+      "image": {
+        "url": "content/enimerosi/images/pyrosvestiki-600-epi-thiteia-2026.png",
+        "alt": "Διάγραμμα: Πυροσβέστες επί θητεία. 600 αποφοίτησαν στην Τρίπολη; +600 προσλήψεις 2027",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: Πυροσβεστικό Σώμα"
+      }
     },
     {
       "id": "ema-piperacillin-psusa-2026",
@@ -1091,7 +1311,12 @@
         "value": "Εφαρμογή έως 25/2/2027 · συχνότητα άγνωστη"
       },
       "importance": "normal",
-      "telegram": true
+      "telegram": true,
+      "image": {
+        "url": "content/enimerosi/images/ema-piperacillin-psusa-2026.png",
+        "alt": "Διάγραμμα: Πιπερακιλλίνη: αξιολόγηση ασφάλειας. 18/12/2026 αξιολόγηση PSUSA; άγνωστη συχνότητα σοβαρών δερματικών",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: EMA"
+      }
     },
     {
       "id": "eusem-yemd-congress-track-2026",
@@ -1114,7 +1339,12 @@
       },
       "importance": "normal",
       "telegram": true,
-      "deadline": "2027-01-15"
+      "deadline": "2027-01-15",
+      "image": {
+        "url": "content/enimerosi/images/eusem-yemd-congress-track-2026.png",
+        "alt": "Διάγραμμα: EUSEM: εκπρόσωπος νέων ιατρών. 15/1/2027 προθεσμία αιτήσεων; <35 ετών ή εντός 5 ετών ειδικότητας",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: EUSEM"
+      }
     },
     {
       "id": "ecdc-anapnefstikoi-ioi-2026-w50",
@@ -1136,7 +1366,12 @@
         "value": "Γρίπη 17% · COVID-19 12% · RSV 3% (πρωτοβάθμια φροντίδα)"
       },
       "importance": "high",
-      "telegram": true
+      "telegram": true,
+      "image": {
+        "url": "content/enimerosi/images/ecdc-anapnefstikoi-ioi-2026-w50.png",
+        "alt": "Διάγραμμα: Αναπνευστικοί ιοί — εβδομάδα 50. Γρίπη 17%; COVID-19 12%; RSV 3%",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ECDC"
+      }
     },
     {
       "id": "who-odigies-gripi-covid-rsv-2026",
@@ -1158,7 +1393,12 @@
         "value": "Γρίπη · συμμετοχή μέσω γραφείων ΠΟΥ"
       },
       "importance": "normal",
-      "telegram": true
+      "telegram": true,
+      "image": {
+        "url": "content/enimerosi/images/who-odigies-gripi-covid-rsv-2026.png",
+        "alt": "Διάγραμμα: Κοινή καθοδήγηση γρίπης, COVID-19, RSV. 28/10/2026 κυκλοφορία καθοδήγησης; 2027 πιλοτική δοκιμή γρίπης",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΠΟΥ"
+      }
     },
     {
       "id": "grnet-onaseio-pharos-2026",
@@ -1180,7 +1420,12 @@
         "value": "Αρχές 2027 · επέκταση σε νοσοκομεία ΕΣΥ"
       },
       "importance": "normal",
-      "telegram": true
+      "telegram": true,
+      "image": {
+        "url": "content/enimerosi/images/grnet-onaseio-pharos-2026.png",
+        "alt": "Διάγραμμα: Ωνάσειο στο Pharos. 18/12/2026 μνημόνιο συνεργασίας; αρχές 2027 πρώτες υπηρεσίες",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: GRNET"
+      }
     },
     {
       "id": "eu-ebola-chrimatodotisi-2026",
@@ -1202,7 +1447,12 @@
         "value": "+3,4 εκατ. ευρώ · σύνολο 8,4 εκατ. ευρώ"
       },
       "importance": "normal",
-      "telegram": true
+      "telegram": true,
+      "image": {
+        "url": "content/enimerosi/images/eu-ebola-chrimatodotisi-2026.png",
+        "alt": "Διάγραμμα: ΕΕ: χρηματοδότηση για Έμπολα. 3,4 εκατ. € πρόσθετη στήριξη; 8,4 εκατ. € σύνολο προς ΠΟΥ",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: Ευρωπαϊκή Επιτροπή"
+      }
     },
     {
       "id": "who-migrant-health-workers-2026",
@@ -1224,7 +1474,12 @@
         "value": "Νοσηλευτές από εξωτερικό +2/3 το 2014–2023 · 72% εκτός Περιφέρειας (εκτίμηση)"
       },
       "importance": "normal",
-      "telegram": true
+      "telegram": true,
+      "image": {
+        "url": "content/enimerosi/images/who-migrant-health-workers-2026.png",
+        "alt": "Διάγραμμα: Μετανάστες υγειονομικοί στην Ευρώπη. +2/3 νοσηλευτές εξωτερικού 2014–2023; ~5× ετήσιες εισροές 2012–2023",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΠΟΥ Ευρώπης"
+      }
     },
     {
       "id": "aha-asa-ich-guideline-2026",
@@ -1246,6 +1501,11 @@
       "detail": {
         "label": "Προνοσοκομειακή πίεση",
         "value": "Εντατική μείωση μόνο με διάκριση αιμορραγίας/ισχαιμίας"
+      },
+      "image": {
+        "url": "content/enimerosi/images/aha-asa-ich-guideline-2026.png",
+        "alt": "Διάγραμμα: Ενδοεγκεφαλική αιμορραγία: οδηγία 2026. 25′ απεικόνιση εντός; 60′ αναστροφή αντιπηκτικής εντός; 130–140 στόχος ΣΑΠ mmHg",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: AHA/ASA"
       }
     },
     {
@@ -1268,7 +1528,12 @@
         "value": "4 κλίνες τώρα · σταδιακά 15 · ηλικίες 16–21 ετών"
       },
       "importance": "normal",
-      "telegram": true
+      "telegram": true,
+      "image": {
+        "url": "content/enimerosi/images/moh-psyxiatriki-efivon-agia-varvara-2026.png",
+        "alt": "Διάγραμμα: Ψυχιατρική Κλινική Εφήβων και Νέων. 16–21 ηλικίες που καλύπτει; 4 → 15 κλίνες, έναρξη και στόχος; 24ωρη βάση λειτουργίας",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: Υπουργείο Υγείας"
+      }
     },
     {
       "id": "who-first-aid-ukraine-2026",
@@ -1290,7 +1555,12 @@
         "value": "220+ κάτοικοι · 7 περιοχές · ατομικά κιτ πρώτων βοηθειών"
       },
       "importance": "normal",
-      "telegram": false
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/who-first-aid-ukraine-2026.png",
+        "alt": "Διάγραμμα: Πρώτες βοήθειες στην Ουκρανία. 220+ κάτοικοι εκπαιδεύτηκαν; 7 περιοχές πρώτης γραμμής; 50 χλμ. από εχθροπραξίες",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΠΟΥ Ευρώπης"
+      }
     },
     {
       "id": "who-ebola-kongo-2026",
@@ -1312,7 +1582,12 @@
         "value": "Αίτημα εκεχειριών 6 μηνών · δοκιμές Tumaini >530"
       },
       "importance": "normal",
-      "telegram": false
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/who-ebola-kongo-2026.png",
+        "alt": "Διάγραμμα: Έμπολα στη ΛΔ Κονγκό. 13.392 επιβεβαιωμένα κρούσματα; 6.710 θάνατοι; 3.782 αναρρώσεις",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΠΟΥ"
+      }
     },
     {
       "id": "eody-anapnefstikes-2026-w50",
@@ -1334,7 +1609,12 @@
         "value": "7–13 Δεκεμβρίου · σύνολο περιόδου: 41 ΜΕΘ, 12 θάνατοι γρίπης"
       },
       "importance": "high",
-      "telegram": false
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/eody-anapnefstikes-2026-w50.png",
+        "alt": "Διάγραμμα: ΕΟΔΥ εβδομάδα 50: εισαγωγές. Γρίπη 455; COVID-19 372",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΕΟΔΥ"
+      }
     },
     {
       "id": "eopyy-otp-parapemptika-2027",
@@ -1356,7 +1636,12 @@
         "value": "CT · MRI · μαστογραφία · υπέρηχος · PET/CT"
       },
       "importance": "high",
-      "telegram": false
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/eopyy-otp-parapemptika-2027.png",
+        "alt": "Διάγραμμα: Κωδικός OTP στα παραπεμπτικά. 11/1/2027 έναρξη εφαρμογής; 1 κωδικός μίας χρήσης",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΕΟΠΥΥ"
+      }
     },
     {
       "id": "aade-strawbar-anaklisi-2026",
@@ -1378,7 +1663,12 @@
         "value": "ORIGIN 001/004 · PLATINUM 001/003 · μην καταναλώνετε"
       },
       "importance": "high",
-      "telegram": false
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/aade-strawbar-anaklisi-2026.png",
+        "alt": "Διάγραμμα: Ανάκληση STRAWBAR. 001, 004 παρτίδες ORIGIN; 001, 003 παρτίδες PLATINUM; μην καταναλώνετε τις συγκεκριμένες παρτίδες",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΑΑΔΕ"
+      }
     },
     {
       "id": "eu-serbia-civil-protection-2026",
@@ -1400,7 +1690,12 @@
         "value": "60 εκατ. ευρώ · ~80 ειδικοί επί τόπου"
       },
       "importance": "high",
-      "telegram": false
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/eu-serbia-civil-protection-2026.png",
+        "alt": "Διάγραμμα: Μπάριτς: στήριξη ΕΕ. 60 εκατ. € κινητοποίηση ΕΕ; ~80 ειδικοί ελέγχουν αέρα, έδαφος, νερό",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: Ευρωπαϊκή Επιτροπή"
+      }
     },
     {
       "id": "rcuk-cpqr-football-2026",
@@ -1422,7 +1717,12 @@
         "value": "Δωρεάν εκπαίδευση CPR για παίκτριες, φιλάθλους και κοινότητα"
       },
       "importance": "high",
-      "telegram": true
+      "telegram": true,
+      "image": {
+        "url": "content/enimerosi/images/rcuk-cpqr-football-2026.png",
+        "alt": "Διάγραμμα: CPQR: εκμάθηση CPR στη φανέλα. 40.000+ εξωνοσοκομειακές ανακοπές/έτος; <1 στους 10 επιβιώνει",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: Resuscitation Council UK"
+      }
     },
     {
       "id": "who-toolkit-via-gynaikon-2026",
@@ -1444,7 +1744,12 @@
         "value": "Καθοδήγηση βήμα προς βήμα και πόροι σε 11 γλώσσες"
       },
       "importance": "normal",
-      "telegram": false
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/who-toolkit-via-gynaikon-2026.png",
+        "alt": "Διάγραμμα: Εργαλειοθήκη για αποκάλυψη βίας. 1 πώς ρωτούν για βία; 2 στήριξη επιζώντων; 3 παραπομπή για βοήθεια",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΠΟΥ Ευρώπης"
+      }
     },
     {
       "action": {
@@ -1468,7 +1773,12 @@
       "telegram": false,
       "text": "Εκδόθηκε η προκήρυξη 8Κ/2026 (ΦΕΚ 72/15.12.2026) για 1.111 θέσεις μόνιμου προσωπικού και ΙΔΑΧ στο Δημόσιο, αποκλειστικά για άτομα με αναπηρία τουλάχιστον 50% (ΠΕ 514, ΤΕ 302, ΔΕ 273, ΥΕ 22). Αιτήσεις ηλεκτρονικά, με πιστοποιητικό ΚΕΠΑ σε ισχύ, από Τετάρτη 30 Δεκεμβρίου 2026, 08:00 έως Τετάρτη 20 Ιανουαρίου 2027, 14:00 στο {source}.",
       "title": "ΑΣΕΠ 8Κ/2026: 1.111 θέσεις για άτομα με αναπηρία 50% και άνω, αιτήσεις από 30 Δεκεμβρίου",
-      "topic": "Προσλήψεις / ΑΣΕΠ"
+      "topic": "Προσλήψεις / ΑΣΕΠ",
+      "image": {
+        "url": "content/enimerosi/images/asep-8k2026-amea-2026.png",
+        "alt": "Διάγραμμα: ΑΣΕΠ 8Κ/2026: θέσεις ανά κατηγορία. 30/12–20/1 αιτήσεις; 50%+ αναπηρία; ΠΕ 514; ΤΕ 302; ΔΕ 273; ΥΕ 22",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΑΣΕΠ"
+      }
     },
     {
       "id": "ps-neos-archigos-2026",
@@ -1517,7 +1827,12 @@
         "value": "Ξένο σώμα σε μία συσκευασία · αρ. πρωτ. 155040"
       },
       "importance": "high",
-      "telegram": true
+      "telegram": true,
+      "image": {
+        "url": "content/enimerosi/images/eof-algon-40503-2026.png",
+        "alt": "Διάγραμμα: Ανάκληση ALGON παρτίδας 40503. 40503 παρτίδα που ανακαλείται; 05/2027 λήξη παρτίδας",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΕΟΦ"
+      }
     },
     {
       "id": "who-horizonx-2026",
@@ -1539,7 +1854,12 @@
         "value": "Προσομοίωση πανδημίας γρίπης · μεγάλη άσκηση 2028"
       },
       "importance": "high",
-      "telegram": true
+      "telegram": true,
+      "image": {
+        "url": "content/enimerosi/images/who-horizonx-2026.png",
+        "alt": "Διάγραμμα: HorizonX: ασκήσεις προσομοίωσης. 2027 προσομοίωση πανδημίας γρίπης; 2028 πολυεθνική άσκηση",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΠΟΥ"
+      }
     },
     {
       "id": "jiacra-v-2026",
@@ -1561,7 +1881,12 @@
         "value": "2022–2024 · τάσεις 2014–2024 σε ΕΕ/ΕΟΧ"
       },
       "importance": "normal",
-      "telegram": false
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/jiacra-v-2026.png",
+        "alt": "Διάγραμμα: JIACRA V: αντιμικροβιακά και αντοχή. Ζώα παραγωγής 2015–2024 -45%; Αύξηση 2022–2024 -6%",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ECDC/EFSA/EMA"
+      }
     },
     {
       "id": "eof-centrum-kids-gummies-2026",
@@ -1583,7 +1908,12 @@
         "value": "12 Νοεμβρίου 2026 · ανάρτηση 15 Δεκεμβρίου"
       },
       "importance": "normal",
-      "telegram": false
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/eof-centrum-kids-gummies-2026.png",
+        "alt": "Διάγραμμα: CENTRUM KIDS: απαγόρευση κυκλοφορίας. 12/11/2026 απόφαση απαγόρευσης; 11322/2024 γνωστοποίηση που κρίθηκε άκυρη",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΕΟΦ"
+      }
     },
     {
       "id": "ecdc-prolipsi-gripi-2026",
@@ -1601,7 +1931,12 @@
         "url": "https://www.ecdc.europa.eu/en/news-events/ecdc-urges-preventive-measures-flu-and-other-respiratory-viruses-spread-across-europe"
       },
       "importance": "high",
-      "telegram": true
+      "telegram": true,
+      "image": {
+        "url": "content/enimerosi/images/ecdc-prolipsi-gripi-2026.png",
+        "alt": "Διάγραμμα: Γρίπη στην Ευρώπη: πρόληψη. ↑ γρίπη σε άνοδο; ↑ RSV σε μικρά παιδιά",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ECDC"
+      }
     },
     {
       "id": "mypraktiki-saek-2026",
@@ -1623,7 +1958,12 @@
         "value": "Με κωδικούς Taxisnet · μόνο δημόσιες ΣΑΕΚ, πιλοτικά"
       },
       "importance": "high",
-      "telegram": false
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/mypraktiki-saek-2026.png",
+        "alt": "Διάγραμμα: myPraktiki: πρακτική ΣΑΕΚ. 1 αναζήτηση θέσης; 2 βιογραφικό με Taxisnet; 3 συμφωνία με εργοδότη",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΥΠΑΙΘΑ"
+      }
     },
     {
       "id": "pyrosvestiki-enaeria-44-2026",
@@ -1647,7 +1987,12 @@
       "importance": "high",
       "telegram": false,
       "deadline": "2027-01-08",
-      "pinReason": "deadline"
+      "pinReason": "deadline",
+      "image": {
+        "url": "content/enimerosi/images/pyrosvestiki-enaeria-44-2026.png",
+        "alt": "Διάγραμμα: Εναέρια μέσα: 44 θέσεις. 21/12–8/1 αιτήσεις; Χειριστές ελικοπτέρων 20; Μηχανικοί 17; Χειριστές αεροπλάνων 7",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: Πυροσβεστικό Σώμα"
+      }
     },
     {
       "id": "ifrc-ekrixi-serbia-2026",
@@ -1669,6 +2014,11 @@
       "detail": {
         "label": "13 Δεκεμβρίου 2026",
         "value": "70 εργαζόμενοι και εθελοντές στο πεδίο"
+      },
+      "image": {
+        "url": "content/enimerosi/images/ifrc-ekrixi-serbia-2026.png",
+        "alt": "Διάγραμμα: Έκρηξη στο Μπάριτς: ανταπόκριση. 1.772+ τραυματίες; ~6.000 εκκενώσεις",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: IFRC"
       }
     },
     {
@@ -1691,6 +2041,11 @@
       "detail": {
         "label": "Εβδομάδα 49/2026",
         "value": "Γρίπη ↑ · COVID-19 αυξημένη · RSV σταδιακή άνοδος"
+      },
+      "image": {
+        "url": "content/enimerosi/images/ecdc-anapnefstikoi-ioi-2026-w49.png",
+        "alt": "Διάγραμμα: Αναπνευστικοί ιοί — εβδομάδα 49. ↑ γρίπη στις περισσότερες χώρες; 0–4 ετών RSV κυρίως σε παιδιά",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ECDC"
       }
     },
     {
@@ -1713,6 +2068,11 @@
       "detail": {
         "label": "Κιτ τραύματος",
         "value": "Κάθε τυπικό κιτ στηρίζει 25 νοσηλευόμενους τραυματίες"
+      },
+      "image": {
+        "url": "content/enimerosi/images/who-trauma-kits-oukraia-2026.png",
+        "alt": "Διάγραμμα: Κιτ τραύματος στην Ουκρανία. 1.100+ κιτ τραύματος; 27.000+ τραυματίες καλύπτονται",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΠΟΥ"
       }
     },
     {
@@ -1736,7 +2096,12 @@
         "value": "Πρακτική ΣΑΕΚ: ΑμεΑ 36 → 60 μήνες · οπλίτες και κατά τη θητεία"
       },
       "importance": "high",
-      "telegram": true
+      "telegram": true,
+      "image": {
+        "url": "content/enimerosi/images/nomos-5367-saek-praktiki-2026.png",
+        "alt": "Διάγραμμα: Πρακτική ΣΑΕΚ για ΑμεΑ. Πριν 36 μήνες; Τώρα 60 μήνες",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: Νόμος 5367/2026"
+      }
     },
     {
       "id": "saek-stegastiko-dikaiologitika-2026",
@@ -1760,7 +2125,12 @@
       "importance": "high",
       "telegram": true,
       "pinReason": "deadline",
-      "deadline": "2026-12-21"
+      "deadline": "2026-12-21",
+      "image": {
+        "url": "content/enimerosi/images/saek-stegastiko-dikaiologitika-2026.png",
+        "alt": "Διάγραμμα: Στεγαστικό επίδομα ΣΑΕΚ. 21/12/2026 δικαιολογητικά στη σχολή έως; 2025–2026 ακαδημαϊκό έτος αίτησης",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΥΠΑΙΘΑ"
+      }
     },
     {
       "id": "ema-tachymist-etripamil-2026",
@@ -1782,7 +2152,12 @@
         "value": "Ετριπαμίλη 70 mg ρινικό σπρέι · ενήλικες με PSVT"
       },
       "importance": "normal",
-      "telegram": false
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/ema-tachymist-etripamil-2026.png",
+        "alt": "Διάγραμμα: Tachymist: θετική γνώμη CHMP. 70 mg ρινικό σπρέι ετριπαμίλης; 10/12/2026 θετική γνώμη",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: EMA"
+      }
     },
     {
       "id": "efka-vae-diasostes-2027",
@@ -1806,7 +2181,12 @@
       "importance": "high",
       "telegram": true,
       "pinReason": "deadline",
-      "deadline": "2027-01-06"
+      "deadline": "2027-01-06",
+      "image": {
+        "url": "content/enimerosi/images/efka-vae-diasostes-2027.png",
+        "alt": "Διάγραμμα: Βαρέα και Ανθυγιεινά: αίτηση ΕΚΑΒ. 6/1/2027 αποκλειστική προθεσμία; προαιρετικά υπαγωγή στα ΒΑΕ",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: Διαύγεια"
+      }
     },
     {
       "id": "eody-anapnefstikes-2026-w49",
@@ -1829,7 +2209,12 @@
         "value": "173 εισαγωγές γρίπης · 265 COVID-19"
       },
       "importance": "high",
-      "telegram": true
+      "telegram": true,
+      "image": {
+        "url": "content/enimerosi/images/eody-anapnefstikes-2026-w49.png",
+        "alt": "Διάγραμμα: ΕΟΔΥ εβδομάδα 49: εισαγωγές. COVID-19 265; Γρίπη 173",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΕΟΔΥ"
+      }
     },
     {
       "id": "moh-tep-eyaggelismos-2026",
@@ -1870,7 +2255,12 @@
         "url": "https://www.ema.europa.eu/en/news/meeting-highlights-committee-medicinal-products-human-use-chmp-7-10-december-2026"
       },
       "importance": "high",
-      "telegram": true
+      "telegram": true,
+      "image": {
+        "url": "content/enimerosi/images/ema-mflusiva-2026.png",
+        "alt": "Διάγραμμα: mFlusiva: εμβόλιο mRNA γρίπης. 50+ ηλικία προστασίας; CHMP σύσταση άδειας",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: EMA"
+      }
     },
     {
       "id": "ekab-be-safe-2026",
@@ -1925,7 +2315,12 @@
       "importance": "high",
       "telegram": true,
       "pinReason": "deadline",
-      "deadline": "2026-12-23"
+      "deadline": "2026-12-23",
+      "image": {
+        "url": "content/enimerosi/images/asep-5k2023-dikaiologitika-2026.png",
+        "alt": "Διάγραμμα: ΑΣΕΠ 5Κ/2023: δικαιολογητικά ΔΕ. 23/12 14:00 προθεσμία υποβολής; ΕΚΑΒ θέσεις ΔΕ Πληρωμάτων",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΑΣΕΠ"
+      }
     },
     {
       "id": "ema-farmakeftiki-nomothesia-2026",
@@ -1943,7 +2338,12 @@
         "url": "https://www.ema.europa.eu/en/news/ema-welcomes-publication-new-eu-pharmaceutical-legislation"
       },
       "importance": "high",
-      "telegram": true
+      "telegram": true,
+      "image": {
+        "url": "content/enimerosi/images/ema-farmakeftiki-nomothesia-2026.png",
+        "alt": "Διάγραμμα: Νέα φαρμακευτική νομοθεσία ΕΕ. 1 πρόληψη ελλείψεων; 2 κίνητρα κατά μικροβιακής αντοχής",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: EMA"
+      }
     },
     {
       "id": "who-tep-notia-oukrania-2026",
@@ -1961,7 +2361,12 @@
         "url": "https://www.who.int/europe/news/item/30-11-2026-who-supports-emergency-services-for-1.2-million-people-in-southern-ukraine"
       },
       "importance": "high",
-      "telegram": true
+      "telegram": true,
+      "image": {
+        "url": "content/enimerosi/images/who-tep-notia-oukrania-2026.png",
+        "alt": "Διάγραμμα: Νέο ΤΕΠ στη νότια Ουκρανία. 1,2 εκατ. άνθρωποι εξυπηρετούνται; Μικολάιβ–Χερσώνα περιοχές κάλυψης",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΠΟΥ"
+      }
     },
     {
       "id": "moh-asthenofora-larisa-2026",
@@ -2006,7 +2411,12 @@
         "url": "https://www.ema.europa.eu/en/news/meeting-highlights-committee-medicinal-products-human-use-chmp-9-12-november-2026"
       },
       "importance": "high",
-      "telegram": true
+      "telegram": true,
+      "image": {
+        "url": "content/enimerosi/images/ema-mounjaro-antisylliptika-2026.png",
+        "alt": "Διάγραμμα: Mounjaro και αντισυλληπτικό χάπι. 4 εβδομάδες μέθοδος φραγμού στην έναρξη; 4 εβδομάδες και μετά από αύξηση δόσης",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: EMA"
+      }
     },
     {
       "id": "ilcor-costr-2026",
@@ -2024,7 +2434,12 @@
         "url": "https://professional.heart.org/en/science-news/2026-international-liaison-committee-on-resuscitation-consensus-on-science-with-treatment-recommenda/top-things-to-know"
       },
       "importance": "high",
-      "telegram": true
+      "telegram": true,
+      "image": {
+        "url": "content/enimerosi/images/ilcor-costr-2026.png",
+        "alt": "Διάγραμμα: ILCOR CoSTR 2026: βασικά σημεία. 100–120 συμπιέσεις ανά λεπτό; 2:30 εμφυσήσεις ανά συμπιέσεις; 10/λεπτό εναλλακτικός αερισμός",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ILCOR"
+      }
     },
     {
       "id": "ekab-era-oloklirosi-2026",
@@ -2138,7 +2553,12 @@
         "url": "https://info.asep.gr/node/77812"
       },
       "importance": "high",
-      "telegram": true
+      "telegram": true,
+      "image": {
+        "url": "content/enimerosi/images/asep-ekpaidefsi-ekab-2025.png",
+        "alt": "Διάγραμμα: Εκπαίδευση στο ΕΚΑΒ για επείγοντα. ΕΚΑΒ χώρος εκπαίδευσης; διασώστες-εκπαιδευτές δίδαξαν",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΑΣΕΠ"
+      }
     },
     {
       "id": "rcuk-bls-2025",
@@ -2156,7 +2576,12 @@
         "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-basic-life-support-guidelines"
       },
       "importance": "high",
-      "telegram": true
+      "telegram": true,
+      "image": {
+        "url": "content/enimerosi/images/rcuk-bls-2025.png",
+        "alt": "Διάγραμμα: Βασική υποστήριξη ζωής: 3 βήματα. 1 κλήση έκτακτης ανάγκης; 2 θωρακικές συμπιέσεις; 3 χρήση ΑΕΑ",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: Resuscitation Council UK"
+      }
     },
     {
       "id": "erc-guidelines-2025",
@@ -2178,7 +2603,12 @@
         "value": "BLS, ALS, παιδιατρικά, μετά την ανακοπή, Πρώτες Βοήθειες"
       },
       "importance": "high",
-      "telegram": true
+      "telegram": true,
+      "image": {
+        "url": "content/enimerosi/images/erc-guidelines-2025.png",
+        "alt": "Διάγραμμα: Οδηγίες ERC 2025: κεφάλαια. BLS–ALS βασική και εξειδικευμένη; παιδιατρικά και ειδικές καταστάσεις; Πρώτες Βοήθειες κεφάλαιο οδηγιών",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ERC"
+      }
     },
     {
       "id": "aha-guidelines-2025",
@@ -2200,6 +2630,11 @@
       "detail": {
         "label": "Αλλαγές",
         "value": "5 χτυπήματα πλάτης + 5 κοιλιακές ωθήσεις στην πνιγμονή"
+      },
+      "image": {
+        "url": "content/enimerosi/images/aha-guidelines-2025.png",
+        "alt": "Διάγραμμα: Οδηγίες AHA 2025. 2020 → 2025 πρώτη πλήρης αναθεώρηση; πνιγμονή νέα καθοδήγηση; οπιοειδή υποψία υπερδοσολογίας",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: AHA"
       }
     },
     {
@@ -2222,7 +2657,12 @@
         "value": "Διασώστης – Πλήρωμα Ασθενοφόρου, στους 130 οδηγούς"
       },
       "importance": "high",
-      "telegram": true
+      "telegram": true,
+      "image": {
+        "url": "content/enimerosi/images/eoppep-odigoi-katartisis-diasostis.png",
+        "alt": "Διάγραμμα: Οδηγοί Κατάρτισης ΕΟΠΠΕΠ. 130 νέοι Οδηγοί Κατάρτισης; Διασώστης ειδικότητα Πλήρωμα Ασθενοφόρου",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΕΟΠΠΕΠ"
+      }
     }
   ]
 }

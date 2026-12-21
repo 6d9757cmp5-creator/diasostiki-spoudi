@@ -3,15 +3,6 @@
   "transitionDay": "2026-12-18",
   "queue": [
     {
-      "key": "enimerosi:fsa-apergia-farmakeia-attiki-2026",
-      "topic": "enimerosi",
-      "kind": "enimerosi",
-      "refId": "fsa-apergia-farmakeia-attiki-2026",
-      "day": "2026-12-20",
-      "priority": 2,
-      "enqueuedAt": "2026-12-21T10:33:42.766Z"
-    },
-    {
       "key": "enimerosi:venizeleio-stasi-ergasias-2026",
       "topic": "enimerosi",
       "kind": "enimerosi",
@@ -293,15 +284,15 @@
       "messageId": 210,
       "slotKey": "2026-12-19 16:30",
       "channelMessageId": 16
-    }
-  ],
-  "reservations": [
+    },
     {
       "key": "enimerosi:fsa-apergia-farmakeia-attiki-2026",
-      "slotKey": "2026-12-21 13:30",
-      "reservedAt": "2026-12-21T11:30:58.313Z",
-      "attemptId": "enimerosi:fsa-apergia-farmakeia-attiki-2026@2026-12-21 13:30"
+      "topic": "enimerosi",
+      "sentAt": "2026-12-21T11:31:00.345Z",
+      "messageId": 219,
+      "slotKey": "2026-12-21 13:30"
     }
   ],
+  "reservations": [],
   "dropped": []
 }

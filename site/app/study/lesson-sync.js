@@ -41,9 +41,8 @@ function build(lesson){
  body.classList.add('ls-grid');
  flag(lesson,true);
  const bar=el('div','ls-bar');
- const fold=el('button','ls-fold','Πλαϊνές στήλες');fold.type='button';fold.setAttribute('aria-pressed','true');
  const only=el('button','ls-textonly','Μόνο κείμενο');only.type='button';only.setAttribute('aria-pressed','false');
- bar.append(fold,only);
+ bar.append(only);
  const outline=el('nav','ls-outline');outline.setAttribute('aria-label','Περιεχόμενα κεφαλαίου');
  const ul=el('ul');
  for(const s of secs){
@@ -56,7 +55,6 @@ function build(lesson){
  for(const [k,label] of [['video','Βίντεο'],['images','Εικόνες']]){if(!items[k])continue;const b=el('button','',label);b.type='button';b.dataset.which=k;b.addEventListener('click',()=>showAside(body,k));tabs.append(b)}
  body.prepend(bar,outline,tabs);
  const mark=id=>secs.forEach(s=>s.btn.setAttribute('aria-current',String(s.id===id)));
- fold.addEventListener('click',()=>{const on=body.classList.toggle('ls-collapsed');fold.setAttribute('aria-pressed',String(!on))});
  only.addEventListener('click',()=>{const on=body.classList.toggle('ls-text-only');only.setAttribute('aria-pressed',String(on))});
  const io=new IntersectionObserver(entries=>{
   const vis=entries.filter(e=>e.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top)[0];

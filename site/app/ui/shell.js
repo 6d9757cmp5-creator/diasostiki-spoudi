@@ -129,12 +129,11 @@ export function shell(current,opts={}){
  const here=relPath();
  const top=document.createElement('header');top.className='b-top';
  top.innerHTML=`<button class="b-icon b-menu" type="button" aria-label="Άνοιγμα μενού" aria-expanded="false" aria-controls="b-side">${svg('menu')}</button>
- <a class="b-brand" href="${at('index.html')}" aria-label="${BRAND.name}, αρχική"><img src="${at('media/icon.svg')}" alt=""><span data-brand-name>${BRAND.name}</span><small class="b-ver" hidden></small></a>
+ <a class="b-brand" href="${at('index.html')}" aria-label="${BRAND.name}, αρχική"><img src="${at('media/icon.svg')}" alt=""><span data-brand-name>${BRAND.name}</span></a>
  <div class="b-search" role="search">${svg('search')}<label class="sr-only" for="b-q">Αναζήτηση σε όλη την εφαρμογή</label>
   <input id="b-q" type="search" role="combobox" aria-autocomplete="list" placeholder="Αναζήτηση σε όλη την εφαρμογή" autocomplete="off" aria-controls="b-res" aria-expanded="false">
   <kbd class="b-kbd" aria-hidden="true">Ctrl K</kbd><button class="b-search-cancel" type="button">Άκυρο</button><ul class="b-results" id="b-res" role="listbox" hidden></ul></div>
  <div class="b-tools"><button class="b-icon b-search-btn" type="button" aria-label="Αναζήτηση">${svg('search')}</button><button class="b-icon" type="button" data-theme-toggle></button><a class="b-icon b-group" data-community href="${COMMUNITY_URL}" target="_blank" rel="noopener noreferrer" aria-label="Το κανάλι ${BRAND.name} στο Telegram" title="Κανάλι στο Telegram">${svg('chat')}</a></div>`;
- fetch(at('version.json'),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{const v=d&&/^\d+\.\d+\.\d+$/.test(d.version||'')?d.version:'';const el=top.querySelector('.b-ver');if(v&&el){el.textContent=v;el.title='Έκδοση '+v;el.hidden=false}}).catch(()=>{});
  const side=document.createElement('nav');side.className='b-side';side.id='b-side';side.setAttribute('aria-label','Κύριο μενού');
  const sec=current||((here==='theory.html'&&/mode=exam/.test(location.search))||(here==='seminar-prep.html'&&/section=practice/.test(location.search))?'practice.html':SECTION[here])||(/^saek-course-\d\d\.html$/.test(here)?'study.html':here);
  // The five section pages need no back button (the menu and tab bar are there).
@@ -146,8 +145,9 @@ export function shell(current,opts={}){
  const isCur=href=>href.includes('#')?location.hash===href.slice(href.indexOf('#')):href===sec&&!location.hash;
  const item=([href,ic,label])=>`<a href="${at(href)}"${isCur(href)?' aria-current="page"':''}>${svg(ic)}${label}</a>`;
  side.innerHTML=NAV.map(item).join('')+
-  `<div class="b-side-sub"><a href="${at('global-standard.html')}"${here==='global-standard.html'?' aria-current="page"':''}>${svg('globe')}Διεθνές πρότυπο</a><a href="${at('study-plan.html')}"${here==='study-plan.html'?' aria-current="page"':''}>${svg('cal')}Ημερολόγιο εξετάσεων</a><button type="button" class="b-side-btn" data-account-open>${svg('user')}Λογαριασμός</button><a class="b-side-tg" href="${COMMUNITY_URL}" target="_blank" rel="noopener noreferrer">${svg('chat')}Κανάλι στο Telegram</a></div>`+
+  `<div class="b-side-sub"><a href="${at('global-standard.html')}"${here==='global-standard.html'?' aria-current="page"':''}>${svg('globe')}Διεθνές πρότυπο</a><a href="${at('study-plan.html')}"${here==='study-plan.html'?' aria-current="page"':''}>${svg('cal')}Ημερολόγιο εξετάσεων</a><button type="button" class="b-side-btn" data-account-open>${svg('user')}Λογαριασμός</button><a class="b-side-tg" href="${COMMUNITY_URL}" target="_blank" rel="noopener noreferrer">${svg('chat')}Κανάλι στο Telegram</a><small class="b-menu-version" hidden></small></div>`+
   '';
+ fetch(at('version.json'),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{const v=d&&/^\d+\.\d+\.\d+$/.test(d.version||'')?d.version:'';const el=side.querySelector('.b-menu-version');if(v&&el){el.textContent='Έκδοση '+v;el.hidden=false}}).catch(()=>{});
  // Phone: the five sections as a tab bar at the bottom, within reach of the thumb.
  const tabs=document.createElement('nav');tabs.className='b-tabbar';tabs.setAttribute('aria-label','Ενότητες');
  tabs.innerHTML=NAV.filter(([,,label])=>label!=='Ενημέρωση').map(([href,ic,label])=>`<a href="${at(href)}"${isCur(href)?' aria-current="page"':''}>${svg(ic)}<span>${label}</span></a>`).join('');

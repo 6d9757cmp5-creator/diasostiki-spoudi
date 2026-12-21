@@ -249,7 +249,8 @@ function runQuiz(root,questions,opts){
  function finish(){
   root.innerHTML='';const pass=st.results.filter(Boolean).length,total=questions.length,pct=Math.round(pass/total*100),ok=pct>=70;
   const c=document.createElement('div');c.className='gs-card';
-  c.innerHTML=`<p class="gs-q">Αποτέλεσμα: ${pass} / ${total} (${pct}%)</p><p class="gs-score ${ok?'pass':'fail'}">${ok?'Πέρασες — βάση 70%':'Κάτω από τη βάση 70%'}</p>`;
+  c.innerHTML=`<p class="gs-q">Αποτέλεσμα: ${pass} / ${total} (${pct}%)</p><p class="gs-score ${ok?'pass':'fail'}">${ok?'Πέρασες — στόχος 70%':'Ακόμα λίγο — στόχος 70%'}</p><p class="gs-note" id="gsEncourage"></p>`;
+  import('./app/exams/encouragement.mjs').then(m=>{const e=c.querySelector('#gsEncourage');if(e)e.textContent=m.band(pct).text}).catch(()=>{});
   const again=document.createElement('button');again.type='button';again.className='b-btn ghost';again.textContent='Ξανά';again.onclick=()=>{st.i=0;st.results=[];step();};
   c.append(again);root.append(c);
   if(opts.onComplete)opts.onComplete(ok,pct);

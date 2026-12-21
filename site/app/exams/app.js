@@ -512,6 +512,8 @@ window.addEventListener('ekab:cloud-applied',()=>{state=saved();updateMetrics();
    const results=await grade(items);let ok=0,correct=0;const busy=[];
    results.forEach((r,i)=>{if(r&&r.ok&&['correct','partial','incorrect'].includes(r.verdict)){apply(items[i].questionId,r.verdict);gradedFeedback.set(items[i].questionId,r);ok++;if(r.verdict==='correct')correct++}else if(r&&r.code==='all_ai_limits')busy.push(items[i])});
    save();updateMetrics();
+   const scoredTotal=bank.filter(q=>!q.supplementary&&q.answerStatus==='reviewed_educational'&&pool.includes(q)).length;let cc=0,pp=0;gradedFeedback.forEach((r,id)=>{if(pool.some(q=>q.id===id)){if(r.verdict==='correct')cc++;else if(r.verdict==='partial')pp++}});
+   import('./encouragement.mjs').then(m=>{const r=m.eoppepMock(cc,pp,scoredTotal);let box=document.getElementById('eoppepMockResult');if(!box){box=document.createElement('p');box.id='eoppepMockResult';box.className='b-opt-help';note.after(box)}box.textContent=r.text}).catch(()=>{});
    if(busy.length)ai.queue.add({id:'eoppep-'+Date.now(),section:'eoppep',items:busy});
    note.textContent='Αξιολογήθηκαν '+ok+' απαντήσεις · σωστές '+correct+'.'+(busy.length?' Οι '+busy.length+' περιμένουν: θα αξιολογηθούν αυτόματα μόλις ελευθερωθεί η υπηρεσία.':'')+' Η αξιολόγηση κάθε ερώτησης φαίνεται όταν την ξανανοίξεις.';
   }catch(err){

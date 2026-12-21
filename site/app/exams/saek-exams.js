@@ -251,6 +251,7 @@ async function finalize(){
  updateSetup();openView('examResults');
  const note=$('examResultsNote')||(()=>{const p=document.createElement('p');p.id='examResultsNote';p.className='b-opt-help';$('examResultsStats').after(p);return p})();
  note.textContent=graded.queued?(graded.reason==='login'?'Συνδέσου στον λογαριασμό σου για να αξιολογηθούν οι '+graded.queued+' απαντήσεις ανάπτυξης. Έμειναν σε αναμονή.':'Οι '+graded.queued+' απαντήσεις ανάπτυξης περιμένουν αξιολόγηση: θα γίνει αυτόματα μόλις ελευθερωθεί η υπηρεσία.'):'';
+ if(run.answered&&!graded.queued){import('./encouragement.mjs').then(m=>{const b=m.band(Math.round(((run.correct+0.5*run.partial)/Math.max(1,run.count))*100));const p=document.createElement('p');p.className='b-opt-help';p.textContent=b.text;note.after(p)}).catch(()=>{})}
 }
 window.addEventListener('ekab:cloud-applied',()=>{
   try{

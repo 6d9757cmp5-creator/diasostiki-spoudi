@@ -84,3 +84,10 @@ test('checks staged and untracked paths, and also the policy from the actual bas
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+ test('permits only the approved root AGENTS.md governance exception', () => {
+  const approved = { ...policy, rootFiles: { ...policy.rootFiles, 'AGENTS.md': 'Repository-wide agent privacy governance' } };
+  assert.deepEqual(check([...baseline, 'AGENTS.md'], approved), []);
+  const expanded = { ...approved, rootFiles: { ...approved.rootFiles, 'OTHER.md': 'Unapproved additional root governance file' } };
+  assert.ok(check([...baseline, 'AGENTS.md', 'OTHER.md'], expanded).some(issue => issue.includes('do not enlarge the allowlist')));
+});

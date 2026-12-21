@@ -1,7 +1,17 @@
 {
   "version": 1,
   "transitionDay": "2026-12-18",
-  "queue": [],
+  "queue": [
+    {
+      "key": "enimerosi:fsa-apergia-farmakeia-attiki-2026",
+      "topic": "enimerosi",
+      "kind": "enimerosi",
+      "refId": "fsa-apergia-farmakeia-attiki-2026",
+      "day": "2026-12-20",
+      "priority": 2,
+      "enqueuedAt": "2026-12-21T10:33:42.766Z"
+    }
+  ],
   "sent": [
     {
       "key": "enimerosi:ekab-be-safe-2026",

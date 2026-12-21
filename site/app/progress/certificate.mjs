@@ -35,24 +35,27 @@ export async function mountCertificates(root, dataUrl) {
   nameRow.append(label, input, el('p', 'ct-note', 'Το όνομα μένει μόνο σε αυτή τη συσκευή.'));
   root.append(nameRow);
 
-  if (!passed.length) {
-    root.append(el('p', 'ct-empty', 'Δεν έχεις ακόμη βεβαίωση. Όταν περάσεις την εξέταση ενός επιπέδου με 70% και πάνω, θα εμφανιστεί εδώ.'));
+  const sample = !passed.length;
+  if (sample) {
+    root.append(el('p', 'ct-empty', 'Δεν έχεις ακόμη βεβαίωση. Όταν περάσεις την εξέταση ενός επιπέδου με 70% και πάνω, θα εμφανιστεί εδώ. Από κάτω βλέπεις ένα δείγμα για να δεις πώς θα είναι.'));
     const a = el('a', 'b-btn', 'Πήγαινε στο Διεθνές πρότυπο'); a.href = 'global-standard.html'; root.append(a);
-    return;
   }
+  const shown = sample ? ['1'] : passed;
   const stage = el('div', 'ct-list'); root.append(stage);
   const paint = () => {
     stage.replaceChildren();
-    for (const k of passed) {
+    for (const k of shown) {
       const t = certificateText({ kind: k === 'final' ? 'final' : 'level', title: title(k), name: input.value });
       const sec = el('section', 'ct-item' + (k === 'final' ? ' is-final' : '')); sec.dataset.k = k;
       const cert = el('div', 'ct-cert'); cert.setAttribute('role', 'img'); cert.setAttribute('aria-label', t.head + ' για ' + t.who);
       const img = el('img'); img.src = 'media/icon.svg'; img.alt = ''; img.className = 'ct-emblem';
       cert.append(img, el('div', 'ct-brand', 'Διασωστική Σπουδή'), el('div', 'ct-head', t.head), el('div', 'ct-cert-sub', 'Βεβαιώνεται ότι'),
         el('div', 'ct-who', t.who), el('div', 'ct-line', t.line), el('div', 'ct-date', today));
+      const heading = (sample ? 'Δείγμα · ' : '') + (k === 'final' ? 'Τελική εξέταση' : 'Επίπεδο ' + (/^\d+$/.test(k) ? k : '· ' + title(k)));
+      if (sample) { sec.append(el('h2', '', heading), cert); stage.append(sec); continue; }
       const btn = el('button', 'b-btn', 'Αποθήκευση ως PDF'); btn.type = 'button';
       btn.addEventListener('click', () => { document.body.dataset.printing = k; stage.dataset.only = k; window.print(); });
-      sec.append(el('h2', '', k === 'final' ? 'Τελική εξέταση' : 'Επίπεδο ' + (/^\d+$/.test(k) ? k : '· ' + title(k))), cert, btn);
+      sec.append(el('h2', '', heading), cert, btn);
       stage.append(sec);
     }
   };

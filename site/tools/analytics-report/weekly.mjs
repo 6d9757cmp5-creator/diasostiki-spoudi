@@ -11,6 +11,7 @@
 import {readFileSync,existsSync} from 'node:fs';
 import {createSign} from 'node:crypto';
 import {assetInputUrl} from '../ci/asset-layout.mjs';
+import {aggregateUsage,usageMarkdown,usageMetrics} from './usage.mjs';
 import {REPORT_REPO,postToReports} from '../../workers/answer-grader/src/report-repo.mjs';
 
 export const DIMENSIONS=[['q_id','Ερώτηση'],['verdict','Αποτέλεσμα'],['source','Πηγή'],['exam_type','Τύπος εξέτασης'],
@@ -70,8 +71,9 @@ const pct=x=>Math.round(x*100)+'%';
 const SOURCE={exam_sim:'Προσομοίωση',eoppep_theory:'Θεωρία ΕΟΠΠΕΠ',saek_test:'Τεστ ΣΑΕΚ'};
 const REASON={exam:'εξέταση κοντά','due-cards':'κάρτες για επανάληψη','due-review':'επανάληψη ΕΟΠΠΕΠ','historical-errors':'επαναλαμβανόμενα λάθη',resume:'συνέχεια μαθήματος'};
 
-export function markdown({from,to,hard,exams,pages,home,labs,lessons},texts=new Map()){
+export function markdown({from,to,hard,exams,pages,home,labs,lessons,usage},texts=new Map()){
  const out=[`Περίοδος ${from} έως ${to}. Ανώνυμα, μόνο από όσους δέχτηκαν τα στατιστικά.`,''];
+ out.push(...usageMarkdown(usage));
  out.push('## Οι πιο δύσκολες ερωτήσεις','',hard.length?'| Λάθος | Απαντήσεις | Πού | Ερώτηση |\n|---|---|---|---|\n'+hard.map(h=>`| ${pct(h.rate)} | ${h.n} | ${reportField(Object.hasOwn(SOURCE,h.source)?SOURCE[h.source]:h.source)} | ${reportField(texts.get(h.q)||h.q)} (\`${reportField(h.q)}\`) |`).join('\n'):'Λίγα δεδομένα ακόμη (χρειάζονται τουλάχιστον 5 απαντήσεις ανά ερώτηση).','');
  out.push('## Τεστ','',exams.length?exams.map(e=>`- ${reportField(e.type)}: ${e.n} τεστ, μέσος βαθμός ${e.avg.toFixed(1)}/20, πέρασαν ${pct(e.pass)}`).join('\n'):'Κανένα ολοκληρωμένο τεστ.','');
  out.push('## Σελίδες όπου μένουν λίγο','',pages.length?pages.map(p=>`- ${reportField(p.path)}: ${p.views} προβολές, ${Math.round(p.secs)} δευτ. ανά προβολή`).join('\n'):'—','');
@@ -91,25 +93,32 @@ async function main(){
  try{await ensureCustom(prop,tok)}catch(e){console.log('Custom dimensions not created (%s). Give the service account the Editor role, or add them by hand.',statusLabel(e?.status))}
  const run=body=>api(`https://analyticsdata.googleapis.com/v1beta/properties/${prop}:runReport`,tok,{dateRanges:[{startDate:'7daysAgo',endDate:'yesterday'}],...body}).catch(e=>{console.log('Report request skipped: %s',statusLabel(e?.status));return {}});
  const ev=(name,dims,metrics,extra={})=>run({dimensions:dims.map(n=>({name:n})),metrics:metrics.map(n=>({name:n})),dimensionFilter:eventIs(name),limit:10000,...extra}).then(rows);
- const [q,ex,pg,hm,lb,ls]=await Promise.all([
+ const [q,ex,pg,hm,lb,ls,usage]=await Promise.all([
   ev('question_result',['customEvent:q_id','customEvent:verdict','customEvent:source'],['eventCount']),
   ev('exam_finish',['customEvent:exam_type'],['eventCount','customEvent:grade','customEvent:passed']),
   run({dimensions:[{name:'pagePath'}],metrics:[{name:'screenPageViews'},{name:'userEngagementDuration'}],limit:200}).then(rows),
   ev('home_focus',['customEvent:reason'],['eventCount']),
   ev('lab_check',['customEvent:lab_id'],['eventCount','customEvent:score']),
-  ev('lesson_read',['customEvent:course'],['eventCount'])
+  ev('lesson_read',['customEvent:course'],['eventCount']),
+  run({metrics:usageMetrics}).then(aggregateUsage)
  ]);
  const day=d=>d.toISOString().slice(0,10),now=new Date();
- const data={from:day(new Date(now-7*864e5)),to:day(new Date(now-864e5)),hard:hardest(q),
+ const data={from:day(new Date(now-7*864e5)),to:day(new Date(now-864e5)),hard:hardest(q),usage,
   exams:ex.map(r=>({type:r.d[0],n:r.m[0],avg:r.m[0]?r.m[1]/r.m[0]:0,pass:r.m[0]?r.m[2]/r.m[0]:0})),
   pages:pg.filter(r=>r.m[0]>=10).map(r=>({path:r.d[0],views:r.m[0],secs:r.m[1]/r.m[0]})).sort((a,b)=>a.secs-b.secs).slice(0,10),
   home:hm.map(r=>({reason:r.d[0],n:r.m[0]})).sort((a,b)=>b.n-a.n),
   labs:lb.filter(r=>r.m[0]>=3).map(r=>({lab:r.d[0],n:r.m[0],avg:r.m[1]/r.m[0]})).sort((a,b)=>a.avg-b.avg).slice(0,10),
   lessons:ls.map(r=>({course:r.d[0],n:r.m[0]})).sort((a,b)=>b.n-a.n)};
  const text=markdown(data,questionText());
- if(dry||!gh){process.stdout.write(text+'\n');return}
+ if(dry){process.stdout.write(text+'\n');return}
+ if(!gh)throw new Error('Missing private report configuration');
  if(!/^[a-z0-9][a-z0-9-]*\/[a-z0-9_.-]+$/i.test(repo))throw new Error('Invalid reports repository');
- const r=await postToReports(repo,'/issues',gh,{title:'Εβδομαδιαία αναφορά μελέτης '+data.to,body:text,labels:['αναφορά μελέτης']});
+ // Never publish even aggregated reports if visibility or the stable target changes.
+ const metadata=await fetch('https://api.github.com/repos/'+REPORT_REPO,{redirect:'error',headers:{Authorization:'Bearer '+gh,Accept:'application/vnd.github+json','User-Agent':'Diasostiki-Study-Report'}});
+ if(!metadata.ok)throw new Error('Private report target unavailable');
+ const target=await metadata.json();
+ if(target.id!==1482271400||target.private!==true||target.full_name!==REPORT_REPO)throw new Error('Unexpected reports repository');
+ const r=await postToReports(REPORT_REPO,'/issues',gh,{title:'Εβδομαδιαία αναφορά μελέτης '+data.to,body:text,labels:['αναφορά μελέτης']});
  if(!r.ok)throw new Error('GitHub issue failed: '+statusLabel(r.status));
  const issue=(await r.json()).number;
  if(!Number.isSafeInteger(issue)||issue<1)throw new Error('Missing issue number');

@@ -20,6 +20,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - run: node --test site/tools/analytics-report/usage.test.mjs
       - run: node site/tools/analytics-report/weekly.test.mjs
       - name: Report
         env:

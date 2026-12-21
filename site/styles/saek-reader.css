@@ -1,0 +1,19 @@
+/* U2 · ΣΑΕΚ μαθήματα: διάταξη σελίδας ανάγνωσης όπως στο εγκεκριμένο δείγμα (R4-03) */
+@media (min-width:1200px){
+ html.b-legacy body main.reader-main.ls-wide section.panel{margin:0 0 6px 198px!important;max-width:none!important;width:auto!important;padding:0!important}
+ html.b-legacy body main.reader-main.ls-wide .reader-chapters>.reader-fold>summary{padding:6px 0 10px!important}
+ html.b-legacy body main.reader-main .ls-outline button{background:transparent!important;border-radius:0!important;box-shadow:none!important;padding:8px 12px!important;line-height:1.35}
+ html.b-legacy body main.reader-main .ls-outline button[aria-current=true]{box-shadow:inset 2px 0 0 var(--accent)!important}
+ html.b-legacy body main.reader-main .ls-bar,html.b-legacy body main.reader-main .ls-aside-tabs{margin-bottom:6px}
+ html.b-legacy body main.reader-main .ls-bar button,html.b-legacy body main.reader-main .ls-aside-tabs button{font-size:14px;padding:6px 14px;box-shadow:none!important}
+}
+html.b-legacy body main.reader-main .b-page-title{font-size:26px;line-height:1.25}
+html.b-legacy body main.reader-main .ls-tools button{background:transparent!important;box-shadow:none!important}
+html.b-legacy body main.reader-main .ecg-lesson-links{background:var(--raise)!important;border:1px solid var(--line)!important}
+html.b-legacy body main.reader-main .ecg-lesson-links .ecg-lesson-links-title{color:var(--ink)!important}
+/* κινητό και στενή οθόνη: το βίντεο δεν σπρώχνει το κείμενο, μπαίνει μετά την ύλη και πριν τις ενέργειες */
+@media (max-width:1199px){
+ html.b-legacy body main.reader-main .reader-fold[open]>.body{display:flex;flex-direction:column}
+ html.b-legacy body main.reader-main .reader-fold[open]>.body>figure.b-lesson-video{order:40}
+ html.b-legacy body main.reader-main .reader-fold[open]>.body>.reader-actions{order:60}
+}

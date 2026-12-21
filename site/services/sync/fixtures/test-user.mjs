@@ -1,7 +1,8 @@
 /**
  * Test user (step 0.2): one fictional learner used by every later step that must prove "no progress lost".
  * Finished chapter (course 05 / 3), half-finished chapter (course 06 / 1: last position saved, not marked read),
- * question answers with repeats and reader notes, activity time, a PDF position, a SAEK exam history, a study plan,
+ * question answers with repeats and reader notes, a paragraph note with a return link, seminar progress,
+ * activity time, a PDF position, a SAEK exam history, a study plan,
  * a pending offline write and two devices' conflicting entries. All data is synthetic.
  */
 export const TEST_USER_ID='test-user-0001';
@@ -22,7 +23,12 @@ export const STORAGE=Object.freeze({
   'EOP-A-001':{seen:3,weak:1,selfCorrect:2,selfAttempts:3,streak:2,draft:'',reviewHistory:[1766000000000,1766100000000],nextReviewAt:1766500000000,readerNotes:'Σημείωση δοκιμαστικού χρήστη.'},
   'EOP-B-010':{seen:1,weak:1,selfCorrect:0,selfAttempts:1,streak:0,draft:'μισή απάντηση',sosNotes:'Επανάληψη την Παρασκευή.'}
  }),
- 'ekab.saek.exams.v1':JSON.stringify({history:{'SAEK-001':{a:2,c:1}},runs:[]})
+ 'ekab.saek.exams.v1':JSON.stringify({history:{'SAEK-001':{a:2,c:1}},runs:[]}),
+ 'ekab.personal-notes.v1':JSON.stringify({['a'.repeat(32)]:{
+  title:'Δοκιμαστική σημείωση',body:'Έλεγχος επιστροφής στο κεφάλαιο.',section:'saek',
+  context:'Συνθετικό παράδειγμα',href:'saek-course-06.html#lesson-1',updatedAt:1766160000000
+ }}),
+ 'ekab.seminar-prep.local.v1':JSON.stringify({bls:{studied:[0],right:[1],qNotes:{0:'Δοκιμαστική επανάληψη.'}}})
 });
 /** Two devices wrote the same key while apart: the merge must keep both devices' learning. */
 export const CONFLICT={key:'t:'+DEVICE_A+':saek:study',a:{v:1800,clock:{[DEVICE_A]:3},at:1766200000000,writer:DEVICE_A},b:{v:2400,clock:{[DEVICE_B]:2},at:1766300000000,writer:DEVICE_B}};

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updatedAt": "2026-12-20",
+  "updatedAt": "2026-12-21",
   "description": "Ειδησεογραφική στήλη: μόνο ειδήσεις από επίσημες πηγές Ελλάδας και διεθνείς οργανισμούς. Όχι καθημερινή ύλη.",
   "topics": [
     "ΚΑΡΠΑ/ΑΕΑ",
@@ -95,6 +95,117 @@
   ],
   "posts": [
     {
+      "id": "fsa-apergia-farmakeia-attiki-2026",
+      "topic": "Φάρμακα",
+      "kind": "event",
+      "title": "Αττική: κλειστά σήμερα τα φαρμακεία λόγω 24ωρης απεργίας, ανοιχτά μόνο τα εφημερεύοντα",
+      "text": "Ο {source} ανακοίνωσε 24ωρη απεργία για σήμερα Δευτέρα 21 Δεκεμβρίου, με όλα τα φαρμακεία της δύναμής του, και τα διευρυμένα, κλειστά. Οι πολίτες εξυπηρετούνται μόνο από τα εφημερεύοντα φαρμακεία. Η κινητοποίηση αφορά τη διάταξη για διαδικτυακή διάθεση μη συνταγογραφούμενων φαρμάκων.",
+      "publishedAt": "2026-12-20",
+      "eventStart": "2026-12-21",
+      "eventEnd": "2026-12-21",
+      "expiresAt": "2026-12-21",
+      "source": {
+        "name": "Φαρμακευτικός Σύλλογος Αττικής",
+        "url": "https://fsa.gr/%ce%b1%cf%80%ce%b5%cf%81%ce%b3%ce%b9%ce%b1-%cf%84%cf%89%ce%bd-%cf%86%ce%b1%cf%81%ce%bc%ce%b1%ce%ba%ce%b5%ce%b9%cf%89%ce%bd-21-12-2026-%ce%ba%ce%b1%ce%b9-%cf%84%ce%b1-%ce%b4%ce%b9%ce%b5%cf%85%cf%81/"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://fsa.gr/%ce%b1%cf%80%ce%b5%cf%81%ce%b3%ce%b9%ce%b1-%cf%84%cf%89%ce%bd-%cf%86%ce%b1%cf%81%ce%bc%ce%b1%ce%ba%ce%b5%ce%b9%cf%89%ce%bd-21-12-2026-%ce%ba%ce%b1%ce%b9-%cf%84%ce%b1-%ce%b4%ce%b9%ce%b5%cf%85%cf%81/"
+      },
+      "detail": {
+        "label": "Σήμερα, 21 Δεκεμβρίου",
+        "value": "24ωρη απεργία · μόνο εφημερεύοντα (διημερεύοντα/διανυκτερεύοντα)"
+      },
+      "importance": "high",
+      "telegram": true,
+      "image": {
+        "url": "content/enimerosi/images/fsa-apergia-farmakeia-attiki-2026.png",
+        "alt": "Διάγραμμα: Αττική: απεργία φαρμακείων. 24ωρη απεργία Δευτέρα 21/12; μόνο εφημερεύοντα ανοιχτά φαρμακεία",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: Φαρμακευτικός Σύλλογος Αττικής"
+      }
+    },
+    {
+      "id": "who-mers-kina-2026",
+      "topic": "Επιδημίες / λοιμώξεις",
+      "kind": "news",
+      "title": "ΠΟΥ: 3 κρούσματα MERS με 1 θάνατο στο Ουρούμτσι, χωρίς γνωστή πηγή",
+      "text": "Η Κίνα κοινοποίησε στις 18 Δεκεμβρίου 2026 στον ΠΟΥ τρία εργαστηριακά επιβεβαιωμένα κρούσματα MERS-CoV με έναν θάνατο στο Ουρούμτσι, ανακοίνωσε ο {source}. Και τα τρία άτομα ήταν άνω των 50 ετών με υποκείμενα νοσήματα, χωρίς ταξίδι ή επαφή με καμήλες· εντοπίστηκαν 367 επαφές, χωρίς δευτερογενή κρούσματα έως τώρα.",
+      "publishedAt": "2026-12-20",
+      "source": {
+        "name": "ΠΟΥ",
+        "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON638"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON638"
+      },
+      "detail": {
+        "label": "DON638 · κοινοποίηση 18 Δεκεμβρίου",
+        "value": "3 κρούσματα · 1 θάνατος · 367 επαφές · κίνδυνος υπό επανεκτίμηση"
+      },
+      "importance": "normal",
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/who-mers-kina-2026.png",
+        "alt": "Διάγραμμα: MERS στο Ουρούμτσι, Κίνα. 3 επιβεβαιωμένα κρούσματα; 1 θάνατος; 367 επαφές εντοπίστηκαν",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΠΟΥ"
+      }
+    },
+    {
+      "id": "who-ebola-kongo-tedros-2026",
+      "topic": "Επιδημίες / λοιμώξεις",
+      "kind": "news",
+      "title": "ΠΟΥ: 13.566 κρούσματα Έμπολα στη ΛΔ Κονγκό, νέο κέντρο δοκιμής εμβολίου στο Ιτούρι",
+      "text": "Έως τις 18 Δεκεμβρίου η ΛΔ Κονγκό είχε αναφέρει 13.566 επιβεβαιωμένα κρούσματα Έμπολα και 6.800 θανάτους, ανακοίνωσε ο {source} στις 20 Δεκεμβρίου. Ο Γενικός Διευθυντής επισκέφθηκε Μπούνια και Μπένι και άνοιξε το πέμπτο κέντρο της δοκιμής εμβολίου Tumaini στο Ιτούρι, ζητώντας ανθρωπιστικές εκεχειρίες τουλάχιστον έξι μηνών.",
+      "publishedAt": "2026-12-20",
+      "source": {
+        "name": "ΠΟΥ",
+        "url": "https://www.who.int/news/item/20-12-2026-who-chief-concludes-dr-congo-visit-with-urgent-appeal-for-peace-to-stop-ebola"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.who.int/news/item/20-12-2026-who-chief-concludes-dr-congo-visit-with-urgent-appeal-for-peace-to-stop-ebola"
+      },
+      "detail": {
+        "label": "Στοιχεία έως 18 Δεκεμβρίου",
+        "value": "13.566 κρούσματα · 6.800 θάνατοι · 5ο κέντρο Tumaini στο Ρουαμπάρα"
+      },
+      "importance": "normal",
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/who-ebola-kongo-tedros-2026.png",
+        "alt": "Διάγραμμα: Έμπολα στη ΛΔ Κονγκό. 13.566 επιβεβαιωμένα κρούσματα; 6.800 θάνατοι; 5ο κέντρο δοκιμής Tumaini",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΠΟΥ"
+      }
+    },
+    {
+      "id": "who-nipah-india-2026",
+      "topic": "Επιδημίες / λοιμώξεις",
+      "kind": "news",
+      "title": "ΠΟΥ: 7 κρούσματα Nipah με 5 θανάτους πρώτη φορά στην Τελαγκάνα της Ινδίας",
+      "text": "Επτά επιβεβαιωμένα κρούσματα Nipah, με πέντε θανάτους, καταγράφηκαν έως τις 16 Δεκεμβρίου 2026 στην Τελαγκάνα, πρώτη φορά στην πολιτεία, ανακοίνωσε ο {source} στις 19 Δεκεμβρίου. Όλοι ενήλικες, κυρίως με νευρολογικά συμπτώματα· διερευνάται κοινή έκθεση σε ποτό από χυμό φοίνικα. Ο παγκόσμιος κίνδυνος εκτιμάται χαμηλός.",
+      "publishedAt": "2026-12-19",
+      "source": {
+        "name": "ΠΟΥ",
+        "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON634"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON634"
+      },
+      "detail": {
+        "label": "DON634 · 19 Δεκεμβρίου",
+        "value": "7 κρούσματα · 5 θάνατοι · παγκόσμιος κίνδυνος χαμηλός"
+      },
+      "importance": "normal",
+      "telegram": false,
+      "image": {
+        "url": "https://cdn.who.int/media/images/default-source/products/disease-outbreak-news/nipah-virus-infection_india_map.png?sfvrsn=4db455a7_3",
+        "alt": "Χάρτης του ΠΟΥ με τις περιοχές της Ινδίας όπου αναφέρθηκαν κρούσματα ιού Nipah έως τις 16 Δεκεμβρίου 2026.",
+        "caption": "Χάρτης κρουσμάτων Nipah στην Ινδία. Χάρτης: ΠΟΥ · Πηγή: ΠΟΥ"
+      }
+    },
+    {
       "id": "ema-bexsero-6evdomades-2026",
       "topic": "Φάρμακα",
       "kind": "drug",
@@ -144,278 +255,8 @@
       "telegram": false,
       "image": {
         "url": "content/enimerosi/images/ecdc-ilara-oktovrios-2026.png",
-        "alt": "Διάγραμμα: Ιλαρά ΕΕ/ΕΟΧ — Οκτώβριος 2026. 2.441 κρούσματα σε 12 μήνες; 72,8% ανεμβολίαστοι (γνωστή κατάσταση); Ιταλία 30; Βουλγαρία 15; Πορτογαλία 9; Σύνολο Οκτ",
-        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ECDC"
-      }
-    },
-    {
-      "id": "nikaia-rentis-apinidotes-athlitika-2026",
-      "topic": "Απινίδωση",
-      "kind": "news",
-      "title": "Απινιδωτές σε όλους τους αθλητικούς χώρους του Δήμου Νίκαιας–Ρέντη",
-      "text": "Ο Δήμος Νίκαιας–Αγίου Ιωάννη Ρέντη εξόπλισε με απινιδωτές όλους τους δημοτικούς αθλητικούς χώρους, όπου καθημερινά αθλούνται παιδιά, νέοι και ενήλικες. Ο Δήμος υπενθυμίζει ότι σε ανακοπή μετρούν η άμεση κλήση έκτακτης ανάγκης, η ΚΑΡΠΑ και η έγκαιρη χρήση απινιδωτή.",
-      "publishedAt": "2026-12-17",
-      "source": {
-        "name": "Δήμος Νίκαιας–Αγίου Ιωάννη Ρέντη",
-        "url": "https://nikaia-rentis.gov.gr/apinidotes-se-olous-tous-athlitikous-xorous-dimou-nikaias-agiou-ioanni-renti/"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://nikaia-rentis.gov.gr/apinidotes-se-olous-tous-athlitikous-xorous-dimou-nikaias-agiou-ioanni-renti/"
-      },
-      "detail": {
-        "label": "Αθλητικοί χώροι Δήμου",
-        "value": "Όλοι οι δημοτικοί αθλητικοί χώροι με απινιδωτή"
-      },
-      "importance": "normal",
-      "telegram": false,
-      "image": {
-        "url": "content/enimerosi/images/nikaia-rentis-apinidotes-athlitika-2026.png",
-        "alt": "Διάγραμμα: Απινιδωτές σε αθλητικούς χώρους. 1 άμεση κλήση έκτακτης ανάγκης; 2 ΚΑΡΠΑ; 3 έγκαιρη χρήση απινιδωτή",
-        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: Δήμος Νίκαιας–Ρέντη"
-      }
-    },
-    {
-      "id": "who-score-2026",
-      "topic": "Δημόσια υγεία",
-      "kind": "news",
-      "title": "ΠΟΥ: βελτιώθηκαν τα συστήματα δεδομένων υγείας, αλλά μόνο 5% των χωρών τα αξιοποιεί βιώσιμα",
-      "text": "Η δεύτερη αξιολόγηση SCORE του ΠΟΥ σε 145 χώρες έδειξε άνοδο της καταγραφής γεννήσεων, θανάτων και αιτιών θανάτου από 54% το 2020 σε 74% το 2025, ανακοίνωσε ο {source} στις 17 Δεκεμβρίου. Μόνο 5% των χωρών αξιοποιεί βιώσιμα τα δεδομένα για πολιτική και μόνο 23% έχει πλήρη ηλεκτρονικά αρχεία σε πρωτοβάθμια φροντίδα και νοσοκομεία.",
-      "publishedAt": "2026-12-17",
-      "source": {
-        "name": "ΠΟΥ",
-        "url": "https://www.who.int/news/item/17-12-2026-who-global-assessment-reveals-stronger-health-information-systems"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://www.who.int/news/item/17-12-2026-who-global-assessment-reveals-stronger-health-information-systems"
-      },
-      "detail": {
-        "label": "145 χώρες · 2020–2025",
-        "value": "Καταγραφή 54%→74% · βιώσιμη χρήση δεδομένων 5%"
-      },
-      "importance": "normal",
-      "telegram": false,
-      "image": {
-        "url": "content/enimerosi/images/who-score-2026.png",
-        "alt": "Διάγραμμα: SCORE ΠΟΥ: δεδομένα υγείας. 145 χώρες αξιολογήθηκαν; 5% βιώσιμη αξιοποίηση δεδομένων; 23% πλήρη ηλεκτρονικά αρχεία; Καταγραφή 2020 54%; Καταγραφή 202",
-        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΠΟΥ"
-      }
-    },
-    {
-      "id": "ema-lamas-ektelestiki-2026",
-      "topic": "Φάρμακα",
-      "kind": "news",
-      "title": "EMA: η María Lamas ορίστηκε νέα Εκτελεστική Διευθύντρια",
-      "text": "Το Διοικητικό Συμβούλιο του EMA όρισε στις 16 Δεκεμβρίου 2026 τη Dr María Lamas, διευθύντρια του ισπανικού AEMPS από το 2018, νέα Εκτελεστική Διευθύντρια, σύμφωνα με τον {source}. Ο διορισμός ολοκληρώνεται μετά από δήλωση στην επιτροπή SANT τον Ιανουάριο 2027· διαδέχεται την Emer Cooke (θητεία έως 30 Απριλίου 2027).",
-      "publishedAt": "2026-12-16",
-      "source": {
-        "name": "EMA",
-        "url": "https://www.ema.europa.eu/en/news/maria-lamas-nominated-new-executive-director-ema"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://www.ema.europa.eu/en/news/maria-lamas-nominated-new-executive-director-ema"
-      },
-      "detail": {
-        "label": "Ορισμός 16 Δεκεμβρίου",
-        "value": "Δήλωση SANT Ιανουάριο 2027 · διαδοχή Emer Cooke"
-      },
-      "importance": "normal",
-      "telegram": false,
-      "image": {
-        "url": "content/enimerosi/images/ema-lamas-ektelestiki-2026.png",
-        "alt": "Διάγραμμα: EMA: νέα Εκτελεστική Διευθύντρια. 16/12/2026 ορισμός από Δ.Σ.; Ιαν. 2027 δήλωση στην επιτροπή SANT; 30/4/2027 λήξη θητείας Emer Cooke",
-        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: EMA"
-      }
-    },
-    {
-      "id": "ecdc-hai-meth-2023",
-      "topic": "ΕΣΥ / νοσοκομεία",
-      "kind": "news",
-      "title": "ECDC: 1 στους 13 ασθενείς ΜΕΘ με νοσοκομειακή λοίμωξη το 2023",
-      "text": "Το 2023, 8.056 ασθενείς (7,4%) που νοσηλεύτηκαν πάνω από 2 ημέρες σε ΜΕΘ στην Ευρώπη εμφάνισαν τουλάχιστον μία νοσοκομειακή λοίμωξη (πνευμονία 4%, βακτηριαιμία 3%, ουρολοίμωξη 2%), σύμφωνα με το {source}. Το 62% των πνευμονιών σχετιζόταν με διασωλήνωση· αντοχή στις καρβαπενέμες: Klebsiella 19%, P. aeruginosa 25%, A. baumannii 77%.",
-      "publishedAt": "2026-12-16",
-      "source": {
-        "name": "ECDC",
-        "url": "https://www.ecdc.europa.eu/en/publications-data/healthcare-associated-infections-acquired-intensive-care-units-annual-2"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://www.ecdc.europa.eu/en/publications-data/healthcare-associated-infections-acquired-intensive-care-units-annual-2"
-      },
-      "detail": {
-        "label": "Δεδομένα 2023",
-        "value": "7,4% (8.056) · MRSA 12% · A. baumannii 77% καρβαπενέμη"
-      },
-      "importance": "normal",
-      "telegram": false,
-      "image": {
-        "url": "content/enimerosi/images/ecdc-hai-meth-2023.png",
-        "alt": "Διάγραμμα: Νοσοκομειακές λοιμώξεις σε ΜΕΘ 2023. 8.056 ασθενείς (7,4%); 62% πνευμονίες με διασωλήνωση; Πνευμονία 4%; Βακτηριαιμία 3%; Ουρολοίμωξη 2%",
-        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ECDC"
-      }
-    },
-    {
-      "id": "who-phi-2025-2026",
-      "topic": "Δημόσια υγεία",
-      "kind": "news",
-      "title": "ΠΟΥ: 401 οξέα συμβάντα δημόσιας υγείας αναφέρθηκαν το 2025",
-      "text": "Το 2025 αναφέρθηκαν στον ΠΟΥ 401 οξέα συμβάντα δημόσιας υγείας βάσει των Διεθνών Υγειονομικών Κανονισμών, εκ των οποίων σχεδόν 80% λοιμώδη, ανακοίνωσε ο {source} στις 15 Δεκεμβρίου. Εξετάστηκαν περίπου 4,2 εκατ. ακατέργαστα σήματα και δημοσιεύθηκαν 40 αναφορές Disease Outbreak News και 27 αναφορές έκτακτης κατάστασης.",
-      "publishedAt": "2026-12-15",
-      "source": {
-        "name": "ΠΟΥ",
-        "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON635"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON635"
-      },
-      "detail": {
-        "label": "DON635 · 15 Δεκεμβρίου",
-        "value": "401 συμβάντα · ~80% λοιμώδη · 4,2 εκατ. σήματα"
-      },
-      "importance": "normal",
-      "telegram": false,
-      "image": {
-        "url": "content/enimerosi/images/who-phi-2025-2026.png",
-        "alt": "Διάγραμμα: Οξέα συμβάντα δημόσιας υγείας 2025. 401 συμβάντα αναφέρθηκαν; ~80% λοιμώδη; 40 αναφορές DON; 27 αναφορές έκτακτης κατάστασης",
-        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΠΟΥ"
-      }
-    },
-    {
-      "id": "ema-epi-emvolia-2026",
-      "topic": "Φάρμακα",
-      "kind": "news",
-      "title": "EMA: ξεκινούν οι ηλεκτρονικές πληροφορίες προϊόντος για εμβόλια στην ΕΕ",
-      "text": "Ο EMA, οι εθνικές αρχές και η Ευρωπαϊκή Επιτροπή άνοιξαν στις 14 Δεκεμβρίου 2026 τις εθελοντικές υποβολές ηλεκτρονικών πληροφοριών προϊόντος (ePI) για κεντρικά εγκεκριμένα εμβόλια, σύμφωνα με τον {source}. Τα ePI θα συνυπάρχουν με το έντυπο φύλλο· τα ογκολογικά ακολουθούν το 2027, τα εθνικά εγκεκριμένα από το β΄ εξάμηνο 2027.",
-      "publishedAt": "2026-12-14",
-      "source": {
-        "name": "EMA",
-        "url": "https://www.ema.europa.eu/en/news/electronic-product-information-epi-goes-live-submissions-start-vaccines"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://www.ema.europa.eu/en/news/electronic-product-information-epi-goes-live-submissions-start-vaccines"
-      },
-      "detail": {
-        "label": "Έναρξη υποβολών 14 Δεκεμβρίου",
-        "value": "Εμβόλια πρώτα · ογκολογικά 2027"
-      },
-      "importance": "normal",
-      "telegram": false,
-      "image": {
-        "url": "content/enimerosi/images/ema-epi-emvolia-2026.png",
-        "alt": "Διάγραμμα: Ηλεκτρονικές πληροφορίες προϊόντος (ePI). 14/12/2026 υποβολές για εμβόλια; 2027 ογκολογικά; β΄ εξ. 2027 εθνικά εγκεκριμένα",
-        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: EMA"
-      }
-    },
-    {
-      "id": "ecdc-mpox-noemvrios-2026",
-      "topic": "Επιδημίες / λοιμώξεις",
-      "kind": "news",
-      "title": "ECDC: μείωση κρουσμάτων mpox στην ΕΕ/ΕΟΧ τον Νοέμβριο",
-      "text": "Τον Νοέμβριο 2026 αναφέρθηκαν 184 κρούσματα mpox clade I σε 15 χώρες ΕΕ/ΕΟΧ, έναντι 313 τον Οκτώβριο και 466 τον Σεπτέμβριο, σύμφωνα με το {source}. Τα κρούσματα clade II έμειναν χαμηλά (7). Στους 12 μήνες έως Νοέμβριο καταγράφηκαν 2.613 κρούσματα clade I και 545 clade II, με 2 θανάτους ανά κλάδο.",
-      "publishedAt": "2026-12-14",
-      "source": {
-        "name": "ECDC",
-        "url": "https://mpox-monthly.ecdc.europa.eu/"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://mpox-monthly.ecdc.europa.eu/"
-      },
-      "detail": {
-        "label": "Δεδομένα έως 11 Δεκεμβρίου",
-        "value": "Clade I: 184 (Νοέμβριος) · clade II: 7"
-      },
-      "importance": "normal",
-      "telegram": false,
-      "image": {
-        "url": "content/enimerosi/images/ecdc-mpox-noemvrios-2026.png",
-        "alt": "Διάγραμμα: Mpox clade I στην ΕΕ/ΕΟΧ. 2.613 clade I σε 12 μήνες; 545 clade II σε 12 μήνες; Σεπτέμβριος 466; Οκτώβριος 313; Νοέμβριος 184",
-        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ECDC"
-      }
-    },
-    {
-      "id": "ecdc-tyfoeidis-mdr-2026",
-      "topic": "Επιδημίες / λοιμώξεις",
-      "kind": "news",
-      "title": "ECDC: 311 κρούσματα ανθεκτικού τυφοειδούς πυρετού σε 7 χώρες της ΕΕ",
-      "text": "Έως τις 9 Δεκεμβρίου 2026, 7 χώρες της ΕΕ ανέφεραν 311 κρούσματα τυφοειδούς πυρετού από πολυανθεκτικό Salmonella Typhi γονότυπου 2.3.1 (142 εντός 2026), κυρίως μετά από ταξίδι στη Δυτική Αφρική, σύμφωνα με το {source}. Η τοπική μετάδοση στην ΕΕ/ΕΟΧ είναι πολύ απίθανη· πυρετός μετά από τέτοιο ταξίδι χρειάζεται άμεση ιατρική εκτίμηση.",
-      "publishedAt": "2026-12-14",
-      "source": {
-        "name": "ECDC",
-        "url": "https://www.ecdc.europa.eu/en/public-health-events"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://www.ecdc.europa.eu/en/public-health-events"
-      },
-      "detail": {
-        "label": "Αξιολόγηση 14 Δεκεμβρίου",
-        "value": "311 κρούσματα · 7 χώρες ΕΕ · γονότυπος 2.3.1"
-      },
-      "importance": "normal",
-      "telegram": false,
-      "image": {
-        "url": "content/enimerosi/images/ecdc-tyfoeidis-mdr-2026.png",
-        "alt": "Διάγραμμα: Ανθεκτικός τυφοειδής πυρετός στην ΕΕ. 311 κρούσματα συνολικά; 142 εντός 2026; 7 χώρες ΕΕ",
-        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ECDC"
-      }
-    },
-    {
-      "id": "ec-talzenna-prostatis-2026",
-      "topic": "Φάρμακα",
-      "kind": "drug",
-      "title": "ΕΕ: επέκταση του Talzenna σε μεταστατικό καρκίνο προστάτη με μεταλλάξεις HRR",
-      "text": "Η {source} ενέκρινε στις 9 Δεκεμβρίου 2026 (C(2026) 9334) την επέκταση του Talzenna (ταλαζοπαρίμπη) με ενζαλουταμίδη και ανδρογονικό αποκλεισμό σε μεταστατικό ορμονοευαίσθητο καρκίνο προστάτη με μεταλλάξεις HRR, μετά από γνώμη CHMP 12 Νοεμβρίου. Στη μελέτη TALAPRO-3 (599 ασθενείς) στα 4 έτη ζούσε χωρίς εξέλιξη το 69% έναντι 47%.",
-      "publishedAt": "2026-12-09",
-      "source": {
-        "name": "Ευρωπαϊκή Επιτροπή",
-        "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/talzenna"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/talzenna"
-      },
-      "detail": {
-        "label": "Απόφαση C(2026) 9334 · 9 Δεκεμβρίου",
-        "value": "TALAPRO-3: 69% έναντι 47% χωρίς εξέλιξη στα 4 έτη"
-      },
-      "importance": "normal",
-      "telegram": false,
-      "image": {
-        "url": "content/enimerosi/images/ec-talzenna-prostatis-2026.png",
-        "alt": "Διάγραμμα: Talzenna: επέκταση ένδειξης. 599 ασθενείς TALAPRO-3; 9/12/2026 απόφαση C(2026) 9334; Χωρίς εξέλιξη στα 4 έτη — Talzenna 69%; Χωρίς εξέλιξη στα 4 έτη ",
-        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: Ευρωπαϊκή Επιτροπή"
-      }
-    },
-    {
-      "id": "who-big-catch-up-2026",
-      "topic": "Δημόσια υγεία",
-      "kind": "news",
-      "title": "ΠΟΥ: 159 εκατ. δόσεις εμβολίων σε 21 εκατ. παιδιά με το «Big Catch-Up»",
-      "text": "Ο {source} ανακοίνωσε στις 17 Δεκεμβρίου 2026 τα τελικά αποτελέσματα του «Big Catch-Up»: σε 36 χώρες χορηγήθηκαν εκτιμώμενες 159 εκατ. δόσεις σε περίπου 21 εκατ. παιδιά που είχαν χάσει εμβόλια λόγω της πανδημίας. Η παγκόσμια κάλυψη επανήλθε σχεδόν στα προπανδημικά επίπεδα και οι θάνατοι από ιλαρά έπεσαν σε ιστορικά χαμηλό.",
-      "publishedAt": "2026-12-17",
-      "source": {
-        "name": "ΠΟΥ",
-        "url": "https://www.who.int/publications/i/item/9789240127050"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://www.who.int/publications/i/item/9789240127050"
-      },
-      "detail": {
-        "label": "Έκθεση αποτελεσμάτων · 17 Δεκεμβρίου",
-        "value": "236 εκατ. δόσεις διανεμήθηκαν · 36 χώρες · 2023–Μάρτιος 2026"
-      },
-      "importance": "normal",
-      "telegram": false,
-      "image": {
-        "url": "content/enimerosi/images/who-big-catch-up-2026.png",
-        "alt": "Διάγραμμα: Big Catch-Up: εμβολιασμοί παιδιών. 159 εκατ. δόσεις εμβολίων; 21 εκατ. παιδιά; 36 χώρες",
-        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΠΟΥ"
+        "alt": "Διάγραμμα με τον αριθμό κρουσμάτων ιλαράς ανά χώρα ΕΕ/ΕΟΧ τον Οκτώβριο 2026: Ιταλία 30, Βουλγαρία 15, Πορτογαλία 9, Γερμανία 4, λοιπές 12.",
+        "caption": "Κρούσματα ιλαράς ανά χώρα ΕΕ/ΕΟΧ, Οκτώβριος 2026. Διάγραμμα: Διασωστική Σπουδή με δεδομένα ECDC · Πηγή: ECDC"
       }
     },
     {
@@ -446,195 +287,6 @@
       }
     },
     {
-      "id": "ifrc-oukrania-cheimonas-2026",
-      "topic": "Μαζικές απώλειες",
-      "kind": "news",
-      "title": "IFRC: έλλειμμα άνω των 230 εκατ. CHF για την Ουκρανία ενόψει χειμώνα",
-      "text": "Η {source} προειδοποίησε στις 15 Δεκεμβρίου 2026 ότι ο φετινός χειμώνας στην Ουκρανία αναμένεται δυσκολότερος, με επιθέσεις σε ενέργεια, θέρμανση και ύδρευση. Η έκκληση 2026–27 υπερβαίνει τα 500 εκατ. CHF, με έλλειμμα άνω των 230 εκατ.· στηρίζονται εκκενώσεις 5.000–8.000 ανθρώπων τον μήνα και ζητείται συνέχιση της στήριξης από δωρητές.",
-      "publishedAt": "2026-12-15",
-      "source": {
-        "name": "IFRC",
-        "url": "https://www.ungeneva.org/en/news-media/press-briefing/2026/12/un-geneva-press-briefing-3"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://www.ungeneva.org/en/news-media/press-briefing/2026/12/un-geneva-press-briefing-3"
-      },
-      "detail": {
-        "label": "Ενημέρωση ΟΗΕ Γενεύης · 15 Δεκεμβρίου",
-        "value": "Έλλειμμα >230 εκατ. CHF · έκκληση >500 εκατ. CHF · εκκενώσεις 5.000–8.000/μήνα"
-      },
-      "importance": "normal",
-      "telegram": false,
-      "image": {
-        "url": "content/enimerosi/images/ifrc-oukrania-cheimonas-2026.png",
-        "alt": "Διάγραμμα: Ουκρανία: έκκληση χειμώνα 2026–27. 500+ εκατ. CHF έκκληση; 230+ εκατ. CHF έλλειμμα; 5–8 χιλ. εκκενώσεις τον μήνα",
-        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: IFRC"
-      }
-    },
-    {
-      "id": "ec-enflonsia-rsv-2026",
-      "topic": "Φάρμακα",
-      "kind": "drug",
-      "title": "Ευρωπαϊκή Επιτροπή: το Enflonsia επεκτείνεται σε παιδιά έως 24 μηνών για δεύτερη περίοδο RSV",
-      "text": "Η {source} επέκτεινε στις 9 Δεκεμβρίου 2026 την άδεια του Enflonsia (clesrovimab) για πρόληψη νόσου κατώτερου αναπνευστικού από RSV σε παιδιά έως 24 μηνών που παραμένουν ευάλωτα σε βαριά νόσο στη δεύτερη περίοδό τους, μετά από θετική γνώμη CHMP στις 12 Νοεμβρίου. Η δόση δεύτερης περιόδου είναι 210 mg.",
-      "publishedAt": "2026-12-09",
-      "source": {
-        "name": "Ευρωπαϊκή Επιτροπή",
-        "url": "https://ec.europa.eu/health/documents/community-register/2026/20261209171751/dec_171751_en.pdf"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://ec.europa.eu/health/documents/community-register/2026/20261209171751/dec_171751_en.pdf"
-      },
-      "detail": {
-        "label": "Απόφαση C(2026) 9339 · 9 Δεκεμβρίου",
-        "value": "EU/1/25/1984 · γνώμη CHMP 12 Νοεμβρίου · δόση 210 mg"
-      },
-      "importance": "normal",
-      "telegram": false,
-      "image": {
-        "url": "content/enimerosi/images/ec-enflonsia-rsv-2026.png",
-        "alt": "Διάγραμμα: Enflonsia: δεύτερη περίοδος RSV. 24 μήνες έως αυτή την ηλικία; 210 mg δόση δεύτερης περιόδου; 9/12/2026 απόφαση επέκτασης",
-        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: Ευρωπαϊκή Επιτροπή"
-      }
-    },
-    {
-      "id": "moh-psifiaki-karta-athliti-2026",
-      "topic": "Αθλητικοί τραυματισμοί",
-      "kind": "news",
-      "title": "Ψηφιακή Κάρτα Υγείας Αθλητή από το καλοκαίρι του 2027 για 452.961 αθλητές",
-      "text": "Υπεγράφη στις 16 Δεκεμβρίου 2026 η προγραμματική συμφωνία για την Ψηφιακή Κάρτα Υγείας Αθλητή, υποσύστημα του Εθνικού Φακέλου Υγείας, ανακοίνωσε το {source}. Η ετήσια κάρτα, προϋπόθεση για προπονήσεις και αγώνες 452.961 αθλητών, θα εκδίδεται ψηφιακά μέσω e-Kouros, gov.gr και gov.wallet, με εφαρμογή από το καλοκαίρι του 2027.",
-      "publishedAt": "2026-12-16",
-      "source": {
-        "name": "Υπουργείο Υγείας",
-        "url": "https://www.moh.gov.gr/articles/ministry/grafeio-typoy/press-releases/15052-ypografh-programmatikhs-symfwnias-gia-thn-anaptyksh-ths-pshfiakhs-kartas-ygeias-athlhth"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://www.moh.gov.gr/articles/ministry/grafeio-typoy/press-releases/15052-ypografh-programmatikhs-symfwnias-gia-thn-anaptyksh-ths-pshfiakhs-kartas-ygeias-athlhth"
-      },
-      "detail": {
-        "label": "Δελτίο 15052 · 16 Δεκεμβρίου",
-        "value": "452.961 αθλητές · προϋπολογισμός 1.241.200 ευρώ · εφαρμογή καλοκαίρι 2027"
-      },
-      "importance": "normal",
-      "telegram": false,
-      "image": {
-        "url": "content/enimerosi/images/moh-psifiaki-karta-athliti-2026.png",
-        "alt": "Διάγραμμα: Ψηφιακή Κάρτα Υγείας Αθλητή. 452.961 αθλητές; καλοκαίρι 2027 έναρξη εφαρμογής",
-        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: Υπουργείο Υγείας"
-      }
-    },
-    {
-      "id": "ecdc-shamonda-aimodosia-2026",
-      "topic": "Επιδημίες / λοιμώξεις",
-      "kind": "news",
-      "title": "ECDC: αντισώματα Shamonda σε αιμοδότες στη Βαυαρία, ο κίνδυνος για το κοινό μένει χαμηλός",
-      "text": "Αντισώματα του ιού Shamonda (SHAV) ανιχνεύθηκαν σε πέντε δείγματα αιμοδοτών στη Βαυαρία, όπου κυκλοφόρησε σε ζώα το καλοκαίρι του 2026, ανακοίνωσε το {source}. Δείχνει περισσότερες λοιμώξεις από το μοναδικό συμπτωματικό κρούσμα στη Γαλλία, χωρίς εστίες σοβαρής νόσου. Η εκτίμηση ECDC–EFSA μένει αμετάβλητη, με χαμηλό κίνδυνο για το κοινό.",
-      "publishedAt": "2026-12-16",
-      "source": {
-        "name": "ECDC",
-        "url": "https://www.ecdc.europa.eu/en/news-events/risk-general-population-remains-low-following-shamonda-virus-antibody-detections-blood"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://www.ecdc.europa.eu/en/news-events/risk-general-population-remains-low-following-shamonda-virus-antibody-detections-blood"
-      },
-      "detail": {
-        "label": "ECDC · 16 Δεκεμβρίου",
-        "value": "5 δείγματα αιμοδοτών Βαυαρίας · κίνδυνος χαμηλός για το κοινό"
-      },
-      "importance": "normal",
-      "telegram": false,
-      "image": {
-        "url": "content/enimerosi/images/ecdc-shamonda-aimodosia-2026.png",
-        "alt": "Διάγραμμα: Ιός Shamonda: χαμηλός κίνδυνος. 5 δείγματα αιμοδοτών; 1 συμπτωματικό κρούσμα (Γαλλία)",
-        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ECDC"
-      }
-    },
-    {
-      "id": "who-bhutan-malaria-2026",
-      "topic": "Δημόσια υγεία",
-      "kind": "news",
-      "title": "ΠΟΥ: το Μπουτάν πιστοποιήθηκε ελεύθερο ελονοσίας",
-      "text": "Ο {source} πιστοποίησε στις 16 Δεκεμβρίου 2026 το Μπουτάν ως ελεύθερο ελονοσίας, μετά από έξι δεκαετίες προσπάθειας και συνεργασίας με την Ινδία. Η πιστοποίηση δίνεται όταν αποδεικνύεται διακοπή της ενδογενούς μετάδοσης για τρία συνεχόμενα έτη· το τελευταίο ενδογενές κρούσμα ήταν τον Νοέμβριο του 2021. Είναι η 48η χώρα που πιστοποιείται.",
-      "publishedAt": "2026-12-16",
-      "source": {
-        "name": "ΠΟΥ",
-        "url": "https://www.who.int/news/item/16-12-2026-bhutan-certified-malaria-free-by-who"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://www.who.int/news/item/16-12-2026-bhutan-certified-malaria-free-by-who"
-      },
-      "detail": {
-        "label": "ΠΟΥ · 16 Δεκεμβρίου",
-        "value": "48η χώρα παγκοσμίως · τελευταίο ενδογενές κρούσμα 11/2021"
-      },
-      "importance": "normal",
-      "telegram": false,
-      "image": {
-        "url": "content/enimerosi/images/who-bhutan-malaria-2026.png",
-        "alt": "Διάγραμμα: Μπουτάν: ελεύθερο ελονοσίας. 48η χώρα που πιστοποιείται; 3 έτη χωρίς ενδογενή μετάδοση; Νοέ. 2021 τελευταίο ενδογενές κρούσμα",
-        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΠΟΥ"
-      }
-    },
-    {
-      "id": "ifrc-mali-ekklisi-2026",
-      "topic": "Μαζικές απώλειες",
-      "kind": "news",
-      "title": "IFRC: έκκληση έκτακτης ανάγκης για το Μάλι, 5,2 εκατ. άνθρωποι σε ανάγκη",
-      "text": "Η {source} ξεκίνησε έκκληση έκτακτης ανάγκης για το Μάλι (MDRML022), με ανασφάλεια, εκτοπισμό και επισιτιστική κρίση στις κοινότητες. 5,2 εκατ. άνθρωποι χρειάζονται βοήθεια και 410.000 είναι εκτοπισμένοι· τον Νοέμβριο έφτασαν 160.000+ από τη Γουινέα. Απαιτούνται 15 εκατ. CHF· ο Ερυθρός Σταυρός του Μάλι στηρίζει 18.348 ανθρώπους.",
-      "publishedAt": "2026-12-17",
-      "source": {
-        "name": "IFRC",
-        "url": "https://www.ifrc.org/emergency/mali-complex-emergency-2026"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://www.ifrc.org/emergency/mali-complex-emergency-2026"
-      },
-      "detail": {
-        "label": "Έκκληση MDRML022",
-        "value": "5,2 εκατ. σε ανάγκη · 15 εκατ. CHF · 410.000 εκτοπισμένοι"
-      },
-      "importance": "normal",
-      "telegram": false,
-      "image": {
-        "url": "content/enimerosi/images/ifrc-mali-ekklisi-2026.png",
-        "alt": "Διάγραμμα: Μάλι: έκκληση έκτακτης ανάγκης. 5,2 εκατ. άνθρωποι σε ανάγκη; 410.000 εκτοπισμένοι; 15 εκατ. CHF απαιτούνται",
-        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: IFRC"
-      }
-    },
-    {
-      "id": "ees-imerida-pyrosvestiki-2026",
-      "topic": "Συνέδρια / ημερίδες",
-      "kind": "news",
-      "title": "Ε.Ε.Σ.: 849 έκτακτες ανταποκρίσεις το 2026, απολογισμός με την Πυροσβεστική",
-      "text": "Ο Ε.Ε.Σ. παρουσίασε στις 14 Δεκεμβρίου, σε Ημερίδα με την Πυροσβεστική, τον απολογισμό του 2026: 849 έκτακτες ανταποκρίσεις σε πυρκαγιές, πλημμύρες και σεισμούς, με 3.343 εθελοντές. Καταγράφηκαν 7.922 συμμετοχές σε 499 δράσεις πεδίου και 435.844 ωφελούμενοι. Η συνεργασία με το Πυροσβεστικό Σώμα ενισχύεται για την αντιπυρική περίοδο 2027.",
-      "publishedAt": "2026-12-15",
-      "source": {
-        "name": "Ελληνικός Ερυθρός Σταυρός",
-        "url": "https://www.redcross.gr/o-ellinikos-erythros-stavros-diorganose-me-megali-epitychia-imerida-me-thema-prin-kata-ti-diarkeia-kai-meta-tin-ektakti-anagki-o-ellinikos-erythros-stavros-dipla-sto-pyrosvestiko-soma-elladas/"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://www.redcross.gr/o-ellinikos-erythros-stavros-diorganose-me-megali-epitychia-imerida-me-thema-prin-kata-ti-diarkeia-kai-meta-tin-ektakti-anagki-o-ellinikos-erythros-stavros-dipla-sto-pyrosvestiko-soma-elladas/"
-      },
-      "detail": {
-        "label": "Ημερίδα 14 Δεκεμβρίου",
-        "value": "849 ανταποκρίσεις · 3.343 εθελοντές · 435.844 ωφελούμενοι"
-      },
-      "importance": "normal",
-      "telegram": false,
-      "image": {
-        "url": "content/enimerosi/images/ees-imerida-pyrosvestiki-2026.png",
-        "alt": "Διάγραμμα: Ε.Ε.Σ.: απολογισμός 2026. 849 έκτακτες ανταποκρίσεις; 3.343 εθελοντές; 435.844 ωφελούμενοι",
-        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: Ελληνικός Ερυθρός Σταυρός"
-      }
-    },
-    {
       "id": "ees-peiraias-astegoi-2026",
       "topic": "Εθελοντισμός",
       "kind": "news",
@@ -656,9 +308,9 @@
       "importance": "normal",
       "telegram": false,
       "image": {
-        "url": "content/enimerosi/images/ees-peiraias-astegoi-2026.png",
-        "alt": "Διάγραμμα: Ε.Ε.Σ. Πειραιάς: δράση αστέγων. 67 άστεγοι εξυπηρετήθηκαν; 17/12/2026 ημερομηνία δράσης",
-        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: Ελληνικός Ερυθρός Σταυρός"
+        "url": "content/enimerosi/images/ees-peiraias-2026.jpg",
+        "alt": "Εθελοντές του Ελληνικού Ερυθρού Σταυρού σε δράση υποστήριξης αστέγων στον Πειραιά.",
+        "caption": "Δράση υποστήριξης αστέγων στον Πειραιά. Φωτογραφία: Ελληνικός Ερυθρός Σταυρός · Πηγή: Ελληνικός Ερυθρός Σταυρός"
       }
     },
     {
@@ -689,90 +341,6 @@
       }
     },
     {
-      "id": "ees-gevmata-astegon-2026",
-      "topic": "Εθελοντισμός",
-      "kind": "event",
-      "title": "Ε.Ε.Σ.: ζεστά εορταστικά γεύματα για αστέγους σε Αθήνα 23/12 και Πειραιά 30/12",
-      "text": "Ο Ελληνικός Ερυθρός Σταυρός, με τη Λέσχη Αρχιμαγείρων Αττικής «Ακρόπολις», προσφέρει ζεστά γεύματα σε αστέγους: Τετάρτη 23 Δεκεμβρίου 12:00–15:00 στο Θησείο και Τετάρτη 30 Δεκεμβρίου 12:00–15:00 στην πλατεία Ελ. Βενιζέλου στον Πειραιά. Παράλληλα, ψυχοκοινωνική υποστήριξη και Πρώτες Βοήθειες, ανακοίνωσε ο {source}.",
-      "publishedAt": "2026-12-17",
-      "eventStart": "2026-12-23",
-      "eventEnd": "2026-12-30",
-      "expiresAt": "2026-12-30",
-      "source": {
-        "name": "Ελληνικός Ερυθρός Σταυρός",
-        "url": "https://www.redcross.gr/o-ellinikos-erythros-stavros-tha-prosferei-zesta-eortastika-gevmata-stous-astegous-se-athina-23-12-kai-peiraia-30-12/"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://www.redcross.gr/o-ellinikos-erythros-stavros-tha-prosferei-zesta-eortastika-gevmata-stous-astegous-se-athina-23-12-kai-peiraia-30-12/"
-      },
-      "detail": {
-        "label": "23/12 Θησείο · 30/12 Πειραιάς",
-        "value": "12:00–15:00 · γεύματα, ψυχοκοινωνική υποστήριξη, Πρώτες Βοήθειες"
-      },
-      "importance": "normal",
-      "telegram": false,
-      "image": {
-        "url": "content/enimerosi/images/ees-gevmata-astegon-2026.png",
-        "alt": "Διάγραμμα: Εορταστικά γεύματα για αστέγους. 23/12 Αθήνα, Θησείο 12:00–15:00; 30/12 Πειραιάς 12:00–15:00",
-        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: Ελληνικός Ερυθρός Σταυρός"
-      }
-    },
-    {
-      "id": "ifrc-aitiopia-ekklisi-2026",
-      "topic": "Μαζικές απώλειες",
-      "kind": "news",
-      "title": "IFRC: έκκληση για την Αιθιοπία, στόχος 911.050 άνθρωποι έως το 2028",
-      "text": "Η {source} ξεκίνησε έκκληση έκτακτης ανάγκης για την Αιθιοπία (MDRET042), όπου ξηρασία, πλημμύρες, ανασφάλεια και επιδημίες πλήττουν τις ίδιες κοινότητες. Στόχος 911.050 άνθρωποι έως τις 31 Μαρτίου 2028· απαιτούμενη χρηματοδότηση 20 εκατ. ελβετικά φράγκα σε επίπεδο Ομοσπονδίας, 9,1 εκατ. άνθρωποι σε κίνδυνο.",
-      "publishedAt": "2026-12-07",
-      "source": {
-        "name": "IFRC",
-        "url": "https://www.ifrc.org/emergency/ethiopia-complex-emergency-2026"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://www.ifrc.org/emergency/ethiopia-complex-emergency-2026"
-      },
-      "detail": {
-        "label": "Έκκληση MDRET042",
-        "value": "911.050 άνθρωποι · 20 εκατ. CHF · έως 31/3/2028"
-      },
-      "importance": "normal",
-      "telegram": false,
-      "image": {
-        "url": "content/enimerosi/images/ifrc-aitiopia-ekklisi-2026.png",
-        "alt": "Διάγραμμα: Αιθιοπία: έκκληση έκτακτης ανάγκης. 911.050 στόχος ανθρώπων; 9,1 εκατ. άνθρωποι σε κίνδυνο; 31/3/2028 ορίζοντας έκκλησης",
-        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: IFRC"
-      }
-    },
-    {
-      "id": "who-nipah-india-2026",
-      "topic": "Επιδημίες / λοιμώξεις",
-      "kind": "news",
-      "title": "ΠΟΥ: 7 κρούσματα Nipah με 5 θανάτους πρώτη φορά στην Τελαγκάνα της Ινδίας",
-      "text": "Επτά επιβεβαιωμένα κρούσματα Nipah, με πέντε θανάτους, καταγράφηκαν έως τις 16 Δεκεμβρίου 2026 στην Τελαγκάνα, πρώτη φορά στην πολιτεία, ανακοίνωσε ο {source} στις 19 Δεκεμβρίου. Όλοι ενήλικες, κυρίως με νευρολογικά συμπτώματα· διερευνάται κοινή έκθεση σε ποτό από χυμό φοίνικα. Ο παγκόσμιος κίνδυνος εκτιμάται χαμηλός.",
-      "publishedAt": "2026-12-19",
-      "source": {
-        "name": "ΠΟΥ",
-        "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON634"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON634"
-      },
-      "detail": {
-        "label": "DON634 · 19 Δεκεμβρίου",
-        "value": "7 κρούσματα · 5 θάνατοι · παγκόσμιος κίνδυνος χαμηλός"
-      },
-      "importance": "normal",
-      "telegram": false,
-      "image": {
-        "url": "content/enimerosi/images/who-nipah-india-2026.png",
-        "alt": "Διάγραμμα: Nipah στην Τελαγκάνα, Ινδία. 7 επιβεβαιωμένα κρούσματα; 5 θάνατοι; 16/12/2026 έως αυτή την ημερομηνία",
-        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΠΟΥ"
-      }
-    },
-    {
       "id": "fek-7685-pathiseis-5pct-2026",
       "topic": "ΦΕΚ υγείας",
       "kind": "news",
@@ -800,87 +368,6 @@
       }
     },
     {
-      "id": "ema-klisyri-100cm2-2026",
-      "topic": "Φάρμακα",
-      "kind": "drug",
-      "title": "EMA: το Klisyri μπορεί πλέον να εφαρμόζεται σε πεδίο έως 100 cm²",
-      "text": "Οι επικαιροποιημένες πληροφορίες προϊόντος του Klisyri (τιρμπανιμπουλίνη), τελευταία ενημέρωση 16 Δεκεμβρίου 2026, επιτρέπουν εφαρμογή σε πεδίο έως 100 cm² σε πρόσωπο ή τριχωτό κεφαλής, σύμφωνα με τον {source}. Το σχήμα μένει μία φορά την ημέρα για 5 ημέρες· άνω των 25 cm², φακελάκι 350 mg. Η ένδειξη δεν αλλάζει.",
-      "publishedAt": "2026-12-16",
-      "source": {
-        "name": "EMA",
-        "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/klisyri"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/klisyri"
-      },
-      "detail": {
-        "label": "Πληροφορίες προϊόντος 16 Δεκεμβρίου",
-        "value": "Πεδίο έως 100 cm² · φακελάκι 350 mg άνω των 25 cm²"
-      },
-      "importance": "normal",
-      "telegram": false,
-      "image": {
-        "url": "content/enimerosi/images/ema-klisyri-100cm2-2026.png",
-        "alt": "Διάγραμμα: Klisyri: πεδίο εφαρμογής. 100 cm² μέγιστο πεδίο; 5 ημέρες μία φορά την ημέρα; 350 mg φακελάκι άνω των 25 cm²",
-        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: EMA"
-      }
-    },
-    {
-      "id": "ifrc-sudan-ekklisi-2026",
-      "topic": "Μαζικές απώλειες",
-      "kind": "news",
-      "title": "IFRC: παρατείνεται έως το 2027 η έκκληση για το Σουδάν, στόχος 3,2 εκατ. άνθρωποι",
-      "text": "Η {source} αναθεώρησε την έκκληση έκτακτης ανάγκης για το Σουδάν (MDRSD033): η επιχείρηση παρατείνεται έως τις 31 Δεκεμβρίου 2027 και καλύπτει και τις 18 πολιτείες, με στόχο 3,2 εκατ. ανθρώπους. Η απαιτούμενη χρηματοδότηση παραμένει 80 εκατ. ελβετικά φράγκα· έναντι του στόχου των 50 εκατ. της Γραμματείας έχει καλυφθεί το 37,5%.",
-      "publishedAt": "2026-12-15",
-      "source": {
-        "name": "IFRC",
-        "url": "https://www.ifrc.org/emergency/sudan-complex-emergency"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://www.ifrc.org/emergency/sudan-complex-emergency"
-      },
-      "detail": {
-        "label": "Αναθεώρηση έκκλησης MDRSD033",
-        "value": "Έως 31/12/2027 · 3,2 εκατ. άνθρωποι · 80 εκατ. CHF"
-      },
-      "importance": "normal",
-      "telegram": false,
-      "image": {
-        "url": "content/enimerosi/images/ifrc-sudan-ekklisi-2026.png",
-        "alt": "Διάγραμμα: Σουδάν: παράταση έκκλησης. 3,2 εκατ. στόχος ανθρώπων; 18 πολιτείες; 31/12/2027 παράταση έως; Κάλυψη στόχου Γραμματείας 37.5%",
-        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: IFRC"
-      }
-    },
-    {
-      "id": "eof-votouliniki-allantiasi-2026",
-      "topic": "Τοξικολογία / δηλητηριάσεις",
-      "kind": "news",
-      "title": "ΕΟΦ: έλεγχοι σε ιατρεία για παράνομη βοτουλινική τοξίνη μετά από πιθανά περιστατικά αλλαντίασης",
-      "text": "Ο {source} ανακοίνωσε στις 10 Δεκεμβρίου 2026 επιτόπιους ελέγχους σε ιατρεία εφαρμογής βοτουλινικής τοξίνης τύπου Α, μετά από αναφορές του ΕΟΔΥ για πιθανά περιστατικά αλλαντίασης. Προέκυψαν σοβαρές ενδείξεις προμήθειας από μη νόμιμες πηγές· ζητήθηκε συνδρομή της ΑΑΔΕ. Ύποπτα σκευάσματα αναφέρονται στον ΕΟΦ.",
-      "publishedAt": "2026-12-10",
-      "source": {
-        "name": "ΕΟΦ",
-        "url": "https://www.eof.gr/%CF%80%CE%B1%CF%81%CE%AD%CE%BC%CE%B2%CE%B1%CF%83%CE%B7-%CF%84%CE%BF%CF%85-%CE%B5%CF%80%CF%86-%CE%B3%CE%B9%CE%B1-%CF%84%CE%BF%CE%BD-%CE%B5%CE%BD%CF%84%CE%BF%CF%80%CE%B9%CF%83%CE%BC%CF%8C-%CE%BA%CE%B1/"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://www.eof.gr/%CF%80%CE%B1%CF%81%CE%AD%CE%BC%CE%B2%CE%B1%CF%83%CE%B7-%CF%84%CE%BF%CF%85-%CE%B5%CF%80%CF%86-%CE%B3%CE%B9%CE%B1-%CF%84%CE%BF%CE%BD-%CE%B5%CE%BD%CF%84%CE%BF%CF%80%CE%B9%CF%83%CE%BC%CF%8C-%CE%BA%CE%B1/"
-      },
-      "detail": {
-        "label": "Δελτίο τύπου ΕΟΦ 10 Δεκεμβρίου",
-        "value": "Έλεγχοι σε ιατρεία · συνδρομή ΑΑΔΕ–ΔΕΟΣ"
-      },
-      "importance": "high",
-      "telegram": true,
-      "image": {
-        "url": "content/enimerosi/images/eof-votouliniki-allantiasi-2026.png",
-        "alt": "Διάγραμμα: Έλεγχοι για βοτουλινική τοξίνη. 10/12/2026 ανακοίνωση ελέγχων; ΑΑΔΕ ζητήθηκε συνδρομή",
-        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΕΟΦ"
-      }
-    },
-    {
       "id": "who-kitrinospiretos-afriki-2026",
       "topic": "Επιδημίες / λοιμώξεις",
       "kind": "news",
@@ -902,90 +389,9 @@
       "importance": "normal",
       "telegram": false,
       "image": {
-        "url": "content/enimerosi/images/who-kitrinospiretos-afriki-2026.png",
-        "alt": "Διάγραμμα: Κίτρινος πυρετός στην Αφρική 2026. 164 επιβεβαιωμένα κρούσματα; 43+ θάνατοι; 10 χώρες",
-        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΠΟΥ"
-      }
-    },
-    {
-      "id": "moh-eyaggelismos-meth-2026",
-      "topic": "ΕΣΥ / νοσοκομεία",
-      "kind": "news",
-      "title": "Ευαγγελισμός: εγκαινιάστηκαν ανακαινισμένες ΜΕΘ 32 κλινών",
-      "text": "Εγκαινιάστηκαν στις 16 Δεκεμβρίου 2026 οι πλήρως ανακαινισμένες Μονάδες Εντατικής Θεραπείας του Γ.Ν.Α. «Ο Ευαγγελισμός», συνολικής δυναμικότητας 32 κλινών, σύμφωνα με το {source}. Το έργο υλοποιήθηκε με δωρεά του Ιδρύματος Σταύρος Νιάρχος και της ΑΜΚΕ ΑΙΓΕΑΣ του Αθανασίου Μαρτίνου, παρουσία της ηγεσίας του Υπουργείου Υγείας.",
-      "publishedAt": "2026-12-16",
-      "source": {
-        "name": "Υπουργείο Υγείας",
-        "url": "https://www.moh.gov.gr/articles/ministry/grafeio-typoy/press-releases/15051-egkainia-twn-anakainismenwn-monadwn-entatikhs-therapeias-toy-nosokomeioy-laquo-eyaggelismos-raquo"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://www.moh.gov.gr/articles/ministry/grafeio-typoy/press-releases/15051-egkainia-twn-anakainismenwn-monadwn-entatikhs-therapeias-toy-nosokomeioy-laquo-eyaggelismos-raquo"
-      },
-      "detail": {
-        "label": "Εγκαίνια 16 Δεκεμβρίου",
-        "value": "32 κλίνες σε δύο ορόφους · δωρεά ΙΣΝ και ΑΜΚΕ ΑΙΓΕΑΣ"
-      },
-      "importance": "normal",
-      "telegram": true,
-      "image": {
-        "url": "content/enimerosi/images/moh-eyaggelismos-meth-2026.png",
-        "alt": "Διάγραμμα: Ευαγγελισμός: ανακαινισμένες ΜΕΘ. 32 κλίνες συνολικά; 1.815 τ.μ. επιφάνεια εγκαταστάσεων; 16/12/2026 εγκαίνια",
-        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: Υπουργείο Υγείας"
-      }
-    },
-    {
-      "id": "eof-glucomax-2026",
-      "topic": "Διαβήτης",
-      "kind": "news",
-      "title": "ΕΟΦ: μη εγγεγραμμένος μετρητής σακχάρου GLUCOMAX πωλείται διαδικτυακά",
-      "text": "Ο {source} προειδοποίησε στις 14 Δεκεμβρίου 2026 ότι ο μη επεμβατικός μετρητής σακχάρου GLUCOMAX ή GLUCOMAX 11-1, που διαφημίζεται στο διαδίκτυο, δεν είναι εγγεγραμμένος ως ιατροτεχνολογικό στο μητρώο του. Διακινείται παράνομα διαδικτυακά με άγνωστο υπεύθυνο· οι καταναλωτές καλούνται σε επαγρύπνηση κατά την αγορά και τη χρήση.",
-      "publishedAt": "2026-12-14",
-      "source": {
-        "name": "ΕΟΦ",
-        "url": "https://www.eof.gr/en/marathon-capsules-2/"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://www.eof.gr/en/marathon-capsules-2/"
-      },
-      "detail": {
-        "label": "Δελτίο τύπου ΕΟΦ 14 Δεκεμβρίου",
-        "value": "Μη εγγεγραμμένο ιατροτεχνολογικό · άγνωστος υπεύθυνος"
-      },
-      "importance": "high",
-      "telegram": true,
-      "image": {
-        "url": "content/enimerosi/images/eof-glucomax-2026.png",
-        "alt": "Διάγραμμα: GLUCOMAX: μη εγγεγραμμένος μετρητής. 14/12/2026 προειδοποίηση ΕΟΦ; μη εγγεγραμμένος στο μητρώο ιατροτεχνολογικών",
-        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΕΟΦ"
-      }
-    },
-    {
-      "id": "ilcor-fa7334-aimostatika-2026",
-      "topic": "Τραύμα",
-      "kind": "news",
-      "title": "ILCOR: σχέδιο για σωστή χρήση αιμοστατικών επιδέσμων σε σοβαρή αιμορραγία",
-      "text": "Η {source} έθεσε στις 11 Δεκεμβρίου 2026 σε δημόσια διαβούλευση σχέδιο για αιμοστατικούς επιδέσμους σε σοβαρή εξωτερική αιμορραγία. Συχνά λάθη είναι η λάθος πλευρά, η ελλιπής κάλυψη και η επιφανειακή τοποθέτηση· το σχέδιο ζητά εφαρμογή στην πηγή, σταθερή πίεση και σταθεροποίηση. Είναι σχέδιο, όχι τελική οδηγία.",
-      "publishedAt": "2026-12-11",
-      "source": {
-        "name": "ILCOR",
-        "url": "https://costr.ilcor.org/document/fa-7334-proper-use-of-hemostatic-dressings-scr"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://costr.ilcor.org/document/fa-7334-proper-use-of-hemostatic-dressings-scr"
-      },
-      "detail": {
-        "label": "FA 7334 · Draft for Public Comment",
-        "value": "Δήλωση καλής πρακτικής · 29 μελέτες"
-      },
-      "importance": "normal",
-      "telegram": true,
-      "image": {
-        "url": "content/enimerosi/images/ilcor-fa7334-aimostatika-2026.png",
-        "alt": "Διάγραμμα: Αιμοστατικοί επίδεσμοι: σχέδιο ILCOR. 1 εφαρμογή στην πηγή; 2 σταθερή πίεση; 3 σταθεροποίηση",
-        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ILCOR"
+        "url": "https://cdn.who.int/media/images/default-source/headquarters/yellow-fever-map-don-v.2-18.12.2026.png?sfvrsn=67c94a6a_3&Status=Master",
+        "alt": "Χάρτης του ΠΟΥ με επιβεβαιωμένα κρούσματα κίτρινου πυρετού και πρόσφατα πληγείσες περιοχές στην Περιφέρεια Αφρικής το 2026.",
+        "caption": "Κρούσματα κίτρινου πυρετού στην Αφρική το 2026. Χάρτης: ΠΟΥ · Πηγή: ΠΟΥ"
       }
     },
     {
@@ -1015,60 +421,6 @@
         "url": "content/enimerosi/images/ype7-kritis-prosklisi-iatron-2026.png",
         "alt": "Διάγραμμα: 7η ΥΠΕ Κρήτης: θέσεις προσωπικών ιατρών. 49 κενές θέσεις; 21/12–8/1 αιτήσεις έως 15:00",
         "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: 7η ΥΠΕ Κρήτης"
-      }
-    },
-    {
-      "id": "aha-acc-hcm-2026",
-      "topic": "Οδηγίες AHA",
-      "kind": "news",
-      "title": "AHA/ACC 2026: επαναβεβαίωση της οδηγίας για την υπερτροφική μυοκαρδιοπάθεια",
-      "text": "Οι ACC και AHA επαναβεβαίωσαν στις 14 Δεκεμβρίου 2026 την οδηγία του 2024 για την υπερτροφική μυοκαρδιοπάθεια, χωρίς αλλαγή στις συστάσεις, σύμφωνα με τον {source}. Η έκδοση 2026 αντικαθιστά τυπικά εκείνη του 2024, με μία προσθήκη για τους αναστολείς καρδιακής μυοσίνης στη συμπτωματική αποφρακτική HCM.",
-      "publishedAt": "2026-12-14",
-      "source": {
-        "name": "AHA/ACC",
-        "url": "https://professional.heart.org/en/science-news/2026-guideline-for-the-management-of-hypertrophic-cardiomyopathy/top-things-to-know"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://professional.heart.org/en/science-news/2026-guideline-for-the-management-of-hypertrophic-cardiomyopathy/top-things-to-know"
-      },
-      "detail": {
-        "label": "Αντικαθιστά τυπικά την οδηγία 2024",
-        "value": "Καμία αλλαγή συστάσεων · προσθήκη αναστολέων καρδιακής μυοσίνης"
-      },
-      "importance": "normal",
-      "telegram": false,
-      "image": {
-        "url": "content/enimerosi/images/aha-acc-hcm-2026.png",
-        "alt": "Διάγραμμα: Οδηγία υπερτροφικής μυοκαρδιοπάθειας. 2024 οδηγία που επαναβεβαιώνεται; 14/12/2026 επαναβεβαίωση",
-        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: AHA/ACC"
-      }
-    },
-    {
-      "id": "ilcor-nls-5341-aeragogos-2026",
-      "topic": "Παιδιατρικά / PBLS",
-      "kind": "news",
-      "title": "ILCOR: σχέδιο συστάσεων για τον αεραγωγό στη νεογνική αναζωογόνηση σε διαβούλευση",
-      "text": "Η {source} έθεσε σε δημόσια διαβούλευση σχέδιο συστάσεων για τον αερισμό νεογνών μετά τη γέννηση, όταν η μάσκα δεν επαρκεί: υπεργλωττιδικός αεραγωγός ή τραχειακός σωλήνας, ανάλογα με πόρους και εκπαίδευση. Είναι σχέδιο, όχι τελική οδηγία· η ισχύουσα πρακτική δεν αλλάζει μέχρι την τελική δημοσίευση.",
-      "publishedAt": "2026-12-11",
-      "source": {
-        "name": "ILCOR",
-        "url": "https://costr.ilcor.org/document/nls-5341-supraglottic-airways-vs-tracheal-tubes-for-neonatal-resuscitation-syr"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://costr.ilcor.org/document/nls-5341-supraglottic-airways-vs-tracheal-tubes-for-neonatal-resuscitation-syr"
-      },
-      "detail": {
-        "label": "NLS 5341 · Draft for Public Comment",
-        "value": "Σχέδιο, όχι τελική οδηγία · πίνακες τεκμηρίων 11/12"
-      },
-      "importance": "normal",
-      "telegram": true,
-      "image": {
-        "url": "content/enimerosi/images/ilcor-nls-5341-aeragogos-2026.png",
-        "alt": "Διάγραμμα: Νεογνική αναζωογόνηση: αεραγωγός. σχέδιο όχι τελική οδηγία; 2 επιλογές υπεργλωττιδικός ή τραχειακός",
-        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ILCOR"
       }
     },
     {
@@ -1128,143 +480,6 @@
       }
     },
     {
-      "id": "asep-4k2026-oristika-pe-2026",
-      "topic": "Προσλήψεις / ΑΣΕΠ",
-      "kind": "news",
-      "title": "ΑΣΕΠ 4Κ/2026: οριστικά αποτελέσματα ΠΕ για 64 μόνιμες θέσεις στην Υγεία",
-      "text": "Το {source} εξέδωσε στις 17 Δεκεμβρίου τα οριστικά αποτελέσματα της προκήρυξης 4Κ/2026 για την κατηγορία ΠΕ: 64 μόνιμες θέσεις σε φορείς του Υπουργείου Υγείας με σειρά προτεραιότητας. Οι υποψήφιοι βλέπουν τους πίνακες στην ιστοσελίδα του ΑΣΕΠ· ο πίνακας διοριστέων θα δημοσιευθεί σε ΦΕΚ και στη Διαύγεια.",
-      "publishedAt": "2026-12-17",
-      "source": {
-        "name": "ΑΣΕΠ",
-        "url": "https://info.asep.gr/node/80671"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://info.asep.gr/node/80671"
-      },
-      "detail": {
-        "label": "Οριστικά αποτελέσματα ΠΕ",
-        "value": "64 θέσεις · πίνακας διοριστέων σε ΦΕΚ και Διαύγεια"
-      },
-      "importance": "high",
-      "telegram": true,
-      "image": {
-        "url": "content/enimerosi/images/asep-4k2026-oristika-pe-2026.png",
-        "alt": "Διάγραμμα: ΑΣΕΠ 4Κ/2026: οριστικά ΠΕ. 64 μόνιμες θέσεις Υγείας; 17/12/2026 οριστικά αποτελέσματα",
-        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΑΣΕΠ"
-      }
-    },
-    {
-      "id": "ilcor-fbao-draft-2026",
-      "topic": "ΚΑΡΠΑ/ΑΕΑ",
-      "kind": "news",
-      "title": "ILCOR: σχέδιο νέων συστάσεων για την πνιγμονή σε δημόσια διαβούλευση",
-      "text": "Η {source} έθεσε στις 15 Δεκεμβρίου 2026 σε δημόσια διαβούλευση σχέδιο για την πνιγμονή: άμεση παρέμβαση, πρώτα χτυπήματα στην πλάτη, μετά κοιλιακές ωθήσεις άνω του έτους· για τις συσκευές αναρρόφησης δεν προτείνει ούτε απορρίπτει χρήση. Είναι σχέδιο, όχι τελική οδηγία· οι ισχύουσες συστάσεις δεν αλλάζουν.",
-      "publishedAt": "2026-12-15",
-      "source": {
-        "name": "ILCOR",
-        "url": "https://costr.ilcor.org/document/fa-7113-removal-of-foreign-body-airway-obstruction-syr"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://costr.ilcor.org/document/fa-7113-removal-of-foreign-body-airway-obstruction-syr"
-      },
-      "detail": {
-        "label": "FA 7113 · Draft for Public Comment",
-        "value": "Σχέδιο 2027: χτυπήματα πλάτης πρώτα · συσκευές χωρίς σύσταση"
-      },
-      "importance": "normal",
-      "telegram": true,
-      "image": {
-        "url": "content/enimerosi/images/ilcor-fbao-draft-2026.png",
-        "alt": "Διάγραμμα: Πνιγμονή: σχέδιο συστάσεων ILCOR. 1 χτυπήματα στην πλάτη; 2 κοιλιακές ωθήσεις άνω του έτους; σχέδιο όχι τελική οδηγία",
-        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ILCOR"
-      }
-    },
-    {
-      "id": "ec-foundayo-orforglipron-2026",
-      "topic": "Φάρμακα",
-      "kind": "drug",
-      "title": "Ευρωπαϊκή Επιτροπή: άδεια κυκλοφορίας ΕΕ για το δισκίο GLP-1 Foundayo",
-      "text": "Η {source} χορήγησε στις 14 Δεκεμβρίου 2026 άδεια κυκλοφορίας στην ΕΕ για το Foundayo (orforglipron), δισκίο GLP-1 για διαχείριση βάρους και διαβήτη τύπου 2 σε ενήλικες, μετά από θετική γνώμη της CHMP του EMA στις 15 Οκτωβρίου. Η τιμή και η διαθεσιμότητα στην Ελλάδα εξαρτώνται από εθνικές αποφάσεις.",
-      "publishedAt": "2026-12-14",
-      "source": {
-        "name": "Ευρωπαϊκή Επιτροπή",
-        "url": "https://ec.europa.eu/health/documents/community-register/2026/20261214171390/dec_171390_en.pdf"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://ec.europa.eu/health/documents/community-register/2026/20261214171390/dec_171390_en.pdf"
-      },
-      "detail": {
-        "label": "Απόφαση C(2026) 9487 · 14 Δεκεμβρίου",
-        "value": "EU/1/26/2084 · γνώμη CHMP 15 Οκτωβρίου"
-      },
-      "importance": "normal",
-      "telegram": false,
-      "image": {
-        "url": "content/enimerosi/images/ec-foundayo-orforglipron-2026.png",
-        "alt": "Διάγραμμα: Foundayo: άδεια κυκλοφορίας ΕΕ. 14/12/2026 άδεια κυκλοφορίας; 15/10/2026 θετική γνώμη CHMP",
-        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: Ευρωπαϊκή Επιτροπή"
-      }
-    },
-    {
-      "id": "acc-aha-primary-prevention-2026",
-      "topic": "Οδηγίες AHA",
-      "kind": "news",
-      "title": "ACC/AHA 2026: νέα οδηγία πρωτογενούς πρόληψης καρδιαγγειακής νόσου",
-      "text": "Οι ACC και AHA δημοσίευσαν στις 10 Δεκεμβρίου 2026 νέα οδηγία πρωτογενούς πρόληψης καρδιαγγειακής νόσου, που αντικαθιστά εκείνη του 2019, σύμφωνα με τον {source}. Η πρόληψη ξεκινά από την παιδική ηλικία και συνεχίζεται σε όλη τη ζωή, με εξατομικευμένη εκτίμηση κινδύνου 10 και 30 ετών.",
-      "publishedAt": "2026-12-10",
-      "source": {
-        "name": "AHA/ACC",
-        "url": "https://newsroom.heart.org/news/updated-accaha-guideline-emphasizes-primary-prevention-of-heart-disease-stroke-across-the-life-course"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://newsroom.heart.org/news/updated-accaha-guideline-emphasizes-primary-prevention-of-heart-disease-stroke-across-the-life-course"
-      },
-      "detail": {
-        "label": "Αντικαθιστά την οδηγία 2019",
-        "value": "JACC + Circulation · πρόληψη από την παιδική ηλικία"
-      },
-      "importance": "high",
-      "telegram": true,
-      "image": {
-        "url": "content/enimerosi/images/acc-aha-primary-prevention-2026.png",
-        "alt": "Διάγραμμα: Πρωτογενής πρόληψη καρδιαγγειακής νόσου. 2019 → 2026 νέα οδηγία αντικαθιστά; 10 & 30 έτη εκτίμηση κινδύνου",
-        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ACC/AHA"
-      }
-    },
-    {
-      "id": "eusem-ebeem-part-a-2027",
-      "topic": "Συνέδρια / ημερίδες",
-      "kind": "news",
-      "title": "EUSEM: αιτήσεις για την εξέταση EBEEM Part A έως 5 Ιανουαρίου 2027",
-      "text": "Η {source} ανακοίνωσε ότι οι αιτήσεις για την εαρινή εξέταση EBEEM Part A κλείνουν στις 5 Ιανουαρίου 2027. Η εξέταση γίνεται διαδικτυακά στις 18 Μαρτίου 2027 και αφορά επαγγελματίες επειγόντων με τουλάχιστον 18 μήνες εμπειρίας στην Επείγουσα Ιατρική.",
-      "publishedAt": "2026-12-04",
-      "source": {
-        "name": "EUSEM",
-        "url": "https://eusem.org/news/1188-apply-for-the-ebeem-part-a-exam-by-05-january-2027"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://eusem.org/news/1188-apply-for-the-ebeem-part-a-exam-by-05-january-2027"
-      },
-      "detail": {
-        "label": "Προθεσμία αίτησης",
-        "value": "5 Ιανουαρίου 2027 · εξέταση online 18 Μαρτίου 2027"
-      },
-      "importance": "high",
-      "telegram": true,
-      "pinReason": "deadline",
-      "deadline": "2027-01-05",
-      "image": {
-        "url": "content/enimerosi/images/eusem-ebeem-part-a-2027.png",
-        "alt": "Διάγραμμα: Εξέταση EBEEM Part A. 5/1/2027 κλείσιμο αιτήσεων; 18/3/2027 εξέταση διαδικτυακά; 18 μήνες ελάχιστη εμπειρία",
-        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: EUSEM"
-      }
-    },
-    {
       "id": "pyrosvestiki-600-epi-thiteia-2026",
       "topic": "Πολιτική προστασία",
       "kind": "news",
@@ -1286,9 +501,9 @@
       "importance": "normal",
       "telegram": true,
       "image": {
-        "url": "content/enimerosi/images/pyrosvestiki-600-epi-thiteia-2026.png",
-        "alt": "Διάγραμμα: Πυροσβέστες επί θητεία. 600 αποφοίτησαν στην Τρίπολη; +600 προσλήψεις 2027",
-        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: Πυροσβεστικό Σώμα"
+        "url": "https://www.fireservice.gr/wp-content/uploads/2026/12/7-2-1024x682.jpeg",
+        "alt": "Νέοι πυροσβέστες επί θητεία σε σχηματισμό κατά την τελετή αποφοίτησης στην Τρίπολη.",
+        "caption": "Τελετή αποφοίτησης στην Τρίπολη. Φωτογραφία: Πυροσβεστικό Σώμα Ελλάδας"
       }
     },
     {
@@ -1341,9 +556,9 @@
       "telegram": true,
       "deadline": "2027-01-15",
       "image": {
-        "url": "content/enimerosi/images/eusem-yemd-congress-track-2026.png",
-        "alt": "Διάγραμμα: EUSEM: εκπρόσωπος νέων ιατρών. 15/1/2027 προθεσμία αιτήσεων; <35 ετών ή εντός 5 ετών ειδικότητας",
-        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: EUSEM"
+        "url": "content/enimerosi/images/eusem-yemd-2026.jpg",
+        "alt": "Επίσημη εικόνα της ανοικτής πρόσκλησης EUSEM για εκπρόσωπο νέων ιατρών στο συνέδριο.",
+        "caption": "Ανοικτή πρόσκληση YEMD Congress Track Lead. Εικόνα: EUSEM · Πηγή: EUSEM"
       }
     },
     {
@@ -1369,8 +584,8 @@
       "telegram": true,
       "image": {
         "url": "content/enimerosi/images/ecdc-anapnefstikoi-ioi-2026-w50.png",
-        "alt": "Διάγραμμα: Αναπνευστικοί ιοί — εβδομάδα 50. Γρίπη 17%; COVID-19 12%; RSV 3%",
-        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ECDC"
+        "alt": "Infographic του ECDC για τη θετικότητα τεστ γρίπης, RSV και SARS-CoV-2 στην ΕΕ/ΕΟΧ την εβδομάδα 50 του 2026.",
+        "caption": "Αναπνευστικοί ιοί στην ΕΕ/ΕΟΧ, εβδομάδα 50/2026. Infographic: ECDC · Πηγή: ECDC"
       }
     },
     {
@@ -1422,9 +637,9 @@
       "importance": "normal",
       "telegram": true,
       "image": {
-        "url": "content/enimerosi/images/grnet-onaseio-pharos-2026.png",
-        "alt": "Διάγραμμα: Ωνάσειο στο Pharos. 18/12/2026 μνημόνιο συνεργασίας; αρχές 2027 πρώτες υπηρεσίες",
-        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: GRNET"
+        "url": "https://grnet.gr/wp-content/uploads/2026/12/%CE%94%CE%A4-2-800x430.jpg",
+        "alt": "Υπογραφή μνημονίου συνεργασίας ΕΔΥΤΕ και Ωνασείου Νοσοκομείου για το Pharos.",
+        "caption": "Υπογραφή μνημονίου συνεργασίας για το Pharos. Φωτογραφία: ΕΔΥΤΕ (GRNET) · Πηγή: ΕΔΥΤΕ (GRNET)"
       }
     },
     {
@@ -1479,6 +694,198 @@
         "url": "content/enimerosi/images/who-migrant-health-workers-2026.png",
         "alt": "Διάγραμμα: Μετανάστες υγειονομικοί στην Ευρώπη. +2/3 νοσηλευτές εξωτερικού 2014–2023; ~5× ετήσιες εισροές 2012–2023",
         "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΠΟΥ Ευρώπης"
+      }
+    },
+    {
+      "id": "who-ebola-kongo-2026",
+      "topic": "Επιδημίες / λοιμώξεις",
+      "kind": "news",
+      "title": "ΠΟΥ: 13.392 κρούσματα Έμπολα στη ΛΔ Κονγκό, η Νιγηρία κήρυξε λήξη",
+      "text": "Έως τις 15 Δεκεμβρίου 2026 καταγράφηκαν 13.392 επιβεβαιωμένα κρούσματα Έμπολα Bundibugyo και 6.710 θάνατοι, με 3.782 αναρρώσεις, ανακοίνωσε ο {source} στις 18 Δεκεμβρίου. Στις 17 Δεκεμβρίου ο Γενικός Διευθυντής του ΠΟΥ ζήτησε εκεχειρίες τουλάχιστον έξι μηνών στη ΛΔ Κονγκό· η Νιγηρία κήρυξε λήξη στις 7 Δεκεμβρίου.",
+      "publishedAt": "2026-12-18",
+      "source": {
+        "name": "ΠΟΥ",
+        "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON636"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON636"
+      },
+      "detail": {
+        "label": "Επίσκεψη ΠΟΥ 17 Δεκεμβρίου",
+        "value": "Αίτημα εκεχειριών 6 μηνών · δοκιμές Tumaini >530"
+      },
+      "importance": "normal",
+      "telegram": false,
+      "image": {
+        "url": "https://cdn.who.int/media/images/default-source/products/disease-outbreak-news/classification-of-health-zones-reporting-confirmed-cases-of-bvd.jpg?sfvrsn=3dc9bba1_3",
+        "alt": "Χάρτης του ΠΟΥ με την ταξινόμηση υγειονομικών ζωνών με επιβεβαιωμένα κρούσματα Έμπολα Bundibugyo στη ΛΔ Κονγκό έως τις 15 Δεκεμβρίου 2026.",
+        "caption": "Υγειονομικές ζώνες με κρούσματα Έμπολα Bundibugyo στη ΛΔ Κονγκό. Χάρτης: ΠΟΥ · Πηγή: ΠΟΥ"
+      }
+    },
+    {
+      "id": "nikaia-rentis-apinidotes-athlitika-2026",
+      "topic": "Απινίδωση",
+      "kind": "news",
+      "title": "Απινιδωτές σε όλους τους αθλητικούς χώρους του Δήμου Νίκαιας–Ρέντη",
+      "text": "Ο Δήμος Νίκαιας–Αγίου Ιωάννη Ρέντη εξόπλισε με απινιδωτές όλους τους δημοτικούς αθλητικούς χώρους, όπου καθημερινά αθλούνται παιδιά, νέοι και ενήλικες. Ο Δήμος υπενθυμίζει ότι σε ανακοπή μετρούν η άμεση κλήση έκτακτης ανάγκης, η ΚΑΡΠΑ και η έγκαιρη χρήση απινιδωτή.",
+      "publishedAt": "2026-12-17",
+      "source": {
+        "name": "Δήμος Νίκαιας–Αγίου Ιωάννη Ρέντη",
+        "url": "https://nikaia-rentis.gov.gr/apinidotes-se-olous-tous-athlitikous-xorous-dimou-nikaias-agiou-ioanni-renti/"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://nikaia-rentis.gov.gr/apinidotes-se-olous-tous-athlitikous-xorous-dimou-nikaias-agiou-ioanni-renti/"
+      },
+      "detail": {
+        "label": "Αθλητικοί χώροι Δήμου",
+        "value": "Όλοι οι δημοτικοί αθλητικοί χώροι με απινιδωτή"
+      },
+      "importance": "normal",
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/nikaia-rentis-apinidotes-athlitika-2026.png",
+        "alt": "Διάγραμμα: Απινιδωτές σε αθλητικούς χώρους. 1 άμεση κλήση έκτακτης ανάγκης; 2 ΚΑΡΠΑ; 3 έγκαιρη χρήση απινιδωτή",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: Δήμος Νίκαιας–Ρέντη"
+      }
+    },
+    {
+      "id": "who-score-2026",
+      "topic": "Δημόσια υγεία",
+      "kind": "news",
+      "title": "ΠΟΥ: βελτιώθηκαν τα συστήματα δεδομένων υγείας, αλλά μόνο 5% των χωρών τα αξιοποιεί βιώσιμα",
+      "text": "Η δεύτερη αξιολόγηση SCORE του ΠΟΥ σε 145 χώρες έδειξε άνοδο της καταγραφής γεννήσεων, θανάτων και αιτιών θανάτου από 54% το 2020 σε 74% το 2025, ανακοίνωσε ο {source} στις 17 Δεκεμβρίου. Μόνο 5% των χωρών αξιοποιεί βιώσιμα τα δεδομένα για πολιτική και μόνο 23% έχει πλήρη ηλεκτρονικά αρχεία σε πρωτοβάθμια φροντίδα και νοσοκομεία.",
+      "publishedAt": "2026-12-17",
+      "source": {
+        "name": "ΠΟΥ",
+        "url": "https://www.who.int/news/item/17-12-2026-who-global-assessment-reveals-stronger-health-information-systems"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.who.int/news/item/17-12-2026-who-global-assessment-reveals-stronger-health-information-systems"
+      },
+      "detail": {
+        "label": "145 χώρες · 2020–2025",
+        "value": "Καταγραφή 54%→74% · βιώσιμη χρήση δεδομένων 5%"
+      },
+      "importance": "normal",
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/who-score-2026.png",
+        "alt": "Διάγραμμα: SCORE ΠΟΥ: δεδομένα υγείας. 145 χώρες αξιολογήθηκαν; 5% βιώσιμη αξιοποίηση δεδομένων; 23% πλήρη ηλεκτρονικά αρχεία; Καταγραφή 2020 54%; Καταγραφή 202",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΠΟΥ"
+      }
+    },
+    {
+      "id": "who-big-catch-up-2026",
+      "topic": "Δημόσια υγεία",
+      "kind": "news",
+      "title": "ΠΟΥ: 159 εκατ. δόσεις εμβολίων σε 21 εκατ. παιδιά με το «Big Catch-Up»",
+      "text": "Ο {source} ανακοίνωσε στις 17 Δεκεμβρίου 2026 τα τελικά αποτελέσματα του «Big Catch-Up»: σε 36 χώρες χορηγήθηκαν εκτιμώμενες 159 εκατ. δόσεις σε περίπου 21 εκατ. παιδιά που είχαν χάσει εμβόλια λόγω της πανδημίας. Η παγκόσμια κάλυψη επανήλθε σχεδόν στα προπανδημικά επίπεδα και οι θάνατοι από ιλαρά έπεσαν σε ιστορικά χαμηλό.",
+      "publishedAt": "2026-12-17",
+      "source": {
+        "name": "ΠΟΥ",
+        "url": "https://www.who.int/publications/i/item/9789240127050"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.who.int/publications/i/item/9789240127050"
+      },
+      "detail": {
+        "label": "Έκθεση αποτελεσμάτων · 17 Δεκεμβρίου",
+        "value": "236 εκατ. δόσεις διανεμήθηκαν · 36 χώρες · 2023–Μάρτιος 2026"
+      },
+      "importance": "normal",
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/who-big-catch-up-2026.png",
+        "alt": "Διάγραμμα: Big Catch-Up: εμβολιασμοί παιδιών. 159 εκατ. δόσεις εμβολίων; 21 εκατ. παιδιά; 36 χώρες",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΠΟΥ"
+      }
+    },
+    {
+      "id": "ifrc-mali-ekklisi-2026",
+      "topic": "Μαζικές απώλειες",
+      "kind": "news",
+      "title": "IFRC: έκκληση έκτακτης ανάγκης για το Μάλι, 5,2 εκατ. άνθρωποι σε ανάγκη",
+      "text": "Η {source} ξεκίνησε έκκληση έκτακτης ανάγκης για το Μάλι (MDRML022), με ανασφάλεια, εκτοπισμό και επισιτιστική κρίση στις κοινότητες. 5,2 εκατ. άνθρωποι χρειάζονται βοήθεια και 410.000 είναι εκτοπισμένοι· τον Νοέμβριο έφτασαν 160.000+ από τη Γουινέα. Απαιτούνται 15 εκατ. CHF· ο Ερυθρός Σταυρός του Μάλι στηρίζει 18.348 ανθρώπους.",
+      "publishedAt": "2026-12-17",
+      "source": {
+        "name": "IFRC",
+        "url": "https://www.ifrc.org/emergency/mali-complex-emergency-2026"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.ifrc.org/emergency/mali-complex-emergency-2026"
+      },
+      "detail": {
+        "label": "Έκκληση MDRML022",
+        "value": "5,2 εκατ. σε ανάγκη · 15 εκατ. CHF · 410.000 εκτοπισμένοι"
+      },
+      "importance": "normal",
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/ifrc-mali-ekklisi-2026.jpg",
+        "alt": "Εθελοντές του Ερυθρού Σταυρού του Μάλι παραδίδουν ανθρωπιστική βοήθεια σε εκτοπισμένους.",
+        "caption": "Διανομή βοήθειας από τον Ερυθρό Σταυρό του Μάλι. Φωτογραφία: IFRC · Πηγή: IFRC"
+      }
+    },
+    {
+      "id": "ees-gevmata-astegon-2026",
+      "topic": "Εθελοντισμός",
+      "kind": "event",
+      "title": "Ε.Ε.Σ.: ζεστά εορταστικά γεύματα για αστέγους σε Αθήνα 23/12 και Πειραιά 30/12",
+      "text": "Ο Ελληνικός Ερυθρός Σταυρός, με τη Λέσχη Αρχιμαγείρων Αττικής «Ακρόπολις», προσφέρει ζεστά γεύματα σε αστέγους: Τετάρτη 23 Δεκεμβρίου 12:00–15:00 στο Θησείο και Τετάρτη 30 Δεκεμβρίου 12:00–15:00 στην πλατεία Ελ. Βενιζέλου στον Πειραιά. Παράλληλα, ψυχοκοινωνική υποστήριξη και Πρώτες Βοήθειες, ανακοίνωσε ο {source}.",
+      "publishedAt": "2026-12-17",
+      "eventStart": "2026-12-23",
+      "eventEnd": "2026-12-30",
+      "expiresAt": "2026-12-30",
+      "source": {
+        "name": "Ελληνικός Ερυθρός Σταυρός",
+        "url": "https://www.redcross.gr/o-ellinikos-erythros-stavros-tha-prosferei-zesta-eortastika-gevmata-stous-astegous-se-athina-23-12-kai-peiraia-30-12/"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.redcross.gr/o-ellinikos-erythros-stavros-tha-prosferei-zesta-eortastika-gevmata-stous-astegous-se-athina-23-12-kai-peiraia-30-12/"
+      },
+      "detail": {
+        "label": "23/12 Θησείο · 30/12 Πειραιάς",
+        "value": "12:00–15:00 · γεύματα, ψυχοκοινωνική υποστήριξη, Πρώτες Βοήθειες"
+      },
+      "importance": "normal",
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/ees-gevmata-astegon-2026.png",
+        "alt": "Διάγραμμα: Εορταστικά γεύματα για αστέγους. 23/12 Αθήνα, Θησείο 12:00–15:00; 30/12 Πειραιάς 12:00–15:00",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: Ελληνικός Ερυθρός Σταυρός"
+      }
+    },
+    {
+      "id": "asep-4k2026-oristika-pe-2026",
+      "topic": "Προσλήψεις / ΑΣΕΠ",
+      "kind": "news",
+      "title": "ΑΣΕΠ 4Κ/2026: οριστικά αποτελέσματα ΠΕ για 64 μόνιμες θέσεις στην Υγεία",
+      "text": "Το {source} εξέδωσε στις 17 Δεκεμβρίου τα οριστικά αποτελέσματα της προκήρυξης 4Κ/2026 για την κατηγορία ΠΕ: 64 μόνιμες θέσεις σε φορείς του Υπουργείου Υγείας με σειρά προτεραιότητας. Οι υποψήφιοι βλέπουν τους πίνακες στην ιστοσελίδα του ΑΣΕΠ· ο πίνακας διοριστέων θα δημοσιευθεί σε ΦΕΚ και στη Διαύγεια.",
+      "publishedAt": "2026-12-17",
+      "source": {
+        "name": "ΑΣΕΠ",
+        "url": "https://info.asep.gr/node/80671"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://info.asep.gr/node/80671"
+      },
+      "detail": {
+        "label": "Οριστικά αποτελέσματα ΠΕ",
+        "value": "64 θέσεις · πίνακας διοριστέων σε ΦΕΚ και Διαύγεια"
+      },
+      "importance": "high",
+      "telegram": true,
+      "image": {
+        "url": "content/enimerosi/images/asep-4k2026-oristika-pe-2026.png",
+        "alt": "Διάγραμμα: ΑΣΕΠ 4Κ/2026: οριστικά ΠΕ. 64 μόνιμες θέσεις Υγείας; 17/12/2026 οριστικά αποτελέσματα",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΑΣΕΠ"
       }
     },
     {
@@ -1563,33 +970,6 @@
       }
     },
     {
-      "id": "who-ebola-kongo-2026",
-      "topic": "Επιδημίες / λοιμώξεις",
-      "kind": "news",
-      "title": "ΠΟΥ: 13.392 κρούσματα Έμπολα στη ΛΔ Κονγκό, η Νιγηρία κήρυξε λήξη",
-      "text": "Έως τις 15 Δεκεμβρίου 2026 καταγράφηκαν 13.392 επιβεβαιωμένα κρούσματα Έμπολα Bundibugyo και 6.710 θάνατοι, με 3.782 αναρρώσεις, ανακοίνωσε ο {source} στις 18 Δεκεμβρίου. Στις 17 Δεκεμβρίου ο Γενικός Διευθυντής του ΠΟΥ ζήτησε εκεχειρίες τουλάχιστον έξι μηνών στη ΛΔ Κονγκό· η Νιγηρία κήρυξε λήξη στις 7 Δεκεμβρίου.",
-      "publishedAt": "2026-12-18",
-      "source": {
-        "name": "ΠΟΥ",
-        "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON636"
-      },
-      "action": {
-        "label": "Πάμε",
-        "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON636"
-      },
-      "detail": {
-        "label": "Επίσκεψη ΠΟΥ 17 Δεκεμβρίου",
-        "value": "Αίτημα εκεχειριών 6 μηνών · δοκιμές Tumaini >530"
-      },
-      "importance": "normal",
-      "telegram": false,
-      "image": {
-        "url": "content/enimerosi/images/who-ebola-kongo-2026.png",
-        "alt": "Διάγραμμα: Έμπολα στη ΛΔ Κονγκό. 13.392 επιβεβαιωμένα κρούσματα; 6.710 θάνατοι; 3.782 αναρρώσεις",
-        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΠΟΥ"
-      }
-    },
-    {
       "id": "eody-anapnefstikes-2026-w50",
       "topic": "ΕΟΔΥ",
       "kind": "news",
@@ -1668,6 +1048,225 @@
         "url": "content/enimerosi/images/aade-strawbar-anaklisi-2026.png",
         "alt": "Διάγραμμα: Ανάκληση STRAWBAR. 001, 004 παρτίδες ORIGIN; 001, 003 παρτίδες PLATINUM; μην καταναλώνετε τις συγκεκριμένες παρτίδες",
         "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΑΑΔΕ"
+      }
+    },
+    {
+      "id": "venizeleio-stasi-ergasias-2026",
+      "topic": "ΕΣΥ / νοσοκομεία",
+      "kind": "event",
+      "title": "Βενιζέλειο: στάση εργασίας σήμερα 12:00–15:00 και παράσταση διαμαρτυρίας στην 7η ΥΠΕ",
+      "text": "Η {source} αποφάσισε στάση εργασίας σήμερα Δευτέρα 21 Δεκεμβρίου, 12:00–15:00, και παράσταση διαμαρτυρίας στις 13:00 στην 7η ΥΠΕ Κρήτης. Επικαλείται σοβαρές ελλείψεις στελέχωσης σε κρίσιμες ειδικότητες και ζητά άμεσες προσλήψεις. Οι ασθενείς ενδέχεται να επηρεαστούν τις ώρες της στάσης.",
+      "publishedAt": "2026-12-16",
+      "eventStart": "2026-12-21",
+      "eventEnd": "2026-12-21",
+      "expiresAt": "2026-12-21",
+      "source": {
+        "name": "Ένωση Εργαζομένων Βενιζελείου Νοσοκομείου Ηρακλείου",
+        "url": "https://pamehellas.gr/enosi-ergazomenon-venizeleioy-nosokomeioy-irakleioy-tin-katastasi-nosokomeioy"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://pamehellas.gr/enosi-ergazomenon-venizeleioy-nosokomeioy-irakleioy-tin-katastasi-nosokomeioy"
+      },
+      "detail": {
+        "label": "Σήμερα 12:00–15:00",
+        "value": "Παράσταση 13:00 στην 7η ΥΠΕ Κρήτης · αίτημα άμεσων προσλήψεων"
+      },
+      "importance": "high",
+      "telegram": true,
+      "image": {
+        "url": "content/enimerosi/images/venizeleio-stasi-ergasias-2026.png",
+        "alt": "Διάγραμμα: Βενιζέλειο: στάση εργασίας. 12:00–15:00 στάση εργασίας 21/12; 13:00 παράσταση στην 7η ΥΠΕ",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: Σωματείο Βενιζέλειου"
+      }
+    },
+    {
+      "id": "ema-lamas-ektelestiki-2026",
+      "topic": "Φάρμακα",
+      "kind": "news",
+      "title": "EMA: η María Lamas ορίστηκε νέα Εκτελεστική Διευθύντρια",
+      "text": "Το Διοικητικό Συμβούλιο του EMA όρισε στις 16 Δεκεμβρίου 2026 τη Dr María Lamas, διευθύντρια του ισπανικού AEMPS από το 2018, νέα Εκτελεστική Διευθύντρια, σύμφωνα με τον {source}. Ο διορισμός ολοκληρώνεται μετά από δήλωση στην επιτροπή SANT τον Ιανουάριο 2027· διαδέχεται την Emer Cooke (θητεία έως 30 Απριλίου 2027).",
+      "publishedAt": "2026-12-16",
+      "source": {
+        "name": "EMA",
+        "url": "https://www.ema.europa.eu/en/news/maria-lamas-nominated-new-executive-director-ema"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.ema.europa.eu/en/news/maria-lamas-nominated-new-executive-director-ema"
+      },
+      "detail": {
+        "label": "Ορισμός 16 Δεκεμβρίου",
+        "value": "Δήλωση SANT Ιανουάριο 2027 · διαδοχή Emer Cooke"
+      },
+      "importance": "normal",
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/ema-lamas-ektelestiki-2026.png",
+        "alt": "Διάγραμμα: EMA: νέα Εκτελεστική Διευθύντρια. 16/12/2026 ορισμός από Δ.Σ.; Ιαν. 2027 δήλωση στην επιτροπή SANT; 30/4/2027 λήξη θητείας Emer Cooke",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: EMA"
+      }
+    },
+    {
+      "id": "ecdc-hai-meth-2023",
+      "topic": "ΕΣΥ / νοσοκομεία",
+      "kind": "news",
+      "title": "ECDC: 1 στους 13 ασθενείς ΜΕΘ με νοσοκομειακή λοίμωξη το 2023",
+      "text": "Το 2023, 8.056 ασθενείς (7,4%) που νοσηλεύτηκαν πάνω από 2 ημέρες σε ΜΕΘ στην Ευρώπη εμφάνισαν τουλάχιστον μία νοσοκομειακή λοίμωξη (πνευμονία 4%, βακτηριαιμία 3%, ουρολοίμωξη 2%), σύμφωνα με το {source}. Το 62% των πνευμονιών σχετιζόταν με διασωλήνωση· αντοχή στις καρβαπενέμες: Klebsiella 19%, P. aeruginosa 25%, A. baumannii 77%.",
+      "publishedAt": "2026-12-16",
+      "source": {
+        "name": "ECDC",
+        "url": "https://www.ecdc.europa.eu/en/publications-data/healthcare-associated-infections-acquired-intensive-care-units-annual-2"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.ecdc.europa.eu/en/publications-data/healthcare-associated-infections-acquired-intensive-care-units-annual-2"
+      },
+      "detail": {
+        "label": "Δεδομένα 2023",
+        "value": "7,4% (8.056) · MRSA 12% · A. baumannii 77% καρβαπενέμη"
+      },
+      "importance": "normal",
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/ecdc-hai-meth-2023.png",
+        "alt": "Διάγραμμα: Νοσοκομειακές λοιμώξεις σε ΜΕΘ 2023. 8.056 ασθενείς (7,4%); 62% πνευμονίες με διασωλήνωση; Πνευμονία 4%; Βακτηριαιμία 3%; Ουρολοίμωξη 2%",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ECDC"
+      }
+    },
+    {
+      "id": "moh-psifiaki-karta-athliti-2026",
+      "topic": "Αθλητικοί τραυματισμοί",
+      "kind": "news",
+      "title": "Ψηφιακή Κάρτα Υγείας Αθλητή από το καλοκαίρι του 2027 για 452.961 αθλητές",
+      "text": "Υπεγράφη στις 16 Δεκεμβρίου 2026 η προγραμματική συμφωνία για την Ψηφιακή Κάρτα Υγείας Αθλητή, υποσύστημα του Εθνικού Φακέλου Υγείας, ανακοίνωσε το {source}. Η ετήσια κάρτα, προϋπόθεση για προπονήσεις και αγώνες 452.961 αθλητών, θα εκδίδεται ψηφιακά μέσω e-Kouros, gov.gr και gov.wallet, με εφαρμογή από το καλοκαίρι του 2027.",
+      "publishedAt": "2026-12-16",
+      "source": {
+        "name": "Υπουργείο Υγείας",
+        "url": "https://www.moh.gov.gr/articles/ministry/grafeio-typoy/press-releases/15052-ypografh-programmatikhs-symfwnias-gia-thn-anaptyksh-ths-pshfiakhs-kartas-ygeias-athlhth"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.moh.gov.gr/articles/ministry/grafeio-typoy/press-releases/15052-ypografh-programmatikhs-symfwnias-gia-thn-anaptyksh-ths-pshfiakhs-kartas-ygeias-athlhth"
+      },
+      "detail": {
+        "label": "Δελτίο 15052 · 16 Δεκεμβρίου",
+        "value": "452.961 αθλητές · προϋπολογισμός 1.241.200 ευρώ · εφαρμογή καλοκαίρι 2027"
+      },
+      "importance": "normal",
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/moh-psifiaki-karta-athliti-2026.png",
+        "alt": "Διάγραμμα: Ψηφιακή Κάρτα Υγείας Αθλητή. 452.961 αθλητές; καλοκαίρι 2027 έναρξη εφαρμογής",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: Υπουργείο Υγείας"
+      }
+    },
+    {
+      "id": "ecdc-shamonda-aimodosia-2026",
+      "topic": "Επιδημίες / λοιμώξεις",
+      "kind": "news",
+      "title": "ECDC: αντισώματα Shamonda σε αιμοδότες στη Βαυαρία, ο κίνδυνος για το κοινό μένει χαμηλός",
+      "text": "Αντισώματα του ιού Shamonda (SHAV) ανιχνεύθηκαν σε πέντε δείγματα αιμοδοτών στη Βαυαρία, όπου κυκλοφόρησε σε ζώα το καλοκαίρι του 2026, ανακοίνωσε το {source}. Δείχνει περισσότερες λοιμώξεις από το μοναδικό συμπτωματικό κρούσμα στη Γαλλία, χωρίς εστίες σοβαρής νόσου. Η εκτίμηση ECDC–EFSA μένει αμετάβλητη, με χαμηλό κίνδυνο για το κοινό.",
+      "publishedAt": "2026-12-16",
+      "source": {
+        "name": "ECDC",
+        "url": "https://www.ecdc.europa.eu/en/news-events/risk-general-population-remains-low-following-shamonda-virus-antibody-detections-blood"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.ecdc.europa.eu/en/news-events/risk-general-population-remains-low-following-shamonda-virus-antibody-detections-blood"
+      },
+      "detail": {
+        "label": "ECDC · 16 Δεκεμβρίου",
+        "value": "5 δείγματα αιμοδοτών Βαυαρίας · κίνδυνος χαμηλός για το κοινό"
+      },
+      "importance": "normal",
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/ecdc-shamonda-aimodosia-2026.png",
+        "alt": "Διάγραμμα: Ιός Shamonda: χαμηλός κίνδυνος. 5 δείγματα αιμοδοτών; 1 συμπτωματικό κρούσμα (Γαλλία)",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ECDC"
+      }
+    },
+    {
+      "id": "who-bhutan-malaria-2026",
+      "topic": "Δημόσια υγεία",
+      "kind": "news",
+      "title": "ΠΟΥ: το Μπουτάν πιστοποιήθηκε ελεύθερο ελονοσίας",
+      "text": "Ο {source} πιστοποίησε στις 16 Δεκεμβρίου 2026 το Μπουτάν ως ελεύθερο ελονοσίας, μετά από έξι δεκαετίες προσπάθειας και συνεργασίας με την Ινδία. Η πιστοποίηση δίνεται όταν αποδεικνύεται διακοπή της ενδογενούς μετάδοσης για τρία συνεχόμενα έτη· το τελευταίο ενδογενές κρούσμα ήταν τον Νοέμβριο του 2021. Είναι η 48η χώρα που πιστοποιείται.",
+      "publishedAt": "2026-12-16",
+      "source": {
+        "name": "ΠΟΥ",
+        "url": "https://www.who.int/news/item/16-12-2026-bhutan-certified-malaria-free-by-who"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.who.int/news/item/16-12-2026-bhutan-certified-malaria-free-by-who"
+      },
+      "detail": {
+        "label": "ΠΟΥ · 16 Δεκεμβρίου",
+        "value": "48η χώρα παγκοσμίως · τελευταίο ενδογενές κρούσμα 11/2021"
+      },
+      "importance": "normal",
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/who-bhutan-malaria-2026.png",
+        "alt": "Διάγραμμα: Μπουτάν: ελεύθερο ελονοσίας. 48η χώρα που πιστοποιείται; 3 έτη χωρίς ενδογενή μετάδοση; Νοέ. 2021 τελευταίο ενδογενές κρούσμα",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΠΟΥ"
+      }
+    },
+    {
+      "id": "ema-klisyri-100cm2-2026",
+      "topic": "Φάρμακα",
+      "kind": "drug",
+      "title": "EMA: το Klisyri μπορεί πλέον να εφαρμόζεται σε πεδίο έως 100 cm²",
+      "text": "Οι επικαιροποιημένες πληροφορίες προϊόντος του Klisyri (τιρμπανιμπουλίνη), τελευταία ενημέρωση 16 Δεκεμβρίου 2026, επιτρέπουν εφαρμογή σε πεδίο έως 100 cm² σε πρόσωπο ή τριχωτό κεφαλής, σύμφωνα με τον {source}. Το σχήμα μένει μία φορά την ημέρα για 5 ημέρες· άνω των 25 cm², φακελάκι 350 mg. Η ένδειξη δεν αλλάζει.",
+      "publishedAt": "2026-12-16",
+      "source": {
+        "name": "EMA",
+        "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/klisyri"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/klisyri"
+      },
+      "detail": {
+        "label": "Πληροφορίες προϊόντος 16 Δεκεμβρίου",
+        "value": "Πεδίο έως 100 cm² · φακελάκι 350 mg άνω των 25 cm²"
+      },
+      "importance": "normal",
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/ema-klisyri-100cm2-2026.png",
+        "alt": "Διάγραμμα: Klisyri: πεδίο εφαρμογής. 100 cm² μέγιστο πεδίο; 5 ημέρες μία φορά την ημέρα; 350 mg φακελάκι άνω των 25 cm²",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: EMA"
+      }
+    },
+    {
+      "id": "moh-eyaggelismos-meth-2026",
+      "topic": "ΕΣΥ / νοσοκομεία",
+      "kind": "news",
+      "title": "Ευαγγελισμός: εγκαινιάστηκαν ανακαινισμένες ΜΕΘ 32 κλινών",
+      "text": "Εγκαινιάστηκαν στις 16 Δεκεμβρίου 2026 οι πλήρως ανακαινισμένες Μονάδες Εντατικής Θεραπείας του Γ.Ν.Α. «Ο Ευαγγελισμός», συνολικής δυναμικότητας 32 κλινών, σύμφωνα με το {source}. Το έργο υλοποιήθηκε με δωρεά του Ιδρύματος Σταύρος Νιάρχος και της ΑΜΚΕ ΑΙΓΕΑΣ του Αθανασίου Μαρτίνου, παρουσία της ηγεσίας του Υπουργείου Υγείας.",
+      "publishedAt": "2026-12-16",
+      "source": {
+        "name": "Υπουργείο Υγείας",
+        "url": "https://www.moh.gov.gr/articles/ministry/grafeio-typoy/press-releases/15051-egkainia-twn-anakainismenwn-monadwn-entatikhs-therapeias-toy-nosokomeioy-laquo-eyaggelismos-raquo"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.moh.gov.gr/articles/ministry/grafeio-typoy/press-releases/15051-egkainia-twn-anakainismenwn-monadwn-entatikhs-therapeias-toy-nosokomeioy-laquo-eyaggelismos-raquo"
+      },
+      "detail": {
+        "label": "Εγκαίνια 16 Δεκεμβρίου",
+        "value": "32 κλίνες σε δύο ορόφους · δωρεά ΙΣΝ και ΑΜΚΕ ΑΙΓΕΑΣ"
+      },
+      "importance": "normal",
+      "telegram": true,
+      "image": {
+        "url": "content/enimerosi/images/moh-eyaggelismos-meth-2026.png",
+        "alt": "Διάγραμμα: Ευαγγελισμός: ανακαινισμένες ΜΕΘ. 32 κλίνες συνολικά; 1.815 τ.μ. επιφάνεια εγκαταστάσεων; 16/12/2026 εγκαίνια",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: Υπουργείο Υγείας"
       }
     },
     {
@@ -1778,6 +1377,141 @@
         "url": "content/enimerosi/images/asep-8k2026-amea-2026.png",
         "alt": "Διάγραμμα: ΑΣΕΠ 8Κ/2026: θέσεις ανά κατηγορία. 30/12–20/1 αιτήσεις; 50%+ αναπηρία; ΠΕ 514; ΤΕ 302; ΔΕ 273; ΥΕ 22",
         "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΑΣΕΠ"
+      }
+    },
+    {
+      "id": "who-phi-2025-2026",
+      "topic": "Δημόσια υγεία",
+      "kind": "news",
+      "title": "ΠΟΥ: 401 οξέα συμβάντα δημόσιας υγείας αναφέρθηκαν το 2025",
+      "text": "Το 2025 αναφέρθηκαν στον ΠΟΥ 401 οξέα συμβάντα δημόσιας υγείας βάσει των Διεθνών Υγειονομικών Κανονισμών, εκ των οποίων σχεδόν 80% λοιμώδη, ανακοίνωσε ο {source} στις 15 Δεκεμβρίου. Εξετάστηκαν περίπου 4,2 εκατ. ακατέργαστα σήματα και δημοσιεύθηκαν 40 αναφορές Disease Outbreak News και 27 αναφορές έκτακτης κατάστασης.",
+      "publishedAt": "2026-12-15",
+      "source": {
+        "name": "ΠΟΥ",
+        "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON635"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON635"
+      },
+      "detail": {
+        "label": "DON635 · 15 Δεκεμβρίου",
+        "value": "401 συμβάντα · ~80% λοιμώδη · 4,2 εκατ. σήματα"
+      },
+      "importance": "normal",
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/who-phi-2025-2026.png",
+        "alt": "Διάγραμμα: Οξέα συμβάντα δημόσιας υγείας 2025. 401 συμβάντα αναφέρθηκαν; ~80% λοιμώδη; 40 αναφορές DON; 27 αναφορές έκτακτης κατάστασης",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΠΟΥ"
+      }
+    },
+    {
+      "id": "ifrc-oukrania-cheimonas-2026",
+      "topic": "Μαζικές απώλειες",
+      "kind": "news",
+      "title": "IFRC: έλλειμμα άνω των 230 εκατ. CHF για την Ουκρανία ενόψει χειμώνα",
+      "text": "Η {source} προειδοποίησε στις 15 Δεκεμβρίου 2026 ότι ο φετινός χειμώνας στην Ουκρανία αναμένεται δυσκολότερος, με επιθέσεις σε ενέργεια, θέρμανση και ύδρευση. Η έκκληση 2026–27 υπερβαίνει τα 500 εκατ. CHF, με έλλειμμα άνω των 230 εκατ.· στηρίζονται εκκενώσεις 5.000–8.000 ανθρώπων τον μήνα και ζητείται συνέχιση της στήριξης από δωρητές.",
+      "publishedAt": "2026-12-15",
+      "source": {
+        "name": "IFRC",
+        "url": "https://www.ungeneva.org/en/news-media/press-briefing/2026/12/un-geneva-press-briefing-3"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.ungeneva.org/en/news-media/press-briefing/2026/12/un-geneva-press-briefing-3"
+      },
+      "detail": {
+        "label": "Ενημέρωση ΟΗΕ Γενεύης · 15 Δεκεμβρίου",
+        "value": "Έλλειμμα >230 εκατ. CHF · έκκληση >500 εκατ. CHF · εκκενώσεις 5.000–8.000/μήνα"
+      },
+      "importance": "normal",
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/ifrc-oukrania-cheimonas-2026.png",
+        "alt": "Διάγραμμα: Ουκρανία: έκκληση χειμώνα 2026–27. 500+ εκατ. CHF έκκληση; 230+ εκατ. CHF έλλειμμα; 5–8 χιλ. εκκενώσεις τον μήνα",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: IFRC"
+      }
+    },
+    {
+      "id": "ees-imerida-pyrosvestiki-2026",
+      "topic": "Συνέδρια / ημερίδες",
+      "kind": "news",
+      "title": "Ε.Ε.Σ.: 849 έκτακτες ανταποκρίσεις το 2026, απολογισμός με την Πυροσβεστική",
+      "text": "Ο Ε.Ε.Σ. παρουσίασε στις 14 Δεκεμβρίου, σε Ημερίδα με την Πυροσβεστική, τον απολογισμό του 2026: 849 έκτακτες ανταποκρίσεις σε πυρκαγιές, πλημμύρες και σεισμούς, με 3.343 εθελοντές. Καταγράφηκαν 7.922 συμμετοχές σε 499 δράσεις πεδίου και 435.844 ωφελούμενοι. Η συνεργασία με το Πυροσβεστικό Σώμα ενισχύεται για την αντιπυρική περίοδο 2027.",
+      "publishedAt": "2026-12-15",
+      "source": {
+        "name": "Ελληνικός Ερυθρός Σταυρός",
+        "url": "https://www.redcross.gr/o-ellinikos-erythros-stavros-diorganose-me-megali-epitychia-imerida-me-thema-prin-kata-ti-diarkeia-kai-meta-tin-ektakti-anagki-o-ellinikos-erythros-stavros-dipla-sto-pyrosvestiko-soma-elladas/"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.redcross.gr/o-ellinikos-erythros-stavros-diorganose-me-megali-epitychia-imerida-me-thema-prin-kata-ti-diarkeia-kai-meta-tin-ektakti-anagki-o-ellinikos-erythros-stavros-dipla-sto-pyrosvestiko-soma-elladas/"
+      },
+      "detail": {
+        "label": "Ημερίδα 14 Δεκεμβρίου",
+        "value": "849 ανταποκρίσεις · 3.343 εθελοντές · 435.844 ωφελούμενοι"
+      },
+      "importance": "normal",
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/ees-imerida-pyrosvestiki-2026.png",
+        "alt": "Διάγραμμα: Ε.Ε.Σ.: απολογισμός 2026. 849 έκτακτες ανταποκρίσεις; 3.343 εθελοντές; 435.844 ωφελούμενοι",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: Ελληνικός Ερυθρός Σταυρός"
+      }
+    },
+    {
+      "id": "ifrc-sudan-ekklisi-2026",
+      "topic": "Μαζικές απώλειες",
+      "kind": "news",
+      "title": "IFRC: παρατείνεται έως το 2027 η έκκληση για το Σουδάν, στόχος 3,2 εκατ. άνθρωποι",
+      "text": "Η {source} αναθεώρησε την έκκληση έκτακτης ανάγκης για το Σουδάν (MDRSD033): η επιχείρηση παρατείνεται έως τις 31 Δεκεμβρίου 2027 και καλύπτει και τις 18 πολιτείες, με στόχο 3,2 εκατ. ανθρώπους. Η απαιτούμενη χρηματοδότηση παραμένει 80 εκατ. ελβετικά φράγκα· έναντι του στόχου των 50 εκατ. της Γραμματείας έχει καλυφθεί το 37,5%.",
+      "publishedAt": "2026-12-15",
+      "source": {
+        "name": "IFRC",
+        "url": "https://www.ifrc.org/emergency/sudan-complex-emergency"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.ifrc.org/emergency/sudan-complex-emergency"
+      },
+      "detail": {
+        "label": "Αναθεώρηση έκκλησης MDRSD033",
+        "value": "Έως 31/12/2027 · 3,2 εκατ. άνθρωποι · 80 εκατ. CHF"
+      },
+      "importance": "normal",
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/ifrc-sudan-ekklisi-2026.png",
+        "alt": "Διάγραμμα: Σουδάν: παράταση έκκλησης. 3,2 εκατ. στόχος ανθρώπων; 18 πολιτείες; 31/12/2027 παράταση έως; Κάλυψη στόχου Γραμματείας 37.5%",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: IFRC"
+      }
+    },
+    {
+      "id": "ilcor-fbao-draft-2026",
+      "topic": "ΚΑΡΠΑ/ΑΕΑ",
+      "kind": "news",
+      "title": "ILCOR: σχέδιο νέων συστάσεων για την πνιγμονή σε δημόσια διαβούλευση",
+      "text": "Η {source} έθεσε στις 15 Δεκεμβρίου 2026 σε δημόσια διαβούλευση σχέδιο για την πνιγμονή: άμεση παρέμβαση, πρώτα χτυπήματα στην πλάτη, μετά κοιλιακές ωθήσεις άνω του έτους· για τις συσκευές αναρρόφησης δεν προτείνει ούτε απορρίπτει χρήση. Είναι σχέδιο, όχι τελική οδηγία· οι ισχύουσες συστάσεις δεν αλλάζουν.",
+      "publishedAt": "2026-12-15",
+      "source": {
+        "name": "ILCOR",
+        "url": "https://costr.ilcor.org/document/fa-7113-removal-of-foreign-body-airway-obstruction-syr"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://costr.ilcor.org/document/fa-7113-removal-of-foreign-body-airway-obstruction-syr"
+      },
+      "detail": {
+        "label": "FA 7113 · Draft for Public Comment",
+        "value": "Σχέδιο 2027: χτυπήματα πλάτης πρώτα · συσκευές χωρίς σύσταση"
+      },
+      "importance": "normal",
+      "telegram": true,
+      "image": {
+        "url": "content/enimerosi/images/ilcor-fbao-draft-2026.png",
+        "alt": "Διάγραμμα: Πνιγμονή: σχέδιο συστάσεων ILCOR. 1 χτυπήματα στην πλάτη; 2 κοιλιακές ωθήσεις άνω του έτους; σχέδιο όχι τελική οδηγία",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ILCOR"
       }
     },
     {
@@ -1916,6 +1650,168 @@
       }
     },
     {
+      "id": "ema-epi-emvolia-2026",
+      "topic": "Φάρμακα",
+      "kind": "news",
+      "title": "EMA: ξεκινούν οι ηλεκτρονικές πληροφορίες προϊόντος για εμβόλια στην ΕΕ",
+      "text": "Ο EMA, οι εθνικές αρχές και η Ευρωπαϊκή Επιτροπή άνοιξαν στις 14 Δεκεμβρίου 2026 τις εθελοντικές υποβολές ηλεκτρονικών πληροφοριών προϊόντος (ePI) για κεντρικά εγκεκριμένα εμβόλια, σύμφωνα με τον {source}. Τα ePI θα συνυπάρχουν με το έντυπο φύλλο· τα ογκολογικά ακολουθούν το 2027, τα εθνικά εγκεκριμένα από το β΄ εξάμηνο 2027.",
+      "publishedAt": "2026-12-14",
+      "source": {
+        "name": "EMA",
+        "url": "https://www.ema.europa.eu/en/news/electronic-product-information-epi-goes-live-submissions-start-vaccines"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.ema.europa.eu/en/news/electronic-product-information-epi-goes-live-submissions-start-vaccines"
+      },
+      "detail": {
+        "label": "Έναρξη υποβολών 14 Δεκεμβρίου",
+        "value": "Εμβόλια πρώτα · ογκολογικά 2027"
+      },
+      "importance": "normal",
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/ema-epi-emvolia-2026.png",
+        "alt": "Διάγραμμα: Ηλεκτρονικές πληροφορίες προϊόντος (ePI). 14/12/2026 υποβολές για εμβόλια; 2027 ογκολογικά; β΄ εξ. 2027 εθνικά εγκεκριμένα",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: EMA"
+      }
+    },
+    {
+      "id": "ecdc-mpox-noemvrios-2026",
+      "topic": "Επιδημίες / λοιμώξεις",
+      "kind": "news",
+      "title": "ECDC: μείωση κρουσμάτων mpox στην ΕΕ/ΕΟΧ τον Νοέμβριο",
+      "text": "Τον Νοέμβριο 2026 αναφέρθηκαν 184 κρούσματα mpox clade I σε 15 χώρες ΕΕ/ΕΟΧ, έναντι 313 τον Οκτώβριο και 466 τον Σεπτέμβριο, σύμφωνα με το {source}. Τα κρούσματα clade II έμειναν χαμηλά (7). Στους 12 μήνες έως Νοέμβριο καταγράφηκαν 2.613 κρούσματα clade I και 545 clade II, με 2 θανάτους ανά κλάδο.",
+      "publishedAt": "2026-12-14",
+      "source": {
+        "name": "ECDC",
+        "url": "https://mpox-monthly.ecdc.europa.eu/"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://mpox-monthly.ecdc.europa.eu/"
+      },
+      "detail": {
+        "label": "Δεδομένα έως 11 Δεκεμβρίου",
+        "value": "Clade I: 184 (Νοέμβριος) · clade II: 7"
+      },
+      "importance": "normal",
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/ecdc-mpox-noemvrios-2026.png",
+        "alt": "Διάγραμμα: Mpox clade I στην ΕΕ/ΕΟΧ. 2.613 clade I σε 12 μήνες; 545 clade II σε 12 μήνες; Σεπτέμβριος 466; Οκτώβριος 313; Νοέμβριος 184",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ECDC"
+      }
+    },
+    {
+      "id": "ecdc-tyfoeidis-mdr-2026",
+      "topic": "Επιδημίες / λοιμώξεις",
+      "kind": "news",
+      "title": "ECDC: 311 κρούσματα ανθεκτικού τυφοειδούς πυρετού σε 7 χώρες της ΕΕ",
+      "text": "Έως τις 9 Δεκεμβρίου 2026, 7 χώρες της ΕΕ ανέφεραν 311 κρούσματα τυφοειδούς πυρετού από πολυανθεκτικό Salmonella Typhi γονότυπου 2.3.1 (142 εντός 2026), κυρίως μετά από ταξίδι στη Δυτική Αφρική, σύμφωνα με το {source}. Η τοπική μετάδοση στην ΕΕ/ΕΟΧ είναι πολύ απίθανη· πυρετός μετά από τέτοιο ταξίδι χρειάζεται άμεση ιατρική εκτίμηση.",
+      "publishedAt": "2026-12-14",
+      "source": {
+        "name": "ECDC",
+        "url": "https://www.ecdc.europa.eu/en/public-health-events"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.ecdc.europa.eu/en/public-health-events"
+      },
+      "detail": {
+        "label": "Αξιολόγηση 14 Δεκεμβρίου",
+        "value": "311 κρούσματα · 7 χώρες ΕΕ · γονότυπος 2.3.1"
+      },
+      "importance": "normal",
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/ecdc-tyfoeidis-mdr-2026.png",
+        "alt": "Διάγραμμα: Ανθεκτικός τυφοειδής πυρετός στην ΕΕ. 311 κρούσματα συνολικά; 142 εντός 2026; 7 χώρες ΕΕ",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ECDC"
+      }
+    },
+    {
+      "id": "eof-glucomax-2026",
+      "topic": "Διαβήτης",
+      "kind": "news",
+      "title": "ΕΟΦ: μη εγγεγραμμένος μετρητής σακχάρου GLUCOMAX πωλείται διαδικτυακά",
+      "text": "Ο {source} προειδοποίησε στις 14 Δεκεμβρίου 2026 ότι ο μη επεμβατικός μετρητής σακχάρου GLUCOMAX ή GLUCOMAX 11-1, που διαφημίζεται στο διαδίκτυο, δεν είναι εγγεγραμμένος ως ιατροτεχνολογικό στο μητρώο του. Διακινείται παράνομα διαδικτυακά με άγνωστο υπεύθυνο· οι καταναλωτές καλούνται σε επαγρύπνηση κατά την αγορά και τη χρήση.",
+      "publishedAt": "2026-12-14",
+      "source": {
+        "name": "ΕΟΦ",
+        "url": "https://www.eof.gr/en/marathon-capsules-2/"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.eof.gr/en/marathon-capsules-2/"
+      },
+      "detail": {
+        "label": "Δελτίο τύπου ΕΟΦ 14 Δεκεμβρίου",
+        "value": "Μη εγγεγραμμένο ιατροτεχνολογικό · άγνωστος υπεύθυνος"
+      },
+      "importance": "high",
+      "telegram": true,
+      "image": {
+        "url": "content/enimerosi/images/eof-glucomax-2026.png",
+        "alt": "Διάγραμμα: GLUCOMAX: μη εγγεγραμμένος μετρητής. 14/12/2026 προειδοποίηση ΕΟΦ; μη εγγεγραμμένος στο μητρώο ιατροτεχνολογικών",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΕΟΦ"
+      }
+    },
+    {
+      "id": "aha-acc-hcm-2026",
+      "topic": "Οδηγίες AHA",
+      "kind": "news",
+      "title": "AHA/ACC 2026: επαναβεβαίωση της οδηγίας για την υπερτροφική μυοκαρδιοπάθεια",
+      "text": "Οι ACC και AHA επαναβεβαίωσαν στις 14 Δεκεμβρίου 2026 την οδηγία του 2024 για την υπερτροφική μυοκαρδιοπάθεια, χωρίς αλλαγή στις συστάσεις, σύμφωνα με τον {source}. Η έκδοση 2026 αντικαθιστά τυπικά εκείνη του 2024, με μία προσθήκη για τους αναστολείς καρδιακής μυοσίνης στη συμπτωματική αποφρακτική HCM.",
+      "publishedAt": "2026-12-14",
+      "source": {
+        "name": "AHA/ACC",
+        "url": "https://professional.heart.org/en/science-news/2026-guideline-for-the-management-of-hypertrophic-cardiomyopathy/top-things-to-know"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://professional.heart.org/en/science-news/2026-guideline-for-the-management-of-hypertrophic-cardiomyopathy/top-things-to-know"
+      },
+      "detail": {
+        "label": "Αντικαθιστά τυπικά την οδηγία 2024",
+        "value": "Καμία αλλαγή συστάσεων · προσθήκη αναστολέων καρδιακής μυοσίνης"
+      },
+      "importance": "normal",
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/aha-acc-hcm-2026.png",
+        "alt": "Διάγραμμα: Οδηγία υπερτροφικής μυοκαρδιοπάθειας. 2024 οδηγία που επαναβεβαιώνεται; 14/12/2026 επαναβεβαίωση",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: AHA/ACC"
+      }
+    },
+    {
+      "id": "ec-foundayo-orforglipron-2026",
+      "topic": "Φάρμακα",
+      "kind": "drug",
+      "title": "Ευρωπαϊκή Επιτροπή: άδεια κυκλοφορίας ΕΕ για το δισκίο GLP-1 Foundayo",
+      "text": "Η {source} χορήγησε στις 14 Δεκεμβρίου 2026 άδεια κυκλοφορίας στην ΕΕ για το Foundayo (orforglipron), δισκίο GLP-1 για διαχείριση βάρους και διαβήτη τύπου 2 σε ενήλικες, μετά από θετική γνώμη της CHMP του EMA στις 15 Οκτωβρίου. Η τιμή και η διαθεσιμότητα στην Ελλάδα εξαρτώνται από εθνικές αποφάσεις.",
+      "publishedAt": "2026-12-14",
+      "source": {
+        "name": "Ευρωπαϊκή Επιτροπή",
+        "url": "https://ec.europa.eu/health/documents/community-register/2026/20261214171390/dec_171390_en.pdf"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://ec.europa.eu/health/documents/community-register/2026/20261214171390/dec_171390_en.pdf"
+      },
+      "detail": {
+        "label": "Απόφαση C(2026) 9487 · 14 Δεκεμβρίου",
+        "value": "EU/1/26/2084 · γνώμη CHMP 15 Οκτωβρίου"
+      },
+      "importance": "normal",
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/ec-foundayo-orforglipron-2026.png",
+        "alt": "Διάγραμμα: Foundayo: άδεια κυκλοφορίας ΕΕ. 14/12/2026 άδεια κυκλοφορίας; 15/10/2026 θετική γνώμη CHMP",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: Ευρωπαϊκή Επιτροπή"
+      }
+    },
+    {
       "id": "ecdc-prolipsi-gripi-2026",
       "topic": "Επιδημίες / λοιμώξεις",
       "kind": "news",
@@ -2019,6 +1915,60 @@
         "url": "content/enimerosi/images/ifrc-ekrixi-serbia-2026.png",
         "alt": "Διάγραμμα: Έκρηξη στο Μπάριτς: ανταπόκριση. 1.772+ τραυματίες; ~6.000 εκκενώσεις",
         "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: IFRC"
+      }
+    },
+    {
+      "id": "ilcor-fa7334-aimostatika-2026",
+      "topic": "Τραύμα",
+      "kind": "news",
+      "title": "ILCOR: σχέδιο για σωστή χρήση αιμοστατικών επιδέσμων σε σοβαρή αιμορραγία",
+      "text": "Η {source} έθεσε στις 11 Δεκεμβρίου 2026 σε δημόσια διαβούλευση σχέδιο για αιμοστατικούς επιδέσμους σε σοβαρή εξωτερική αιμορραγία. Συχνά λάθη είναι η λάθος πλευρά, η ελλιπής κάλυψη και η επιφανειακή τοποθέτηση· το σχέδιο ζητά εφαρμογή στην πηγή, σταθερή πίεση και σταθεροποίηση. Είναι σχέδιο, όχι τελική οδηγία.",
+      "publishedAt": "2026-12-11",
+      "source": {
+        "name": "ILCOR",
+        "url": "https://costr.ilcor.org/document/fa-7334-proper-use-of-hemostatic-dressings-scr"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://costr.ilcor.org/document/fa-7334-proper-use-of-hemostatic-dressings-scr"
+      },
+      "detail": {
+        "label": "FA 7334 · Draft for Public Comment",
+        "value": "Δήλωση καλής πρακτικής · 29 μελέτες"
+      },
+      "importance": "normal",
+      "telegram": true,
+      "image": {
+        "url": "content/enimerosi/images/ilcor-fa7334-aimostatika-2026.png",
+        "alt": "Διάγραμμα: Αιμοστατικοί επίδεσμοι: σχέδιο ILCOR. 1 εφαρμογή στην πηγή; 2 σταθερή πίεση; 3 σταθεροποίηση",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ILCOR"
+      }
+    },
+    {
+      "id": "ilcor-nls-5341-aeragogos-2026",
+      "topic": "Παιδιατρικά / PBLS",
+      "kind": "news",
+      "title": "ILCOR: σχέδιο συστάσεων για τον αεραγωγό στη νεογνική αναζωογόνηση σε διαβούλευση",
+      "text": "Η {source} έθεσε σε δημόσια διαβούλευση σχέδιο συστάσεων για τον αερισμό νεογνών μετά τη γέννηση, όταν η μάσκα δεν επαρκεί: υπεργλωττιδικός αεραγωγός ή τραχειακός σωλήνας, ανάλογα με πόρους και εκπαίδευση. Είναι σχέδιο, όχι τελική οδηγία· η ισχύουσα πρακτική δεν αλλάζει μέχρι την τελική δημοσίευση.",
+      "publishedAt": "2026-12-11",
+      "source": {
+        "name": "ILCOR",
+        "url": "https://costr.ilcor.org/document/nls-5341-supraglottic-airways-vs-tracheal-tubes-for-neonatal-resuscitation-syr"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://costr.ilcor.org/document/nls-5341-supraglottic-airways-vs-tracheal-tubes-for-neonatal-resuscitation-syr"
+      },
+      "detail": {
+        "label": "NLS 5341 · Draft for Public Comment",
+        "value": "Σχέδιο, όχι τελική οδηγία · πίνακες τεκμηρίων 11/12"
+      },
+      "importance": "normal",
+      "telegram": true,
+      "image": {
+        "url": "content/enimerosi/images/ilcor-nls-5341-aeragogos-2026.png",
+        "alt": "Διάγραμμα: Νεογνική αναζωογόνηση: αεραγωγός. σχέδιο όχι τελική οδηγία; 2 επιλογές υπεργλωττιδικός ή τραχειακός",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ILCOR"
       }
     },
     {
@@ -2160,6 +2110,60 @@
       }
     },
     {
+      "id": "eof-votouliniki-allantiasi-2026",
+      "topic": "Τοξικολογία / δηλητηριάσεις",
+      "kind": "news",
+      "title": "ΕΟΦ: έλεγχοι σε ιατρεία για παράνομη βοτουλινική τοξίνη μετά από πιθανά περιστατικά αλλαντίασης",
+      "text": "Ο {source} ανακοίνωσε στις 10 Δεκεμβρίου 2026 επιτόπιους ελέγχους σε ιατρεία εφαρμογής βοτουλινικής τοξίνης τύπου Α, μετά από αναφορές του ΕΟΔΥ για πιθανά περιστατικά αλλαντίασης. Προέκυψαν σοβαρές ενδείξεις προμήθειας από μη νόμιμες πηγές· ζητήθηκε συνδρομή της ΑΑΔΕ. Ύποπτα σκευάσματα αναφέρονται στον ΕΟΦ.",
+      "publishedAt": "2026-12-10",
+      "source": {
+        "name": "ΕΟΦ",
+        "url": "https://www.eof.gr/%CF%80%CE%B1%CF%81%CE%AD%CE%BC%CE%B2%CE%B1%CF%83%CE%B7-%CF%84%CE%BF%CF%85-%CE%B5%CF%80%CF%86-%CE%B3%CE%B9%CE%B1-%CF%84%CE%BF%CE%BD-%CE%B5%CE%BD%CF%84%CE%BF%CF%80%CE%B9%CF%83%CE%BC%CF%8C-%CE%BA%CE%B1/"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.eof.gr/%CF%80%CE%B1%CF%81%CE%AD%CE%BC%CE%B2%CE%B1%CF%83%CE%B7-%CF%84%CE%BF%CF%85-%CE%B5%CF%80%CF%86-%CE%B3%CE%B9%CE%B1-%CF%84%CE%BF%CE%BD-%CE%B5%CE%BD%CF%84%CE%BF%CF%80%CE%B9%CF%83%CE%BC%CF%8C-%CE%BA%CE%B1/"
+      },
+      "detail": {
+        "label": "Δελτίο τύπου ΕΟΦ 10 Δεκεμβρίου",
+        "value": "Έλεγχοι σε ιατρεία · συνδρομή ΑΑΔΕ–ΔΕΟΣ"
+      },
+      "importance": "high",
+      "telegram": true,
+      "image": {
+        "url": "content/enimerosi/images/eof-votouliniki-allantiasi-2026.png",
+        "alt": "Διάγραμμα: Έλεγχοι για βοτουλινική τοξίνη. 10/12/2026 ανακοίνωση ελέγχων; ΑΑΔΕ ζητήθηκε συνδρομή",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΕΟΦ"
+      }
+    },
+    {
+      "id": "acc-aha-primary-prevention-2026",
+      "topic": "Οδηγίες AHA",
+      "kind": "news",
+      "title": "ACC/AHA 2026: νέα οδηγία πρωτογενούς πρόληψης καρδιαγγειακής νόσου",
+      "text": "Οι ACC και AHA δημοσίευσαν στις 10 Δεκεμβρίου 2026 νέα οδηγία πρωτογενούς πρόληψης καρδιαγγειακής νόσου, που αντικαθιστά εκείνη του 2019, σύμφωνα με τον {source}. Η πρόληψη ξεκινά από την παιδική ηλικία και συνεχίζεται σε όλη τη ζωή, με εξατομικευμένη εκτίμηση κινδύνου 10 και 30 ετών.",
+      "publishedAt": "2026-12-10",
+      "source": {
+        "name": "AHA/ACC",
+        "url": "https://newsroom.heart.org/news/updated-accaha-guideline-emphasizes-primary-prevention-of-heart-disease-stroke-across-the-life-course"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://newsroom.heart.org/news/updated-accaha-guideline-emphasizes-primary-prevention-of-heart-disease-stroke-across-the-life-course"
+      },
+      "detail": {
+        "label": "Αντικαθιστά την οδηγία 2019",
+        "value": "JACC + Circulation · πρόληψη από την παιδική ηλικία"
+      },
+      "importance": "high",
+      "telegram": true,
+      "image": {
+        "url": "content/enimerosi/images/acc-aha-primary-prevention-2026.png",
+        "alt": "Διάγραμμα: Πρωτογενής πρόληψη καρδιαγγειακής νόσου. 2019 → 2026 νέα οδηγία αντικαθιστά; 10 & 30 έτη εκτίμηση κινδύνου",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ACC/AHA"
+      }
+    },
+    {
       "id": "efka-vae-diasostes-2027",
       "topic": "ΒΑΕ / συνταξιοδότηση",
       "kind": "news",
@@ -2263,6 +2267,60 @@
       }
     },
     {
+      "id": "ec-talzenna-prostatis-2026",
+      "topic": "Φάρμακα",
+      "kind": "drug",
+      "title": "ΕΕ: επέκταση του Talzenna σε μεταστατικό καρκίνο προστάτη με μεταλλάξεις HRR",
+      "text": "Η {source} ενέκρινε στις 9 Δεκεμβρίου 2026 (C(2026) 9334) την επέκταση του Talzenna (ταλαζοπαρίμπη) με ενζαλουταμίδη και ανδρογονικό αποκλεισμό σε μεταστατικό ορμονοευαίσθητο καρκίνο προστάτη με μεταλλάξεις HRR, μετά από γνώμη CHMP 12 Νοεμβρίου. Στη μελέτη TALAPRO-3 (599 ασθενείς) στα 4 έτη ζούσε χωρίς εξέλιξη το 69% έναντι 47%.",
+      "publishedAt": "2026-12-09",
+      "source": {
+        "name": "Ευρωπαϊκή Επιτροπή",
+        "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/talzenna"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/talzenna"
+      },
+      "detail": {
+        "label": "Απόφαση C(2026) 9334 · 9 Δεκεμβρίου",
+        "value": "TALAPRO-3: 69% έναντι 47% χωρίς εξέλιξη στα 4 έτη"
+      },
+      "importance": "normal",
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/ec-talzenna-prostatis-2026.png",
+        "alt": "Διάγραμμα: Talzenna: επέκταση ένδειξης. 599 ασθενείς TALAPRO-3; 9/12/2026 απόφαση C(2026) 9334; Χωρίς εξέλιξη στα 4 έτη — Talzenna 69%; Χωρίς εξέλιξη στα 4 έτη ",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: Ευρωπαϊκή Επιτροπή"
+      }
+    },
+    {
+      "id": "ec-enflonsia-rsv-2026",
+      "topic": "Φάρμακα",
+      "kind": "drug",
+      "title": "Ευρωπαϊκή Επιτροπή: το Enflonsia επεκτείνεται σε παιδιά έως 24 μηνών για δεύτερη περίοδο RSV",
+      "text": "Η {source} επέκτεινε στις 9 Δεκεμβρίου 2026 την άδεια του Enflonsia (clesrovimab) για πρόληψη νόσου κατώτερου αναπνευστικού από RSV σε παιδιά έως 24 μηνών που παραμένουν ευάλωτα σε βαριά νόσο στη δεύτερη περίοδό τους, μετά από θετική γνώμη CHMP στις 12 Νοεμβρίου. Η δόση δεύτερης περιόδου είναι 210 mg.",
+      "publishedAt": "2026-12-09",
+      "source": {
+        "name": "Ευρωπαϊκή Επιτροπή",
+        "url": "https://ec.europa.eu/health/documents/community-register/2026/20261209171751/dec_171751_en.pdf"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://ec.europa.eu/health/documents/community-register/2026/20261209171751/dec_171751_en.pdf"
+      },
+      "detail": {
+        "label": "Απόφαση C(2026) 9339 · 9 Δεκεμβρίου",
+        "value": "EU/1/25/1984 · γνώμη CHMP 12 Νοεμβρίου · δόση 210 mg"
+      },
+      "importance": "normal",
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/ec-enflonsia-rsv-2026.png",
+        "alt": "Διάγραμμα: Enflonsia: δεύτερη περίοδος RSV. 24 μήνες έως αυτή την ηλικία; 210 mg δόση δεύτερης περιόδου; 9/12/2026 απόφαση επέκτασης",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: Ευρωπαϊκή Επιτροπή"
+      }
+    },
+    {
       "id": "ekab-be-safe-2026",
       "topic": "Εκδηλώσεις ΕΚΑΒ",
       "kind": "event",
@@ -2320,6 +2378,62 @@
         "url": "content/enimerosi/images/asep-5k2023-dikaiologitika-2026.png",
         "alt": "Διάγραμμα: ΑΣΕΠ 5Κ/2023: δικαιολογητικά ΔΕ. 23/12 14:00 προθεσμία υποβολής; ΕΚΑΒ θέσεις ΔΕ Πληρωμάτων",
         "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΑΣΕΠ"
+      }
+    },
+    {
+      "id": "ifrc-aitiopia-ekklisi-2026",
+      "topic": "Μαζικές απώλειες",
+      "kind": "news",
+      "title": "IFRC: έκκληση για την Αιθιοπία, στόχος 911.050 άνθρωποι έως το 2028",
+      "text": "Η {source} ξεκίνησε έκκληση έκτακτης ανάγκης για την Αιθιοπία (MDRET042), όπου ξηρασία, πλημμύρες, ανασφάλεια και επιδημίες πλήττουν τις ίδιες κοινότητες. Στόχος 911.050 άνθρωποι έως τις 31 Μαρτίου 2028· απαιτούμενη χρηματοδότηση 20 εκατ. ελβετικά φράγκα σε επίπεδο Ομοσπονδίας, 9,1 εκατ. άνθρωποι σε κίνδυνο.",
+      "publishedAt": "2026-12-07",
+      "source": {
+        "name": "IFRC",
+        "url": "https://www.ifrc.org/emergency/ethiopia-complex-emergency-2026"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://www.ifrc.org/emergency/ethiopia-complex-emergency-2026"
+      },
+      "detail": {
+        "label": "Έκκληση MDRET042",
+        "value": "911.050 άνθρωποι · 20 εκατ. CHF · έως 31/3/2028"
+      },
+      "importance": "normal",
+      "telegram": false,
+      "image": {
+        "url": "content/enimerosi/images/ifrc-aitiopia-ekklisi-2026.png",
+        "alt": "Διάγραμμα: Αιθιοπία: έκκληση έκτακτης ανάγκης. 911.050 στόχος ανθρώπων; 9,1 εκατ. άνθρωποι σε κίνδυνο; 31/3/2028 ορίζοντας έκκλησης",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: IFRC"
+      }
+    },
+    {
+      "id": "eusem-ebeem-part-a-2027",
+      "topic": "Συνέδρια / ημερίδες",
+      "kind": "news",
+      "title": "EUSEM: αιτήσεις για την εξέταση EBEEM Part A έως 5 Ιανουαρίου 2027",
+      "text": "Η {source} ανακοίνωσε ότι οι αιτήσεις για την εαρινή εξέταση EBEEM Part A κλείνουν στις 5 Ιανουαρίου 2027. Η εξέταση γίνεται διαδικτυακά στις 18 Μαρτίου 2027 και αφορά επαγγελματίες επειγόντων με τουλάχιστον 18 μήνες εμπειρίας στην Επείγουσα Ιατρική.",
+      "publishedAt": "2026-12-04",
+      "source": {
+        "name": "EUSEM",
+        "url": "https://eusem.org/news/1188-apply-for-the-ebeem-part-a-exam-by-05-january-2027"
+      },
+      "action": {
+        "label": "Πάμε",
+        "url": "https://eusem.org/news/1188-apply-for-the-ebeem-part-a-exam-by-05-january-2027"
+      },
+      "detail": {
+        "label": "Προθεσμία αίτησης",
+        "value": "5 Ιανουαρίου 2027 · εξέταση online 18 Μαρτίου 2027"
+      },
+      "importance": "high",
+      "telegram": true,
+      "pinReason": "deadline",
+      "deadline": "2027-01-05",
+      "image": {
+        "url": "content/enimerosi/images/eusem-ebeem-part-a-2027.png",
+        "alt": "Διάγραμμα: Εξέταση EBEEM Part A. 5/1/2027 κλείσιμο αιτήσεων; 18/3/2027 εξέταση διαδικτυακά; 18 μήνες ελάχιστη εμπειρία",
+        "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: EUSEM"
       }
     },
     {

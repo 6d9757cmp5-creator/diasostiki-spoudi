@@ -148,6 +148,10 @@
     "venizeleio-stasi-ergasias-2026": {
       "sentAt": "2026-12-21T12:31:59.387Z",
       "messageId": 220
+    },
+    "eof-boderm-apagoreusi-2026": {
+      "sentAt": "2026-12-21T14:31:59.674Z",
+      "messageId": 222
     }
   },
   "digestSlots": [

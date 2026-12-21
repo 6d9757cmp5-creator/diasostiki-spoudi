@@ -347,6 +347,13 @@
       "channelMessageId": 26
     }
   ],
-  "reservations": [],
+  "reservations": [
+    {
+      "key": "enimerosi:eoppep-apotelesmata-saek-2026",
+      "slotKey": "2026-12-21 20:30",
+      "reservedAt": "2026-12-21T18:31:37.748Z",
+      "attemptId": "enimerosi:eoppep-apotelesmata-saek-2026@2026-12-21 20:30"
+    }
+  ],
   "dropped": []
 }

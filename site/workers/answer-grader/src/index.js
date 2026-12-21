@@ -673,20 +673,18 @@ async fetch(request,env){
 }};
 
 
-// «Αναφορά λάθους»: opens a GitHub issue for a mistake a student found. No account needed; at most
-// REPORTS_PER_DAY per network address per day (KV, address stored only as a hash). Student text is quoted,
-// @-mentions are neutralised, and only the page, title, question id and text are sent. Needs the secret
-// GITHUB_ISSUES_TOKEN (fine-grained, this repository only, Issues: read and write).
+// Only structured categories and fixed source identifiers reach GitHub. Free text is ignored.
 const REPORTS_PER_DAY=5;
+const REPORT_CATEGORIES=Object.freeze({content:'Περιεχόμενο μαθήματος',answer:'Απάντηση ερώτησης',technical:'Τεχνικό πρόβλημα'});
 async function reportMistake(request,env,origin){
  if(!env.GITHUB_ISSUES_TOKEN)return reply({error:'Οι αναφορές δεν είναι διαθέσιμες ακόμα. Δοκίμασε αργότερα.'},503,origin);
  let input;try{input=await request.json()}catch{return reply({error:'Μη έγκυρη αναφορά'},400,origin)}
- // Weekly question on the home page: a 1–5 rating and an optional comment.
  const feedback=input?.kind==='feedback',rating=Number(input?.rating);
  if(feedback&&!(Number.isInteger(rating)&&rating>=1&&rating<=5))return reply({error:'Μη έγκυρη απάντηση'},400,origin);
- const text=cleanText(input?.text,1500),page=cleanText(input?.page,200),title=cleanText(input?.title,120),question=cleanText(input?.question,60);
- if(!feedback&&text.length<5)return reply({error:'Γράψε λίγα λόγια για το λάθος.'},400,origin);
- if(!/^[\w./?=&%-]*$/.test(page)||!/^[\w.:-]*$/.test(question))return reply({error:'Μη έγκυρη αναφορά'},400,origin);
+ const category=String(input?.category||'');
+ if(!feedback&&!Object.hasOwn(REPORT_CATEGORIES,category))return reply({error:'Επίλεξε κατηγορία αναφοράς.'},400,origin);
+ const page=String(input?.page||'');
+ if(!feedback&&(!/^[a-z0-9][a-z0-9-]{0,80}\.html$/i.test(page)))return reply({error:'Μη έγκυρη σελίδα'},400,origin);
  const kv=env.GRADES&&typeof env.GRADES.get==='function'?env.GRADES:null;
  if(kv){
   const ip=request.headers.get('CF-Connecting-IP')||'unknown';
@@ -695,70 +693,21 @@ async function reportMistake(request,env,origin){
   if(n>=REPORTS_PER_DAY)return reply({error:'Έστειλες πολλές αναφορές σήμερα. Δοκίμασε αύριο.'},429,origin);
   try{await kv.put(key,String(n+1),{expirationTtl:60*60*48})}catch{}
  }
- const safe=t=>t.replace(/@/g,'@\u200b').replace(/\r/g,'').replace(/`/g,'ʼ');
- const issue=(t,body,label)=>reportsApi(env,'/issues',{title:t.slice(0,120),body,labels:[label]});
+ const issue=(title,body,label)=>reportsApi(env,'/issues',{title,body,labels:[label]});
  if(feedback){
   const week=/^\d{4}-W\d{2}$/.test(String(input?.week||''))?input.week:'';
-  const body=['**Βαθμός:** '+rating+'/5',...(text?['','**Σχόλιο:**','',safe(text).split('\n').map(l=>'> '+l).join('\n')]:[]),'',
-   '_Αυτόματα από την εβδομαδιαία ερώτηση της αρχικής. Χωρίς στοιχεία χρήστη._'].join('\n');
-  const fr=await issue('Γνώμη εβδομάδας'+(week?' '+week:'')+': '+rating+'/5',body,'γνώμη');
+  const fr=await issue('Γνώμη εβδομάδας'+(week?' '+week:'')+': '+rating+'/5','**Βαθμός:** '+rating+'/5\n\n_Ανώνυμη δομημένη αξιολόγηση χωρίς ελεύθερο κείμενο._','γνώμη');
   return fr&&fr.ok?reply({ok:true},200,origin):reply({error:'Δεν στάλθηκε. Δοκίμασε ξανά σε λίγο.'},502,origin);
  }
- const lines=['**Σελίδα:** `'+page+'`'];
- if(title)lines.push('**Τίτλος:** '+safe(title));
- if(question)lines.push('**Ερώτηση:** `'+question+'`');
- lines.push('','**Τι γράφει ο χρήστης:**','',safe(text).split('\n').map(l=>'> '+l).join('\n'),'',
-  '_Αυτόματη αναφορά από το κουμπί «Αναφορά λάθους». Ελέγχεται με το πρωτόκολλο ανεξάρτητου ελέγχου πριν από οποιαδήποτε διόρθωση._');
- const r=await issue('Αναφορά λάθους: '+(title||page),lines.join('\n'),'αναφορά λάθους');
- if(!r||!r.ok)return reply({error:'Δεν στάλθηκε. Δοκίμασε ξανά σε λίγο.'},502,origin);
- // Remembered so a later /lathos in Telegram that says the same thing joins this report.
- try{const n=(await r.json()).number;if(n)await rememberReport(env,n,title+' '+text)}catch{}
- return reply({ok:true},200,origin);
-}
-
-/* Recent reports (issue number and words only, no text, no sender), so the same mistake reported twice,
-   from the app or from Telegram, ends up in one issue. Kept 90 days, newest first, at most 100. */
-const RECENT_REPORTS='tgreport:recent';
-async function recentReports(env){
- const kv=env.GRADES&&typeof env.GRADES.get==='function'?env.GRADES:null;
- if(!kv)return [];
- try{const list=JSON.parse(await kv.get(RECENT_REPORTS)||'[]');return Array.isArray(list)?list:[]}catch{return []}
-}
-async function rememberReport(env,issue,text){
- const kv=env.GRADES&&typeof env.GRADES.put==='function'?env.GRADES:null;
- if(!kv)return;
- const list=[{issue,words:reportWords(text),at:Date.now()},...(await recentReports(env))].slice(0,100);
- try{await kv.put(RECENT_REPORTS,JSON.stringify(list),{expirationTtl:60*60*24*90})}catch{}
+ const body='**Σελίδα:** '+page+'\n**Κατηγορία:** '+REPORT_CATEGORIES[category]+'\n\n_Δομημένη αναφορά χωρίς ελεύθερο κείμενο ή στοιχεία χρήστη._';
+ const r=await issue('Αναφορά ελέγχου: '+page+' ('+category+')',body,'αναφορά λάθους');
+ return r&&r.ok?reply({ok:true},200,origin):reply({error:'Δεν στάλθηκε. Δοκίμασε ξανά σε λίγο.'},502,origin);
 }
 function reportsApi(env,path,body){
  return postToReports(env.GITHUB_REPO||REPORT_REPO,path,env.GITHUB_ISSUES_TOKEN,body).catch(()=>null);
 }
-
-/** /lathos from Telegram: the reply text for the student. Files a new issue or joins an earlier one. */
-async function telegramReport(env,msg,text){
- if(!text)return REPORT_REPLIES.usage;
- if(text.length<REPORT_MIN||reportWords(text).length<2)return REPORT_REPLIES.short;
- if(!env.GITHUB_ISSUES_TOKEN)return REPORT_REPLIES.unavailable;
- const kv=env.GRADES&&typeof env.GRADES.get==='function'?env.GRADES:null;
- if(kv&&msg.from&&msg.from.id){
-  const key='tgreport:limit:'+(await sha256(String(msg.from.id))).slice(0,32)+':'+new Date().toISOString().slice(0,10);
-  let n=0;try{n=Number(await kv.get(key))||0}catch{}
-  if(n>=REPORTS_PER_DAY)return REPORT_REPLIES.limit;
-  try{await kv.put(key,String(n+1),{expirationTtl:60*60*48})}catch{}
- }
- const quoted=text.replace(/@/g,'@​').replace(/\r/g,'').replace(/`/g,'ʼ').split('\n').map(l=>'> '+l).join('\n');
- const same=findSimilarReport(await recentReports(env),reportWords(text));
- if(same){
-  const c=await reportsApi(env,'/issues/'+same.issue+'/comments',{body:'**Αναφέρθηκε ξανά από το Telegram:**\n\n'+quoted});
-  if(c&&c.ok)return REPORT_REPLIES.duplicate(same.issue);
- }
- const body=['**Από:** Telegram (/lathos)','','**Τι γράφει ο χρήστης:**','',quoted,'',
-  '_Αυτόματη αναφορά από το Telegram. Χωρίς στοιχεία χρήστη. Ελέγχεται με το πρωτόκολλο ανεξάρτητου ελέγχου πριν από οποιαδήποτε διόρθωση._'].join('\n');
- const r=await reportsApi(env,'/issues',{title:('Αναφορά λάθους (Telegram): '+text.replace(/\s+/g,' ')).slice(0,120),body,labels:['αναφορά λάθους']});
- if(!r||!r.ok)return REPORT_REPLIES.failed;
- let n=null;try{n=(await r.json()).number}catch{}
- if(n)await rememberReport(env,n,text);
- return n?REPORT_REPLIES.filed(n):REPORT_REPLIES.filed('—');
+async function telegramReport(){
+ return 'Για αναφορά λάθους άνοιξε τη σελίδα του μαθήματος στη Διασωστική Σπουδή και πάτησε «Αναφορά λάθους». Μην στέλνεις προσωπικά στοιχεία.';
 }
 let feedCache = null;
 async function feedPosts() {

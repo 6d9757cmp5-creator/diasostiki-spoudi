@@ -1,6 +1,4 @@
-/* «Αναφορά λάθους»: the student describes a mistake in a lesson or question; the grader worker
-   opens a GitHub issue (the token stays on the server). The page, the question and the text are sent;
-   nothing else about the student. */
+/* Structured, anonymous issue category. The worker accepts only allowlisted fields. */
 const WORKER=()=>(window.EkabAIConfig?.workerUrl||'https://ekab-spoudi-answer-grader.6d9757cmp5.workers.dev/').replace(/\/$/,'')+'/report';
 /** POST to the worker's /report; kind 'feedback' is the weekly question. Throws with the worker's message. */
 export async function postReport(body){
@@ -35,12 +33,12 @@ export function openReport(where=''){
   d.querySelector('[data-cancel]').onclick=()=>d.close();
   d.querySelector('form').addEventListener('submit',async e=>{
    e.preventDefault();
-   const text=d.querySelector('#reportText').value.trim(),msg=d.querySelector('[data-msg]'),send=d.querySelector('.b-report-send');
-   if(text.length<5){msg.textContent='Γράψε λίγα λόγια για το λάθος.';return}
+   const category=d.querySelector('#reportCategory').value,msg=d.querySelector('[data-msg]'),send=d.querySelector('.b-report-send');
+   if(!category){msg.textContent='Επίλεξε κατηγορία.';return}
    send.disabled=true;msg.textContent='Αποστολή…';
    try{
-    await postReport({text,page:location.pathname.split('/').pop()+location.search,title:pageTitle()+(d.dataset.where?' · '+d.dataset.where:''),question:questionInView()});
-    msg.textContent='Ευχαριστούμε. Η αναφορά στάλθηκε.';d.querySelector('#reportText').value='';
+    await postReport({category,page:location.pathname.split('/').pop()||'index.html'});
+    msg.textContent='Ευχαριστούμε. Η αναφορά στάλθηκε.';d.querySelector('#reportCategory').value='';
     setTimeout(()=>d.close(),1400);
    }catch(err){msg.textContent=err.message||'Δεν στάλθηκε. Δοκίμασε ξανά σε λίγο.'}
    finally{send.disabled=false}
@@ -50,5 +48,5 @@ export function openReport(where=''){
  d.dataset.where=where;
  d.querySelector('[data-where]').textContent='Σελίδα: '+pageTitle()+(where?' · '+where:'')+(q?' · ερώτηση '+q:'');
  d.querySelector('[data-msg]').textContent='';
- d.showModal?.();d.querySelector('#reportText').focus();
+ d.showModal?.();d.querySelector('#reportCategory').focus();
 }

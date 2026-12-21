@@ -1,5 +1,9 @@
 /* U2 · ΣΑΕΚ μαθήματα: διάταξη σελίδας ανάγνωσης όπως στο εγκεκριμένο δείγμα (R4-03) */
 @media (min-width:1200px){
+ html.b-legacy body main.reader-main .ls-grid>:is(.ls-review,.ls-tools){grid-column:2!important}
+ html.b-legacy body main.reader-main .ls-grid>.ls-bar{grid-column:2!important;grid-row:1;justify-content:flex-start!important}
+ html.b-legacy body main.reader-main .ls-grid>.ls-aside-tabs{grid-column:3!important;grid-row:1!important;justify-content:flex-end;margin-bottom:6px}
+ html.b-legacy body main.reader-main .ls-grid :is(figure.b-lesson-video,aside.saek-study-images){grid-row:2/span 40!important}
  html.b-legacy body main.reader-main.ls-wide section.panel{margin:0 0 6px 198px!important;max-width:none!important;width:auto!important;padding:0!important}
  html.b-legacy body main.reader-main.ls-wide .reader-chapters>.reader-fold>summary{padding:6px 0 10px!important}
  html.b-legacy body main.reader-main .ls-outline button{background:transparent!important;border-radius:0!important;box-shadow:none!important;padding:8px 12px!important;line-height:1.35}
@@ -17,3 +21,10 @@ html.b-legacy body main.reader-main .ecg-lesson-links .ecg-lesson-links-title{co
  html.b-legacy body main.reader-main .reader-fold[open]>.body>figure.b-lesson-video{order:40}
  html.b-legacy body main.reader-main .reader-fold[open]>.body>.reader-actions{order:60}
 }
+/* πηγές (ⓘ) στο τέλος της ύλης, μετά τις ενέργειες */
+html.b-legacy body main.reader-main .reader-fold[open]>.body .lesson-info{order:80}
+@media (min-width:1200px){html.b-legacy body main.reader-main .ls-grid .lesson-info{grid-column:2!important;grid-row:auto}}
+/* μικρότερα κενά γύρω από τις γραμμές κατάστασης και χρόνου */
+html.b-legacy body main.reader-main .ls-review{margin:0 0 4px}
+html.b-legacy body main.reader-main .chapter-time{margin:0 0 6px}
+@media (max-width:1199px){html.b-legacy body main.reader-main .reader-fold[open]>.body>.ls-review{margin:0 0 2px}}

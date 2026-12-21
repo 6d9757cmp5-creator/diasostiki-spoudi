@@ -22,7 +22,7 @@ const variants = ['study.html?type=eoppep', 'practice.html?type=skills', 'theory
   'theory.html?mode=exam&section=practice', 'seminar-prep.html?section=study'];
 const PAGES = process.env.ONLY ? process.env.ONLY.split(',') : [...active, 'ui-tools/anatomy-3d/index.html', ...variants];
 const RULES = {
-  A1: 'Πάνω μπάρα ημιδιάφανη με θόλωμα, χωρίς σκιά', B1: 'Πλαϊνό μενού στο φόντο της σελίδας, χωρίς θόλωμα',
+  A1: 'Πάνω μπάρα ημιδιάφανη με θόλωμα, χωρίς σκιά', A2: 'Αναζήτηση ως εικονίδιο, χωρίς ετικέτα έκδοσης δίπλα στο λογότυπο', B1: 'Πλαϊνό μενού στο φόντο της σελίδας, χωρίς θόλωμα',
   B3: 'Τρέχουσα ενότητα: απαλό μπλε, ίδια παντού', G1: 'Κάτω μπάρα κινητού με θόλωμα',
   D1: 'Φόντο σελίδας #f5f5f7 / #000', D2: 'Ένας τίτλος h1, χωρίς ετικέτα από πάνω', D3: 'Όχι μακριά παράγραφος κάτω από τον τίτλο',
   E1: 'Κάρτες συμπαγείς #fff / #1c1c1e', E2: 'Χωρίς γυαλάδα, διαβαθμίσεις, λάμψη, θόλωμα σε κάρτες',
@@ -41,6 +41,7 @@ function audit([scheme, phone]) {
   // A1 top bar
   const top = document.querySelector('.b-top');
   if (top) { const s = getComputedStyle(top); if (!/blur/.test(s.backdropFilter || s.webkitBackdropFilter || '')) bad('A1', 'χωρίς θόλωμα'); if (alpha(s.backgroundColor) > 0.95) bad('A1', 'αδιαφανής'); if (s.boxShadow !== 'none') bad('A1', 'σκιά ' + s.boxShadow.slice(0, 40)); } else bad('A1', 'λείπει');
+  if (top) { const icon=top.querySelector('.b-search-btn'), field=top.querySelector('.b-search'), version=top.querySelector('.b-ver'); if (!icon || !vis(icon)) bad('A2', 'λείπει το εικονίδιο αναζήτησης'); if (field && vis(field)) bad('A2', 'μόνιμο πεδίο αναζήτησης'); if (version && vis(version)) bad('A2', 'ετικέτα έκδοσης δίπλα στο λογότυπο'); }
   // B1/B3 side menu (desktop)
   const side = document.querySelector('.b-side');
   if (!phone && side) {
@@ -138,7 +139,18 @@ const runs = await Promise.all(combos.map(async ({ scheme, vp, phone }) => {
     await page.goto(base + '/' + p, { waitUntil: 'networkidle' }).catch(() => {}); await page.waitForTimeout(1400);
     // The title is built by script after load; on a busy runner it can take longer than the fixed wait.
     await page.waitForSelector('.b-page-title', { state: 'visible', timeout: 6000 }).catch(() => {});
-    results.push([p, await page.evaluate(audit, [scheme, phone]).catch(e => ({ ERR: [String(e).slice(0, 80)] }))]);
+    const findings = await page.evaluate(audit, [scheme, phone]).catch(e => ({ ERR: [String(e).slice(0, 80)] }));
+    if (p === 'index.html' && !findings.ERR) {
+      try {
+        await page.locator('.b-search-btn').click();
+        if (!(await page.locator('#b-q').evaluate(e => document.activeElement === e)) || !(await page.locator('.b-search').isVisible()))
+          (findings.A2 ||= []).push('το εικονίδιο δεν άνοιξε την αναζήτηση');
+        await page.locator('.b-search-cancel').click();
+        if (await page.locator('.b-search').isVisible())
+          (findings.A2 ||= []).push('το Άκυρο δεν έκλεισε την αναζήτηση');
+      } catch (e) { (findings.A2 ||= []).push('η αναζήτηση δεν λειτούργησε: ' + String(e).slice(0, 80)); }
+    }
+    results.push([p, findings]);
   }
   return results;
   } finally { await ctx.close(); }

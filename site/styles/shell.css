@@ -27,6 +27,8 @@ button,input{font:inherit;color:inherit}
 .b-brand{display:flex;align-items:center;gap:10px;min-width:calc(var(--side) - 16px);flex:none;white-space:nowrap;text-decoration:none;color:var(--ink);font-weight:700;font-size:17px}
 .b-brand img{width:32px;height:32px;border-radius:8px}
 .b-brand .b-ver{margin-left:-4px;font-size:11px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;letter-spacing:.2px;align-self:center;padding-top:3px}
+.b-menu-version{display:block;margin:12px 12px 0;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.b-menu-version[hidden]{display:none}
 .b-search{position:relative;flex:1;max-width:640px}
 .b-search input{width:100%;height:44px;padding:0 14px 0 44px;border:0;border-radius:var(--radius-in);background:rgba(118,118,128,.12);font-size:15px}
 .b-search input:focus{outline:none;box-shadow:0 0 0 3px var(--focus);background:var(--raise)}
@@ -641,18 +643,15 @@ a.w:active{transform:scale(.98)}
 
 @media (max-width:720px){.b-has-back .b-brand{display:none}.b-back{padding-right:6px}.b-back span{max-width:28vw;overflow:hidden;text-overflow:ellipsis}}
 
-/* Phone top bar: search as an icon; tapping it opens the field across the bar */
-.b-search-btn,.b-search-cancel{display:none}
-@media (max-width:720px){
- .b-search{display:none}
- .b-search-btn{display:grid}
- .b-tools{margin-left:auto}
- .b-top.b-searching .b-search{position:absolute;inset:0;z-index:2;display:flex;align-items:center;gap:8px;padding:0 8px 0 12px;background:var(--raise)}
- .b-top.b-searching .b-search svg{left:24px;top:auto}
- .b-top.b-searching .b-search input{flex:1;padding-left:36px!important;padding-right:12px!important}
- .b-top.b-searching .b-search-cancel{display:block;min-height:44px;padding:0 8px;border:0;background:none;color:var(--link);font-size:16px;cursor:pointer}
- .b-top.b-searching .b-results{top:var(--top)}
-}
+/* Search opens from the icon across the top bar at every viewport width. */
+.b-search-btn{display:grid}
+.b-search-cancel,.b-search{display:none}
+.b-tools{margin-left:auto}
+.b-top.b-searching .b-search{position:absolute;inset:0;z-index:2;display:flex;align-items:center;gap:8px;max-width:none;margin:0;padding:0 8px 0 12px;background:var(--raise)}
+.b-top.b-searching .b-search svg{left:24px;top:auto}
+.b-top.b-searching .b-search input{flex:1;height:44px;padding-left:36px!important;padding-right:12px!important}
+.b-top.b-searching .b-search-cancel{display:block;min-height:44px;padding:0 8px;border:0;background:none;color:var(--link);font-size:16px;cursor:pointer}
+.b-top.b-searching .b-results{top:var(--top);left:8px;right:8px;width:auto}
 
 /* Quick access in the side menu reads like the rest of the menu */
 .b-side .ekab-quick-links a{display:flex!important;align-items:center;min-height:44px;padding:8px 12px!important;border-radius:var(--radius-in);color:var(--ink)!important;font-size:15px!important;font-weight:400!important;text-decoration:none!important;background:none!important;border:0!important;box-shadow:none!important}

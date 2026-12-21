@@ -11,7 +11,11 @@ const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className
 
 function sections(body){
  // The outline uses the lesson's own headings, so it matches what the user reads.
- const nodes=[...body.querySelectorAll('.lesson-more h3,.knowledge-check>summary,.atlas-chapter-practice>summary,.atlas-chapter-practice h3')];
+ // Κεφάλαιο με τη δομή του προτύπου (4 ενότητες + Εμβάθυνση): το μενού δείχνει τις ενότητες που διαβάζει ο χρήστης.
+ const parts=[...body.querySelectorAll('.chapter-part>h3')];
+ const nodes=parts.length
+  ?[...body.querySelectorAll('.chapter-part>h3,.lesson-more>summary,.knowledge-check>summary,.atlas-chapter-practice>summary')].sort((x,y)=>x.compareDocumentPosition(y)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1)
+  :[...body.querySelectorAll('.lesson-more h3,.knowledge-check>summary,.atlas-chapter-practice>summary,.atlas-chapter-practice h3')];
  const seen=new Set();
  return nodes.map((node,i)=>({id:'s'+i,label:node.textContent.replace(/\s+/g,' ').trim(),node,aside:i===0?'video':'images',open:true})).filter(s=>s.label&&!seen.has(s.label)&&seen.add(s.label));
 }
@@ -20,6 +24,8 @@ function asideItems(body){
 }
 function showAside(body,which){
  const items=asideItems(body);
+ // μια κενή στήλη εικόνων δεν παίρνει τη θέση του βίντεο
+ if(items.images&&!items.images.querySelector('img,figure,picture,svg'))items.images=null;
  let shown=null;
  for(const [k,node] of Object.entries(items)){if(!node)continue;const on=k===which&&!shown;node.classList.toggle('ls-aside-on',on);if(on)shown=k}
  if(!shown){const first=Object.entries(items).find(([,n])=>n);if(first){first[1].classList.add('ls-aside-on');shown=first[0]}}

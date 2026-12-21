@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updatedAt": "2026-12-21",
+ "updatedAt": "2026-12-21T13:45:00+02:00",
  "description": "Ειδησεογραφική στήλη: μόνο ειδήσεις από επίσημες πηγές Ελλάδας και διεθνείς οργανισμούς. Όχι καθημερινή ύλη.",
  "topics": [
   "ΚΑΡΠΑ/ΑΕΑ",
@@ -94,6 +94,36 @@
   "Κοινότητα / ομάδα Telegram"
  ],
  "posts": [
+  {
+   "id": "pyrosvestiki-edek-etoimotita-2026",
+   "topic": "Πολιτική προστασία",
+   "kind": "event",
+   "title": "Πυροσβεστική: αυξημένη ετοιμότητα 21–22 Δεκεμβρίου για ισχυρές βροχές και καταιγίδες",
+   "text": "Το {source} έθεσε σε εφαρμογή το σχέδιο αντιμετώπισης πλημμυρών μετά το Έκτακτο Δελτίο Επιδείνωσης Καιρού της ΕΜΥ για 21–22 Δεκεμβρίου, με ισχυρές βροχές, καταιγίδες και ανέμους 7–8 μποφόρ στα δυτικά, τα βόρεια και την ανατολική νησιωτική χώρα. Οι υπηρεσίες των περιοχών βρίσκονται σε αυξημένη ετοιμότητα.",
+   "publishedAt": "2026-12-21",
+   "eventStart": "2026-12-21",
+   "eventEnd": "2026-12-22",
+   "expiresAt": "2026-12-23",
+   "source": {
+    "name": "Πυροσβεστικό Σώμα Ελλάδας",
+    "url": "https://www.fireservice.gr/%CE%B4%CE%B5%CE%BB%CF%84%CE%AF%CE%B1-%CF%84%CF%8D%CF%80%CE%BF%CF%85/%CE%B5%CF%80%CE%B9%CF%87%CE%B5%CE%B9%CF%81%CE%B7%CF%83%CE%B9%CE%BC%CE%B1%CE%BA%CE%AE-%CE%B5%CF%84%CE%BF%CE%B9%CE%BC%CF%8C%CF%84%CE%B7%CF%84%CE%B1-%CF%84%CE%BF%CF%85-%CF%80%CF%85%CF%81%CE%BF%CF%83%CE%B2-10-10112/"
+   },
+   "action": {
+    "label": "Πάμε",
+    "url": "https://www.fireservice.gr/%CE%B4%CE%B5%CE%BB%CF%84%CE%AF%CE%B1-%CF%84%CF%8D%CF%80%CE%BF%CF%85/%CE%B5%CF%80%CE%B9%CF%87%CE%B5%CE%B9%CF%81%CE%B7%CF%83%CE%B9%CE%BC%CE%B1%CE%BA%CE%AE-%CE%B5%CF%84%CE%BF%CE%B9%CE%BC%CF%8C%CF%84%CE%B7%CF%84%CE%B1-%CF%84%CE%BF%CF%85-%CF%80%CF%85%CF%81%CE%BF%CF%83%CE%B2-10-10112/"
+   },
+   "detail": {
+    "label": "21–22 Δεκεμβρίου",
+    "value": "Ισχυρές βροχές · άνεμοι 7–8 μποφόρ · σχέδιο πλημμυρών σε εφαρμογή"
+   },
+   "importance": "normal",
+   "telegram": false,
+   "image": {
+    "url": "content/enimerosi/images/pyrosvestiki-edek-etoimotita-2026.png",
+    "alt": "Διάγραμμα: Πυροσβεστική, ετοιμότητα 21–22 Δεκεμβρίου. Ισχυρές βροχές και καταιγίδες; άνεμοι 7–8 μποφόρ; σχέδιο πλημμυρών σε εφαρμογή",
+    "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: Πυροσβεστικό Σώμα Ελλάδας"
+   }
+  },
   {
    "id": "fsa-apergia-farmakeia-attiki-2026",
    "topic": "Φάρμακα",

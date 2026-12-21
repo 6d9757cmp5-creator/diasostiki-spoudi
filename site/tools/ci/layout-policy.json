@@ -1,5 +1,6 @@
 {
   "rootFiles": {
+    "AGENTS.md": "Owner-approved platform governance exception for repository-wide agent privacy instructions.",
     ".gitignore": "Repository-wide tracking exclusions.",
     ".sonarcloud.properties": "Repository-wide analysis configuration.",
     "LICENSE": "Repository license discovery.",

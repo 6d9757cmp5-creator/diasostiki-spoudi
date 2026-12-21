@@ -22,6 +22,11 @@ const sensitivePatterns = [
 ];
 
 function safePath(path) { return path.replaceAll('\\', '/'); }
+// Reserved private destinations must never be tracked in the public repository, including binary files.
+const PRIVATE_PATH = /(?:^|\/)(?:admin-center|automation-reports|audit-results|private-reports|internal-reports|raw-feedback|raw-analytics|user-data|user-exports|account-exports|patient-data)(?:\/|$)/i;
+export function countPrivatePaths(paths) {
+  return paths.filter(path => PRIVATE_PATH.test(safePath(path))).length;
+}
 function lineNumber(content, index) { return content.slice(0, index).split('\n').length; }
 export function detectSensitive(content, path) {
   const matches = [];
@@ -33,7 +38,7 @@ export function detectSensitive(content, path) {
       if (kind === 'email-candidate' && /@(?:example\.(?:com|org|net)|localhost|test\.invalid)$/i.test(value)) continue;
       // Public project contacts only. Keep the primary mailbox and all other aliases private.
       if (kind === 'email-candidate' && /^diasostikii\+(?:info|support)@gmail\.com$/i.test(value)) continue;
-      // Private GitHub, Apple relay and assistant addresses are not personal data.
+      // Known platform relay addresses are suppressed as scanner noise; this is not a classification of personal data.
       if (kind === 'email-candidate' && /(?:@users\.noreply\.github\.com|@privaterelay\.appleid\.com|^noreply@github\.com|^noreply@anthropic\.com)$/i.test(value)) continue;
       matches.push({ kind, severity, path, line: lineNumber(content, match.index) });
       if (matches.length >= MAX_FINDINGS) return matches;
@@ -121,6 +126,10 @@ function run() {
   const args = process.argv.slice(2);
   const reportDir = args.includes('--report-dir') ? args[args.indexOf('--report-dir') + 1] : 'automation-reports';
   const root = process.cwd();
+  // Check paths from the Git index before scanning file types: also catches binary reports and generated exports.
+  const tracked = execFileSync(trustedExecutable('git'), ['ls-files', '-z', '--cached'], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 }).split('\0').filter(Boolean);
+  const blockedPaths = countPrivatePaths(tracked);
+  if (blockedPaths) console.error(`BLOCKED: ${blockedPaths} tracked paths are reserved for private operational information. Inspect locally; do not upload them.`);
   const report = { generatedAt: new Date().toISOString(), ...scanRepository(root) };
   if (args.includes('--staged') || args.includes('--diff-base')) {
     const diffArgs = args.includes('--staged') ? ['diff', '--cached', '--no-ext-diff', '--unified=0'] :
@@ -135,7 +144,7 @@ function run() {
   const newPersonal = (report.newFindings || []).filter(x => x.severity === 'review');
   console.log(`Hygiene: ${report.scannedFiles} files, ${report.findings.length} candidates, ${report.duplicateFiles.length} exact duplicates, ${report.duplicateBlocks.length} repeated code blocks.`);
   console.log(`Reports written to ${reportDir} (values redacted).`);
-  if (critical.length || newPersonal.length) {
+  if (critical.length || newPersonal.length || blockedPaths) {
     console.error(`BLOCKED: ${critical.length} possible secrets, ${newPersonal.length} new personal-data candidates. Inspect the report before proceeding.`);
     process.exitCode = 1;
   }

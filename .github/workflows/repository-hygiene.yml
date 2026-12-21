@@ -3,17 +3,6 @@ on:
   pull_request:
   push:
     branches: [main]
-    paths:
-      - '**/*.js'
-      - '**/*.mjs'
-      - '**/*.json'
-      - '**/*.jsonc'
-      - '**/*.md'
-      - '**/*.html'
-      - '**/*.yml'
-      - '**/*.yaml'
-      - '**/*.py'
-      - '.github/**'
   schedule:
     - cron: '17 4 * * 1'
   workflow_dispatch:

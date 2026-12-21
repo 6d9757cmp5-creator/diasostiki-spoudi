@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updatedAt": "2026-12-21T14:02:00+02:00",
+ "updatedAt": "2026-12-21T16:05:00+02:00",
  "description": "Ειδησεογραφική στήλη: μόνο ειδήσεις από επίσημες πηγές Ελλάδας και διεθνείς οργανισμούς. Όχι καθημερινή ύλη.",
  "topics": [
   "ΚΑΡΠΑ/ΑΕΑ",
@@ -94,6 +94,116 @@
   "Κοινότητα / ομάδα Telegram"
  ],
  "posts": [
+  {
+   "id": "asep-8k2024-epilachontes-de-2026",
+   "topic": "Προσλήψεις / ΑΣΕΠ",
+   "kind": "news",
+   "title": "ΑΣΕΠ 8Κ/2024: προσωρινά αποτελέσματα επιλαχόντων ΔΕ για 879 θέσεις",
+   "text": "Το {source} εξέδωσε προσωρινούς πίνακες κατάταξης, διοριστέων και απορριπτέων από επιλαχόντες της 8Κ/2024 για 879 μόνιμες θέσεις ΔΕ σε φορείς του Δημοσίου, χωρίς νέα αίτηση. Οι ενστάσεις υποβάλλονται ηλεκτρονικά από 22 Δεκεμβρίου 08:00 έως 31 Δεκεμβρίου 2026, 14:00, με e-παράβολο 50 € (κωδικός 1236).",
+   "publishedAt": "2026-12-21",
+   "source": {
+    "name": "ΑΣΕΠ",
+    "url": "https://info.asep.gr/node/80694"
+   },
+   "action": {
+    "label": "Πάμε",
+    "url": "https://info.asep.gr/node/80694"
+   },
+   "detail": {
+    "label": "Προθεσμία ενστάσεων",
+    "value": "22 Δεκεμβρίου 08:00 – 31 Δεκεμβρίου 2026, 14:00 · ηλεκτρονικά"
+   },
+   "importance": "high",
+   "telegram": true,
+   "pinReason": "deadline",
+   "deadline": "2026-12-31",
+   "image": {
+    "url": "content/enimerosi/images/asep-8k2024-epilachontes-de-2026.png",
+    "alt": "Διάγραμμα: ΑΣΕΠ 8Κ/2024 αποτελέσματα επιλαχόντων ΔΕ. 879 θέσεις; ενστάσεις 22–31 Δεκεμβρίου; e-παράβολο 50 ευρώ κωδικός 1236",
+    "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΑΣΕΠ"
+   }
+  },
+  {
+   "id": "eof-ezixin-anaklisi-2026",
+   "topic": "Φάρμακα",
+   "kind": "news",
+   "title": "ΕΟΦ: ανάκληση 7 παρτίδων του EZIXIN ρινικού σπρέι",
+   "text": "Ο {source} ανακάλεσε προληπτικά 7 παρτίδες του EZIXIN ρινικού σπρέι 22 mcg/dose (252264, 252266, 252268, 252270, 261171, 261173, 261175), καθώς επισημάνθηκαν με ημερομηνίες λήξης 12 μήνες πέραν της εγκεκριμένης διάρκειας ζωής. Ελέγξτε την παρτίδα στη συσκευασία σας· οι εταιρείες αποσύρουν τις παρτίδες από την αγορά.",
+   "publishedAt": "2026-12-21",
+   "source": {
+    "name": "ΕΟΦ",
+    "url": "https://www.eof.gr/%ce%b1%ce%bd%ce%ac%ce%ba%ce%bb%ce%b7%cf%83%ce%b7-%cf%84%cf%89%ce%bd-%cf%80%ce%b1%cf%81%cf%84%ce%af%ce%b4%cf%89%ce%bd-252264-252266-252268-252270-261171-261173-261175-%cf%84%ce%bf%cf%85-%cf%86/"
+   },
+   "action": {
+    "label": "Πάμε",
+    "url": "https://www.eof.gr/%ce%b1%ce%bd%ce%ac%ce%ba%ce%bb%ce%b7%cf%83%ce%b7-%cf%84%cf%89%ce%bd-%cf%80%ce%b1%cf%81%cf%84%ce%af%ce%b4%cf%89%ce%bd-252264-252266-252268-252270-261171-261173-261175-%cf%84%ce%bf%cf%85-%cf%86/"
+   },
+   "detail": {
+    "label": "Απόφαση ΕΟΦ",
+    "value": "Αρ. πρωτ. 156253 · 21 Δεκεμβρίου 2026 · λάθος ημερομηνίες λήξης"
+   },
+   "importance": "high",
+   "telegram": true,
+   "image": {
+    "url": "content/enimerosi/images/eof-ezixin-anaklisi-2026.png",
+    "alt": "Διάγραμμα: ΕΟΦ ανάκληση 7 παρτίδων EZIXIN. Παρτίδες 252264 έως 261175; λάθος ημερομηνία λήξης κατά 12 μήνες; απόφαση 21 Δεκεμβρίου 2026",
+    "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΕΟΦ"
+   }
+  },
+  {
+   "id": "eof-boderm-apagoreusi-2026",
+   "topic": "Φάρμακα",
+   "kind": "news",
+   "title": "ΕΟΦ: απαγόρευση διάθεσης του BODERM CROTAMITON PLUS BODY LOTION",
+   "text": "Ο {source} απαγόρευσε τη διάθεση και διακίνηση του BODERM CROTAMITON PLUS BODY LOTION ως καλλυντικού, καθώς περιέχει κροταμιτόνη, ουσία με φαρμακολογική δράση, χωρίς άδεια κυκλοφορίας φαρμάκου. Το προϊόν αποσύρεται από την αγορά· μην το χρησιμοποιείτε.",
+   "publishedAt": "2026-12-21",
+   "source": {
+    "name": "ΕΟΦ",
+    "url": "https://www.eof.gr/%ce%b1%cf%80%ce%b1%ce%b3%ce%bf%cf%81%ce%b5%cf%85%cf%83%ce%b7-%ce%b4%ce%b9%ce%b1%ce%b8%ce%b5%cf%83%ce%b7%cf%82-%ce%ba%ce%b1%ce%b9-%ce%b4%ce%b9%ce%b1%ce%ba%ce%b9%ce%bd%ce%b7%cf%83%ce%b7%cf%82-%cf%84/"
+   },
+   "action": {
+    "label": "Πάμε",
+    "url": "https://www.eof.gr/%ce%b1%cf%80%ce%b1%ce%b3%ce%bf%cf%81%ce%b5%cf%85%cf%83%ce%b7-%ce%b4%ce%b9%ce%b1%ce%b8%ce%b5%cf%83%ce%b7%cf%82-%ce%ba%ce%b1%ce%b9-%ce%b4%ce%b9%ce%b1%ce%ba%ce%b9%ce%bd%ce%b7%cf%83%ce%b7%cf%82-%cf%84/"
+   },
+   "detail": {
+    "label": "Απόφαση ΕΟΦ",
+    "value": "Αρ. πρωτ. 156718 · 21 Δεκεμβρίου 2026 · απόσυρση από την αγορά"
+   },
+   "importance": "high",
+   "telegram": true,
+   "image": {
+    "url": "content/enimerosi/images/eof-boderm-apagoreusi-2026.png",
+    "alt": "Διάγραμμα: ΕΟΦ απαγόρευση BODERM CROTAMITON PLUS BODY LOTION. Απαγόρευση διάθεσης και διακίνησης; κροταμιτόνη με φαρμακολογική δράση; απόφαση 21 Δεκεμβρίου 2026",
+    "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΕΟΦ"
+   }
+  },
+  {
+   "id": "gazyvaro-lupus-ee-2026",
+   "topic": "Φάρμακα",
+   "kind": "news",
+   "title": "Ε.Ε.: έγκριση Gazyvaro για συστηματικό ερυθηματώδη λύκο",
+   "text": "Η {source} ενέκρινε το Gazyvaro (obinutuzumab) για ενήλικες με μέτρια έως σοβαρή ενεργή συστηματικό ερυθηματώδη λύκο με ανεπαρκή έλεγχο παρά την καθιερωμένη θεραπεία, με απόφαση (2026) 9651 της 17ης Δεκεμβρίου 2026. Στη μελέτη ALLEGORY, ανταπόκριση SRI-4 στις 52 εβδομάδες πέτυχε το 76,7% έναντι 53,5% με εικονικό φάρμακο.",
+   "publishedAt": "2026-12-21",
+   "source": {
+    "name": "Ευρωπαϊκή Επιτροπή",
+    "url": "https://ec.europa.eu/health/documents/community-register/html/h937.htm"
+   },
+   "action": {
+    "label": "Πάμε",
+    "url": "https://ec.europa.eu/health/documents/community-register/html/h937.htm"
+   },
+   "detail": {
+    "label": "Απόφαση Επιτροπής",
+    "value": "(2026) 9651 · 17 Δεκεμβρίου 2026 · μελέτη ALLEGORY"
+   },
+   "importance": "normal",
+   "telegram": false,
+   "image": {
+    "url": "content/enimerosi/images/gazyvaro-lupus-ee-2026.png",
+    "alt": "Διάγραμμα: Gazyvaro έγκριση για συστηματικό λύκο. SRI-4 76,7% έναντι 53,5% στις 52 εβδομάδες; απόφαση Ευρωπαϊκής Επιτροπής 17 Δεκεμβρίου 2026",
+    "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: Ευρωπαϊκή Επιτροπή"
+   }
+  },
   {
    "id": "pyrosvestiki-edek-etoimotita-2026",
    "topic": "Πολιτική προστασία",

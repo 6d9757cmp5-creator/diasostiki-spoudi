@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { detectSensitive, scanDiff, scanRepository, formatMarkdown } from './repository-hygiene.mjs';
+import { detectSensitive, scanDiff, scanRepository, formatMarkdown, countPrivatePaths } from './repository-hygiene.mjs';
 
 test('identifies secrets without recording the original values', () => {
   const value = 'ghp_' + 'A'.repeat(36);
@@ -38,4 +38,9 @@ test('finds duplicates while omitting binary files, generated data and values fr
     assert.match(formatMarkdown(report), /Ίδια αρχεία: 1/);
     assert.doesNotMatch(formatMarkdown(report), /original educational content/);
   } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+ test('rejects private operational paths independently of extension and case', () => {
+  assert.equal(countPrivatePaths(['site/app/admin-center/data.zip', 'automation-reports/latest.md', 'site/docs/RAW-ANALYTICS/table.csv', 'site\\app\\user-data\\export.pdf']), 4);
+  assert.equal(countPrivatePaths(['site/app/progress/dashboard.js', 'site/docs/public-architecture.md', 'site/app/feedback/form.js', 'AGENTS.md']), 0);
 });

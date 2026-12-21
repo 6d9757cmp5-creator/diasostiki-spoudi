@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updatedAt": "2026-12-21T16:05:00+02:00",
+ "updatedAt": "2026-12-21T20:05:00+02:00",
  "description": "Ειδησεογραφική στήλη: μόνο ειδήσεις από επίσημες πηγές Ελλάδας και διεθνείς οργανισμούς. Όχι καθημερινή ύλη.",
  "topics": [
   "ΚΑΡΠΑ/ΑΕΑ",
@@ -94,6 +94,222 @@
   "Κοινότητα / ομάδα Telegram"
  ],
  "posts": [
+  {
+   "id": "eof-anatimologisi-2026",
+   "topic": "Φάρμακα",
+   "kind": "news",
+   "title": "ΕΟΦ: άνοιξε η ηλεκτρονική υποβολή για την ανατιμολόγηση φαρμάκων 2026",
+   "text": "Οι κάτοχοι άδειας κυκλοφορίας υποβάλλουν ηλεκτρονικά τα φύλλα έρευνας για την ανατιμολόγηση 2026 από 21 Δεκεμβρίου 2026 έως 8 Ιανουαρίου 2027, ανακοίνωσε ο {source}. Η υποβολή γίνεται μόνο μέσω της διαδικτυακής εφαρμογής του ΕΟΦ, με τιμές Ευρωζώνης της 1ης Οκτωβρίου 2026· έντυπα φύλλα δεν γίνονται δεκτά.",
+   "publishedAt": "2026-12-21",
+   "source": {
+    "name": "ΕΟΦ",
+    "url": "https://www.eof.gr/%ce%b1%ce%bd%ce%b1%cf%84%ce%b9%ce%bc%ce%bf%ce%bb%cf%8c%ce%b3%ce%b7%cf%83%ce%b7-2026-%ce%b4%ce%b9%ce%b1%ce%b4%ce%b9%ce%ba%cf%84%cf%85%ce%b1%ce%ba%ce%ae-%ce%b5%cf%86%ce%b1%cf%81%ce%bc%ce%bf%ce%b3/"
+   },
+   "action": {
+    "label": "Πάμε",
+    "url": "https://www.eof.gr/%ce%b1%ce%bd%ce%b1%cf%84%ce%b9%ce%bc%ce%bf%ce%bb%cf%8c%ce%b3%ce%b7%cf%83%ce%b7-2026-%ce%b4%ce%b9%ce%b1%ce%b4%ce%b9%ce%ba%cf%84%cf%85%ce%b1%ce%ba%ce%ae-%ce%b5%cf%86%ce%b1%cf%81%ce%bc%ce%bf%ce%b3/"
+   },
+   "detail": {
+    "label": "Υποβολή",
+    "value": "21 Δεκεμβρίου 2026 – 8 Ιανουαρίου 2027 · μόνο ηλεκτρονικά"
+   },
+   "importance": "normal",
+   "telegram": false,
+   "image": {
+    "url": "content/enimerosi/images/eof-anatimologisi-2026.png",
+    "alt": "Διάγραμμα: ΕΟΦ ανατιμολόγηση φαρμάκων 2026. Υποβολή φύλλων έρευνας 21 Δεκεμβρίου έως 8 Ιανουαρίου; τιμές Ευρωζώνης 1 Οκτωβρίου 2026; μόνο ηλεκτρονικά",
+    "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΕΟΦ"
+   }
+  },
+  {
+   "id": "ecdc-gripi-emvolio-2026-w40-49",
+   "topic": "Επιδημίες / λοιμώξεις",
+   "kind": "news",
+   "title": "ECDC: μέτρια προστασία από το φετινό εμβόλιο γρίπης, κυριαρχεί η A(H1N1)pdm09",
+   "text": "Τα φετινά εμβόλια γρίπης δίνουν μέτρια προστασία έναντι κρουσμάτων που χρειάζονται ιατρική φροντίδα, σύμφωνα με πρώιμες εκτιμήσεις του {source} για τις εβδομάδες 40–49 του 2026. Στην Ευρώπη κυριαρχεί η γρίπη A(H1N1)pdm09· ο εμβολιασμός παραμένει σημαντικός, ιδίως για άτομα αυξημένου κινδύνου.",
+   "publishedAt": "2026-12-21",
+   "source": {
+    "name": "ECDC",
+    "url": "https://www.ecdc.europa.eu/en/publications-data/early-estimates-seasonal-influenza-vaccine-effectiveness-against-medically"
+   },
+   "action": {
+    "label": "Πάμε",
+    "url": "https://www.ecdc.europa.eu/en/publications-data/early-estimates-seasonal-influenza-vaccine-effectiveness-against-medically"
+   },
+   "detail": {
+    "label": "Εβδομάδες 40–49/2026",
+    "value": "A(H1N1)pdm09 κυρίαρχη · μέτρια προστασία"
+   },
+   "importance": "normal",
+   "telegram": false,
+   "image": {
+    "url": "content/enimerosi/images/ecdc-gripi-emvolio-2026-w40-49.png",
+    "alt": "Διάγραμμα: ECDC εμβόλιο γρίπης εβδομάδων 40–49 του 2026. Κυρίαρχη A(H1N1)pdm09; μέτρια προστασία έναντι ιατρικής φροντίδας",
+    "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ECDC"
+   }
+  },
+  {
+   "id": "nyxoid-naloxoni-xoris-syntagi-2026",
+   "topic": "Τοξικολογία / δηλητηριάσεις",
+   "kind": "drug",
+   "title": "Ε.Ε.: το ρινικό σπρέι ναλοξόνης Nyxoid χωρίς ιατρική συνταγή",
+   "text": "Η Ευρωπαϊκή Επιτροπή αποφάσισε στις 25 Νοεμβρίου 2026 να διατίθεται το Nyxoid 1,8 mg (ναλοξόνη) χωρίς ιατρική συνταγή σε όλη την Ε.Ε., σύμφωνα με τον {source}. Το ρινικό σπρέι χορηγείται από 14 ετών σε γνωστή ή ύποπτη υπερδοσολογία οπιοειδών· δεν αντικαθιστά την επείγουσα ιατρική φροντίδα (112). Η διαθεσιμότητα ανά χώρα διαφέρει.",
+   "publishedAt": "2026-12-02",
+   "source": {
+    "name": "EMA",
+    "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/nyxoid"
+   },
+   "action": {
+    "label": "Πάμε",
+    "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/nyxoid"
+   },
+   "detail": {
+    "label": "Απόφαση Επιτροπής",
+    "value": "25 Νοεμβρίου 2026 · από 14 ετών · καλέστε 112"
+   },
+   "importance": "high",
+   "telegram": true,
+   "image": {
+    "url": "content/enimerosi/images/nyxoid-naloxoni-xoris-syntagi-2026.png",
+    "alt": "Διάγραμμα: Nyxoid ναλοξόνη 1,8 mg ρινικό σπρέι. Από 14 ετών σε υπερδοσολογία οπιοειδών; διάθεση χωρίς συνταγή από 25 Νοεμβρίου 2026",
+    "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: EMA"
+   }
+  },
+  {
+   "id": "eoppep-apotelesmata-saek-2026",
+   "topic": "Πιστοποίηση / αποτελέσματα",
+   "kind": "news",
+   "title": "ΕΟΠΠΕΠ: ανακοινώθηκαν τα αποτελέσματα πιστοποίησης ΣΑΕΚ",
+   "text": "Ο {source} ανακοίνωσε στις 21 Δεκεμβρίου τα αποτελέσματα πιστοποίησης αποφοίτων ΣΑΕΚ, για περίπου 21.000 συμμετέχοντες σε 181 ειδικότητες. Το αποτέλεσμα φαίνεται στο iek.eoppep.gr, στο Βήμα 7. Η βεβαίωση και το δίπλωμα επιπέδου 5 χορηγούνται ηλεκτρονικά από αύριο το απόγευμα, 22 Δεκεμβρίου, μέσω my.eoppep.gr.",
+   "publishedAt": "2026-12-21",
+   "source": {
+    "name": "ΕΟΠΠΕΠ",
+    "url": "https://www.eoppep.gr/anakoinosi-apotelesmaton-saek/"
+   },
+   "action": {
+    "label": "Πάμε",
+    "url": "https://www.eoppep.gr/anakoinosi-apotelesmaton-saek/"
+   },
+   "detail": {
+    "label": "Αποτελέσματα",
+    "value": "iek.eoppep.gr · Βήμα 7 · δίπλωμα από 22 Δεκεμβρίου το απόγευμα"
+   },
+   "importance": "high",
+   "telegram": true,
+   "image": {
+    "url": "content/enimerosi/images/eoppep-apotelesmata-saek-2026.png",
+    "alt": "Διάγραμμα: ΕΟΠΠΕΠ αποτελέσματα πιστοποίησης ΣΑΕΚ. Περίπου 21.000 συμμετέχοντες σε 181 ειδικότητες; βεβαίωση και δίπλωμα επιπέδου 5 από 22 Δεκεμβρίου το απόγευμα",
+    "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΕΟΠΠΕΠ"
+   }
+  },
+  {
+   "id": "moh-psyxokoinwniki-apokatastasi-eopyy-2027",
+   "topic": "Υπουργείο Υγείας",
+   "kind": "news",
+   "title": "Από το 2027 οι Μονάδες Ψυχοκοινωνικής Αποκατάστασης χρηματοδοτούνται μέσω ΕΟΠΥΥ",
+   "text": "Από την 1η Ιανουαρίου 2027 οι Μονάδες Ψυχοκοινωνικής Αποκατάστασης χρηματοδοτούνται μέσω ΕΟΠΥΥ με ενιαίους κανόνες, ανακοίνωσε το {source} στις 21 Δεκεμβρίου. Οι νέες συμβάσεις καλύπτουν έως 2.642 θέσεις φιλοξενίας, με ετήσιο προϋπολογισμό 94.733.560 € και δωρεάν κάλυψη και για ανασφάλιστους.",
+   "publishedAt": "2026-12-21",
+   "source": {
+    "name": "Υπουργείο Υγείας",
+    "url": "https://www.moh.gov.gr/articles/ministry/grafeio-typoy/press-releases/15055-mesw-eopyy-h-xrhmatodothsh-twn-monadwn-psyxokoinwnikhs-apokatastashs-apo-1h-ianoyarioy-2027-eniaioi-kanones-diafaneia-kai-aksiologhsh-ths-poiothtas-twn-yphresiwn"
+   },
+   "action": {
+    "label": "Πάμε",
+    "url": "https://www.moh.gov.gr/articles/ministry/grafeio-typoy/press-releases/15055-mesw-eopyy-h-xrhmatodothsh-twn-monadwn-psyxokoinwnikhs-apokatastashs-apo-1h-ianoyarioy-2027-eniaioi-kanones-diafaneia-kai-aksiologhsh-ths-poiothtas-twn-yphresiwn"
+   },
+   "detail": {
+    "label": "Έναρξη",
+    "value": "1 Ιανουαρίου 2027 · 2.642 θέσεις · 94.733.560 € ετησίως"
+   },
+   "importance": "normal",
+   "telegram": false,
+   "image": {
+    "url": "content/enimerosi/images/moh-psyxokoinwniki-apokatastasi-eopyy-2027.png",
+    "alt": "Διάγραμμα: χρηματοδότηση Μονάδων Ψυχοκοινωνικής Αποκατάστασης μέσω ΕΟΠΥΥ από 1 Ιανουαρίου 2027. 2.642 θέσεις φιλοξενίας; ετήσιος προϋπολογισμός 94.733.560 ευρώ",
+    "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: Υπουργείο Υγείας"
+   }
+  },
+  {
+   "id": "fek-7645-katalogoi-3816-2026",
+   "topic": "Φάρμακα",
+   "kind": "news",
+   "title": "Αναθεωρούνται οι κατάλογοι φαρμάκων υψηλού κόστους για σοβαρές παθήσεις",
+   "text": "Με απόφαση του Υπουργού Υγείας (57582, ΦΕΚ Β΄ 7645/18.12.2026) αναθεωρούνται οι κατάλογοι φαρμάκων υψηλού κόστους για σοβαρές παθήσεις του ν. 3816/2010. Τα σκευάσματα κατηγορίας 1Α χορηγούνται μόνο από νοσοκομεία και φαρμακεία ΕΟΠΥΥ, τα 1Β και από ιδιωτικά φαρμακεία. Η απόφαση ισχύει από 18 Δεκεμβρίου 2026.",
+   "publishedAt": "2026-12-18",
+   "source": {
+    "name": "Υπουργείο Υγείας",
+    "url": "https://www.moh.gov.gr/articles/times-farmakwn/farmaka-ypshloy-kostoys/15064-laquo-anathewrhsh-twn-katalogwn-gia-th-therapeia-sobarwn-astheneiwn-ths-par-2-toy-arthroy-12-toy-n-3816-2010-a-6-raquo"
+   },
+   "action": {
+    "label": "Πάμε",
+    "url": "https://www.moh.gov.gr/articles/times-farmakwn/farmaka-ypshloy-kostoys/15064-laquo-anathewrhsh-twn-katalogwn-gia-th-therapeia-sobarwn-astheneiwn-ths-par-2-toy-arthroy-12-toy-n-3816-2010-a-6-raquo"
+   },
+   "detail": {
+    "label": "ΦΕΚ",
+    "value": "Β΄ 7645 · 18 Δεκεμβρίου 2026 · απόφαση 57582"
+   },
+   "importance": "normal",
+   "telegram": false,
+   "image": {
+    "url": "content/enimerosi/images/fek-7645-katalogoi-3816-2026.png",
+    "alt": "Διάγραμμα: κατάλογοι φαρμάκων υψηλού κόστους. 1Α μόνο νοσοκομεία και ΕΟΠΥΥ; 1Β και ιδιωτικά φαρμακεία; ΦΕΚ Β΄ 7645, 18 Δεκεμβρίου 2026",
+    "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: Εθνικό Τυπογραφείο"
+   }
+  },
+  {
+   "id": "eoppep-apotelesmata-epas-2026",
+   "topic": "Πιστοποίηση / αποτελέσματα",
+   "kind": "news",
+   "title": "ΕΟΠΠΕΠ: ανακοινώθηκαν τα αποτελέσματα ΕΠΑΣ μαθητείας ΔΥΠΑ",
+   "text": "Ο {source} ανακοίνωσε στις 21 Δεκεμβρίου τα αποτελέσματα πιστοποίησης αποφοίτων ΕΠΑΣ μαθητείας ΔΥΠΑ, με 4.393 υποψηφίους σε 32 ειδικότητες. Το αποτέλεσμα φαίνεται στη σελίδα της ανακοίνωσης με τον ΑΦΜ. Οι επιτυχόντες παίρνουν πτυχίο επαγγελματικής ειδικότητας επιπέδου 3, διαθέσιμο ψηφιακά από σήμερα στο my.eoppep.gr.",
+   "publishedAt": "2026-12-21",
+   "source": {
+    "name": "ΕΟΠΠΕΠ",
+    "url": "https://www.eoppep.gr/anakoinosi-apotelesmaton-epas-mathiteias-dypa/"
+   },
+   "action": {
+    "label": "Πάμε",
+    "url": "https://www.eoppep.gr/anakoinosi-apotelesmaton-epas-mathiteias-dypa/"
+   },
+   "detail": {
+    "label": "Αποτελέσματα",
+    "value": "με ΑΦΜ στη σελίδα ΕΟΠΠΕΠ · πτυχίο επιπέδου 3 από σήμερα"
+   },
+   "importance": "high",
+   "telegram": true,
+   "image": {
+    "url": "content/enimerosi/images/eoppep-apotelesmata-epas-2026.png",
+    "alt": "Διάγραμμα: ΕΟΠΠΕΠ αποτελέσματα ΕΠΑΣ μαθητείας ΔΥΠΑ. 4.393 υποψήφιοι σε 32 ειδικότητες; ψηφιακό πτυχίο επιπέδου 3 από σήμερα",
+    "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΕΟΠΠΕΠ"
+   }
+  },
+  {
+   "id": "cosentyx-efivoi-hs-2026",
+   "topic": "Φάρμακα",
+   "kind": "news",
+   "title": "Ε.Ε.: έγκριση Cosentyx για εφήβους με ιδρωταδενίτιδα",
+   "text": "Η {source} ενέκρινε το Cosentyx (secukinumab) για εφήβους από 12 ετών με μέτρια έως σοβαρή ιδρωταδενίτιδα και ανεπαρκή απάντηση σε συμβατική συστηματική θεραπεία, όπως ανακοίνωσε η Novartis στις 17 Δεκεμβρίου. Η ένδειξη περιλαμβάνεται πλέον στο μητρώο της Επιτροπής, μετά τη θετική γνώμη CHMP της 12ης Νοεμβρίου 2026.",
+   "publishedAt": "2026-12-17",
+   "source": {
+    "name": "Ευρωπαϊκή Επιτροπή",
+    "url": "https://ec.europa.eu/health/documents/community-register/html/h980.htm"
+   },
+   "action": {
+    "label": "Πάμε",
+    "url": "https://ec.europa.eu/health/documents/community-register/html/h980.htm"
+   },
+   "detail": {
+    "label": "Έγκριση",
+    "value": "έφηβοι 12+ ετών · γνώμη CHMP 12 Νοεμβρίου 2026"
+   },
+   "importance": "normal",
+   "telegram": false,
+   "image": {
+    "url": "content/enimerosi/images/cosentyx-efivoi-hs-2026.png",
+    "alt": "Διάγραμμα: Cosentyx έγκριση για εφήβους από 12 ετών με μέτρια έως σοβαρή ιδρωταδενίτιδα. Ανακοίνωση έγκρισης Ευρωπαϊκής Επιτροπής 17 Δεκεμβρίου 2026",
+    "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: Ευρωπαϊκή Επιτροπή"
+   }
+  },
   {
    "id": "asep-8k2024-epilachontes-de-2026",
    "topic": "Προσλήψεις / ΑΣΕΠ",

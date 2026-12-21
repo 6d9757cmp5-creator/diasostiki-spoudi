@@ -3,15 +3,6 @@
   "transitionDay": "2026-12-18",
   "queue": [
     {
-      "key": "enimerosi:eoppep-apotelesmata-saek-2026",
-      "topic": "enimerosi",
-      "kind": "enimerosi",
-      "refId": "eoppep-apotelesmata-saek-2026",
-      "day": "2026-12-21",
-      "priority": 0,
-      "enqueuedAt": "2026-12-21T15:56:11.920Z"
-    },
-    {
       "key": "weekly:2026-12-21:announcements:text:e3c711c1fa79",
       "topic": "announcements",
       "kind": "weekly",
@@ -345,15 +336,15 @@
       "messageId": 225,
       "slotKey": "2026-12-21 19:30",
       "channelMessageId": 26
-    }
-  ],
-  "reservations": [
+    },
     {
       "key": "enimerosi:eoppep-apotelesmata-saek-2026",
-      "slotKey": "2026-12-21 20:30",
-      "reservedAt": "2026-12-21T18:31:37.748Z",
-      "attemptId": "enimerosi:eoppep-apotelesmata-saek-2026@2026-12-21 20:30"
+      "topic": "enimerosi",
+      "sentAt": "2026-12-21T18:31:40.504Z",
+      "messageId": 227,
+      "slotKey": "2026-12-21 20:30"
     }
   ],
+  "reservations": [],
   "dropped": []
 }

@@ -1,22 +1,22 @@
 {
   "schemaVersion": 4,
-  "checkedAt": "2026-12-21T15:56:49.167Z",
+  "checkedAt": "2026-12-21T16:01:50.217Z",
   "routeCounts": {
-    "ok": 101,
-    "error": 0,
+    "ok": 100,
+    "error": 1,
     "unverified": 0
   },
   "inventoryVerified": true,
   "grading": {
-    "checkedAt": "2026-12-21T09:01:41.945Z",
+    "checkedAt": "2026-12-21T16:01:41.575Z",
     "sections": {
       "saek": "available",
-      "eoppep": "available",
+      "eoppep": "unavailable",
       "eoppep_practical": "available",
-      "seminar": "unavailable",
-      "seminar_case": "available",
-      "old_written": "available",
-      "mentor_oral": "inconclusive"
+      "seminar": "available",
+      "seminar_case": "unavailable",
+      "old_written": "unavailable",
+      "mentor_oral": "available"
     }
   },
   "facts": {
@@ -43,7 +43,7 @@
   "gates": {
     "siteChecks": {
       "conclusion": "success",
-      "at": "2026-12-21T15:22:11.000Z"
+      "at": "2026-12-21T16:00:56.000Z"
     },
     "hygiene": {
       "conclusion": "success",

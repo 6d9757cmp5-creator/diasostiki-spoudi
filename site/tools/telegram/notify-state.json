@@ -295,6 +295,13 @@
       "channelMessageId": 16
     }
   ],
-  "reservations": [],
+  "reservations": [
+    {
+      "key": "enimerosi:fsa-apergia-farmakeia-attiki-2026",
+      "slotKey": "2026-12-21 13:30",
+      "reservedAt": "2026-12-21T11:30:58.313Z",
+      "attemptId": "enimerosi:fsa-apergia-farmakeia-attiki-2026@2026-12-21 13:30"
+    }
+  ],
   "dropped": []
 }

@@ -11,7 +11,7 @@ const TOPICS=Object.freeze({
 });
 const INTENTS=Object.freeze(['focus','progress','explain','exercise']);
 function fold(value){
- return String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ς/g,'σ').toLocaleLowerCase('el').trim();
+ return String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('el').replace(/ς/g,'σ').trim();
 }
 export function chooseFocus(overview,requested){
  if(requested && Object.hasOwn(TOPICS,requested))return requested;

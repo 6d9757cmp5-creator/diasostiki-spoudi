@@ -1,0 +1,7 @@
+{
+  "description": "R4-48: news posts that concern a SAEK chapter. Only certain matches; the post id must exist in posts.json.",
+  "links": [
+    { "post": "ilcor-fa7334-aimostatika-2026", "course": 14, "lesson": 2, "chapter": "Καταστροφική αιμορραγία" },
+    { "post": "ilcor-fbao-draft-2026", "course": 17, "lesson": 8, "chapter": "Απόφραξη αεραγωγού: αναγνώριση" }
+  ]
+}

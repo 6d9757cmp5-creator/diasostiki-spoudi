@@ -46,9 +46,46 @@ r=await report();assert.equal(r.status,503);
 env.GITHUB_ISSUES_TOKEN='test-token';
 let sent=[];globalThis.fetch=async(url,init)=>{sent.push({url,body:JSON.parse(init.body)});return new Response('{}',{status:201})};
 r=await report();assert.equal(r.status,200);
-assert.match(sent[0].url,/api\.github\.com\/repos\/6d9757cmp5-creator\/ekab-spoudi-reports\/issues$/);
+assert.match(sent[0].url,/api\.github\.com\/repos\/6d9757cmp5-creator\/diasostiki-spoudi-reports\/issues$/);
 assert.ok(!/@someone/.test(sent[0].body.body),'mention neutralised');
 assert.deepEqual(sent[0].body.labels,['αναφορά λάθους']);
 for(let i=0;i<4;i++)assert.equal((await report()).status,200);
 assert.equal((await report()).status,429);
 console.log('report tests ok');
+
+// Report migration: a missing new name falls back only to the same verified private repository.
+// A successful or uncertain write is never repeated.
+const {REPORT_REPO,postToReports}=await import('./src/report-repo.mjs');
+const legacy='6d9757cmp5-creator/ekab-spoudi-reports';
+const savedFetch=globalThis.fetch;
+try{
+ let calls=[];
+ globalThis.fetch=async (url,init)=>{
+  calls.push([String(url),init.method,init.redirect]);
+  if(init.method==='GET')return Response.json({id:1482271400,private:true,full_name:legacy});
+  return new Response('{}',{status:String(url).includes('/'+REPORT_REPO+'/')?404:201});
+ };
+ assert.equal((await postToReports(REPORT_REPO,'/issues','test-token',{title:'test'})).status,201);
+ assert.deepEqual(calls.map(x=>x[1]),['POST','GET','POST']);
+ assert.ok(calls[2][0].endsWith('/'+legacy+'/issues'));
+ calls=[];
+ globalThis.fetch=async (url,init)=>{
+  calls.push([url,init.method]);
+  return init.method==='GET'?Response.json({id:1,private:true,full_name:legacy}):new Response('{}',{status:404});
+ };
+ assert.equal((await postToReports(REPORT_REPO,'/issues','test-token',{})).status,404);
+ assert.equal(calls.length,2,'never send to another repository');
+ calls=[];
+ globalThis.fetch=async(url,init)=>{calls.push([url,init.method]);return new Response('{}',{status:201})};
+ assert.equal((await postToReports(REPORT_REPO,'/issues','test-token',{})).status,201);
+ assert.equal(calls.length,1,'no duplicate issue');
+ calls=[];
+ globalThis.fetch=async(url,init)=>{calls.push([url,init.method,init.redirect]);return new Response('{}',{status:String(url).includes('/'+legacy+'/')?301:201})};
+ assert.equal((await postToReports(legacy,'/issues','test-token',{})).status,201);
+ assert.equal(calls.length,2);
+ assert.ok(calls.every(x=>x[1]==='POST'&&x[2]==='manual'));
+ calls=[];
+ await assert.rejects(postToReports('other/unknown','/issues','test-token',{}),/Invalid reports repository/);
+ await assert.rejects(postToReports(REPORT_REPO,'/issues/../secrets','test-token',{}),/Invalid report endpoint/);
+ assert.equal(calls.length,0,'invalid destinations cannot send reports');
+}finally{globalThis.fetch=savedFetch}

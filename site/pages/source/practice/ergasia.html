@@ -1,0 +1,27 @@
+---
+layout: null
+permalink: /ergasia.html
+---
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Εργασία — Διασωστική Σπουδή</title>
+<meta name="description" content="Οδηγός βήμα βήμα για την εργασία: θέμα, ερώτημα, πηγές, κείμενο, παραπομπές, έλεγχος και υποβολή.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="./media/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles/shell.css?v=70"><link rel="stylesheet" href="styles/ergasia.css?v=1">
+</head>
+<body>
+<main class="b-main" id="main">
+ <div class="b-wrap">
+  <h1>Εργασία</h1>
+  <p class="b-lead">Εφτά βήματα. Το πρόχειρο σώζεται μόνο του.</p>
+  <div id="asRoot" class="as-root"></div>
+ </div>
+</main>
+<script type="module">
+import {shell} from './shell.js?v=20261210-1';
+shell();
+import('./app/exams/assignment.mjs').then(m=>m.mountAssignment(document.getElementById('asRoot'),'content/assignments/topics.json')).catch(()=>{});
+</script>
+<script src="./app/radio/radio-config.js?v=20261122-1" defer></script><script src="./radio-widget-loader.js?v=20261214-1" defer></script>
+</body></html>

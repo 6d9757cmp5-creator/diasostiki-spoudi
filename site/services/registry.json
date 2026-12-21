@@ -122,6 +122,67 @@
       ]
     },
     {
+      "id": "library-hub",
+      "kind": "tool",
+      "status": "canonical",
+      "owner": "app/study",
+      "implementation": [
+        "library.html",
+        "app/study/library-hub.mjs"
+      ]
+    },
+    {
+      "id": "urgent-hub",
+      "kind": "tool",
+      "status": "canonical",
+      "owner": "app/study",
+      "implementation": [
+        "urgent.html",
+        "app/study/urgent-hub.mjs",
+        "app/ui/hub-list.mjs"
+      ]
+    },
+    {
+      "id": "certificate",
+      "kind": "tool",
+      "status": "canonical",
+      "owner": "app/progress",
+      "implementation": [
+        "certificate.html",
+        "app/progress/certificate.mjs"
+      ]
+    },
+    {
+      "id": "assignment",
+      "kind": "tool",
+      "status": "canonical",
+      "owner": "app/exams",
+      "implementation": [
+        "ergasia.html",
+        "app/exams/assignment.mjs"
+      ]
+    },
+    {
+      "id": "cases",
+      "kind": "tool",
+      "status": "canonical",
+      "owner": "app/exams",
+      "implementation": [
+        "cases.html",
+        "app/exams/case-engine.mjs"
+      ]
+    },
+    {
+      "id": "practice-log",
+      "kind": "tool",
+      "status": "canonical",
+      "owner": "app/exams",
+      "implementation": [
+        "practice-log.html",
+        "app/exams/practice-log.mjs"
+      ]
+    },
+    {
       "id": "pdf-library",
       "kind": "tool",
       "status": "canonical",

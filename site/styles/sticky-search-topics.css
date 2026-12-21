@@ -1,0 +1,4 @@
+/* R4-67: on «Θέματα επειγόντων» the search stays at the top while the user scrolls the long list. */
+html main section.panel[aria-label="Αναζήτηση"]{position:sticky;top:calc(var(--top,56px) + 6px);z-index:25;background:var(--bg,#fff);box-shadow:0 1px 0 var(--line,#d2d2d7),0 6px 16px rgb(0 0 0/.06)}
+/* «Εσύ»: the three tabs stay in view on the long page. */
+html main .b-you-tabs{position:sticky;top:calc(var(--top,56px) + 6px);z-index:25;box-shadow:0 6px 16px rgb(0 0 0/.06)}

@@ -10,7 +10,7 @@ html.b-legacy.b-legacy.b-legacy body #main *{text-transform:none!important;lette
 /* title row */
 html.b-legacy.b-legacy.b-legacy body #base-anatomy section.intro{display:block!important;padding:0!important;margin:0 0 16px!important;background:none!important;border:0!important;min-height:0!important}
 html.b-legacy.b-legacy.b-legacy body #base-anatomy :is(.intro-stat,.intro-copy>.eyebrow){display:none!important}
-html.b-legacy.b-legacy.b-legacy body #base-anatomy section.intro h1{margin:0!important;font-size:clamp(28px,3.4vw,34px)!important;font-weight:700!important;color:var(--ink)!important;letter-spacing:-.02em!important}
+html.b-legacy.b-legacy.b-legacy body #base-anatomy section.intro h1{margin:0!important;font-size:clamp(22px,2.2vw,26px)!important;font-weight:700!important;color:var(--ink)!important;letter-spacing:-.02em!important}
 /* tabs: one segmented control */
 html.b-legacy.b-legacy.b-legacy body .one-anatomy-tabs{display:inline-flex!important;gap:2px!important;padding:3px!important;margin:0 0 16px!important;border:0!important;border-radius:12px!important;background:rgba(118,118,128,.16)!important;box-shadow:inset 0 1px 3px rgba(0,0,0,.18)!important}
 html.b-legacy.b-legacy.b-legacy body .one-anatomy-tabs button{min-height:36px!important;padding:0 16px!important;border:1px solid transparent!important;border-radius:9px!important;background:none!important;color:var(--ink)!important;font:500 15px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif!important;box-shadow:none!important}
@@ -61,7 +61,7 @@ html.b-legacy.b-legacy.b-legacy body :is(.detail-card,.quiz-card,#models .source
 html.b-legacy.b-legacy.b-legacy body #main details>summary{color:var(--ink)!important;font-weight:600}
 html.b-legacy.b-legacy.b-legacy body .page-footer{border:0!important;color:var(--muted)!important;font-size:12px!important;max-width:1180px;margin:16px auto!important}
 /* one title above the tabs (both tabs share it) */
-html.b-legacy.b-legacy.b-legacy body #main>h1.an-title{margin:0 0 12px!important;font-size:clamp(28px,3.4vw,34px)!important;font-weight:700!important;letter-spacing:-.02em!important;color:var(--ink)!important}
+html.b-legacy.b-legacy.b-legacy body #main>h1.an-title{margin:0 0 12px!important;font-size:clamp(22px,2.2vw,26px)!important;font-weight:700!important;letter-spacing:-.02em!important;color:var(--ink)!important}
 html.b-legacy.b-legacy.b-legacy body #base-anatomy section.intro{display:none!important}
 /* what was moved into the ⓘ stays hidden, whatever the page's own display rules say */
 html.b-legacy.b-legacy.b-legacy body #main :is(section.reference,details.notice,details.controls-help,.unified-library-heading>h2,.translation-help)[hidden]{display:none!important}

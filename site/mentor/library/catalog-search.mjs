@@ -1,6 +1,6 @@
 /** Safe, deterministic search of public metadata. No clinical retrieval. */
 export function normalizeSearch(value){
-  return String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ς/g,'σ').toLocaleLowerCase('el').trim();
+  return String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('el').replace(/ς/g,'σ').trim();
 }
 export const LEARNING_TRACKS=Object.freeze(['paramedic','medicine']);
 export function matchesLearningTrack(source,track='all'){

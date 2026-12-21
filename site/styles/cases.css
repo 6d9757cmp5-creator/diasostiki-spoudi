@@ -1,0 +1,23 @@
+/* B5: branching practice case. Calm look, buttons at least 44px, nothing cut at 320px. */
+.cs-root{max-width:720px}
+.cs-root h2{margin:0 0 12px;font-size:20px}
+.cs-intro{margin:0 0 14px;color:var(--muted,#4a4a4f)}
+.cs-step{margin:0 0 6px;font-size:13px;color:var(--muted,#4a4a4f)}
+.cs-text{margin:0 0 16px;font-size:17px;line-height:1.5}
+.cs-choices{display:grid;gap:10px}
+.cs-choices button,.cs-again{min-height:48px;padding:12px 16px;border:1px solid var(--line,#d2d2d7);border-radius:14px;background:var(--raise,#fff);color:var(--ink,#1d1d1f);font:inherit;text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.cs-choices button:focus-visible,.cs-again:focus-visible,.cs-back:focus-visible{outline:3px solid var(--focus,#0a84ff);outline-offset:2px}
+.cs-feedback{margin:0 0 14px;padding:12px 14px;border-radius:12px;border:1px solid var(--line,#d2d2d7);background:var(--raise,#fff)}
+.cs-end{display:inline-block;margin:0 0 10px;padding:6px 14px;border-radius:999px;font-weight:600;border:2px solid currentColor}
+.cs-end.safe{color:#1a6b34}
+.cs-end.critical{color:#a3261c}
+html[data-theme=dark] .cs-end.safe{color:#6fd08c}
+html[data-theme=dark] .cs-end.critical{color:#ff8a80}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .cs-end.safe{color:#6fd08c}:root:not([data-theme=light]) .cs-end.critical{color:#ff8a80}}
+.cs-debrief{margin:16px 0;padding:14px;border-radius:14px;border:1px solid var(--line,#d2d2d7);background:var(--raise,#fff)}
+.cs-debrief h3{margin:0 0 8px;font-size:16px}
+.cs-debrief ul{margin:0 0 10px;padding-left:20px;line-height:1.5}
+.cs-src{margin:0;font-size:13px;overflow-wrap:anywhere}
+.cs-src a{color:var(--ink,#1d1d1f);text-decoration:underline}
+.cs-again{display:block;width:100%;margin:12px 0;background:#0066cc;border-color:#0066cc;color:#fff;text-align:center;font-weight:600}
+.cs-back{display:inline-flex;align-items:center;min-height:44px;color:var(--ink,#1d1d1f);text-decoration:underline}

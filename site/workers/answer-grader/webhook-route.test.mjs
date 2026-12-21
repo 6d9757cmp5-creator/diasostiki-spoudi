@@ -100,7 +100,7 @@ test('/lathos files a report, and the same report again joins the first issue', 
   }), { TELEGRAM_WEBHOOK_SECRET: 's'.repeat(16), TELEGRAM_BOT_TOKEN: 't', GITHUB_ISSUES_TOKEN: 'g', GRADES: kv });
   try {
     assert.equal((await send('/lathos Στην ερώτηση 12 του κεφαλαίου 3 η σωστή απάντηση είναι η Β')).status, 200);
-    const created = calls.filter(c => c.url.endsWith('/ekab-spoudi-reports/issues'));
+    const created = calls.filter(c => c.url.endsWith('/diasostiki-spoudi-reports/issues'));
     assert.equal(created.length, 1, 'one issue in the private reports repository');
     assert.deepEqual(created[0].body.labels, ['αναφορά λάθους']);
     assert.ok(!/Μαρία|maria|77/.test(JSON.stringify(created[0].body)), 'no name, username or id of the sender');

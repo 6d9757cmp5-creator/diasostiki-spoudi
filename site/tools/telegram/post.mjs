@@ -97,12 +97,17 @@ export function enimerosiEligible(data, state = {}, now = new Date(), transition
   const todayKey = athensDayKey(now);
   const hasFutureDeadline = post => todayKey >= transitionDay && post.pinReason === 'deadline' && post.deadline &&
     validDayKey(athensDayKey(post.deadline)) && athensDayKey(post.deadline) >= todayKey;
+  // Same timeliness logic for events: a card first added to the feed after the
+  // transition whose event is today or still ahead is timely until the event,
+  // whatever its source date (the stale filter already drops finished events).
+  const hasTimelyEvent = post => todayKey >= transitionDay && post.eventStart &&
+    validDayKey(athensDayKey(post.eventStart)) && athensDayKey(post.eventStart) >= todayKey;
   return posts
     .filter(post => post.telegram === true &&
       (post.importance === 'high' || post.importance === 'sos' || post.pinReason) &&
       !sent[post.id] && !isStaleForTelegram(post, now) &&
       athensDayKey(post.publishedAt) <= todayKey &&
-      (athensDayKey(post.publishedAt) >= transitionDay || hasFutureDeadline(post)))
+      (athensDayKey(post.publishedAt) >= transitionDay || hasFutureDeadline(post) || hasTimelyEvent(post)))
     .sort((a, b) =>
       (b.importance === 'sos') - (a.importance === 'sos') ||
       urgentAt(a) - urgentAt(b) ||

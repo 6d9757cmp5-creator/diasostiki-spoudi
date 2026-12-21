@@ -1,0 +1,14 @@
+/* R4-60: the tools page as grouped rows with full names; a star beside each row. Overrides the tile grid of shell.css on this page only. */
+html body .b-toolpage .b-tool-group{margin:22px 4px 8px;font-size:18px;font-weight:650}
+html body .b-toolpage .b-glist{display:grid!important;grid-template-columns:minmax(0,1fr) 52px!important;gap:8px!important;align-items:center}
+html body .b-toolpage .b-glist>a{flex-direction:row!important;justify-content:flex-start!important;aspect-ratio:auto!important;text-align:left!important;min-height:64px!important;padding:10px 14px!important;gap:14px!important;border-radius:16px!important}
+html body .b-toolpage .b-glist .b-li-t{flex:1;align-items:flex-start!important;min-width:0}
+html body .b-toolpage .b-glist .b-li-t b{display:block!important;-webkit-line-clamp:unset!important;overflow:visible!important;font-size:16px}
+html body .b-toolpage .b-glist .b-li-t>span{position:static!important;width:auto!important;height:auto!important;clip:auto!important;white-space:normal!important;font-size:13px;color:var(--muted)}
+html body .b-toolpage .b-glist .b-li-go{display:block!important}
+.b-toolpage .b-tool-star{width:48px;height:48px;border:1px solid var(--line);border-radius:12px;background:var(--raise);color:var(--accent);font-size:24px;line-height:1;cursor:pointer}
+.b-toolpage .b-tool-star[aria-pressed="true"]{color:#ff9f0a}
+.b-toolpage .b-tool-star:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+html body .b-toolpage .b-lists{display:block!important;width:100%}
+html body .b-toolpage .b-lgroup{display:block;width:100%}
+html body .b-toolpage .b-glist>a{width:auto}

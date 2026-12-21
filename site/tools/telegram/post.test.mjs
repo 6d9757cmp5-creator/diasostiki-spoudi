@@ -347,6 +347,12 @@ test('enimerosi eligibility: important only, once, transition day gates the back
   // Once its deadline has passed, the exception no longer applies.
   const afterDeadline = enimerosiSelection(late, { sent: {} }, new Date('2026-12-24T10:00:00+02:00')).map(post => post.id);
   assert.ok(!afterDeadline.includes('asep-5k2023-dikaiologitika-2026'), 'past-deadline card never queues');
+  // A timely event card (event today or ahead) queues despite a pre-transition
+  // source date, like a future-deadline card; once the event is over it does not.
+  const eventLate = { ...data, posts: data.posts.map(post => post.id === 'venizeleio-stasi-ergasias-2026' ? { ...post, telegram: true } : post) };
+  const eventNow = new Date('2026-12-21T12:30:00+02:00');
+  assert.ok(enimerosiSelection(eventLate, { sent: {} }, eventNow).map(post => post.id).includes('venizeleio-stasi-ergasias-2026'), 'timely event queues despite pre-transition source date');
+  assert.ok(!enimerosiSelection(eventLate, { sent: {} }, new Date('2026-12-23T12:30:00+02:00')).map(post => post.id).includes('venizeleio-stasi-ergasias-2026'), 'finished event never queues');
   const onDay = { ...late, posts: late.posts.map(post => post.id === 'asep-5k2023-dikaiologitika-2026' ? { ...post, publishedAt: '2026-12-17' } : post) };
   assert.ok(enimerosiSelection(onDay, { sent: {} }, now).map(post => post.id).includes('asep-5k2023-dikaiologitika-2026'));
   const text = enimerosiText(picked[0]);

@@ -122,6 +122,8 @@ function recordGrade(grade,method,feedback=null){
  step.grade=grade;step.method=method;step.revealed=true;
  if(feedback)step.feedback=feedback;
  E.recordGrade(state.history,step.id,grade);
+ // R4-14: a question answered here also feeds «Πεντάλεπτο» — a wrong one comes back after a few days.
+ try{const k='ekab.pentalepto.v1',h=JSON.parse(localStorage.getItem(k)||'{}')||{};h[step.id]={at:Date.now(),ok:grade==='correct'};localStorage.setItem(k,JSON.stringify(h))}catch{}
  (window.__ekabLearnQ||=[]).push({e:'question_result',p:{q_id:String(step.id),verdict:grade,source:'saek_test'}});
  save();renderQuestion();
 }
@@ -214,8 +216,9 @@ function reviewList(a){
   if(st.form==='mcq'&&Array.isArray(st.options)){line('Η επιλογή σου',st.options[st.choice]?.text||'—');}
   else line('Η απάντησή σου',(st.draft||'').trim()||'—');
   line('Σωστή απάντηση',q.answer);
+  if(st.grade&&st.grade!=='correct')line('Από πού προέρχεται',q.sourceSection);
   if(st.feedback&&window.EkabAIGrade?.render){const box=document.createElement('div');box.className='ai-grading-result';window.EkabAIGrade.render(box,st.feedback);body.append(box)}
-  const link=document.createElement('a');link.href=q.href;link.textContent='Άνοιγμα κεφαλαίου: '+q.chapterTitle;body.append(link);
+  const link=document.createElement('a');link.href=q.href;link.textContent=(st.grade&&st.grade!=='correct'?'Διάβασε το σημείο στο κεφάλαιο: ':'Άνοιγμα κεφαλαίου: ')+q.chapterTitle;body.append(link);
   d.append(body);host.append(d)});
 }
 // Results graded from another page (the bell's background grading) are applied here.
@@ -248,6 +251,7 @@ async function finalize(){
  updateSetup();openView('examResults');
  const note=$('examResultsNote')||(()=>{const p=document.createElement('p');p.id='examResultsNote';p.className='b-opt-help';$('examResultsStats').after(p);return p})();
  note.textContent=graded.queued?(graded.reason==='login'?'Συνδέσου στον λογαριασμό σου για να αξιολογηθούν οι '+graded.queued+' απαντήσεις ανάπτυξης. Έμειναν σε αναμονή.':'Οι '+graded.queued+' απαντήσεις ανάπτυξης περιμένουν αξιολόγηση: θα γίνει αυτόματα μόλις ελευθερωθεί η υπηρεσία.'):'';
+ if(run.answered&&!graded.queued){import('./encouragement.mjs').then(m=>{const b=m.band(Math.round(((run.correct+0.5*run.partial)/Math.max(1,run.count))*100));const p=document.createElement('p');p.className='b-opt-help';p.textContent=b.text;note.after(p)}).catch(()=>{})}
 }
 window.addEventListener('ekab:cloud-applied',()=>{
   try{
@@ -298,6 +302,9 @@ async function init(){
   if(course){$('examSemester').value=course.semester;coursesMenu();$('examCourse').value=course.courseId;}
   if(state.active&&!validSession()){state.active=null;save()}
   updateSetup();
+  // R4-66: after a phone call or an app switch the page may be restored or reloaded — return to the question in progress.
+  const navType=performance.getEntriesByType?.('navigation')?.[0]?.type;
+  if((navType==='reload'||navType==='back_forward')&&validSession()&&Date.now()-(state.active.startedAt||0)<12*36e5){openView('examLive');renderQuestion()}
   setTimeout(drainQueue,1500);addEventListener('online',drainQueue);
   applyDone();
   if(new URLSearchParams(location.search).get('review')==='last'&&state.lastReview){reviewList(state.lastReview);$('examResultsStats').replaceChildren();openView('examResults')}

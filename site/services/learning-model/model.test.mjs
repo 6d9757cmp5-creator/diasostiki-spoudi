@@ -126,3 +126,16 @@ test('The forgetting curve earns its place: with a student who forgets, memory i
   assert.ok(withMemory.brier < without.brier, `with memory ${withMemory.brier.toFixed(4)} vs without ${without.brier.toFixed(4)}`);
   assert.ok(withMemory.brier < withMemory.baseline);
 });
+
+test('R4-19: grade range needs enough answers; ready-by comes from the same forecast', () => {
+  const mk = (seen) => Array.from({ length: 100 }, (_, i) => i < seen ? { id: 'q' + i, courseId: 'x', b: 0, s: 1, n: 1, c: 1, w: 0, lastAt: now, S: 3 } : { id: 'q' + i, courseId: 'x', b: 0, s: 0, n: 0, read: false });
+  const few = mk(5), many = mk(60);
+  assert.equal(M.gradeRange(M.forecast(few, M.ability(few, now), { now })), null, 'too few answers: no range');
+  const r = M.gradeRange(M.forecast(many, M.ability(many, now), { now }));
+  assert.ok(r && r.lo >= 1 && r.hi <= 20 && r.lo <= r.hi, 'range within 1–20');
+  const ab = M.ability(many, now);
+  const slow = M.readyBy(many, ab, { now, pace: 0.5 }), fast = M.readyBy(many, ab, { now, pace: 5 });
+  if (slow && fast) assert.ok(fast.days <= slow.days, 'a faster pace is never later');
+  if (fast) assert.ok(M.forecastExam(many, ab, { examAt: now + fast.days * DAY, now, pace: 5 }).keep.pPass >= 0.8 - 1e-9);
+  assert.equal(M.readyBy(many, ab, { now, pace: 0, maxDays: 30, target: 0.99, passRatio: 1 }), null);
+});

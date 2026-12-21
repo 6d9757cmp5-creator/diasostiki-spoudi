@@ -11,6 +11,7 @@
 import {readFileSync,existsSync} from 'node:fs';
 import {createSign} from 'node:crypto';
 import {assetInputUrl} from '../ci/asset-layout.mjs';
+import {REPORT_REPO,postToReports} from '../../workers/answer-grader/src/report-repo.mjs';
 
 export const DIMENSIONS=[['q_id','Ερώτηση'],['verdict','Αποτέλεσμα'],['source','Πηγή'],['exam_type','Τύπος εξέτασης'],
  ['course','Μάθημα ΣΑΕΚ'],['lab_id','Εργαστήριο'],['reason','Κάρτα αρχικής'],['scenario','Σενάριο πρακτικού']];
@@ -83,7 +84,7 @@ export function markdown({from,to,hard,exams,pages,home,labs,lessons},texts=new 
 
 async function main(){
  const dry=process.argv.includes('--dry');
- const {GA4_SERVICE_ACCOUNT:saRaw,GA4_PROPERTY_ID:prop,REPORT_TOKEN:gh,REPORT_REPO:repo='6d9757cmp5-creator/ekab-spoudi-reports'}=process.env;
+ const {GA4_SERVICE_ACCOUNT:saRaw,GA4_PROPERTY_ID:prop,REPORT_TOKEN:gh,REPORT_REPO:repo=REPORT_REPO}=process.env;
  if(!saRaw||!prop){console.log('GA4_SERVICE_ACCOUNT or GA4_PROPERTY_ID not set: no report.');return}
  const sa=JSON.parse(saRaw);
  const tok=await token(sa,'https://www.googleapis.com/auth/analytics.edit https://www.googleapis.com/auth/analytics.readonly');
@@ -108,8 +109,7 @@ async function main(){
  const text=markdown(data,questionText());
  if(dry||!gh){process.stdout.write(text+'\n');return}
  if(!/^[a-z0-9][a-z0-9-]*\/[a-z0-9_.-]+$/i.test(repo))throw new Error('Invalid reports repository');
- const r=await fetch(`https://api.github.com/repos/${repo}/issues`,{method:'POST',headers:{Authorization:'Bearer '+gh,Accept:'application/vnd.github+json','User-Agent':'ekab-spoudi-report'},
-  body:JSON.stringify({title:'Εβδομαδιαία αναφορά μελέτης '+data.to,body:text,labels:['αναφορά μελέτης']})});
+ const r=await postToReports(repo,'/issues',gh,{title:'Εβδομαδιαία αναφορά μελέτης '+data.to,body:text,labels:['αναφορά μελέτης']});
  if(!r.ok)throw new Error('GitHub issue failed: '+statusLabel(r.status));
  const issue=(await r.json()).number;
  if(!Number.isSafeInteger(issue)||issue<1)throw new Error('Missing issue number');

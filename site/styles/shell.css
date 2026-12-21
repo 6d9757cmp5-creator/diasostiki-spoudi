@@ -4,7 +4,7 @@
  --bg:#f5f5f7;--surface:#f2f2f7;--raise:#fff;--ink:#1d1d1f;--muted:#6e6e73;--line:rgba(0,0,0,.08);
  --accent:#0071e3;--accent-hover:#0077ed;--accent-soft:rgba(0,113,227,.1);--accent-ink:#fff;--link:#0066cc;
  --glass:rgba(255,255,255,.72);--shadow:0 2px 10px rgba(0,0,0,.04);--sos:#fff8e6;--sos-line:#d9a520;
- --focus:rgba(0,113,227,.35);--side:264px;--top:64px;--radius:16px;--radius-in:10px;
+ --focus:rgba(0,113,227,.35);--side:216px;--top:54px;--radius:16px;--radius-in:10px;
  color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
@@ -17,12 +17,14 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","Noto Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:var(--link)}
 :focus-visible{outline:none;box-shadow:0 0 0 3px var(--focus);border-radius:var(--radius-in)}
+/* E1: the keyboard focus ring must survive every "no shadow" rule above (WCAG 2.4.7). */
+html body :is(.b-btn,.ekab-report-link,.b-q,#b-q,a,button,input,select,textarea,summary,[tabindex]):focus-visible:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f){box-shadow:0 0 0 3px var(--focus)!important}
 button,input{font:inherit;color:inherit}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* Top bar */
 .b-top{position:fixed;inset:0 0 auto 0;height:var(--top);display:flex;align-items:center;gap:16px;padding:0 16px;background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border-bottom:1px solid var(--line);z-index:30}
-.b-brand{display:flex;align-items:center;gap:10px;width:calc(var(--side) - 16px);flex:none;text-decoration:none;color:var(--ink);font-weight:700;font-size:17px}
+.b-brand{display:flex;align-items:center;gap:10px;min-width:calc(var(--side) - 16px);flex:none;white-space:nowrap;text-decoration:none;color:var(--ink);font-weight:700;font-size:17px}
 .b-brand img{width:32px;height:32px;border-radius:8px}
 .b-brand .b-ver{margin-left:-4px;font-size:11px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;letter-spacing:.2px;align-self:center;padding-top:3px}
 .b-search{position:relative;flex:1;max-width:640px}
@@ -58,8 +60,8 @@ button,input{font:inherit;color:inherit}
 
 /* Page */
 .b-main{margin-left:var(--side);padding:calc(var(--top) + 32px) 32px 64px;min-height:100vh}
-.b-wrap{max-width:1040px;margin:0 auto}
-.b-main h1{margin:0 0 8px;font-size:32px;line-height:1.2;letter-spacing:-.02em;font-weight:700}
+.b-wrap{max-width:960px;margin:0 auto}
+.b-main h1{margin:0 0 8px;font-size:26px;line-height:1.2;letter-spacing:-.02em;font-weight:700}
 .b-lead{margin:0 0 32px;color:var(--muted);font-size:17px}
 .b-section{margin:0 0 32px}
 .b-section>h2,.b-row h2{margin:0 0 16px;font-size:20px;font-weight:600;letter-spacing:-.01em}
@@ -177,7 +179,7 @@ button,input{font:inherit;color:inherit}
  :root{--top:56px}
  .b-top{gap:8px;padding:0 8px}
  .b-menu{display:grid}
- .b-brand{width:auto}
+ .b-brand{width:auto;min-width:0}
  .b-brand span,.b-brand .b-ver{display:none}
  .b-side{transform:translateX(-100%);transition:transform .2s ease;width:min(300px,85vw);box-shadow:none;z-index:40;top:0;padding-top:16px}
  .b-open .b-side{transform:none;box-shadow:0 0 40px rgb(0 0 0/.25)}
@@ -737,7 +739,7 @@ html body dialog.b-viewer .ekab-video-controls{display:none!important}
 .radio-launch svg{stroke:var(--accent)!important}
 .radio-launch-badge{background:none!important;color:var(--muted)!important;border:0!important;padding:0!important;font-weight:400!important}
 @media (max-width:720px){.radio-launch{right:14px!important;bottom:calc(84px + env(safe-area-inset-bottom))!important;width:48px;height:48px;min-height:48px!important;padding:0!important;border-radius:50%!important}.radio-launch span{display:none!important}}
-.radio-launch[data-radio-position="custom"]{right:auto!important;bottom:auto!important;left:var(--radio-left)!important;top:var(--radio-top)!important}
+.radio-launch[data-radio-position="custom"],.radio-launch[data-radio-position="auto"]{right:auto!important;bottom:auto!important;left:var(--radio-left)!important;top:var(--radio-top)!important}
 /* secondary "ghost" buttons: the same neutral fill in both themes */
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .b-btn.ghost{background:rgba(118,118,128,.24)}}
 :root[data-theme="dark"] .b-btn.ghost{background:rgba(118,118,128,.24)}
@@ -1148,8 +1150,10 @@ html .b-side a[aria-current="page"]{background:rgba(0,113,227,.12)!important}
 html .b-tabbar{background:var(--lg-bg)!important}
 
 /* ---- One page title, one size; section headings smaller; no small labels above titles (PAGE_ANATOMY Δ2) ---- */
-html main .b-page-title{font-size:clamp(28px,3.4vw,34px)!important;line-height:1.15!important;font-weight:700!important;letter-spacing:-.02em!important;color:var(--ink)!important;margin-top:0!important}
-html main :is(h1,h2):not(.b-page-title):not(.ecg-visually-hidden){font-size:clamp(18px,2vw,20px)!important;line-height:1.25!important}
+html main .b-page-title{font-size:clamp(22px,2.2vw,26px)!important;line-height:1.15!important;font-weight:700!important;letter-spacing:-.02em!important;color:var(--ink)!important;margin-top:0!important}
+html main :is(h1,h2):not(.b-page-title):not(.ecg-visually-hidden){font-size:16px!important;line-height:1.25!important}
+/* U1: page title 22–26px, section title 16px, inside a lesson about 20px (approved table, «Εμφάνιση και απλότητα») */
+html main :is(.b-reader,article,.lesson,.b-lesson) :is(h1,h2):not(.b-page-title){font-size:20px!important}
 html main :is(.vs-eyebrow,#sl-eyebrow,#hl-eyebrow){display:none!important}
 
 /* ---- Contrast fixes (PAGE_ANATOMY Η3): old fixed colours replaced by the palette ------------------------------ */
@@ -1337,3 +1341,58 @@ html :is(.lb-icon,.b-edit,.w-edit,.b-seg [role=tab])::after{content:"";position:
 /* Footer text follows the shell's grey in both themes */
 html footer{color:var(--muted)}
 html .intro-note{color:var(--muted)}
+
+/* Mobile finding 10: touch targets of at least 44px. One block; the older rules it must beat carry !important until U2 removes legacy.css. */
+@media (max-width:720px){
+html body :is(#_,.b-info,.b-finfo){min-width:44px!important;min-height:44px!important}
+html body :is(#_,.lb-icon){width:44px;height:44px}
+html body :is(#_,.b-seg) [role=tab],html body :is(#_,.b-tabs) [role=tab]{min-height:44px}
+html body main :is(#_,.b-fseg) button,html body main .b-you :is(#_,.b-form) select{min-height:44px!important}
+html body :is(#_,.b-btn.ghost),html body :is(#_,.b-pass) button{min-height:44px}
+}
+
+/* «Αα» button and its panel (R4-04) */
+.b-aa{width:auto;min-width:44px;padding:0 10px;font-size:16px;font-weight:600;color:var(--ink)}
+.b-aa-panel{position:fixed;top:calc(var(--top) + 6px);right:12px;z-index:60;width:min(320px,calc(100vw - 24px));padding:12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--raise);box-shadow:0 12px 32px rgba(0,0,0,.14)}
+.b-aa-group{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 12px}
+.b-aa-group:last-child{margin:0}
+.b-aa-group>span{grid-column:1/-1;font-size:13.5px;color:var(--muted)}
+.b-aa-group button{min-height:44px;padding:0 6px;border:1px solid var(--line);border-radius:var(--radius-in);background:var(--bg);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.b-aa-group button[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft);font-weight:600}
+html .b-tools .b-icon[hidden]{display:none}
+
+/* Εξάσκηση: γρήγορη άσκηση και πλήρης εξέταση δίπλα-δίπλα (R4-07) */
+.b-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;max-width:1000px}
+.b-modes>.b-feature{margin:0}
+@media (max-width:720px){.b-modes{grid-template-columns:minmax(0,1fr)}}
+
+.b-five{margin-top:12px}
+
+/* R4-62: στο κινητό το Telegram μπαίνει στο μενού με το όνομά του· στη μεγάλη οθόνη μένει το εικονίδιο πάνω και δεν διπλασιάζεται. */
+html .b-side-sub .b-side-tg{display:none}
+@media (max-width:720px){
+  html .b-tools .b-group{display:none}
+  html .b-side-sub .b-side-tg{display:flex}
+
+/* R4-51: «Εσύ» σε τρία μέρη — τρεις στήλες σε μεγάλη οθόνη, τρεις καρτέλες σε κινητό */
+.b-you-part-h{margin:0 0 12px;font-size:20px;font-weight:600}
+@media (min-width:1200px){
+  .b-wrap.b-you{max-width:1240px}
+  .b-you-tabs{display:none}
+  .b-you-parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;align-items:start}
+  .b-you-parts :is(.b-odds-grid,.b-details,.b-now){grid-template-columns:minmax(0,1fr)}
+  .b-you-parts .b-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* στενή στήλη: ετικέτα πάνω, επιλογή από κάτω (οι παλιότεροι κανόνες έχουν δύο στήλες 1fr / 340px) */
+  html main .b-you .b-you-parts :is(#_,.b-frow){grid-template-columns:minmax(0,1fr)}
+  html main .b-you .b-you-parts :is(#_,.b-frow)>:is(label,select,.b-fseg,.b-opt-help,p){grid-column:1;grid-row:auto}
+}
+@media (max-width:1199px){
+  .b-you-part-h{display:none}
+  .b-you-part:not(.is-on){display:none}
+}
+
+/* R4-16: notes list in «Τα δικά μου» */
+.b-you-sub{margin:0 0 8px;font-size:15px;font-weight:600}
+.b-you-note{display:grid;gap:2px;padding:10px 12px;margin:0 0 8px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink);min-height:44px}
+.b-you-note small{color:var(--muted)}
+.b-you-empty{margin:0;color:var(--muted);font-size:14px}

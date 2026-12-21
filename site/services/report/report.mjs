@@ -19,7 +19,7 @@ function questionInView(){
 function pageTitle(){
  const h=[...document.querySelectorAll('h1,h2')].find(n=>!n.closest('header,.b-top,nav,dialog,.brand')&&n.getClientRects().length);
  return ((h?.textContent)||(t=>{const i=t.search(/[—·-]\s*Διασωστική Σπουδή/);return i<0?t:t.slice(0,i)})(document.title)||'').trim().replace(/\s+/g,' ').slice(0,120)}
-export function openReport(){
+export function openReport(where=''){
  let d=document.getElementById('reportSheet');
  if(!d){
   d=document.createElement('dialog');d.id='reportSheet';d.className='b-sheet b-report-sheet';d.setAttribute('aria-labelledby','reportT');
@@ -39,7 +39,7 @@ export function openReport(){
    if(text.length<5){msg.textContent='Γράψε λίγα λόγια για το λάθος.';return}
    send.disabled=true;msg.textContent='Αποστολή…';
    try{
-    await postReport({text,page:location.pathname.split('/').pop()+location.search,title:pageTitle(),question:questionInView()});
+    await postReport({text,page:location.pathname.split('/').pop()+location.search,title:pageTitle()+(d.dataset.where?' · '+d.dataset.where:''),question:questionInView()});
     msg.textContent='Ευχαριστούμε. Η αναφορά στάλθηκε.';d.querySelector('#reportText').value='';
     setTimeout(()=>d.close(),1400);
    }catch(err){msg.textContent=err.message||'Δεν στάλθηκε. Δοκίμασε ξανά σε λίγο.'}
@@ -47,7 +47,8 @@ export function openReport(){
   });
  }
  const q=questionInView();
- d.querySelector('[data-where]').textContent='Σελίδα: '+pageTitle()+(q?' · ερώτηση '+q:'');
+ d.dataset.where=where;
+ d.querySelector('[data-where]').textContent='Σελίδα: '+pageTitle()+(where?' · '+where:'')+(q?' · ερώτηση '+q:'');
  d.querySelector('[data-msg]').textContent='';
  d.showModal?.();d.querySelector('#reportText').focus();
 }

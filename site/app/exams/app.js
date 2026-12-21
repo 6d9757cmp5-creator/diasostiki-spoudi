@@ -152,6 +152,7 @@ function present(){
  $('#qmeta').textContent=`Ομάδα ${groupLetter(q.group)} · Θέμα ${q.number}`;
  $('#qOriginal').href=qSourceLink(q);
  $('#qcount').textContent=`${index+1} / ${pool.length}`;
+ rememberSession();
  $('#qstatus').textContent=labelStatus(q);
  $('#qstatus').classList.toggle('review',q.answerStatus==='editorial_review_needed');
  $('#qtitle').textContent=q.question;
@@ -190,6 +191,20 @@ function openScheduledQuestion(questionId){
  if(index<0){pool=bank.slice();index=pool.findIndex(q=>q.id===questionId)}
  if(index<0)return;
  showExam();$('#setup').classList.add('hidden');$('#study').classList.remove('hidden');present();
+}
+// R4-66: the practice run (which questions, which one) is kept for 12 hours so a reload after a phone call puts the user back on the same question.
+const SESSION_KEY='ekab.eoppep.session.v1';
+function rememberSession(){try{localStorage.setItem(SESSION_KEY,JSON.stringify({ids:pool.map(q=>q.id),i:index,at:Date.now()}))}catch{/* optional */}}
+function resumeSession(){
+ try{
+  const nav=performance.getEntriesByType?.('navigation')?.[0]?.type;
+  if(nav!=='reload'&&nav!=='back_forward')return false;
+  const sv=JSON.parse(localStorage.getItem(SESSION_KEY)||'null');
+  if(!sv||!Array.isArray(sv.ids)||Date.now()-sv.at>12*36e5)return false;
+  const byId=new Map(bank.map(q=>[q.id,q])),list=sv.ids.map(id=>byId.get(id));
+  if(!list.length||list.some(q=>!q)||!(sv.i>=0&&sv.i<list.length))return false;
+  pool=list;index=sv.i;showExam();$('#setup').classList.add('hidden');$('#study').classList.remove('hidden');present();return true;
+ }catch{return false}
 }
 function advance(n){index+=n;if(index>=pool.length){pool=makePool();index=0}if(index<0)index=0;present()}
 // The 314-question catalog is a READER, not the exam/self-assessment flow.
@@ -378,7 +393,7 @@ if(allQuestionsPanel&&allQuestionsToggle){
 }
 $('#openExam').onclick=showExam;$('#goHome').onclick=showHome;
 $('#begin').onclick=()=>{pool=makePool();if(!pool.length)return updateMatches();index=0;$('#setup').classList.add('hidden');$('#study').classList.remove('hidden');present()};
-$('#end').onclick=()=>{$('#study').classList.add('hidden');$('#setup').classList.remove('hidden');updateMatches()};
+$('#end').onclick=()=>{try{localStorage.removeItem(SESSION_KEY)}catch{/* optional */}$('#study').classList.add('hidden');$('#setup').classList.remove('hidden');updateMatches()};
 $('#resetFilters').onclick=()=>{$('#group').value='all';$('#statusFilter').value='all';$('#topic').value='all';$('#order').value='smart';$('#search').value='';updateMatches()};
 for(const el of ['#group','#topic','#order','#statusFilter','#search'])$(el).addEventListener('input',updateMatches);
 $('#draft').oninput=e=>{if(pool[index]){st(pool[index]).draft=e.target.value;save()}};
@@ -427,7 +442,7 @@ $('#selfCorrect').onclick=()=>{};$('#selfAssisted').onclick=()=>{};$('#selfIncor
 $('#next').onclick=()=>advance(1);$('#prev').onclick=()=>advance(-1);
 // Older pages may still have the legacy single-section export button.
 if ($('#export')) $('#export').onclick=()=>{let blob=new Blob([JSON.stringify({schema:'ekab-official-progress-v19',date:new Date().toISOString(),progress:state},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ekab-eoppep-progress-v19.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
-async function init(){state=saved();try{const response=await fetch(BANK_URL);if(!response.ok)throw Error('HTTP '+response.status);bank=await response.json();if(bank.length!==314||bank.filter(q=>q.group==='A').length!==105||bank.filter(q=>q.group==='B').length!==209)throw Error('Ασυμφωνία πλήθους επίσημων θεμάτων.')}catch(err){console.error(err);$('.intro-note').textContent='Δεν φορτώθηκε η επίσημη τράπεζα. Ανέβασε όλα τα αρχεία αποσυμπιεσμένα στον ίδιο φάκελο GitHub Pages.';return}const routeMode=new URLSearchParams(location.search);
+async function init(){state=saved();try{const response=await fetch(BANK_URL);if(!response.ok)throw Error('HTTP '+response.status);bank=await response.json();if(bank.length!==314||bank.filter(q=>q.group==='A').length!==105||bank.filter(q=>q.group==='B').length!==209)throw Error('Ασυμφωνία πλήθους επίσημων θεμάτων.')}catch(err){console.error(err);$('.intro-note').textContent='Δεν φορτώθηκε η επίσημη τράπεζα ερωτήσεων. Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.';return}const routeMode=new URLSearchParams(location.search);
  if(routeMode.get('section')==='practice'&&routeMode.get('mode')==='exam'&&!routeMode.has('question')){
   try{
    const response=await fetch('supplementary_exercises.json');if(!response.ok)throw Error('Supplementary bank HTTP '+response.status);
@@ -447,6 +462,7 @@ async function init(){state=saved();try{const response=await fetch(BANK_URL);if(
  // Shortcuts from the new EOPPEP hub: select reading or active recall.
  if(!requested){
   const route=new URLSearchParams(location.search);
+  if(!route.get('view')&&resumeSession())return;
   const group=['A','B'].includes(route.get('group'))?route.get('group'):'all';
   if(route.get('mode')==='exam'){
    showExam();$('#group').value=group;updateMatches();
@@ -496,6 +512,8 @@ window.addEventListener('ekab:cloud-applied',()=>{state=saved();updateMetrics();
    const results=await grade(items);let ok=0,correct=0;const busy=[];
    results.forEach((r,i)=>{if(r&&r.ok&&['correct','partial','incorrect'].includes(r.verdict)){apply(items[i].questionId,r.verdict);gradedFeedback.set(items[i].questionId,r);ok++;if(r.verdict==='correct')correct++}else if(r&&r.code==='all_ai_limits')busy.push(items[i])});
    save();updateMetrics();
+   const scoredTotal=bank.filter(q=>!q.supplementary&&q.answerStatus==='reviewed_educational'&&pool.includes(q)).length;let cc=0,pp=0;gradedFeedback.forEach((r,id)=>{if(pool.some(q=>q.id===id)){if(r.verdict==='correct')cc++;else if(r.verdict==='partial')pp++}});
+   import('./encouragement.mjs').then(m=>{const r=m.eoppepMock(cc,pp,scoredTotal);let box=document.getElementById('eoppepMockResult');if(!box){box=document.createElement('p');box.id='eoppepMockResult';box.className='b-opt-help';note.after(box)}box.textContent=r.text}).catch(()=>{});
    if(busy.length)ai.queue.add({id:'eoppep-'+Date.now(),section:'eoppep',items:busy});
    note.textContent='Αξιολογήθηκαν '+ok+' απαντήσεις · σωστές '+correct+'.'+(busy.length?' Οι '+busy.length+' περιμένουν: θα αξιολογηθούν αυτόματα μόλις ελευθερωθεί η υπηρεσία.':'')+' Η αξιολόγηση κάθε ερώτησης φαίνεται όταν την ξανανοίξεις.';
   }catch(err){

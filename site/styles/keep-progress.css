@@ -1,0 +1,11 @@
+/* R4-50: small note after the first completed chapter. Never blocks reading; dismiss with «Όχι τώρα» or Escape. */
+.kp{position:fixed;right:16px;bottom:84px;z-index:95;width:min(340px,calc(100vw - 24px));padding:16px;border:1px solid var(--line);border-radius:var(--radius,16px);background:var(--raise);color:var(--ink);box-shadow:0 10px 30px rgb(0 0 0/.16)}
+.kp-title{margin:0 0 6px;font-size:17px;font-weight:600}
+.kp-text{margin:0 0 14px;font-size:15px;line-height:1.45}
+.kp-row{display:flex;justify-content:space-between;gap:8px}
+.kp-row button{min-height:44px;padding:0 16px;border-radius:12px;font:inherit;font-size:15px;font-weight:550;cursor:pointer}
+.kp-later{color:var(--muted)}
+html .kp .kp-go{border:0;background:#0071e3!important;color:#fff!important}
+html .kp .kp-later{border:0;background:none!important}
+.kp-row button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+@media (max-width:720px){.kp{left:12px;right:12px;width:auto;bottom:calc(150px + env(safe-area-inset-bottom))}}

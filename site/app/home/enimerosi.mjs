@@ -1,4 +1,4 @@
-import { iconForPost, isPinned, rankPosts, relativeTime, validateFeed } from './enimerosi-core.mjs?v=4';
+import { TOPIC_GROUPS, deadlineLabel, filterPosts, forHome, iconForPost, isPinned, rankPosts, relativeTime, validateFeed } from './enimerosi-core.mjs?v=6';
 
 /* News cards keep original source links, available visuals, and anonymous reactions. */
 const ICONS = {
@@ -133,6 +133,8 @@ export function createNewsFigure(post, doc = globalThis.document) {
   return figure;
 }
 
+const chapterLinks = new Map();
+
 function card(post, { liked }) {
   const article = document.createElement('article');
   article.className = `enimerosi-card${isPinned(post) ? ' is-pinned' : ''}`;
@@ -201,6 +203,23 @@ function card(post, { liked }) {
     go.textContent = post.action.label || 'Πάμε';
     actions.append(go);
   }
+  const chapter = chapterLinks.get(post.id);
+  if (chapter) {
+    const study = document.createElement('a');
+    study.className = 'enimerosi-go enimerosi-chapter';
+    study.href = `saek-course-${String(chapter.course).padStart(2, '0')}.html#lesson-${chapter.lesson}`;
+    study.textContent = 'Δες το κεφάλαιο';
+    study.setAttribute('aria-label', `Δες το κεφάλαιο: ${chapter.chapter}`);
+    actions.append(study);
+  }
+
+  const summary = document.createElement('button');
+  summary.type = 'button';
+  summary.className = 'enimerosi-go enimerosi-summary';
+  summary.textContent = 'Σύνοψη';
+  summary.setAttribute('aria-label', `Σύνοψη: ${post.title}`);
+  summary.addEventListener('click', () => { import('./enimerosi-reader.mjs').then((m) => m.openReader(post, summary)).catch(() => {}); });
+  actions.append(summary);
 
   const share = document.createElement('button');
   share.type = 'button';
@@ -213,7 +232,8 @@ function card(post, { liked }) {
   const time = document.createElement('time');
   time.className = 'enimerosi-time';
   time.dateTime = post.publishedAt;
-  time.textContent = relativeTime(post.publishedAt);
+  const due = deadlineLabel(post);
+  time.textContent = relativeTime(post.publishedAt) + (due ? ' · ' + due : '');
   const info = document.createElement('button');
   info.type = 'button';
   info.className = 'enimerosi-info';
@@ -268,6 +288,30 @@ export function bindFeedRoute(root, { document = globalThis.document, window = g
   syncRoute();
 }
 
+// R4-41: the home page shows only the three most important titles (one on a phone, by CSS) and a button to the full page.
+function paintPeek(visible, doc = globalThis.document) {
+  const box = doc?.querySelector?.('[data-enimerosi-peek]');
+  if (!box) return;
+  const ul = box.querySelector('.b-peek-list');
+  const open = () => { if (globalThis.location.hash !== '#enimerosi') globalThis.location.hash = 'enimerosi'; };
+  ul.replaceChildren(...forHome(visible).slice(0, 3).map((post) => {
+    const li = doc.createElement('li');
+    const button = doc.createElement('button');
+    button.type = 'button';
+    button.className = 'b-peek-item';
+    const topic = doc.createElement('span');
+    topic.textContent = post.topic;
+    const title = doc.createElement('b');
+    title.textContent = post.title;
+    button.append(topic, title);
+    button.addEventListener('click', open);
+    li.append(button);
+    return li;
+  }));
+  box.querySelector('[data-peek-all]').onclick = open;
+  box.hidden = false;
+}
+
 export async function bootEnimerosi() {
   const root = document.querySelector('[data-enimerosi]');
   if (!root) return;
@@ -277,23 +321,51 @@ export async function bootEnimerosi() {
   const liked = likedSet();
   let posts = [];
   let likes = {};
+  let shown = 10; // R4-42: ten at a time, nothing is deleted
+  let group = 'all'; // R4-44: filter with the six groups; the order inside a group stays the same
+  const chips = document.createElement('div');
+  chips.className = 'enimerosi-chips'; chips.setAttribute('role', 'group'); chips.setAttribute('aria-label', 'Ομάδες ενημέρωσης');
+  for (const [id, label] of [['all', 'Όλα'], ...TOPIC_GROUPS.map((g) => [g.id, g.label])]) {
+    const chip = document.createElement('button');
+    chip.type = 'button'; chip.dataset.group = id; chip.textContent = label;
+    chip.setAttribute('aria-pressed', String(id === group));
+    chips.append(chip);
+  }
+  chips.addEventListener('click', (event) => {
+    const chip = event.target.closest('[data-group]');
+    if (!chip) return;
+    group = chip.dataset.group; shown = 10;
+    for (const item of chips.children) item.setAttribute('aria-pressed', String(item === chip));
+    render();
+  });
+  list.before(chips);
   const render = () => {
     const focusedId = document.activeElement?.closest?.('[data-post]')?.dataset.post;
     const scrollTop = list.scrollTop;
-    const visible = rankPosts(posts, likes);
+    const ranked = rankPosts(posts, likes);
+    const visible = filterPosts(ranked, { group });
     if (!visible.length) {
       const empty = document.createElement('p');
       empty.className = 'enimerosi-state';
-      empty.textContent = 'Η Ενημέρωση δεν έχει ακόμη αναρτήσεις.';
+      empty.textContent = ranked.length ? 'Δεν υπάρχουν νέα σε αυτή την ομάδα.' : 'Η Ενημέρωση δεν έχει ακόμη αναρτήσεις.';
       list.replaceChildren(empty);
       return;
     }
-    list.replaceChildren(...visible.map((post) => card(post, { liked: liked.has(post.id) })));
+    const cards = visible.slice(0, shown).map((post) => card(post, { liked: liked.has(post.id) }));
+    if (visible.length > shown) {
+      const more = document.createElement('button');
+      more.type = 'button'; more.className = 'enimerosi-more'; more.dataset.more = '1';
+      more.textContent = 'Δες παλιότερα';
+      cards.push(more);
+    }
+    list.replaceChildren(...cards);
+    paintPeek(ranked);
     list.scrollTop = scrollTop;
     if (focusedId) list.querySelector(`[data-post="${CSS.escape(focusedId)}"] [data-like]`)?.focus({ preventScroll: true });
   };
 
   list.addEventListener('click', async (event) => {
+    if (event.target.closest('[data-more]')) { shown += 10; render(); return; }
     const shareButton = event.target.closest('[data-share]');
     if (shareButton) {
       const post = posts.find((item) => item.id === shareButton.dataset.share);
@@ -340,6 +412,10 @@ export async function bootEnimerosi() {
     const check = validateFeed(feed);
     if (check.errors.length) throw new Error(check.errors.join('; '));
     posts = check.posts;
+    try {
+      const linked = await (await fetch('content/enimerosi/chapter-links.json', { headers: { accept: 'application/json' } })).json();
+      for (const item of linked.links || []) chapterLinks.set(item.post, item);
+    } catch { /* optional */ }
     render();
     void fetchLikes().then((fetchedLikes) => { likes = fetchedLikes; render(); });
   } catch {

@@ -138,6 +138,7 @@ jobs:
           python3 -m http.server 8799 --bind 127.0.0.1 --directory "$RUNNER_TEMP/ekab-preview" >/dev/null 2>&1 &
           sleep 2
           node tools/ci/page-smoke.mjs http://127.0.0.1:8799/ekab-spoudi
+          node tools/ci/keyboard-check.mjs http://127.0.0.1:8799/ekab-spoudi
 
   labs-visual:
     name: Labs and appearance rules in Chromium

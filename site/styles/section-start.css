@@ -1,0 +1,7 @@
+/* R4-58: the one big button at the top of a section. */
+html body .b-start{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;margin:4px 0 18px;padding:12px 18px;border-radius:18px;background:#0066cc;color:#fff;text-decoration:none}
+html body .b-start span{display:flex;flex-direction:column;gap:2px;min-width:0}
+html body .b-start b{font-size:20px;font-weight:650}
+html body .b-start small{font-size:14px;overflow-wrap:anywhere}
+html body .b-start::after{content:"›";font-size:28px;line-height:1}
+html body .b-start:focus-visible{outline:3px solid var(--focus);outline-offset:3px}

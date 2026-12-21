@@ -1,0 +1,26 @@
+.ct-name{display:grid;gap:6px;max-width:420px;margin:0 0 20px}
+.ct-name input{height:44px;padding:0 12px;border:1px solid var(--line);border-radius:var(--radius-in);background:var(--raise);color:var(--ink);font-size:16px}
+.ct-note,.ct-empty{margin:0;color:var(--muted);font-size:14px}
+.ct-list{display:grid;gap:28px}
+.ct-item h2{margin:0 0 10px}
+.ct-item .b-btn{margin-top:12px}
+.ct-cert{container-type:inline-size;position:relative;aspect-ratio:297/210;max-width:880px;background:#fffdf6;color:#2b2416;border:1px solid #cdbb8a;outline:2px solid #b08d3c;outline-offset:-14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4cqw;text-align:center;padding:7cqw;font-family:Georgia,"Times New Roman","Noto Serif",serif}
+.ct-item.is-final .ct-cert{outline-width:4px;outline-offset:-14px}
+.ct-emblem{width:9cqw;height:9cqw;border-radius:1.6cqw}
+.ct-brand{font-size:2.6cqw;letter-spacing:.2cqw}
+.ct-head{font-size:5cqw;font-weight:700}
+.ct-cert-sub{font-size:2.4cqw;font-style:italic}
+.ct-who{font-size:6.2cqw;font-weight:700;line-height:1.15;overflow-wrap:anywhere}
+.ct-line{font-size:2.5cqw;max-width:70cqw;line-height:1.4}
+.ct-date{font-size:2.4cqw;margin-top:1cqw}
+@media print{
+ @page{size:A4 landscape;margin:0}
+ body[data-printing] .b-top,body[data-printing] .b-side,body[data-printing] .b-tabs,body[data-printing] nav,body[data-printing] h1,body[data-printing] .b-lead,body[data-printing] .ct-name,body[data-printing] .ct-item h2,body[data-printing] .ct-item .b-btn,body[data-printing] .ekab-radio,body[data-printing] #consentBar{display:none!important}
+ body[data-printing]>*:not(main):not(script):not(style){display:none!important}
+ html body[data-printing] main>*:not(.b-wrap):not(#_a):not(#_b){display:none!important}
+ body[data-printing] .b-main{padding:0!important;margin:0!important}
+ body[data-printing] .b-wrap{max-width:none!important;padding:0!important;margin:0!important}
+ .ct-list[data-only] .ct-item{display:none}
+ .ct-list[data-only="1"] .ct-item[data-k="1"],.ct-list[data-only="2"] .ct-item[data-k="2"],.ct-list[data-only="3"] .ct-item[data-k="3"],.ct-list[data-only="4"] .ct-item[data-k="4"],.ct-list[data-only="5"] .ct-item[data-k="5"],.ct-list[data-only="specialist"] .ct-item[data-k="specialist"],.ct-list[data-only="final"] .ct-item[data-k="final"]{display:block}
+ .ct-cert{width:297mm;height:210mm;max-width:none;outline-color:#b08d3c;-webkit-print-color-adjust:exact;print-color-adjust:exact;break-inside:avoid}
+}

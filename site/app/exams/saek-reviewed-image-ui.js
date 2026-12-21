@@ -16,6 +16,11 @@ function el(tag,cls,txt){
  if(txt!=null)node.textContent=txt;
  return node;
 }
+// Κεφάλαιο με τα μέρη του προτύπου: οι εικόνες αναφοράς μπαίνουν δίπλα στο πρώτο μέρος, όχι μέσα του, ώστε να πάνε στη στήλη.
+function imageAnchor(body){
+ const p=body.querySelector('p.reader-paragraph');
+ return p?(p.closest('.chapter-part')||p):null;
+}
 function sourceUrl(asset){
  if(asset.localPath)return asset.localPath;
  return 'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(asset.filename);
@@ -170,7 +175,7 @@ async function start(){
    if(!assets.length){
     if(match[1]==='01'&&!details.querySelector('.saek-anatomy-image-pending')){
      const pending=el('p','small muted saek-anatomy-image-pending','Ανατομική εικόνα με επαρκή λεπτομέρεια: εκκρεμεί επιλογή και επιστημονικός έλεγχος. Δεν προβάλλονται τα παλαιά εικονίδια ως ανατομικές πλάκες.');
-     (body.querySelector('p.reader-paragraph')||body).insertAdjacentElement('afterend',pending);
+     (imageAnchor(body)||body).insertAdjacentElement('afterend',pending);
     }
     continue;
    }
@@ -181,7 +186,7 @@ async function start(){
    wrap.append(note);
    const gallery=assets.map(asset=>({url:sourceUrl(asset),alt:asset.title+'. '+asset.caption}));
    assets.forEach((asset,i)=>wrap.append(render(asset,id.replace('lesson-',''),gallery,i)));
-   const paragraph=body.querySelector('p.reader-paragraph');
+   const paragraph=imageAnchor(body);
    if(paragraph)paragraph.insertAdjacentElement('afterend',wrap);
    else body.insertBefore(wrap,body.firstChild);
    const layout=el('div','saek-study-split'),reading=el('div','saek-study-text'),visuals=el('aside','saek-study-images');
@@ -191,7 +196,7 @@ async function start(){
    // On phones, place the collapsible illustration immediately after the opening text.
    // On wider screens, restore the sticky right-hand reference panel.
    const mobile=window.matchMedia('(max-width:760px)');
-   const mobileAnchor=reading.querySelector('p.reader-paragraph');
+   const mobileAnchor=reading.querySelectorAll('.chapter-part')[1]||reading.querySelector('p.reader-paragraph');
    function positionVisuals(){
     if(mobile.matches&&mobileAnchor){mobileAnchor.insertAdjacentElement('afterend',visuals);}
     else if(visuals.parentElement!==layout){layout.append(visuals);}

@@ -28,3 +28,7 @@ html.b-legacy body main.reader-main .reader-fold[open]>.body .lesson-info{order:
 html.b-legacy body main.reader-main .ls-review{margin:0 0 4px}
 html.b-legacy body main.reader-main .chapter-time{margin:0 0 6px}
 @media (max-width:1199px){html.b-legacy body main.reader-main .reader-fold[open]>.body>.ls-review{margin:0 0 2px}}
+/* εικόνες αναφοράς: το κείμενο και το φόντο ακολουθούν το θέμα (σκούρο και ανοιχτό), η ίδια η εικόνα μένει σε λευκό φόντο */
+html.b-legacy body main.reader-main :is(.saek-source-section,.saek-source-figure){background:var(--raise)!important;color:var(--ink)!important;border-color:var(--line)!important}
+html.b-legacy body main.reader-main .saek-source-caption{color:var(--ink)!important}
+html.b-legacy body main.reader-main .saek-source-image{background:#fff;border-radius:8px}

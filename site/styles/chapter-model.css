@@ -1,0 +1,26 @@
+/* Κεφάλαιο-πρότυπο: ευανάγνωστη δομή, κάρτες ερωτήσεων, μικρό ⓘ για πηγές */
+#lesson-7 .chapter-part{margin:22px 0 0;padding-top:4px}
+#lesson-7 .chapter-part>h3{font-size:1.25rem;margin:0 0 6px;}
+#lesson-7 .reader-paragraph{max-width:68ch}
+#lesson-7 .specific-study-case{max-width:68ch;margin:12px 0;padding:12px 16px;border-left:3px solid var(--line,#cfd9d2);background:var(--raise,#f6f8f6);border-radius:0 10px 10px 0;line-height:1.7}
+#lesson-7 .check-level{display:inline-block;margin:22px 0 8px;padding:5px 12px;border-radius:999px;font-size:.84rem;font-weight:750;color:var(--ink,#1c2a22);background:var(--raise,#eef3ef);border:1px solid var(--line,#cfd9d2)}
+#lesson-7 .chapter-check{margin:8px 0;border:1px solid var(--line,#cfd9d2);border-radius:12px;background:var(--raise,#fff);max-width:68ch}
+#lesson-7 .chapter-check>summary{min-height:44px;padding:12px 16px;font-weight:650;line-height:1.45;cursor:pointer}
+#lesson-7 .chapter-check>div{padding:2px 16px 14px}
+#lesson-7 .check-question{margin:0 0 10px;line-height:1.7}
+#lesson-7 .chapter-check details{margin-top:8px}
+#lesson-7 .chapter-check details>summary{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line,#cfd9d2);border-radius:10px;font-weight:650;cursor:pointer}
+#lesson-7 .check-answer{margin:10px 0 0;padding:10px 14px;border-left:3px solid var(--line,#8fb69a);background:var(--raise,#f3f8f4);border-radius:0 10px 10px 0;line-height:1.7}
+#lesson-7 .lesson-info{margin:18px 0 6px;font-size:.82rem}
+#lesson-7 .lesson-info>summary{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;cursor:pointer;list-style:none;opacity:.7}
+#lesson-7 .lesson-info>summary::-webkit-details-marker{display:none}
+#lesson-7 .lesson-info[open]>summary{opacity:1}
+#lesson-7 .lesson-info p{max-width:60ch;margin:4px 0 0;line-height:1.6}
+#lesson-7 .lesson-more>summary{min-height:44px}
+#lesson-7 .lesson-more h3{font-size:1rem;margin:18px 0 6px}
+#lesson-7 .lesson-more p,#lesson-7 .lesson-more li{max-width:68ch;line-height:1.75}
+@media (max-width:480px){#lesson-7 .chapter-check>summary{padding:12px}#lesson-7 .chapter-check>div{padding:2px 12px 12px}}
+#lesson-7 .ls-tools{opacity:.75;font-size:.8rem}
+@media (hover:hover){#lesson-7 .ls-tools{opacity:0;transition:opacity .15s}#lesson-7 .reader-paragraph:hover+.ls-tools,#lesson-7 .ls-tools:hover,#lesson-7 .ls-tools:focus-within{opacity:1}}
+#lesson-7 .ecg-lesson-links{background:var(--raise,#f6f8f6)!important;border:1px solid var(--line,#d9e2dc)!important;border-left-width:1px!important;color:var(--ink,#1c2a22)}
+#lesson-7 .ecg-lesson-links-title{color:var(--ink,#1c2a22)!important}

@@ -115,9 +115,7 @@
 
 ## Ελέγχοι και αναφορές
 
-- [`branch-audit-2026-10-31.md`](branch-audit-2026-10-31.md)
 - [`ecg-advanced-educational-release-20261111.md`](ecg-advanced-educational-release-20261111.md)
-- [`maintenance-audit-2026-10-31.md`](maintenance-audit-2026-10-31.md)
 - [`pharmacology-clinical-audit-2026-10-26.md`](pharmacology-clinical-audit-2026-10-26.md)
 - [`pharmacology-review-status-2026-10-26.pdf`](pharmacology-review-status-2026-10-26.pdf)
 - [`quality-check-five-areas-2026-10-26.md`](quality-check-five-areas-2026-10-26.md)

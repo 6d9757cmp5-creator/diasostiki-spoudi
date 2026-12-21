@@ -336,6 +336,13 @@
       "channelMessageId": 24
     }
   ],
-  "reservations": [],
+  "reservations": [
+    {
+      "key": "enimerosi:asep-8k2024-epilachontes-de-2026",
+      "slotKey": "2026-12-21 18:30",
+      "reservedAt": "2026-12-21T16:31:13.735Z",
+      "attemptId": "enimerosi:asep-8k2024-epilachontes-de-2026@2026-12-21 18:30"
+    }
+  ],
   "dropped": []
 }

@@ -164,6 +164,10 @@
     "eoppep-apotelesmata-epas-2026": {
       "sentAt": "2026-12-21T17:31:01.757Z",
       "messageId": 225
+    },
+    "eoppep-apotelesmata-saek-2026": {
+      "sentAt": "2026-12-21T18:31:43.662Z",
+      "messageId": 227
     }
   },
   "digestSlots": [

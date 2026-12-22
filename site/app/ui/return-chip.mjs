@@ -25,14 +25,15 @@ function restore() {
   const r = read();
   if (!r || r.page !== file() || !r.back) return;
   write(null);
-  // Back to the box the user pressed (it sits at the end of the lesson), found again by its chapter and kind.
+  // Return to the chapter's reading paragraph, not to the tool link at its end.
   const go = () => {
     const l = r.lesson && document.getElementById(r.lesson);
     if (l && 'open' in l) l.open = true;
     let tries = 0;
     const find = () => {
-      const box = l?.querySelector(r.kind || '.lab-lesson-links');
-      if (box) { for (const ms of [250, 1200, 2500]) setTimeout(() => box.scrollIntoView({ block: 'center' }), ms); return; }
+      const paragraph = l?.querySelector('.reader-paragraph');
+      const target = paragraph || l?.querySelector(r.kind || '.lab-lesson-links');
+      if (target) { for (const ms of [250, 1200, 2500]) setTimeout(() => target.scrollIntoView({ block: 'center' }), ms); return; }
       if (++tries < 20) setTimeout(find, 150); else scrollTo(0, r.y);
     };
     find();

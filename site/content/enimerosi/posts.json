@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updatedAt": "2026-12-21T20:22:00+02:00",
+ "updatedAt": "2026-12-22T07:45:00+02:00",
  "description": "Ειδησεογραφική στήλη: μόνο ειδήσεις από επίσημες πηγές Ελλάδας και διεθνείς οργανισμούς. Όχι καθημερινή ύλη.",
  "topics": [
   "ΚΑΡΠΑ/ΑΕΑ",
@@ -94,6 +94,60 @@
   "Κοινότητα / ομάδα Telegram"
  ],
  "posts": [
+  {
+   "id": "thessaly-apinidotes-41-2026",
+   "topic": "Απινίδωση",
+   "kind": "news",
+   "title": "Θεσσαλία: παραδόθηκαν οι πρώτοι 33 από 41 απινιδωτές σε φορείς και σχολεία",
+   "text": "Η {source} παρέδωσε στις 21 Δεκεμβρίου τους πρώτους 33 αυτόματους εξωτερικούς απινιδωτές σε Δήμους, τοπικές κοινότητες, σχολικές μονάδες και φορείς. Άλλες 8 συσκευές θα παραδοθούν μετά τις γιορτές, ανεβάζοντας το σύνολο στις 41· ακολούθησε επίδειξη χρήσης.",
+   "publishedAt": "2026-12-21",
+   "source": {
+    "name": "Περιφέρεια Θεσσαλίας",
+    "url": "https://www.thessaly.gov.gr/enimerosi/deltiotypou/48522"
+   },
+   "action": {
+    "label": "Πάμε",
+    "url": "https://www.thessaly.gov.gr/enimerosi/deltiotypou/48522"
+   },
+   "detail": {
+    "label": "Παράδοση",
+    "value": "33 στις 21 Δεκεμβρίου · 8 ακόμη μετά τις γιορτές"
+   },
+   "importance": "normal",
+   "telegram": true,
+   "image": {
+    "url": "content/enimerosi/images/thessaly-apinidotes-41-2026.png",
+    "alt": "Διάγραμμα: Θεσσαλία, 41 απινιδωτές για φορείς και σχολεία. 33 παραδόθηκαν στις 21 Δεκεμβρίου, 8 ακόμη μετά τις γιορτές",
+    "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: Περιφέρεια Θεσσαλίας"
+   }
+  },
+  {
+   "id": "who-covid-emvolio-antigono-2026",
+   "topic": "Επιδημίες / λοιμώξεις",
+   "kind": "news",
+   "title": "ΠΟΥ: το LP.8.1 παραμένει το συνιστώμενο αντιγόνο εμβολίων COVID-19",
+   "text": "Ο {source} ανακοίνωσε στις 21 Δεκεμβρίου ότι το μονοσθενές LP.8.1 παραμένει το συνιστώμενο αντιγόνο για τα εμβόλια COVID-19. Ο εμβολιασμός, ιδίως των ομάδων υψηλού κινδύνου, δεν πρέπει να καθυστερεί εν αναμονή νέας σύνθεσης.",
+   "publishedAt": "2026-12-21",
+   "source": {
+    "name": "ΠΟΥ",
+    "url": "https://www.who.int/news/item/21-12-2026-statement-on-the-antigen-composition-of-covid-19-vaccines"
+   },
+   "action": {
+    "label": "Πάμε",
+    "url": "https://www.who.int/news/item/21-12-2026-statement-on-the-antigen-composition-of-covid-19-vaccines"
+   },
+   "detail": {
+    "label": "Σύσταση TAG-CO-VAC",
+    "value": "Μονοσθενές LP.8.1 · εμβολιασμός χωρίς καθυστέρηση"
+   },
+   "importance": "normal",
+   "telegram": true,
+   "image": {
+    "url": "content/enimerosi/images/who-covid-emvolio-antigono-2026.png",
+    "alt": "Διάγραμμα: ΠΟΥ, LP.8.1 παραμένει το συνιστώμενο αντιγόνο εμβολίων COVID-19, δήλωση 21 Δεκεμβρίου 2026",
+    "caption": "Διάγραμμα Διασωστικής Σπουδής · Στοιχεία: ΠΟΥ"
+   }
+  },
   {
    "id": "eof-anatimologisi-2026",
    "topic": "Φάρμακα",

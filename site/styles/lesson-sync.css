@@ -1,4 +1,9 @@
 /* R4-01: lesson with contents, text and a helper column (wide screens only; see app/study/lesson-sync.js). */
+/* R4-04: adjust lesson text itself to 16 / 17 / 20px; keep the rest of the lesson stable. */
+html.b-legacy[data-text="l"] body main.reader-main,html.b-legacy[data-text="xl"] body main.reader-main{zoom:1!important}
+html.b-legacy[data-text="m"] body main.reader-main .reader-fold .reader-paragraph{font-size:16px!important}
+html.b-legacy[data-text="l"] body main.reader-main .reader-fold .reader-paragraph{font-size:17px!important}
+html.b-legacy[data-text="xl"] body main.reader-main .reader-fold .reader-paragraph{font-size:20px!important}
 @media (min-width:1200px){
  html.b-legacy body main.reader-main .reader-fold.ls-open[open]{overflow:visible!important}
  html.b-legacy body main.reader-main.ls-wide{max-width:1160px!important}

@@ -171,16 +171,21 @@ const save = list => store.set(KEY, JSON.stringify(list));
 
 /* ---------- Grid ---------- */
 function build() {
-  const grid = $('.b-tiles'); if (!grid) return;
+  const grid = $('.b-tiles'), today = $('.b-today'); if (!grid || !today) return;
   const list = order();
-  grid.innerHTML = list.map(id => { const w = W[id]; const tag = w.link ? 'a' : 'article'; return `<${tag} class="w w-${w.size} wid-${id}" data-w="${id}"${w.link ? ` href="${w.link}"` : ''}>${w.html()}</${tag}>`; }).join('')
-    || '<p class="w-empty">Δεν έχεις widget. Πάτα «Επεξεργασία» για να προσθέσεις.</p>';
+  const card = id => { const w = W[id]; const tag = w.link ? 'a' : 'article'; return `<${tag} class="w w-${w.size} wid-${id}" data-w="${id}"${w.link ? ` href="${w.link}"` : ''}>${w.html()}</${tag}>`; };
+  // The default plan sits beside Continue. A learner who changes the widget order
+  // keeps that choice: moving it down returns it to the ordinary widget list.
+  const pinned = list[0] === 'today';
+  today.innerHTML = pinned ? card('today') : '';
+  grid.innerHTML = list.filter(id => id !== 'today' || !pinned).map(card).join('')
+    || (list.length ? '' : '<p class="w-empty">Δεν έχεις widget. Πάτα «Επεξεργασία» για να προσθέσεις.</p>');
   paintAll();
 }
 // R4-58: a data widget with nothing to show yet stays out of sight (no «0» or «—»); it appears by itself once there is data,
 // and stays in the list of «Επεξεργασία».
 const noData = (id) => { try { return !!W[id].hasData && !W[id].hasData(); } catch (_) { return false; } };
-function paintAll() { for (const el of document.querySelectorAll('.b-tiles [data-w]')) { try { W[el.dataset.w].paint(el); } catch (_) {} el.style.display = noData(el.dataset.w) ? 'none' : ''; } }
+function paintAll() { for (const el of document.querySelectorAll('.b-today [data-w], .b-tiles [data-w]')) { try { W[el.dataset.w].paint(el); } catch (_) {} el.style.display = noData(el.dataset.w) ? 'none' : ''; } }
 
 /* ---------- Edit sheet: add, remove, reorder ---------- */
 function editor() {

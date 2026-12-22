@@ -41,7 +41,7 @@ import("./telegram-miniapp.mjs?v=2").then(m=>m.setUpMiniApp()).catch(()=>{});</s
 <link rel="stylesheet" href="./styles/radio-channels.css?v=20261122-1">
 <link rel="stylesheet" href="styles/shell.css?v=71">
 <link rel="stylesheet" href="styles/shell-radio.css?v=1">
-<link rel="stylesheet" href="styles/home-enimerosi.css?v=13">
+<link rel="stylesheet" href="styles/home-enimerosi.css?v=14">
 <link rel="stylesheet" href="styles/home-trace.css?v=3">
 </head>
 <body class="b-home">
@@ -73,12 +73,9 @@ import("./telegram-miniapp.mjs?v=2").then(m=>m.setUpMiniApp()).catch(()=>{});</s
     <span class="b-five-count" aria-hidden="true">5΄</span>
     <span class="b-continue-txt"><b>Πεντάλεπτο της ημέρας</b><span>5 ερωτήσεις · περίπου 5 λεπτά</span></span>
    </a>
+   <div class="b-today"></div>
    <p class="b-lead" id="place-link" hidden><a href="placement.html">Δες πού βρίσκεσαι · λίγα λεπτά</a></p>
    <a class="b-nextbest" id="next-best" href="#" hidden><span>Πιο χρήσιμο τώρα: <b id="nb-name"></b></span><span class="b-nextbest-gain"><b id="nb-gain"></b> εκτίμηση ΣΑΕΚ</span></a>
-  </section>
-  <section class="b-peek" data-enimerosi-peek aria-labelledby="peek-h" hidden>
-   <div class="b-row"><h2 id="peek-h">Ενημέρωση</h2><button class="b-btn ghost" type="button" data-peek-all>Όλη η ενημέρωση</button></div>
-   <ul class="b-peek-list"></ul>
   </section>
   <div class="b-toast" role="status" aria-live="polite" hidden></div>
   <aside class="enimerosi" data-enimerosi aria-labelledby="enimerosi-h">
@@ -93,10 +90,16 @@ import("./telegram-miniapp.mjs?v=2").then(m=>m.setUpMiniApp()).catch(()=>{});</s
    <!-- Mobile home: section selection + menu only; no feed/preview/weather here. -->
    <p class="enimerosi-note" data-enimerosi-note role="status" hidden></p>
   </aside>
-  <section class="b-section" aria-labelledby="w-h">
-   <div class="b-row"><h2 id="w-h">Τα widget μου</h2><button class="b-btn ghost b-edit" type="button" data-widgets-edit>Επεξεργασία</button></div>
-   <div class="b-tiles"></div>
-  </section>
+  <div class="b-home-right">
+   <section class="b-section b-widgets-sec" aria-labelledby="w-h">
+    <div class="b-row"><h2 id="w-h">Τα widget μου</h2><button class="b-btn ghost b-edit" type="button" data-widgets-edit>Επεξεργασία</button></div>
+    <div class="b-tiles"></div>
+   </section>
+   <section class="b-peek" data-enimerosi-peek aria-labelledby="peek-h" hidden>
+    <div class="b-row"><h2 id="peek-h">Ενημέρωση</h2><button class="b-btn ghost" type="button" data-peek-all>Όλη η ενημέρωση</button></div>
+    <ul class="b-peek-list"></ul>
+   </section>
+  </div>
   <dialog class="b-sheet" id="widgets-sheet" aria-labelledby="ws-h">
    <div class="ws-head"><h2 id="ws-h">Widget αρχικής</h2><button class="b-btn" type="button" data-close>Τέλος</button></div>
    <h3>Στην αρχική</h3>
@@ -180,7 +183,7 @@ paint();
 addEventListener('storage',paint);addEventListener('pageshow',paint);
 
 </script>
-<script type="module" src="app/home/home-widgets.js?v=20261208-3"></script>
+<script type="module" src="app/home/home-widgets.js?v=20261222-1"></script>
 <script type="module" src="app/home/home-tools.mjs?v=1"></script>
 <script type="module" src="app/home/enimerosi.mjs?v=8"></script>
 <script type="module" src="services/report/weekly.mjs?v=1"></script>

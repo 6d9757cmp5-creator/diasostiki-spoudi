@@ -39,6 +39,9 @@ jobs:
       - name: Grader tests
         working-directory: site/functions/answer-grader
         run: node --test test.mjs book-passage-gate.test.mjs
+      - name: Registration verification tests
+        working-directory: site/workers/answer-grader
+        run: node --test telegram-identity.test.mjs oidc-flow.test.mjs registration-service.test.mjs
       - name: Grading health tests
         working-directory: site/workers/answer-grader
         run: node --test grading-health.test.mjs

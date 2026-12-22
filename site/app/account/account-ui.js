@@ -1,5 +1,6 @@
 import { client, cloudFeatures } from './appwrite-client.js?app=27.1.68';
 import { Account } from './vendor/appwrite-29.1.0/account.js';
+import { contactRequest, startContactPhone, sendContactEmail } from './app/account/contact-client.mjs';
 import {STUDY_KEY,nextSchedule,localDayKey} from './services/recall/selector.mjs';
 const EKAB_ACCOUNT_BASE=new URL('./',document.currentScript?.src||location.href);
 
@@ -66,6 +67,12 @@ export function initAccountUI() {
   dialog.innerHTML = `<div class="dialog-inner account-dialog">
     <div class="account-dialog-heading"><h2 id="accountTitle">Ο λογαριασμός σου</h2><button class="dialog-close" type="button" aria-label="Κλείσιμο λογαριασμού">×</button></div>
     <p data-account-message></p>
+    <section class="cloud-controls" data-contact-controls hidden><h3>Επαλήθευση λογαριασμού</h3>
+      <p class="small muted">Για την ολοκλήρωση της εγγραφής απαιτείται επιβεβαιωμένο email και κινητό. Το κινητό επιβεβαιώνεται με Telegram, χωρίς SMS. Τα στοιχεία διατηρούνται στο ιδιωτικό Appwrite, όχι στο GitHub. <a href="legal.html">Πολιτική απορρήτου</a></p>
+      <p data-contact-status role="status" aria-live="polite">Έλεγχος στοιχείων…</p>
+      <label data-contact-email-label hidden>Email <input data-contact-email type="email" autocomplete="email" maxlength="254"></label>
+      <div class="actions"><button class="btn compact" data-contact-send-email type="button" hidden>Αποστολή email επιβεβαίωσης</button><button class="btn compact" data-contact-phone type="button" hidden>Επιβεβαίωση κινητού με Telegram</button><button class="btn compact secondary" data-contact-refresh type="button">Επανέλεγχος</button></div>
+    </section>
     <button class="btn google-signin full" type="button" data-google-login><span class="google-mark" aria-hidden="true">G</span>Συνέχεια με Google</button>
     <button class="btn telegram-signin full" type="button" data-telegram-login><span class="telegram-mark" aria-hidden="true">✈</span>Συνέχεια με Telegram</button>
     <button class="btn secondary full apple-signin" type="button" disabled aria-describedby="appleSoon">Συνέχεια με Apple <span id="appleSoon" class="soon-tag">Σύντομα</span></button>
@@ -136,8 +143,60 @@ export function initAccountUI() {
     }
   });
 
+  const contactPanel=dialog.querySelector('[data-contact-controls]');
+  const contactStatus=contactPanel.querySelector('[data-contact-status]');
+  const contactEmail=contactPanel.querySelector('[data-contact-email]');
+  const emailLabel=contactPanel.querySelector('[data-contact-email-label]');
+  const contactSend=contactPanel.querySelector('[data-contact-send-email]');
+  const contactPhone=contactPanel.querySelector('[data-contact-phone]');
+  const contactRefresh=contactPanel.querySelector('[data-contact-refresh]');
+  const registrationEnabled=cloudFeatures.registration===true;
+  let contactState=null;
+  function paintContact(){
+    contactPanel.hidden=!user||!registrationEnabled;
+    contactSend.hidden=!contactState||contactState.email;
+    contactPhone.hidden=!contactState||contactState.phone;
+    emailLabel.hidden=!user||!contactState||contactState.email||!/^tg\d+$/.test(user.$id);
+    if(!user)return;
+    contactStatus.textContent=contactState
+      ? contactState.complete?'Ο λογαριασμός σου είναι πλήρως επαληθευμένος.':
+        'Email: '+(contactState.email?'επιβεβαιωμένο':'εκκρεμεί')+' · Κινητό: '+(contactState.phone?'επιβεβαιωμένο':'εκκρεμεί')
+      : 'Έλεγχος στοιχείων…';
+  }
+  async function refreshContacts(){
+    if(!user)return;
+    if(!registrationEnabled){void attachSync();return;}
+    const id=user.$id;contactRefresh.disabled=true;
+    try{
+      const data=await contactRequest(account,'status');
+      if(!user||user.$id!==id)return;
+      contactState=data;paintContact();
+      if(data.complete)void attachSync();
+      else if(syncManager){syncManager.stop();syncManager=null;dialog.querySelector('[data-cloud-controls]').hidden=true;}
+    }catch{
+      if(!user||user.$id!==id)return;
+      contactState=null;paintContact();
+      contactStatus.textContent='Δεν ήταν δυνατός ο έλεγχος επαλήθευσης. Η τοπική μελέτη παραμένει διαθέσιμη.';
+    }finally{contactRefresh.disabled=false;}
+  }
+  contactRefresh.addEventListener('click',()=>void refreshContacts());
+  contactPhone.addEventListener('click',async()=>{
+    contactPhone.disabled=true;
+    try{await startContactPhone(account);}
+    catch{contactStatus.textContent='Η επιβεβαίωση κινητού δεν ξεκίνησε. Δοκίμασε ξανά.';contactPhone.disabled=false;}
+  });
+  contactSend.addEventListener('click',async()=>{
+    contactSend.disabled=true;
+    try{
+      if(!emailLabel.hidden&&contactEmail.value&&!contactEmail.checkValidity())throw Error('invalid_email');
+      if(!contactState?.hasEmail&&!contactEmail.value)throw Error('invalid_email');
+      await sendContactEmail(account,emailLabel.hidden?'':contactEmail.value.trim(),contactState.hasEmail);
+      contactEmail.value='';contactStatus.textContent='Άνοιξε τον σύνδεσμο επιβεβαίωσης που στάλθηκε στο email σου, στον ίδιο λογαριασμό και browser.';
+    }catch(error){contactStatus.textContent=error?.message==='contact_in_use'?'Το email χρησιμοποιείται ήδη. Συνδέσου στον αρχικό λογαριασμό σου.':'Η αποστολή δεν ολοκληρώθηκε. Έλεγξε το email ή δοκίμασε ξανά αργότερα.';}
+    finally{contactSend.disabled=false;}
+  });
   async function attachSync() {
-    if(!user||!cloudFeatures.sync||syncManager)return;
+    if(!user||(registrationEnabled&&!contactState?.complete)||!cloudFeatures.sync||syncManager)return;
     const panel=dialog.querySelector('[data-cloud-controls]');panel.hidden=false;
     try {
       const { initCloudSync }=await import('./cloud-sync.js?app=27.1.106');
@@ -151,6 +210,8 @@ export function initAccountUI() {
     telegramLogin.disabled = !cloudFeatures.telegramLogin;
     logout.hidden = !user;
     remove.hidden = !user;
+    if(!user)contactState=null;
+    paintContact();
     const ways = [cloudFeatures.googleLogin && 'Google', cloudFeatures.telegramLogin && 'Telegram'].filter(Boolean);
     message.textContent = user
       ? 'Έχεις συνδεθεί ως ' + (user.name || user.email || 'χρήστης') + '.'
@@ -307,7 +368,7 @@ export function initAccountUI() {
     }
     if (params.has('login') || sessionHint() !== 'none') account.get().then(value => {
       sessionHint('yes');
-      user = value; paint(); void attachSync();
+      user = value; paint(); void refreshContacts();
       if (params.get('login') === 'success') dialog.showModal();
     }).catch(error => {
       if (error?.code === 401) sessionHint('none');

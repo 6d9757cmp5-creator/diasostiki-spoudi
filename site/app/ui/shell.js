@@ -1,6 +1,7 @@
 import {COMMUNITY_URL} from './services/community/telegram-link.mjs?v=1';
 import './app/ui/telegram-miniapp.js';
 import {BRAND, applyBranding} from './brand.mjs';
+import {watchReturn} from './app/ui/return-chip.mjs?v=1';
 /* Shared shell for the beta pages: top bar with search, side navigation (drawer on phones), theme.
    Reading progress uses the same keys as the course pages, so both views show the same chapters as read. */
 export const COURSES=[
@@ -119,7 +120,7 @@ const relPath=()=>location.pathname.startsWith(ROOT.pathname)?location.pathname.
 export function shell(current,opts={}){
  applyBranding();
  import('./app/ui/back-layers.mjs?v=1').then(m=>m.watchLayers()).catch(()=>{});
- import('./app/ui/return-chip.mjs').then(m=>m.watchReturn()).catch(()=>{});
+ watchReturn();
  {const l=document.createElement('link');l.rel='stylesheet';l.href=at('styles/lite-mode.css?v=1');document.head.append(l);import('./app/ui/lite-mode.mjs').then(m=>m.watchLite()).catch(()=>{});}
  {const l=document.createElement('link');l.rel='stylesheet';l.href=at('styles/offline-choice.css?v=2');document.head.append(l);import('./app/ui/offline-choice.mjs').then(m=>m.watchOffline()).catch(()=>{});}
  import('./app/ui/resume-place.mjs').then(m=>m.watchPlace()).catch(()=>{});

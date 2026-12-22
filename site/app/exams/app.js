@@ -170,7 +170,7 @@ function sourceModal(q){
  $('#sourceDialog').showModal();
 }
 function showHome(){if(pool[index]&&$('#draft'))st(pool[index]).draft=$('#draft').value;save();if(new URLSearchParams(location.search).get('section')==='practice'||new URLSearchParams(location.search).get('mode')==='exam'){showExam();return;}$('#homeView').classList.remove('hidden');$('#examView').classList.add('hidden');updateMetrics();window.scrollTo({top:0,behavior:'smooth'})}
-function showExam(){lockedThisRun.clear();gradedFeedback.clear();$('#homeView').classList.add('hidden');$('#examView').classList.remove('hidden');$('#setup').classList.remove('hidden');$('#study').classList.add('hidden');updateMatches();window.scrollTo({top:0,behavior:'smooth'})}
+function showExam(){offerSession();lockedThisRun.clear();gradedFeedback.clear();$('#homeView').classList.add('hidden');$('#examView').classList.remove('hidden');$('#setup').classList.remove('hidden');$('#study').classList.add('hidden');updateMatches();window.scrollTo({top:0,behavior:'smooth'})}
 function present(){
  if(!pool.length){$('#study').classList.add('hidden');$('#setup').classList.remove('hidden');return}
  const q=pool[index];
@@ -224,16 +224,38 @@ function openScheduledQuestion(questionId){
 // R4-66: the practice run (which questions, which one) is kept for 12 hours so a reload after a phone call puts the user back on the same question.
 const SESSION_KEY='ekab.eoppep.session.v1';
 function rememberSession(){try{localStorage.setItem(SESSION_KEY,JSON.stringify({ids:pool.map(q=>q.id),i:index,at:Date.now()}))}catch{/* optional */}}
-function resumeSession(){
+function savedSession(){
  try{
+  const sv=JSON.parse(localStorage.getItem(SESSION_KEY)||'null');
+  if(!sv||!Array.isArray(sv.ids)||!Number.isFinite(sv.at)||Date.now()-sv.at>12*36e5||sv.at>Date.now())return null;
+  if(!Number.isInteger(sv.i)||sv.i<0||sv.i>=sv.ids.length||sv.ids.length>bank.length)return null;
+  const byId=new Map(bank.map(q=>[q.id,q])),list=sv.ids.map(id=>byId.get(id));
+  if(list.some(q=>!q))return null;
+  return {list,index:sv.i,at:sv.at};
+ }catch{return null}
+}
+function offerSession(){
+ $('#resumeTheory')?.remove();
+ const session=savedSession();
+ if(!session)return;
+ const button=document.createElement('button');
+ button.type='button';button.className='btn secondary';button.id='resumeTheory';
+ $('#setup h2').after(button);
+ button.textContent='Συνέχισε · ερώτηση '+(session.index+1)+' από '+session.list.length;
+ button.onclick=()=>{
+  const latest=savedSession();
+  if(latest?.at!==session.at){offerSession();return}
+  resumeSession(latest);
+ };
+}
+function resumeSession(session){
+ if(!session){
   const nav=performance.getEntriesByType?.('navigation')?.[0]?.type;
   if(nav!=='reload'&&nav!=='back_forward')return false;
-  const sv=JSON.parse(localStorage.getItem(SESSION_KEY)||'null');
-  if(!sv||!Array.isArray(sv.ids)||Date.now()-sv.at>12*36e5)return false;
-  const byId=new Map(bank.map(q=>[q.id,q])),list=sv.ids.map(id=>byId.get(id));
-  if(!list.length||list.some(q=>!q)||!(sv.i>=0&&sv.i<list.length))return false;
-  pool=list;index=sv.i;showExam();$('#setup').classList.add('hidden');$('#study').classList.remove('hidden');present();return true;
- }catch{return false}
+  session=savedSession();
+ }
+ if(!session)return false;
+ pool=session.list;index=session.index;showExam();$('#setup').classList.add('hidden');$('#study').classList.remove('hidden');present();return true;
 }
 function advance(n){index+=n;if(index>=pool.length){pool=makePool();index=0}if(index<0)index=0;present()}
 // The 314-question catalog is a READER, not the exam/self-assessment flow.
@@ -422,7 +444,7 @@ if(allQuestionsPanel&&allQuestionsToggle){
 }
 $('#openExam').onclick=showExam;$('#goHome').onclick=showHome;
 $('#begin').onclick=()=>{pool=makePool();if(!pool.length)return updateMatches();index=0;$('#setup').classList.add('hidden');$('#study').classList.remove('hidden');present()};
-$('#end').onclick=()=>{try{localStorage.removeItem(SESSION_KEY)}catch{/* optional */}$('#study').classList.add('hidden');$('#setup').classList.remove('hidden');updateMatches()};
+$('#end').onclick=()=>{try{localStorage.removeItem(SESSION_KEY)}catch{/* optional */}$('#resumeTheory')?.remove();$('#study').classList.add('hidden');$('#setup').classList.remove('hidden');updateMatches()};
 $('#resetFilters').onclick=()=>{$('#group').value='all';$('#statusFilter').value='all';$('#topic').value='all';$('#order').value='smart';$('#search').value='';updateMatches()};
 for(const el of ['#group','#topic','#order','#statusFilter','#search'])$(el).addEventListener('input',updateMatches);
 $('#draft').oninput=e=>{if(pool[index]){st(pool[index]).draft=e.target.value;save()}};

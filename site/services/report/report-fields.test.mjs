@@ -1,0 +1,27 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {projectReport,reportPage,telegramReportInput} from './report-fields.mjs';
+test('exact public routes only, never URL parameters',()=>{
+ assert.equal(reportPage('/diasostiki-spoudi/saek-course-10.html'),'saek-course-10.html');
+ for(const p of ['https://example.test/','saek-course-10.html?value=arbitrary','../index.html','/arbitrary-value'])assert.equal(reportPage(p),null);
+});
+test('preserves selected educational location without arbitrary text',()=>{
+ const r=projectReport({category:'content',page:'saek-course-10.html',lesson:7,paragraph:3,question:'EOP-A-001'},new Set(['EOP-A-001']));
+ assert.match(r.body,/Κεφάλαιο:\*\* 7/);assert.match(r.body,/Παράγραφος\/ερώτηση:\*\* 3/);assert.match(r.body,/EOP-A-001/);
+});
+test('rejects free text and unknown fields and does not echo invalid question',()=>{
+ assert.equal(projectReport({category:'content',page:'index.html',text:'arbitrary'}),null);
+ assert.equal(projectReport({category:'unlisted',page:'index.html'}),null);
+ assert.doesNotMatch(projectReport({category:'content',page:'index.html',question:'arbitrary'}).body,/arbitrary/);
+});
+test('feedback contains only rating and server week',()=>{
+ const r=projectReport({kind:'feedback',rating:4,week:'arbitrary'},new Set(),new Date('2026-12-22T00:00:00Z'));
+ assert.match(r.title,/2026-W52: 4\/5/);assert.doesNotMatch(r.body,/arbitrary/);
+ assert.equal(projectReport({kind:'feedback',rating:6}),null);
+});
+test('Telegram accepts only category and optional known route',()=>{
+ assert.equal(telegramReportInput('description arbitrary'),null);
+ assert.equal(telegramReportInput('content unknown.html'),null);
+ assert.ok(projectReport(telegramReportInput('technical'),new Set(),new Date(),'telegram'));
+ assert.ok(projectReport(telegramReportInput('content saek-course-10.html'),new Set(),new Date(),'telegram'));
+});

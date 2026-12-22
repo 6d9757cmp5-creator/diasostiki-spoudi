@@ -76,6 +76,20 @@ function validSession(){
  return a.steps.every(s=>byId.has(s.id));
 }
 function current(){return state.active?.steps[state.active.index]}
+function reportButton(q){
+ const button=document.createElement('button');
+ button.type='button';
+ button.className='btn compact ghost exam-report';
+ button.textContent='Λάθος εδώ;';
+ button.setAttribute('aria-label','Λάθος εδώ; Αναφορά για την ερώτηση '+q.id);
+ button.addEventListener('click',async()=>{
+  try{
+   const {openReport}=await import('../../services/report/report.mjs?v=4');
+   if(button.isConnected&&button.getClientRects().length)openReport('',{question:q.id});
+  }catch{button.textContent='Δεν φορτώθηκε. Δοκίμασε ξανά.'}
+ });
+ return button;
+}
 function renderQuestion(){
  if(!validSession()){state.active=null;save();updateSetup();openView('examSetup');return}
  const a=state.active,step=current(),q=byId.get(step.id);
@@ -86,6 +100,7 @@ function renderQuestion(){
  $('examScopeLabel').textContent=q.semester+'΄ εξάμηνο · '+q.course;
  {const pc=E.chance?E.chance(q,state.history,scope(a.semester,a.courseId)):null;$('examDifficultyLabel').textContent='Επίπεδο ερώτησης: '+E.levels[q.difficulty]+(pc===null?'':' · εκτίμηση σωστής απάντησης '+Math.round(pc*100)+'%');}
  $('examQuestion').textContent=q.question;
+ $('examReport').replaceChildren(reportButton(q));
  const mcq=step.form==='mcq'&&Array.isArray(step.options)&&typeof step.options[0]==='object';
  $('examWritten').hidden=mcq;$('examOptions').hidden=!mcq;
  if(mcq){const box=$('examOptions');box.replaceChildren();
@@ -273,7 +288,7 @@ function reviewList(a){
   if(st.grade&&st.grade!=='correct')line('Από πού προέρχεται',q.sourceSection);
   if(st.feedback&&window.EkabAIGrade?.render){const box=document.createElement('div');box.className='ai-grading-result';window.EkabAIGrade.render(box,st.feedback);body.append(box)}
   const link=document.createElement('a');link.href=q.href;link.textContent=(st.grade&&st.grade!=='correct'?'Διάβασε το σημείο στο κεφάλαιο: ':'Άνοιγμα κεφαλαίου: ')+q.chapterTitle;body.append(link);
-  d.append(body);host.append(d)});
+  body.append(reportButton(q));d.append(body);host.append(d)});
 }
 // Results graded from another page (the bell's background grading) are applied here.
 async function applyDone(){

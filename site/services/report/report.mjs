@@ -46,7 +46,7 @@ export function openReport(where='',point={}){
   });
  }
  const id=point.question||questionInView();
- const q=/^EOP-[AB]-[0-9]{3}$/.test(id)?id:'';
+ const q=/^(?:EOP-[AB]-[0-9]{3}|saek-[0-9]{2}-[0-9]{1,3})$/.test(id)?id:'';
  d.dataset.question=q;
  d.querySelector('#reportCategory').value=point.question&&q?'answer':'';
  d.dataset.where=where;

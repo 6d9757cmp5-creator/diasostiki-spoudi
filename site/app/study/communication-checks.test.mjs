@@ -16,6 +16,8 @@ for (const [course, count] of [['06', 10], ['07', 11], ['08', 11], ['11', 11]]) 
         assert.match(chapter, /<svg [^>]+role="img"[^>]+aria-labelledby="[^"]+"[^>]*>[\s\S]*?<desc /);
       } else {
         assert.equal(chapter.match(/class="study-pair" lang="en"/g)?.length, 1);
+        assert.equal(chapter.match(/<dt lang="en">/g)?.length, 3);
+        assert.equal(chapter.match(/class="study-terms"/g)?.length, 1);
         assert.equal(chapter.match(/class="study-meaning"/g)?.length, 1);
       }
       assert.match(chapter, /class="check-question"[\s\S]*class="check-answer"[\s\S]*class="ls-acs-quiz"/);

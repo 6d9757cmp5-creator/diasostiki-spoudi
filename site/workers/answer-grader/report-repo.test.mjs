@@ -20,11 +20,23 @@ for (const path of ['/issues','/issues/12/comments']) {
   const response={ok:true};
   const r=await postToReports(REPORT_REPO,path,dummy,{title:'Synthetic'},async(url,init)=>{calls.push({url,method:init.method,redirect:init.redirect});return init.method==='GET'?{ok:true,json:async()=>approved}:response});
   assert.equal(r,response);
-  assert.deepEqual(calls,[{url:'https://api.github.com/repos/'+REPORT_REPO,method:'GET',redirect:'error'},{url:'https://api.github.com/repos/'+REPORT_REPO+path,method:'POST',redirect:'error'}]);
+  assert.deepEqual(calls,[{url:'https://api.github.com/repos/'+REPORT_REPO,method:'GET',redirect:'manual'},{url:'https://api.github.com/repos/'+REPORT_REPO+path,method:'POST',redirect:'manual'}]);
  });
 }
 test('never retries ambiguous failed write',async()=>{
  let posts=0;
  await assert.rejects(postToReports(REPORT_REPO,'/issues',dummy,{},async(url,init)=>{if(init.method==='GET')return {ok:true,json:async()=>approved};posts++;throw Error('network');}));
  assert.equal(posts,1);
+});
+
+test('redirect responses cannot cause a second request or a public write',async()=>{
+ for(const status of [301,302,307,308]){
+  const calls=[];
+  await assert.rejects(postToReports(REPORT_REPO,'/issues',dummy,{},async(url,init)=>{calls.push(init.method);return {ok:false,status};}));
+  assert.deepEqual(calls,['GET']);
+  const writes=[];
+  const r=await postToReports(REPORT_REPO,'/issues',dummy,{},async(url,init)=>{writes.push(init.method);return init.method==='GET'?{ok:true,json:async()=>approved}:{ok:false,status};});
+  assert.equal(r.ok,false);
+  assert.deepEqual(writes,['GET','POST']);
+ }
 });

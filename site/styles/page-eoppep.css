@@ -1,41 +1,4 @@
 /* eoppep: only the rules these pages use, split from legacy.css (U2). */
-/* The new shell around an existing page: its own top bar, side menu and tab bar replace the old ones,
-   and the old colour tokens point at the shell's, so every page keeps its features and gains the new look. */
-
-/* Old menus and headers: the new top bar, side menu and tab bar replace them */
-html.b-legacy :is(.v6-global-topbar,.v6-global-sidebar,.style-preview-nav,body>header.top,.saek-header-back,body>nav.nav,#sidebar,.sidebar-beta-mobile-toggle,.sidebar-beta-backdrop){display:none!important}
-
-/* Room for the top bar and the side menu */
-html.b-legacy body{padding:var(--top) 0 0 var(--side)!important;margin:0!important;background:var(--bg)!important;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","Noto Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-html.b-legacy body>main,html.b-legacy body>.maincol,html.b-legacy body>.v6-global-main{max-width:1040px;margin:0 auto!important;padding:24px 32px 96px!important;box-sizing:border-box}
-@media (max-width:720px){
- html.b-legacy body{padding:var(--top) 0 calc(64px + env(safe-area-inset-bottom)) 0!important}
- html.b-legacy body>main,html.b-legacy body>.maincol,html.b-legacy body>.v6-global-main{padding:16px 16px 32px!important}
-}
-
-/* Old tokens follow the shell's (light) */
-html.b-legacy,html.b-legacy body{
- --paper:var(--raise);--panel:var(--raise);--card:var(--raise);--surface-2:var(--surface);--light:var(--surface);
- --text:var(--ink);--sub:var(--muted);--quiet:var(--muted);--navy:var(--ink);--blue:var(--link);--green:#248a3d;--green-dark:#1d6e31;--green-pale:rgba(52,199,89,.12);--warm:var(--surface);--gold:#a05a00;
- --v6-paper:var(--raise);--v6-surface:var(--raise);--v6-soft:var(--surface);--v6-ink:var(--ink);--v6-muted:var(--muted);--v6-line:var(--line);--v6-accent:var(--accent);--v6-accent-strong:var(--accent);--v6-green:#248a3d;--v6-gold:#a05a00;
- --preview-bg:var(--bg);--preview-surface:var(--raise);--preview-ink:var(--ink);--preview-border:var(--line);--preview-hover:var(--surface);--preview-link:var(--link);--preview-accent:var(--accent-soft);--preview-accent-ink:var(--ink);--preview-focus:var(--focus);
- --h-bg:var(--bg);--h-card:var(--raise);--h-ink:var(--ink);--h-line:var(--line);
- --en-paper:var(--raise);--en-ink:var(--ink);--en-muted:var(--muted);--en-border:var(--line);--en-primary:var(--accent);--en-soft:var(--surface);
- --bp-paper:var(--raise);--bp-ink:var(--ink);--bp-muted:var(--muted);--bp-line:var(--line)
-}
-
-/* Surfaces, controls and type in the shell's style */
-html.b-legacy :is(.panel,.card,.fold,.reader-fold,.learning-course,.v6-card,.tool-card,.metric){background:var(--raise)!important;border:1px solid var(--line)!important;border-radius:var(--radius)!important;box-shadow:var(--shadow)!important;color:var(--ink)}
-html.b-legacy :is(h1,h2,h3){color:var(--ink);letter-spacing:-.01em}
-html.b-legacy h1{font-size:clamp(26px,4vw,32px);font-weight:700}
-html.b-legacy :is(.muted,.small.muted,small){color:var(--muted)}
-html.b-legacy a:not(.btn):not(.b-btn):not([class*="b-"]){color:var(--link)}
-html.b-legacy :is(.btn,button.btn,a.btn){min-height:44px;border:0!important;border-radius:var(--radius-in)!important;background:var(--accent)!important;color:#fff!important;font-weight:500;box-shadow:none!important;text-decoration:none}
-html.b-legacy :is(.btn.secondary,.btn.ghost,.btn.soft,.read-button){background:var(--accent-soft)!important;color:var(--ink)!important}
-html.b-legacy .read-button[aria-pressed="true"]{background:rgba(52,199,89,.16)!important;color:#1d6e31!important}
-html.b-legacy :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){border:0;border-radius:var(--radius-in);background:var(--accent-soft);color:var(--ink)}
-html.b-legacy details>summary{cursor:pointer}
-html.b-legacy .lesson-sos{background:var(--sos)!important;border-left:4px solid var(--sos-line)!important;border-radius:0 var(--radius-in) var(--radius-in) 0}
 html.b-legacy .lesson-progress .bar{background:rgba(118,118,128,.16)!important;border-radius:4px}
 html.b-legacy .lesson-progress .bar>*{background:var(--accent)!important}
 html.b-legacy :is(.update-banner,.recovery-banner){border-radius:var(--radius)}

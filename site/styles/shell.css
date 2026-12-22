@@ -1199,6 +1199,21 @@ html .b-report-sheet .b-report-send{background:#0071e3;color:#fff!important}
 html .b-consent button,html[data-page-family] .b-consent button{min-height:44px;padding:0 18px;border:0!important;border-radius:999px!important;font:inherit;cursor:pointer;background:rgba(118,118,128,.12)!important;color:#1d1d1f!important;box-shadow:none!important}
 html .b-consent [data-yes],html[data-page-family] .b-consent [data-yes]{background:#0071e3!important;color:#fff!important}
 @media (max-width:720px){.b-consent{bottom:calc(132px + env(safe-area-inset-bottom))}}
+/* Leave the full notice and both choices clear of the sidebar and radio. */
+@media (min-width:721px){
+ html:not(.in-telegram) body:has(.b-side) .b-consent{left:calc(var(--side) + 16px)}
+ /* Reserve the bottom of the navigation rail until the user drags the radio. */
+ html:not(.in-telegram) body:has(.b-side) #radioLaunch:not([data-radio-position="custom"]):not(.b-top *){
+  left:12px!important;right:auto!important;bottom:calc(12px + env(safe-area-inset-bottom))!important;
+  width:calc(var(--side) - 24px)!important;display:grid!important;grid-template-columns:24px minmax(0,1fr);
+  gap:2px 6px;padding:8px 18px;text-align:left;justify-items:start
+ }
+ html:not(.in-telegram) body:has(.b-side) #radioLaunch:not([data-radio-position="custom"]):not(.b-top *) svg{grid-row:1/3}
+ html:not(.in-telegram) body:has(#radioLaunch:not([data-radio-position="custom"]):not(.b-top *)) .b-side{bottom:calc(84px + env(safe-area-inset-bottom))}
+ body:not(:has(.b-side)) .b-consent{bottom:calc(76px + env(safe-area-inset-bottom))}
+}
+.b-consent{z-index:1026;max-height:calc(100dvh - 156px - env(safe-area-inset-bottom));overflow-y:auto}
+@media (max-height:420px){.b-consent{bottom:calc(8px + env(safe-area-inset-bottom));max-height:70dvh}}
 /* The page leaves room equal to the statistics notice, so every button and link stays reachable until it is answered. */
 html.b-has-consent body::after{content:"";display:block;height:var(--consent-h,0px)}
 :root[data-theme="dark"] .b-consent{background:#1c1c1e;border-color:rgba(255,255,255,.06);box-shadow:none;color:#f5f5f7}:root[data-theme="dark"] .b-consent p{color:#98989d}:root[data-theme="dark"] .b-consent button{background:rgba(118,118,128,.24)!important;color:#f5f5f7!important}:root[data-theme="dark"] .b-consent [data-yes]{background:#0071e3!important;color:#fff!important}

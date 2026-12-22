@@ -452,6 +452,8 @@ function pagedReading(){
    document.documentElement.classList.toggle('b-reading',on);if(on&&!was)requestAnimationFrame(()=>scrollTo({top:0}));if(label)label.textContent=on?'Ερωτήσεις':orig;
    if(back)back.setAttribute('aria-label','Πίσω: '+(on?'Ερωτήσεις':orig))};
   back?.addEventListener('click',e=>{if(!document.documentElement.classList.contains('b-reading'))return;e.preventDefault();e.stopImmediatePropagation();close.click();scrollTo({top:0})},true);
+  // At 960px the catalogue can reparent the reader into the hidden question list.
+  if(home)new MutationObserver(sync).observe(home,{childList:true});
   new MutationObserver(sync).observe(content,{attributes:true,attributeFilter:['hidden']});
   new MutationObserver(sync).observe(reader,{attributes:true,attributeFilter:['class']});
   sync();

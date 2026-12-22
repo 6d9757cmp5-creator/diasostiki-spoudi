@@ -1,5 +1,5 @@
 /* R4-45: news summary. Phone: full screen. Wide screen: a panel on the right beside the cards. */
-dialog.enimerosi-reader{position:fixed;inset:0;width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:0;border:0;background:var(--bg,#fff);color:var(--ink,#1d1d1f);overflow:auto}
+dialog.enimerosi-reader{position:fixed;inset:0;z-index:10001;width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:0;border:0;background:var(--bg,#fff);color:var(--ink,#1d1d1f);overflow:auto}
 dialog.enimerosi-reader::backdrop{background:rgb(0 0 0/.4)}
 .enimerosi-reader .er-back{display:block;min-height:48px;margin:12px 12px 0;padding:0 16px;border:1px solid var(--line,#d2d2d7);border-radius:999px;background:var(--raise,#f5f5f7);color:inherit;font:inherit;font-size:16px;cursor:pointer}
 .enimerosi-reader .er-body{padding:12px 20px 8px}
@@ -11,4 +11,5 @@ dialog.enimerosi-reader::backdrop{background:rgb(0 0 0/.4)}
 .enimerosi-reader .er-actions{padding:8px 20px 28px}
 .enimerosi-reader .er-go{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;background:#0066cc;color:#fff;font-weight:600;text-decoration:none}
 @media (min-width:900px){dialog.enimerosi-reader{inset:0 0 0 auto;width:min(480px,40vw);box-shadow:-12px 0 32px rgb(0 0 0/.18)}}
+@media (min-width:900px){body.enimerosi-reader-open .enimerosi[data-open="true"]{padding-right:calc(min(480px,40vw) + 16px)}}
 .enimerosi-summary{min-height:44px}

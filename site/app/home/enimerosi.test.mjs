@@ -187,18 +187,29 @@ test('main-menu hash, back navigation and close button toggle the news panel', a
   const root = { dataset: {}, querySelector: (selector) => selector.endsWith('close]') ? close : null };
   const close = { hidden: true, focus() {}, addEventListener(_type, fn) { handlers.close = fn; } };
   const location = { hash: '', pathname: '/index.html', search: '?x=1' };
-  const document = { body: { classList: { toggle() {} } }, querySelector() {}, addEventListener() {} };
+  let readerOpen = false;
+  let backCalls = 0;
+  const document = { body: { classList: { toggle() {} } }, querySelector(selector) { return selector === 'dialog.enimerosi-reader[open]' && readerOpen ? {} : null; }, addEventListener(type, fn) { handlers[type] = fn; } };
   const window = { addEventListener(type, fn) { handlers[type] = fn; } };
   const history = { state: null, replaceState(_state, _title, url) {
     assert.equal(url, '/index.html?x=1');
     location.hash = '';
-  } };
+  }, back() { backCalls++; location.hash = ''; handlers.hashchange(); } };
   bindFeedRoute(root, { document, window, location, history });
   assert.equal(root.dataset.open, undefined);
   location.hash = '#enimerosi';
   handlers.hashchange();
   assert.equal(root.dataset.open, 'true');
   assert.equal(close.hidden, false);
+  readerOpen = true;
+  handlers.keydown({ key: 'Escape' });
+  assert.equal(root.dataset.open, 'true', 'Escape leaves the feed open while its summary panel is open');
+  readerOpen = false;
+  handlers.keydown({ key: 'Escape' });
+  assert.equal(root.dataset.open, undefined);
+  assert.equal(backCalls, 1);
+  location.hash = '#enimerosi';
+  handlers.hashchange();
   handlers.close();
   assert.equal(root.dataset.open, undefined);
   assert.equal(close.hidden, true);
@@ -208,6 +219,22 @@ test('main-menu hash, back navigation and close button toggle the news panel', a
   location.hash = '';
   handlers.hashchange();
   assert.equal(root.dataset.open, undefined);
+});
+
+test('a direct #enimerosi link closes to Home without leaving the page', async () => {
+  const { bindFeedRoute } = await import('./enimerosi.mjs');
+  const handlers = {};
+  const close = { hidden: true, focus() {}, addEventListener(_type, fn) { handlers.close = fn; } };
+  const root = { dataset: {}, querySelector: (selector) => selector.endsWith('close]') ? close : null };
+  const location = { hash: '#enimerosi', pathname: '/index.html', search: '' };
+  const history = { state: null, back() { throw Error('A direct link has no Home history entry'); }, replaceState(_state, _title, url) { assert.equal(url, '/index.html'); location.hash = ''; } };
+  const document = { body: { classList: { toggle() {} } }, querySelector() { return null; }, addEventListener() {} };
+  const window = { addEventListener() {} };
+  bindFeedRoute(root, { document, window, location, history });
+  assert.equal(root.dataset.open, 'true');
+  handlers.close();
+  assert.equal(root.dataset.open, undefined);
+  assert.equal(location.hash, '');
 });
 
 test('unavailable source photo becomes a labeled graphic, not a broken image', async () => {

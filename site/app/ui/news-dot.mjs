@@ -17,9 +17,10 @@ export async function watchNewsDot(base = '') {
   if (!latest) return;
   const links = () => [...document.querySelectorAll('#b-side a, .b-tabbar a')].filter((a) => /#enimerosi$/.test(a.getAttribute('href') || ''));
   const bell = () => [...document.querySelectorAll('.b-top .b-bell')];
+  const homeHeading = () => [...document.querySelectorAll('.b-peek h2')];
   const paint = () => {
     const unread = latest > get();
-    for (const a of [...links(), ...bell()]) {
+    for (const a of [...links(), ...bell(), ...homeHeading()]) {
       let dot = a.querySelector('.b-news-dot');
       if (unread && !dot) {
         dot = document.createElement('i'); dot.className = 'b-news-dot';

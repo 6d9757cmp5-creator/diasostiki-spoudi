@@ -3,7 +3,7 @@
  * «Επίσημη σελίδα» button. Phone: the whole screen with «Πίσω» (the list stays where it was). Wide screen: a panel
  * beside the cards. Reads only the post that is already on the card.
  */
-const css = new URL('../../styles/enimerosi-reader.css?v=1', import.meta.url).href;
+let cleanupActive = null;
 
 function make(tag, props = {}, ...kids) {
   const el = Object.assign(document.createElement(tag), props);
@@ -12,12 +12,7 @@ function make(tag, props = {}, ...kids) {
 }
 
 export function openReader(post, opener) {
-  if (!document.querySelector('link[data-reader-css]')) {
-    const link = make('link', { rel: 'stylesheet', href: css });
-    link.dataset.readerCss = '1';
-    document.head.append(link);
-  }
-  document.querySelector('dialog.enimerosi-reader')?.remove();
+  cleanupActive?.(false);
   const dlg = make('dialog', { className: 'enimerosi-reader' });
   dlg.setAttribute('aria-labelledby', 'enimerosiReaderTitle');
   const when = new Date(post.publishedAt);
@@ -32,9 +27,33 @@ export function openReader(post, opener) {
   body.append(make('p', { className: 'er-src', textContent: `Πηγή: ${post.source?.name || ''}${post.source?.date ? ` · ${post.source.date}` : ''}` }));
   const official = make('a', { className: 'er-go', href: post.source?.url || '#', target: '_blank', rel: 'noopener noreferrer', textContent: 'Επίσημη σελίδα' });
   dlg.append(back, body, make('div', { className: 'er-actions' }, official));
-  dlg.addEventListener('close', () => { dlg.remove(); opener?.focus?.(); });
+  let closed = false;
+  const escape = (event) => {
+    if (event.key !== 'Escape' || !dlg.open) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    dlg.close();
+  };
+  const route = () => { if (location.hash !== '#enimerosi' && dlg.open) dlg.close(); };
+  const cleanup = (restoreFocus = true) => {
+    if (closed) return;
+    closed = true;
+    document.removeEventListener('keydown', escape, true);
+    window.removeEventListener('hashchange', route);
+    document.body.classList.remove('enimerosi-reader-open');
+    dlg.remove();
+    if (cleanupActive === cleanup) cleanupActive = null;
+    if (restoreFocus) opener?.focus?.();
+  };
+  cleanupActive = cleanup;
+  dlg.addEventListener('close', () => cleanup());
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
   document.body.append(dlg);
-  dlg.showModal();
+  document.addEventListener('keydown', escape, true);
+  window.addEventListener('hashchange', route);
+  if (matchMedia('(min-width:900px)').matches) {
+    document.body.classList.add('enimerosi-reader-open');
+    dlg.show();
+  } else dlg.showModal();
   back.focus();
 }

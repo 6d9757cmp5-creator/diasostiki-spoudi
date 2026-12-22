@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {insertPractice} from './lesson-practice.mjs';
 import fs from 'node:fs';
 import {SAEK_LABS} from './lab-links.mjs';
 const root=new URL('../../pages/source/',import.meta.url);
@@ -15,5 +16,21 @@ test('every link sits in a lesson that exists and points to a real lab page',()=
    assert.ok(sources.has(file),file);
    if(l.href.includes('#'))assert.ok(sources.get(file).includes(`id="${l.href.split('#')[1]}"`),l.href);
   }
+ }
+});
+
+test('practice points to the reading passage about the lab, even after an unrelated introduction',()=>{
+ const box={dataset:{}};
+ let position;
+ const intro={textContent:'Εισαγωγή',after:()=>{position=0}};
+ const relevant={textContent:'Τα ζωτικά σημεία',after:()=>{position=1}};
+ insertPractice({querySelectorAll:()=>[intro,relevant]},box,/ζωτικ/iu);
+ assert.equal(position,1);
+ assert.equal(box.dataset.returnParagraph,'1');
+});
+test('transport and emergency department links use the matching tools',()=>{
+ for(const [lesson,tool] of [['19:2','vitals'],['19:8','vitals'],['19:13','handover'],['20:3','handover'],['20:12','handover']]){
+  const [course,id]=lesson.split(':');
+  assert.equal(SAEK_LABS['saek-course-'+course+'.html#lesson-'+id][0].href.split('#')[0],'mentor-'+tool+'.html');
  }
 });

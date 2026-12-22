@@ -1,3 +1,4 @@
+import { insertPractice } from './lesson-practice.mjs';
 /**
  * Links from SAEK chapters and EOPPEP questions to the matching part of the ECG lab.
  * A curated list, checked against each chapter and question (2026-11-11): only places whose
@@ -58,7 +59,9 @@ export function installSaekEcgLinks(doc=document,base=new URL('../../',import.me
  for(const [key,links] of Object.entries(SAEK_ECG)){
   const [page,id]=key.split('#');if(page!==file)continue;
   const chapter=doc.getElementById(id);if(!chapter||chapter.querySelector('.ecg-lesson-links'))continue;
-  chapter.append(panel(doc,links,base));n++;
+  const box=panel(doc,links,base);
+  box.querySelector('.ecg-lesson-links-title').textContent='Δοκίμασέ το · ΗΚΓ';
+  insertPractice(chapter,box,/ΗΚΓ|ηλεκτρικ|στεφανιαί|ρυθμ/iu);n++;
  }
  if(n)style(doc);
  return n;

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { checkCase, choose, startState } from './case-engine.mjs';
+import { checkCase, choose, resumeCase, startState } from './case-engine.mjs';
 
 const data = JSON.parse(readFileSync(new URL('../../content/cases/cases.json', import.meta.url), 'utf8'));
 
@@ -22,4 +22,16 @@ test('the right path ends safe, a critical choice ends the case, a slip stays an
     s = choose(kase, s, node.choices.findIndex((c) => c.next || c.end === 'safe'));
   }
   assert.equal(s.end, 'safe');
+});
+
+test('resume replays the active path and rejects corrupt, changed or finished attempts', () => {
+  const kase = data.cases[0];
+  const saved = { id: kase.id, revision: kase.revision, path: [1, 0] };
+  const slip = choose(kase, startState(kase), 1);
+  assert.deepEqual(resumeCase(kase, saved).state, choose(kase, slip, 0));
+  assert.equal(resumeCase(kase, { ...saved, path: [1] }).state.feedback, slip.feedback);
+  for (const bad of [null, { ...saved, revision: 0 }, { ...saved, id: 'other' },
+    ...[[2], [999], ['0'], Array(501).fill(1)].map(path => ({ ...saved, path }))]) {
+    assert.deepEqual(resumeCase(kase, bad), { state: startState(kase), path: [] });
+  }
 });

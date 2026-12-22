@@ -2,7 +2,7 @@ import { readLog, hoursText } from '../exams/practice-log.mjs';
 
 const subjects = new Map([['saek','ΣΑΕΚ'],['eoppep','ΕΟΠΠΕΠ'],['pharma','Φαρμακολογία'],
   ...['bls','pbls','ils','phtls','als'].map(k => [k,k.toUpperCase()])]);
-const activity = /^ekab\.activity\.v1\.[a-f0-9]{32}\.([a-z]+)\.(study|exam)$/;
+const activity = /^ekab\.activity\.v1\.[a-f0-9]{32}\.([a-z]+)\.(study|exam|review|case)$/;
 const dateText = value => {
   const d = new Date(value);
   return value && Number.isFinite(d.getTime()) ? d.toLocaleDateString('el-GR') : '—';
@@ -16,12 +16,18 @@ export function learningRecord(storage, courses) {
     return [term+'΄',title,read+' / '+count];
   });
   const time = new Map();
+  const local = storage.getItem('ekab.sync.device.v1');
+  const breakdown = { review: 0, case: 0 };
   for (let i=0;i<storage.length;i++) {
     const key = storage.key(i);
     const match = activity.exec(key);
     if (!match || !subjects.has(match[1])) continue;
     const seconds = Number(storage.getItem(key));
     if (!Number.isSafeInteger(seconds) || seconds<=0 || seconds>315360000) continue;
+    if (match[2] === 'review' || match[2] === 'case') {
+      if (local && key.startsWith('ekab.activity.v1.' + local + '.')) breakdown[match[2]] += seconds;
+      continue;
+    }
     const row = time.get(match[1]) || {study:0,exam:0};
     row[match[2]] += seconds;
     time.set(match[1],row);
@@ -35,7 +41,7 @@ export function learningRecord(storage, courses) {
       [dateText(r.date),subjects.get(r.type),r.grade.toLocaleString('el-GR')+' / 20']);
   const log = readLog(storage).filter(r=>Number.isSafeInteger(Number(r.minutes)) && Number(r.minutes)<=1440)
     .sort((a,b)=>b.date.localeCompare(a.date)).map(r=>[r.date.split('-').reverse().join('/'),r.skill,hoursText(Number(r.minutes))]);
-  return {lessons,hours,grades,log};
+  return {lessons,hours,grades,log,breakdown};
 }
 
 function node(tag,text) {
@@ -91,6 +97,11 @@ export function openRecord(courses) {
     section(dialog,'Μαθήματα ΣΑΕΚ',['Εξάμ.','Μάθημα','Κεφάλαια που διάβασα'],data.lessons,'Δεν υπάρχουν μαθήματα.');
     section(dialog,'Βαθμοί προσομοίωσης',['Ημερομηνία','Εξέταση','Βαθμός'],data.grades,'Δεν υπάρχουν βαθμολογημένες προσομοιώσεις.');
     section(dialog,'Ενεργός χρόνος στην εφαρμογή',['Ενότητα','Μελέτη','Εξάσκηση'],data.hours,'Δεν έχει καταγραφεί ενεργός χρόνος.');
+    if(data.breakdown.review || data.breakdown.case) {
+      dialog.append(node('p','Στους παραπάνω χρόνους περιλαμβάνονται οι δραστηριότητες αυτής της συσκευής. ' +
+        'Επανάληψη στη μελέτη · ' + duration(data.breakdown.review) +
+        ' — Περιστατικά στην εξάσκηση · ' + duration(data.breakdown.case)));
+    }
     section(dialog,'Πρακτική · δικές μου καταγραφές',['Ημερομηνία','Δεξιότητα','Διάρκεια'],data.log,'Δεν υπάρχουν εγγραφές στο ημερολόγιο πρακτικής.');
     if(data.log.length)dialog.append(node('p','Οι προσωπικές σημειώσεις δεν περιλαμβάνονται.'));
   }catch{

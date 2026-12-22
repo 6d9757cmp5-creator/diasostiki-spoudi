@@ -18,6 +18,13 @@ try{
 }catch{return}
 const page=location.pathname.split('/').pop()||'index.html';
 function locationScope(){
+ const review=document.getElementById('atlas-recall-window');
+ if(review&&!review.hidden)return ['saek','study','review'];
+ if(page==='cases.html'){
+  const root=document.getElementById('caseRoot');
+  if(root?.querySelector('.cs-choices'))return [root.dataset.subject,'exam','case'];
+  return null;
+ }
  if(/^saek-course-(0[1-9]|1\d|20)\.html$/.test(page))return ['saek','study'];
  if(page==='saek-exams.html'){
   const live=document.getElementById('examLive');
@@ -73,6 +80,12 @@ function tick(){
  const seconds=Math.round(elapsed/1000);if(seconds<=0||seconds>6)return;
  const key=PREFIX+device+'.'+scope[0]+'.'+scope[1];
  pending.set(key,(pending.get(key)||0)+seconds);
+ // Older sync clients reject unknown activity types. Sync the inclusive
+ // totals as before and retain a device-local breakdown for the record.
+ if(scope[2]){
+  const detail=PREFIX+device+'.'+scope[0]+'.'+scope[2];
+  pending.set(detail,(pending.get(detail)||0)+seconds);
+ }
  if(Date.now()-lastPersist>=30000)flush();
 }
 window.EkabActivityTimer={scope:locationScope};

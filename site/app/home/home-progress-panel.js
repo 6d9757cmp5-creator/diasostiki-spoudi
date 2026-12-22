@@ -171,8 +171,8 @@ function render(){
    detail.append(line('Ερωτήσεις / δραστηριότητες εξάσκησης',item.exam+' / '+item.examTotal));
    detail.append(line('Σωστές αξιολογημένες απαντήσεις',item.accuracy===null?'—':item.accuracy+'%'));
    detail.append(line(item.revisitLabel,item.revisit===null?'—':item.revisit));
-   detail.append(line('Χρόνος θεωρίας',clock(item.time[0])));
-   detail.append(line('Χρόνος τεστ',clock(item.time[1])));
+   detail.append(line('Μελέτη και επανάληψη',clock(item.time[0])));
+   detail.append(line('Εξάσκηση και περιστατικά',clock(item.time[1])));
    detail.append($('p','progress-panel-note','Ο χρόνος μετράται από την ενεργοποίηση της νέας έκδοσης, μόνο κατά την ενεργή χρήση.'));
    wrap.append(detail);
   }

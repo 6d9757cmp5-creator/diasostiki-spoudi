@@ -21,6 +21,8 @@
 | `ekab.assignment.v1` | `app/exams/assignment.mjs` | `app/exams/assignment.mjs` | — | `app/exams/assignment.mjs` |
 | `ekab.beta.last` | — | `pages/source/home/index.html` | — | `pages/source/home/index.html` |
 | `ekab.board.v1` | `services/community/community.mjs` | — | `services/community/community.mjs` | `services/community/community.mjs` |
+| `ekab.cases.session.v1` (sessionStorage, μόνο η ανοικτή καρτέλα) | `app/exams/case-engine.mjs` | `app/exams/case-engine.mjs` | — | `app/exams/case-engine.mjs` |
+| `ekab.activity.v1.<device>.<subject>.case`, `.review` (τοπική ανάλυση, οι χρόνοι περιλαμβάνονται σε exam και study) | `app/progress/activity-time.js` | `app/progress/learning-record.mjs` | — | — |
 | `ekab.cases.v1` | `app/exams/case-engine.mjs` | `app/exams/case-engine.mjs` | — | `app/exams/case-engine.mjs` |
 | `ekab.certname.v1` | `app/progress/certificate.mjs` | `app/progress/certificate.mjs` | — | `app/progress/certificate.mjs` |
 | `ekab.enimerosi.device.v1` | `app/home/enimerosi.mjs` | `app/home/enimerosi.mjs` | — | `app/home/enimerosi.mjs` |

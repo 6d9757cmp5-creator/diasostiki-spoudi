@@ -25,3 +25,15 @@ test('damaged history leaves the course list available',()=>{
   assert.equal(result.lessons.length,1);
   assert.deepEqual(result.grades,[]);
 });
+
+test('device details do not double count synced activity or include another device',()=>{
+  const id='a'.repeat(32);
+  const result=learningRecord(storage({
+    'ekab.sync.device.v1':id,
+    ['ekab.activity.v1.'+id+'.bls.exam']:'120',
+    ['ekab.activity.v1.'+id+'.bls.case']:'60',
+    ['ekab.activity.v1.'+'b'.repeat(32)+'.bls.case']:'90',
+  }),courses);
+  assert.deepEqual(result.breakdown,{case:60,review:0});
+  assert.deepEqual(result.hours,[['BLS','0 λ','2 λ']]);
+});

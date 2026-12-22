@@ -2,7 +2,7 @@
  * B5: a branching practice case. The player reads one step at a time and picks what to do. A wrong choice that is not
  * dangerous gives feedback and lets the user choose again; a critical error ends the case with the reason; a safe
  * ending ends it well. Every ending shows the steps of the guideline and offers a new try. The cases are imaginary,
- * contain no patient data and are not an official protocol. Only the number of tries and safe endings is kept on
+ * contain no patient data and are not an official protocol. The current tab retains an unfinished decision path. Only counts of tries and safe endings persist on
  * this device (key ekab.cases.v1).
  */
 const KEY = 'ekab.cases.v1';
@@ -17,6 +17,34 @@ export function choose(kase, state, index) {
   if (pick.end) return { ...state, end: pick.end, why: pick.why || '', feedback: '' };
   if (pick.next) return { ...state, node: pick.next, steps: state.steps + 1, feedback: '' };
   return { ...state, slips: state.slips + 1, feedback: pick.feedback || 'Σκέψου ξανά.' };
+}
+
+// Rebuild the feedback from the current case, never from text in browser storage.
+const SESSION = 'ekab.cases.session.v1';
+export function resumeCase(kase, saved) {
+  const initial = () => ({ state: startState(kase), path: [] });
+  if (saved?.id !== kase.id || saved.revision !== kase.revision ||
+      !Array.isArray(saved.path) || saved.path.length > 500) return initial();
+  let state = startState(kase);
+  for (const index of saved.path) {
+    if (!Number.isInteger(index) || !kase.nodes[state.node].choices[index]) return initial();
+    state = choose(kase, state, index);
+    if (state.end) return initial();
+  }
+  return { state, path: saved.path.slice() };
+}
+
+function restore(kase) {
+  try { return resumeCase(kase, JSON.parse(sessionStorage.getItem(SESSION))); }
+  catch { return resumeCase(kase, null); }
+}
+
+function savePath(kase, path) {
+  try {
+    if (path.length && path.length <= 500) {
+      sessionStorage.setItem(SESSION, JSON.stringify({ id: kase.id, revision: kase.revision, path }));
+    } else sessionStorage.removeItem(SESSION);
+  } catch { /* The case still works when storage is disabled. */ }
 }
 
 // Every node that a choice points at exists, and every node can reach an ending (used by the test).
@@ -47,10 +75,11 @@ export async function mountCases(root, dataUrl) {
   let data;
   try { data = await (await fetch(dataUrl)).json(); } catch { root.textContent = 'Δεν φορτώθηκαν τα περιστατικά. Δοκίμασε ξανά.'; return; }
   const kase = data.cases[0];
-  let state = startState(kase);
+  let { state, path } = restore(kase);
   const paint = () => {
     root.replaceChildren();
-    root.append(el('h2', {}, kase.title));
+    root.append(el('h2', { tabIndex: -1 }, kase.title));
+    root.dataset.subject = kase.subject || '';
     if (!state.end) {
       if (state.steps === 0 && !state.feedback) root.append(el('p', { className: 'cs-intro' }, kase.intro));
       const node = kase.nodes[state.node];
@@ -60,7 +89,14 @@ export async function mountCases(root, dataUrl) {
       const list = el('div', { className: 'cs-choices' });
       node.choices.forEach((c, i) => {
         const b = el('button', { type: 'button', textContent: c.label });
-        b.addEventListener('click', () => { state = choose(kase, state, i); paint(); root.querySelector('h2')?.focus?.(); });
+        b.addEventListener('click', () => {
+          state = choose(kase, state, i);
+          if (state.end) path = [];
+          else if (path.length <= 500) path.push(i);
+          savePath(kase, path);
+          paint();
+          root.querySelector('h2').focus();
+        });
         list.append(b);
       });
       root.append(list);
@@ -75,7 +111,7 @@ export async function mountCases(root, dataUrl) {
     deb.append(el('p', { className: 'cs-src' }, 'Πηγή: ', el('a', { href: kase.sourceUrl, target: '_blank', rel: 'noopener' }, kase.source)));
     root.append(deb);
     const again = el('button', { type: 'button', className: 'cs-again', textContent: 'Δοκίμασε ξανά' });
-    again.addEventListener('click', () => { state = startState(kase); paint(); });
+    again.addEventListener('click', () => { state = startState(kase); path = []; savePath(kase, path); paint(); root.querySelector('h2').focus(); });
     root.append(again, el('a', { className: 'cs-back', href: 'practice.html' }, 'Πίσω στην Εξάσκηση'));
     const all = get(); const mine = all[kase.id] || { tries: 0, safe: 0 };
     mine.tries += 1; if (safe) mine.safe += 1; all[kase.id] = mine; put(all);

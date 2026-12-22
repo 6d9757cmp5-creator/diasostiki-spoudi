@@ -9,6 +9,7 @@ const allowed=/^(saek|eoppep|bls|pbls|ils|phtls|als|pharma)$/;
 const MAX=315360000,IDLE_MS=120000,PERIOD=5000;
 let device,activity=Date.now(),last=performance.now(),lastPersist=Date.now();
 const pending=new Map();
+let reviewing=false;
 try{
  device=localStorage.getItem(DEVICE);
  if(!/^[a-f0-9]{32}$/.test(device||'')){
@@ -18,6 +19,14 @@ try{
 }catch{return}
 const page=location.pathname.split('/').pop()||'index.html';
 function locationScope(){
+ const review=document.getElementById('atlas-recall-window');
+ if(!review || review.hidden)reviewing=false;
+ if(reviewing)return ['saek','study','review'];
+ if(page==='cases.html'){
+  const root=document.getElementById('caseRoot');
+  if(root?.querySelector('.cs-choices'))return [root.dataset.subject,'exam','case'];
+  return null;
+ }
  if(/^saek-course-(0[1-9]|1\d|20)\.html$/.test(page))return ['saek','study'];
  if(page==='saek-exams.html'){
   const live=document.getElementById('examLive');
@@ -25,6 +34,8 @@ function locationScope(){
  }
  if(page==='theory.html'){
   const exam=document.getElementById('examView');
+  const catalog=document.getElementById('catalogReaderContent');
+  if(catalog&&!catalog.hidden&&catalog.getClientRects().length)return ['eoppep','study'];
   const question=document.getElementById('study');
   if(!exam||!question||exam.classList.contains('hidden')||question.classList.contains('hidden'))return null;
   return ['eoppep','exam'];
@@ -42,7 +53,8 @@ function locationScope(){
  }
  return null;
 }
-function mark(){
+function mark(event){
+ if(event)reviewing=Boolean(event.target?.closest?.('#atlas-recall-window'));
  const now=Date.now();
  if(now-activity>IDLE_MS)last=performance.now();
  activity=now;
@@ -73,6 +85,12 @@ function tick(){
  const seconds=Math.round(elapsed/1000);if(seconds<=0||seconds>6)return;
  const key=PREFIX+device+'.'+scope[0]+'.'+scope[1];
  pending.set(key,(pending.get(key)||0)+seconds);
+ // Older sync clients reject unknown activity types. Sync the inclusive
+ // totals as before and retain a device-local breakdown for the record.
+ if(scope[2]){
+  const detail=PREFIX+device+'.'+scope[0]+'.'+scope[2];
+  pending.set(detail,(pending.get(detail)||0)+seconds);
+ }
  if(Date.now()-lastPersist>=30000)flush();
 }
 window.EkabActivityTimer={scope:locationScope};

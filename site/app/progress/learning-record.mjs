@@ -1,4 +1,4 @@
-import { readLog, hoursText } from '../exams/practice-log.mjs';
+import { readLog, hoursText } from '../exams/practice-log.mjs?v=2';
 
 const subjects = new Map([['saek','ΣΑΕΚ'],['eoppep','ΕΟΠΠΕΠ'],['pharma','Φαρμακολογία'],
   ...['bls','pbls','ils','phtls','als'].map(k => [k,k.toUpperCase()])]);

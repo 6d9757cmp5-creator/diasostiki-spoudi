@@ -9,7 +9,7 @@ on:
       - '.github/workflows/build-mobile.yml'
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   android-apk:
@@ -27,7 +27,7 @@ jobs:
           java-version: '21'
       - name: Install Capacitor dependencies
         working-directory: site/tools/mobile
-        run: npm install
+        run: npm ci
       - name: Create Android project
         working-directory: site/tools/mobile
         run: npm run cap:add:android
@@ -44,6 +44,9 @@ jobs:
           path: site/tools/mobile/android/app/build/outputs/apk/debug/app-debug.apk
 
   publish-android:
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
     needs: android-apk
     runs-on: ubuntu-latest
     steps:
@@ -51,8 +54,8 @@ jobs:
         with:
           name: ekab-spoudi-android-apk
           path: dist
-      - name: Set public APK filename
-        run: mv dist/app-debug.apk dist/ekab-spoudi.apk
+      - name: Verify the public APK before publishing
+        run: unzip -tq dist/app-debug.apk
       - name: Publish latest APK release
         uses: softprops/action-gh-release@v2
         with:
@@ -60,5 +63,6 @@ jobs:
           name: Διασωστική Σπουδή Android APK (latest)
           prerelease: true
           make_latest: false
+          fail_on_unmatched_files: true
           files: dist/app-debug.apk
 

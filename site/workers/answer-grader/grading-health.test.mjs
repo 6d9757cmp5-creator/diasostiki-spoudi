@@ -144,3 +144,17 @@ test('only a provided health signal cancels a provider early', async t => {
   await assert.rejects(requestFreeGrade(provider, messages, AbortSignal.abort(new Error('stopped'))), /stopped/);
   assert.equal(responses[1].aborted, true);
 });
+
+import { parseModelJson } from './src/model-json.mjs';
+
+test('AI result parser accepts only complete JSON objects or a single fenced object', () => {
+  const object = { verdict: 'correct', explanation: 'Synthetic example' };
+  const plain = JSON.stringify(object);
+  assert.deepEqual(parseModelJson(object), object);
+  assert.deepEqual(parseModelJson(plain), object);
+  assert.deepEqual(parseModelJson('```json\n' + plain + '\n```'), object);
+  assert.deepEqual(parseModelJson('```\r\n' + plain + '\r\n```'), object);
+  for (const invalid of ['null', '[]', '1', '{"verdict":', 'prefix ' + plain, plain + ' suffix', '```json\n' + plain, '```json\n' + plain + '\n```\nextra']) {
+    assert.throws(() => parseModelJson(invalid), SyntaxError);
+  }
+});

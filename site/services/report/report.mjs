@@ -1,6 +1,4 @@
-/* «Αναφορά λάθους»: the student describes a mistake in a lesson or question; the grader worker
-   opens a GitHub issue (the token stays on the server). The page, the question and the text are sent;
-   nothing else about the student. */
+/* Structured report; detailed descriptions are sent separately through support. */
 const WORKER=()=>(window.EkabAIConfig?.workerUrl||'https://ekab-spoudi-answer-grader.6d9757cmp5.workers.dev/').replace(/\/$/,'')+'/report';
 /** POST to the worker's /report; kind 'feedback' is the weekly question. Throws with the worker's message. */
 export async function postReport(body){
@@ -19,14 +17,15 @@ function questionInView(){
 function pageTitle(){
  const h=[...document.querySelectorAll('h1,h2')].find(n=>!n.closest('header,.b-top,nav,dialog,.brand')&&n.getClientRects().length);
  return ((h?.textContent)||(t=>{const i=t.search(/[—·-]\s*Διασωστική Σπουδή/);return i<0?t:t.slice(0,i)})(document.title)||'').trim().replace(/\s+/g,' ').slice(0,120)}
-export function openReport(where=''){
+export function openReport(where='',point={}){
  let d=document.getElementById('reportSheet');
  if(!d){
   d=document.createElement('dialog');d.id='reportSheet';d.className='b-sheet b-report-sheet';d.setAttribute('aria-labelledby','reportT');
   d.innerHTML=`<form method="dialog" class="b-report-form">
    <div class="ws-head"><h2 id="reportT">Αναφορά λάθους</h2></div>
-   <label class="b-report-label" for="reportText">Τι είναι λάθος;</label>
-   <textarea id="reportText" maxlength="1500" rows="5" required placeholder="Π.χ. η απάντηση λέει 30 συμπιέσεις ανά 2 εμφυσήσεις, αλλά στο μάθημα γράφει…"></textarea>
+   <label class="b-report-label" for="reportCategory">Τι χρειάζεται έλεγχο;</label>
+   <select id="reportCategory" required><option value="">Επίλεξε κατηγορία</option><option value="content">Περιεχόμενο μαθήματος</option><option value="answer">Απάντηση ερώτησης</option><option value="technical">Τεχνικό πρόβλημα</option><option value="suggestion">Πρόταση βελτίωσης</option></select>
+   <p>Για αναλυτική περιγραφή: <a href="mailto:diasostikii+support@gmail.com">Υποστήριξη</a>. Μην συμπεριλαμβάνεις στοιχεία ασθενών.</p>
    <p class="b-report-where" data-where></p>
    <p class="b-report-msg" data-msg role="status" aria-live="polite"></p>
    <div class="b-sub-actions"><button type="button" class="b-sub-later" data-cancel>Άκυρο</button><button type="submit" class="b-report-send">Αποστολή</button></div>
@@ -35,12 +34,12 @@ export function openReport(where=''){
   d.querySelector('[data-cancel]').onclick=()=>d.close();
   d.querySelector('form').addEventListener('submit',async e=>{
    e.preventDefault();
-   const text=d.querySelector('#reportText').value.trim(),msg=d.querySelector('[data-msg]'),send=d.querySelector('.b-report-send');
-   if(text.length<5){msg.textContent='Γράψε λίγα λόγια για το λάθος.';return}
+   const category=d.querySelector('#reportCategory').value,msg=d.querySelector('[data-msg]'),send=d.querySelector('.b-report-send');
+   if(!category){msg.textContent='Επίλεξε κατηγορία.';return}
    send.disabled=true;msg.textContent='Αποστολή…';
    try{
-    await postReport({text,page:location.pathname.split('/').pop()+location.search,title:pageTitle()+(d.dataset.where?' · '+d.dataset.where:''),question:questionInView()});
-    msg.textContent='Ευχαριστούμε. Η αναφορά στάλθηκε.';d.querySelector('#reportText').value='';
+    await postReport({category,page:location.pathname,lesson:Number(d.dataset.lesson)||undefined,paragraph:Number(d.dataset.paragraph)||undefined,question:questionInView()});
+    msg.textContent='Ευχαριστούμε. Η αναφορά στάλθηκε.';d.querySelector('#reportCategory').value='';
     setTimeout(()=>d.close(),1400);
    }catch(err){msg.textContent=err.message||'Δεν στάλθηκε. Δοκίμασε ξανά σε λίγο.'}
    finally{send.disabled=false}
@@ -48,7 +47,9 @@ export function openReport(where=''){
  }
  const q=questionInView();
  d.dataset.where=where;
+ d.dataset.lesson=point.lesson||location.hash.match(/^#lesson-(\d+)$/)?.[1]||'';
+ d.dataset.paragraph=point.paragraph||'';
  d.querySelector('[data-where]').textContent='Σελίδα: '+pageTitle()+(where?' · '+where:'')+(q?' · ερώτηση '+q:'');
  d.querySelector('[data-msg]').textContent='';
- d.showModal?.();d.querySelector('#reportText').focus();
+ d.showModal?.();d.querySelector('#reportCategory').focus();
 }

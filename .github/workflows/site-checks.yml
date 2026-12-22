@@ -73,6 +73,11 @@ jobs:
           node site/functions/answer-grader/verify-book-passages.mjs
       - name: Verify the grading source catalog
         run: node --test site/functions/answer-grader/book-passage-gate.test.mjs
+      - name: Structured report and aggregate analytics tests
+        run: |
+          node --test site/services/report/report-fields.test.mjs site/workers/answer-grader/report-repo.test.mjs
+          node site/tools/analytics-report/weekly.test.mjs
+          node site/workers/answer-grader/quota.test.mjs
       - name: Registration verification tests
         working-directory: site/workers/answer-grader
         run: node --test telegram-identity.test.mjs oidc-flow.test.mjs registration-service.test.mjs

@@ -43,6 +43,6 @@ permalink: /saek.html
 </main>
 <script src="app/exams/saek-hub.js?v=27.1.92-all-courses" defer></script><script src="app/progress/progress.js" defer></script><script src="updates.js?v=20261222-1" defer></script>
 
-<script type="module" src="study-addons.mjs?v=20261222-7"></script>
+<script type="module" src="study-addons.mjs?v=20261223-1"></script>
 <script>(()=>{const done=document.getElementById('library-done'),pct=document.getElementById('saekRingPct'),ring=pct?.parentElement;if(!done||!ring)return;const paint=()=>{const m=/(\d+)\s*\/\s*(\d+)/.exec(done.textContent||'');const p=m&&+m[2]?Math.round(+m[1]/+m[2]*100):0;pct.textContent=p+'%';ring.setAttribute('aria-label',ring.getAttribute('aria-label').replace(/^\d+%/,p+'%'));ring.style.setProperty('--p',p)};new MutationObserver(paint).observe(done,{childList:true,characterData:true,subtree:true});paint()})()</script>
 </body></html>

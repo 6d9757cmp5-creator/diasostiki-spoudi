@@ -54,8 +54,7 @@ function decorate(lesson) {
   const title = clean(`Κεφάλαιο ${index} ${name}`).slice(0, 80);
   const paragraphs = [...lesson.querySelectorAll('.reader-paragraph, .lesson-more>p, .check-question')];
   const m = /saek-course-(\d\d)\.html/.exec(location.pathname), lessonNo = /lesson-(\d+)/.exec(lesson.id);
-  const badges = [];
-  paragraphs.forEach((p, i) => {
+  function reportTools(where, point) {
     const tools = document.createElement('div');
     tools.className = 'ls-tools';
     const unavailable = () => {
@@ -65,7 +64,27 @@ function decorate(lesson) {
       message.textContent = 'Η ενέργεια δεν φορτώθηκε. Δοκίμασε ξανά.';
       tools.append(message);
     };
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ls-report';
+    b.textContent = 'Λάθος εδώ;';
+    b.title = 'Αναφορά λάθους';
+    b.setAttribute('aria-label', 'Λάθος εδώ; Αναφορά λάθους σε αυτό το σημείο');
+    b.addEventListener('click', () => import('../../services/report/report.mjs?v=5').then((r) => r.openReport(where(), {lesson:Number(lessonNo?.[1]),paragraph:point})).catch(unavailable));
+    tools.append(b);
+    return {tools, b, unavailable};
+  }
+  // 101–200 are reserved for the chapter's graded practice. Never renumber saved paragraph notes.
+  lesson.querySelectorAll('.ls-acs-quiz .ls-check').forEach((item, i) => {
+    const prompt = clean(item.querySelector(':scope > summary')?.textContent);
+    const {tools, b} = reportTools(() => `${title} · Αυτοέλεγχος · ${prompt.slice(0, 90)}`, 101+i);
+    b.setAttribute('aria-label', `Λάθος εδώ; Αναφορά λάθους στην ερώτηση ${i+1}`);
+    item.append(tools);
+  });
+  const badges = [];
+  paragraphs.forEach((p, i) => {
     const where = () => `${title} · ${p.classList.contains('check-question') ? 'ερώτηση' : 'παράγραφος'} ${i + 1}: «${clean(p.textContent).slice(0, 60)}»`;
+    const {tools, b, unavailable} = reportTools(where, i+1);
     if (m && lessonNo) {
       const n = document.createElement('button');
       n.type = 'button'; n.className = 'ls-note'; n.textContent = 'Σημείωση';
@@ -88,16 +107,8 @@ function decorate(lesson) {
         ['Αναφορά λάθους', () => b.click()],
         ['Κλείσιμο', () => {}]
       ]);
-      tools.append(n);
+      tools.prepend(n);
     }
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'ls-report';
-    b.textContent = 'Λάθος εδώ;';
-    b.title = 'Αναφορά λάθους';
-    b.setAttribute('aria-label', 'Λάθος εδώ; Αναφορά λάθους σε αυτό το σημείο');
-    b.addEventListener('click', () => import('../../services/report/report.mjs').then((r) => r.openReport(where(), {lesson:Number(lessonNo?.[1]),paragraph:i+1})).catch(unavailable));
-    tools.append(b);
     p.after(tools);
   });
   if (m && lessonNo) import('./lesson-notes.mjs?v=3').then((mod) => mod.notedParagraphs(m[1], lessonNo[1], paragraphs.map(p => p.textContent))).then((set) => badges.forEach(([n, paint]) => paint(set.has(n), set.get(n)))).catch(() => {});

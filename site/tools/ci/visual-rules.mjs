@@ -27,7 +27,7 @@ const RULES = {
   D1: 'Φόντο σελίδας #f5f5f7 / #000', D2: 'Ένας τίτλος h1, χωρίς ετικέτα από πάνω', D3: 'Όχι μακριά παράγραφος κάτω από τον τίτλο',
   E1: 'Κάρτες συμπαγείς #fff / #1c1c1e', E2: 'Χωρίς γυαλάδα, διαβαθμίσεις, λάμψη, θόλωμα σε κάρτες',
   Z1: 'Κύριο κουμπί απλό μπλε χωρίς λάμψη', Z3: 'Κουμπιά ≥ 44 px', H1: 'Χωρίς emoji', H2: 'Χωρίς ΚΕΦΑΛΑΙΑ', H3: 'Αντίθεση κειμένου ≥ 3:1',
-  H4: 'Χωρίς παλιά πράσινα/navy επιφάνειες', F1: 'Αρχική όλες οθόνες: τίποτα Ενημέρωσης/Ροής, χωρίς επιλογή ενότητας/μενού/στήλη/κάρτες/καιρό' };
+  H4: 'Χωρίς παλιά πράσινα/navy επιφάνειες', H5: 'Μεγάλοι αριθμοί 26px και βοηθητικό κείμενο 13,5px', F1: 'Αρχική όλες οθόνες: τίποτα Ενημέρωσης/Ροής, χωρίς επιλογή ενότητας/μενού/στήλη/κάρτες/καιρό' };
 
 function audit([scheme, phone]) {
   const out = {}; const bad = (r, e) => { (out[r] ||= []).push(typeof e === 'string' ? e : describe(e)); };
@@ -118,6 +118,11 @@ function audit([scheme, phone]) {
     if (!vis(e) || e.getBoundingClientRect().width < 60 || e.getBoundingClientRect().height < 24) continue;
     const c = getComputedStyle(e).backgroundColor; if (alpha(c) < 0.5) continue; const [R, G, B] = rgb(c);
     if ((G > R + 25 && G > B + 10 && G > 60 && R < 120 && !e.closest('.monitor,.b-hist,.b-calib,.b-week,.b-month,.b-score')) || (B > R + 35 && B > G + 5 && R < 40 && B < 90)) bad('H4', e);
+  }
+  for (const e of main.querySelectorAll('.b-stat > strong,.b-stat-s')) {
+    if (!vis(e)) continue;
+    const expected = e.matches('strong') ? 26 : 13.5;
+    if (Math.abs(Number.parseFloat(getComputedStyle(e).fontSize) - expected) > 0.1) bad('H5', e);
   }
   const feed=document.querySelector('.enimerosi'); if(feed&&feed.textContent.includes('undefined'))bad('F1','undefined στη Ροή'); if(feed){const vs=s=>{const e=feed.querySelector(s);return !!e&&vis(e);}; const menu=[...feed.querySelectorAll('.enimerosi-menu button')].filter(vis).length; if(vs('.enimerosi-selector-label')||menu!==0)bad('F1','ετικέτα/μενού '+menu); for(const s of ['.enimerosi-head','.enimerosi-tools','.enimerosi-list','.enimerosi-weather','.enimerosi-section','.enimerosi-card'])if(vs(s))bad('F1',feed.querySelector(s));} return out;
 }

@@ -360,10 +360,19 @@ function renderPharmacologyItem(item){
  const details=Object.entries(labels).filter(([key])=>item[key]).map(([key,label])=>`<div class="gs-pharm-detail"><b>${label}:</b> ${esc(item[key])}</div>`).join('');
  return `<li>${title}${details}</li>`;
 }
+function studySections(lesson){
+ const starts=Object.keys(lesson.sections).map(Number);
+ return starts.map((start,i)=>{
+  const end=starts[i+1]||lesson.theory.length+1;
+  const paragraphs=lesson.theory.slice(start-1,end-1).map(text=>`<p>${esc(text)}</p>`).join('');
+  return `<details class="gs-subsection" ${i===0?'open':''}><summary>${esc(lesson.sections[start])}</summary>${paragraphs}</details>`;
+ }).join('');
+}
 function renderVisualSummary(l){
  const steps=(l.protocol?.steps||[]).filter(Boolean).slice(0,6);
  const labels=steps.length?steps:['Αναγνώρισε το πρόβλημα','Εφάρμοσε την ασφαλή πρώτη ενέργεια','Επανεκτίμησε και κλιμάκωσε'];
  const nodes=labels.map((s,i)=>`<div class="gs-flow-node"><span>${i+1}</span><b>${esc(s)}</b></div>`).join('');
+ if(l.sections)return `<figure class="gs-visual-summary"><figcaption>Η άσκηση σε τρία βήματα</figcaption><div class="gs-flow">${nodes}</div></figure>`;
  const more=steps.length>3?`<p class="gs-visual-note">Ο αλγόριθμος ακολουθεί τα βήματα του κλινικού πρωτοκόλλου της ενότητας.</p>`:'';
  return `<figure class="gs-visual-summary" aria-label="Οπτική σύνοψη κλινικής ροής"><figcaption>Οπτική σύνοψη και αλγόριθμος</figcaption><div class="gs-flow" role="img" aria-label="${esc(labels.join(' → '))}">${nodes}</div>${more}</figure>`;
 }
@@ -386,13 +395,14 @@ function renderReader(id){
  const art=document.createElement('article');art.className='gs-reader';
  const chips=[l.minutes?`<span class="gs-min">${l.minutes} λεπτά</span>`:'',...(l.key||[]).map(k=>`<span>${esc(k)}</span>`)].filter(Boolean).join('');
  const li=lv.lessons.indexOf(l);
- let html=`<p class="gs-eyebrow">${esc(lv.code)} · Μάθημα ${lessonNo(lv,li)} από ${lv.lessons.length}</p><h2>${esc(l.title)}</h2>`+(l.subtitle?`<p class="gs-sub">${esc(l.subtitle)}</p>`:'');
+ let html=`<p class="gs-eyebrow">${esc(lv.code)} · Μάθημα ${li+1} από ${lv.lessons.length}</p><h2>${esc(l.title)}</h2>`+(l.subtitle?`<p class="gs-sub">${esc(l.subtitle)}</p>`:'');
  if(chips)html+=`<div class="gs-chips">${chips}</div>`;
- html+=`<section class="gs-learning-panel" aria-label="Χάρτης μελέτης"><p class="gs-panel-title">Στόχος και checkpoint</p><p>${esc(l.subtitle||'Κατανόησε την αρχή, εφάρμοσέ την με ασφάλεια και αιτιολόγησε την κλινική απόφαση.')}</p><ol class="gs-learning-map"><li><b>Κατανόησε</b><span>Θεωρία και μηχανισμός</span></li><li><b>Εφάρμοσε</b><span>Πρωτόκολλο και δεξιότητα</span></li><li><b>Έλεγξε</b><span>Checkpoint και quiz</span></li><li><b>Επανέλαβε</b><span>Remediation όπου χρειάζεται</span></li></ol></section>`;
+ if(!l.sections)html+=`<section class="gs-learning-panel" aria-label="Χάρτης μελέτης"><p class="gs-panel-title">Στόχος και checkpoint</p><p>${esc(l.subtitle||'Κατανόησε την αρχή, εφάρμοσέ την με ασφάλεια και αιτιολόγησε την κλινική απόφαση.')}</p><ol class="gs-learning-map"><li><b>Κατανόησε</b><span>Θεωρία και μηχανισμός</span></li><li><b>Εφάρμοσε</b><span>Πρωτόκολλο και δεξιότητα</span></li><li><b>Έλεγξε</b><span>Checkpoint και quiz</span></li><li><b>Επανέλαβε</b><span>Remediation όπου χρειάζεται</span></li></ol></section>`;
  html+=renderVisualSummary(l);
-  if(l.theory&&l.theory.length){html+=`<details class="gs-subsection" open><summary>Παθοφυσιολογία και θεωρία</summary>`+l.theory.map(p=>`<p>${esc(p)}</p>`).join('')+`</details>`;}
+ if(l.sections)html+=studySections(l);
+ else if(l.theory&&l.theory.length){html+=`<details class="gs-subsection" open><summary>Παθοφυσιολογία και θεωρία</summary>`+l.theory.map(p=>`<p>${esc(p)}</p>`).join('')+`</details>`;}
  if(l.protocol){
-  html+=`<details class="gs-subsection" open><summary>Κλινικό πρωτόκολλο</summary><div class="gs-card">`;
+  html+=`<details class="gs-subsection" open><summary>${l.sections?'Εφαρμογή στην προσομοίωση':'Κλινικό πρωτόκολλο'}</summary><div class="gs-card">`;
   if(l.protocol.summary)html+=`<p>${esc(l.protocol.summary)}</p>`;
   if(l.protocol.steps&&l.protocol.steps.length)html+=`<ol class="gs-steps">${l.protocol.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`;
   if(l.protocol.pharmacology&&l.protocol.pharmacology.length)html+=`<p class="gs-h3">Φαρμακολογία</p><ul class="gs-pharm">${l.protocol.pharmacology.map(renderPharmacologyItem).join('')}</ul>`;
@@ -401,7 +411,7 @@ function renderReader(id){
  }
  if(l.eoppep)html+=`<p class="gs-h3">Σύνδεση με ΕΟΠΠΕΠ / ΣΑΕΚ</p><div class="gs-card"><p>${esc(l.eoppep)}</p></div>`;
   if(l.skills&&l.skills.length)html+=`<details class="gs-subsection"><summary>Πρακτικές δεξιότητες και portfolio</summary><div class="gs-card"><ul class="gs-steps gs-skill-list">${l.skills.map((s,i)=>`<li><label><input type="checkbox" data-skill-id="${esc(`${l.id}-skill-${i+1}`)}"><span>${esc(s)}</span></label></li>`).join('')}</ul><p class="gs-visual-note">Τσέκαρε μια δεξιότητα μόνο όταν την έχεις εξασκήσει ή αξιολογήσει με εκπαιδευτή.</p></div></details>`;
-  if(l.osce){html+=`<details class="gs-subsection"><summary>OSCE station</summary><div class="gs-card"><p><strong>${esc(l.osce.station||'Σταθμός αξιολόγησης')}</strong></p>${l.osce.scenario?`<p>${esc(l.osce.scenario)}</p>`:''}${l.osce.critical&&l.osce.critical.length?`<ul class="gs-red">${l.osce.critical.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:''}</div></details>`;}
+  if(l.osce){html+=`<details class="gs-subsection"><summary>${l.sections?'Πρακτική αξιολόγηση (OSCE)':'OSCE station'}</summary><div class="gs-card"><p><strong>${esc(l.osce.station||'Σταθμός αξιολόγησης')}</strong></p>${l.osce.scenario?`<p>${esc(l.osce.scenario)}</p>`:''}${l.osce.critical&&l.osce.critical.length?`<ul class="gs-red">${l.osce.critical.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:''}</div></details>`;}
  art.innerHTML=html;
  wireSkillPortfolio(art,l);
  if(l.quiz&&l.quiz.length){
@@ -482,7 +492,11 @@ fetch('./global-standard/global-standard.json').then(r=>r.json()).then(d=>{
  renderLearnList();renderExamPicker();
  // Sources of lessons and questions: only in the closing fold of the page, never beside a lesson or an answer.
  const srcs=[];for(const lv of d.levels){for(const s of lv.standards||[])srcs.push(s);}for(const lv of d.levels)for(const l of lv.lessons){for(const s of l.sources||[])srcs.push(s);for(const q of l.quiz||[])if(q.source)srcs.push(q.source);}for(const ex of d.exams)for(const q of ex.questions||[])if(q.source)srcs.push(q.source);
- window.EkabSourcesFold?.([...new Set(srcs)].sort((a,b)=>a.localeCompare(b,'el')).map(s=>({label:s})),'Πηγές μαθημάτων και ερωτήσεων');
+ const links=new Map();
+ for(const lv of d.levels)for(const lesson of lv.lessons){
+  lesson.sourceUrls?.forEach((url,i)=>{if(url.startsWith('https://'))links.set(lesson.sources[i],url)});
+ }
+ window.EkabSourcesFold?.([...new Set(srcs)].sort((a,b)=>a.localeCompare(b,'el')).map(s=>({label:s,href:links.get(s)})),'Πηγές μαθημάτων και ερωτήσεων');
  const asked=new URLSearchParams(location.search).get('view');
  showTab(TABS.includes(asked)?asked:'learn');
  if((!asked||asked==='learn')&&location.hash.slice(1))routeLearn();

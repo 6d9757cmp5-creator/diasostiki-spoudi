@@ -14,8 +14,8 @@ function auditWords(lesson) {
   ].join(' ').trim().split(/\s+/).filter(Boolean).length;
 }
 
-test('all 34 lessons meet the equal-depth university gate', () => {
-  assert.equal(lessons.length, 34);
+test('all 37 lessons meet the equal-depth university gate', () => {
+  assert.equal(lessons.length, 37);
   assert.deepEqual(data.levels.map(level => level.key), ['1', '2', '3', '4', '5', 'specialist']);
   for (const lesson of lessons) {
     assert.ok(auditWords(lesson) >= 3200, `${lesson.id}: below 3,200 audit words`);
@@ -44,5 +44,28 @@ test('summative blueprint covers every lesson and every exam set', () => {
     assert.equal(planned, assessment.itemCount, `${assessment.examKey}: allocation does not match exam size`);
   }
   const final = blueprint.assessments.find(assessment => assessment.examKey === 'final');
-  assert.equal(final.lessonIds.length, 29, 'final blueprint must cover all core lessons');
+  assert.equal(final.lessonIds.length, 32, 'final blueprint must cover all core lessons');
+});
+
+test('new communication lessons keep the six established Level 2 slots and provide navigable theory', () => {
+  const level = data.levels.find(l => l.key === '2');
+  assert.deepEqual(level.lessons.map(l => l.id), Array.from({length:9}, (_,i) => 'L2-0'+(i+1)));
+  for (const lesson of level.lessons.slice(6)) {
+    const starts = Object.keys(lesson.sections).map(Number);
+    assert.equal(starts[0], 1);
+    assert.ok(starts.every(n => Number.isInteger(n) && n > 0 && n <= lesson.theory.length));
+    assert.equal(lesson.sourceUrls.length, lesson.sources.length);
+    assert.ok(lesson.sourceUrls.every(link => link.startsWith('https://')));
+    for (const q of lesson.quiz) {
+      assert.ok(lesson.sources.includes(q.source), q.id);
+      if (q.type === 'open') {
+        assert.ok(q.model && q.critical.length >= 3);
+      } else {
+        const keys = [q.correct].flat();
+        assert.equal(new Set(keys).size,keys.length);
+        assert.ok(keys.every(i => Number.isInteger(i) && q.options[i]), q.id);
+        assert.ok(q.why);
+      }
+    }
+  }
 });

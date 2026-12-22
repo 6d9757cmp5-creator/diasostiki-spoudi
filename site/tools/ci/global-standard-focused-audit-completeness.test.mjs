@@ -40,7 +40,13 @@ test('the source registry exposes pending source-by-source work instead of hidin
     ...completed.units,
     ...completed.batches.flatMap(batch => batch.units)
   ];
-  assert.equal(units.length, 1689);
+  const added = ['L2-07', 'L2-08', 'L2-09'].flatMap(id => sourceRegistry.lessons[id].units);
+  assert.equal(added.length, 229);
+  assert.equal(units.length - added.length, 1689);
+  for (const unit of added) {
+    assert.ok(['www.who.int', 'iris.who.int', 'www.ncbi.nlm.nih.gov', 'psnet.ahrq.gov', 'www.ahrq.gov'].includes(new URL(unit.sourceUrl).hostname));
+    if (unit.status === 'partial') assert.ok(unit.note);
+  }
   assert.equal(pendingNotes.length, 596);
   assert.equal(completed.units.length, 35);
   assert.equal(completed.batches[0].units.length, 11);

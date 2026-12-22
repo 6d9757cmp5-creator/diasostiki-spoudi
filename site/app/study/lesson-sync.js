@@ -41,8 +41,9 @@ function build(lesson){
  body.classList.add('ls-grid');
  flag(lesson,true);
  const bar=el('div','ls-bar');
+ const columns=el('button','ls-columns','Πλαϊνές στήλες');columns.type='button';columns.setAttribute('aria-pressed','true');
  const only=el('button','ls-textonly','Μόνο κείμενο');only.type='button';only.setAttribute('aria-pressed','false');
- bar.append(only);
+ bar.append(columns,only);
  const outline=el('nav','ls-outline');outline.setAttribute('aria-label','Περιεχόμενα κεφαλαίου');
  const ul=el('ul');
  for(const s of secs){
@@ -55,6 +56,7 @@ function build(lesson){
  for(const [k,label] of [['video','Βίντεο'],['images','Εικόνες']]){if(!items[k])continue;const b=el('button','',label);b.type='button';b.dataset.which=k;b.addEventListener('click',()=>showAside(body,k));tabs.append(b)}
  body.prepend(bar,outline,tabs);
  const mark=id=>secs.forEach(s=>s.btn.setAttribute('aria-current',String(s.id===id)));
+ columns.addEventListener('click',()=>{const hidden=body.classList.toggle('ls-collapsed');columns.setAttribute('aria-pressed',String(!hidden))});
  only.addEventListener('click',()=>{const on=body.classList.toggle('ls-text-only');only.setAttribute('aria-pressed',String(on))});
  const io=new IntersectionObserver(entries=>{
   const vis=entries.filter(e=>e.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top)[0];
@@ -77,13 +79,13 @@ function sync(){
    // runtime scripts add the video and figures late: rebuild once if a part has appeared since
    const have=body?.querySelectorAll('.ls-aside-tabs button').length||0;
    const now=(body?.querySelector('figure.b-lesson-video')?1:0)+(body?.querySelector('aside.saek-study-images')?1:0);
-   if(body?.classList.contains('ls-grid')&&now>have){const c=body.classList.contains('ls-collapsed'),o=body.classList.contains('ls-text-only');teardown(lesson);build(lesson);if(c)body.classList.add('ls-collapsed');if(o)body.classList.add('ls-text-only')}
+   if(body?.classList.contains('ls-grid')&&now>have){const c=body.classList.contains('ls-collapsed'),o=body.classList.contains('ls-text-only');teardown(lesson);build(lesson);if(c){body.classList.add('ls-collapsed');body.querySelector('.ls-columns')?.setAttribute('aria-pressed','false')}if(o){body.classList.add('ls-text-only');body.querySelector('.ls-textonly')?.setAttribute('aria-pressed','true')}}
    else build(lesson);
   }else teardown(lesson);
  }
 }
 if(isCourse){
- const css=el('link');css.rel='stylesheet';css.href=new URL('../../styles/lesson-sync.css?v=9',import.meta.url).href;document.head.append(css);
+ const css=el('link');css.rel='stylesheet';css.href=new URL('../../styles/lesson-sync.css?v=10',import.meta.url).href;document.head.append(css);
  const run=()=>{sync();
   document.addEventListener('toggle',e=>{if(e.target.matches?.('details.reader-fold'))setTimeout(sync,60)},true);
   WIDE.addEventListener('change',sync);

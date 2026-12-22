@@ -74,7 +74,7 @@ function applyTheme(t){
 export function applyText(t){
  if(!t){try{t=JSON.parse(store.get('ekab.text.v1')||'{}')}catch{t={}}}
  const root=document.documentElement;
- if(t.size==='l'||t.size==='xl')root.dataset.text=t.size;else delete root.dataset.text;
+ if(t.size==='m'||t.size==='l'||t.size==='xl')root.dataset.text=t.size;else delete root.dataset.text;
  root.classList.toggle('ekab-dys',!!t.dys);
 }
 applyText();

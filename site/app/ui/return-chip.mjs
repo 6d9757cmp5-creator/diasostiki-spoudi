@@ -16,37 +16,48 @@ function rememberOnLeave() {
     const a = e.target.closest?.('.lab-lesson-links a, .ecg-lesson-links a');
     if (!a) return;
     const lesson = a.closest('details[id^="lesson-"]');
-    const name = lesson?.querySelector('.chapter-heading')?.firstChild?.textContent?.trim() || 'μάθημα';
-    write({ page: file(), lesson: lesson?.id || '', kind: '.' + a.closest('aside')?.className.split(' ')[0], y: Math.round(scrollY), title: name.slice(0, 60), at: Date.now() });
+    if (!lesson || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    const name = lesson.querySelector('.chapter-heading')?.firstChild?.textContent?.trim() || 'μάθημα';
+    const tool = new URL(a.href).pathname.split('/').pop();
+    write({ page: file(), lesson: lesson.id, tool, y: Math.round(scrollY), title: name.slice(0, 60), at: Date.now() });
   }, true);
 }
 
 function restore() {
   const r = read();
-  if (!r || r.page !== file() || !r.back) return;
+  if (!r) return;
   write(null);
+  if (r.page !== file() || !r.back || location.hash !== '#' + r.lesson) return;
   // Return to the chapter's reading paragraph, not to the tool link at its end.
   const go = () => {
     const l = r.lesson && document.getElementById(r.lesson);
     if (l && 'open' in l) l.open = true;
-    let tries = 0;
-    const find = () => {
-      const paragraph = l?.querySelector('.reader-paragraph');
-      const target = paragraph || l?.querySelector(r.kind || '.lab-lesson-links');
-      if (target) { for (const ms of [250, 1200, 2500]) setTimeout(() => target.scrollIntoView({ block: 'center' }), ms); return; }
-      if (++tries < 20) setTimeout(find, 150); else scrollTo(0, r.y);
-    };
-    find();
+    const target = l?.querySelector('.reader-paragraph');
+    if (!target) { scrollTo(0, r.y); return; }
+    // Late figures can move the text. Stop adjusting as soon as the reader takes over.
+    const controller = new AbortController();
+    const stop = () => controller.abort();
+    for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'hashchange', 'pagehide']) {
+      addEventListener(type, stop, { passive: true, capture: true, signal: controller.signal });
+    }
+    for (const ms of [250, 1200, 2500]) setTimeout(() => {
+      if (!controller.signal.aborted && l.open && target.isConnected) target.scrollIntoView({ block: 'center', behavior: 'instant' });
+      if (ms === 2500) stop();
+    }, ms);
   };
   if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
 }
 
 function showChip() {
   const r = read();
-  if (!r || r.page === file() || document.getElementById('return-chip')) return;
+  if (!r || document.getElementById('return-chip')) return;
+  if (r.tool !== file() || !/^saek-course-\d\d\.html$/.test(r.page) || !/^lesson-\d+$/.test(r.lesson)) {
+    write(null);
+    return;
+  }
   const a = document.createElement('a');
   a.id = 'return-chip'; a.className = 'return-chip';
-  a.href = new URL(r.page, location.href).href;
+  a.href = new URL(r.page + '#' + r.lesson, location.href).href;
   a.textContent = '← Πίσω στο μάθημα';
   a.setAttribute('aria-label', 'Πίσω στο μάθημα: ' + r.title);
   a.title = r.title;

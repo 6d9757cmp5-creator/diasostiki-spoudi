@@ -28,7 +28,7 @@ function doneSet(exam){
  return done;
 }
 function examCard(exam){
- const card=el('article','plan-exam');
+ const card=el('article','plan-exam');card.id='exam-'+exam.id;card.tabIndex=-1;
  const left=daysUntil(exam.date);
  const head=el('div','plan-exam-head');
  head.append(el('h2','',EXAM_TYPES[exam.type]),el('p','plan-date',dateLabel(exam.date)+(left>=1?' · σε '+left+(left===1?' ημέρα':' ημέρες'):left===0?' · σήμερα':' · έχει περάσει')));
@@ -104,7 +104,7 @@ async function forecastFor(exam,M){
 }
 function render(){
  const list=$('plan-list');list.replaceChildren();
- if(!exams.length){list.append(el('p','muted','Δεν έχεις προσθέσει εξέταση. Πρόσθεσε μία παραπάνω.'));return}
+ if(!exams.length){list.append(el('p','muted','Το πλάνο σου θα εμφανιστεί εδώ μόλις προσθέσεις την πρώτη εξέταση.'));return}
  for(const e of exams.slice().sort((a,b)=>a.date.localeCompare(b.date)))list.append(examCard(e));
 }
 function form(){
@@ -125,8 +125,14 @@ function form(){
   if(type.value==='saek'&&!picked.length){$('plan-msg').textContent='Διάλεξε τα μαθήματα της εξέτασης.';return}
   const created={id:String(Date.now()),type:type.value,date:date.value,courses:type.value==='saek'?picked:[],postponed:{}};
   created.done0=[...doneSet(created)];exams.push(created);
-  $('plan-msg').textContent=write(STORAGE_KEY,JSON.stringify(exams))?'✓ Η εξέταση προστέθηκε.':'Η αποθήκευση δεν είναι διαθέσιμη σε αυτή τη συσκευή.';
+  const saved=write(STORAGE_KEY,JSON.stringify(exams));
+  $('plan-msg').textContent=saved?'✓ Η εξέταση προστέθηκε.':'Η αποθήκευση δεν είναι διαθέσιμη σε αυτή τη συσκευή.';
   courses.querySelectorAll('input').forEach(i=>{i.checked=false});render();
+  if(saved){
+   const card=$('exam-'+created.id);
+   card?.focus({preventScroll:true});
+   card?.scrollIntoView({block:'start'});
+  }
  });
 }
 function sources(){

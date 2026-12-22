@@ -17,7 +17,7 @@
       Math.cos(a * radians) * Math.cos(c * radians) * Math.sin(y / 2) ** 2;
     return 12742 * Math.asin(Math.min(1, Math.sqrt(h)));
   };
-  const msg = (s, error = false) => { status.textContent = s; status.dataset.error = String(error); status.hidden = !s || (!error && s !== 'Εντοπισμός της θέσης σου…'); };
+  const msg = (s, error = false) => { status.textContent = s; status.dataset.error = String(error); status.hidden = !s; };
   let map, markerLayer, locationMarker, currentLocation, positions = [];
   let loaded = false, loading = false;
 
@@ -93,8 +93,18 @@
       locationMarker = L.circleMarker([lat, lon], {
         radius: 10, color: '#fff', weight: 3, fillColor: '#147cc6', fillOpacity: 1
       }).bindPopup('Η θέση σου (κατά προσέγγιση)').addTo(map);
-      map.setView([lat, lon], 14);
-      msg(chosen.length ? '' : 'Δεν βρέθηκε διαθέσιμος απινιδωτής στην επιλεγμένη ακτίνα. Επίλεξε μεγαλύτερη.', chosen.length === 0);
+      if (chosen.length) {
+        map.invalidateSize();
+        map.fitBounds([[lat, lon], ...chosen.map(item => [item.lat, item.lon])],
+          { padding: [36, 36], maxZoom: 16, animate: false });
+        const distance = chosen[0].distance < 1
+          ? Math.round(chosen[0].distance * 1000) + ' μ.'
+          : chosen[0].distance.toLocaleString('el-GR', { maximumFractionDigits: 1 }) + ' χλμ.';
+        msg(`Σημεία σε ακτίνα ${radius} χλμ. · ${chosen.length}. Πλησιέστερο σε ευθεία περίπου ${distance}`);
+      } else {
+        map.setView([lat, lon], 14);
+        msg('Δεν βρέθηκε διαθέσιμος απινιδωτής στην επιλεγμένη ακτίνα. Επίλεξε μεγαλύτερη.', true);
+      }
     } else {
       map.setView([CRETE.lat, CRETE.lon], 9);
       msg('');

@@ -106,3 +106,26 @@ html[data-page-family] body main.reader-main .reader-fold figure.ls-concept{orde
 .reader-fold .ls-concept figcaption a[href]{color:var(--ink)!important;text-underline-offset:3px}
 html[data-page-family] body main.reader-main .reader-fold :is(.ls-collapsed,.ls-text-only) figure.ls-concept{grid-column:1!important}
 html[data-page-family] body main.reader-main .reader-fold .ls-text-only figure.ls-concept{display:none!important}
+
+/* 10/7. The example stays beside the lesson. The quiz also works inside the phone dialog. */
+.reader-fold .ls-acs-core{order:1}
+.reader-fold .ls-acs-case{order:2}
+.reader-fold :is(.ls-acs-case,.ls-acs-core){grid-column:2;min-width:0;line-height:1.65}
+.reader-fold :is(.ls-text-only,.ls-collapsed) :is(.ls-acs-case,.ls-acs-core){grid-column:1!important}
+.reader-fold :is(.ls-acs-case,.ls-acs-core) h3,.ls-acs-quiz h3{margin:18px 0 10px;font-size:1.12em;line-height:1.32}
+.reader-fold :is(.ls-acs-case,.ls-acs-core) p{margin:0 0 14px;line-height:1.65}
+.reader-fold .ls-acs-case blockquote{margin:12px 0 18px;padding:0 0 0 16px;border-inline-start:3px solid var(--ink);font:1.24em/1.45 Georgia,serif}
+.reader-fold .ls-acs-case summary,.ls-acs-quiz summary{min-height:44px;padding-block:12px;cursor:pointer;line-height:1.5;font-weight:600;box-sizing:border-box}
+.ls-acs-quiz .ls-check{border-block-start:1px solid var(--line);margin:0}
+.ls-acs-quiz .ls-check fieldset{margin:0 0 12px;padding:0;min-width:0;border:0}
+.ls-acs-quiz .ls-check legend{font-size:15px}
+.ls-acs-quiz .ls-check label{display:flex;align-items:flex-start;gap:10px;padding:10px 8px;min-height:44px;box-sizing:border-box;cursor:pointer;line-height:1.5}
+.ls-acs-quiz .ls-check input{flex:0 0 20px;width:20px;height:20px;margin:2px 0 0}
+.ls-acs-quiz .ls-check label:focus-within{outline:2px solid currentColor;outline-offset:-2px;border-radius:8px}
+.ls-acs-quiz .ls-check .ls-reason{padding:10px 12px;border-inline-start:3px solid currentColor;background:var(--surface);color:var(--ink);margin:4px 0 12px;line-height:1.55}
+@supports selector(label:has(input:checked)){
+ .ls-acs-quiz .ls-check label:not(:has(input:checked))+.ls-reason{display:none}
+}
+.reader-fold .ls-acs-intro~.lesson-info{grid-column:2;line-height:1.55;overflow-wrap:anywhere}
+.reader-fold .ls-acs-intro~.lesson-info summary{cursor:pointer;min-height:44px;padding-block:10px;box-sizing:border-box}
+html[data-page-family] body main.reader-main .ls-grid:is(.ls-collapsed,.ls-text-only) .ls-acs-intro~.lesson-info{grid-column:1!important}

@@ -15,6 +15,7 @@ import { forwardEnimerosiLikes } from './enimerosi-likes.mjs';
 import { REPORT_REPO, postToReports } from './report-repo.mjs';
 export { SiteRatings };
 import { checkGradingHealth, readGradingHealth, mayRunGradingHealth } from './grading-health.mjs';
+import { parseModelJson } from './model-json.mjs';
 import { replyPayload, welcomePayload, moderationAction, penaltyFor, WARNING, commandToTidy } from '../telegram-bot.mjs';
 import { verifyTelegramLogin, appwriteUserId, displayName } from '../telegram-login.mjs';
 import { registrationService, verifiedRegistrationStatus } from '../registration-service.mjs';
@@ -249,14 +250,14 @@ async function gradeAnswer(question,answer,env,level=1,health){
    let raw;
    if(provider.id==='cloudflare_binding'){
     const run=()=>env.AI.run(provider.model,{messages,temperature:0,max_tokens:1800,
-       chat_template_kwargs:{enable_thinking:false}});
+       response_format:{type:'json_object'},chat_template_kwargs:{enable_thinking:false}});
     raw=health?await health.runBinding(run,health.signal):await run();
    }else{
     raw=await requestFreeGrade(provider,messages,health?.signal);
    }
    health?.signal.throwIfAborted();
    const content=raw?.choices?.[0]?.message?.content??raw?.response??raw;
-   const parsed=typeof content==='string'?JSON.parse(content):content;
+   const parsed=parseModelJson(content);
    if(parsed&&typeof parsed==='object')parsed.verdict=decideVerdict(parsed.points,points.length,parsed.criticalError===true,parsed.verdict,level);
    const graded=validateGrade(guardHighRiskFullCredit(question,answer,protectCompleteness(question,answer,cautiouslyCheckGrade(parsed))));
    // ERC 2025 BLS does not make a pulse check mandatory for this lay-rescuer reference.

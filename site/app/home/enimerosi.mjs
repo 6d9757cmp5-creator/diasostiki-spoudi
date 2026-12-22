@@ -218,7 +218,15 @@ function card(post, { liked }) {
   summary.className = 'enimerosi-go enimerosi-summary';
   summary.textContent = 'Σύνοψη';
   summary.setAttribute('aria-label', `Σύνοψη: ${post.title}`);
-  summary.addEventListener('click', () => { import('./enimerosi-reader.mjs?v=2').then((m) => m.openReader(post, summary)).catch(() => {}); });
+  summary.addEventListener('click', () => {
+    import('./enimerosi-reader.mjs?v=2').then((m) => {
+      if (location.hash !== '#enimerosi') return;
+      // The likes response may have replaced the opener while the reader was open.
+      m.openReader(post, { focus: () => document.querySelector(
+        `[data-post="${CSS.escape(post.id)}"] .enimerosi-summary`
+      )?.focus() });
+    }).catch(() => {});
+  });
   actions.append(summary);
 
   const share = document.createElement('button');
@@ -323,6 +331,7 @@ export async function bootEnimerosi() {
   const note = root.querySelector('[data-enimerosi-note]');
   if (!list) return;
   const liked = likedSet();
+  const requested = location.hash === '#enimerosi' ? new URLSearchParams(location.search).get('post') : null;
   let posts = [];
   let likes = {};
   let shown = 10; // R4-42: ten at a time, nothing is deleted
@@ -355,6 +364,9 @@ export async function bootEnimerosi() {
       list.replaceChildren(empty);
       return;
     }
+    // A chapter link should reach its article even beyond the first ten.
+    const target = requested && chapterLinks.has(requested) ? visible.findIndex(p => p.id === requested) : -1;
+    if (target > 0) visible.unshift(...visible.splice(target, 1));
     const cards = visible.slice(0, shown).map((post) => card(post, { liked: liked.has(post.id) }));
     if (visible.length > shown) {
       const more = document.createElement('button');
@@ -421,6 +433,9 @@ export async function bootEnimerosi() {
       for (const item of linked.links || []) chapterLinks.set(item.post, item);
     } catch { /* optional */ }
     render();
+    if (requested && chapterLinks.has(requested) && location.hash === '#enimerosi') {
+      list.querySelector(`[data-post="${CSS.escape(requested)}"] .enimerosi-summary`)?.click();
+    }
     void fetchLikes().then((fetchedLikes) => { likes = fetchedLikes; render(); });
   } catch {
     const state = document.createElement('p');

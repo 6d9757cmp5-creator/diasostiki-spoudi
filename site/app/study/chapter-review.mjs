@@ -1,0 +1,29 @@
+// R4-31. Add a record only after checking this chapter against its sources.
+// Each record has checkedAt (ISO day), topic (medication/resuscitation/general)
+// and optionally a one-line change. A related article is never evidence of review.
+export const reviews = {};
+
+function day(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const date = new Date(value + 'T00:00:00Z');
+  return Number.isFinite(+date) && date.toISOString().startsWith(value) ? date : null;
+}
+
+export function reviewStatus(record, now = new Date(), guidance = '') {
+  const checked = day(record?.checkedAt);
+  if (!checked || checked > now) return null;
+  const months = ['medication', 'resuscitation'].includes(record.topic) ? 6 : 12;
+  const next = new Date(checked);
+  next.setUTCMonth(next.getUTCMonth() + months, 1);
+  const last = new Date(Date.UTC(next.getUTCFullYear(), next.getUTCMonth() + 1, 0));
+  next.setUTCDate(Math.min(last.getUTCDate(), checked.getUTCDate()));
+  const update = day(guidance);
+  const newer = Boolean(update && update > checked && update <= now);
+  return { checked, next, due: newer || next <= now, newer };
+}
+
+export function newsLabel(item, status) {
+  if (item.status === 'draft') return 'Σχέδιο σε διαβούλευση';
+  if (item.status === 'guidance' && status?.newer) return 'Υπάρχει νεότερη οδηγία';
+  return 'Σχετική ενημέρωση';
+}

@@ -11,7 +11,7 @@ const base = process.argv[2] || 'http://127.0.0.1:8799';
 const write = process.argv.includes('--write');
 // Every published HTML route is classified. Redirects lead to an active page; callbacks
 // and the radio widget have their own UI contracts and are covered by page smoke checks.
-const SPECIAL = new Set(['oauth-callback.html', 'telegram-callback.html', 'radio-widget.html']);
+const SPECIAL = new Set(['oauth-callback.html', 'telegram-callback.html', 'contact-verification.html', 'radio-widget.html']);
 const published = readdirSync('.').filter(path => path.endsWith('.html')).sort();
 const redirects = published.filter(path => /<meta\s+http-equiv=["']refresh["']/i.test(readFileSync(path, 'utf8')));
 const active = published.filter(path => !redirects.includes(path) && !SPECIAL.has(path));

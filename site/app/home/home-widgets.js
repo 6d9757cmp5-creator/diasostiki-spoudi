@@ -5,12 +5,12 @@ import { agendaFor } from '../../services/study-plan/agenda.mjs';
 import { heraklionOnDuty } from '../../services/on-duty/heraklion.mjs';
 import { weakestStudyArea } from '../../services/progress/study-pulse.mjs';
 import { STORAGE_KEY, EXAM_TYPES, SAEK_COURSES, parseExams, daysUntil, nextExam as nextStudyExam } from '../../services/study-plan/plan.mjs';
-import { store, esc } from '../../shell.js?v=20261222-6';
-import { TOOLS } from './home-tools.js?v=20261222-2';
+import { store, esc } from '../../shell.js?v=20261222-7';
+import { TOOLS } from './home-tools.js?v=20261222-3';
 import { points } from '../../services/community/community.mjs?v=3';
 
 const $ = (s, r = document) => r.querySelector(s);
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduced = () => document.documentElement.hasAttribute('data-lite') || matchMedia('(prefers-reduced-motion: reduce)').matches;
 const dayKey = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const svg = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const json = (k, f) => { try { const v = JSON.parse(store.get(k) || 'null'); return v ?? f; } catch (_) { return f; } };
@@ -23,7 +23,7 @@ const load = f => files[f] ||= fetch(f).then(r => r.ok ? r.json() : null).catch(
 function countTo(el, value) {
   const from = Number(el.dataset.n || 0);
   el.dataset.n = value;
-  if (reduced || from === value) { el.textContent = value; return; }
+  if (reduced() || from === value) { el.textContent = value; return; }
   const t0 = performance.now(), dur = 600;
   const step = t => { const k = Math.min((t - t0) / dur, 1); el.textContent = Math.round(from + (value - from) * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step);

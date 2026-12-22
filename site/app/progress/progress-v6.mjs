@@ -13,13 +13,13 @@ const fmt = n => new Intl.NumberFormat('el-GR').format(Math.max(0, Math.trunc(Nu
 const pct = (n, total) => Math.max(0, Math.min(100, total ? Number(n) / total * 100 : 0));
 const json = (key, fallback) => { try { const v = JSON.parse(localStorage.getItem(key) || 'null'); return v ?? fallback; } catch { return fallback; } };
 const dayKey = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduced = () => document.documentElement.hasAttribute('data-lite') || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* numbers count up to their value (once per change) */
 function countTo(el, value, total) {
   const text = total == null ? fmt(value) : fmt(value) + ' / ' + fmt(total);
   if (el.dataset.v === text) return; el.dataset.v = text;
-  if (reduced || !value) { el.textContent = text; return; }
+  if (reduced() || !value) { el.textContent = text; return; }
   const start = performance.now(), dur = 700;
   const step = t => { const k = Math.min(1, (t - start) / dur), e = 1 - Math.pow(1 - k, 3), n = Math.round(value * e);
     el.textContent = total == null ? fmt(n) : fmt(n) + ' / ' + fmt(total); if (k < 1) requestAnimationFrame(step); };

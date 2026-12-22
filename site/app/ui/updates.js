@@ -33,7 +33,7 @@ const EKAB_UPDATE_ASSETS=Object.freeze({
  navigation:'navigation.js?v=20261208-2',
  classroomImages:'app/media/classroom-images.js?v=2'
  ,installControls:'app/ui/install-controls.js?v=1'
- ,mobileExperience:'app/ui/mobile-experience.js?v=1'
+ ,mobileExperience:'app/ui/mobile-experience.js?v=2'
 });
 function ekabUpdateAsset(name){
  const base=EKAB_UPDATES_BASE;

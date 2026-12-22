@@ -19,7 +19,7 @@ permalink: /certificate.html
  </div>
 </main>
 <script type="module">
-import {shell} from './shell.js?v=20261222-6';
+import {shell} from './shell.js?v=20261222-7';
 shell();
 import('./app/progress/certificate.mjs?v=3').then(m=>m.mountCertificates(document.getElementById('certRoot'),'global-standard/global-standard.json')).catch(()=>{});
 </script>

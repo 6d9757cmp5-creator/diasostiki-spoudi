@@ -1,5 +1,5 @@
 /**
- * R4-15 «Πεντάλεπτο της ημέρας»: five short questions from chapters the user has already read,
+ * R4-15 «Πεντάλεπτο της ημέρας»: five short questions from read chapters and past mistakes,
  * starting with the ones that are about to be forgotten. Pure functions: no storage, no network.
  * «About to be forgotten» = last answered wrong, or not asked for the longest time (never asked comes first).
  */
@@ -31,7 +31,11 @@ export function pickFive(bank, readIds, history = {}, { count = COUNT, now = Dat
     return 2 + (now - h.at) / -1e12;
   };
   return bank
-    .filter((q) => readIds.has(q.id))
+    .filter((q) => {
+      const entry = history[q.id];
+      if (entry?.ok === false && Number.isFinite(entry.at)) return rank(q) === 0;
+      return readIds.has(q.id);
+    })
     .map((q, i) => ({ q, i, r: rank(q), at: history[q.id]?.at ?? 0 }))
     .sort((a, b) => a.r - b.r || a.at - b.at || a.i - b.i)
     .slice(0, count)

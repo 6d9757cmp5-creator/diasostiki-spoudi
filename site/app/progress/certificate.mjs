@@ -11,6 +11,22 @@ export function passedKeys(log, keys) {
   return keys.filter(ok);
 }
 
+// The first successful attempt sets the completion date, including on reprints.
+export function completionDate(log, id, now = Date.now()) {
+  const events = log?.['done.exam-' + id]?.ev;
+  if (!Array.isArray(events)) return '';
+  let first = Infinity;
+  for (const event of events) {
+    if (!Array.isArray(event) || event[1] !== 1) continue;
+    const at = event[0];
+    if (Number.isSafeInteger(at) && at >= Date.UTC(2000,0,1) && at <= now) first = Math.min(first, at);
+  }
+  if (!Number.isFinite(first)) return '';
+  return new Date(first).toLocaleDateString('el-GR', {
+    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Athens'
+  });
+}
+
 export function certificateText({ kind, title, name }) {
   const who = name && name.trim() ? name.trim() : 'Το όνομά σου';
   return kind === 'final'
@@ -24,9 +40,9 @@ const read = (k, fb) => { try { return JSON.parse(localStorage.getItem(k)) ?? fb
 export async function mountCertificates(root, dataUrl) {
   const data = await fetch(dataUrl).then((r) => r.json());
   const keys = [...data.levels.map((l) => String(l.key)), 'final'];
-  const passed = passedKeys(read(LOG_KEY, {}), keys);
+  const log = read(LOG_KEY, {});
+  const passed = passedKeys(log, keys);
   const title = (k) => (k === 'final' ? 'Τελική εξέταση' : data.levels.find((l) => String(l.key) === k)?.title || '');
-  const today = new Date().toLocaleDateString('el-GR', { day: 'numeric', month: 'long', year: 'numeric' });
 
   const nameRow = el('div', 'ct-name');
   const label = el('label', '', 'Όνομα που θα γράφει η βεβαίωση'); label.htmlFor = 'ctName';
@@ -50,7 +66,7 @@ export async function mountCertificates(root, dataUrl) {
       const cert = el('div', 'ct-cert'); cert.setAttribute('role', 'img'); cert.setAttribute('aria-label', t.head + ' για ' + t.who);
       const img = el('img'); img.src = 'media/icon.svg'; img.alt = ''; img.className = 'ct-emblem';
       cert.append(img, el('div', 'ct-brand', 'Διασωστική Σπουδή'), el('div', 'ct-head', t.head), el('div', 'ct-cert-sub', 'Βεβαιώνεται ότι'),
-        el('div', 'ct-who', t.who), el('div', 'ct-line', t.line), el('div', 'ct-date', today));
+        el('div', 'ct-who', t.who), el('div', 'ct-line', t.line), el('div', 'ct-date', sample ? 'Δείγμα' : completionDate(log, k)));
       const heading = (sample ? 'Δείγμα · ' : '') + (k === 'final' ? 'Τελική εξέταση' : 'Επίπεδο ' + (/^\d+$/.test(k) ? k : '· ' + title(k)));
       if (sample) { sec.append(el('h2', '', heading), cert); stage.append(sec); continue; }
       const btn = el('button', 'b-btn', 'Αποθήκευση ως PDF'); btn.type = 'button';

@@ -694,10 +694,26 @@ async function drainAIQueue(){
  let done={};try{done=JSON.parse(localStorage.getItem('ekab.ai.done.v1')||'{}')||{}}catch{}
  for(const job of ai.queue.all()){
   try{
-   const results=await ai.evaluateBatch(job.items);
-   if(!results.every(r=>r&&r.ok))continue;
-   done[job.id]={section:job.section,items:job.items,results};ai.queue.remove(job.id);
-   try{localStorage.setItem('ekab.ai.done.v1',JSON.stringify(done))}catch{}
+   if(job.section==='saek'&&location.pathname.endsWith('/saek-exams.html'))continue;
+   let results;
+   if(job.section==='saek'){
+    const {evaluateSaek,splitBatch}=await import('./app/grading/saek-batch.mjs');
+    const batch=splitBatch(job,await evaluateSaek(ai,job.items));
+    if(!batch.items.length||!ai.queue.all().some(x=>x.id===job.id))continue;
+    done=JSON.parse(localStorage.getItem('ekab.ai.done.v1')||'{}')||{};
+    const previous=done[job.id];
+    results=[...(previous?.results||[]),...batch.results];
+    done[job.id]={section:job.section,items:[...(previous?.items||[]),...batch.items],results};
+    localStorage.setItem('ekab.ai.done.v1',JSON.stringify(done));
+    if(batch.pending.length){ai.queue.add({...job,items:batch.pending});continue}
+   }else{
+    results=await ai.evaluateBatch(job.items);
+    if(!results.every(r=>r&&r.ok))continue;
+    done=JSON.parse(localStorage.getItem('ekab.ai.done.v1')||'{}')||{};
+    done[job.id]={section:job.section,items:job.items,results};
+    localStorage.setItem('ekab.ai.done.v1',JSON.stringify(done));
+   }
+   ai.queue.remove(job.id);
    const correct=results.filter(r=>r.verdict==='correct').length;
    window.EkabBell.add({id:'review:ai-'+job.id,title:'Η αξιολόγηση είναι έτοιμη',
     body:`${job.section==='saek'?'Τεστ ΣΑΕΚ':'Εξάσκηση ΕΟΠΠΕΠ'}: ${results.length} απαντήσεις, σωστές ${correct}.`,

@@ -4,12 +4,20 @@
  * Small screens keep the existing single column (figure under the paragraph). No data is read or written.
  * Applies to every chapter of every SAEK course page, after the first page (course 02, chapter 7) was checked against the sample.
  */
+import {SAEK_ECG} from '../../atla/practice/ecg-links.mjs';
 const WIDE=matchMedia('(min-width:1200px)');
 const PHONE=matchMedia('(max-width:720px)');
 const file=location.pathname.split('/').pop();
 const isCourse=/^saek-course-\d\d\.html$/.test(file);
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 const wideState=new WeakMap();
+// A manual choice follows this chapter while the page is open, including after resizing.
+const chapterLayouts=new WeakMap();
+function recommendedLayout(lesson){
+ const compare=file==='saek-course-01.html'||file==='saek-course-02.html'||
+  (file==='saek-course-06.html'&&lesson.id==='lesson-4')||Boolean(SAEK_ECG[file+'#'+lesson.id]);
+ return compare?'wide':'inline';
+}
 
 function sections(body){
  // The outline uses the lesson's own headings, so it matches what the user reads.
@@ -55,9 +63,10 @@ function build(lesson){
  }
  const bar=el('div','ls-bar');
  const layout=el('select','ls-layout');
+ const recommended=recommendedLayout(lesson);
  layout.setAttribute('aria-label','Διάταξη ανάγνωσης');
  for(const [value,title] of [['wide','Με πλαϊνές στήλες'],['inline','Μία στήλη με υλικό'],['text','Μόνο κείμενο']]){
-  const option=el('option','',title);option.value=value;layout.append(option);
+  const option=el('option','',value===recommended?title+' · Προτεινόμενη':title);option.value=value;layout.append(option);
  }
  bar.append(layout);
  const outline=el('nav','ls-outline');outline.setAttribute('aria-label','Περιεχόμενα κεφαλαίου');
@@ -72,7 +81,10 @@ function build(lesson){
  for(const [k,label] of [['video','Βίντεο'],['images','Εικόνες'],['exercise','Άσκηση']]){if(!items[k])continue;const b=el('button','',label);b.type='button';b.dataset.which=k;b.addEventListener('click',()=>{state.selected=k;showAside(body,k)});tabs.append(b)}
  body.prepend(bar,outline,tabs);
  const mark=id=>secs.forEach(s=>s.btn.setAttribute('aria-current',String(s.id===id)));
- layout.addEventListener('change',()=>setLayout(body,layout.value));
+ layout.addEventListener('change',()=>{
+  chapterLayouts.set(lesson,layout.value);
+  setLayout(body,layout.value);
+ });
  const io=new IntersectionObserver(entries=>{
   const vis=entries.filter(e=>e.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top)[0];
   if(!vis)return;const s=secs.find(x=>(state.exercise?.contains(x.node)?state.trigger:x.node)===vis.target);if(s)mark(s.id)
@@ -93,6 +105,7 @@ function build(lesson){
  // The reviewed figures belong to the chapter's opening paragraph. Choose them when this
  // chapter opens; headings inside optional explanations do not imply a different asset.
  mark(secs[0].id);showAside(body,items.images?'images':'video');
+ setLayout(body,chapterLayouts.get(lesson)??recommended);
 }
 function setLayout(body,mode){
  const layout=body.querySelector(':scope>.ls-bar>.ls-layout');
@@ -140,10 +153,10 @@ function sync(){
    // runtime scripts add the video and figures late: rebuild once if a part has appeared since
    const have=body?.querySelectorAll('.ls-aside-tabs button').length||0;
    const now=(body?.querySelector('figure.b-lesson-video')?1:0)+(body?.querySelector('aside.saek-study-images')?1:0)+(body?.querySelector(':scope>.b-group>.knowledge-check,:scope>.ls-exercise-aside>.knowledge-check')?1:0);
-   if(body?.classList.contains('ls-grid')&&now>have){const layout=body.querySelector('.ls-layout');const focused=layout===document.activeElement;const mode=layout?.value||'wide';const selected=wideState.get(body)?.selected;
+   if(body?.classList.contains('ls-grid')&&now>have){const layout=body.querySelector('.ls-layout');const focused=layout===document.activeElement;const selected=wideState.get(body)?.selected;
     teardown(lesson);build(lesson);
     if(selected&&wideState.has(body)){wideState.get(body).selected=selected;showAside(body,selected)}
-    setLayout(body,mode);if(focused)body.querySelector(".ls-layout")?.focus({preventScroll:true})}
+    if(focused)body.querySelector(".ls-layout")?.focus({preventScroll:true})}
    else build(lesson);
   }else teardown(lesson);
  }
@@ -188,7 +201,7 @@ function installMobileExercise(){
  addEventListener('popstate',()=>{if(active&&history.state?.__lessonExercise!==active.token)restore();if(pendingScroll!==null){const y=pendingScroll;pendingScroll=null;requestAnimationFrame(()=>scrollTo(0,y))}});
 }
 if(isCourse){
- const css=el('link');css.rel='stylesheet';css.href=new URL('../../styles/lesson-sync.css?v=19',import.meta.url).href;document.head.append(css);
+ const css=el('link');css.rel='stylesheet';css.href=new URL('../../styles/lesson-sync.css?v=20',import.meta.url).href;document.head.append(css);
  const run=()=>{spaceLessonText();sync();installMobileExercise();
   document.addEventListener('toggle',e=>{if(e.target.matches?.('details.reader-fold'))setTimeout(sync,60)},true);
   WIDE.addEventListener('change',sync);

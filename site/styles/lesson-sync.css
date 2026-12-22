@@ -39,7 +39,9 @@ html[data-page-family][data-text="xl"] body main.reader-main .reader-fold .reade
  .ls-grid.ls-collapsed>.ls-bar,.ls-grid.ls-text-only>.ls-bar{grid-column:1!important}
  /* inside a wide lesson the menu shows icons only (66px), so the text gets the room */
  html.ls-icons{--side:66px}
- html.ls-icons .b-top{--lg-bg:var(--bg);--g-fill:var(--bg)}
+ html.ls-icons .b-top{--lg-bg:rgba(245,245,247,.94)}
+ html.ls-icons[data-theme="dark"] .b-top{--lg-bg:rgba(0,0,0,.94)}
+ @media (prefers-color-scheme:dark){html.ls-icons:not([data-theme="light"]) .b-top{--lg-bg:rgba(0,0,0,.94)}}
  html.ls-icons .b-side .b-menu-version{margin-inline:-6px;text-align:center;overflow-wrap:anywhere;font-size:12px!important;color:var(--ink)}
  html.ls-icons .b-side{padding:16px 8px 24px;overflow-x:hidden}
  html.ls-icons .b-side h2{display:none}

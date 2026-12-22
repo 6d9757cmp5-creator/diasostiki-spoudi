@@ -186,7 +186,11 @@ async function start(){
    else body.insertBefore(wrap,body.firstChild);
    const layout=el('div','saek-study-split'),reading=el('div','saek-study-text'),visuals=el('aside','saek-study-images');
    visuals.setAttribute('aria-label','Εικόνες αναφοράς κεφαλαίου');
-   while(body.firstChild){const node=body.firstChild;if(node===wrap)visuals.append(node);else reading.append(node);}
+   // Images can arrive after the reader has mounted. Keep its controls on the grid.
+   for(const node of [...body.childNodes]){
+    if(node.matches?.('.ls-bar,.ls-outline,.ls-aside-tabs,.ls-exercise-aside,.b-group,.b-lesson-video'))continue;
+    if(node===wrap)visuals.append(node);else reading.append(node);
+   }
    layout.append(reading,visuals);body.append(layout);wrap.open=true;
    // On phones, place the collapsible illustration immediately after the opening text.
    // On wider screens, restore the sticky right-hand reference panel.

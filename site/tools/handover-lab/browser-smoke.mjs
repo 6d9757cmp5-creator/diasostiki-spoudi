@@ -35,7 +35,7 @@ try{
   const radio=page.locator('#radioLaunch');
   assert.equal(await radio.count(),1,'radio launcher is available on the page');
   assert.equal(await radio.isVisible(),true,'radio launcher is visible on mobile');
-  assert.equal(await radio.evaluate(e=>getComputedStyle(e).position),'fixed','radio launcher stays floating');
+  assert.equal(await radio.evaluate(e=>e.previousElementSibling?.matches('.b-search-btn') && !!e.closest('.b-top') && getComputedStyle(e).position!=='fixed'),true,'radio follows search in the top bar');
   await radio.click();
   assert.equal(await radio.getAttribute('aria-expanded'),'true','radio launcher opens its panel');
   await radio.click();

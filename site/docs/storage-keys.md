@@ -7,7 +7,7 @@
 | Κλειδί / οικογένεια | Γράφουν | Διαβάζουν | Σβήνουν | Υπεύθυνος |
 |---|---|---|---|---|
 | `ekab-eoppep-official-v15` | `app/account/account-ui.js`, `services/notes/notes-panel.js`, `services/sync/sync-local.js`, `app/exams/app.js`, `services/notes/notes-delete.js` | `app/progress/progress-v6.mjs`, `app/progress/progress.js`, `atla/student/profile.mjs`, `mentor/core/legacy-readonly.mjs`, `ui-components/notification-center.js`, `app/exams/eoppep-hub.js`, `app/progress/overall-result.mjs`, `services/sync/sync-local.js` | `app/home/home-progress-panel.js` | `app/exams/app.js` |
-| `ekab-radio-launcher-position-v1` | `app/radio/radio.js` | `app/radio/radio.js` | `app/radio/radio.js` | `app/radio/radio.js` |
+| `ekab-radio-launcher-position-v1` | Παλιό κλειδί θέσης, παραμένει ανενεργό στη συσκευή | — | — | — |
 | `ekab-saek-read-v1` | `app/study/reader.js` | `app/study/reader.js` | — | `app/study/reader.js` |
 | `ekab-verified-stats-v1` | `app/exams/practice-additional.js` | `app/exams/practice-additional.js` | — | `app/exams/practice-additional.js` |
 | `ekab.account.session-hint` | `app/account/account-ui.js` | `app/home/site-rating.mjs`, `app/account/account-ui.js` | — | `app/account/account-ui.js` |

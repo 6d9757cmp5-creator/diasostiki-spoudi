@@ -21,12 +21,12 @@ function onHold(paragraph, actions) {
     window.addEventListener('pointerup', e => {
       cancel();
       if (e.pointerId === start.pointerId && !moved(e) && e.timeStamp - start.timeStamp >= 450) {
-        showActions(actions);
+        showActions(actions, paragraph.closest('dialog[open]') || document.body);
       }
     }, options);
   });
 }
-function showActions(actions) {
+function showActions(actions, host) {
   const panel = document.createElement('div');
   panel.popover = 'auto';
   panel.className = 'ls-touch-actions';
@@ -40,7 +40,7 @@ function showActions(actions) {
     panel.append(button);
   }
   panel.addEventListener('toggle', e => { if (e.newState === 'closed') panel.remove(); });
-  document.body.append(panel);
+  host.append(panel);
   panel.showPopover();
   // Preserve native selection handles when the OS selected a word.
   if (window.getSelection()?.isCollapsed) panel.firstElementChild.focus({preventScroll:true});

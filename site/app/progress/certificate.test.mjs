@@ -48,3 +48,9 @@ test('each written route requires both complete study and a passing simulation',
   for(const grade of [9,21,'10',null])assert.deepEqual(simulationRecords([{type:'eoppep',grade,date}],read),[]);
   assert.deepEqual(simulationRecords([{type:'practical',passed:true,date}],read),[]);
 });
+
+test('the printed text itself identifies study within the application',()=>{
+  for(const kind of ['level','final']){
+    assert.match(certificateText({kind,title:'Μάθημα',name:'Δοκιμή'}).line,/μόνο τη μελέτη στη Διασωστική Σπουδή/);
+  }
+});

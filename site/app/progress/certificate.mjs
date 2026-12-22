@@ -68,8 +68,8 @@ export function simulationRecords(history, readKey, now = Date.now()) {
 export function certificateText({ kind, title, name }) {
   const who = name && name.trim() ? name.trim() : 'Το όνομά σου';
   return kind === 'final'
-    ? { head: 'Βεβαίωση ολοκλήρωσης', who, line: 'ολοκλήρωσε το πρόγραμμα σπουδών και πέτυχε στην τελική εξέταση, με βάση επιτυχίας 70%.' }
-    : { head: 'Βεβαίωση επιπέδου', who, line: 'ολοκλήρωσε το επίπεδο «' + title + '» και πέτυχε στην εξέταση του επιπέδου, με βάση επιτυχίας 70%.' };
+    ? { head: 'Βεβαίωση ολοκλήρωσης', who, line: 'ολοκλήρωσε το Διεθνές πρότυπο και πέρασε την τελική εξέταση με βάση 70%. Η βεβαίωση αφορά μόνο τη μελέτη στη Διασωστική Σπουδή.' }
+    : { head: 'Βεβαίωση επιπέδου', who, line: 'ολοκλήρωσε το επίπεδο «' + title + '» και πέρασε την εξέταση με βάση 70%. Η βεβαίωση αφορά μόνο τη μελέτη στη Διασωστική Σπουδή.' };
 }
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -115,7 +115,9 @@ export async function mountCertificates(root, dataUrl) {
         t.head = 'Βεβαίωση μελέτης';
         t.line = 'ολοκλήρωσε τη μελέτη στην ενότητα «'+simulation.label+'» και πέρασε τη γραπτή προσομοίωση της εφαρμογής. Η βεβαίωση αφορά μόνο την εξάσκηση στη Διασωστική Σπουδή.';
       }
-      const date = sample ? 'Δείγμα' : simulation ? 'Επιτυχία στην προσομοίωση · '+simulation.date : completionDate(log,k);
+      const passedOn = simulation?.date || completionDate(log,k);
+      const eventLabel = simulation ? 'Επιτυχία στην προσομοίωση' : 'Επιτυχία στην εξέταση';
+      const date = sample ? 'Δείγμα' : passedOn ? eventLabel+' · '+passedOn : '';
       const sec = el('section', 'ct-item' + (k === 'final' ? ' is-final' : '')); sec.dataset.k = k;
       const cert = el('div', 'ct-cert'); cert.setAttribute('role', 'img'); cert.setAttribute('aria-label', [t.head,t.who,t.line,date].join(' · '));
       const img = el('img'); img.src = 'media/icon.svg'; img.alt = ''; img.className = 'ct-emblem';

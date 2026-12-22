@@ -1,21 +1,7 @@
 {
   "version": 1,
   "transitionDay": "2026-12-18",
-  "queue": [
-    {
-      "key": "weekly:2026-12-21:announcements:text:e3c711c1fa79",
-      "topic": "announcements",
-      "kind": "weekly",
-      "day": "2026-12-21",
-      "payload": {
-        "text": "🗓 Θέμα εβδομάδας: Αεραγωγός & Αναπνοή\n\nΑξιολόγηση και διαχείριση αεραγωγού, ανοιχτός και φραγμένος, βοηθήματα αεραγωγού, αναπνευστική ανεπάρκεια.\n\nΟι ερωτήσεις και οι συμβουλές αυτής της εβδομάδας περιστρέφονται γύρω από αυτό το θέμα.\n\n#νέα@ekab_spoudi",
-        "html": false,
-        "button": "Άνοιγμα της εφαρμογής",
-        "url": "https://6d9757cmp5-creator.github.io/diasostiki-spoudi/"
-      },
-      "enqueuedAt": "2026-12-21T18:09:53.266Z"
-    }
-  ],
+  "queue": [],
   "sent": [
     {
       "key": "enimerosi:ekab-be-safe-2026",
@@ -344,15 +330,15 @@
       "messageId": 227,
       "slotKey": "2026-12-21 20:30",
       "channelMessageId": 27
-    }
-  ],
-  "reservations": [
+    },
     {
       "key": "weekly:2026-12-21:announcements:text:e3c711c1fa79",
-      "slotKey": "2026-12-22 09:30",
-      "reservedAt": "2026-12-22T07:30:36.405Z",
-      "attemptId": "weekly:2026-12-21:announcements:text:e3c711c1fa79@2026-12-22 09:30"
+      "topic": "announcements",
+      "sentAt": "2026-12-22T07:30:38.736Z",
+      "messageId": 231,
+      "slotKey": "2026-12-22 09:30"
     }
   ],
+  "reservations": [],
   "dropped": []
 }

@@ -13,7 +13,7 @@ function sections(body){
  // The outline uses the lesson's own headings, so it matches what the user reads.
  const nodes=[...body.querySelectorAll('.lesson-more h3,.knowledge-check>summary,.atlas-chapter-practice>summary,.atlas-chapter-practice h3')];
  const seen=new Set();
- return nodes.map((node,i)=>({id:'s'+i,label:node.textContent.replace(/\s+/g,' ').trim(),node,aside:i===0?'video':'images',open:true})).filter(s=>s.label&&!seen.has(s.label)&&seen.add(s.label));
+ return nodes.map((node,i)=>({id:'s'+i,label:node.textContent.replace(/\s+/g,' ').trim(),node})).filter(s=>s.label&&!seen.has(s.label)&&seen.add(s.label));
 }
 function asideItems(body){
  return {video:body.querySelector('figure.b-lesson-video'),images:body.querySelector('aside.saek-study-images')};
@@ -48,7 +48,7 @@ function build(lesson){
  const ul=el('ul');
  for(const s of secs){
   const li=el('li');const b=el('button','',s.label);b.type='button';b.dataset.sec=s.id;
-  b.addEventListener('click',()=>{for(let d=s.node.closest('details');d;d=d.parentElement?.closest('details'))d.open=true;s.node.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});showAside(body,s.aside);mark(s.id)});
+  b.addEventListener('click',()=>{for(let d=s.node.closest('details');d;d=d.parentElement?.closest('details'))d.open=true;s.node.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});mark(s.id)});
   li.append(b);ul.append(li);s.btn=b;
  }
  outline.append(ul);
@@ -60,10 +60,12 @@ function build(lesson){
  only.addEventListener('click',()=>{const on=body.classList.toggle('ls-text-only');only.setAttribute('aria-pressed',String(on))});
  const io=new IntersectionObserver(entries=>{
   const vis=entries.filter(e=>e.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top)[0];
-  if(!vis)return;const s=secs.find(x=>x.node===vis.target);if(s){mark(s.id);showAside(body,s.aside)}
+  if(!vis)return;const s=secs.find(x=>x.node===vis.target);if(s)mark(s.id)
  },{rootMargin:'-20% 0px -55% 0px'});
  secs.forEach(s=>io.observe(s.node));
- mark(secs[0].id);showAside(body,secs[0].aside);
+ // The reviewed figures belong to the chapter's opening paragraph. Choose them when this
+ // chapter opens; headings inside optional explanations do not imply a different asset.
+ mark(secs[0].id);showAside(body,items.images?'images':'video');
 }
 function teardown(lesson){
  const body=lesson.querySelector(':scope>.body');if(!body)return;

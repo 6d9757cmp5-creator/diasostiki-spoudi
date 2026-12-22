@@ -9,6 +9,7 @@ const PHONE=matchMedia('(max-width:720px)');
 const file=location.pathname.split('/').pop();
 const isCourse=/^saek-course-\d\d\.html$/.test(file);
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const wideState=new WeakMap();
 
 function sections(body){
  // The outline uses the lesson's own headings, so it matches what the user reads.
@@ -17,7 +18,7 @@ function sections(body){
  return nodes.map((node,i)=>({id:'s'+i,label:node.textContent.replace(/\s+/g,' ').trim(),node})).filter(s=>s.label&&!seen.has(s.label)&&seen.add(s.label));
 }
 function asideItems(body){
- return {video:body.querySelector('figure.b-lesson-video'),images:body.querySelector('aside.saek-study-images')};
+ return {video:body.querySelector('figure.b-lesson-video'),images:body.querySelector('aside.saek-study-images'),exercise:body.querySelector(':scope>.ls-exercise-aside')};
 }
 function showAside(body,which){
  const items=asideItems(body);
@@ -38,9 +39,19 @@ function build(lesson){
  if(!body||body.classList.contains('ls-grid'))return;
  const secs=sections(body);
  const items=asideItems(body);
- if(!secs.length||!(items.video||items.images))return;
+ const exercise=body.querySelector(':scope>.b-group>.knowledge-check,:scope>.b-group>.atlas-chapter-practice');
+ if(!secs.length||!(items.video||items.images||exercise))return;
  body.classList.add('ls-grid');
  flag(lesson,true);
+ const state={};
+ if(exercise){
+  const trigger=el('button','ls-exercise-trigger','Αυτοέλεγχος');trigger.type='button';
+  const aside=el('aside','ls-exercise-aside');aside.id='ls-exercise-'+lesson.id;aside.setAttribute('aria-label','Άσκηση κεφαλαίου');
+  trigger.setAttribute('aria-controls',aside.id);exercise.before(trigger);
+  state.wasOpen=exercise.open;exercise.open=true;aside.append(el('h3','ls-exercise-title','Αυτοέλεγχος'),exercise);body.append(aside);
+  trigger.addEventListener('click',()=>{showAside(body,'exercise');exercise.open=true});
+  state.exercise=exercise;state.trigger=trigger;state.aside=aside;items.exercise=aside;
+ }
  const bar=el('div','ls-bar');
  const columns=el('button','ls-columns','Πλαϊνές στήλες');columns.type='button';columns.setAttribute('aria-pressed','true');
  const only=el('button','ls-textonly','Μόνο κείμενο');only.type='button';only.setAttribute('aria-pressed','false');
@@ -49,27 +60,34 @@ function build(lesson){
  const ul=el('ul');
  for(const s of secs){
   const li=el('li');const b=el('button','',s.label);b.type='button';b.dataset.sec=s.id;
-  b.addEventListener('click',()=>{for(let d=s.node.closest('details');d;d=d.parentElement?.closest('details'))d.open=true;s.node.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});mark(s.id)});
+  b.addEventListener('click',()=>{for(let d=s.node.closest('details');d;d=d.parentElement?.closest('details'))d.open=true;const target=state.exercise?.contains(s.node)?state.trigger:s.node;target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});if(target===state.trigger)showAside(body,'exercise');mark(s.id)});
   li.append(b);ul.append(li);s.btn=b;
  }
  outline.append(ul);
  const tabs=el('div','ls-aside-tabs');
- for(const [k,label] of [['video','Βίντεο'],['images','Εικόνες']]){if(!items[k])continue;const b=el('button','',label);b.type='button';b.dataset.which=k;b.addEventListener('click',()=>showAside(body,k));tabs.append(b)}
+ for(const [k,label] of [['video','Βίντεο'],['images','Εικόνες'],['exercise','Άσκηση']]){if(!items[k])continue;const b=el('button','',label);b.type='button';b.dataset.which=k;b.addEventListener('click',()=>showAside(body,k));tabs.append(b)}
  body.prepend(bar,outline,tabs);
  const mark=id=>secs.forEach(s=>s.btn.setAttribute('aria-current',String(s.id===id)));
  columns.addEventListener('click',()=>{const hidden=body.classList.toggle('ls-collapsed');columns.setAttribute('aria-pressed',String(!hidden))});
  only.addEventListener('click',()=>{const on=body.classList.toggle('ls-text-only');only.setAttribute('aria-pressed',String(on))});
  const io=new IntersectionObserver(entries=>{
   const vis=entries.filter(e=>e.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top)[0];
-  if(!vis)return;const s=secs.find(x=>x.node===vis.target);if(s)mark(s.id)
+  if(!vis)return;const s=secs.find(x=>(state.exercise?.contains(x.node)?state.trigger:x.node)===vis.target);if(s)mark(s.id)
  },{rootMargin:'-20% 0px -55% 0px'});
- secs.forEach(s=>io.observe(s.node));
+ secs.forEach(s=>io.observe(state.exercise?.contains(s.node)?state.trigger:s.node));
+ state.io=io;
+ if(state.trigger){
+  const update=()=>{if(!lesson.open||!body.isConnected||body.classList.contains('ls-collapsed')||body.classList.contains('ls-text-only'))return;const r=state.trigger.getBoundingClientRect();const atEnd=scrollY>=document.documentElement.scrollHeight-innerHeight-24;const near=(r.top<Math.min(280,innerHeight*.4)&&r.bottom>70)||(atEnd&&r.top<innerHeight-100);if(near)showAside(body,'exercise');else if(r.top>innerHeight+100&&state.aside.classList.contains('ls-aside-on'))showAside(body,items.images?'images':'video')};
+  state.onScroll=()=>requestAnimationFrame(update);addEventListener('scroll',state.onScroll,{passive:true});requestAnimationFrame(update);
+ }
+ wideState.set(body,state);
  // The reviewed figures belong to the chapter's opening paragraph. Choose them when this
  // chapter opens; headings inside optional explanations do not imply a different asset.
  mark(secs[0].id);showAside(body,items.images?'images':'video');
 }
 function teardown(lesson){
  const body=lesson.querySelector(':scope>.body');if(!body)return;
+ const state=wideState.get(body);if(state){state.io?.disconnect();if(state.onScroll)removeEventListener('scroll',state.onScroll);if(state.exercise){state.trigger.replaceWith(state.exercise);state.exercise.open=state.wasOpen;state.aside.remove()}wideState.delete(body)}
  flag(lesson,false);
  body.classList.remove('ls-grid','ls-collapsed','ls-text-only');
  body.querySelectorAll(':scope>.ls-bar,:scope>.ls-outline,:scope>.ls-aside-tabs').forEach(n=>n.remove());
@@ -81,7 +99,7 @@ function sync(){
   if(lesson.open&&WIDE.matches){
    // runtime scripts add the video and figures late: rebuild once if a part has appeared since
    const have=body?.querySelectorAll('.ls-aside-tabs button').length||0;
-   const now=(body?.querySelector('figure.b-lesson-video')?1:0)+(body?.querySelector('aside.saek-study-images')?1:0);
+   const now=(body?.querySelector('figure.b-lesson-video')?1:0)+(body?.querySelector('aside.saek-study-images')?1:0)+(body?.querySelector(':scope>.b-group>.knowledge-check,:scope>.ls-exercise-aside>.knowledge-check')?1:0);
    if(body?.classList.contains('ls-grid')&&now>have){const c=body.classList.contains('ls-collapsed'),o=body.classList.contains('ls-text-only');teardown(lesson);build(lesson);if(c){body.classList.add('ls-collapsed');body.querySelector('.ls-columns')?.setAttribute('aria-pressed','false')}if(o){body.classList.add('ls-text-only');body.querySelector('.ls-textonly')?.setAttribute('aria-pressed','true')}}
    else build(lesson);
   }else teardown(lesson);
@@ -127,7 +145,7 @@ function installMobileExercise(){
  addEventListener('popstate',()=>{if(active&&history.state?.__lessonExercise!==active.token)restore();if(pendingScroll!==null){const y=pendingScroll;pendingScroll=null;requestAnimationFrame(()=>scrollTo(0,y))}});
 }
 if(isCourse){
- const css=el('link');css.rel='stylesheet';css.href=new URL('../../styles/lesson-sync.css?v=12',import.meta.url).href;document.head.append(css);
+ const css=el('link');css.rel='stylesheet';css.href=new URL('../../styles/lesson-sync.css?v=13',import.meta.url).href;document.head.append(css);
  const run=()=>{sync();installMobileExercise();
   document.addEventListener('toggle',e=>{if(e.target.matches?.('details.reader-fold'))setTimeout(sync,60)},true);
   WIDE.addEventListener('change',sync);

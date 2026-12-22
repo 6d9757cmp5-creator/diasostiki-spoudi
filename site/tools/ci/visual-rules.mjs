@@ -28,7 +28,7 @@ const RULES = {
   E1: 'Κάρτες συμπαγείς #fff / #1c1c1e', E2: 'Χωρίς γυαλάδα, διαβαθμίσεις, λάμψη, θόλωμα σε κάρτες',
   Z1: 'Κύριο κουμπί απλό μπλε χωρίς λάμψη', Z3: 'Κουμπιά ≥ 44 px', H1: 'Χωρίς emoji', H2: 'Χωρίς ΚΕΦΑΛΑΙΑ', H3: 'Αντίθεση κειμένου ≥ 3:1',
   H4: 'Χωρίς παλιά πράσινα/navy επιφάνειες', H5: 'Μεγάλοι αριθμοί 26px και βοηθητικό κείμενο 13,5px', F1: 'Αρχική όλες οθόνες: τίποτα Ενημέρωσης/Ροής, χωρίς επιλογή ενότητας/μενού/στήλη/κάρτες/καιρό',
-  L1: 'Αυτοέλεγχος μαθήματος ορατός και πλήρης οθόνη με επιστροφή στο κινητό' };
+  L1: 'Αυτοέλεγχος μαθήματος στη δεξιά στήλη ή πλήρης οθόνη με επιστροφή στο κινητό' };
 
 function audit([scheme, phone]) {
   const out = {}; const bad = (r, e) => { (out[r] ||= []).push(typeof e === 'string' ? e : describe(e)); };
@@ -148,9 +148,9 @@ const runs = await Promise.all(combos.map(async ({ scheme, vp, phone }) => {
     const findings = await page.evaluate(audit, [scheme, phone]).catch(e => ({ ERR: [String(e).slice(0, 80)] }));
     if (p === 'saek-course-02.html' && !findings.ERR) {
       try {
-        const summary = page.locator('details.reader-fold[open] .knowledge-check > summary').first();
-        await summary.waitFor({ state: 'visible', timeout: 6000 });
         if (phone) {
+          const summary = page.locator('details.reader-fold[open] .knowledge-check > summary').first();
+          await summary.waitFor({ state: 'visible', timeout: 6000 });
           await summary.scrollIntoViewIfNeeded();
           const before = await page.evaluate(() => scrollY);
           await summary.dispatchEvent('click');
@@ -163,6 +163,15 @@ const runs = await Promise.all(combos.map(async ({ scheme, vp, phone }) => {
           await page.waitForTimeout(550);
           const after = await page.evaluate(() => ({ y: scrollY, restored: !!document.querySelector('details.reader-fold[open] .b-group .knowledge-check') }));
           if (!after.restored || Math.abs(after.y - before) > 8) (findings.L1 ||= []).push('το Πίσω δεν επέστρεψε στην ίδια θέση');
+        } else {
+          const aside = page.locator('details.reader-fold[open] .ls-exercise-aside').first();
+          await aside.waitFor({ state: 'attached', timeout: 6000 });
+          const initial = await aside.evaluate(e => ({ moved: !!e.querySelector(':scope>.knowledge-check'), imageFirst: !!e.parentElement.querySelector('.saek-study-images.ls-aside-on') }));
+          if (!initial.moved || !initial.imageFirst) (findings.L1 ||= []).push('η άσκηση δεν βρίσκεται δεξιά ή η εικόνα δεν εμφανίστηκε πρώτη');
+          await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+          await page.waitForTimeout(200);
+          if (!(await aside.evaluate(e => e.classList.contains('ls-aside-on') && getComputedStyle(e).display !== 'none')))
+            (findings.L1 ||= []).push('η άσκηση δεν εμφανίστηκε αυτόματα δεξιά στο τέλος της ανάγνωσης');
         }
       } catch (e) { (findings.L1 ||= []).push('ο αυτοέλεγχος δεν λειτούργησε: ' + String(e).slice(0, 80)); }
     }

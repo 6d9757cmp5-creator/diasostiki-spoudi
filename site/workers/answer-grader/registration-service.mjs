@@ -2,7 +2,6 @@ import { beginTelegramVerification, finishTelegramVerification } from './oidc-fl
 
 const enc = new TextEncoder();
 const PREFIX = 'ds-tgphone-';
-const CLIENT = '9189611721'; // Public identifier, not a credential.
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 async function phoneLabel(secret, id, phone) {
   if (!secret || !phone) return '';
@@ -23,7 +22,7 @@ export async function verifiedRegistrationStatus(user, secret) {
 // a change to the phone invalidates the proof even if the native verification flag has not updated.
 export function registrationService(env, request = fetch, clock = () => Date.now()/1000) {
   const { APPWRITE_API_KEY: apiKey, APPWRITE_PROJECT_ID: project, APPWRITE_ENDPOINT: endpoint, REGISTRATION_PROOF_SECRET: secret, TELEGRAM_LOGIN_CLIENT_SECRET: clientSecret } = env;
-  const clientId = env.TELEGRAM_LOGIN_CLIENT_ID || CLIENT;
+  const clientId = env.TELEGRAM_LOGIN_CLIENT_ID;
   async function aw(path, { jwt, method='GET', body }={}) {
     const headers={'X-Appwrite-Project':project,Accept:'application/json','Content-Type':'application/json'};
     if(jwt)headers['X-Appwrite-JWT']=jwt;else headers['X-Appwrite-Key']=apiKey;
@@ -46,7 +45,7 @@ export function registrationService(env, request = fetch, clock = () => Date.now
       await aw(path+'/email',{method:'PATCH',body:{email}});
       return status(await aw('/account',{jwt}));
     }
-    if(!clientSecret)throw problem('telegram_not_configured',503);
+    if(!clientId||!clientSecret)throw problem('telegram_not_configured',503);
     if(action==='start')return beginTelegramVerification({userId:user.$id,verifier:body.verifier,clientId,secret,now:clock()});
     if(action!=='finish')throw problem('not_found',404);
     const proof=await finishTelegramVerification({userId:user.$id,verifier:body.verifier,state:body.state,code:body.code,clientId,clientSecret,secret,request,now:clock()});

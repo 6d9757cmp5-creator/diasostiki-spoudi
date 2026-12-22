@@ -71,9 +71,9 @@
   }
   course.value=[...course.options].some(option=>option.value===before)?before:'all';
  }
- function filter(){
+ function filter({selected}={}){
   const q=norm(search.value.trim());
-  matched=entries.filter(entry=>
+  matched=selected?[selected]:entries.filter(entry=>
    (semester.value==='all'||entry.semester===semester.value)&&
    (course.value==='all'||String(entry.course)===course.value)&&
    (!q||entry.searchText.includes(q))
@@ -105,7 +105,12 @@
    if(!result.length||chapterCount!==247||data.courses.length!==20)
     throw new Error('Η αντιστοίχιση εικόνων/κεφαλαίων δεν είναι πλήρης.');
    courses=data.courses;entries=result;
-   updateCourses();filter();
+   updateCourses();
+   const params=new URLSearchParams(location.hash.slice(1));
+   const selected=entries.find(e=>String(e.course)===params.get('course') &&
+     String(e.chapter)===params.get('chapter') && e.assetId===params.get('asset'));
+   if(selected){course.value=String(selected.course);search.value=selected.asset.title}
+   filter({selected});
   }catch(error){
    grid.replaceChildren();more.hidden=true;
    status.textContent='Δεν κατέστη δυνατή η προβολή των εικόνων.';

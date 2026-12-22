@@ -47,9 +47,9 @@
   for(const id of Object.keys(series).sort()){if(semester.value!=='all'&&semester.value!==SEM(Number(id)))continue;course.append(new Option(id+' · '+series[id].title,id));}
   course.value=[...course.options].some(o=>o.value===before)?before:'all';
  }
- function filter(){
+ function filter({selected}={}){
   const q=norm(search.value.trim());
-  matched=entries.filter(e=>(semester.value==='all'||e.semester===semester.value)&&(course.value==='all'||e.id===course.value)&&(!q||e.searchText.includes(q)));
+  matched=selected?[selected]:entries.filter(e=>(semester.value==='all'||e.semester===semester.value)&&(course.value==='all'||e.id===course.value)&&(!q||e.searchText.includes(q)));
   grid.replaceChildren();loaded=0;appendMore();
  }
  semester.addEventListener('change',()=>{updateCourses();filter();});
@@ -57,5 +57,9 @@
  $('videoClose').addEventListener('click',close);dialog.addEventListener('close',stop);
  dialog.addEventListener('click',ev=>{if(ev.target===dialog)close();});
  if(!entries.length){status.textContent='Δεν φορτώθηκαν τα βίντεο.';return;}
- updateCourses();filter();
+ updateCourses();
+ const params=new URLSearchParams(location.hash.slice(1));
+ const selected=entries.find(e=>e.id===params.get('course') && String(e.chapter)===params.get('chapter'));
+ if(selected){course.value=selected.id;search.value=selected.intro?'Εισαγωγή':selected.title}
+ filter({selected});
 })();

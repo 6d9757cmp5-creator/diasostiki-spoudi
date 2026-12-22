@@ -6,7 +6,7 @@
 const fold = (t) => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 
-export function mountHub(root, { label, placeholder, kinds, items, emptyText = 'Δεν βρέθηκε τίποτα. Δοκίμασε άλλη λέξη ή διάλεξε «Όλα».' }) {
+export function mountHub(root, { label, placeholder, kinds, items, loadDetails, emptyText = 'Δεν βρέθηκε τίποτα. Δοκίμασε άλλη λέξη ή διάλεξε «Όλα».' }) {
   const input = el('input', { type: 'search', placeholder, autocomplete: 'off' });
   const chips = el('div', { className: 'lib-filters' });
   chips.setAttribute('role', 'group'); chips.setAttribute('aria-label', 'Είδος');
@@ -27,12 +27,37 @@ export function mountHub(root, { label, placeholder, kinds, items, emptyText = '
     if (i.external) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
     return a;
   };
-  function paint() {
+  let details = [], loading = false, partial = false;
+  const more = el('button', { type:'button', className:'b-btn', textContent:'Περισσότερα αποτελέσματα', hidden:false });
+
+  function paint(limit=20) {
     const needle = fold(input.value.trim());
-    const hits = items.filter((i) => (!kind || i.kind === kind) && (!needle || fold(`${i.name} ${i.note} ${i.kind}`).includes(needle)));
-    list.replaceChildren(...hits.map(row));
-    count.textContent = hits.length ? `${hits.length} αποτελέσματα` : emptyText;
+    const pool = needle ? items.concat(details) : items;
+    const hits = pool.filter(i => (!kind || i.kind === kind) &&
+      (!needle || fold([i.name,i.note,i.kind,i.caption].join(' ')).includes(needle)));
+    const visible = loadDetails ? hits.slice(0,limit) : hits;
+    list.replaceChildren(...visible.map(row));
+    if (visible.length < hits.length) root.append(more);
+    else more.remove();
+    more.onclick = () => {
+      paint(limit+20);
+      list.children[limit]?.focus();
+    };
+    const status = hits.length ? `${hits.length} αποτελέσματα` : emptyText;
+    count.textContent = needle && loading ? 'Αναζήτηση στο υλικό…' : status +
+      (needle && partial ? ' Δεν φορτώθηκε όλο το υλικό. Δοκίμασε ανανέωση.' : '');
+
   }
-  input.addEventListener('input', paint);
+  input.addEventListener('input', () => paint());
+  if (loadDetails) input.addEventListener('input', async () => {
+    loading=true;
+    paint();
+    try {
+      const result=await loadDetails();
+      details=result.items;
+      partial=result.partial;
+    } catch { partial=true; }
+    finally { loading=false; paint(); }
+  }, {once:true});
   paint();
 }

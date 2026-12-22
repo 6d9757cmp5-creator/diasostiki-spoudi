@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "checkedAt": "2026-12-22T16:39:57.583Z",
+  "checkedAt": "2026-12-22T16:41:54.698Z",
   "routeCounts": {
     "ok": 102,
     "error": 0,
@@ -8,7 +8,7 @@
   },
   "inventoryVerified": true,
   "grading": {
-    "checkedAt": "2026-12-22T16:09:53.056Z",
+    "checkedAt": "2026-12-22T16:40:50.184Z",
     "sections": {
       "saek": "available",
       "eoppep": "available",
@@ -51,7 +51,7 @@
     },
     "graderDeploy": {
       "conclusion": "failure",
-      "at": "2026-12-22T16:09:55.000Z"
+      "at": "2026-12-22T16:40:52.000Z"
     },
     "sourceScan": {
       "conclusion": "success",

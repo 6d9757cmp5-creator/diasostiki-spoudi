@@ -1,3 +1,5 @@
+import {applyLite,watchLite,setMotion} from './app/ui/lite-mode.mjs';
+applyLite();
 import {COMMUNITY_URL} from './services/community/telegram-link.mjs?v=1';
 import './app/ui/telegram-miniapp.js';
 import {BRAND, applyBranding} from './brand.mjs';
@@ -126,9 +128,9 @@ const relPath=()=>location.pathname.startsWith(ROOT.pathname)?location.pathname.
 
 export function shell(current,opts={}){
  applyBranding();
- import('./app/ui/back-layers.mjs?v=1').then(m=>m.watchLayers()).catch(()=>{});
+ import('./app/ui/back-layers.mjs?v=2').then(m=>m.watchLayers()).catch(()=>{});
  watchReturn();
- {const l=document.createElement('link');l.rel='stylesheet';l.href=at('styles/lite-mode.css?v=1');document.head.append(l);import('./app/ui/lite-mode.mjs').then(m=>m.watchLite()).catch(()=>{});}
+ {const l=document.createElement('link');l.rel='stylesheet';l.href=at('styles/lite-mode.css?v=2');document.head.append(l);watchLite();}
  {const l=document.createElement('link');l.rel='stylesheet';l.href=at('styles/offline-choice.css?v=2');document.head.append(l);import('./app/ui/offline-choice.mjs').then(m=>m.watchOffline()).catch(()=>{});}
  import('./app/ui/resume-place.mjs?v=2').then(m=>m.watchPlace()).catch(()=>{});
  if(/^(study|practice)\.html$/.test(location.pathname.split('/').pop()||''))import('./app/ui/section-start.mjs').then(m=>m.sectionStart(location.pathname.split('/').pop())).catch(()=>{});
@@ -216,7 +218,7 @@ export function shell(current,opts={}){
   // Older pages also follow the class their own stylesheets use for the dark theme.
   const swap=()=>{applyTheme(next);document.body.classList.toggle('dark-mode',next==='dark');paintTheme()};
   // The new theme spreads out from the button as a circle where the browser supports it.
-  if(!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches){swap();return}
+  if(!document.startViewTransition||document.documentElement.hasAttribute('data-lite')||matchMedia('(prefers-reduced-motion: reduce)').matches){swap();return}
   const r=tbtn.getBoundingClientRect(),root=document.documentElement.style;
   root.setProperty('--vx',r.left+r.width/2+'px');root.setProperty('--vy',r.top+r.height/2+'px');
   document.startViewTransition(swap);
@@ -233,7 +235,7 @@ export function shell(current,opts={}){
  const paintAa=()=>{const t=readText(),th=store.get('ekab.theme.v1'),mo=store.get('ekab.motion.v1');panel.querySelectorAll('[data-aa]').forEach(b=>{const on=b.dataset.aa==='motion'?(b.dataset.v==='auto'?mo!=='lite'&&mo!=='full':mo===b.dataset.v):b.dataset.aa==='size'?(b.dataset.v==='m'?!(t.size==='l'||t.size==='xl'):t.size===b.dataset.v):(b.dataset.v==='auto'?th!=='light'&&th!=='dark':th===b.dataset.v);b.setAttribute('aria-pressed',String(on))})};
  panel.addEventListener('click',e=>{const b=e.target.closest('[data-aa]');if(!b)return;
   if(b.dataset.aa==='size'){const t=readText();t.size=b.dataset.v;store.set('ekab.text.v1',JSON.stringify(t));applyText(t)}
-  else if(b.dataset.aa==='motion')import('./app/ui/lite-mode.mjs').then(m=>{m.setMotion(b.dataset.v);paintAa()}).catch(()=>{});
+  else if(b.dataset.aa==='motion'){setMotion(b.dataset.v);paintAa()}
   else{const v=b.dataset.v;store.set('ekab.theme.v1',v==='auto'?null:v);applyTheme(v);document.body.classList.toggle('dark-mode',currentTheme()==='dark');paintTheme()}
   paintAa()});
  const setAa=open=>{panel.hidden=!open;aa.setAttribute('aria-expanded',String(open));if(open){paintAa();panel.querySelector('[aria-pressed="true"]')?.focus()}};
@@ -290,7 +292,7 @@ function features(){
  add('app/study/study-scheduler.js');              // dated retrieval practice used by reminders and the plan
  add('app/study/study-resume.js?v=27.1.109');      // "continue where you left off" history
  add('services/recall/popup.mjs',true);  // review reminders from chapters already read
- add('updates.js?v=20261208-3');           // offline updates; loads the account and device sync
+ add('updates.js?v=20261222-1');           // offline updates; loads the account and device sync
 }
 
 /* SAEK lesson pages: one chapter at a time with its own video (EKAB_LESSON_VIDEOS) above the text.
@@ -434,7 +436,7 @@ function courseIntros(){
 function turnPage(btn,dir){
  if(!btn||btn.disabled||btn.hidden)return;
  const go=()=>{btn.dataset.bTurn='1';btn.click();delete btn.dataset.bTurn;scrollTo({top:0,behavior:'instant'})};
- if(!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches){go();return}
+ if(!document.startViewTransition||document.documentElement.hasAttribute('data-lite')||matchMedia('(prefers-reduced-motion: reduce)').matches){go();return}
  try{document.startViewTransition({update:go,types:[dir]})}catch(_){document.startViewTransition(go)}
 }
 function pagedReading(){

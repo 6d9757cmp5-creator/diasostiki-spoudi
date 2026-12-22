@@ -5,7 +5,9 @@
  */
 const click = (sel) => () => document.querySelector(sel)?.click();
 const LAYERS = [
-  { open: () => [...document.querySelectorAll('dialog[open]')].pop(), close: (d) => d.close() },
+  { open: () => 'showPopover' in HTMLElement.prototype && document.querySelector('.ls-touch-actions:popover-open'), close: (p) => p.hidePopover() },
+  // The lesson exercise already pushes its own entry. Only track the layers above it.
+  { open: () => [...document.querySelectorAll('dialog[open]:not(.ls-exercise-dialog)')].pop(), close: (d) => d.close() },
   // The full news route already has its own #enimerosi history entry. Pushing a
   // second one makes Close/Back return to the same hash and reopen the feed.
   { open: () => document.querySelector('.b-aa[aria-expanded="true"]'), close: click('.b-aa[aria-expanded="true"]') },
@@ -53,6 +55,9 @@ export function watchLayers() {
     e.preventDefault();
     pushed = false; pendingHref = u.href; ignore++;
     history.back();
+  }, true);
+  document.addEventListener('toggle', e => {
+    if (e.target.matches?.('.ls-touch-actions')) schedule();
   }, true);
   new MutationObserver(schedule).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['open', 'class', 'aria-expanded', 'data-open'] });
   schedule();

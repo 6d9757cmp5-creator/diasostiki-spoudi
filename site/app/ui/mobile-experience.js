@@ -22,6 +22,7 @@
   }
 
   function haptic(pattern = 10) {
+    if (document.documentElement.hasAttribute('data-lite') || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return false;
     if (typeof navigator.vibrate !== 'function') return false;
     try { return navigator.vibrate(pattern); } catch { return false; }
   }
@@ -138,7 +139,9 @@
     document.documentElement.dataset.lowData = lowDataEnabled() ? 'true' : 'false';
     if (lowDataEnabled()) setLowData(true);
     document.addEventListener('click', event => {
-      if (event.target.closest('[data-haptic]') || (navigator.maxTouchPoints > 0 && event.target.closest('button, a.btn'))) haptic();
+      if (!event.isTrusted || event.target.closest('[disabled],[aria-disabled="true"]')) return;
+      const touch = event.pointerType === 'touch' || event.sourceCapabilities?.firesTouchEvents;
+      if (event.target.closest('[data-haptic]') || (touch && event.target.closest('button,a[href],summary,[role="button"]'))) haptic();
     }, { passive: true });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && wakeLock && !wakeLock.released) void requestWakeLock(); });
     addEventListener('offline', () => showNetworkNotice(false));

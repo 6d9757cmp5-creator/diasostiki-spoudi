@@ -34,7 +34,7 @@ permalink: /pentalepto.html
    <div class="pl-opts" id="pl-opts"></div>
    <p class="pl-feedback" id="pl-feedback" role="status"></p>
    <p class="pl-why" id="pl-why" hidden><a id="pl-lesson" href="#">Δες το σημείο στο μάθημα</a></p>
-   <div class="pl-row"><button type="button" class="b-btn" id="pl-next" hidden>Επόμενη</button></div>
+   <div class="pl-row"><button type="button" class="b-btn" id="pl-next" hidden>Επόμενη</button><button type="button" class="btn compact ghost" id="pl-report" aria-label="Λάθος εδώ; Αναφορά για την τρέχουσα ερώτηση">Λάθος εδώ;</button></div>
   </section>
   <section id="pl-result" class="b-section" hidden>
    <h2 id="pl-score"></h2>
@@ -45,7 +45,7 @@ permalink: /pentalepto.html
  </div>
 </main>
 <script type="module">
-import {shell} from './shell.js?v=20261222-6';
+import {shell} from './shell.js?v=20261222-8';
 import {buildOptions} from './services/study-plan/placement.mjs?v=1';
 import {HISTORY_KEY,readChapterIds,pickFive,record} from './services/study-plan/pentalepto.mjs';
 shell();
@@ -71,6 +71,13 @@ function begin(fresh){
  if(!list.length){show('pl-empty');return}
  ask();
 }
+$('pl-report').addEventListener('click',async()=>{
+ const q=list[index];
+ try{
+  const {openReport}=await import('./services/report/report.mjs?v=4');
+  if(q && list[index]===q)openReport('',{question:q.id});
+ }catch{$('pl-report').textContent='Δεν φορτώθηκε. Δοκίμασε ξανά.'}
+});
 function ask(){
  const q=list[index];show('pl-question');saveLive(index);
  $('pl-count').textContent='Ερώτηση '+(index+1)+' από '+list.length;

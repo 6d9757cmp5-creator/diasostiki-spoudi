@@ -73,7 +73,7 @@ function build(lesson){
  const ul=el('ul');
  for(const s of secs){
   const li=el('li');const b=el('button','',s.label);b.type='button';b.dataset.sec=s.id;
-  b.addEventListener('click',()=>{for(let d=s.node.closest('details');d;d=d.parentElement?.closest('details'))d.open=true;const target=state.exercise?.contains(s.node)?state.trigger:s.node;target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});if(target===state.trigger)showAside(body,'exercise');mark(s.id)});
+  b.addEventListener('click',()=>{for(let d=s.node.closest('details');d;d=d.parentElement?.closest('details'))d.open=true;const target=state.exercise?.contains(s.node)?state.trigger:s.node;target.scrollIntoView({behavior:document.documentElement.hasAttribute('data-lite')||matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});if(target===state.trigger)showAside(body,'exercise');mark(s.id)});
   li.append(b);ul.append(li);s.btn=b;
  }
  outline.append(ul);

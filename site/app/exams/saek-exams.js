@@ -116,14 +116,47 @@ function manualReveal(){
  const step=current();if(!step||step.grade)return;
  step.revealed=true;save();renderQuestion();
 }
+// Immediate, batch and deferred answers share one review history.
+function rememberGrade(id,grade){
+ E.recordGrade(state.history,id,grade);
+ try{
+  const key='ekab.pentalepto.v1';
+  const history=JSON.parse(localStorage.getItem(key)||'{}')||{};
+  history[id]={at:Date.now(),ok:grade==='correct'};
+  localStorage.setItem(key,JSON.stringify(history));
+ }catch{ /* Exam history remains available when review storage is blocked. */ }
+}
+function graded(result){
+ return result?.ok&&['correct','partial','incorrect'].includes(result.verdict);
+}
+function applyBatch(job,results){
+ const run=state.runs.find(x=>x.examId===job.id);
+ for(const [i,result] of results.entries()){
+  const id=job.items[i]?.questionId;
+  if(!byId.has(id))continue;
+  const step=state.lastReview?.id===job.id&&state.lastReview.steps.find(x=>x.id===id);
+  if(step?.grade||step?.feedback?.verdict==='uncertain'||run?.processed?.includes(id))continue;
+  if(graded(result))rememberGrade(id,result.verdict);
+  if(step){
+   if(graded(result))step.grade=result.verdict;
+   step.feedback=result;step.method='service';step.revealed=true;
+  }
+  if(run){
+   (run.processed||=[]).push(id);
+   run.pending=Math.max(0,(run.pending||0)-1);
+   if(!graded(result))continue;
+   run[result.verdict]=(run[result.verdict]||0)+1;
+   run.answered=(run.answered||0)+1;
+   if(result.verdict!=='correct'&&!run.items?.includes(id))(run.items||=[]).push(id);
+  }
+ }
+}
 function recordGrade(grade,method,feedback=null){
  if(!['correct','partial','incorrect'].includes(grade)||method==='self')return;
  const step=current();if(!step||step.grade)return;
  step.grade=grade;step.method=method;step.revealed=true;
  if(feedback)step.feedback=feedback;
- E.recordGrade(state.history,step.id,grade);
- // R4-14: a question answered here also feeds «Πεντάλεπτο» — a wrong one comes back after a few days.
- try{const k='ekab.pentalepto.v1',h=JSON.parse(localStorage.getItem(k)||'{}')||{};h[step.id]={at:Date.now(),ok:grade==='correct'};localStorage.setItem(k,JSON.stringify(h))}catch{}
+ rememberGrade(step.id,grade);
  (window.__ekabLearnQ||=[]).push({e:'question_result',p:{q_id:String(step.id),verdict:grade,source:'saek_test'}});
  save();renderQuestion();
 }
@@ -171,7 +204,7 @@ function next(direction){
  if(nextIndex===a.steps.length&&!makeStep())return;
  a.index=nextIndex;save();renderQuestion();
 }
-// Written answers of the test are graded together when it ends (one request for the whole test).
+// Written answers of the test are graded together when it ends (up to twelve per request).
 async function gradeWrittenAtEnd(){
  const a=state.active,ai=window.EkabAIGrade;
  for(const st of a.steps)if(st.form!=='mcq'&&!st.grade&&!st.revealed)st.draft=(st===current()?$('examDraft').value:st.draft||'').trim();
@@ -179,9 +212,18 @@ async function gradeWrittenAtEnd(){
  if(!todo.length||!ai?.evaluateBatch)return {queued:0};
  requestPending=true;$('examFinish').disabled=true;$('examFinish').textContent='Αξιολόγηση απαντήσεων…';
  try{
-  const results=await ai.evaluateBatch(todo.map(st=>({section:'saek',questionId:st.id,answer:st.draft})));
-  let busy=[];
-  results.forEach((r,i)=>{const st=todo[i];if(r&&r.ok&&['correct','partial','incorrect'].includes(r.verdict)){st.grade=r.verdict;st.method='service';st.revealed=true;st.feedback=r;E.recordGrade(state.history,st.id,r.verdict)}else if(r&&r.code==='all_ai_limits')busy.push(st)});
+  const {evaluateSaek}=await import('../grading/saek-batch.mjs');
+  const results=await evaluateSaek(ai,todo.map(st=>({section:'saek',questionId:st.id,answer:st.draft})));
+  const busy=[];
+  todo.forEach((st,i)=>{
+   const r=results[i];
+   if(graded(r)){
+    st.grade=r.verdict;st.method='service';st.revealed=true;st.feedback=r;
+    rememberGrade(st.id,r.verdict);
+   }else if(r?.ok&&r.verdict==='uncertain'){
+    st.feedback=r;st.method='service';st.revealed=true;
+   }else busy.push(st);
+  });
   if(busy.length){ai.queue.add({id:a.id,section:'saek',items:busy.map(st=>({section:'saek',questionId:st.id,answer:st.draft}))});return {queued:busy.length}}
   return {queued:0};
  }catch(err){
@@ -190,14 +232,26 @@ async function gradeWrittenAtEnd(){
  }finally{requestPending=false;$('examFinish').disabled=false;$('examFinish').textContent='Ολοκλήρωση';}
 }
 // Answers left in the queue are graded as soon as an AI is free (on the next visit of this page).
+let draining=false;
 async function drainQueue(){
- const ai=window.EkabAIGrade;if(!ai?.queue||!ai.evaluateBatch)return;
- for(const job of ai.queue.all().filter(j=>j.section==='saek')){
-  try{const results=await ai.evaluateBatch(job.items);let all=true;
-   results.forEach((r,i)=>{if(r&&r.ok&&['correct','partial','incorrect'].includes(r.verdict)){E.recordGrade(state.history,job.items[i].questionId,r.verdict);const lr=state.lastReview?.id===job.id&&state.lastReview.steps.find(x=>x.id===job.items[i].questionId);if(lr){lr.grade=r.verdict;lr.feedback=r;lr.method='service'}const run=state.runs.find(x=>x.examId===job.id);if(run){run[r.verdict]=(run[r.verdict]||0)+1;run.answered=(run.answered||0)+1;run.pending=Math.max(0,(run.pending||0)-1)}}else all=false});
-   if(all){ai.queue.remove(job.id);save();updateSetup();const n=$('examStorageStatus');if(n)n.textContent='Αξιολογήθηκαν οι απαντήσεις που περίμεναν στην ουρά.'}
-  }catch{break}
- }
+ const ai=window.EkabAIGrade;
+ if(draining||!ai?.queue||!ai.evaluateBatch)return;
+ draining=true;
+ try{
+  for(const job of ai.queue.all().filter(j=>j.section==='saek')){
+   const {evaluateSaek,splitBatch}=await import('../grading/saek-batch.mjs');
+   const batch=splitBatch(job,await evaluateSaek(ai,job.items));
+   if(!ai.queue.all().some(item=>item.id===job.id))continue;
+   if(!batch.items.length)continue;
+   applyBatch({...job,items:batch.items},batch.results);
+   if(batch.pending.length)ai.queue.add({...job,items:batch.pending});
+   else ai.queue.remove(job.id);
+   save();updateSetup();
+   const n=$('examStorageStatus');
+   if(n)n.textContent=batch.pending.length?'Μερικές απαντήσεις περιμένουν ακόμη.':'Ο έλεγχος των απαντήσεων ολοκληρώθηκε.';
+  }
+ }catch{ /* The pending job remains for a later connection. */ }
+ finally{draining=false}
 }
 // After the test: every question with what you answered, the right answer and the explanation (AI feedback
 // for written answers); questions still waiting for AI say so.
@@ -209,7 +263,7 @@ function reviewList(a){
   const sum=document.createElement('summary');
   const t=document.createElement('span');t.className='exam-review-q';t.textContent=(i+1)+'. '+q.question;
   const v=document.createElement('span');v.className='exam-review-v';
-  v.textContent=st.grade?VERDICT[st.grade]:(st.form!=='mcq'&&(st.draft||'').trim().length>=3&&!st.revealed)?'Σε αναμονή':st.revealed?'Αυτοαξιολόγηση':'Χωρίς απάντηση';
+  v.textContent=st.feedback?.verdict==='uncertain'?'Χωρίς βαθμό':st.grade?VERDICT[st.grade]:(st.form!=='mcq'&&(st.draft||'').trim().length>=3&&!st.revealed)?'Σε αναμονή':st.revealed?'Αυτοαξιολόγηση':'Χωρίς απάντηση';
   sum.append(t,v);d.append(sum);
   const body=document.createElement('div');body.className='exam-review-body';
   const line=(label,text)=>{if(!text)return;const p=document.createElement('p');const b=document.createElement('strong');b.textContent=label+': ';p.append(b,document.createTextNode(text));body.append(p)};
@@ -222,13 +276,20 @@ function reviewList(a){
   d.append(body);host.append(d)});
 }
 // Results graded from another page (the bell's background grading) are applied here.
-function applyDone(){
+async function applyDone(){
  let done={};try{done=JSON.parse(localStorage.getItem('ekab.ai.done.v1')||'{}')||{}}catch{}
  let changed=false;
  for(const [id,job] of Object.entries(done)){if(job.section!=='saek')continue;
-  job.results.forEach((r,i)=>{if(!r?.ok)return;const qid=job.items[i].questionId;E.recordGrade(state.history,qid,r.verdict);
-   const lr=state.lastReview?.id===id&&state.lastReview.steps.find(x=>x.id===qid);if(lr){lr.grade=r.verdict;lr.feedback=r;lr.method='service'}
-   const run=state.runs.find(x=>x.examId===id);if(run){run[r.verdict]=(run[r.verdict]||0)+1;run.answered=(run.answered||0)+1;run.pending=Math.max(0,(run.pending||0)-1)}});
+  const {splitBatch}=await import('../grading/saek-batch.mjs');
+  const batch=splitBatch(job,job.results);
+  applyBatch({id,items:batch.items},batch.results);
+  if(batch.pending.length){
+   const queue=window.EkabAIGrade?.queue;
+   if(!queue)continue;
+   const pending=queue.all().find(j=>j.id===id)?.items||[];
+   const items=[...new Map([...pending,...batch.pending].map(x=>[x.questionId,x])).values()];
+   queue.add({id,section:'saek',items});
+  }
   delete done[id];changed=true}
  if(changed){try{localStorage.setItem('ekab.ai.done.v1',JSON.stringify(done))}catch{}save();updateSetup()}
 }
@@ -306,7 +367,7 @@ async function init(){
   const navType=performance.getEntriesByType?.('navigation')?.[0]?.type;
   if((navType==='reload'||navType==='back_forward')&&validSession()&&Date.now()-(state.active.startedAt||0)<12*36e5){openView('examLive');renderQuestion()}
   setTimeout(drainQueue,1500);addEventListener('online',drainQueue);
-  applyDone();
+  await applyDone();
   if(new URLSearchParams(location.search).get('review')==='last'&&state.lastReview){reviewList(state.lastReview);$('examResultsStats').replaceChildren();openView('examResults')}
  }catch(error){
   $('examPoolInfo').textContent='Η τράπεζα εξετάσεων δεν φορτώθηκε. Δοκίμασε ενημέρωση εφαρμογής ή έλεγχο σύνδεσης.';

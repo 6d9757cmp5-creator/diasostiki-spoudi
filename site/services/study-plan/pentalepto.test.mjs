@@ -32,3 +32,13 @@ test('a wrong answer from today waits a few days', () => {
   assert.equal(pickFive(bank, read, h, { now: 2000 })[0].id, 'saek-01-2');
   assert.equal(pickFive(bank, read, h, { now: 1000 + 2 * 864e5 })[0].id, 'saek-01-1');
 });
+
+test('a recent mistake stays out even if fewer than five are available', () => {
+  const h = record({}, bank[0].id, false, 1000);
+  assert.deepEqual(pickFive(bank, new Set([bank[0].id]), h, {now:2000}), []);
+});
+test('a graded mistake becomes due without requiring a separate read flag', () => {
+  const h = record({}, bank[0].id, false, 1000);
+  assert.deepEqual(pickFive(bank, new Set(), h, {now:1000+2*864e5}), [bank[0]]);
+  assert.deepEqual(pickFive(bank, new Set(), record(h, bank[0].id, true)), []);
+});

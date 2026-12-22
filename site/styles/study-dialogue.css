@@ -22,3 +22,9 @@ html[data-page-family] main.reader-main .reader-fold .study-dialogue button.stud
 .study-meaning>div{border-inline-start:3px solid #678dc3;padding-inline-start:12px}
 .study-meaning>div+div{border-color:#8970b4}
 .study-dialogue :is(summary,button):focus-visible{outline:2px solid currentColor;outline-offset:2px}
+
+.study-terms{margin:12px 0 20px;line-height:1.45;overflow-wrap:anywhere}
+.study-terms>div{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.study-terms dt{font-weight:600}
+.study-terms dd{margin:0}
+.ls-text-only .study-terms{display:none}

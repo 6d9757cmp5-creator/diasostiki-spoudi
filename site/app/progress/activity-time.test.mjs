@@ -1,0 +1,68 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+
+const source = readFileSync(new URL('./activity-time.js', import.meta.url), 'utf8');
+
+function clock(page) {
+  let now = 0, tick;
+  const events = {};
+  const elements = {};
+  const storage = new Map([['ekab.sync.device.v1', 'a'.repeat(32)]]);
+  const addEventListener = (name, fn) => { events[name] = fn; };
+  const window = { addEventListener, dispatchEvent() {} };
+  const document = { addEventListener, visibilityState: 'visible', hasFocus: () => true,
+    getElementById: id => elements[id] };
+  runInNewContext(source, {
+    window, document, Event, location: { pathname: page },
+    localStorage: { getItem: k => storage.get(k), setItem: (k,v) => storage.set(k,v) },
+    performance: { now: () => now }, Date: { now: () => now },
+    setInterval(fn) { tick = fn; },
+  });
+  return { elements, document, events,
+    advance(ms) { now += ms; tick(); },
+    seconds() {
+      events.pagehide();
+      return Number([...storage].find(([k]) => k.startsWith('ekab.activity.'))?.[1] || 0);
+    }
+  };
+}
+
+test('SAEK counts the live exam only, excluding setup, results, sleep, and hidden windows', () => {
+  const c = clock('saek-exams.html');
+  c.elements.examLive = { hidden: true };
+  c.advance(5000);
+  assert.equal(c.seconds(), 0);
+  c.elements.examLive.hidden = false;
+  c.advance(5000);
+  c.advance(60000);
+  c.document.visibilityState = 'hidden';
+  c.advance(5000);
+  c.document.visibilityState = 'visible';
+  c.elements.examLive.hidden = true;
+  c.advance(5000);
+  assert.equal(c.seconds(), 5);
+});
+
+test('EOPPEP requires both the exam and a visible question', () => {
+  const c = clock('theory.html');
+  const view = hidden => ({ classList: { contains: () => hidden } });
+  c.elements.examView = view(false);
+  c.elements.study = view(true);
+  c.advance(5000);
+  c.elements.study = view(false);
+  c.advance(5000);
+  c.elements.examView = view(true);
+  c.advance(5000);
+  assert.equal(c.seconds(), 5);
+});
+
+test('idle intervals do not accrue time, and input resumes the clock', () => {
+  const c = clock('saek-course-10.html');
+  for (let i=0; i<60; i++) c.advance(5000);
+  assert.equal(c.seconds(), 120);
+  c.events.keydown();
+  c.advance(5000);
+  assert.equal(c.seconds(), 125);
+});

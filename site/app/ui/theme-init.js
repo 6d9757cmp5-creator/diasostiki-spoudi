@@ -96,7 +96,7 @@ function ekabAt(p){return new URL(p,EKAB_BASE).href;}
 /* Anonymous presence heartbeat for the home "Βάρδια τώρα" strip, from every page. */
 (function(){if(document.querySelector('script[src*="app/radio/shift-presence.js"]'))return;const s=document.createElement('script');s.src=new URL('app/radio/shift-presence.js?v=20261204-1',document.currentScript?.src||location.href).href;s.defer=true;document.head.appendChild(s)})();
 
-/* Study days for the "Συνέπεια μελέτης" widget: the date only (YYYY-MM-DD), on this device, when a study or practice page is opened. */
+/* Study days for the "Συνέπεια μελέτης" widget: the date only (YYYY-MM-DD), on this device, after an explicit study action or five active minutes. */
 (function(){try{const file=location.pathname.split('/').pop()||'';if(!/^(saek-course-\d\d|saek-exams|theory|eoppep|practical_exam|written_exam|exam_focus|supplementary_practice|seminar-prep|farmaka|protocols|profession-law|mentor-[a-z-]+)\.html$/.test(file))return;
 /* A day counts as studied only after real study: marking a chapter/question/topic as read, answering a test
    question, or 5 minutes of reading with the page in front (opening a page alone does not count). */
@@ -104,7 +104,28 @@ const key='ekab.study.days.v1',dayOf=d=>d.getFullYear()+'-'+String(d.getMonth()+
 const mark=()=>{try{const day=dayOf(new Date());let days=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(days))days=[];if(days[days.length-1]!==day){days=days.filter(x=>x!==day);days.push(day);localStorage.setItem(key,JSON.stringify(days.slice(-120)))}}catch(_){}};
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button,label,a');if(!t)return;
  if(t.matches('.read-button,#catalogReaderMarkRead,#seminarMarkStudied,#reveal,#ai-grade,.atlas-practice-btn,#next')||t.closest('[class*="option"],[class*="choice"],.seminar-mcq-option'))mark()},true);
-let active=0,last=Date.now();const tick=()=>{const now=Date.now();if(document.visibilityState==='visible'&&document.hasFocus())active+=now-last;last=now;if(active>=300000){mark();clearInterval(iv)}};const iv=setInterval(tick,15000);
+let active=0,last=Date.now(),interaction=last;
+const events=new AbortController();
+const options={passive:true,signal:events.signal};
+function resetClock(){last=Date.now()}
+function interact(){
+ const now=Date.now();
+ if(now-interaction>120000)last=now;
+ interaction=now;
+}
+for(const event of ['pointerdown','keydown','touchstart','scroll'])document.addEventListener(event,interact,options);
+document.addEventListener('visibilitychange',resetClock,options);
+window.addEventListener('blur',resetClock,options);
+window.addEventListener('focus',resetClock,options);
+const timedExam=file==='saek-exams.html'||file==='theory.html';
+const iv=setInterval(()=>{
+ const now=Date.now(),elapsed=now-last;last=now;
+ if(elapsed<=0||elapsed>16000||now-interaction>120000)return;
+ if(document.visibilityState!=='visible'||!document.hasFocus())return;
+ if(timedExam&&!window.EkabActivityTimer?.scope())return;
+ active+=elapsed;
+ if(active>=300000){mark();clearInterval(iv);events.abort()}
+},15000);
 }catch(_){}})();
 
 /* Pages already moved to the new shell: top bar, side menu, tab bar and look from shell.js, everything else unchanged. */

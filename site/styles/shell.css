@@ -1365,7 +1365,13 @@ html .b-tools .b-icon[hidden]{display:none}
 .b-modes>.b-feature{margin:0}
 @media (max-width:720px){.b-modes{grid-template-columns:minmax(0,1fr)}}
 
-.b-five{margin-top:12px}
+.b-five{margin-top:12px;padding:20px;border-radius:18px;gap:14px}
+.b-five-count{flex:none;color:var(--link);font-size:24px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.b-five .b-continue-txt{gap:4px}
+.b-five .b-continue-txt b{font-size:16px;white-space:normal}
+.b-five .b-continue-txt span{font-size:13.5px}
+.b-five:hover{border-color:var(--accent)}
+@media (max-width:720px){.b-five{padding:16px}}
 
 /* R4-62: στο κινητό το Telegram μπαίνει στο μενού με το όνομά του· στη μεγάλη οθόνη μένει το εικονίδιο πάνω και δεν διπλασιάζεται. */
 html .b-side-sub .b-side-tg{display:none}

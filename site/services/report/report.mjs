@@ -7,11 +7,11 @@ export async function postReport(body){
  if(!r.ok)throw new Error(data.error||'');
  return data;
 }
-// The question in view, if the page shows one (exam/reader pages mark it with data-question-id or ?question=).
+// Only a rendered question from the bank identifies the report. List rows and
+// the initial URL can both refer to a different question after navigation.
 function questionInView(){
- const q=new URLSearchParams(location.search).get('question');if(q)return q;
- const marked=[...document.querySelectorAll('[data-question-id]')].find(n=>{const r=n.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight});
- return marked?.dataset.questionId||'';
+ const active=[...document.querySelectorAll('[data-report-question]')].find(n=>n.getClientRects().length);
+ return active?.dataset.reportQuestion||'';
 }
 // The page's own title: the first visible heading outside the top bar, else the <title> without the app name.
 function pageTitle(){
@@ -38,14 +38,17 @@ export function openReport(where='',point={}){
    if(!category){msg.textContent='Επίλεξε κατηγορία.';return}
    send.disabled=true;msg.textContent='Αποστολή…';
    try{
-    await postReport({category,page:location.pathname,lesson:Number(d.dataset.lesson)||undefined,paragraph:Number(d.dataset.paragraph)||undefined,question:questionInView()});
+    await postReport({category,page:location.pathname,lesson:Number(d.dataset.lesson)||undefined,paragraph:Number(d.dataset.paragraph)||undefined,question:d.dataset.question});
     msg.textContent='Ευχαριστούμε. Η αναφορά στάλθηκε.';d.querySelector('#reportCategory').value='';
     setTimeout(()=>d.close(),1400);
    }catch(err){msg.textContent=err.message||'Δεν στάλθηκε. Δοκίμασε ξανά σε λίγο.'}
    finally{send.disabled=false}
   });
  }
- const q=questionInView();
+ const id=point.question||questionInView();
+ const q=/^EOP-[AB]-[0-9]{3}$/.test(id)?id:'';
+ d.dataset.question=q;
+ d.querySelector('#reportCategory').value=point.question&&q?'answer':'';
  d.dataset.where=where;
  d.dataset.lesson=point.lesson||location.hash.match(/^#lesson-(\d+)$/)?.[1]||'';
  d.dataset.paragraph=point.paragraph||'';

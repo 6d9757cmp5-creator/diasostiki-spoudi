@@ -35,7 +35,7 @@ function decorate(lesson) {
     b.className = 'ls-report';
     b.textContent = 'Λάθος εδώ;';
     b.setAttribute('aria-label', 'Λάθος εδώ; Αναφορά λάθους σε αυτό το σημείο');
-    b.addEventListener('click', () => import('../../services/report/report.mjs').then((r) => r.openReport(where())).catch(() => {}));
+    b.addEventListener('click', () => import('../../services/report/report.mjs').then((r) => r.openReport(where(), {lesson:Number(lessonNo?.[1]),paragraph:i+1})).catch(() => {}));
     tools.append(b);
     p.after(tools);
   });

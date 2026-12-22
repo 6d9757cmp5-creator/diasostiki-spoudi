@@ -13,7 +13,6 @@ function decorate(lesson) {
   const title = clean(`Κεφάλαιο ${index} ${name}`).slice(0, 80);
   const paragraphs = [...lesson.querySelectorAll('.reader-paragraph, .lesson-more>p, .check-question')];
   const m = /saek-course-(\d\d)\.html/.exec(location.pathname), lessonNo = /lesson-(\d+)/.exec(lesson.id);
-  const noted = new Set();
   const badges = [];
   paragraphs.forEach((p, i) => {
     const tools = document.createElement('div');
@@ -22,10 +21,15 @@ function decorate(lesson) {
     if (m && lessonNo) {
       const n = document.createElement('button');
       n.type = 'button'; n.className = 'ls-note'; n.textContent = 'Σημείωση';
-            const paint = (on) => { n.classList.toggle('has-note', on); n.textContent = on ? 'Η σημείωσή μου ✓' : 'Σημείωση'; n.setAttribute('aria-label', n.textContent + ' · για αυτή την παράγραφο'); };
+      const paint = (on, marked = false) => {
+        p.classList.toggle('ls-marked', marked);
+        n.classList.toggle('has-note', on);
+        n.textContent = marked ? 'Επισήμανση ✓' : on ? 'Η σημείωσή μου ✓' : 'Σημείωση';
+        n.setAttribute('aria-label', n.textContent + ' · σημείωση και επισήμανση παραγράφου');
+      };
       paint(false);
       badges.push([i + 1, paint]);
-      n.addEventListener('click', () => import('./lesson-notes.mjs').then((mod) => mod.openNote({
+      n.addEventListener('click', () => import('./lesson-notes.mjs?v=2').then((mod) => mod.openNote({
         course: m[1], lesson: lessonNo[1], para: i + 1, chapter: title, snippet: clean(p.textContent), onChange: paint
       })).catch(() => {}));
       tools.append(n);
@@ -39,7 +43,7 @@ function decorate(lesson) {
     tools.append(b);
     p.after(tools);
   });
-  if (m && lessonNo) import('./lesson-notes.mjs').then((mod) => mod.notedParagraphs(m[1], lessonNo[1], paragraphs.length)).then((set) => badges.forEach(([n, paint]) => paint(set.has(n)))).catch(() => {});
+  if (m && lessonNo) import('./lesson-notes.mjs?v=2').then((mod) => mod.notedParagraphs(m[1], lessonNo[1], paragraphs.map(p => p.textContent))).then((set) => badges.forEach(([n, paint]) => paint(set.has(n), set.get(n)))).catch(() => {});
 }
 const lessons = () => document.querySelectorAll('details.reader-fold[id^="lesson-"]');
 document.addEventListener('toggle', (e) => { if (e.target.matches?.('details.reader-fold[id^="lesson-"]') && e.target.open) decorate(e.target); }, true);

@@ -23,6 +23,9 @@ function closeTop() {
 }
 function sync() {
   queued = false;
+  // A note or report may finish loading before the previous menu's back()
+  // has arrived. Wait for popstate before pushing a new entry.
+  if (ignore) return;
   const open = anyOpen();
   if (open && !pushed) { history.pushState({ ekabLayer: 1 }, ''); pushed = true; }
   else if (!open && pushed) { pushed = false; if (history.state?.ekabLayer) { ignore++; history.back(); } }
@@ -36,7 +39,7 @@ export function watchLayers() {
   if (history.state?.ekabLayer) history.replaceState(null, '');
   addEventListener('pageshow', (e) => { if (e.persisted && history.state?.ekabLayer) history.replaceState(null, ''); });
   addEventListener('popstate', () => {
-    if (ignore) { ignore--; if (pendingHref && !ignore) { const h = pendingHref; pendingHref = ''; location.assign(h); } return; }
+    if (ignore) { ignore--; if (pendingHref && !ignore) { const h = pendingHref; pendingHref = ''; location.assign(h); } else if (!ignore) schedule(); return; }
     if (pushed) {
       pushed = false;
       closeTop();

@@ -83,7 +83,7 @@ const currentTheme=()=>document.documentElement.dataset.theme||(matchMedia('(pre
 
 /* An existing page inside the new shell: its own scripts and features stay; theme-init.js already loads the shared ones. */
 export function legacy(current){
- document.documentElement.classList.add('b-legacy');
+
  shell(current,{legacy:true});
  cleanPage(); // tidy (info into ⓘ, notes to the foot) before the page is shown, so nothing moves after
  lessonReader();
@@ -590,7 +590,7 @@ document.addEventListener('click',()=>setTimeout(markTitle,60),true);
 /* No emoji in the app's text (rule 9): older pages put emoji before labels; remove them as the page renders. */
 {
  const EMO=/(?:\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}])(?:️|‍(?:\p{Extended_Pictographic}))*\s?/gu;
- const strip=root=>{if(!document.documentElement.classList.contains('b-legacy'))return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+ const strip=root=>{if(!document.documentElement.hasAttribute('data-page-family'))return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
   while((n=w.nextNode())){const p=n.parentElement;if(!p||p.closest('.b-info,script,style,textarea,input,.b-viewer'))continue;
    if(EMO.test(n.textContent)){EMO.lastIndex=0;n.textContent=n.textContent.replace(EMO,'')}EMO.lastIndex=0}};
  const run=()=>{const m=document.querySelector('main');if(m)strip(m)};

@@ -45,10 +45,10 @@ html main :is(.lb-list,.lb-glist)>li{max-width:none!important}
  :root:not([data-theme="light"]) .lb-btn2{background:rgba(118,118,128,.24);color:#4da3ff}
 }
 /* Legacy page styles turn every button into a card; these keep their own look. */
-html.b-legacy main :is(.lb-btn,.lb-link){box-shadow:none!important;margin:0!important;width:auto!important}
-html.b-legacy main .lb-btn{min-height:44px!important;padding:0 18px!important;border:0!important;border-radius:10px!important;background:#0071e3!important;color:#fff!important}
-html.b-legacy main .lb-btn2{background:rgba(118,118,128,.12)!important;color:#0066cc!important}
-html.b-legacy main .lb-link{padding:0!important;border:0!important;background:none!important;color:#0066cc!important}
+html[data-page-family] main :is(.lb-btn,.lb-link){box-shadow:none!important;margin:0!important;width:auto!important}
+html[data-page-family] main .lb-btn{min-height:44px!important;padding:0 18px!important;border:0!important;border-radius:10px!important;background:#0071e3!important;color:#fff!important}
+html[data-page-family] main .lb-btn2{background:rgba(118,118,128,.12)!important;color:#0066cc!important}
+html[data-page-family] main .lb-link{padding:0!important;border:0!important;background:none!important;color:#0066cc!important}
 :root[data-theme="dark"] main .lb-btn{background:#0071e3!important}
 :root[data-theme="dark"] main .lb-btn2{background:rgba(118,118,128,.24)!important;color:#4da3ff!important}
 :root[data-theme="dark"] main .lb-link{color:#0a84ff!important}

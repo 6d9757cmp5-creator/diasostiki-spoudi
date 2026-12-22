@@ -12,6 +12,7 @@ import {readFileSync,existsSync} from 'node:fs';
 import {createSign} from 'node:crypto';
 import {assetInputUrl} from '../ci/asset-layout.mjs';
 import {aggregateUsage,usageMarkdown,usageMetrics} from './usage.mjs';
+import {reportPage} from '../../services/report/report-fields.mjs';
 import {REPORT_REPO,postToReports} from '../../workers/answer-grader/src/report-repo.mjs';
 
 export const DIMENSIONS=[['q_id','Ερώτηση'],['verdict','Αποτέλεσμα'],['source','Πηγή'],['exam_type','Τύπος εξέτασης'],
@@ -71,7 +72,28 @@ const pct=x=>Math.round(x*100)+'%';
 const SOURCE={exam_sim:'Προσομοίωση',eoppep_theory:'Θεωρία ΕΟΠΠΕΠ',saek_test:'Τεστ ΣΑΕΚ'};
 const REASON={exam:'εξέταση κοντά','due-cards':'κάρτες για επανάληψη','due-review':'επανάληψη ΕΟΠΠΕΠ','historical-errors':'επαναλαμβανόμενα λάθη',resume:'συνέχεια μαθήματος'};
 
-export function markdown({from,to,hard,exams,pages,home,labs,lessons,usage},texts=new Map()){
+const count=n=>Number.isSafeInteger(n)&&n>=5;
+const range=(n,min,max)=>typeof n==='number'&&Number.isFinite(n)&&n>=min&&n<=max;
+const knownCourse=new Set(Array.from({length:20},(_,i)=>String(i+1).padStart(2,'0')));
+const normalizeCourse=v=>typeof v==='string'&&/^(?:0?[1-9]|1\d|20)$/.test(v)&&knownCourse.has(v.padStart(2,'0'))?v.padStart(2,'0'):null;
+const labsAllowed=new Set(['mentor-airway.html','mentor-auscultation.html','mentor-equipment.html','mentor-ecg.html','mentor-handover.html','mentor-lab.html','mentor-vitals.html']);
+export function safeWeeklyData(data,texts){
+ const hard=data.hard.filter(x=>texts.has(x.q)&&Object.hasOwn(SOURCE,x.source)&&count(x.n)&&range(x.rate,0,1));
+ const exams=data.exams.filter(x=>['eoppep','saek'].includes(x.type)&&count(x.n)&&range(x.avg,0,20)&&range(x.pass,0,1));
+ const pages=data.pages.map(p=>({...p,path:reportPage(p.path)})).filter(p=>p.path&&p.views>=10&&count(p.views)&&range(p.secs,0,86400));
+ const home=data.home.filter(x=>Object.hasOwn(REASON,x.reason)&&count(x.n));
+ const lessons=data.lessons.map(l=>({...l,course:normalizeCourse(l.course)})).filter(l=>l.course&&count(l.n));
+ const labGroups=new Map();
+ for(const l of data.labs){
+  if(typeof l.lab!=='string'||!Number.isSafeInteger(l.n)||l.n<1||!range(l.avg,0,100))continue;
+  const page=reportPage(l.lab.split('#')[0]);if(!labsAllowed.has(page))continue;
+  const item=labGroups.get(page)||{lab:page,n:0,total:0};item.n+=l.n;item.total+=l.n*l.avg;labGroups.set(page,item);
+ }
+ const labs=[...labGroups.values()].filter(l=>count(l.n)).map(l=>({lab:l.lab,n:l.n,avg:l.total/l.n}));
+ return {...data,hard,exams,pages,home,lessons,labs};
+}
+export function markdown(data,texts=new Map()){
+ const {from,to,hard,exams,pages,home,labs,lessons,usage}=safeWeeklyData(data,texts);
  const out=[`Περίοδος ${from} έως ${to}. Ανώνυμα, μόνο από όσους δέχτηκαν τα στατιστικά.`,''];
  out.push(...usageMarkdown(usage));
  out.push('## Οι πιο δύσκολες ερωτήσεις','',hard.length?'| Λάθος | Απαντήσεις | Πού | Ερώτηση |\n|---|---|---|---|\n'+hard.map(h=>`| ${pct(h.rate)} | ${h.n} | ${reportField(Object.hasOwn(SOURCE,h.source)?SOURCE[h.source]:h.source)} | ${reportField(texts.get(h.q)||h.q)} (\`${reportField(h.q)}\`) |`).join('\n'):'Λίγα δεδομένα ακόμη (χρειάζονται τουλάχιστον 5 απαντήσεις ανά ερώτηση).','');
@@ -103,13 +125,14 @@ async function main(){
   run({metrics:usageMetrics}).then(aggregateUsage)
  ]);
  const day=d=>d.toISOString().slice(0,10),now=new Date();
- const data={from:day(new Date(now-7*864e5)),to:day(new Date(now-864e5)),hard:hardest(q),usage,
+ const texts=questionText();
+ const data={from:day(new Date(now-7*864e5)),to:day(new Date(now-864e5)),hard:hardest(q.filter(r=>texts.has(r.d[0])&&Object.hasOwn(SOURCE,r.d[2])&&['correct','incorrect','partial','unanswered','uncertain'].includes(r.d[1])&&Number.isSafeInteger(r.m[0])&&r.m[0]>=0)),usage,
   exams:ex.map(r=>({type:r.d[0],n:r.m[0],avg:r.m[0]?r.m[1]/r.m[0]:0,pass:r.m[0]?r.m[2]/r.m[0]:0})),
   pages:pg.filter(r=>r.m[0]>=10).map(r=>({path:r.d[0],views:r.m[0],secs:r.m[1]/r.m[0]})).sort((a,b)=>a.secs-b.secs).slice(0,10),
   home:hm.map(r=>({reason:r.d[0],n:r.m[0]})).sort((a,b)=>b.n-a.n),
   labs:lb.filter(r=>r.m[0]>=3).map(r=>({lab:r.d[0],n:r.m[0],avg:r.m[1]/r.m[0]})).sort((a,b)=>a.avg-b.avg).slice(0,10),
   lessons:ls.map(r=>({course:r.d[0],n:r.m[0]})).sort((a,b)=>b.n-a.n)};
- const text=markdown(data,questionText());
+ const text=markdown(data,texts);
  if(dry){process.stdout.write(text+'\n');return}
  if(!gh)throw new Error('Missing private report configuration');
  if(!/^[a-z0-9][a-z0-9-]*\/[a-z0-9_.-]+$/i.test(repo))throw new Error('Invalid reports repository');

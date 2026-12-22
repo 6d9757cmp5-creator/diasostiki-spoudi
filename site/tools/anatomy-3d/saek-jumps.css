@@ -13,6 +13,7 @@ html[data-theme="dark"] .saek-anatomy-jump{background:linear-gradient(110deg,#1f
 html[data-theme="dark"] .saek-anatomy-jump-text small{color:#b9d5c1}
 html[data-theme="dark"] .saek-anatomy-jump-actions .nih3d-research-reference a{color:#8ac8ff!important}
 html[data-theme="dark"] .saek-anatomy-jump-actions .nih3d-research-reference small{color:#b9d5c1!important}
+@media(prefers-color-scheme:dark){html:not([data-theme="light"]) .saek-anatomy-jump-actions .nih3d-research-reference a{color:#8ac8ff!important}html:not([data-theme="light"]) .saek-anatomy-jump-actions .nih3d-research-reference small{color:#b9d5c1!important}}
 html[data-theme="dark"] .saek-anatomy-link{border-color:#7dbf8f;background:#255b34}
 @media(max-width:620px){.saek-anatomy-jump{padding:11px;gap:9px}.saek-anatomy-jump-actions{width:100%}.saek-anatomy-link{flex:1 1 130px}}
 @media(prefers-reduced-motion:reduce){.saek-anatomy-link{transition:none}}

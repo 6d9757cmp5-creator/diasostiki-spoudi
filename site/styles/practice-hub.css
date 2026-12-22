@@ -1,0 +1,8 @@
+/* Four study routes stay visible; their panels and links retain the existing behavior. */
+.p-routes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:1000px;margin:0 0 24px}
+.p-routes [role=tab]{min-width:0;min-height:64px;padding:12px 16px;border:1px solid var(--line);border-radius:var(--radius-in);background:var(--raise);color:var(--ink);font:inherit;font-size:16px;font-weight:600;text-align:left;cursor:pointer;transition:transform .15s ease-out,border-color .15s ease-out}
+.p-routes [role=tab][aria-selected=true]{border-color:var(--accent);color:var(--accent)}
+.p-routes [role=tab]:active{transform:scale(.97)}
+.p-routes [role=tab]:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+main .b-modes .b-feature b{font-size:16px}
+@media(max-width:720px){.p-routes{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.p-routes [role=tab]{min-height:64px;padding:12px}}

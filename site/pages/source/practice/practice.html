@@ -13,6 +13,7 @@ permalink: /practice.html
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="styles/shell.css?v=71">
+<link rel="stylesheet" href="styles/practice-hub.css?v=1">
 <style>@media (min-width:901px){.radio-icon-sprite{display:none}.b-main{min-height:0;padding-bottom:24px}}</style>
 </head>
 <body>
@@ -21,7 +22,7 @@ permalink: /practice.html
   <h1>Εξάσκηση</h1>
   <p class="b-lead">Τεστ, ασκήσεις και δεξιότητες.</p>
 
-  <div class="b-seg" role="tablist" aria-label="Ενότητες εξάσκησης">
+  <div class="p-routes" role="tablist" aria-label="Διαδρομές εξάσκησης">
    <button type="button" role="tab" id="tab-saek" aria-controls="saek" aria-selected="true">ΣΑΕΚ</button>
    <button type="button" role="tab" id="tab-eoppep" aria-controls="eoppep" aria-selected="false">ΕΟΠΠΕΠ</button>
    <button type="button" role="tab" id="tab-seminars" aria-controls="seminars" aria-selected="false">Σεμινάρια</button>
@@ -74,7 +75,7 @@ const show=(id,push)=>{
 };
 const asked=new URLSearchParams(location.search).get('type')||location.hash.slice(1);
 show(TABS.includes(asked)?asked:TABS.includes(store.get('ekab.practice.tab'))?store.get('ekab.practice.tab'):'saek');
-const seg=document.querySelector('.b-seg');
+const seg=document.querySelector('.p-routes');
 seg.addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(b)show(b.id.slice(4),true)});
 seg.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const i=TABS.indexOf(document.activeElement.id.slice(4)),n=TABS[(i+(e.key==='ArrowRight'?1:-1)+TABS.length)%TABS.length];show(n,true);document.getElementById('tab-'+n).focus()});
 

@@ -1,0 +1,23 @@
+.learning-record{box-sizing:border-box;width:min(760px,96vw);max-width:96vw;max-height:92dvh;overflow:auto;background:var(--raise);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:0 clamp(12px,3vw,30px) 28px;font-size:16px;line-height:1.5}
+.learning-record::backdrop{background:rgba(0,0,0,.52)}
+.learning-record h2{margin:8px 0;font-size:26px}
+.learning-record h3{margin:24px 0 8px;font-size:19px}
+.learning-record table{width:100%;border-collapse:collapse;font-size:15px;table-layout:fixed}
+.learning-record th,.learning-record td{text-align:left;padding:9px 5px;border-bottom:1px solid var(--line);overflow-wrap:anywhere;vertical-align:top}
+.learning-record th{background:var(--surface)}
+.learning-record tr>:last-child{text-align:right;width:25%}
+.learning-record table:first-of-type tr>:first-child{width:16%}
+.record-actions{position:sticky;top:0;display:flex;justify-content:space-between;gap:8px;background:var(--raise);padding:12px 0}
+.record-actions button{min-height:44px}
+.record-actions button:last-child{background:var(--surface);color:var(--ink)}
+.record-print{display:none}
+@media print{
+ html:has(article.record-print),body:has(>article.record-print){height:auto!important;overflow:visible!important;margin:0!important;padding:0!important;background:white!important}
+ body:has(>.record-print)>:not(.record-print),.learning-record .record-actions{display:none!important}
+ article.record-print{position:static!important;display:block!important;overflow:visible!important;max-height:none!important;height:auto!important;max-width:none!important;width:100%!important;padding:0!important;margin:0!important;border:none!important;background:white!important;color:black!important;font:10pt/1.35 system-ui}
+ .learning-record::backdrop{display:none;background:transparent}
+ .learning-record table{font-size:10pt}
+ .learning-record h3,.learning-record thead{break-after:avoid}
+ .learning-record tr{break-inside:avoid}
+ .learning-record td,.learning-record th{padding:5px;border-bottom:1px solid #bbb;background:white;color:black}
+}

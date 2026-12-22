@@ -362,7 +362,10 @@ export function photoViewer(items,start=0){
   const cap=d.querySelector('.bv-caption');cap.textContent=it.caption;if(it.link){const a=document.createElement('a');a.href=it.link.href;a.textContent=it.link.text;cap.append(cap.textContent?' · ':'',a)}
   d.querySelector('.bv-prev').hidden=d.querySelector('.bv-next').hidden=items.length<2;
  };
- const close=()=>{vid.pause();d.close();d.remove()};
+ const close=()=>d.close();
+ // Browser Back closes the native dialog directly, bypassing the toolbar.
+ d.addEventListener('close',()=>{vid.pause();d.remove();window.removeEventListener('pagehide',close)},{once:true});
+ window.addEventListener('pagehide',close,{once:true});
  d.querySelector('.bv-close').onclick=close;
  d.querySelector('.bv-prev').onclick=()=>go(i-1);
  d.querySelector('.bv-next').onclick=()=>go(i+1);

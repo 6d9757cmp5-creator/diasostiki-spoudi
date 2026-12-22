@@ -31,37 +31,79 @@ export const ENTRIES=Object.freeze([
   img:'lower-respiratory-anatomy-el.svg',alt:'Κατώτερο αναπνευστικό με ελληνικές ετικέτες.'}
 ]);
 export const SIDE_NOTE='Αριστερά και δεξιά αναφέρονται στο σώμα του ασθενούς. Όταν τον βλέπεις από μπροστά, η αριστερή πλευρά του είναι στα δεξιά σου.';
+const forms={
+ heart:['καρδιάς'],femur:['μηριαία','μηριαίου'],scapula:['ωμοπλάτες','ωμοπλάτης'],
+ kidney:['νεφρά','νεφροί','νεφρού','νεφρών','νεφρό','kidneys'],liver:['ήπατος','συκωτιού'],
+ spleen:['σπλήνα'],stomach:['στομάχου'],lungs:['πνεύμονας','πνεύμονα','πνευμόνων','πνευμόνι','πνευμόνια','lung']
+};
 const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLocaleLowerCase('el').replace(/ς/g,'σ');
 export function search(query,list=ENTRIES){
  const q=norm(query).trim();
- return q?list.filter(e=>norm(e.name+' '+e.latin+' '+e.system).includes(q)):list.slice();
+ return q?list.filter(e=>[e.name,e.latin,e.system,...(forms[e.id]||[])].some(label=>norm(label).includes(q))):list.slice();
 }
+export const resultCount=n=>n===1?'1 αποτέλεσμα':n?n+' αποτελέσματα':'Δεν βρέθηκε αποτέλεσμα. Δοκίμασε άλλη λέξη.';
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
-/** Builds the fallback inside `host` (idempotent) and returns its section. */
-export function showFallback(host){
- let section=host.querySelector('#anatomy-fallback');
- if(section){section.hidden=false;return section}
- section=el('section','anatomy-fallback');section.id='anatomy-fallback';section.setAttribute('aria-labelledby','anatomy-fallback-h');
- section.style.cssText='margin:16px 0;padding:16px;border-radius:16px;background:var(--surface,#f5f5f7);color:var(--ink,#1d1d1f)';
- const h=el('h2','','Εναλλακτική προβολή: κείμενο και εικόνες 2D');h.id='anatomy-fallback-h';
- const note=el('p','small',SIDE_NOTE);
- const label=el('label','','Αναζήτηση οστού ή οργάνου');label.htmlFor='anatomy-fallback-q';label.style.display='block';
- const input=el('input');input.id='anatomy-fallback-q';input.type='search';input.placeholder='π.χ. καρδιά, μηριαίο, ωμοπλάτη, νεφρός';input.autocomplete='off';input.style.cssText='width:100%;box-sizing:border-box;min-height:44px;margin:6px 0 12px';
- const count=el('p','small');count.setAttribute('role','status');count.setAttribute('aria-live','polite');
- const list=el('ul');list.style.cssText='list-style:none;margin:0;padding:0;display:grid;gap:12px';
+function enlarge(entry){
+ const d=el('dialog','atlas-plate');
+ d.setAttribute('aria-label',entry.name);
+ const close=el('button','','Κλείσιμο'),zoom=el('button','','Μεγέθυνση');
+ close.type=zoom.type='button';
+ const frame=el('div','plate-scroll'),image=el('img');
+ image.alt=entry.alt;image.src=IMG+entry.img;
+ frame.tabIndex=0;
+ frame.append(image);
+ const tools=el('div','plate-controls');tools.append(el('strong','',entry.name),zoom,close);
+ d.append(tools,frame);
+ close.onclick=()=>d.close();
+ zoom.onclick=()=>{
+  const large=frame.classList.toggle('zoomed');
+  zoom.textContent=large?'Προσαρμογή':'Μεγέθυνση';
+  frame.scrollTo(0,0);
+ };
+ d.onclose=()=>d.remove();
+ document.body.append(d);d.showModal();
+}
+export function showFallback(host,lite=false){
+ const existing=host.querySelector('#anatomy-fallback');
+ if(existing)return existing;
+ const section=el('section','anatomy-fallback');section.id='anatomy-fallback';section.setAttribute('aria-labelledby','anatomy-fallback-h');
+ const h=el('h2','', 'Ανατομία σε εικόνες');h.id='anatomy-fallback-h';
+ const intro=el('div','atlas-intro');
+ const retry=el('button','',lite?'Δοκίμασε το 3D':'Νέα προσπάθεια για 3D');retry.type='button';
+ retry.onclick=()=>{
+  if(lite){try{localStorage.setItem('ekab.motion.v1','full')}catch{retry.textContent='Δεν αποθηκεύτηκε η επιλογή';return}}
+  location.reload();
+ };
+ intro.append(el('span','',lite?'Ελαφριά προβολή 2D':'Το 3D δεν φορτώθηκε.'),retry);
+ const label=el('label','','Αναζήτηση οστού ή οργάνου');label.htmlFor='anatomy-fallback-q';
+ const input=el('input');input.id=label.htmlFor;input.type='search';input.placeholder='π.χ. καρδιά, νεφρά';input.autocomplete='off';
+ const count=el('p','atlas-count');count.setAttribute('role','status');
+ const list=el('ul','atlas-results');
+ const key=new URLSearchParams(location.search).get('focus');
+ const focus=key&&ENTRIES.find(e=>e.id===key||(forms[e.id]||[]).includes(key));
+ if(focus)input.value=focus.name;
  const paint=()=>{
   const found=search(input.value);list.replaceChildren();
-  count.textContent=found.length?found.length+' αποτελέσματα':'Δεν βρέθηκε τίποτα. Δοκίμασε άλλη λέξη.';
-  for(const e of found){
-   const li=el('li');li.style.cssText='display:grid;gap:6px;padding:12px;border-radius:12px;background:var(--raise,#fff)';
-   const title=el('h3','',e.name+(e.sides?' (δεξιό και αριστερό)':''));title.style.margin='0';
-   const meta=el('p','small muted',e.system);meta.style.margin='0';
-   const where=el('p','',e.where);where.style.margin='0';
-   const img=el('img');img.src=IMG+e.img;img.alt=e.alt;img.loading='lazy';img.style.cssText='max-width:100%;max-height:260px;object-fit:contain';
-   li.append(title,meta,where,img);list.append(li);
+  count.textContent=resultCount(found.length);
+  for(const entry of found){
+   const li=el('li');
+   const title=el('h3','',entry.name);
+   const img=el('img');img.src=IMG+entry.img;img.alt=entry.alt;img.loading='lazy';
+   const open=el('button','atlas-open');open.type='button';open.setAttribute('aria-label','Μεγέθυνση εικόνας · '+entry.name);
+   open.append(img,el('span','','Μεγέθυνση εικόνας'));open.onclick=()=>enlarge(entry);
+   li.append(el('small','',entry.system),title,el('p','',entry.where),open);list.append(li);
   }
  };
  input.addEventListener('input',paint);paint();
- section.append(h,note,label,input,count,list);host.append(section);
+ section.append(h,intro);
+ if(key&&!focus)section.append(el('p','atlas-side','Η συγκεκριμένη δομή δεν υπάρχει στην προβολή 2D. Παρακάτω θα βρεις τις διαθέσιμες εικόνες.'));
+ section.append(label,input,count,el('p','atlas-side',SIDE_NOTE),list);
+ const workspace=host.querySelector(':scope>.workspace');
+ if(workspace){
+  const sources=workspace.querySelector('.notice');
+  if(sources)section.append(sources);
+  workspace.before(section);
+  workspace.hidden=true;
+ }else host.append(section);
  return section;
 }

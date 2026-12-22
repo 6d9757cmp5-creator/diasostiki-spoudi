@@ -1,0 +1,30 @@
+#base-anatomy>.workspace[hidden]{display:none!important}
+#anatomy-fallback{max-width:980px;margin:12px auto 80px;color:var(--ink,#1d1d1f);padding-inline:6px}
+#anatomy-fallback h2{margin-bottom:0}
+#anatomy-fallback .atlas-intro,.atlas-plate .plate-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between}
+#anatomy-fallback .atlas-intro{font-size:14px;margin-bottom:12px}
+#anatomy-fallback button,dialog.atlas-plate button{min-height:44px;background:transparent!important;color:var(--link,#0066cc)!important;border:0!important;box-shadow:none!important;font:inherit;cursor:pointer;padding:0 4px;text-decoration:underline;text-underline-offset:4px}
+#anatomy-fallback label{display:block;font-weight:600}
+#anatomy-fallback input{width:100%;margin-top:5px;min-height:46px;box-sizing:border-box;font-size:16px}
+#anatomy-fallback .atlas-count{margin:8px 0;font-size:14px}
+#anatomy-fallback .atlas-side{font-size:14px;line-height:1.55;border-inline-start:3px solid var(--link,#0066cc);padding-inline-start:12px}
+#anatomy-fallback .atlas-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:18px 30px;padding:0;margin:20px 0;list-style:none}
+#anatomy-fallback li{display:flex;flex-direction:column;border-top:1px solid var(--line,#ccc);padding-top:14px;min-width:0}
+#anatomy-fallback li h3{margin:4px 0 6px;font-size:20px}
+#anatomy-fallback li p{margin:0 0 14px;line-height:1.55}
+#anatomy-fallback .atlas-open{display:grid;gap:8px;margin-top:auto;padding:0 0 8px;cursor:zoom-in;width:100%;font-size:14px}
+#anatomy-fallback .atlas-open img{display:block;box-sizing:border-box;width:100%;height:clamp(230px,34vh,360px);object-fit:contain;background:white;padding:8px;border-radius:12px}
+dialog.atlas-plate{width:min(96vw,1200px);max-width:96vw;height:92dvh;max-height:92dvh;padding:0 10px 10px;box-sizing:border-box;background:var(--raise,#fff);color:var(--ink,#1d1d1f);border:0;border-radius:14px;margin:auto}
+dialog.atlas-plate[open]{display:flex;flex-direction:column}
+dialog.atlas-plate::backdrop{background:rgba(0,0,0,.68)}
+dialog.atlas-plate .plate-scroll{overflow:auto;min-height:0;flex:1;background:#fff;overscroll-behavior:contain}
+dialog.atlas-plate img{width:100%;height:100%;object-fit:contain;display:block}
+dialog.atlas-plate .zoomed img{width:max(170%,1000px);height:auto;max-height:none;max-width:none}
+
+#anatomy-fallback .atlas-results,#anatomy-fallback .atlas-results li{width:100%;max-width:none!important;box-sizing:border-box}
+#anatomy-fallback #anatomy-fallback-q{padding-inline:14px!important}
+@media(min-width:1000px){
+ #anatomy-fallback .atlas-results li:only-child{display:grid;grid-template-columns:2fr 3fr;grid-template-rows:auto auto 1fr;column-gap:28px;align-items:start}
+ #anatomy-fallback li:only-child .atlas-open{grid-column:2;grid-row:1/4;margin:0}
+ #anatomy-fallback li:only-child .atlas-open img{height:min(440px,52vh)}
+}

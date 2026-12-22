@@ -27,7 +27,8 @@ const RULES = {
   D1: 'Φόντο σελίδας #f5f5f7 / #000', D2: 'Ένας τίτλος h1, χωρίς ετικέτα από πάνω', D3: 'Όχι μακριά παράγραφος κάτω από τον τίτλο',
   E1: 'Κάρτες συμπαγείς #fff / #1c1c1e', E2: 'Χωρίς γυαλάδα, διαβαθμίσεις, λάμψη, θόλωμα σε κάρτες',
   Z1: 'Κύριο κουμπί απλό μπλε χωρίς λάμψη', Z3: 'Κουμπιά ≥ 44 px', H1: 'Χωρίς emoji', H2: 'Χωρίς ΚΕΦΑΛΑΙΑ', H3: 'Αντίθεση κειμένου ≥ 3:1',
-  H4: 'Χωρίς παλιά πράσινα/navy επιφάνειες', H5: 'Μεγάλοι αριθμοί 26px και βοηθητικό κείμενο 13,5px', F1: 'Αρχική όλες οθόνες: τίποτα Ενημέρωσης/Ροής, χωρίς επιλογή ενότητας/μενού/στήλη/κάρτες/καιρό' };
+  H4: 'Χωρίς παλιά πράσινα/navy επιφάνειες', H5: 'Μεγάλοι αριθμοί 26px και βοηθητικό κείμενο 13,5px', F1: 'Αρχική όλες οθόνες: τίποτα Ενημέρωσης/Ροής, χωρίς επιλογή ενότητας/μενού/στήλη/κάρτες/καιρό',
+  L1: 'Αυτοέλεγχος μαθήματος ορατός και πλήρης οθόνη με επιστροφή στο κινητό' };
 
 function audit([scheme, phone]) {
   const out = {}; const bad = (r, e) => { (out[r] ||= []).push(typeof e === 'string' ? e : describe(e)); };
@@ -145,6 +146,26 @@ const runs = await Promise.all(combos.map(async ({ scheme, vp, phone }) => {
     // The title is built by script after load; on a busy runner it can take longer than the fixed wait.
     await page.waitForSelector('.b-page-title', { state: 'visible', timeout: 6000 }).catch(() => {});
     const findings = await page.evaluate(audit, [scheme, phone]).catch(e => ({ ERR: [String(e).slice(0, 80)] }));
+    if (p === 'saek-course-02.html' && !findings.ERR) {
+      try {
+        const summary = page.locator('details.reader-fold[open] .knowledge-check > summary').first();
+        await summary.waitFor({ state: 'visible', timeout: 6000 });
+        if (phone) {
+          await summary.scrollIntoViewIfNeeded();
+          const before = await page.evaluate(() => scrollY);
+          await summary.dispatchEvent('click');
+          const full = await page.locator('dialog.ls-exercise-dialog[open]').evaluate(d => {
+            const r = d.getBoundingClientRect(); return r.width >= innerWidth - 1 && r.height >= innerHeight - 1;
+          });
+          if (!full) (findings.L1 ||= []).push('η άσκηση δεν γέμισε την οθόνη');
+          await page.goBack({ waitUntil: 'domcontentloaded' });
+          await page.locator('dialog.ls-exercise-dialog[open]').waitFor({ state: 'detached', timeout: 6000 });
+          await page.waitForTimeout(550);
+          const after = await page.evaluate(() => ({ y: scrollY, restored: !!document.querySelector('details.reader-fold[open] .b-group .knowledge-check') }));
+          if (!after.restored || Math.abs(after.y - before) > 8) (findings.L1 ||= []).push('το Πίσω δεν επέστρεψε στην ίδια θέση');
+        }
+      } catch (e) { (findings.L1 ||= []).push('ο αυτοέλεγχος δεν λειτούργησε: ' + String(e).slice(0, 80)); }
+    }
     if (p === 'index.html' && !findings.ERR) {
       try {
         await page.locator('.b-search-btn').click();

@@ -56,3 +56,21 @@ html.b-legacy[data-text="xl"] body main.reader-main .reader-fold .reader-paragra
 .ls-news a{color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .ls-review{margin:0 0 10px;font-size:14px;line-height:1.4;color:var(--muted)}
 .ls-grid>.ls-review{grid-column:2}
+/* The chapter recall disclaimer stays neutral and readable in automatic dark mode too. */
+html.b-legacy main.reader-main .atlas-practice-disclaimer{color:var(--muted)!important}
+
+/* A chapter exercise uses the full phone screen and returns to the reading position. */
+@media (max-width:720px){
+ .ls-exercise-dialog{position:fixed;inset:0;box-sizing:border-box;width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;padding:16px 16px calc(24px + env(safe-area-inset-bottom));border:0;border-radius:0!important;box-shadow:none!important;background:var(--bg);color:var(--ink);overflow:auto}
+ .ls-exercise-dialog::backdrop{background:rgba(0,0,0,.45)}
+ .ls-exercise-head{display:flex;align-items:center;gap:12px;margin:0 0 24px}
+ .ls-exercise-head h2{margin:0;font-size:22px;line-height:1.2}
+ .ls-exercise-back{min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--raise);color:var(--link);font:inherit;cursor:pointer}
+ .ls-modal-exercise{display:block!important;box-sizing:border-box;width:100%;margin:0!important;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--raise);color:var(--ink)}
+ .ls-modal-exercise>summary{display:none!important}
+ .ls-modal-exercise textarea{box-sizing:border-box;width:100%;max-width:100%}
+ html.b-legacy .ls-exercise-dialog .ls-modal-exercise details{background:var(--surface)!important;color:var(--ink)!important}
+ html.b-legacy .ls-exercise-dialog .ls-modal-exercise details>summary{color:var(--ink)!important}
+ html.b-legacy .ls-exercise-dialog :is(.atlas-practice-reference,.atlas-practice-disclaimer){color:var(--ink)!important}
+ html.b-legacy .ls-exercise-dialog .atlas-practice-reference{background:var(--surface)!important}
+}

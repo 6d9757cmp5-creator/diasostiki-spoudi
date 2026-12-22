@@ -5,6 +5,7 @@
  * Applies to every chapter of every SAEK course page, after the first page (course 02, chapter 7) was checked against the sample.
  */
 const WIDE=matchMedia('(min-width:1200px)');
+const PHONE=matchMedia('(max-width:720px)');
 const file=location.pathname.split('/').pop();
 const isCourse=/^saek-course-\d\d\.html$/.test(file);
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
@@ -86,9 +87,48 @@ function sync(){
   }else teardown(lesson);
  }
 }
+function installMobileExercise(){
+ const chapters=document.querySelector('.reader-chapters');if(!chapters)return;
+ let active=null,pendingScroll=null,savedRestoration=null;
+ const restore=()=>{
+  if(!active)return;
+  const {dialog,exercise,marker,wasOpen,scroll,summary}=active;active=null;
+  if(dialog.open)dialog.close();exercise.classList.remove('ls-modal-exercise');exercise.open=wasOpen;
+  marker.replaceWith(exercise);dialog.remove();
+  exercise.closest('.b-group')?.removeAttribute('hidden');
+  pendingScroll=scroll;
+  requestAnimationFrame(()=>{scrollTo(0,scroll);summary.focus({preventScroll:true})});
+  // Browser history can restore its own scroll after the dialog closes.
+  setTimeout(()=>{if(active)return;scrollTo(0,scroll);pendingScroll=null;history.scrollRestoration=savedRestoration??'auto';savedRestoration=null},500);
+ };
+ const goBack=()=>{if(!active)return;const token=active.token;restore();setTimeout(()=>{if(history.state?.__lessonExercise===token)history.back()},0)};
+ chapters.addEventListener('click',event=>{
+  const summary=event.target.closest?.('details.knowledge-check > summary,details.atlas-chapter-practice > summary');
+  if(!summary||!PHONE.matches||active)return;
+  const exercise=summary.parentElement,chapter=exercise.closest('details.reader-fold');if(!chapter)return;
+  event.preventDefault();event.stopPropagation();
+  const marker=document.createComment('exercise-return');exercise.before(marker);
+  const wasOpen=exercise.open,scroll=scrollY,token=crypto.randomUUID();
+  if(savedRestoration===null)savedRestoration=history.scrollRestoration;
+  history.scrollRestoration='manual';
+  const dialog=el('dialog','ls-exercise-dialog');
+  const head=el('header','ls-exercise-head');const back=el('button','ls-exercise-back','‹ Πίσω στο μάθημα');back.type='button';
+  const heading=el('h2','',summary.textContent.trim()||'Αυτοέλεγχος');heading.id='ls-exercise-title';dialog.setAttribute('aria-labelledby',heading.id);head.append(back,heading);
+  dialog.append(head,exercise);chapter.append(dialog);
+  exercise.classList.add('ls-modal-exercise');exercise.open=true;
+  active={dialog,exercise,marker,wasOpen,scroll,summary,token};
+  back.addEventListener('click',goBack);
+  dialog.addEventListener('cancel',e=>{e.preventDefault();goBack()});
+  // Chromium may consume browser Back to close a modal before emitting popstate.
+  dialog.addEventListener('close',()=>{if(active?.dialog!==dialog)return;restore();setTimeout(()=>{if(history.state?.__lessonExercise===token)history.back()},0)});
+  dialog.showModal();history.pushState({...((history.state&&typeof history.state==='object')?history.state:{}),__lessonExercise:token},'',location.href);
+  back.focus();
+ },true);
+ addEventListener('popstate',()=>{if(active&&history.state?.__lessonExercise!==active.token)restore();if(pendingScroll!==null){const y=pendingScroll;pendingScroll=null;requestAnimationFrame(()=>scrollTo(0,y))}});
+}
 if(isCourse){
- const css=el('link');css.rel='stylesheet';css.href=new URL('../../styles/lesson-sync.css?v=10',import.meta.url).href;document.head.append(css);
- const run=()=>{sync();
+ const css=el('link');css.rel='stylesheet';css.href=new URL('../../styles/lesson-sync.css?v=12',import.meta.url).href;document.head.append(css);
+ const run=()=>{sync();installMobileExercise();
   document.addEventListener('toggle',e=>{if(e.target.matches?.('details.reader-fold'))setTimeout(sync,60)},true);
   WIDE.addEventListener('change',sync);
   // runtime scripts add the figures and video after load: look again as they arrive

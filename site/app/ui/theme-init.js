@@ -91,7 +91,7 @@ function ekabAt(p){return new URL(p,EKAB_BASE).href;}
 })();
 
 /* Shared reading/practice navigation, without another scoring or progress store. */
-(function(){const file=location.pathname.split('/').pop();if(/^(saek-course-\d{2}|saek|saek-exams|theory|eoppep|practical_exam|supplementary_practice|seminar-prep)\.html$/.test(file)){const script=document.createElement('script');script.src=ekabAt('app/study/learning-context.js?v=20261118-1');document.head.append(script);}})();
+(function(){const file=location.pathname.split('/').pop();if(/^(saek-course-\d{2}|saek|saek-exams|theory|eoppep|practical_exam|supplementary_practice|seminar-prep)\.html$/.test(file)){const script=document.createElement('script');script.src=ekabAt('app/study/learning-context.js?v=20261222-1');document.head.append(script);}})();
 
 /* Anonymous presence heartbeat for the home "Βάρδια τώρα" strip, from every page. */
 (function(){if(document.querySelector('script[src*="app/radio/shift-presence.js"]'))return;const s=document.createElement('script');s.src=new URL('app/radio/shift-presence.js?v=20261204-1',document.currentScript?.src||location.href).href;s.defer=true;document.head.appendChild(s)})();

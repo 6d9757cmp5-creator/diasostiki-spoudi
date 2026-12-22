@@ -423,11 +423,31 @@ async function downloadConsent(root,signal){
  await new Promise((resolve,reject)=>{go.addEventListener('click',resolve,{once:true});signal.addEventListener('abort',()=>reject(Object.assign(Error('aborted'),{name:'AbortError'})),{once:true})}).finally(()=>{go.remove();box.querySelector('.spinner').hidden=false});
  try{localStorage.setItem(DOWNLOAD_OK+'-'+ui.sex,'1')}catch{}
 }
-async function loadModel(){const current=++token;if(abort)abort.abort();abort=new AbortController();const signal=abort.signal;freeModel();$('errorBox').hidden=true;const p=PROVIDERS[ui.sex];loadingUI(true,'Φόρτωση '+(ui.sex==='male'?'ανδρικού':'γυναικείου')+' άτλαντα…','Επιστημονικά δεδομένα '+p.dataset+'.');
-try{await downloadConsent(p.root,signal);if(current!==token)return;loadingUI(true,'Φόρτωση '+(ui.sex==='male'?'ανδρικού':'γυναικείου')+' άτλαντα…','Επιστημονικά δεδομένα '+p.dataset+'.');const response=await fetch(p.root+'atlas.json',{signal});if(!response.ok)throw Error('Δεν φορτώθηκε το μητρώο ανατομικών δομών.');const data=await response.json();if(current!==token)return;if(!Array.isArray(data.parts)||!Array.isArray(data.chunks)||data.parts.length!==p.expectedParts)throw Error('Ο κατάλογος μοντέλων διαφέρει από τον ελεγμένο.');atlas=data;data.parts.forEach((x,i)=>{x._index=i;if(x.system==='cardiac'&&BRAIN_VENTRICLE.test(x.name||''))x.system='nervous';partsById.set(x.id,x)});list();const core=x=>systemVisible(x.system)&&x.system!=='arterial'&&x.system!=='venous';const visibleIn=data.chunks.map((_,i)=>data.parts.filter(x=>x.chunk===i&&core(x)).length);const order=data.chunks.map((_,i)=>i).sort((a,b)=>visibleIn[b]-visibleIn[a]||a-b);const totalVisible=visibleIn.reduce((a,b)=>a+b,0)||1;let shownVisible=0,background=false;const load=async i=>{const buf=await chunkBuffer(data.chunks[i],p.root,signal);if(current!==token)return;const groups=new Map();for(const part of data.parts){if(part.chunk!==i)continue;const entry=groups.get(part.system)||[];entry.push(part);groups.set(part.system,entry)}
+function partialModelNotice(){
+ const notice=document.createElement('div');
+ notice.id='atlas-partial';notice.setAttribute('role','status');
+ notice.textContent='Δεν φορτώθηκαν όλες οι δομές. Το μοντέλο που βλέπεις είναι ελλιπές. ';
+ const retry=document.createElement('button');
+ retry.type='button';retry.textContent='Επαναφόρτωση μοντέλου';
+ retry.addEventListener('click',loadModel,{once:true});
+ notice.append(retry);
+ document.querySelector('#base-anatomy .viewer-column')?.prepend(notice);
+}
+async function loadModel(){
+ $('atlas-partial')?.remove();
+ $('loading').classList.remove('is-background');
+ let background=false;
+ const current=++token;if(abort)abort.abort();abort=new AbortController();const signal=abort.signal;freeModel();$('errorBox').hidden=true;const p=PROVIDERS[ui.sex];loadingUI(true,'Φόρτωση '+(ui.sex==='male'?'ανδρικού':'γυναικείου')+' άτλαντα…','Επιστημονικά δεδομένα '+p.dataset+'.');
+try{await downloadConsent(p.root,signal);if(current!==token)return;loadingUI(true,'Φόρτωση '+(ui.sex==='male'?'ανδρικού':'γυναικείου')+' άτλαντα…','Επιστημονικά δεδομένα '+p.dataset+'.');const response=await fetch(p.root+'atlas.json',{signal});if(!response.ok)throw Error('Δεν φορτώθηκε το μητρώο ανατομικών δομών.');const data=await response.json();if(current!==token)return;if(!Array.isArray(data.parts)||!Array.isArray(data.chunks)||data.parts.length!==p.expectedParts)throw Error('Ο κατάλογος μοντέλων διαφέρει από τον ελεγμένο.');atlas=data;data.parts.forEach((x,i)=>{x._index=i;if(x.system==='cardiac'&&BRAIN_VENTRICLE.test(x.name||''))x.system='nervous';partsById.set(x.id,x)});list();const core=x=>systemVisible(x.system)&&x.system!=='arterial'&&x.system!=='venous';const visibleIn=data.chunks.map((_,i)=>data.parts.filter(x=>x.chunk===i&&core(x)).length);const order=data.chunks.map((_,i)=>i).sort((a,b)=>visibleIn[b]-visibleIn[a]||a-b);const totalVisible=visibleIn.reduce((a,b)=>a+b,0)||1;let shownVisible=0;const load=async i=>{const buf=await chunkBuffer(data.chunks[i],p.root,signal);if(current!==token)return;const groups=new Map();for(const part of data.parts){if(part.chunk!==i)continue;const entry=groups.get(part.system)||[];entry.push(part);groups.set(part.system,entry)}
 for(const [system,parts] of groups)makeGroup(system,parts,buf);if(current!==token)return;completed++;shownVisible+=visibleIn[i];if(!background&&shownVisible/totalVisible>=.8){background=true;$('loading').classList.add('is-background');list()}loadingUI(true,background?'Συμπλήρωση λεπτομερειών · '+Math.round(completed/data.chunks.length*100)+'%':'3D Ανατομία · '+Math.round(shownVisible/totalVisible*100)+'%',background?'Σκελετός και όργανα έτοιμα · συμπληρώνονται τα αγγεία':'Φορτώθηκαν '+completed+'/'+data.chunks.length+' αρχεία · '+data.parts.length.toLocaleString('el-GR')+' δομές');updateScene()};
 let completed=0;let cursor=0;const stillCurrent=()=>current===token;await Promise.all(Array.from({length:3},async()=>{while(cursor<order.length&&stillCurrent()){const i=order[cursor++];await load(i)}}));if(current!==token)return;$('loading').classList.remove('is-background');loadingUI(false);$('errorBox').hidden=true;list();updateScene();focusRequestedStructure()}catch(e){if(signal.aborted||current!==token)return;console.warn('Anatomy mesh:',e);
  abort?.abort();++token;
+ $('loading').classList.remove('is-background');
+ if(background&&meshChunks.length){
+  loadingUI(false);
+  partialModelNotice();
+  return;
+ }
  cancelAnimationFrame(anim);
  freeModel();
  renderer?.dispose();

@@ -28,3 +28,5 @@ dialog.atlas-plate .zoomed img{width:max(170%,1000px);height:auto;max-height:non
  #anatomy-fallback li:only-child .atlas-open{grid-column:2;grid-row:1/4;margin:0}
  #anatomy-fallback li:only-child .atlas-open img{height:min(440px,52vh)}
 }
+#atlas-partial{padding:10px 12px;border-left:3px solid var(--link,#0066cc);background:var(--surface,#f2f2f7);color:var(--ink,#1d1d1f);line-height:1.55}
+#atlas-partial button{min-height:44px;cursor:pointer}

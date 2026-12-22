@@ -101,6 +101,28 @@ function teardown(lesson){
  body.querySelectorAll(':scope>.ls-bar,:scope>.ls-outline,:scope>.ls-aside-tabs').forEach(n=>n.remove());
  body.querySelectorAll('.ls-aside-on').forEach(n=>n.classList.remove('ls-aside-on'));
 }
+// Keep the paragraph itself, its text and all anchors intact for notes, search and return links.
+// Skip rich text and short passages. Break only at complete Greek sentences.
+function spaceLessonText(){
+ if(typeof Intl.Segmenter!=='function')return;
+ const sentences=new Intl.Segmenter('el',{granularity:'sentence'});
+ for(const p of document.querySelectorAll('details.reader-fold p.reader-paragraph')){
+  if(p.childNodes.length!==1||p.firstChild.nodeType!==Node.TEXT_NODE)continue;
+  const text=p.textContent;
+  if(text.length<240)continue;
+  const parts=[];
+  let start=0;
+  for(const {index,segment} of sentences.segment(text)){
+   const end=index+segment.length;
+   if(end-start<128||text.length-end<75||!/[.!;…]\s+$/u.test(segment))continue;
+   parts.push(text.slice(start,end));
+   start=end;
+  }
+  if(!parts.length)continue;
+  parts.push(text.slice(start));
+  p.replaceChildren(...parts.map(part=>el('span','ls-passage',part)));
+ }
+}
 function sync(){
  for(const lesson of document.querySelectorAll('details.reader-fold[id^="lesson-"]')){
   const body=lesson.querySelector(':scope>.body');
@@ -156,8 +178,8 @@ function installMobileExercise(){
  addEventListener('popstate',()=>{if(active&&history.state?.__lessonExercise!==active.token)restore();if(pendingScroll!==null){const y=pendingScroll;pendingScroll=null;requestAnimationFrame(()=>scrollTo(0,y))}});
 }
 if(isCourse){
- const css=el('link');css.rel='stylesheet';css.href=new URL('../../styles/lesson-sync.css?v=14',import.meta.url).href;document.head.append(css);
- const run=()=>{sync();installMobileExercise();
+ const css=el('link');css.rel='stylesheet';css.href=new URL('../../styles/lesson-sync.css?v=15',import.meta.url).href;document.head.append(css);
+ const run=()=>{spaceLessonText();sync();installMobileExercise();
   document.addEventListener('toggle',e=>{if(e.target.matches?.('details.reader-fold'))setTimeout(sync,60)},true);
   WIDE.addEventListener('change',sync);
   // runtime scripts add the figures and video after load: look again as they arrive

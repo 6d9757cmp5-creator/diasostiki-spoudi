@@ -1,6 +1,7 @@
 .ct-name{display:grid;gap:6px;max-width:420px;margin:0 0 20px}
 .ct-name input{height:44px;padding:0 12px;border:1px solid var(--line);border-radius:var(--radius-in);background:var(--raise);color:var(--ink);font-size:16px}
 .ct-note,.ct-empty{margin:0;color:var(--muted);font-size:14px}
+.ct-progress{display:block;padding:12px 0;color:var(--link)}
 .ct-list{display:grid;gap:28px}
 .ct-item h2{margin:0 0 10px}
 .ct-item .b-btn{margin-top:12px}
@@ -13,14 +14,25 @@
 .ct-who{font-size:6.2cqw;font-weight:700;line-height:1.15;overflow-wrap:anywhere}
 .ct-line{font-size:2.5cqw;max-width:70cqw;line-height:1.4}
 .ct-date{font-size:2.4cqw;margin-top:1cqw}
+/* Screen only. Keep the printed certificate on a single landscape A4. */
+@media screen and (max-width:760px){
+ .ct-list,.ct-item{min-width:0}
+ .ct-cert{aspect-ratio:auto;width:100%;box-sizing:border-box;padding:32px 26px;gap:12px;outline-offset:-10px}
+ .ct-emblem{width:44px;height:44px;border-radius:10px}
+ .ct-brand{font-size:15px;letter-spacing:.04em}
+ .ct-head{font-size:clamp(22px,6vw,30px);line-height:1.2}
+ .ct-cert-sub,.ct-date{font-size:15px}
+ .ct-who{font-size:clamp(24px,7vw,34px);max-width:100%}
+ .ct-line{font-size:16px;line-height:1.45;max-width:36ch}
+}
 @media print{
  @page{size:A4 landscape;margin:0}
- body[data-printing] .b-top,body[data-printing] .b-side,body[data-printing] .b-tabs,body[data-printing] nav,body[data-printing] h1,body[data-printing] .b-lead,body[data-printing] .ct-name,body[data-printing] .ct-item h2,body[data-printing] .ct-item .b-btn,body[data-printing] .ekab-radio,body[data-printing] #consentBar{display:none!important}
+ body[data-printing] .b-top,body[data-printing] .b-side,body[data-printing] .b-tabs,body[data-printing] nav,body[data-printing] h1,body[data-printing] .b-lead,body[data-printing] .ct-name,body[data-printing] .ct-progress,body[data-printing] .ct-note,body[data-printing] .ct-item h2,body[data-printing] .ct-item .b-btn,body[data-printing] .ekab-radio,body[data-printing] #consentBar{display:none!important}
  body[data-printing]>*:not(main):not(script):not(style){display:none!important}
  html body[data-printing] main>*:not(.b-wrap):not(#_a):not(#_b){display:none!important}
  body[data-printing] .b-main{padding:0!important;margin:0!important}
  body[data-printing] .b-wrap{max-width:none!important;padding:0!important;margin:0!important}
  .ct-list[data-only] .ct-item{display:none}
- .ct-list[data-only="1"] .ct-item[data-k="1"],.ct-list[data-only="2"] .ct-item[data-k="2"],.ct-list[data-only="3"] .ct-item[data-k="3"],.ct-list[data-only="4"] .ct-item[data-k="4"],.ct-list[data-only="5"] .ct-item[data-k="5"],.ct-list[data-only="specialist"] .ct-item[data-k="specialist"],.ct-list[data-only="final"] .ct-item[data-k="final"]{display:block}
+ .ct-list[data-only="saek"] .ct-item[data-k="saek"],.ct-list[data-only="eoppep"] .ct-item[data-k="eoppep"],.ct-list[data-only="1"] .ct-item[data-k="1"],.ct-list[data-only="2"] .ct-item[data-k="2"],.ct-list[data-only="3"] .ct-item[data-k="3"],.ct-list[data-only="4"] .ct-item[data-k="4"],.ct-list[data-only="5"] .ct-item[data-k="5"],.ct-list[data-only="specialist"] .ct-item[data-k="specialist"],.ct-list[data-only="final"] .ct-item[data-k="final"]{display:block}
  .ct-cert{width:297mm;height:210mm;max-width:none;outline-color:#b08d3c;-webkit-print-color-adjust:exact;print-color-adjust:exact;break-inside:avoid}
 }

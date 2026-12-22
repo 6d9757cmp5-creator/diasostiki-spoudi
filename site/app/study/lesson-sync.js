@@ -42,11 +42,12 @@ function build(lesson){
  const exercise=body.querySelector(':scope>.b-group>.knowledge-check,:scope>.b-group>.atlas-chapter-practice');
  if(!secs.length||!(items.video||items.images||exercise))return;
  body.classList.add('ls-grid');
+ for(const pane of Object.values(items))if(pane&&!pane.hasAttribute('tabindex')){pane.tabIndex=0;pane.dataset.lsFocus='1'}
  flag(lesson,true);
  const state={};
  if(exercise){
   const trigger=el('button','ls-exercise-trigger','Αυτοέλεγχος');trigger.type='button';
-  const aside=el('aside','ls-exercise-aside');aside.id='ls-exercise-'+lesson.id;aside.setAttribute('aria-label','Άσκηση κεφαλαίου');
+  const aside=el('aside','ls-exercise-aside');aside.tabIndex=0;aside.id='ls-exercise-'+lesson.id;aside.setAttribute('aria-label','Άσκηση κεφαλαίου');
   trigger.setAttribute('aria-controls',aside.id);exercise.before(trigger);
   state.wasOpen=exercise.open;exercise.open=true;aside.append(el('h3','ls-exercise-title','Αυτοέλεγχος'),exercise);body.append(aside);
   trigger.addEventListener('click',()=>{showAside(body,'exercise');exercise.open=true});
@@ -88,6 +89,7 @@ function build(lesson){
 function teardown(lesson){
  const body=lesson.querySelector(':scope>.body');if(!body)return;
  const state=wideState.get(body);if(state){state.io?.disconnect();if(state.onScroll)removeEventListener('scroll',state.onScroll);if(state.exercise){state.trigger.replaceWith(state.exercise);state.exercise.open=state.wasOpen;state.aside.remove()}wideState.delete(body)}
+ for(const pane of body.querySelectorAll('[data-ls-focus]')){pane.removeAttribute('tabindex');delete pane.dataset.lsFocus}
  flag(lesson,false);
  body.classList.remove('ls-grid','ls-collapsed','ls-text-only');
  body.querySelectorAll(':scope>.ls-bar,:scope>.ls-outline,:scope>.ls-aside-tabs').forEach(n=>n.remove());

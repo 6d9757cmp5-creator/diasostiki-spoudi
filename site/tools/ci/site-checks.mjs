@@ -45,6 +45,14 @@ const assets=JSON.parse(sw.match(/const ASSETS=(\[[\s\S]*?\]);/)?.[1]||'[]');
 if(!assets.length)fail('SW','sw.js','ASSETS list not found');
 for(const a of assets){const p=decodeURI(a.replace(/^\.\//,'').split(/[?#]/)[0]);if(p&&!existsSync(p))fail('SW','sw.js','missing '+a)}
 
+// A fresh full download must cover the shell even before the first visit to a page family.
+const cachedPaths=new Set(assets.map(a=>a.split('?')[0]));
+const shellImports=[...readFileSync('shell.js','utf8').matchAll(/^import\s+(?:[^'"]+?from\s+)?['"](\.\/[^'"]+)['"]/gm)].map(m=>m[1].split('?')[0]);
+const pageStyles=readdirSync('styles').filter(f=>/^page-.*\.css$/.test(f)).map(f=>'./styles/'+f);
+for(const dependency of [...shellImports,...pageStyles]){
+  if(!cachedPaths.has(dependency))fail('SW','sw.js','missing offline dependency '+dependency);
+}
+
 // 4. Local references in published HTML pages.
 const pages=files.filter(f=>f.endsWith('.html')&&!/(^|\/)(pr6-images-preview)\.html$/.test(f));
 const ATTR=/\b(?:href|src)\s*=\s*["']([^"'<>{}$]+)["']/gi;

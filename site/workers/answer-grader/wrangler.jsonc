@@ -14,6 +14,8 @@
   // Hourly: sends the daily study reminder to students whose chosen hour (Greek time) has come.
   "triggers": { "crons": ["0 * * * *"] },
   "vars": {
+    // The owner enables contact verification after the frontend is published. Credentials remain Worker secrets.
+    "REGISTRATION_ENABLED": "true",
     "APPWRITE_PROJECT_ID": "6ade83ec00260198ae34",
     "APPWRITE_ENDPOINT": "https://fra.cloud.appwrite.io/v1",
     // Reports and weekly feedback go to a private repository (user decision 03/12/2026).

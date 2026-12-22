@@ -128,6 +128,13 @@ jobs:
             -d '{"section":"eoppep","questionId":"EOP-A-001","answer":"δοκιμή"}')
           echo "OPTIONS: $options, POST without login: $anonymous"
           test "$options" = "204" && test "$anonymous" = "401"
+          if grep -Eq '"REGISTRATION_ENABLED"[[:space:]]*:[[:space:]]*"true"' site/workers/answer-grader/wrangler.jsonc; then
+            for route in status start; do
+              code=$(curl -s --max-time 15 -o /dev/null -w '%{http_code}' -X POST "${url}account/registration/$route" -H "origin: $origin" -H 'content-type: application/json' -d '{}')
+              echo "Registration $route without login: $code"
+              test "$code" = "401" || exit 1
+            done
+          fi
 
       - name: Run synthetic grading checks
         working-directory: site/workers/answer-grader

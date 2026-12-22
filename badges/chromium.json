@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
   "label": "Chromium",
-  "message": "FAIL",
-  "color": "red"
+  "message": "PASS",
+  "color": "brightgreen"
 }

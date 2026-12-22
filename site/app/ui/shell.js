@@ -107,7 +107,14 @@ export function legacy(current){
  if(relPath()==='saek-images.html')document.addEventListener('click',e=>{
   const btn=e.target.closest('.saek-gallery-image-button');if(!btn)return;e.preventDefault();e.stopPropagation();
   const cards=[...document.querySelectorAll('.saek-gallery-card')].filter(c=>c.offsetParent);
-  photoViewer(cards.map(c=>({src:c.querySelector('img').currentSrc||c.querySelector('img').src,title:c.querySelector('h2')?.textContent.trim()||'',caption:[c.querySelector('p')?.textContent.trim(),(c.querySelector('img').alt||'').split('. ').slice(1).join('. ')].filter(Boolean).join(' · '),alt:c.querySelector('img').alt||''})),cards.indexOf(btn.closest('.saek-gallery-card')));
+  photoViewer(cards.map(card=>{
+   const img=card.querySelector('img'),chapter=card.querySelector('.saek-gallery-card-body a');
+   return {
+    src:img.currentSrc||img.src,title:card.querySelector('h2')?.textContent.trim()||'',
+    caption:[card.querySelector('p')?.textContent.trim(),(img.alt||'').split('. ').slice(1).join('. ')].filter(Boolean).join(' · '),
+    alt:img.alt||'',link:chapter?{href:chapter.href,text:chapter.textContent.trim()}:null
+   };
+  }),cards.indexOf(btn.closest('.saek-gallery-card')));
  },true);
 
 }
@@ -355,7 +362,10 @@ export function photoViewer(items,start=0){
   const cap=d.querySelector('.bv-caption');cap.textContent=it.caption;if(it.link){const a=document.createElement('a');a.href=it.link.href;a.textContent=it.link.text;cap.append(cap.textContent?' · ':'',a)}
   d.querySelector('.bv-prev').hidden=d.querySelector('.bv-next').hidden=items.length<2;
  };
- const close=()=>{vid.pause();d.close();d.remove()};
+ const close=()=>d.close();
+ // Browser Back closes the native dialog directly, bypassing the toolbar.
+ d.addEventListener('close',()=>{vid.pause();d.remove();window.removeEventListener('pagehide',close)},{once:true});
+ window.addEventListener('pagehide',close,{once:true});
  d.querySelector('.bv-close').onclick=close;
  d.querySelector('.bv-prev').onclick=()=>go(i-1);
  d.querySelector('.bv-next').onclick=()=>go(i+1);

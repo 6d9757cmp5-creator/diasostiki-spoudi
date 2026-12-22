@@ -191,6 +191,7 @@ export function shell(current,opts={}){
   top.querySelector('.b-search-btn').after(radio);
   radio.setAttribute('aria-label','Ασύρματος');
   radio.setAttribute('aria-controls','channelHub');
+  radio.setAttribute('aria-describedby','radioBadge');
   document.getElementById('radioResetPosition')?.remove();
  };
  mountRadio();

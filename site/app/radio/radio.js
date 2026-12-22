@@ -94,6 +94,8 @@
     else setPanel(true);
   };
   launch.addEventListener("pointerdown", (event) => {
+    // A canceled hold generates no click. Do not suppress the next tap.
+    suppressLaunchClick = false;
     if (event.button !== 0 || (mode !== "online" && mode !== "demo" && !voxalConnected())) return;
     launchPressing = true;
     launchLongPress = false;
@@ -106,11 +108,11 @@
       else beginTx(true);
     }, 260);
   });
-  const releaseLauncher = () => {
+  const releaseLauncher = (event) => {
     clearTimeout(launchPressTimer);
     launchPressTimer = null;
     if (launchLongPress) {
-      suppressLaunchClick = true;
+      suppressLaunchClick = event?.type === "pointerup";
       if (voxalConnected()) window.EKAB_CHANNEL_HUB.transmit(false);
       endTx();
     }
@@ -122,7 +124,7 @@
   launch.addEventListener("pointercancel", releaseLauncher);
   launch.addEventListener("lostpointercapture", releaseLauncher);
   launch.addEventListener("click", (event) => {
-    if (suppressLaunchClick) {
+    if (suppressLaunchClick && event.detail !== 0) {
       suppressLaunchClick = false;
       event.preventDefault();
       return;

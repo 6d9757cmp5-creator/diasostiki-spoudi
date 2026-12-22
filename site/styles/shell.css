@@ -757,8 +757,11 @@ html body dialog.b-viewer .ekab-video-controls{display:none!important}
 .radio-launch>svg circle{fill:var(--accent)}
 /* radio button docked in the top bar */
 .b-top .radio-launch{position:relative!important;inset:auto!important;right:auto!important;bottom:auto!important;width:36px!important;height:36px!important;min-height:36px!important;padding:0!important;border:0!important;border-radius:50%!important;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;display:grid!important;place-items:center}
-.b-top #radioLaunch{width:44px!important;height:44px!important;min-height:44px!important;transform:none!important;touch-action:manipulation}
-.b-top #radioLaunch.is-holding,.b-top #radioLaunch.is-connected{background:var(--raised)!important}
+.b-top #radioLaunch{width:44px!important;height:44px!important;min-height:44px!important;transform:none!important;touch-action:none}
+.b-top #radioLaunch.is-connected{background:var(--raise)!important}
+.b-top #radioLaunch.is-connected>svg{stroke:var(--link)!important}
+.b-top #radioLaunch.is-holding{background:#b22322!important}
+.b-top #radioLaunch.is-holding>svg{stroke:#fff!important}
 body:has(.b-top) .radio-launch:not(.b-top *){visibility:hidden}
 .b-top .radio-launch:hover{background:rgba(118,118,128,.12)!important}
 .b-top .radio-launch>span{display:none!important}

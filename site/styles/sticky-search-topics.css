@@ -2,3 +2,7 @@
 html main section.panel[aria-label="Αναζήτηση"]{position:sticky;top:calc(var(--top,56px) + 6px);z-index:25;background:var(--bg,#fff);box-shadow:0 1px 0 var(--line,#d2d2d7),0 6px 16px rgb(0 0 0/.06)}
 /* «Εσύ»: the three tabs stay in view on the long page. */
 html main .b-you-tabs{position:sticky;top:calc(var(--top,56px) + 6px);z-index:25;box-shadow:0 6px 16px rgb(0 0 0/.06)}
+
+/* Personal notes can contain long unbroken words and links. */
+#youNotes .b-you-note{overflow-wrap:anywhere;scroll-margin-top:calc(var(--top,56px) + 72px)}
+#youNotes .b-notes-more{min-height:44px;background:transparent!important;color:var(--ink)!important;font:inherit;font-weight:600;cursor:pointer;border:none!important;box-shadow:none!important;text-decoration:underline;text-underline-offset:4px;padding-inline:0}

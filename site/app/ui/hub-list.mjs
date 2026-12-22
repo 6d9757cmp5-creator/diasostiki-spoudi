@@ -28,7 +28,7 @@ export function mountHub(root, { label, placeholder, kinds, items, loadDetails, 
     return a;
   };
   let details = [], loading = false, partial = false;
-  const more = el('button', { type:'button', className:'b-btn', textContent:'Περισσότερα αποτελέσματα', hidden:false });
+  const more = el('button', { type:'button', className:'b-btn', textContent:'Περισσότερα αποτελέσματα' });
 
   function paint(limit=20) {
     const needle = fold(input.value.trim());
@@ -43,7 +43,7 @@ export function mountHub(root, { label, placeholder, kinds, items, loadDetails, 
       paint(limit+20);
       list.children[limit]?.focus();
     };
-    const status = hits.length ? `${hits.length} αποτελέσματα` : emptyText;
+    const status = hits.length ? `${hits.length} ${hits.length===1?'αποτέλεσμα':'αποτελέσματα'}` : emptyText;
     count.textContent = needle && loading ? 'Αναζήτηση στο υλικό…' : status +
       (needle && partial ? ' Δεν φορτώθηκε όλο το υλικό. Δοκίμασε ανανέωση.' : '');
 

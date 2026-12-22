@@ -25,6 +25,7 @@ function decorate(lesson) {
         p.classList.toggle('ls-marked', marked);
         n.classList.toggle('has-note', on);
         n.textContent = marked ? 'Επισήμανση ✓' : on ? 'Η σημείωσή μου ✓' : 'Σημείωση';
+        n.title = n.textContent;
         n.setAttribute('aria-label', n.textContent + ' · σημείωση και επισήμανση παραγράφου');
       };
       paint(false);
@@ -38,6 +39,7 @@ function decorate(lesson) {
     b.type = 'button';
     b.className = 'ls-report';
     b.textContent = 'Λάθος εδώ;';
+    b.title = 'Αναφορά λάθους';
     b.setAttribute('aria-label', 'Λάθος εδώ; Αναφορά λάθους σε αυτό το σημείο');
     b.addEventListener('click', () => import('../../services/report/report.mjs').then((r) => r.openReport(where(), {lesson:Number(lessonNo?.[1]),paragraph:i+1})).catch(() => {}));
     tools.append(b);

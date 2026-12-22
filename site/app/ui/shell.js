@@ -184,6 +184,17 @@ export function shell(current,opts={}){
   top.querySelector('.b-brand').after(back);document.documentElement.classList.add('b-has-back');
  }
  document.body.prepend(top,side,backdrop);document.body.append(tabs);
+ // The shell and radio load independently. Move the original control with its PTT listeners.
+ const mountRadio=()=>{
+  const radio=document.getElementById('radioLaunch');
+  if(!radio)return;
+  top.querySelector('.b-search-btn').after(radio);
+  radio.setAttribute('aria-label','Ασύρματος');
+  radio.setAttribute('aria-controls','channelHub');
+  document.getElementById('radioResetPosition')?.remove();
+ };
+ mountRadio();
+ window.addEventListener('ekab-radio-ready',mountRadio,{once:true});
  if(!opts.legacy)features();
 
  // Phone drawer
@@ -648,7 +659,7 @@ function mountBell(){
  const tools=document.querySelector('.b-top .b-tools');if(!tools||tools.querySelector('.b-bell'))return;
  const b=document.createElement('button');b.type='button';b.className='b-icon b-bell';b.innerHTML=BELL+'<span class="b-bell-n" hidden></span>';
  b.addEventListener('click',openBell);
- tools.insertBefore(b,tools.querySelector('#radioLaunch')||tools.querySelector('[data-theme-toggle]'));paintBell();dispatchEvent(new Event('ekab:bell-ready'));
+ tools.insertBefore(b,tools.querySelector('[data-theme-toggle]'));paintBell();dispatchEvent(new Event('ekab:bell-ready'));
 }
 addEventListener('storage',e=>{if(e.key===NOTICES)paintBell()});
 /* In-app reminders, at most one of each kind: the exam countdown 7, 3 and 1 days before and on the day

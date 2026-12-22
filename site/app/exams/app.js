@@ -19,6 +19,7 @@ function setReportQuestion(heading,q){
   button.id=heading.id+'Report';
   button.type='button';
   button.className='pill-button';
+  button.title='Αναφορά λάθους';
   button.textContent='Λάθος εδώ;';
   button.style.minHeight='44px';
   button.style.textDecoration='underline';

@@ -733,7 +733,7 @@ html body dialog.b-viewer .ekab-video-controls{display:none!important}
  .b-tabbar{left:12px!important;right:12px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;padding:6px 4px!important;border-radius:28px!important}
  .b-main,html[data-page-family] main{padding-bottom:calc(120px + env(safe-area-inset-bottom))!important}
 }
-/* radio: a small glass button that never covers content (icon only on phones, above the tab bar) */
+/* Radio in the main toolbar. */
 .radio-launch{color:var(--ink)!important;z-index:1025!important}
 .radio-launch svg{stroke:var(--accent)!important}
 .radio-launch-badge{background:none!important;color:var(--muted)!important;border:0!important;padding:0!important;font-weight:400!important}
@@ -757,6 +757,9 @@ html body dialog.b-viewer .ekab-video-controls{display:none!important}
 .radio-launch>svg circle{fill:var(--accent)}
 /* radio button docked in the top bar */
 .b-top .radio-launch{position:relative!important;inset:auto!important;right:auto!important;bottom:auto!important;width:36px!important;height:36px!important;min-height:36px!important;padding:0!important;border:0!important;border-radius:50%!important;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;display:grid!important;place-items:center}
+.b-top #radioLaunch{width:44px!important;height:44px!important;min-height:44px!important;transform:none!important;touch-action:manipulation}
+.b-top #radioLaunch.is-holding,.b-top #radioLaunch.is-connected{background:var(--raised)!important}
+body:has(.b-top) .radio-launch:not(.b-top *){visibility:hidden}
 .b-top .radio-launch:hover{background:rgba(118,118,128,.12)!important}
 .b-top .radio-launch>span{display:none!important}
 .b-top .radio-launch>svg{width:20px!important;height:20px!important;stroke:var(--ink)!important}
@@ -1202,21 +1205,6 @@ html .b-consent [data-yes],html[data-page-family] .b-consent [data-yes]{backgrou
 /* Leave the full notice and both choices clear of the sidebar and radio. */
 @media (min-width:721px){
  html:not(.in-telegram) body:has(.b-side) .b-consent{left:calc(var(--side) + 16px)}
- /* Reserve the bottom of the navigation rail until the user drags the radio. */
- html:not(.in-telegram) body:has(.b-side) #radioLaunch:not([data-radio-position="custom"]):not(.b-top *){
-  left:12px!important;right:auto!important;bottom:calc(12px + env(safe-area-inset-bottom))!important;
-  width:calc(var(--side) - 24px)!important;display:grid!important;grid-template-columns:24px minmax(0,1fr);
-  gap:2px 6px;padding:8px 18px;text-align:left;justify-items:start
- }
- html:not(.in-telegram) body:has(.b-side) #radioLaunch:not([data-radio-position="custom"]):not(.b-top *) svg{grid-row:1/3}
- html:not(.in-telegram) body:has(#radioLaunch:not([data-radio-position="custom"]):not(.b-top *)) .b-side{bottom:calc(84px + env(safe-area-inset-bottom))}
- html.in-telegram .b-consent,body:not(:has(.b-side)) .b-consent{bottom:calc(76px + env(safe-area-inset-bottom))}
-}
-.b-consent{z-index:1026;max-height:calc(100dvh - 156px - env(safe-area-inset-bottom));overflow-y:auto}
-@media (max-width:720px){
- html.b-has-consent #radioLaunch:not([data-radio-position="custom"]):not(.b-top *){
-  left:auto!important;top:auto!important;right:14px!important;bottom:calc(84px + env(safe-area-inset-bottom))!important
- }
 }
 @media (max-height:420px){.b-consent{max-height:50dvh}}
 /* The page leaves room equal to the statistics notice, so every button and link stays reachable until it is answered. */
@@ -1324,13 +1312,14 @@ html main .b-you :is(#_,.b-form){margin:0 0 24px!important}
  .b-top{gap:4px;padding-inline:6px}
  .b-top>.b-menu{flex:0 0 44px}
  .b-top>.b-brand{width:44px;min-height:44px;justify-content:center}
- /* Keep the four visible toolbar controls compact; the radio is a separate floating control. */
- .b-top .b-tools{display:grid;grid-template-columns:repeat(4,44px);grid-template-rows:44px;gap:0 2px;align-items:center;justify-items:center;flex:0 0 auto;margin-left:auto}
+ /* Search, radio, notifications, reading settings, community. */
+ .b-top .b-tools{display:grid;grid-template-columns:repeat(5,44px);grid-template-rows:44px;gap:0 2px;align-items:center;justify-items:center;flex:0 0 auto;margin-left:auto}
  .b-top .b-tools>:is(.b-icon,.radio-launch){grid-row:1}
  .b-top .b-tools>.b-search-btn{grid-column:1}
- .b-top .b-tools>.b-bell{grid-column:2}
- .b-top .b-tools>[data-theme-toggle]{grid-column:3}
- .b-top .b-tools>[data-community]{grid-column:4}
+ .b-top .b-tools>.radio-launch{grid-column:2}
+ .b-top .b-tools>.b-bell{grid-column:3}
+ .b-top .b-tools>[data-theme-toggle]{grid-column:4}
+ .b-top .b-tools>[data-community]{grid-column:5}
  .b-has-back .b-top .b-back{flex:0 1 auto;min-width:0;overflow:hidden}
  .b-has-back .b-top .b-back svg{flex:none}
  .b-has-back .b-top .b-back span{min-width:0}
@@ -1483,3 +1472,27 @@ html[data-page-family] main.reader-main .reader-chapters>details.reader-fold[ope
 html[data-page-family] main.reader-main .reader-chapters>details.reader-fold[open]>summary :is(.chapter-heading){font-size:20px;font-weight:600}
 html[data-page-family] main.reader-main .reader-chapters>details.reader-fold{border:0!important;box-shadow:none!important;background:none!important}
 html[data-page-family] main.reader-main .reader-chapters>details.reader-fold>.body{padding:0!important}
+
+/* Paragraph actions use line icons with full-size touch targets. */
+html body main.reader-main .ls-tools{gap:0;align-items:center;margin-block:-6px 6px}
+html body main.reader-main .ls-tools button:is(.ls-note,.ls-report),
+html body main :is(#qtitleReport,#catalogReaderQuestionReport){
+ position:relative;display:inline-grid!important;place-items:center;vertical-align:middle;
+ width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+ padding:0!important;border:0!important;background:none!important;box-shadow:none!important;
+ font-size:0!important;color:var(--muted)!important;text-decoration:none!important;cursor:pointer
+}
+html body main.reader-main .ls-tools button::before,
+html body main :is(#qtitleReport,#catalogReaderQuestionReport)::before{
+ content:"";width:16px;height:16px;display:block;background:currentColor;
+ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 21V4c5-4 9 4 15 0v11c-6 4-10-4-15 0'/%3E%3C/svg%3E") center/contain no-repeat
+}
+html body main.reader-main .ls-tools .ls-note::before{
+ mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-8M17 4l3 3M9 15l4-1L22 5l-3-3-9 9z'/%3E%3C/svg%3E")
+}
+html body main.reader-main .ls-tools button:is(.has-note,:hover,:focus-visible)::before,
+html body main :is(#qtitleReport,#catalogReaderQuestionReport):is(:hover,:focus-visible)::before{background:var(--link)}
+html body main.reader-main .ls-tools .has-note::after{content:"";position:absolute;top:9px;right:9px;width:6px;height:6px;border-radius:50%;background:var(--link)}
+html[data-page-family] body .ekab-report-link{color:var(--muted)!important;text-decoration:none;font-size:13px}
+html[data-page-family] body .ekab-report-link:hover{text-decoration:underline}
+@media (forced-colors:active){html body main.reader-main .ls-tools button::before,html body main :is(#qtitleReport,#catalogReaderQuestionReport)::before{background:ButtonText;forced-color-adjust:none}}

@@ -31,7 +31,7 @@
   const leave = $("radioLeave");
   const sounds = $("radioSounds");
   const copy = $("radioCopy");
-  const resetPosition = $("radioResetPosition");
+
   const external = $("radioExternal");
   const audioSink = $("radioAudioSink");
 
@@ -59,85 +59,7 @@
   let launchPressing = false;
   let launchLongPress = false;
   let suppressLaunchClick = false;
-  let launchDrag = null;
-  let launchDragging = false;
-  const launcherPositionKey = "ekab-radio-launcher-position-v1";
   const voxalConnected = () => window.EKAB_CHANNEL_HUB?.isConnected?.() === true;
-
-  const placeLauncher = (left, top, mode) => {
-    launch.dataset.radioPosition = mode;
-    launch.style.setProperty("--radio-left", `${Math.round(left)}px`);
-    launch.style.setProperty("--radio-top", `${Math.round(top)}px`);
-  };
-  const setLauncherPosition = (left, top, persist = true) => {
-    const rect = launch.getBoundingClientRect();
-    const margin = 8;
-    const topBar = document.querySelector(".b-top");
-    const topLimit = topBar && !topBar.hidden ? Math.max(margin, topBar.getBoundingClientRect().bottom + margin) : margin;
-    const maxLeft = Math.max(margin, window.innerWidth - rect.width - margin);
-    const maxTop = Math.max(margin, window.innerHeight - rect.height - margin);
-    const nextLeft = Math.min(Math.max(margin, left), maxLeft);
-    const nextTop = Math.min(Math.max(topLimit, top), maxTop);
-    placeLauncher(nextLeft, nextTop, "custom");
-    if (persist) {
-      try { localStorage.setItem(launcherPositionKey, JSON.stringify({ left: nextLeft, top: nextTop })); } catch { /* Storage is optional. */ }
-    }
-  };
-  const resetLauncherPosition = () => {
-    delete launch.dataset.radioPosition;
-    launch.style.removeProperty("--radio-left");
-    launch.style.removeProperty("--radio-top");
-    try { localStorage.removeItem(launcherPositionKey); } catch { /* Storage is optional. */ }
-  };
-  try {
-    const saved = JSON.parse(localStorage.getItem(launcherPositionKey) || "null");
-    if (Number.isFinite(saved?.left) && Number.isFinite(saved?.top)) setLauncherPosition(saved.left, saved.top, true);
-  } catch { /* Ignore malformed or unavailable storage. */ }
-  window.addEventListener("resize", () => {
-    if (launch.dataset.radioPosition !== "custom") return;
-    const left = parseFloat(launch.style.getPropertyValue("--radio-left"));
-    const top = parseFloat(launch.style.getPropertyValue("--radio-top"));
-    if (Number.isFinite(left) && Number.isFinite(top)) setLauncherPosition(left, top, true);
-  });
-
-  // R4-70: while the user has not moved the radio, keep it off the main buttons of the page. It tries the right
-  // and left bottom corners and a few heights, and falls back to the default corner when everything is busy.
-  const busy = "main button, main a[href], main input, main select, main textarea, main summary, .b-tabbar a, .cookie-bar button, [data-cookie] button, .b-consent button, .b-consent a";
-  let autoQueued = false;
-  const autoPlace = () => {
-    autoQueued = false;
-    if (launch.dataset.radioPosition === "custom" || launchDrag || launch.closest(".b-top")) return;
-    const w = launch.offsetWidth || 48, h = launch.offsetHeight || 48, m = 12;
-    if (!w || window.innerWidth > 720) { launch.removeAttribute("data-radio-position"); return; }
-    const tabs = document.querySelector(".b-tabbar");
-    const floor = (tabs && tabs.offsetHeight ? tabs.getBoundingClientRect().top : window.innerHeight) - 10;
-    const rects = [...document.querySelectorAll(busy)].map((el) => el.getBoundingClientRect())
-      .filter((r) => r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < window.innerHeight);
-    const covered = (left, top) => rects.reduce((sum, r) => {
-      const x = Math.min(r.right, left + w) - Math.max(r.left, left), y = Math.min(r.bottom, top + h) - Math.max(r.top, top);
-      return x > 0 && y > 0 ? sum + x * y : sum;
-    }, 0);
-    const lefts = [window.innerWidth - w - m, m];
-    let best = null;
-    for (let k = 0; k < 10; k += 1) {
-      const top = floor - h - k * (h + 8);
-      if (top < 64) break;
-      for (const left of lefts) {
-        const area = covered(left, top);
-        if (!best || area < best.area) best = { left, top, area };
-        if (area === 0) break;
-      }
-      if (best.area === 0) break;
-    }
-    if (best && best.area < covered(lefts[0], floor - h)) {
-      placeLauncher(best.left, best.top, "auto");
-    } else launch.removeAttribute("data-radio-position");
-  };
-  const queueAuto = () => { if (autoQueued) return; autoQueued = true; requestAnimationFrame(autoPlace); };
-  window.addEventListener("resize", queueAuto);
-  window.addEventListener("scroll", queueAuto, { passive: true });
-  window.addEventListener("load", () => setTimeout(autoPlace, 600));
-  setTimeout(autoPlace, 1200);
 
   const updateStatus = (message, state = "idle") => {
     status.textContent = message;
@@ -171,38 +93,6 @@
     if (window.EKAB_CHANNEL_HUB?.show) window.EKAB_CHANNEL_HUB.show();
     else setPanel(true);
   };
-  launch.addEventListener("pointerdown", (event) => {
-    if (event.button !== 0) return;
-    const rect = launch.getBoundingClientRect();
-    launchDrag = { x: event.clientX, y: event.clientY, offsetX: event.clientX - rect.left, offsetY: event.clientY - rect.top };
-    launchDragging = false;
-    try { launch.setPointerCapture(event.pointerId); } catch { /* Non-pointer browsers still have tap. */ }
-  }, { capture: true });
-  launch.addEventListener("pointermove", (event) => {
-    if (!launchDrag) return;
-    const distance = Math.hypot(event.clientX - launchDrag.x, event.clientY - launchDrag.y);
-    if (!launchDragging && distance < 8) return;
-    if (!launchDragging) {
-      launchDragging = true;
-      clearTimeout(launchPressTimer);
-      launchPressTimer = null;
-      launchPressing = false;
-      launchLongPress = false;
-      launch.classList.remove("is-holding");
-    }
-    setLauncherPosition(event.clientX - launchDrag.offsetX, event.clientY - launchDrag.offsetY);
-    event.preventDefault();
-  }, { capture: true });
-  const finishLauncherDrag = () => {
-    if (launchDragging) suppressLaunchClick = true;
-    launchDrag = null;
-    launchDragging = false;
-  };
-  launch.addEventListener("pointerup", finishLauncherDrag, { capture: true });
-  launch.addEventListener("pointercancel", finishLauncherDrag, { capture: true });
-  resetPosition?.addEventListener("click", resetLauncherPosition);
-  // The launcher has two physical-radio gestures: tap to open, hold to talk.
-  // Requiring a short hold avoids opening the microphone on ordinary taps.
   launch.addEventListener("pointerdown", (event) => {
     if (event.button !== 0 || (mode !== "online" && mode !== "demo" && !voxalConnected())) return;
     launchPressing = true;

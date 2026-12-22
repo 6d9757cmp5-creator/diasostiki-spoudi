@@ -40,3 +40,16 @@ for (const [course, count] of [['06', 10], ['07', 11], ['08', 11], ['11', 11]]) 
     }
   });
 }
+
+test('chapter reports keep original paragraph numbers separate from practice questions', () => {
+  for (let n = 1; n <= 20; n++) {
+    const page = 'saek-course-' + String(n).padStart(2, '0') + '.html';
+    const file = new URL('../../pages/source/saek/' + page, import.meta.url);
+    const source = readFileSync(existsSync(file) ? file : new URL('../../' + page, import.meta.url), 'utf8');
+    for (const chapter of source.split(/id="lesson-\d+"/).slice(1)) {
+      // Counting all paragraphs is an upper bound on the numbered subset.
+      assert.ok((chapter.match(/<p[ >]/g) || []).length <= 100, page);
+      assert.ok((chapter.match(/class="ls-check"/g) || []).length <= 100, page);
+    }
+  }
+});

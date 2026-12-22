@@ -1,0 +1,50 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { rememberPoint, nextCorrection, dismissCorrection } from './corrections.mjs';
+
+const lesson = {category:'content', page:'/diasostiki-spoudi/saek-course-08.html',lesson:4,paragraph:106};
+const point = '08/4/106';
+function storage(t) {
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  const data = new Map();
+  const api = {getItem:k=>data.get(k), setItem:(k,v)=>data.set(k,v), removeItem:k=>data.delete(k)};
+  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:api});
+  t.after(() => {
+    if (descriptor) Object.defineProperty(globalThis,'localStorage',descriptor);
+    else delete globalThis.localStorage;
+  });
+  return data;
+}
+
+test('show only a later correction for the exact submitted point and forget it after acknowledgement', t => {
+  const data = storage(t);
+  const fixes = new Map([[point,{revision:1,text:'A'}]]);
+  rememberPoint(lesson,fixes);
+  assert.equal(nextCorrection(fixes), undefined);
+  fixes.set('08/4/105',{revision:2,text:'B'});
+  assert.equal(nextCorrection(fixes), undefined);
+  fixes.set(point,{revision:2,text:'C'});
+  const notice = nextCorrection(fixes);
+  assert.deepEqual(notice,{point,revision:1,text:'C'});
+  rememberPoint(lesson,fixes);
+  dismissCorrection(notice);
+  assert.equal(data.size,1);
+  fixes.set(point,{revision:3,text:'D'});
+  dismissCorrection(nextCorrection(fixes));
+  assert.equal(data.size,0);
+});
+
+test('reject unstructured input, support bank IDs, and bound device storage', t => {
+  const data = storage(t);
+  for (const bad of [{category:'technical'},{lesson:0},{page:'index.html'},{paragraph:201}]) {
+    rememberPoint({...lesson,...bad});
+  }
+  assert.equal(data.size,0);
+  for (let i=1;i<=55;i++) rememberPoint({...lesson,paragraph:i});
+  const question='EOP-A-007';
+  rememberPoint({category:'answer',question,page:'index.html',text:'free text'});
+  const value = [...data.values()][0];
+  assert.equal(JSON.parse(value).length,50);
+  assert.ok(!value.includes('free text'));
+  assert.equal(nextCorrection(new Map([[question,{revision:1,text:'X'}]])).point,question);
+});

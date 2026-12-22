@@ -1,0 +1,63 @@
+// Only published corrections belong here. Increase revision for each new fix at the same point.
+// The key is the bank question ID or course/lesson/point. Never store report text or account data.
+const published = new Map();
+const key = 'ekab.report.points.v1';
+const max = 50;
+function exactPoint({category, page, lesson, paragraph, question}) {
+  if (!['content', 'answer'].includes(category)) return '';
+  if (/^(?:EOP-[AB]-[0-9]{3}|saek-[0-9]{2}-[0-9]{1,3})$/.test(question)) return question;
+  const course = /(?:^|\/)saek-course-(0[1-9]|1\d|20)\.html$/.exec(page)?.[1];
+  if (!course || !Number.isInteger(lesson) || lesson < 1 || lesson > 100 ||
+      !Number.isInteger(paragraph) || paragraph < 1 || paragraph > 200) return '';
+  return [course, lesson, paragraph].join('/');
+}
+function points() {
+  try {
+    const rows = JSON.parse(localStorage.getItem(key) || '[]');
+    return new Map(rows.slice(-max).filter(row => Array.isArray(row) && typeof row[0] === 'string' &&
+      row[0].length <= 16 && Number.isSafeInteger(row[1]) && row[1] >= 0));
+  } catch { return new Map(); }
+}
+function save(rows) {
+  try {
+    if (rows.size) localStorage.setItem(key, JSON.stringify([...rows].slice(-max)));
+    else localStorage.removeItem(key);
+  } catch { /* A successful submission is independent of browser storage. */ }
+}
+export function rememberPoint(payload, fixes = published) {
+  const point = exactPoint(payload);
+  if (!point) return;
+  const rows = points();
+  rows.delete(point);
+  rows.set(point, fixes.get(point)?.revision ?? 0);
+  save(rows);
+}
+export function nextCorrection(fixes = published) {
+  for (const [point, revision] of points()) {
+    const fix = fixes.get(point);
+    if (fix && fix.revision > revision) return {point, revision, text:fix.text};
+  }
+}
+export function dismissCorrection({point, revision}) {
+  const rows = points();
+  if (rows.get(point) !== revision) return;
+  rows.delete(point);
+  save(rows);
+}
+export function showCorrection(fixes = published) {
+  const anchor = document.querySelector('main section[aria-labelledby="cont-h"]');
+  if (!anchor || document.getElementById('report-correction')) return;
+  const current = nextCorrection(fixes);
+  if (!current) return;
+  const box = document.createElement('section');
+  box.id = 'report-correction';
+  box.className = 'b-section b-weekly';
+  box.setAttribute('aria-labelledby', 'report-correction-title');
+  box.innerHTML = '<div class="b-weekly-card"><h2 id="report-correction-title">Διορθώθηκε κάτι στο σημείο που ανέφερες</h2><p></p><button type="button" class="b-btn ghost">Το είδα</button></div>';
+  box.querySelector('p').textContent = current.text;
+  box.querySelector('button').onclick = () => {
+    dismissCorrection(current);
+    box.remove();
+  };
+  anchor.after(box);
+}

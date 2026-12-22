@@ -5,6 +5,10 @@ export async function postReport(body){
  const r=await fetch(WORKER(),{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify(body)});
  const data=await r.json().catch(()=>({}));
  if(!r.ok)throw new Error(data.error||'');
+ if (body.kind !== 'feedback') {
+  // A slow or offline receipt module must never delay submission confirmation.
+  void import('./corrections.mjs?v=1').then(m => m.rememberPoint(body)).catch(() => {});
+ }
  return data;
 }
 // Only a rendered question from the bank identifies the report. List rows and

@@ -54,7 +54,7 @@ export async function openNote(info) {
   d.querySelector('[data-where]').textContent = `${info.chapter} · παράγραφος ${info.para}`;
   msg.textContent = '';
   const changed = mine && mine.context !== context;
-  mark.checked = mark.checked && !changed;
+  mark.checked = info.highlight === true || (mark.checked && !changed);
   if (changed) msg.textContent = 'Η παράγραφος άλλαξε. Αν αποθηκεύσεις, η σημείωση θα συνδεθεί με το σημερινό κείμενο.';
   for (const control of [mark, text, form.querySelector('[type=submit]')]) control.disabled = !notes;
   if (!notes) {

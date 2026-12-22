@@ -4,6 +4,47 @@
  */
 const KEY = 'lsReportDone';
 const clean = (t) => String(t || '').replace(/\s+/g, ' ').trim();
+// Wait for release so a drag, pinch or cancelled touch never opens the menu.
+function onHold(paragraph, actions) {
+  if (!HTMLElement.prototype.showPopover) return;
+  paragraph.addEventListener('pointerdown', start => {
+    if (!start.isPrimary || start.pointerType === 'mouse' || start.button !== 0 ||
+        start.target.closest('a,button,input,label,select,textarea,summary,[contenteditable]')) return;
+    const controller = new AbortController();
+    const options = {signal: controller.signal, capture: true};
+    const cancel = () => controller.abort();
+    const moved = e => Math.hypot(e.clientX - start.clientX, e.clientY - start.clientY) > 10;
+    for (const type of ['pointercancel','pointerdown','scroll','pagehide','visibilitychange']) {
+      window.addEventListener(type, cancel, options);
+    }
+    window.addEventListener('pointermove', e => { if (moved(e)) cancel(); }, options);
+    window.addEventListener('pointerup', e => {
+      cancel();
+      if (e.pointerId === start.pointerId && !moved(e) && e.timeStamp - start.timeStamp >= 450) {
+        showActions(actions, paragraph.closest('dialog[open]') || document.body);
+      }
+    }, options);
+  });
+}
+function showActions(actions, host) {
+  const panel = document.createElement('div');
+  panel.popover = 'auto';
+  panel.className = 'ls-touch-actions';
+  panel.setAttribute('role','group');
+  panel.setAttribute('aria-label','Ενέργειες στο κείμενο');
+  for (const [label, run] of actions) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    button.onclick = () => { panel.hidePopover(); run(); };
+    panel.append(button);
+  }
+  panel.addEventListener('toggle', e => { if (e.newState === 'closed') panel.remove(); });
+  host.append(panel);
+  panel.showPopover();
+  // Preserve native selection handles when the OS selected a word.
+  if (window.getSelection()?.isCollapsed) panel.firstElementChild.focus({preventScroll:true});
+}
 function decorate(lesson) {
   if (!lesson || lesson.dataset[KEY]) return;
   lesson.dataset[KEY] = '1';
@@ -17,6 +58,13 @@ function decorate(lesson) {
   paragraphs.forEach((p, i) => {
     const tools = document.createElement('div');
     tools.className = 'ls-tools';
+    const unavailable = () => {
+      if (tools.querySelector('[role=status]')) return;
+      const message = document.createElement('span');
+      message.setAttribute('role','status');
+      message.textContent = 'Η ενέργεια δεν φορτώθηκε. Δοκίμασε ξανά.';
+      tools.append(message);
+    };
     const where = () => `${title} · ${p.classList.contains('check-question') ? 'ερώτηση' : 'παράγραφος'} ${i + 1}: «${clean(p.textContent).slice(0, 60)}»`;
     if (m && lessonNo) {
       const n = document.createElement('button');
@@ -30,9 +78,16 @@ function decorate(lesson) {
       };
       paint(false);
       badges.push([i + 1, paint]);
-      n.addEventListener('click', () => import('./lesson-notes.mjs?v=2').then((mod) => mod.openNote({
-        course: m[1], lesson: lessonNo[1], para: i + 1, chapter: title, snippet: clean(p.textContent), onChange: paint
-      })).catch(() => {}));
+      const edit = (highlight = false) => import('./lesson-notes.mjs?v=3').then((mod) => mod.openNote({
+        course: m[1], lesson: lessonNo[1], para: i + 1, chapter: title, snippet: clean(p.textContent), onChange: paint, highlight
+      })).catch(unavailable);
+      n.addEventListener('click', () => edit());
+      onHold(p, [
+        ['Σημείωση', () => edit()],
+        ['Επισήμανση παραγράφου', () => edit(true)],
+        ['Αναφορά λάθους', () => b.click()],
+        ['Κλείσιμο', () => {}]
+      ]);
       tools.append(n);
     }
     const b = document.createElement('button');
@@ -41,11 +96,11 @@ function decorate(lesson) {
     b.textContent = 'Λάθος εδώ;';
     b.title = 'Αναφορά λάθους';
     b.setAttribute('aria-label', 'Λάθος εδώ; Αναφορά λάθους σε αυτό το σημείο');
-    b.addEventListener('click', () => import('../../services/report/report.mjs').then((r) => r.openReport(where(), {lesson:Number(lessonNo?.[1]),paragraph:i+1})).catch(() => {}));
+    b.addEventListener('click', () => import('../../services/report/report.mjs').then((r) => r.openReport(where(), {lesson:Number(lessonNo?.[1]),paragraph:i+1})).catch(unavailable));
     tools.append(b);
     p.after(tools);
   });
-  if (m && lessonNo) import('./lesson-notes.mjs?v=2').then((mod) => mod.notedParagraphs(m[1], lessonNo[1], paragraphs.map(p => p.textContent))).then((set) => badges.forEach(([n, paint]) => paint(set.has(n), set.get(n)))).catch(() => {});
+  if (m && lessonNo) import('./lesson-notes.mjs?v=3').then((mod) => mod.notedParagraphs(m[1], lessonNo[1], paragraphs.map(p => p.textContent))).then((set) => badges.forEach(([n, paint]) => paint(set.has(n), set.get(n)))).catch(() => {});
 }
 const lessons = () => document.querySelectorAll('details.reader-fold[id^="lesson-"]');
 document.addEventListener('toggle', (e) => { if (e.target.matches?.('details.reader-fold[id^="lesson-"]') && e.target.open) decorate(e.target); }, true);

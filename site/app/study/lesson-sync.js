@@ -66,7 +66,7 @@ function build(lesson){
  }
  outline.append(ul);
  const tabs=el('div','ls-aside-tabs');
- for(const [k,label] of [['video','Βίντεο'],['images','Εικόνες'],['exercise','Άσκηση']]){if(!items[k])continue;const b=el('button','',label);b.type='button';b.dataset.which=k;b.addEventListener('click',()=>showAside(body,k));tabs.append(b)}
+ for(const [k,label] of [['video','Βίντεο'],['images','Εικόνες'],['exercise','Άσκηση']]){if(!items[k])continue;const b=el('button','',label);b.type='button';b.dataset.which=k;b.addEventListener('click',()=>{state.selected=k;showAside(body,k)});tabs.append(b)}
  body.prepend(bar,outline,tabs);
  const mark=id=>secs.forEach(s=>s.btn.setAttribute('aria-current',String(s.id===id)));
  columns.addEventListener('click',()=>{const hidden=body.classList.toggle('ls-collapsed');columns.setAttribute('aria-pressed',String(!hidden))});
@@ -78,7 +78,13 @@ function build(lesson){
  secs.forEach(s=>io.observe(state.exercise?.contains(s.node)?state.trigger:s.node));
  state.io=io;
  if(state.trigger){
-  const update=()=>{if(!lesson.open||!body.isConnected||body.classList.contains('ls-collapsed')||body.classList.contains('ls-text-only'))return;const r=state.trigger.getBoundingClientRect();const atEnd=scrollY>=document.documentElement.scrollHeight-innerHeight-24;const near=(r.top<Math.min(280,innerHeight*.4)&&r.bottom>70)||(atEnd&&r.top<innerHeight-100);if(near)showAside(body,'exercise');else if(r.top>innerHeight+100&&state.aside.classList.contains('ls-aside-on'))showAside(body,items.images?'images':'video')};
+  const update=()=>{if(!lesson.open||!body.isConnected||body.classList.contains('ls-collapsed')||body.classList.contains('ls-text-only'))return;const r=state.trigger.getBoundingClientRect();const atEnd=scrollY>=document.documentElement.scrollHeight-innerHeight-24;const near=(r.top<Math.min(280,innerHeight*.4)&&r.bottom>70)||(atEnd&&r.top<innerHeight-100);if(near){
+   if(!state.near)showAside(body,'exercise');
+   state.near=true;
+  }else if(state.near&&r.top>innerHeight*.65){
+   state.near=false;
+   if(state.aside.classList.contains('ls-aside-on'))showAside(body,items.images?'images':'video');
+  }};
   state.onScroll=()=>requestAnimationFrame(update);addEventListener('scroll',state.onScroll,{passive:true});requestAnimationFrame(update);
  }
  wideState.set(body,state);
@@ -102,7 +108,10 @@ function sync(){
    // runtime scripts add the video and figures late: rebuild once if a part has appeared since
    const have=body?.querySelectorAll('.ls-aside-tabs button').length||0;
    const now=(body?.querySelector('figure.b-lesson-video')?1:0)+(body?.querySelector('aside.saek-study-images')?1:0)+(body?.querySelector(':scope>.b-group>.knowledge-check,:scope>.ls-exercise-aside>.knowledge-check')?1:0);
-   if(body?.classList.contains('ls-grid')&&now>have){const c=body.classList.contains('ls-collapsed'),o=body.classList.contains('ls-text-only');teardown(lesson);build(lesson);if(c){body.classList.add('ls-collapsed');body.querySelector('.ls-columns')?.setAttribute('aria-pressed','false')}if(o){body.classList.add('ls-text-only');body.querySelector('.ls-textonly')?.setAttribute('aria-pressed','true')}}
+   if(body?.classList.contains('ls-grid')&&now>have){const c=body.classList.contains('ls-collapsed'),o=body.classList.contains('ls-text-only');const selected=wideState.get(body)?.selected;
+    teardown(lesson);build(lesson);
+    if(selected&&wideState.has(body)){wideState.get(body).selected=selected;showAside(body,selected)}
+    if(c){body.classList.add('ls-collapsed');body.querySelector('.ls-columns')?.setAttribute('aria-pressed','false')}if(o){body.classList.add('ls-text-only');body.querySelector('.ls-textonly')?.setAttribute('aria-pressed','true')}}
    else build(lesson);
   }else teardown(lesson);
  }

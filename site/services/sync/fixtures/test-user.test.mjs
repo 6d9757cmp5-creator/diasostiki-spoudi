@@ -12,6 +12,11 @@ test('the test user reads out as finished chapters, last position, time, theme a
  const v=readLocalValues();
  assert.equal(v['r:05:3'],'1');assert.equal(v['r:05:4'],'1');
  assert.equal(v['c:06'],'1');assert.equal(v['r:06:1'],undefined,'a half-finished chapter is not marked as read');
+ const place=localStorage.getItem('ekab.place.v1');
+ assert.ok(place);
+ localStorage.removeItem('ekab.place.v1');
+ assert.deepEqual(readLocalValues(),v,'reading layout and scroll stay local');
+ localStorage.setItem('ekab.place.v1',place);
  assert.equal(v['l:testdoc-1'],7);assert.equal(v.theme,'dark');
  assert.ok(Object.keys(v).some(k=>k.startsWith('t:')));
  assert.ok(Object.keys(v).some(k=>k.startsWith('q:EOP-A-001')));

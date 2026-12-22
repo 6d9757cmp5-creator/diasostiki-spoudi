@@ -15,6 +15,7 @@ export const STORAGE=Object.freeze({
  'ekab.saek.lastchapter.05':'4',
  'ekab.study.resume.v1':JSON.stringify({kind:'saek',course:'06',chapter:1,title:'Δοκιμαστικό κεφάλαιο',at:1766160000000}),
  'ekab.placement.v1':JSON.stringify({next:{href:'saek-course-05.html#lesson-3'}}),
+ 'ekab.place.v1':JSON.stringify({'saek-course-06.html':{lesson:'lesson-1',y:420,mode:'inline',index:0,top:-18,more:false,at:1766160000000}}),
  'ekab.pdf.page.testdoc-1':'7',
  'ekab.theme.v1':'dark',
  ['ekab.activity.v1.'+DEVICE_A+'.saek.study']:'1800',

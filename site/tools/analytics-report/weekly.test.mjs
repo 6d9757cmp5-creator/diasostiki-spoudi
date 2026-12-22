@@ -4,11 +4,14 @@ const r=(q,v,s,n)=>({d:[q,v,s],m:[n]});
 const h=hardest([r('a','correct','exam_sim',8),r('a','incorrect','exam_sim',2),r('b','incorrect','saek_test',4),r('b','partial','saek_test',2),r('b','unanswered','saek_test',0),r('c','incorrect','saek_test',3),r('(not set)','incorrect','x',50)]);
 assert.deepEqual(h.map(x=>x.q),['b','a'],'c has under 5 answers; (not set) ignored; b is wrong more often');
 assert.equal(h[0].rate,5/6,'partial counts half');
-const md=markdown({from:'2026-12-01',to:'2026-12-07',hard:h,exams:[{type:'eoppep',n:4,avg:11.5,pass:.5}],pages:[],home:[{reason:'resume',n:3}],labs:[],lessons:[]},new Map([['b','Τι είναι η ΚΑΡΠΑ;']]));
+const md=markdown({from:'2026-12-01',to:'2026-12-07',hard:h,exams:[{type:'eoppep',n:5,avg:11.5,pass:.5}],pages:[],home:[{reason:'resume',n:3}],labs:[],lessons:[]},new Map([['b','Τι είναι η ΚΑΡΠΑ;']]));
 assert.match(md,/\| 83% \| 6 \| Τεστ ΣΑΕΚ \| Τι είναι η ΚΑΡΠΑ; \(`b`\) \|/);
-assert.match(md,/eoppep: 4 τεστ, μέσος βαθμός 11\.5\/20, πέρασαν 50%/);
+assert.match(md,/eoppep: 5 τεστ, μέσος βαθμός 11\.5\/20, πέρασαν 50%/);
 assert.doesNotMatch(md,/@|email/i,'no personal data in the report');
 const text=questionText();
 assert.ok(text.size>100,'education banks load when invoked from the repository root');
 assert.ok([...text.keys()].some(id=>id.startsWith('saek-')),'organized SAEK bank is readable');
 console.log('weekly report OK');
+
+const invalid=markdown({from:'2026-12-01',to:'2026-12-07',hard:[{q:'unknown',source:'unknown',n:8,rate:.9}],exams:[{type:'unknown',n:8,avg:10,pass:.5}],pages:[{path:'/arbitrary-value',views:12,secs:10}],home:[{reason:'unknown',n:8}],labs:[{lab:'unknown#arbitrary-value',n:8,avg:60}],lessons:[{course:'unknown',n:8}]});
+assert.doesNotMatch(invalid,/unknown|arbitrary-value/);

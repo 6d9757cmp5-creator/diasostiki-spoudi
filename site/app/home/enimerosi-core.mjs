@@ -172,8 +172,9 @@ const likeScore = entry => {
  * existing callers keep working.
  */
 // eslint-disable-next-line no-unused-vars
-export function rankPosts(posts, likesById = {}, now = new Date()) {
+export function rankPosts(posts, likesById = {}, now = new Date(), { prioritizePins = true } = {}) {
   const byNewest = (a, b) => parseDate(b.publishedAt) - parseDate(a.publishedAt) || a.id.localeCompare(b.id);
+  if (!prioritizePins) return [...posts].sort(byNewest);
   const pinned = posts.filter(post => isPinned(post, now))
     .sort((a, b) => PIN_ORDER[a.pinReason] - PIN_ORDER[b.pinReason] || byNewest(a, b));
   const pinnedIds = new Set(pinned.map(post => post.id));

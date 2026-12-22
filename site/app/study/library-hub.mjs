@@ -32,8 +32,29 @@ async function videos() {
       href:'saek-videos.html#'+new URLSearchParams({course,chapter:p.chapter})
     })));
 }
+async function handbook() {
+  const response=await fetch('./study_map.html');
+  if (!response.ok) throw Error('Handbook index unavailable');
+  const doc=new DOMParser().parseFromString(await response.text(),'text/html');
+  const rows=[...doc.querySelectorAll('.map-list li')];
+  if (!rows.length) throw Error('Handbook entries unavailable');
+  return rows.map(row=>{
+    const url=new URL(row.querySelector('.map-page').getAttribute('href'));
+    if(url.origin!=='https://gsvetlly.minedu.gov.gr'||!/^#page=\d+$/.test(url.hash)) throw Error('Unexpected handbook link');
+    return {kind:'Εγχειρίδιο',name:row.querySelector('.map-course').textContent.trim(),
+      note:'PDF · Σελίδα '+url.hash.slice(6)+' · Νέα καρτέλα',href:url.href,external:true};
+  });
+}
+async function bibliography() {
+  const {assertPublicCatalog}=await import('../../mentor/library/catalog-search.mjs');
+  const response=await fetch('./mentor/library/source-index.json');
+  if (!response.ok) throw Error('Source index unavailable');
+  return assertPublicCatalog(await response.json()).filter(s=>s.learning_tracks.includes('paramedic'))
+    .map(s=>({kind:'Βιβλιογραφία',name:s.title,caption:s.curriculum_topics?.join(' '),
+      note:s.publisher+' · Αναφορά χωρίς κλινική επαλήθευση · Νέα καρτέλα',href:s.source_url,external:true}));
+}
 async function loadDetails() {
-  const results=await Promise.allSettled([images(),videos()]);
+  const results=await Promise.allSettled([images(),videos(),handbook(),bibliography()]);
   return {items:results.flatMap(r=>r.value||[]),partial:results.some(r=>r.status==='rejected')};
 }
 

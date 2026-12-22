@@ -128,7 +128,18 @@ html[data-page-family] body main.reader-main .ls-grid:is(.ls-collapsed,.ls-text-
 
 /* One layout selector and a flat media navigation rail in the lesson reader. */
 @media (min-width:1200px){
- html[data-page-family] body main.reader-main .ls-grid>.ls-bar :is(#_,.ls-layout){width:auto;padding-inline:0!important;max-width:100%;min-height:44px;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+ .ls-grid>.ls-bar{position:relative;align-items:center}
+ .ls-grid>.ls-bar::before{
+  content:"";position:absolute;inset-inline-start:13px;pointer-events:none;
+  width:18px;height:15px;box-sizing:border-box;border:2px solid var(--link);border-radius:3px;
+  background:linear-gradient(to right,transparent 3px,var(--link) 3px 5px,transparent 5px 9px,var(--link) 9px 11px,transparent 11px)
+ }
+ html[data-page-family] body main.reader-main .ls-grid>.ls-bar :is(#_,.ls-layout){
+  width:auto;max-width:100%;min-height:44px;padding-inline:40px 10px!important;
+  border:1px solid var(--link)!important;border-radius:10px!important;box-shadow:none!important;
+  background:var(--accent-soft)!important;color:var(--ink)!important;font:inherit;font-weight:600;font-size:15px;cursor:pointer
+ }
+ html[data-page-family] body main.reader-main .ls-grid>.ls-bar :is(#_,.ls-layout):hover{box-shadow:inset 0 0 0 1px var(--link)!important}
  .ls-layout option{background:var(--raise);color:var(--ink)}
  html[data-page-family] body main.reader-main .ls-grid>.ls-aside-tabs{justify-content:space-between;gap:0;border-bottom:1px solid var(--line)}
  html[data-page-family] body main.reader-main .ls-grid>.ls-aside-tabs button{flex:1;min-height:44px;padding:6px 4px;background:transparent!important;border:0!important;border-radius:0!important;color:var(--ink)!important;font:inherit;font-size:15px;cursor:pointer}

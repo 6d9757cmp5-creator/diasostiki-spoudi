@@ -57,14 +57,15 @@ let bank=[],mcq={},list=[],index=0,right=0,seed='';
 const storage=()=>{const out=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);out.push([k,localStorage.getItem(k)])}}catch{}return out};
 // R4-66: a round in progress survives a call or an app switch (12 hours): it comes back at the same question.
 const LIVE='ekab.pentalepto.live.v1';
-const saveLive=at=>{try{localStorage.setItem(LIVE,JSON.stringify({ids:list.map(q=>q.id),index:at,right,seed,at:Date.now()}))}catch{}};
+let restored=null;
+const saveLive=(at,answer=null)=>{try{localStorage.setItem(LIVE,JSON.stringify({ids:list.map(q=>q.id),index:at,right,seed,answer,at:Date.now()}))}catch{}};
 const clearLive=()=>{try{localStorage.removeItem(LIVE)}catch{}};
 function restore(){try{const s=JSON.parse(localStorage.getItem(LIVE)||'null');if(!s||Date.now()-s.at>12*36e5)return false;
  const l=s.ids.map(id=>bank.find(b=>b.id===id)).filter(Boolean);
  if(l.length!==s.ids.length||!(s.index>=0&&s.index<l.length))return false;
- list=l;index=s.index;right=s.right|0;seed=String(s.seed);return true}catch{return false}}
+ list=l;index=s.index;right=s.right|0;seed=String(s.seed);restored=s.answer;return true}catch{return false}}
 function begin(fresh){
- if(!fresh&&restore()){ask();return}
+ if(!fresh&&restore()){ask(restored);return}
  seed=String(Date.now());
  list=pickFive(bank,readChapterIds(storage()),readHistory());
  index=0;right=0;
@@ -78,31 +79,59 @@ $('pl-report').addEventListener('click',async()=>{
   if(q && list[index]===q)openReport('',{question:q.id});
  }catch{$('pl-report').textContent='Δεν φορτώθηκε. Δοκίμασε ξανά.'}
 });
-function ask(){
- const q=list[index];show('pl-question');saveLive(index);
+function ask(saved=null){
+ const q=list[index];show('pl-question');saveLive(index,saved);
  $('pl-count').textContent='Ερώτηση '+(index+1)+' από '+list.length;
  $('pl-q').textContent=q.question;$('pl-feedback').textContent='';$('pl-why').hidden=true;$('pl-next').hidden=true;
  const box=$('pl-opts');box.replaceChildren();delete box.dataset.done;
- const done=(ok,text)=>{
-  if(ok)right++;
-  writeHistory(record(readHistory(),q.id,ok));saveLive(index+1);
+ const done=(ok,text,answer,replaying)=>{
+  if(!replaying){
+   if(ok)right++;
+   writeHistory(record(readHistory(),q.id,ok));
+   saveLive(index,answer);
+  }
   $('pl-feedback').textContent=text;
   if(!ok){$('pl-lesson').href=q.href;$('pl-why').hidden=false}
   $('pl-next').hidden=false;$('pl-next').textContent=index+1<list.length?'Επόμενη':'Δες το αποτέλεσμα';$('pl-next').focus();
  };
  const opts=buildOptions(q,mcq,seed);
  if(opts){
-  opts.forEach(o=>{const b=document.createElement('button');b.type='button';b.textContent=o.text;
-   b.addEventListener('click',()=>{if(box.dataset.done)return;box.dataset.done='1';
-    for(const x of box.children)x.setAttribute('aria-disabled','true');
-    b.classList.add(o.right?'ok':'bad');if(!o.right)[...box.children][opts.findIndex(z=>z.right)].classList.add('ok');
-    done(o.right,o.right?'Σωστό.':'Λάθος. Η σωστή απάντηση είναι σημειωμένη.')});box.append(b)});
+  function choose(i,replaying=false){
+   if(box.dataset.done)return;
+   box.dataset.done='1';
+   for(const x of box.children)x.setAttribute('aria-disabled','true');
+   const ok=opts[i].right;
+   box.children[i].classList.add(ok?'ok':'bad');
+   if(!ok)box.children[opts.findIndex(z=>z.right)].classList.add('ok');
+   done(ok,ok?'Σωστό.':'Λάθος. Η σωστή απάντηση είναι σημειωμένη.',{choice:i},replaying);
+  }
+  opts.forEach((o,i)=>{
+   const b=document.createElement('button');b.type='button';b.textContent=o.text;
+   b.addEventListener('click',()=>choose(i));box.append(b);
+  });
+  if(Number.isInteger(saved?.choice)&&opts[saved.choice])choose(saved.choice,true);
  }else{
-  const reveal=document.createElement('button');reveal.type='button';reveal.textContent='Δείξε την απάντηση';
-  reveal.addEventListener('click',()=>{box.replaceChildren();const p=document.createElement('p');p.textContent=q.answer;box.append(p);
-   for(const [label,ok] of [['Το ήξερα',true],['Δεν το ήξερα',false]]){const b=document.createElement('button');b.type='button';b.textContent=label;
-    b.addEventListener('click',()=>{if(box.dataset.done)return;box.dataset.done='1';for(const x of box.querySelectorAll('button'))x.setAttribute('aria-disabled','true');done(ok,ok?'Καλά.':'Θα το δεις στην ύλη.')});box.append(b)}});
-  box.append(reveal);
+  function revealAnswer(){
+   box.replaceChildren();
+   const p=document.createElement('p');p.textContent=q.answer;box.append(p);
+   function assess(ok,replaying=false){
+    if(box.dataset.done)return;
+    box.dataset.done='1';
+    for(const x of box.querySelectorAll('button'))x.setAttribute('aria-disabled','true');
+    done(ok,ok?'Καλά.':'Θα το δεις στην ύλη.',{revealed:true,ok},replaying);
+   }
+   for(const [label,ok] of [['Το ήξερα',true],['Δεν το ήξερα',false]]){
+    const b=document.createElement('button');b.type='button';b.textContent=label;
+    b.addEventListener('click',()=>assess(ok));box.append(b);
+   }
+   if(typeof saved?.ok==='boolean')assess(saved.ok,true);
+  }
+  if(saved?.revealed===true)revealAnswer();
+  else{
+   const reveal=document.createElement('button');reveal.type='button';reveal.textContent='Δείξε την απάντηση';
+   reveal.addEventListener('click',()=>{saveLive(index,{revealed:true});revealAnswer()});
+   box.append(reveal);
+  }
  }
 }
 $('pl-next').addEventListener('click',()=>{index++;if(index<list.length)ask();else{clearLive();show('pl-result');$('pl-score').textContent=right+' από '+list.length+' σωστά';$('pl-level').textContent=right===list.length?'Τα θυμάσαι όλα.':'Όσα έχασες θα ξαναρωτηθούν σύντομα.'}});

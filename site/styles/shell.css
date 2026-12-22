@@ -731,7 +731,7 @@ html body dialog.b-viewer .ekab-video-controls{display:none!important}
 /* phone: the tab bar floats as a glass pill above the content */
 @media (max-width:720px){
  .b-tabbar{left:12px!important;right:12px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;padding:6px 4px!important;border-radius:28px!important}
- .b-main,html.b-legacy main{padding-bottom:calc(120px + env(safe-area-inset-bottom))!important}
+ .b-main,html[data-page-family] main{padding-bottom:calc(120px + env(safe-area-inset-bottom))!important}
 }
 /* radio: a small glass button that never covers content (icon only on phones, above the tab bar) */
 .radio-launch{color:var(--ink)!important;z-index:1025!important}
@@ -1172,7 +1172,7 @@ html main .course-icon{color:var(--ink)!important;background:rgba(118,118,128,.1
 .b-sub-actions>*{min-height:44px;padding:0 18px;border-radius:999px;border:0;font:inherit;font-size:15px;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer;transition:transform .1s}
 .b-sub-actions>*:active{transform:scale(.97)}
 .b-sub-later{background:rgba(118,118,128,.12);color:var(--ink)}
-html .b-sub-sheet a.b-sub-go,html.b-legacy .b-sub-sheet a.b-sub-go{background:#0071e3;color:#fff!important}
+html .b-sub-sheet a.b-sub-go,html[data-page-family] .b-sub-sheet a.b-sub-go{background:#0071e3;color:#fff!important}
 :root[data-theme="dark"] .b-sub-later{background:rgba(118,118,128,.24)}:root[data-theme="dark"] .b-sub-sheet a.b-sub-go{background:#0071e3}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .b-sub-later{background:rgba(118,118,128,.24)}:root:not([data-theme="light"]) .b-sub-sheet a.b-sub-go{background:#0071e3}}
 #accountDialog .apple-signin{opacity:1;color:var(--muted);cursor:default}
@@ -1180,7 +1180,7 @@ html .b-sub-sheet a.b-sub-go,html.b-legacy .b-sub-sheet a.b-sub-go{background:#0
 @media (prefers-reduced-motion:reduce){.b-sub-actions>*{transition:none}}
 
 /* «Αναφορά λάθους»: link-style button beside «Οδηγός εφαρμογής», and its sheet */
-.ekab-report-link,html.b-legacy .ekab-report-link{background:none!important;border:0!important;padding:0 4px!important;min-height:44px;font:inherit;font-size:inherit;color:var(--link,#0071e3)!important;text-decoration:underline;cursor:pointer;box-shadow:none!important}
+.ekab-report-link,html[data-page-family] .ekab-report-link{background:none!important;border:0!important;padding:0 4px!important;min-height:44px;font:inherit;font-size:inherit;color:var(--link,#0071e3)!important;text-decoration:underline;cursor:pointer;box-shadow:none!important}
 .b-report-form{display:flex;flex-direction:column}
 .b-report-label{margin:16px 20px 6px;font-size:15px;font-weight:600;color:var(--ink)}
 #reportText{box-sizing:border-box;width:calc(100% - 40px);margin:0 20px;min-height:120px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface,#fff);color:var(--ink);font:inherit;font-size:16px;resize:vertical}
@@ -1196,8 +1196,8 @@ html .b-report-sheet .b-report-send{background:#0071e3;color:#fff!important}
 .b-consent{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:70;max-width:720px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:12px 16px;border-radius:14px;background:#fff;border:1px solid rgba(0,0,0,.06);box-shadow:0 1px 3px rgba(0,0,0,.06);font-size:14px;color:#1d1d1f}
 .b-consent p{flex:1 1 260px;margin:0;color:#6e6e73}
 .b-consent div{display:flex;gap:8px;margin-left:auto}
-html .b-consent button,html.b-legacy .b-consent button{min-height:44px;padding:0 18px;border:0!important;border-radius:999px!important;font:inherit;cursor:pointer;background:rgba(118,118,128,.12)!important;color:#1d1d1f!important;box-shadow:none!important}
-html .b-consent [data-yes],html.b-legacy .b-consent [data-yes]{background:#0071e3!important;color:#fff!important}
+html .b-consent button,html[data-page-family] .b-consent button{min-height:44px;padding:0 18px;border:0!important;border-radius:999px!important;font:inherit;cursor:pointer;background:rgba(118,118,128,.12)!important;color:#1d1d1f!important;box-shadow:none!important}
+html .b-consent [data-yes],html[data-page-family] .b-consent [data-yes]{background:#0071e3!important;color:#fff!important}
 @media (max-width:720px){.b-consent{bottom:calc(132px + env(safe-area-inset-bottom))}}
 /* The page leaves room equal to the statistics notice, so every button and link stays reachable until it is answered. */
 html.b-has-consent body::after{content:"";display:block;height:var(--consent-h,0px)}
@@ -1409,18 +1409,18 @@ html .b-side-sub .b-side-tg{display:none}
    and the old colour tokens point at the shell's, so every page keeps its features and gains the new look. */
 
 /* Old menus and headers: the new top bar, side menu and tab bar replace them */
-html.b-legacy :is(.v6-global-topbar,.v6-global-sidebar,.style-preview-nav,body>header.top,.saek-header-back,body>nav.nav,#sidebar,.sidebar-beta-mobile-toggle,.sidebar-beta-backdrop){display:none!important}
+html[data-page-family] :is(.v6-global-topbar,.v6-global-sidebar,.style-preview-nav,body>header.top,.saek-header-back,body>nav.nav,#sidebar,.sidebar-beta-mobile-toggle,.sidebar-beta-backdrop){display:none!important}
 
 /* Room for the top bar and the side menu */
-html.b-legacy body{padding:var(--top) 0 0 var(--side)!important;margin:0!important;background:var(--bg)!important;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","Noto Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-html.b-legacy body>main,html.b-legacy body>.maincol,html.b-legacy body>.v6-global-main{max-width:1040px;margin:0 auto!important;padding:24px 32px 96px!important;box-sizing:border-box}
+html[data-page-family] body{padding:var(--top) 0 0 var(--side)!important;margin:0!important;background:var(--bg)!important;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","Noto Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+html[data-page-family] body>main,html[data-page-family] body>.maincol,html[data-page-family] body>.v6-global-main{max-width:1040px;margin:0 auto!important;padding:24px 32px 96px!important;box-sizing:border-box}
 @media (max-width:720px){
- html.b-legacy body{padding:var(--top) 0 calc(64px + env(safe-area-inset-bottom)) 0!important}
- html.b-legacy body>main,html.b-legacy body>.maincol,html.b-legacy body>.v6-global-main{padding:16px 16px 32px!important}
+ html[data-page-family] body{padding:var(--top) 0 calc(64px + env(safe-area-inset-bottom)) 0!important}
+ html[data-page-family] body>main,html[data-page-family] body>.maincol,html[data-page-family] body>.v6-global-main{padding:16px 16px 32px!important}
 }
 
 /* Old tokens follow the shell's (light) */
-html.b-legacy,html.b-legacy body{
+html[data-page-family],html[data-page-family] body{
  --paper:var(--raise);--panel:var(--raise);--card:var(--raise);--surface-2:var(--surface);--light:var(--surface);
  --text:var(--ink);--sub:var(--muted);--quiet:var(--muted);--navy:var(--ink);--blue:var(--link);--green:#248a3d;--green-dark:#1d6e31;--green-pale:rgba(52,199,89,.12);--warm:var(--surface);--gold:#a05a00;
  --v6-paper:var(--raise);--v6-surface:var(--raise);--v6-soft:var(--surface);--v6-ink:var(--ink);--v6-muted:var(--muted);--v6-line:var(--line);--v6-accent:var(--accent);--v6-accent-strong:var(--accent);--v6-green:#248a3d;--v6-gold:#a05a00;
@@ -1431,35 +1431,35 @@ html.b-legacy,html.b-legacy body{
 }
 
 /* Surfaces, controls and type in the shell's style */
-html.b-legacy :is(.panel,.card,.fold,.reader-fold,.learning-course,.v6-card,.tool-card,.metric){background:var(--raise)!important;border:1px solid var(--line)!important;border-radius:var(--radius)!important;box-shadow:var(--shadow)!important;color:var(--ink)}
-html.b-legacy :is(h1,h2,h3){color:var(--ink);letter-spacing:-.01em}
-html.b-legacy h1{font-size:clamp(26px,4vw,32px);font-weight:700}
-html.b-legacy :is(.muted,.small.muted,small){color:var(--muted)}
-html.b-legacy a:not(.btn):not(.b-btn):not([class*="b-"]){color:var(--link)}
-html.b-legacy :is(.btn,button.btn,a.btn){min-height:44px;border:0!important;border-radius:var(--radius-in)!important;background:var(--accent)!important;color:#fff!important;font-weight:500;box-shadow:none!important;text-decoration:none}
-html.b-legacy :is(.btn.secondary,.btn.ghost,.btn.soft,.read-button){background:var(--accent-soft)!important;color:var(--ink)!important}
-html.b-legacy .read-button[aria-pressed="true"]{background:rgba(52,199,89,.16)!important;color:#1d6e31!important}
-html.b-legacy :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){border:0;border-radius:var(--radius-in);background:var(--accent-soft);color:var(--ink)}
-html.b-legacy details>summary{cursor:pointer}
-html.b-legacy .lesson-sos{background:var(--sos)!important;border-left:4px solid var(--sos-line)!important;border-radius:0 var(--radius-in) var(--radius-in) 0}
+html[data-page-family] :is(.panel,.card,.fold,.reader-fold,.learning-course,.v6-card,.tool-card,.metric){background:var(--raise)!important;border:1px solid var(--line)!important;border-radius:var(--radius)!important;box-shadow:var(--shadow)!important;color:var(--ink)}
+html[data-page-family] :is(h1,h2,h3){color:var(--ink);letter-spacing:-.01em}
+html[data-page-family] h1{font-size:clamp(26px,4vw,32px);font-weight:700}
+html[data-page-family] :is(.muted,.small.muted,small){color:var(--muted)}
+html[data-page-family] a:not(.btn):not(.b-btn):not([class*="b-"]){color:var(--link)}
+html[data-page-family] :is(.btn,button.btn,a.btn){min-height:44px;border:0!important;border-radius:var(--radius-in)!important;background:var(--accent)!important;color:#fff!important;font-weight:500;box-shadow:none!important;text-decoration:none}
+html[data-page-family] :is(.btn.secondary,.btn.ghost,.btn.soft,.read-button){background:var(--accent-soft)!important;color:var(--ink)!important}
+html[data-page-family] .read-button[aria-pressed="true"]{background:rgba(52,199,89,.16)!important;color:#1d6e31!important}
+html[data-page-family] :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){border:0;border-radius:var(--radius-in);background:var(--accent-soft);color:var(--ink)}
+html[data-page-family] details>summary{cursor:pointer}
+html[data-page-family] .lesson-sos{background:var(--sos)!important;border-left:4px solid var(--sos-line)!important;border-radius:0 var(--radius-in) var(--radius-in) 0}
 
 /* Shared SAEK reader heading and chapter menu, formerly repeated in six page families. */
-html.b-legacy body>main.reader-main:has(.reader-chapters){max-width:780px!important}
-html.b-legacy main.reader-main .saek-series{display:none!important}
-html.b-legacy main.reader-main>section.panel:not(.course-sources):not(.saek-series){display:flex!important;flex-wrap:wrap;align-items:center;gap:8px 12px;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0 auto 16px!important}
-html.b-legacy main.reader-main>section.panel:not(.course-sources):not(.saek-series) :is(.eyebrow,.subtitle,.saek-source-actions .small.muted,#saek-course-videos-shortcut){display:none!important}
-html.b-legacy main.reader-main .saek-lesson-heading{display:flex!important;align-items:center;gap:12px;flex:1 1 auto;margin:0!important}
-html.b-legacy main.reader-main .saek-lesson-heading .reader-title{margin:0!important;font-size:clamp(22px,3vw,28px)!important}
-html.b-legacy main.reader-main :is(.saek-compact-toc>summary,.saek-source-action){min-height:44px!important;display:inline-flex!important;align-items:center;padding:10px 18px!important;border:0!important;border-radius:var(--radius-in)!important;background:var(--accent-soft)!important;color:var(--ink)!important;font-size:15px!important;font-weight:500!important;text-decoration:none!important;box-shadow:none!important}
-html.b-legacy main.reader-main .saek-compact-toc{position:relative}
-html.b-legacy main.reader-main .saek-compact-toc[open] .chapter-toc-links{position:absolute;z-index:40;top:calc(100% + 6px);left:0;width:min(360px,calc(100vw - 32px));max-height:60vh;overflow:auto;padding:6px;border:1px solid var(--line);border-radius:var(--radius);background:var(--raise);box-shadow:0 16px 40px rgba(0,0,0,.18)}
-html.b-legacy main.reader-main .chapter-toc-links a{display:block;padding:10px 12px;border-radius:var(--radius-in);color:var(--ink)!important;text-decoration:none!important;font-size:15px}
-html.b-legacy main.reader-main .chapter-toc-links a:hover,html.b-legacy main.reader-main .chapter-toc-links a[aria-current="true"]{background:var(--accent-soft)}
+html[data-page-family] body>main.reader-main:has(.reader-chapters){max-width:780px!important}
+html[data-page-family] main.reader-main .saek-series{display:none!important}
+html[data-page-family] main.reader-main>section.panel:not(.course-sources):not(.saek-series){display:flex!important;flex-wrap:wrap;align-items:center;gap:8px 12px;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0 auto 16px!important}
+html[data-page-family] main.reader-main>section.panel:not(.course-sources):not(.saek-series) :is(.eyebrow,.subtitle,.saek-source-actions .small.muted,#saek-course-videos-shortcut){display:none!important}
+html[data-page-family] main.reader-main .saek-lesson-heading{display:flex!important;align-items:center;gap:12px;flex:1 1 auto;margin:0!important}
+html[data-page-family] main.reader-main .saek-lesson-heading .reader-title{margin:0!important;font-size:clamp(22px,3vw,28px)!important}
+html[data-page-family] main.reader-main :is(.saek-compact-toc>summary,.saek-source-action){min-height:44px!important;display:inline-flex!important;align-items:center;padding:10px 18px!important;border:0!important;border-radius:var(--radius-in)!important;background:var(--accent-soft)!important;color:var(--ink)!important;font-size:15px!important;font-weight:500!important;text-decoration:none!important;box-shadow:none!important}
+html[data-page-family] main.reader-main .saek-compact-toc{position:relative}
+html[data-page-family] main.reader-main .saek-compact-toc[open] .chapter-toc-links{position:absolute;z-index:40;top:calc(100% + 6px);left:0;width:min(360px,calc(100vw - 32px));max-height:60vh;overflow:auto;padding:6px;border:1px solid var(--line);border-radius:var(--radius);background:var(--raise);box-shadow:0 16px 40px rgba(0,0,0,.18)}
+html[data-page-family] main.reader-main .chapter-toc-links a{display:block;padding:10px 12px;border-radius:var(--radius-in);color:var(--ink)!important;text-decoration:none!important;font-size:15px}
+html[data-page-family] main.reader-main .chapter-toc-links a:hover,html[data-page-family] main.reader-main .chapter-toc-links a[aria-current="true"]{background:var(--accent-soft)}
 /* only the open chapter is shown; its header is a title, not a toggle */
-html.b-legacy main.reader-main .reader-chapters>details.reader-fold:not([open]){display:none!important}
-html.b-legacy main.reader-main .reader-chapters>details.reader-fold[open]>summary{pointer-events:none;list-style:none}
-html.b-legacy main.reader-main .reader-chapters>details.reader-fold[open]>summary::-webkit-details-marker{display:none}
-html.b-legacy main.reader-main .reader-chapters>details.reader-fold[open]>summary::after{display:none!important}
-html.b-legacy main.reader-main .reader-chapters>details.reader-fold[open]>summary :is(.chapter-heading){font-size:20px;font-weight:600}
-html.b-legacy main.reader-main .reader-chapters>details.reader-fold{border:0!important;box-shadow:none!important;background:none!important}
-html.b-legacy main.reader-main .reader-chapters>details.reader-fold>.body{padding:0!important}
+html[data-page-family] main.reader-main .reader-chapters>details.reader-fold:not([open]){display:none!important}
+html[data-page-family] main.reader-main .reader-chapters>details.reader-fold[open]>summary{pointer-events:none;list-style:none}
+html[data-page-family] main.reader-main .reader-chapters>details.reader-fold[open]>summary::-webkit-details-marker{display:none}
+html[data-page-family] main.reader-main .reader-chapters>details.reader-fold[open]>summary::after{display:none!important}
+html[data-page-family] main.reader-main .reader-chapters>details.reader-fold[open]>summary :is(.chapter-heading){font-size:20px;font-weight:600}
+html[data-page-family] main.reader-main .reader-chapters>details.reader-fold{border:0!important;box-shadow:none!important;background:none!important}
+html[data-page-family] main.reader-main .reader-chapters>details.reader-fold>.body{padding:0!important}

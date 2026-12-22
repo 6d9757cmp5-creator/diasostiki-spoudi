@@ -67,13 +67,13 @@
 :root[data-theme="dark"] .sim-link{color:#0a84ff}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.sim-sheet label,.sim-missed li){color:#f5f5f7}:root:not([data-theme="light"]) .sim-sheet li{border-color:rgba(255,255,255,.06)}:root:not([data-theme="light"]) .sim-link{color:#0a84ff}}
 /* Legacy page styles paint buttons and sections; these win over them. */
-html.b-legacy .sim-seg button{background:none!important;border:0!important;box-shadow:none!important}
-html.b-legacy .sim-seg button[aria-checked="true"]{background:#fff!important;box-shadow:0 1px 3px rgba(0,0,0,.12)!important}
+html[data-page-family] .sim-seg button{background:none!important;border:0!important;box-shadow:none!important}
+html[data-page-family] .sim-seg button[aria-checked="true"]{background:#fff!important;box-shadow:0 1px 3px rgba(0,0,0,.12)!important}
 :root[data-theme="dark"] .sim-seg button[aria-checked="true"]{background:#636366!important}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sim-seg button[aria-checked="true"]{background:#636366!important}}
-html.b-legacy main>section.sim-page{background:none!important;border:0!important;box-shadow:none!important;padding:0 16px!important}
-html.b-legacy .sim-actions button.sim-1{background:#0071e3!important;color:#fff!important;box-shadow:none!important}
-html.b-legacy .sim-actions button.sim-2{background:rgba(118,118,128,.12)!important;color:#1d1d1f!important;box-shadow:none!important}
+html[data-page-family] main>section.sim-page{background:none!important;border:0!important;box-shadow:none!important;padding:0 16px!important}
+html[data-page-family] .sim-actions button.sim-1{background:#0071e3!important;color:#fff!important;box-shadow:none!important}
+html[data-page-family] .sim-actions button.sim-2{background:rgba(118,118,128,.12)!important;color:#1d1d1f!important;box-shadow:none!important}
 :root[data-theme="dark"] .sim-actions button.sim-1{background:#0071e3!important}
 :root[data-theme="dark"] .sim-actions button.sim-2{background:rgba(118,118,128,.24)!important;color:#f5f5f7!important}
 @media (prefers-color-scheme:dark){

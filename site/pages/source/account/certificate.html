@@ -8,7 +8,7 @@ permalink: /certificate.html
 <title>Βεβαιώσεις — Διασωστική Σπουδή</title>
 <meta name="description" content="Βεβαίωση ολοκλήρωσης για κάθε επίπεδο που ολοκλήρωσες και για την τελική εξέταση.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="./media/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles/shell.css?v=73"><link rel="stylesheet" href="styles/certificate.css?v=1">
+<link rel="stylesheet" href="styles/shell.css?v=74"><link rel="stylesheet" href="styles/certificate.css?v=1">
 </head>
 <body>
 <main class="b-main" id="main">
@@ -19,7 +19,7 @@ permalink: /certificate.html
  </div>
 </main>
 <script type="module">
-import {shell} from './shell.js?v=20261222-4';
+import {shell} from './shell.js?v=20261222-5';
 shell();
 import('./app/progress/certificate.mjs').then(m=>m.mountCertificates(document.getElementById('certRoot'),'global-standard/global-standard.json')).catch(()=>{});
 </script>

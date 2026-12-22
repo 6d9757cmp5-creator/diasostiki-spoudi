@@ -12,15 +12,11 @@ html[data-page-family][data-text="xl"] body main.reader-main .reader-fold .reade
  html[data-page-family] body main.reader-main .reader-fold[open]>.body.ls-grid>*{grid-column:2;min-width:0;order:0}
  .ls-grid :is(.reader-paragraph,.lesson-sos,.reader-actions,.ecg-lesson-links,.lab-lesson-links,.b-group,.b-drugs,.chapter-source-note,.lesson-more,.knowledge-check,.atlas-chapter-practice,.atlas-chapter-practice-inner,.saek-anatomy-jump,.reader-fold-extra){grid-column:2!important}
  .ls-grid>.ls-bar{grid-column:2/4!important;display:flex;gap:10px;justify-content:flex-end;margin:0 0 14px}
- .ls-bar button{min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid var(--line);background:var(--raise);color:var(--ink);font:inherit;cursor:pointer}
- .ls-bar button[aria-pressed=true]{border-color:var(--accent)}
  .ls-grid>.ls-outline{grid-column:1!important;grid-row:2/span 30;position:sticky;top:84px;align-self:start}
  .ls-outline ul{list-style:none;margin:0;padding:0 0 0 14px;border-left:1px solid var(--line)}
  .ls-outline button{display:block;width:100%;text-align:left;min-height:44px;padding:8px 10px;border:0;background:none;color:var(--muted);font:inherit;cursor:pointer;border-radius:8px}
  .ls-outline button[aria-current=true]{color:var(--ink);font-weight:700}
  .ls-grid>.ls-aside-tabs{grid-column:3!important;grid-row:2/span 1;display:flex;gap:8px;margin:0 0 10px}
- .ls-aside-tabs button{min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid var(--line);background:var(--raise);color:var(--ink);font:inherit;cursor:pointer}
- .ls-aside-tabs button[aria-pressed=true]{background:var(--accent);color:var(--raise);border-color:var(--accent)}
  .ls-grid :is(figure.b-lesson-video,aside.saek-study-images,aside.ls-exercise-aside){grid-column:3!important;grid-row:3/span 40;position:sticky;top:84px;align-self:start;box-sizing:border-box;height:min(440px,calc(100dvh - 120px));display:none!important;margin:0;overflow:auto!important}
  .ls-grid .ls-aside-on:is(figure.b-lesson-video,aside.saek-study-images,aside.ls-exercise-aside){display:block!important}
  html[data-page-family] main.reader-main .b-group>.ls-exercise-trigger{display:block;width:100%;min-height:52px;padding:0 16px;border:0;border-top:1px solid var(--line);background:var(--raise);color:var(--ink);font:inherit;font-weight:500;font-size:16px;line-height:1.3;text-align:left;cursor:pointer}
@@ -35,7 +31,7 @@ html[data-page-family][data-text="xl"] body main.reader-main .reader-fold .reade
  /* hide the figures inside the flattened split when the helper column is closed or text-only */
  .ls-grid.ls-collapsed,.ls-grid.ls-text-only{grid-template-columns:minmax(0,680px)!important;justify-content:center}
  .ls-grid.ls-collapsed>:is(.ls-outline,.ls-aside-tabs),.ls-grid.ls-text-only>:is(.ls-outline,.ls-aside-tabs){display:none}
- .ls-grid.ls-collapsed :is(figure.b-lesson-video,aside.saek-study-images),.ls-grid.ls-text-only :is(figure.b-lesson-video,aside.saek-study-images){display:none!important}
+ .ls-grid.ls-text-only :is(figure.b-lesson-video,aside.saek-study-images){display:none!important}
  .ls-grid.ls-collapsed>.ls-exercise-aside,.ls-grid.ls-text-only>.ls-exercise-aside{display:block!important;grid-column:1!important;grid-row:auto;order:100!important;position:static;max-height:none;overflow:visible}
  .ls-grid.ls-collapsed .ls-exercise-trigger,.ls-grid.ls-text-only .ls-exercise-trigger{display:none!important}
  .ls-grid.ls-collapsed :is(.reader-paragraph,.lesson-sos,.reader-actions,.ecg-lesson-links,.lab-lesson-links,.b-group,.b-drugs,.chapter-source-note,.lesson-more,.knowledge-check,.atlas-chapter-practice,.atlas-chapter-practice-inner,.saek-anatomy-jump),.ls-grid.ls-text-only :is(.reader-paragraph,.lesson-sos,.reader-actions,.ecg-lesson-links,.lab-lesson-links,.b-group,.b-drugs,.chapter-source-note,.lesson-more,.knowledge-check,.atlas-chapter-practice,.atlas-chapter-practice-inner,.saek-anatomy-jump){grid-column:1!important}
@@ -129,3 +125,33 @@ html[data-page-family] body main.reader-main .reader-fold .ls-text-only figure.l
 .reader-fold .ls-acs-intro~.lesson-info{grid-column:2;line-height:1.55;overflow-wrap:anywhere}
 .reader-fold .ls-acs-intro~.lesson-info summary{cursor:pointer;min-height:44px;padding-block:10px;box-sizing:border-box}
 html[data-page-family] body main.reader-main .ls-grid:is(.ls-collapsed,.ls-text-only) .ls-acs-intro~.lesson-info{grid-column:1!important}
+
+/* One layout selector and a flat media navigation rail in the lesson reader. */
+@media (min-width:1200px){
+ html[data-page-family] body main.reader-main .ls-grid>.ls-bar :is(#_,.ls-layout){width:auto;padding-inline:0!important;max-width:100%;min-height:44px;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+ .ls-layout option{background:var(--raise);color:var(--ink)}
+ html[data-page-family] body main.reader-main .ls-grid>.ls-aside-tabs{justify-content:space-between;gap:0;border-bottom:1px solid var(--line)}
+ html[data-page-family] body main.reader-main .ls-grid>.ls-aside-tabs button{flex:1;min-height:44px;padding:6px 4px;background:transparent!important;border:0!important;border-radius:0!important;color:var(--ink)!important;font:inherit;font-size:15px;cursor:pointer}
+ html[data-page-family] body main.reader-main .ls-grid>.ls-aside-tabs button[aria-pressed=true]{box-shadow:inset 0 -3px var(--accent)!important;font-weight:700}
+ html[data-page-family] body main.reader-main .reader-fold[open]>.body.ls-grid:is(.ls-collapsed,.ls-text-only)>*{grid-column:1!important;grid-row:auto!important}
+ html[data-page-family] body main.reader-main .ls-grid.ls-collapsed :is(figure.b-lesson-video,aside.saek-study-images){display:block!important;position:static!important;height:auto!important;max-height:none!important;margin:16px 0!important;grid-column:1!important;grid-row:auto!important}
+ html[data-page-family] body main.reader-main .ls-grid.ls-text-only :is(figure.b-lesson-video,aside.saek-study-images){display:none!important}
+ html[data-page-family] body main.reader-main .ls-grid:is(.ls-collapsed,.ls-text-only) .b-group>.ls-exercise-trigger{display:none!important}
+ html[data-page-family] body main.reader-main .ls-grid:is(.ls-collapsed,.ls-text-only)>.ls-exercise-aside{display:block!important;height:auto!important;position:static!important}
+}
+html[data-page-family] main.reader-main .reader-fold :is(#_,.b-group,.ecg-lesson-links,.lab-lesson-links,.saek-anatomy-link,.ls-exercise-trigger),
+html[data-page-family] main.reader-main .reader-fold :is(#_,.ecg-lesson-links,.lab-lesson-links) a{background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding-inline:0!important}
+html[data-page-family] main.reader-main .reader-fold :is(#_,.b-group)>details>summary{padding-inline:0!important}
+html[data-page-family] main.reader-main .reader-fold :is(#_,.b-group)>:is(details,.ls-exercise-trigger),
+html[data-page-family] main.reader-main .reader-fold :is(#_,.ecg-lesson-links,.lab-lesson-links) a+a{border-top:1px solid var(--line)!important}
+html[data-page-family] main.reader-main .reader-fold :is(#_,.saek-anatomy-link){text-decoration:underline!important;text-underline-offset:4px}
+html[data-page-family] main.reader-main .reader-fold :is(#_,.saek-reader-nav) :is(#_,.btn){appearance:none!important;border:0!important;border-radius:0!important;background:transparent!important;color:var(--ink)!important;box-shadow:none!important;padding-inline:4px!important}
+html[data-page-family] main.reader-main .reader-fold .ls-exercise-trigger::after{content:'→';float:right}
+html[data-page-family] main.reader-main .reader-fold :is(.ls-aside-tabs button,.ls-layout,.b-group summary,.ls-exercise-trigger,.reader-actions .btn,.saek-anatomy-link):focus-visible{outline:2px solid currentColor!important;outline-offset:2px}
+
+@media (min-width:1200px){
+ html[data-page-family] body main.reader-main .ls-grid.ls-collapsed figure.b-lesson-video{order:6!important}
+ html[data-page-family] body main.reader-main .ls-grid:is(.ls-collapsed,.ls-text-only)>.reader-actions{order:110!important}
+}
+html[data-page-family] main.reader-main .reader-fold :is(#_,.saek-reader-nav) .btn::before,html[data-page-family] main.reader-main .reader-fold :is(#_,.saek-reader-nav) .btn::after{box-shadow:none!important;background:none!important;border:none!important}
+html[data-page-family] main.reader-main .reader-fold :is(#_,.saek-anatomy-jump-actions) .saek-anatomy-link{justify-content:flex-start!important;text-align:left!important}

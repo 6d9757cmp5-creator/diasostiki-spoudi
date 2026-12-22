@@ -84,7 +84,7 @@ function showRegistryFailure(error){
 }
 function render(asset,lessonId,items,position){
  const fig=el('figure','saek-source-figure');
- const label=el('h4','saek-source-title',asset.title);
+ const label=el('div','saek-source-title',asset.title);
  const image=el('img','saek-source-image');
  image.alt=asset.title+'. '+asset.caption;
  image.loading='lazy';image.decoding='async';

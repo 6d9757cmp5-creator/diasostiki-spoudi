@@ -98,3 +98,11 @@ html[data-page-family] main.reader-main .reader-fold .ls-review{color:var(--ink)
  html[data-page-family] body main.reader-main .reader-fold .reader-paragraph{max-inline-size:68ch!important;padding-block-end:12px}
  html[data-page-family] body main.reader-main .ls-grid :is(.lab-lesson-links,.ecg-lesson-links){margin-block-start:12px!important}
 }
+
+/* Explanatory figures supplement the original image gallery. */
+html[data-page-family] body main.reader-main .reader-fold figure.ls-concept{order:1;grid-column:2;max-width:400px;width:100%;margin:12px auto 18px!important;color:var(--ink);break-inside:avoid}
+.reader-fold .ls-concept svg{display:block;width:100%;height:auto}
+.reader-fold .ls-concept figcaption{font-size:14px;line-height:1.45;text-align:center;margin-top:6px;color:inherit}
+.reader-fold .ls-concept figcaption a[href]{color:var(--ink)!important;text-underline-offset:3px}
+html[data-page-family] body main.reader-main .reader-fold :is(.ls-collapsed,.ls-text-only) figure.ls-concept{grid-column:1!important}
+html[data-page-family] body main.reader-main .reader-fold .ls-text-only figure.ls-concept{display:none!important}

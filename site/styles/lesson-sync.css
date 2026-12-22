@@ -170,3 +170,13 @@ html[data-page-family] main.reader-main .reader-fold :is(.ls-aside-tabs button,.
 }
 html[data-page-family] main.reader-main .reader-fold :is(#_,.saek-reader-nav) .btn::before,html[data-page-family] main.reader-main .reader-fold :is(#_,.saek-reader-nav) .btn::after{box-shadow:none!important;background:none!important;border:none!important}
 html[data-page-family] main.reader-main .reader-fold :is(#_,.saek-anatomy-jump-actions) .saek-anatomy-link{justify-content:flex-start!important;text-align:left!important}
+
+/* Paragraph highlights retain the reader's text colour and line breaks. */
+html[data-page-family] main.reader-main .reader-fold p.ls-marked,
+html[data-page-family] .ls-exercise-dialog p.ls-marked{background-color:rgba(255,191,0,.24)!important;box-shadow:inset 3px 0 #b77c00!important;padding-inline:10px!important;box-sizing:border-box}
+#lsNoteSheet .ls-mark-choice{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+#lsNoteSheet #lsMark{width:20px!important;height:20px;flex:none;accent-color:var(--accent);cursor:pointer}
+#lsNoteSheet [hidden]{display:none!important}
+#lsNoteSheet .ls-mark-choice,#lsNoteSheet form>small{padding-inline:20px;box-sizing:border-box}
+#lsNoteSheet form>small{display:block;color:var(--ink);font-size:14px;line-height:1.45}
+#lsNoteSheet #lsNoteText{box-sizing:border-box;width:calc(100% - 40px)!important;margin:0 20px!important;padding:10px!important;border:1px solid var(--muted)!important;border-radius:10px!important;background:var(--bg)!important;color:var(--ink)!important}

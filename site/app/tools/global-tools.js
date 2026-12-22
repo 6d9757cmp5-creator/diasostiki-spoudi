@@ -471,19 +471,30 @@ function showSearchPage(){
  const results=document.getElementById('globalSearchResultsPage');
  if(!results)return;
  const params=new URLSearchParams(location.search),query=params.get('q')||'',kind=params.get('type')||'all';
- const typeSelect=document.getElementById('globalSearchType');if(typeSelect){typeSelect.value=kind;typeSelect.addEventListener('change',()=>{const next=new URLSearchParams(location.search);if(typeSelect.value==='all')next.delete('type');else next.set('type',typeSelect.value);location.search=next.toString()})}
+ const field=document.getElementById('globalSearchPageInput');
+ const typeSelect=document.getElementById('globalSearchType');
+ if(typeSelect){
+  typeSelect.value=kind;
+  if(!typeSelect.value)typeSelect.value='all';
+  typeSelect.addEventListener('change',()=>{
+   // Keep unsubmitted search terms local until the user presses Search.
+   if(!query||field?.value!==query)return;
+   const next=new URLSearchParams(location.search);
+   if(typeSelect.value==='all')next.delete('type');else next.set('type',typeSelect.value);
+   location.search=next.toString();
+  });
+ }
  const heading=document.getElementById('globalSearchQuery');
  if(heading)heading.textContent=query?'Αποτελέσματα για: '+query:'Αναζήτηση στην Διασωστική Σπουδή';
- const field=document.getElementById('globalSearchPageInput');
  if(field){field.value=query;if(!query)field.focus()}
  if(!query){results.replaceChildren(el('p',null,'Γράψε έναν όρο και πάτησε «Αναζήτηση».'));return}
  results.replaceChildren(el('p',null,'Φόρτωση αποτελεσμάτων…'));
  loadSearch().then(data=>{
-  const found=find(query,data).filter(item=>kind==='all'||item.kind===kind);results.replaceChildren();
-  const summary=el('p','global-search-summary',found.length+' αποτελέσματα στο δημόσιο εκπαιδευτικό περιεχόμενο της εφαρμογής.');
+  const found=find(query,kind==='all'?data:data.filter(item=>item.kind===kind));results.replaceChildren();
+  const summary=el('p','global-search-summary',found.length+(found.length===1?' αποτέλεσμα':' αποτελέσματα')+' στο δημόσιο εκπαιδευτικό περιεχόμενο της εφαρμογής.');
   results.append(summary);
   if(!found.length){results.append(el('p','saek-result-empty','Δεν βρέθηκε αποτέλεσμα. Δοκίμασε διαφορετική λέξη ή όρο από τα μαθήματα.'));return}
-  const kinds=[['eoppep','Ερωτήσεις ΕΟΠΠΕΠ'],['saek','Κατάρτιση ΣΑΕΚ'],['seminar','Σεμινάρια'],['practical','Πρακτικό ΕΟΠΠΕΠ'],['practice','Συμπληρωματικές ασκήσεις'],['page','Ενότητες και σελίδες']];
+  const kinds=[['eoppep','Ερωτήσεις ΕΟΠΠΕΠ'],['saek','Κατάρτιση ΣΑΕΚ'],['seminar','Σεμινάρια'],['practical','Πρακτικό ΕΟΠΠΕΠ'],['practice','Συμπληρωματικές ασκήσεις'],['page','Ενότητες και σελίδες'],['news','Ενημέρωση']];
   for(const [kind,title] of kinds){
    const matches=found.filter(x=>x.kind===kind);if(!matches.length)continue;
    const section=el('section','global-search-category'),h=el('h2',null,title+' ('+matches.length+')');

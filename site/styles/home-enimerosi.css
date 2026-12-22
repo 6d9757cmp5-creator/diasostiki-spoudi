@@ -252,3 +252,6 @@ body.enimerosi-lock{overflow:hidden}
 @media (min-width:900px) and (max-width:1199px){
   body.enimerosi-reader-open .enimerosi[data-open="true"] .enimerosi-list{grid-template-columns:minmax(0,1fr)}
 }
+
+html main .w-cal .today{background:#005fbf!important;color:#fff!important}
+html main .w-head .w-edit[href$="study-plan.html"]{color:var(--ink)!important;text-decoration:underline;text-underline-offset:3px}

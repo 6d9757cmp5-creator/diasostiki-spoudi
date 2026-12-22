@@ -15,4 +15,4 @@ async function finish(){
   }
   throw Error('invalid_callback');
 }
-finish().then(()=>location.replace(new URL('./index.html?login=success',location.href).href)).catch(()=>{status.textContent='Η επιβεβαίωση δεν ολοκληρώθηκε. Επέστρεψε στην εφαρμογή, στον ίδιο λογαριασμό, και δοκίμασε ξανά.';});
+finish().then(()=>location.replace('https://6d9757cmp5-creator.github.io/diasostiki-spoudi/index.html?login=success')).catch(()=>{status.textContent='Η επιβεβαίωση δεν ολοκληρώθηκε. Επέστρεψε στην εφαρμογή, στον ίδιο λογαριασμό, και δοκίμασε ξανά.';});

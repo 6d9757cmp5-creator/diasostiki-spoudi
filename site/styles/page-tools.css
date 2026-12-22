@@ -61,25 +61,6 @@ html.b-legacy[data-theme="dark"],html.b-legacy[data-theme="dark"] body{--muted:#
 
 /* Lesson pages (Apple-style reader): one column, one chapter at a time.
    Title row with the chapter menu, then the chapter's title, its video, its text and Previous/Next. */
-html.b-legacy body>main.reader-main:has(.reader-chapters){max-width:780px!important}
-html.b-legacy main.reader-main .saek-series{display:none!important}
-html.b-legacy main.reader-main>section.panel:not(.course-sources):not(.saek-series){display:flex!important;flex-wrap:wrap;align-items:center;gap:8px 12px;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0 auto 16px!important}
-html.b-legacy main.reader-main>section.panel:not(.course-sources):not(.saek-series) :is(.eyebrow,.subtitle,.saek-source-actions .small.muted,#saek-course-videos-shortcut){display:none!important}
-html.b-legacy main.reader-main .saek-lesson-heading{display:flex!important;align-items:center;gap:12px;flex:1 1 auto;margin:0!important}
-html.b-legacy main.reader-main .saek-lesson-heading .reader-title{margin:0!important;font-size:clamp(22px,3vw,28px)!important}
-html.b-legacy main.reader-main :is(.saek-compact-toc>summary,.saek-source-action){min-height:44px!important;display:inline-flex!important;align-items:center;padding:10px 18px!important;border:0!important;border-radius:var(--radius-in)!important;background:var(--accent-soft)!important;color:var(--ink)!important;font-size:15px!important;font-weight:500!important;text-decoration:none!important;box-shadow:none!important}
-html.b-legacy main.reader-main .saek-compact-toc{position:relative}
-html.b-legacy main.reader-main .saek-compact-toc[open] .chapter-toc-links{position:absolute;z-index:40;top:calc(100% + 6px);left:0;width:min(360px,calc(100vw - 32px));max-height:60vh;overflow:auto;padding:6px;border:1px solid var(--line);border-radius:var(--radius);background:var(--raise);box-shadow:0 16px 40px rgba(0,0,0,.18)}
-html.b-legacy main.reader-main .chapter-toc-links a{display:block;padding:10px 12px;border-radius:var(--radius-in);color:var(--ink)!important;text-decoration:none!important;font-size:15px}
-html.b-legacy main.reader-main .chapter-toc-links a:hover,html.b-legacy main.reader-main .chapter-toc-links a[aria-current="true"]{background:var(--accent-soft)}
-/* only the open chapter is shown; its header is a title, not a toggle */
-html.b-legacy main.reader-main .reader-chapters>details.reader-fold:not([open]){display:none!important}
-html.b-legacy main.reader-main .reader-chapters>details.reader-fold[open]>summary{pointer-events:none;list-style:none}
-html.b-legacy main.reader-main .reader-chapters>details.reader-fold[open]>summary::-webkit-details-marker{display:none}
-html.b-legacy main.reader-main .reader-chapters>details.reader-fold[open]>summary::after{display:none!important}
-html.b-legacy main.reader-main .reader-chapters>details.reader-fold[open]>summary :is(.chapter-heading){font-size:20px;font-weight:600}
-html.b-legacy main.reader-main .reader-chapters>details.reader-fold{border:0!important;box-shadow:none!important;background:none!important}
-html.b-legacy main.reader-main .reader-chapters>details.reader-fold>.body{padding:0!important}
 html.b-legacy main.reader-main .reader-chapters :is(.saek-study-split,.reader-layout){display:block!important}
 html.b-legacy main.reader-main .reader-chapters .reader-main{max-width:none!important;width:auto!important}
 html.b-legacy main.reader-main .b-lesson-video{margin:4px 0 16px}

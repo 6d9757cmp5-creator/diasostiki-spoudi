@@ -4,7 +4,7 @@ permalink: /saek.html
 ---
 <!DOCTYPE html>
 
-<html lang="el"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta content="#153c54" name="theme-color"/><link href="manifest.webmanifest" rel="manifest"/><link href="styles/styles.css" rel="stylesheet"/><link rel="stylesheet" href="styles/global-tools.css?v=27.1.129" data-ekab-global-tools><script src="theme-init.js?v=20261222-4"></script><title>Κατάρτιση ΣΑΕΚ — Διασωστική Σπουδή</title><link rel="stylesheet" href="styles/sources-ui.css?v=27.1.73">
+<html lang="el"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta content="#153c54" name="theme-color"/><link href="manifest.webmanifest" rel="manifest"/><link href="styles/styles.css" rel="stylesheet"/><link rel="stylesheet" href="styles/global-tools.css?v=27.1.129" data-ekab-global-tools><script src="theme-init.js?v=20261222-5"></script><title>Κατάρτιση ΣΑΕΚ — Διασωστική Σπουδή</title><link rel="stylesheet" href="styles/sources-ui.css?v=27.1.73">
 <script src="app/ui/sources-ui.js?v=27.1.73" defer></script>
 <link rel="stylesheet" href="styles/saek-hub.css?v=27.1.207-media">
 
@@ -43,6 +43,6 @@ permalink: /saek.html
 </main>
 <script src="app/exams/saek-hub.js?v=27.1.92-all-courses" defer></script><script src="app/progress/progress.js" defer></script><script src="updates.js?v=20261208-3" defer></script>
 
-<script type="module" src="study-addons.mjs?v=20261222-2"></script>
+<script type="module" src="study-addons.mjs?v=20261222-3"></script>
 <script>(()=>{const done=document.getElementById('library-done'),pct=document.getElementById('saekRingPct'),ring=pct?.parentElement;if(!done||!ring)return;const paint=()=>{const m=/(\d+)\s*\/\s*(\d+)/.exec(done.textContent||'');const p=m&&+m[2]?Math.round(+m[1]/+m[2]*100):0;pct.textContent=p+'%';ring.setAttribute('aria-label',ring.getAttribute('aria-label').replace(/^\d+%/,p+'%'));ring.style.setProperty('--p',p)};new MutationObserver(paint).observe(done,{childList:true,characterData:true,subtree:true});paint()})()</script>
 </body></html>

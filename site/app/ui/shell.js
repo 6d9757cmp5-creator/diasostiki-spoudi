@@ -295,13 +295,13 @@ function lessonReader(){
   const body=f.querySelector('.body');if(!body)return;
   let g=body.querySelector(':scope>.b-group');if(!g){g=document.createElement('div');g.className='b-group';body.append(g)}
   for(const sel of ['.saek-anatomy-jump','.lesson-process','.lesson-more','.knowledge-check','.atlas-chapter-practice','.compact-sources'])
-   for(const d of body.querySelectorAll(sel))if(d.parentElement!==g)g.append(d);
+   for(const d of body.querySelectorAll(sel))if(d.parentElement!==g&&!d.closest('.ls-exercise-aside'))g.append(d);
   // one row per kind: the two explanation notes become one "Περισσότερη εξήγηση", the two recall exercises one "Αυτοέλεγχος"
   const merge=(sel,title)=>{const rows=[...g.querySelectorAll(':scope>'+sel)].filter(d=>d.tagName==='DETAILS');if(rows.length<1)return;
    const first=rows[0],sum=first.querySelector(':scope>summary');if(sum&&!sum.dataset.bTitled){sum.dataset.bTitled='1';sum.textContent=title}
    for(const r of rows.slice(1)){for(const c of [...r.children])if(c.tagName!=='SUMMARY')first.append(c);r.remove()}};
   merge('.lesson-more','Περισσότερη εξήγηση');
-  const kc=g.querySelector(':scope>.knowledge-check'),pr=g.querySelector(':scope>.atlas-chapter-practice');
+  const kc=g.querySelector(':scope>.knowledge-check')||body.querySelector(':scope>.ls-exercise-aside>.knowledge-check'),pr=g.querySelector(':scope>.atlas-chapter-practice');
   if(kc&&pr&&pr.tagName==='DETAILS'&&kc.tagName==='DETAILS'){for(const c of [...pr.children])if(c.tagName!=='SUMMARY')kc.append(c);pr.remove()}
   if(kc){const s=kc.querySelector(':scope>summary');if(s&&!s.dataset.bTitled){s.dataset.bTitled='1';s.textContent='Αυτοέλεγχος'}}
   else if(pr){const s=pr.querySelector(':scope>summary');if(s&&!s.dataset.bTitled){s.dataset.bTitled='1';s.textContent='Αυτοέλεγχος'}}

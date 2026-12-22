@@ -21,12 +21,23 @@ html.b-legacy[data-text="xl"] body main.reader-main .reader-fold .reader-paragra
  .ls-grid>.ls-aside-tabs{grid-column:3!important;grid-row:2/span 1;display:flex;gap:8px;margin:0 0 10px}
  .ls-aside-tabs button{min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid var(--line);background:var(--raise);color:var(--ink);font:inherit;cursor:pointer}
  .ls-aside-tabs button[aria-pressed=true]{background:var(--accent);color:var(--raise);border-color:var(--accent)}
- .ls-grid :is(figure.b-lesson-video,aside.saek-study-images){grid-column:3!important;grid-row:3/span 40;position:sticky;top:84px;align-self:start;display:none!important;margin:0}
- .ls-grid .ls-aside-on:is(figure.b-lesson-video,aside.saek-study-images){display:block!important}
+ .ls-grid :is(figure.b-lesson-video,aside.saek-study-images,aside.ls-exercise-aside){grid-column:3!important;grid-row:3/span 40;position:sticky;top:84px;align-self:start;box-sizing:border-box;height:min(440px,calc(100dvh - 120px));display:none!important;margin:0;overflow:auto!important}
+ .ls-grid .ls-aside-on:is(figure.b-lesson-video,aside.saek-study-images,aside.ls-exercise-aside){display:block!important}
+ html.b-legacy main.reader-main .b-group>.ls-exercise-trigger{display:block;width:100%;min-height:52px;padding:0 16px;border:0;border-top:1px solid var(--line);background:var(--raise);color:var(--ink);font:inherit;font-weight:500;font-size:16px;line-height:1.3;text-align:left;cursor:pointer}
+ .ls-exercise-aside{box-sizing:border-box;max-height:calc(100dvh - 100px);padding:16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--raise);overflow:auto}
+ .ls-exercise-aside>.ls-exercise-title{margin:0 0 12px;color:var(--ink);font-size:18px;line-height:1.3}
+ html.b-legacy main.reader-main .ls-exercise-aside>.knowledge-check{display:block!important;margin:0!important;padding:0!important;border:0!important;background:var(--raise)!important;color:var(--ink)!important}
+ .ls-exercise-aside>.knowledge-check>summary{display:none!important}
+ html.b-legacy main.reader-main .ls-exercise-aside details details{background:var(--surface)!important;color:var(--ink)!important}
+ html.b-legacy main.reader-main .ls-exercise-aside details details>summary{color:var(--ink)!important}
+ html.b-legacy main.reader-main .ls-exercise-aside .atlas-practice-reference{background:var(--surface)!important;color:var(--ink)!important}
+ .ls-exercise-aside textarea{box-sizing:border-box;width:100%;max-width:100%}
  /* hide the figures inside the flattened split when the helper column is closed or text-only */
  .ls-grid.ls-collapsed,.ls-grid.ls-text-only{grid-template-columns:minmax(0,680px)!important;justify-content:center}
  .ls-grid.ls-collapsed>:is(.ls-outline,.ls-aside-tabs),.ls-grid.ls-text-only>:is(.ls-outline,.ls-aside-tabs){display:none}
  .ls-grid.ls-collapsed :is(figure.b-lesson-video,aside.saek-study-images),.ls-grid.ls-text-only :is(figure.b-lesson-video,aside.saek-study-images){display:none!important}
+ .ls-grid.ls-collapsed>.ls-exercise-aside,.ls-grid.ls-text-only>.ls-exercise-aside{display:block!important;grid-column:1!important;grid-row:auto;order:100!important;position:static;max-height:none;overflow:visible}
+ .ls-grid.ls-collapsed .ls-exercise-trigger,.ls-grid.ls-text-only .ls-exercise-trigger{display:none!important}
  .ls-grid.ls-collapsed :is(.reader-paragraph,.lesson-sos,.reader-actions,.ecg-lesson-links,.lab-lesson-links,.b-group,.b-drugs,.chapter-source-note,.lesson-more,.knowledge-check,.atlas-chapter-practice,.atlas-chapter-practice-inner,.saek-anatomy-jump),.ls-grid.ls-text-only :is(.reader-paragraph,.lesson-sos,.reader-actions,.ecg-lesson-links,.lab-lesson-links,.b-group,.b-drugs,.chapter-source-note,.lesson-more,.knowledge-check,.atlas-chapter-practice,.atlas-chapter-practice-inner,.saek-anatomy-jump){grid-column:1!important}
  .ls-grid.ls-collapsed>*,.ls-grid.ls-text-only>*{grid-column:1!important}
  .ls-grid.ls-collapsed>.ls-bar,.ls-grid.ls-text-only>.ls-bar{grid-column:1!important}

@@ -17,6 +17,7 @@ export { SiteRatings };
 import { checkGradingHealth, readGradingHealth, mayRunGradingHealth } from './grading-health.mjs';
 import { replyPayload, welcomePayload, moderationAction, penaltyFor, WARNING, commandToTidy } from '../telegram-bot.mjs';
 import { verifyTelegramLogin, appwriteUserId, displayName } from '../telegram-login.mjs';
+import { registrationService, verifiedRegistrationStatus } from '../registration-service.mjs';
 import { termQuery, termReply, feedQuery, feedReply, FEED_URL, inlineResults, INLINE_CACHE_SECONDS, GROUP_ANONYMOUS_BOT_ID, privately } from '../telegram-bot.mjs';
 import { reportQuery, reportWords, findSimilarReport, REPORT_MIN, REPORT_REPLIES } from '../telegram-bot.mjs';
 
@@ -343,7 +344,7 @@ function reply(body,status=200,origin=''){
   headers['Access-Control-Allow-Methods']='POST, OPTIONS';}
  return new Response(JSON.stringify(body),{status,headers});
 }
-async function authenticate(jwt,env){
+async function authenticate(jwt,env,allowUnverified=false){
  if(!jwt||jwt.length>4096)return null;
  const endpoint=env.APPWRITE_ENDPOINT||'https://fra.cloud.appwrite.io/v1';
  const response=await fetch(endpoint+'/account',{
@@ -353,6 +354,7 @@ async function authenticate(jwt,env){
  if(!response.ok)return null;
  const data=await response.json();
  if(typeof data.$id!=='string'||!data.$id.length)return null;
+ if(env.REGISTRATION_ENABLED==='true'&&!allowUnverified&&!(await verifiedRegistrationStatus(data,env.REGISTRATION_PROOF_SECRET)).complete)return null;
  let plan='free';
  if(Array.isArray(data.labels)&&data.labels.includes('subscriber'))plan='subscriber';
  if(data.emailVerification===true&&typeof data.email==='string'&&ownerHashes(env).has(await sha256(data.email.trim().toLowerCase())))plan='owner';
@@ -552,11 +554,19 @@ async fetch(request,env){
  if(origin===ALLOWED_ORIGIN&&routePath(request.url)==='/report')return reportMistake(request,env,origin);
  if(origin!==ALLOWED_ORIGIN)return reply({error:'Forbidden'},403);
  const jwt=request.headers.get('X-Appwrite-JWT')||'';
+ if(routePath(request.url).startsWith('/account/registration/')){
+  if(!['true','pilot'].includes(env.REGISTRATION_ENABLED))return reply({error:'registration_disabled'},503,origin);
+  const action=routePath(request.url).split('/').pop();
+  if(!['status','email','start','finish'].includes(action))return reply({error:'not_found'},404,origin);
+  let body;try{body=await request.json();if(!body||typeof body!=='object'||Array.isArray(body))throw Error();}catch{return reply({error:'invalid_request'},400,origin);}
+  try{return reply(await registrationService(env).handle(action,jwt,body),200,origin);}
+  catch(e){const allowed=['contact_in_use','session_required','invalid_email','verified_phone_exists','phone_changed','telegram_not_configured','unconfigured','account_service_error','not_found','registration_disabled'];return reply({error:allowed.includes(e?.message)?e.message:'verification_failed'},Number.isInteger(e?.status)&&e.status>=400&&e.status<=599?e.status:400,origin);}
+ }
  // Account deletion from «Λογαριασμός»: needs the APPWRITE_API_KEY secret (users.write). Without it the page
  // blocks the account itself, so this answers 503 and changes nothing.
  if(routePath(request.url)==='/account/delete'){
   if(!env.APPWRITE_API_KEY)return reply({error:'unavailable'},503,origin);
-  let who;try{who=await authenticate(jwt,env)}catch{who=null}
+  let who;try{who=await authenticate(jwt,env,true)}catch{who=null}
   if(!who)return reply({error:'Απαιτείται σύνδεση λογαριασμού'},401,origin);
   if(env.SITE_RATINGS){
    try{const [,status]=await forwardSiteRating(env,who,'delete');if(status!==200)throw Error();}

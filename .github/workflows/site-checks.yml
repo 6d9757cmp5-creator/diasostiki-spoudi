@@ -73,6 +73,9 @@ jobs:
           node site/functions/answer-grader/verify-book-passages.mjs
       - name: Verify the grading source catalog
         run: node --test site/functions/answer-grader/book-passage-gate.test.mjs
+      - name: Registration verification tests
+        working-directory: site/workers/answer-grader
+        run: node --test telegram-identity.test.mjs oidc-flow.test.mjs registration-service.test.mjs
       - name: Materialize public URL layout
         run: node site/tools/ci/prepare-site.mjs "$RUNNER_TEMP/ekab-preview/ekab-spoudi"
       - name: The services registry matches the repository

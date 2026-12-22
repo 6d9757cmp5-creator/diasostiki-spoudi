@@ -25,7 +25,7 @@ test('Level 2 uses protocol-gated clinical judgment', () => {
 });
 
 test('Every Level 2 lesson has source metadata and an OSCE', () => {
-  assert.equal(level2.lessons.length, 6);
+  assert.equal(level2.lessons.length, 9);
   for (const lesson of level2.lessons) {
     assert.ok(lesson.sources?.length, `${lesson.id} has sources`);
     assert.ok(lesson.osce?.station && lesson.osce?.scenario, `${lesson.id} has OSCE station/scenario`);

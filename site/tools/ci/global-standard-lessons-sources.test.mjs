@@ -8,7 +8,7 @@ const data = JSON.parse(readFileSync(new URL('../../global-standard/global-stand
 const reg = JSON.parse(readFileSync(new URL('../../docs/global-standard-lessons-source-check.json', import.meta.url), 'utf8'));
 const lessons = new Map(data.levels.flatMap(l => l.lessons.map(x => [x.id, x])));
 const STATUS = new Set(['checked', 'partial', 'corrected', 'reviewed']);
-const TRUSTED = new Set(['openstax.org', 'www.msdmanuals.com', 'www.nice.org.uk', 'www.resus.org.uk', 'www.cdc.gov',
+const TRUSTED = new Set(['www.ncbi.nlm.nih.gov', 'www.ahrq.gov', 'openstax.org', 'www.msdmanuals.com', 'www.nice.org.uk', 'www.resus.org.uk', 'www.cdc.gov',
   'www.brit-thoracic.org.uk', 'www.ukkidney.org', 'medlineplus.gov', 'www.who.int', 'www.nhs.uk', 'www.erc.edu']);
 
 function unitIds(l) {

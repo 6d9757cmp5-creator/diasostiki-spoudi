@@ -50,7 +50,7 @@ function init(){
  // Radio on every page (user decision 03/12/2026): the same launcher as on the home page.
  if(!home&&!document.getElementById('radioLaunch')&&!document.querySelector('script[src*="radio-widget-loader"]')){const add=(f,next)=>{const s=document.createElement('script');s.src=new URL(f,site).href;s.defer=true;if(next)s.onload=next;document.body.append(s)};add('app/radio/radio-config.js?v=20261122-1',()=>add('radio-widget-loader.js?v=20261214-1'))}
  // «Αναφορά λάθους» on every inner page: one place to report a mistake in a lesson or question.
- if(!backOnly&&!home&&!document.querySelector('.ekab-report-link')){const r=make('button','ekab-report-link','Αναφορά λάθους');r.type='button';r.addEventListener('click',()=>import(new URL('services/report/report.mjs?v=2',site).href).then(m=>m.openReport()).catch(()=>{}));const m=document.querySelector('.ekab-manual-link');m?m.after(' ',r):(document.querySelector('footer')||root()).append(' ',r)}
+ if(!backOnly&&!home&&!document.querySelector('.ekab-report-link')){const r=make('button','ekab-report-link','Αναφορά λάθους');r.type='button';r.addEventListener('click',()=>import(new URL('services/report/report.mjs?v=3',site).href).then(m=>m.openReport()).catch(()=>{}));const m=document.querySelector('.ekab-manual-link');m?m.after(' ',r):(document.querySelector('footer')||root()).append(' ',r)}
  let start=null;
  document.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;const t=e.touches[0];start=t.clientX<25?{x:t.clientX,y:t.clientY,target:e.target}:null},{passive:true});
  document.addEventListener('touchcancel',()=>{start=null},{passive:true});

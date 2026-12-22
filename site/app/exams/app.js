@@ -9,6 +9,34 @@ const scheduler=window.EkabStudyScheduler;
 if(!scheduler)throw new Error('Δεν φορτώθηκε ο προγραμματισμός επαναλήψεων. Ενημέρωσε την εφαρμογή.');
 let catalogSelectedId=null;
 let eoppepSos=null,eoppepSosPromise=null;
+// Tie the report to the displayed entry, even after moving away from a deep link.
+function setReportQuestion(heading,q){
+ heading.textContent=q.question;
+ heading.dataset.reportQuestion=q.id;
+ let button=document.getElementById(heading.id+'Report');
+ if(!button){
+  button=document.createElement('button');
+  button.id=heading.id+'Report';
+  button.type='button';
+  button.className='pill-button';
+  button.textContent='Λάθος εδώ;';
+  button.style.minHeight='44px';
+  button.style.textDecoration='underline';
+  button.style.textUnderlineOffset='3px';
+  button.addEventListener('click',async()=>{
+   const question=heading.dataset.reportQuestion;
+   try{
+    const {openReport}=await import('../../services/report/report.mjs?v=3');
+    button.textContent='Λάθος εδώ;';
+    openReport('',{question});
+   }catch{button.textContent='Δοκίμασε ξανά'}
+  });
+  const meta=heading.id==='qtitle'?$('#qOriginal'):$('#catalogReaderTopic');
+  if(heading.id==='catalogReaderQuestion')meta.parentElement.style.alignItems='center';
+  meta.after(button);
+ }
+ button.setAttribute('aria-label','Λάθος εδώ; Αναφορά για την ερώτηση '+q.id);
+}
 function renderReadySos(questionId){
  const host=$('#catalogReaderReadySos');if(!host)return;
  host.replaceChildren();
@@ -155,7 +183,7 @@ function present(){
  rememberSession();
  $('#qstatus').textContent=labelStatus(q);
  $('#qstatus').classList.toggle('review',q.answerStatus==='editorial_review_needed');
- $('#qtitle').textContent=q.question;
+ setReportQuestion($('#qtitle'),q);
  $('#qtopic').textContent=q.studyTopic+' · βοηθητική θεματική';
  $('#draft').value=s.draft||'';$('#draft').readOnly=lockedThisRun.has(q.id);
  $('#answerPanel').classList.add('hidden');$('#assessment').classList.add('hidden');$('#prev').disabled=index===0;
@@ -291,7 +319,7 @@ function renderCatalogReader(q){
  $('#catalogReaderPlaceholder').hidden=true;
  $('#catalogReaderContent').hidden=false;
  $('#catalogReaderNumber').textContent=`Ομάδα ${groupLetter(q.group)} · Ερώτηση ${q.number} / ${q.group==='A'?105:209}`;
- $('#catalogReaderQuestion').textContent=q.question;
+ setReportQuestion($('#catalogReaderQuestion'),q);
  $('#catalogReaderTopic').textContent=q.studyTopic||'ΕΟΠΠΕΠ · Θεωρία';
  $('#catalogReaderAnswer').textContent=q.answer||'Δεν υπάρχει καταχωρισμένη απάντηση.';
  loadReadySos(q.id);

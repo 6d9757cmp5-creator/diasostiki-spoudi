@@ -23,7 +23,7 @@ const variants = ['study.html?type=eoppep', 'practice.html?type=skills', 'theory
 const PAGES = process.env.ONLY ? process.env.ONLY.split(',') : [...active, 'ui-tools/anatomy-3d/index.html', ...variants];
 const RULES = {
   A1: 'Πάνω μπάρα ημιδιάφανη με θόλωμα, χωρίς σκιά', A2: 'Αναζήτηση ως εικονίδιο, χωρίς ετικέτα έκδοσης δίπλα στο λογότυπο', B1: 'Πλαϊνό μενού στο φόντο της σελίδας, χωρίς θόλωμα',
-  B3: 'Τρέχουσα ενότητα: απαλό μπλε, ίδια παντού', G1: 'Κάτω μπάρα κινητού με θόλωμα',
+  B3: 'Τρέχουσα ενότητα: απαλό μπλε, ίδια παντού', G1: 'Κάτω μπάρα κινητού με θόλωμα', G2: 'Πέντε ίσες καρτέλες κινητού χωρίς κενό',
   D1: 'Φόντο σελίδας #f5f5f7 / #000', D2: 'Ένας τίτλος h1, χωρίς ετικέτα από πάνω', D3: 'Όχι μακριά παράγραφος κάτω από τον τίτλο',
   E1: 'Κάρτες συμπαγείς #fff / #1c1c1e', E2: 'Χωρίς γυαλάδα, διαβαθμίσεις, λάμψη, θόλωμα σε κάρτες',
   Z1: 'Κύριο κουμπί απλό μπλε χωρίς λάμψη', Z3: 'Κουμπιά ≥ 44 px', H1: 'Χωρίς emoji', H2: 'Χωρίς ΚΕΦΑΛΑΙΑ', H3: 'Αντίθεση κειμένου ≥ 3:1',
@@ -53,7 +53,7 @@ function audit([scheme, phone]) {
     if (cur) { const c = rgb(getComputedStyle(cur).backgroundColor); if (!(c[2] > c[0] + 40 && alpha(getComputedStyle(cur).backgroundColor) < 0.3)) bad('B3', 'τρέχουσα ' + getComputedStyle(cur).backgroundColor); }
   }
   // G1 tab bar (phone)
-  if (phone) { const t = document.querySelector('.b-tabbar'); if (t && vis(t) && !/blur/.test(getComputedStyle(t).backdropFilter || '')) bad('G1', 'χωρίς θόλωμα'); }
+  if (phone) { const t = document.querySelector('.b-tabbar'); if (t && vis(t)) { const s = getComputedStyle(t); if (!/blur/.test(s.backdropFilter || '')) bad('G1', 'χωρίς θόλωμα'); if (t.querySelectorAll('a').length !== 5 || s.gridTemplateColumns.split(' ').filter(Boolean).length !== 5) bad('G2', 'οι καρτέλες δεν γεμίζουν πέντε ίσες στήλες'); } }
   // D1 page background
   { const b = rgb(getComputedStyle(document.body).backgroundColor), h = rgb(getComputedStyle(document.documentElement).backgroundColor); const bg = alpha(getComputedStyle(document.body).backgroundColor) > 0.5 ? b : h; if (!near(bg, pageBg, 4)) bad('D1', 'φόντο ' + bg.slice(0, 3).join(',')); }
   // D2/D3 title

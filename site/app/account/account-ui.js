@@ -158,7 +158,7 @@ export function initAccountUI() {
     else if(parameter==='0')sessionStorage.removeItem('ds-contact-pilot');
     registrationPilot=sessionStorage.getItem('ds-contact-pilot')==='1';
   }catch{/* Normal account flow remains available. */}
-  const registrationEnabled=cloudFeatures.registration===true||registrationPilot;
+  let registrationEnabled=cloudFeatures.registration===true||registrationPilot;
   let contactState=null;
   function paintContact(){
     contactPanel.hidden=!user||!registrationEnabled;
@@ -181,8 +181,12 @@ export function initAccountUI() {
       contactState=data;paintContact();
       if(data.complete)void attachSync();
       else if(syncManager){syncManager.stop();syncManager=null;dialog.querySelector('[data-cloud-controls]').hidden=true;}
-    }catch{
+    }catch(error){
       if(!user||user.$id!==id)return;
+      // Explicit server-side disablement permits a safe rollout and rollback; other failures remain closed.
+      if(error?.message==='registration_disabled'&&!registrationPilot){
+        registrationEnabled=false;contactState=null;paintContact();void attachSync();return;
+      }
       contactState=null;paintContact();
       contactStatus.textContent='Δεν ήταν δυνατός ο έλεγχος επαλήθευσης. Η τοπική μελέτη παραμένει διαθέσιμη.';
     }finally{contactRefresh.disabled=false;}

@@ -19,10 +19,15 @@ try{
 const page=location.pathname.split('/').pop()||'index.html';
 function locationScope(){
  if(/^saek-course-(0[1-9]|1\d|20)\.html$/.test(page))return ['saek','study'];
- if(page==='saek-exams.html')return ['saek','exam'];
+ if(page==='saek-exams.html'){
+  const live=document.getElementById('examLive');
+  return live&&!live.hidden?['saek','exam']:null;
+ }
  if(page==='theory.html'){
   const exam=document.getElementById('examView');
-  return ['eoppep',exam&&!exam.classList.contains('hidden')?'exam':'study'];
+  const question=document.getElementById('study');
+  if(!exam||!question||exam.classList.contains('hidden')||question.classList.contains('hidden'))return null;
+  return ['eoppep','exam'];
  }
  if(page==='eoppep.html')return null;
  if(page==='farmaka.html')return ['pharma','study'];
@@ -37,10 +42,15 @@ function locationScope(){
  }
  return null;
 }
-function mark(){activity=Date.now()}
+function mark(){
+ const now=Date.now();
+ if(now-activity>IDLE_MS)last=performance.now();
+ activity=now;
+}
 for(const event of ['pointerdown','keydown','touchstart','scroll'])document.addEventListener(event,mark,{passive:true});
 window.addEventListener('focus',()=>{mark();last=performance.now()});
 document.addEventListener('visibilitychange',()=>{last=performance.now();if(document.visibilityState==='hidden')flush();else mark()});
+window.addEventListener('blur',()=>{last=performance.now();flush()});
 window.addEventListener('pagehide',flush);
 function flush(){
  if(!pending.size)return;
@@ -56,7 +66,8 @@ function flush(){
  if(changed)window.dispatchEvent(new Event('ekab:progress-changed'));
 }
 function tick(){
- const now=performance.now(),elapsed=Math.min(PERIOD+1000,Math.max(0,now-last));last=now;
+ const now=performance.now(),elapsed=now-last;last=now;
+ if(elapsed>PERIOD+1000)return; // A suspended tab is not study time.
  if(document.visibilityState!=='visible'||!document.hasFocus()||Date.now()-activity>IDLE_MS)return;
  const scope=locationScope();if(!scope||!allowed.test(scope[0]))return;
  const seconds=Math.round(elapsed/1000);if(seconds<=0||seconds>6)return;

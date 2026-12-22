@@ -1,9 +1,10 @@
 /* Home: live bar (own GPS, hospital on call) and the study widgets the learner picks and orders.
    Every number comes from data on this device, the app's own files or a public schedule; a widget with
    nothing to show says so instead of inventing a value. */
+import { agendaFor } from '../../services/study-plan/agenda.mjs';
 import { heraklionOnDuty } from '../../services/on-duty/heraklion.mjs';
 import { weakestStudyArea } from '../../services/progress/study-pulse.mjs';
-import { STORAGE_KEY, EXAM_TYPES, SAEK_COURSES, parseExams, daysUntil, examItems, buildPlan } from '../../services/study-plan/plan.mjs';
+import { STORAGE_KEY, EXAM_TYPES, SAEK_COURSES, parseExams, daysUntil, nextExam as nextStudyExam } from '../../services/study-plan/plan.mjs';
 import { store, esc } from '../../shell.js?v=20261222-6';
 import { TOOLS } from './home-tools.js?v=20261222-2';
 import { points } from '../../services/community/community.mjs?v=3';
@@ -15,6 +16,7 @@ const svg = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const json = (k, f) => { try { const v = JSON.parse(store.get(k) || 'null'); return v ?? f; } catch (_) { return f; } };
 // Same item for everyone on a given day, different every day.
 const daily = n => { const d = new Date(); return (d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate()) % n; };
+const agendaRequest = new WeakMap();
 const files = {};
 const load = f => files[f] ||= fetch(f).then(r => r.ok ? r.json() : null).catch(() => null);
 
@@ -125,19 +127,31 @@ const W = {
   today: { icon: I.list, group: 'study', title: 'Σημερινό πλάνο', desc: 'Τι μελετάς και τι επαναλαμβάνεις σήμερα, από το πρόγραμμα εξετάσεων.', size: 'm',
     html: () => head('list', 'Σημερινό πλάνο', '<a class="w-edit" href="./study-plan.html">Όλο το πρόγραμμα</a>') + '<p class="w-sub w-today-sum"></p><ul class="w-items"></ul>',
     async paint(el) {
-      const up = exams().filter(e => daysUntil(e.date) >= 1).sort((a, b) => a.date.localeCompare(b.date))[0];
+      const request = {};
+      agendaRequest.set(el, request);
+      const up = nextStudyExam(exams(), Object.keys(EXAM_TYPES));
       const sum = $('.w-today-sum', el), ul = $('.w-items', el);
       if (!up) { sum.textContent = 'Βάλε ημερομηνία εξέτασης και το πλάνο της ημέρας εμφανίζεται εδώ.'; ul.innerHTML = ''; return; }
       let bank = [];
-      if (up.type === 'eoppep-theory') { const d = await load('./official_questions.json'); bank = Array.isArray(d) ? d : d?.questions || []; }
-      const items = examItems(up, bank);
-      let done;
-      if (up.type === 'saek') done = new Set(items.filter(x => { const [c, n] = x.id.split(':'); return isRead(c, n); }).map(x => x.id));
-      else if (up.type === 'eoppep-theory') { const st = json('ekab-eoppep-official-v15', {}); done = new Set(bank.filter(q => typeof st?.[q.id]?.readCompletedAt === 'string').map(q => q.id)); }
-      else { const st = json('ekab.study.practical.v1', {}); done = new Set(items.filter(x => st?.[x.id]).map(x => x.id)); }
-      const day = buildPlan({ items, done, daysLeft: daysUntil(up.date) }).days[0] || { add: [], review: [] };
+      if (up.type === 'eoppep-theory') {
+        const d = await load('./official_questions.json');
+        if (agendaRequest.get(el) !== request) return;
+        bank = Array.isArray(d) ? d : d?.questions;
+        if (!Array.isArray(bank) || !bank.length) {
+          delete files['./official_questions.json'];
+          sum.textContent = 'Οι ερωτήσεις δεν φορτώθηκαν. Δοκίμασε ξανά με σύνδεση.';
+          ul.replaceChildren();
+          return;
+        }
+      }
+      const { today: day, overdue } = agendaFor(up, bank, key => store.get(key));
+      if (!day) { sum.textContent = 'Η εξέταση είναι σήμερα.'; ul.replaceChildren(); return; }
       sum.innerHTML = `<b>${day.add.length}</b> νέα · <b>${day.review.length}</b> για επανάληψη · ${esc(EXAM_TYPES[up.type])}`;
-      ul.innerHTML = [...day.add.map(x => [x, 'Νέο']), ...day.review.map(x => [x, 'Επανάληψη'])].slice(0, 4)
+      if (overdue.length) {
+        const later = overdue.filter(entry => entry.postponedTo).length;
+        sum.append(' · Εκκρεμότητες: ' + overdue.length + (later ? ' (σε αναβολή: ' + later + ')' : ''));
+      }
+      ul.innerHTML = [...day.add.map(({item}) => [item, 'Νέο']), ...day.review.map(({item}) => [item, 'Επανάληψη'])].slice(0, 4)
         .map(([x, k]) => `<li><a href="./${esc(x.href)}">${esc(x.title)}</a><small>${k}</small></li>`).join('') || '<li><small>Τίποτα για σήμερα.</small></li>';
     } },
 
@@ -271,4 +285,5 @@ setInterval(duty, 30e3);
 const refreshAll = () => paintAll();
 addEventListener('storage', refreshAll);
 addEventListener('pageshow', refreshAll);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshAll(); });
 addEventListener('ekab:progress-changed', refreshAll);

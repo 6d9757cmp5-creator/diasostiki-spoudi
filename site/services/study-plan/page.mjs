@@ -1,8 +1,7 @@
 /** Exam calendar page. Reads local progress, writes only the exam list and practical ticks. */
-import {STORAGE_KEY,EXAM_TYPES,SAEK_COURSES,SOURCES,STUDY_TECHNIQUES,daysUntil,reviewGap,examItems,buildPlan,buildAgenda,parseExams} from './plan.mjs';
+import {STORAGE_KEY,EXAM_TYPES,SAEK_COURSES,SOURCES,STUDY_TECHNIQUES,daysUntil,reviewGap,examItems,parseExams} from './plan.mjs';
 const $=id=>document.getElementById(id);
-const PRACTICAL_KEY='ekab.study.practical.v1';
-const EOPPEP_KEY='ekab-eoppep-official-v15';
+import {agendaFor,completed,PRACTICAL_KEY,THEORY_KEY as EOPPEP_KEY} from './agenda.mjs';
 const read=(key,fallback)=>{try{return localStorage.getItem(key)??fallback}catch{return fallback}};
 const write=(key,value)=>{try{localStorage.setItem(key,value);return true}catch{return false}};
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
@@ -12,21 +11,6 @@ const plus=days=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+
 const DAY_NAME=new Intl.DateTimeFormat('el-GR',{weekday:'short',day:'numeric',month:'short'});
 let exams=parseExams(read(STORAGE_KEY,'[]')),bank=[];
 
-function doneSet(exam){
- if(exam.type==='eoppep-theory'){
-  let state={};try{state=JSON.parse(read(EOPPEP_KEY,'{}'))||{}}catch{}
-  const s=window.EkabStudyScheduler;
-  return new Set(bank.filter(q=>{
-   const progress=state[q.id];
-   const read=typeof progress?.readCompletedAt==='string'&&Number.isFinite(Date.parse(progress.readCompletedAt));
-   return read||(s?s.evaluate(progress).studied:false);
-  }).map(q=>q.id));
- }
- if(exam.type==='eoppep-practical'){let t={};try{t=JSON.parse(read(PRACTICAL_KEY,'{}'))||{}}catch{}return new Set(Object.keys(t).filter(k=>t[k]))}
- const done=new Set();
- for(const c of exam.courses)for(let n=1;n<=50;n++)if(read('ekab.saek.read.v1.'+c+'.'+n,'')==='1')done.add(c+':'+n);
- return done;
-}
 function examCard(exam){
  const card=el('article','plan-exam');card.id='exam-'+exam.id;card.tabIndex=-1;
  const left=daysUntil(exam.date);
@@ -37,7 +21,7 @@ function examCard(exam){
  head.append(remove);card.append(head);
  if(exam.type==='saek')card.append(el('p','muted small','Μαθήματα: '+exam.courses.map(c=>c).join(', ')));
  if(!(left>=1)){card.append(el('p','muted','Δεν υπάρχουν ημέρες μελέτης πριν από την εξέταση.'));return card}
- const items=examItems(exam,bank),done=doneSet(exam),plan=buildPlan({items,done,daysLeft:left}),gap=reviewGap(left);
+ const agenda=agendaFor(exam,bank,read),{items,done,plan}=agenda,gap=reviewGap(left);
  const stats=el('p','plan-stats');
  stats.append(el('strong','',done.size+'/'+items.length),' μελετημένα · ',el('strong','',plan.perDay),' νέα την ημέρα · επανάληψη κάθε ',el('strong','',gap.use+(gap.use===1?' ημέρα':' ημέρες')),
   ' (εύρος '+gap.min+'–'+gap.max+')'+(plan.finalDays?' · τελευταίες '+plan.finalDays+' ημέρες μόνο επανάληψη':''));
@@ -50,7 +34,7 @@ function examCard(exam){
    f.replaceChildren(el('strong','',Math.round(r.keep*100)+'%'),' εκτίμηση την ημέρα της εξέτασης με τον ρυθμό σου · ',
     r.need===0?'με επαναλήψεις αρκεί για 80%.':r.reachable?el('strong','',r.need+' νέες ερωτήσεις/ημέρα'):'το 80% δεν φτάνεται — δώσε προτεραιότητα στα αδύναμα.',r.need>0&&r.reachable?' για 80%.':'')}).catch(()=>{f.remove()});
  }
- const agenda=buildAgenda({exam,items,done}),today=agenda.today,practical=exam.type==='eoppep-practical';
+ const today=agenda.today,practical=exam.type==='eoppep-practical';
  const taskList=(tasks,limit,opts={})=>{
   const ul=el('ul','plan-items');
   for(const {item:x,why,postponedTo} of tasks.slice(0,limit)){
@@ -124,7 +108,7 @@ function form(){
   if(!date.value||daysUntil(date.value)<1){$('plan-msg').textContent='Διάλεξε ημερομηνία μετά από σήμερα.';return}
   if(type.value==='saek'&&!picked.length){$('plan-msg').textContent='Διάλεξε τα μαθήματα της εξέτασης.';return}
   const created={id:String(Date.now()),type:type.value,date:date.value,courses:type.value==='saek'?picked:[],postponed:{}};
-  created.done0=[...doneSet(created)];exams.push(created);
+  created.done0=[...completed(created.type,examItems(created,bank),read)];exams.push(created);
   const saved=write(STORAGE_KEY,JSON.stringify(exams));
   $('plan-msg').textContent=saved?'✓ Η εξέταση προστέθηκε.':'Η αποθήκευση δεν είναι διαθέσιμη σε αυτή τη συσκευή.';
   courses.querySelectorAll('input').forEach(i=>{i.checked=false});render();
@@ -142,5 +126,13 @@ function sources(){
  for(const s of SOURCES){const li=el('li');const a=el('a','',s.text);a.href=s.url;a.target='_blank';a.rel='noopener noreferrer';li.append(a);ul.append(li)}
 }
 form();sources();render();
-window.addEventListener('pageshow',render);
+function refresh(){
+ exams=parseExams(read(STORAGE_KEY,'[]'));
+ render();
+}
+window.addEventListener('pageshow',refresh);
+window.addEventListener('storage',e=>{
+ if(!e.key||[STORAGE_KEY,PRACTICAL_KEY,EOPPEP_KEY].includes(e.key)||e.key.startsWith('ekab.saek.read.v1.'))refresh();
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 fetch('official_questions.json').then(r=>r.json()).then(data=>{bank=Array.isArray(data)?data:data.questions||[];render()}).catch(()=>{$('plan-msg').textContent='Οι ερωτήσεις ΕΟΠΠΕΠ δεν φορτώθηκαν. Δοκίμασε ξανά με σύνδεση.'});

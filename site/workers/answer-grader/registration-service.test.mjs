@@ -5,7 +5,7 @@ const env={APPWRITE_API_KEY:'test_key', APPWRITE_PROJECT_ID:'test_project',APPWR
 const now=1800000000, verifier='v'.repeat(43);
 const pair=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']);
 const key={...await crypto.subtle.exportKey('jwk',pair.publicKey),kid:'sample',alg:'RS256'};
-function fixture(id, email='', verified=false) {
+function fixture(id, email='', verified=false, overrides={}) {
   const user={$id:id,email,emailVerification:verified,phone:'',phoneVerification:false,labels:['subscriber'],status:true};
   const calls=[]; let nonce='', duplicate=false;
   const request=async (target,options)=>{
@@ -19,6 +19,7 @@ function fixture(id, email='', verified=false) {
       return Response.json({id_token:signed+'.'+Buffer.from(sig).toString('base64url')});
     }
     if(path==='/v1/account')return options.headers['X-Appwrite-JWT']==='test-jwt'?Response.json(user):Response.json({}, {status:401});
+    assert.notEqual(options.method,'GET','Server key must not require users.read');
     assert.ok(path.startsWith('/v1/users/'+id)); assert.equal(options.headers['X-Appwrite-Key'],'test_key');
     if(options.method==='PATCH'&&path.endsWith('/email')){user.email=JSON.parse(body).email;user.emailVerification=false;}
     if(options.method==='PATCH'&&path.endsWith('/phone')&&!path.includes('/verification/')){if(duplicate)return Response.json({}, {status:409});user.phone=JSON.parse(body).number;user.phoneVerification=false;}
@@ -26,7 +27,7 @@ function fixture(id, email='', verified=false) {
     if(path.endsWith('/labels'))user.labels=JSON.parse(body).labels;
     return Response.json(user);
   };
-  const service=registrationService(env,request,()=>now);
+  const service=registrationService({...env,...overrides},request,()=>now);
   const call=(action,body)=>service.handle(action,'test-jwt',body);
   const finish=async()=>{const {url}=await call('start',{verifier});const params=new URL(url).searchParams;nonce=params.get('nonce');return call('finish',{verifier,state:params.get('state'),code:'test-code'});};
   return {user,call,finish,calls,duplicate:()=>duplicate=true,service};
@@ -38,3 +39,7 @@ test('Duplicate phone is not merged and verification remains incomplete',async()
 test('Unauthenticated session cannot write',async()=>{const f=fixture('tg123456');await assert.rejects(f.service.handle('email','wrong',{email:'student@test.invalid'}),/session_required/);assert.equal(f.user.email,'');});
 test('Existing verified email cannot be changed through registration',async()=>{const f=fixture('tg123456','student@test.invalid',true);await assert.rejects(f.call('email',{email:'alternative@test.invalid'}),/invalid_email/);});
 test('Existing verified phone cannot be replaced',async()=>{const f=fixture('google123','student@test.invalid',true);f.user.phone='+12025550124';f.user.phoneVerification=true;await assert.rejects(f.finish(),/verified_phone_exists/);assert.equal(f.user.phone,'+12025550124');});
+
+test('Pilot denies users not explicitly allowlisted before any contact writes',async()=>{const f=fixture('other123','student@test.invalid',true,{REGISTRATION_ENABLED:'pilot',REGISTRATION_PILOT_USER_IDS:'pilot123'});await assert.rejects(f.call('status'),/registration_disabled/);await assert.rejects(f.call('start',{verifier}),/registration_disabled/);assert.ok(f.calls.every(c=>c.path==='/v1/account'));});
+test('Pilot permits only the explicitly allowlisted account',async()=>{const f=fixture('pilot123','student@test.invalid',true,{REGISTRATION_ENABLED:'pilot',REGISTRATION_PILOT_USER_IDS:'pilot123'});assert.equal((await f.finish()).complete,true);});
+test('Pilot fails closed when there is no allowlist',async()=>{const f=fixture('pilot123','student@test.invalid',true,{REGISTRATION_ENABLED:'pilot'});await assert.rejects(f.call('status'),/registration_disabled/);});

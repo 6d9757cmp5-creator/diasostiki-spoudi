@@ -555,12 +555,12 @@ async fetch(request,env){
  if(origin!==ALLOWED_ORIGIN)return reply({error:'Forbidden'},403);
  const jwt=request.headers.get('X-Appwrite-JWT')||'';
  if(routePath(request.url).startsWith('/account/registration/')){
-  if(env.REGISTRATION_ENABLED!=='true')return reply({error:'registration_disabled'},503,origin);
+  if(!['true','pilot'].includes(env.REGISTRATION_ENABLED))return reply({error:'registration_disabled'},503,origin);
   const action=routePath(request.url).split('/').pop();
   if(!['status','email','start','finish'].includes(action))return reply({error:'not_found'},404,origin);
   let body;try{body=await request.json();if(!body||typeof body!=='object'||Array.isArray(body))throw Error();}catch{return reply({error:'invalid_request'},400,origin);}
   try{return reply(await registrationService(env).handle(action,jwt,body),200,origin);}
-  catch(e){const allowed=['contact_in_use','session_required','invalid_email','verified_phone_exists','phone_changed','telegram_not_configured','unconfigured','account_service_error','not_found'];return reply({error:allowed.includes(e?.message)?e.message:'verification_failed'},Number.isInteger(e?.status)&&e.status>=400&&e.status<=599?e.status:400,origin);}
+  catch(e){const allowed=['contact_in_use','session_required','invalid_email','verified_phone_exists','phone_changed','telegram_not_configured','unconfigured','account_service_error','not_found','registration_disabled'];return reply({error:allowed.includes(e?.message)?e.message:'verification_failed'},Number.isInteger(e?.status)&&e.status>=400&&e.status<=599?e.status:400,origin);}
  }
  // Account deletion from «Λογαριασμός»: needs the APPWRITE_API_KEY secret (users.write). Without it the page
  // blocks the account itself, so this answers 503 and changes nothing.

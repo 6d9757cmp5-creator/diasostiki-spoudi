@@ -36,6 +36,10 @@ export function registrationService(env, request = fetch, clock = () => Date.now
     if(typeof jwt!=='string'||!jwt||jwt.length>4096)throw problem('session_required',401);
     const user=await aw('/account',{jwt});
     if(!user?.$id||user.status===false)throw problem('session_required',401);
+    if(env.REGISTRATION_ENABLED==='pilot') {
+      const permitted=new Set(String(env.REGISTRATION_PILOT_USER_IDS||'').split(',').map(id=>id.trim()).filter(Boolean));
+      if(!permitted.has(user.$id))throw problem('registration_disabled',403);
+    }
     const path='/users/'+encodeURIComponent(user.$id);
     if(action==='status')return status(user);
     if(action==='email') {
@@ -49,14 +53,15 @@ export function registrationService(env, request = fetch, clock = () => Date.now
     if(action==='start')return beginTelegramVerification({userId:user.$id,verifier:body.verifier,clientId,secret,now:clock()});
     if(action!=='finish')throw problem('not_found',404);
     const proof=await finishTelegramVerification({userId:user.$id,verifier:body.verifier,state:body.state,code:body.code,clientId,clientSecret,secret,request,now:clock()});
-    const current=await aw(path);
+    // Reads are scoped to the current account JWT; the server key needs only users.write.
+    const current=await aw('/account',{jwt});
     if(current.phone && current.phoneVerification===true && current.phone!==proof.phone)throw problem('verified_phone_exists',409);
     // Appwrite enforces uniqueness. No automatic merging, reassignment, or second user creation.
     if(current.phone!==proof.phone)await aw(path+'/phone',{method:'PATCH',body:{number:proof.phone}});
-    const after=await aw(path);
+    const after=await aw('/account',{jwt});
     if(after.phone!==proof.phone)throw problem('phone_changed',409);
     await aw(path+'/verification/phone',{method:'PATCH',body:{phoneVerification:true}});
-    const checked=await aw(path);
+    const checked=await aw('/account',{jwt});
     if(checked.phone!==proof.phone||checked.phoneVerification!==true)throw problem('phone_changed',409);
     const label=await phoneLabel(secret,user.$id,proof.phone);
     const labels=[...(checked.labels||[]).filter(l=>!l.startsWith(PREFIX)),label];

@@ -150,7 +150,15 @@ export function initAccountUI() {
   const contactSend=contactPanel.querySelector('[data-contact-send-email]');
   const contactPhone=contactPanel.querySelector('[data-contact-phone]');
   const contactRefresh=contactPanel.querySelector('[data-contact-refresh]');
-  const registrationEnabled=cloudFeatures.registration===true;
+  // A local opt-in shows the pilot UI; only the Worker can authorize a pilot account.
+  let registrationPilot=false;
+  try{
+    const parameter=new URLSearchParams(location.search).get('contact-pilot');
+    if(parameter==='1')sessionStorage.setItem('ds-contact-pilot','1');
+    else if(parameter==='0')sessionStorage.removeItem('ds-contact-pilot');
+    registrationPilot=sessionStorage.getItem('ds-contact-pilot')==='1';
+  }catch{/* Normal account flow remains available. */}
+  const registrationEnabled=cloudFeatures.registration===true||registrationPilot;
   let contactState=null;
   function paintContact(){
     contactPanel.hidden=!user||!registrationEnabled;

@@ -214,11 +214,17 @@ body.enimerosi-lock{overflow:hidden}
 .b-peek-item:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
 @media (max-width:720px){.b-peek-list li:nth-child(n+2){display:none}}
 @media (max-width:720px){.b-peek{padding:16px}}
+.b-today:empty{display:none}
+.b-today>.w{width:100%;margin:16px 0 0}
+.b-home-right{display:flex;flex-direction:column;min-width:0}
+.b-home-right>.b-peek{order:2}
 @media (min-width:1101px){
   .b-home .b-wrap{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);column-gap:32px;align-items:start}
-  .b-home .b-wrap>*{grid-column:1}
-  .b-home .b-wrap>h1,.b-home .b-wrap>#summary,.b-home .b-wrap>.b-home-help,.b-home .b-wrap>address{grid-column:1/-1}
-  .b-home .b-peek{grid-column:2;grid-row:3/span 4}
+  .b-home .b-wrap>*{grid-column:1/-1}
+  .b-home .b-wrap>.b-continue-sec{grid-column:1;grid-row:4}
+  .b-home .b-wrap>.b-home-right{grid-column:2;grid-row:4}
+  .b-home-right .b-tiles{grid-template-columns:minmax(0,1fr)}
+  .b-home-right .b-tiles>.w{grid-column:1;grid-row:auto}
 }
 
 /* R4-42: «Δες παλιότερα» at the end of the full feed */

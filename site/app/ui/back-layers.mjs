@@ -6,7 +6,8 @@
 const click = (sel) => () => document.querySelector(sel)?.click();
 const LAYERS = [
   { open: () => [...document.querySelectorAll('dialog[open]')].pop(), close: (d) => d.close() },
-  { open: () => document.querySelector('.enimerosi[data-open]'), close: () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })) },
+  // The full news route already has its own #enimerosi history entry. Pushing a
+  // second one makes Close/Back return to the same hash and reopen the feed.
   { open: () => document.querySelector('.b-aa[aria-expanded="true"]'), close: click('.b-aa[aria-expanded="true"]') },
   { open: () => document.querySelector('.b-top.b-searching'), close: click('.b-search-cancel') },
   { open: () => document.documentElement.classList.contains('b-open') && document.querySelector('.b-menu'), close: click('.b-menu') }

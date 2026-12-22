@@ -218,7 +218,7 @@ function card(post, { liked }) {
   summary.className = 'enimerosi-go enimerosi-summary';
   summary.textContent = 'Σύνοψη';
   summary.setAttribute('aria-label', `Σύνοψη: ${post.title}`);
-  summary.addEventListener('click', () => { import('./enimerosi-reader.mjs').then((m) => m.openReader(post, summary)).catch(() => {}); });
+  summary.addEventListener('click', () => { import('./enimerosi-reader.mjs?v=2').then((m) => m.openReader(post, summary)).catch(() => {}); });
   actions.append(summary);
 
   const share = document.createElement('button');
@@ -261,6 +261,7 @@ function card(post, { liked }) {
 export function bindFeedRoute(root, { document = globalThis.document, window = globalThis.window, location = globalThis.location, history = globalThis.history } = {}) {
   const openButton = root.querySelector('[data-enimerosi-open]');
   const closeButton = root.querySelector('[data-enimerosi-close]');
+  let directOpen = location.hash === '#enimerosi';
   const setOpen = (open) => {
     if (Boolean(root.dataset.open) === open) return;
     if (closeButton) closeButton.hidden = !open;
@@ -275,15 +276,18 @@ export function bindFeedRoute(root, { document = globalThis.document, window = g
   };
   const closeFeed = () => {
     if (location.hash === '#enimerosi') {
-      history.replaceState(history.state, '', location.pathname + location.search);
+      if (directOpen) {
+        directOpen = false;
+        history.replaceState(history.state, '', location.pathname + location.search);
+        syncRoute();
+      } else history.back();
     }
-    syncRoute();
   };
   openButton?.addEventListener('click', openFeed);
   closeButton?.addEventListener('click', closeFeed);
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && root.dataset.open) closeFeed();
-  });
+    if (event.key === 'Escape' && root.dataset.open && !document.querySelector('dialog.enimerosi-reader[open]')) closeFeed();
+  }, true);
   window.addEventListener('hashchange', syncRoute);
   syncRoute();
 }

@@ -22,6 +22,10 @@ function clock(page) {
   });
   return { elements, document, events,
     advance(ms) { now += ms; tick(); },
+    value(suffix) {
+      events.pagehide();
+      return Number(storage.get('ekab.activity.v1.' + 'a'.repeat(32) + '.' + suffix) || 0);
+    },
     seconds() {
       events.pagehide();
       return Number([...storage].find(([k]) => k.startsWith('ekab.activity.'))?.[1] || 0);
@@ -65,4 +69,27 @@ test('idle intervals do not accrue time, and input resumes the clock', () => {
   c.events.keydown();
   c.advance(5000);
   assert.equal(c.seconds(), 125);
+});
+
+test('EOPPEP reading counts only a displayed answer, not the underlying hidden catalog', () => {
+  const c = clock('theory.html');
+  c.elements.catalogReaderContent = { hidden: false, getClientRects: () => [{}] };
+  c.advance(5000);
+  c.elements.catalogReaderContent.getClientRects = () => [];
+  c.advance(5000);
+  assert.equal(c.seconds(), 5);
+});
+
+test('a passive recall suggestion does not claim another lesson’s time', () => {
+  const c = clock('farmaka.html');
+  c.elements['atlas-recall-window'] = { hidden: false };
+  c.advance(5000);
+  assert.equal(c.value('pharma.study'), 5);
+  c.events.pointerdown({ target: { closest: () => true } });
+  c.advance(5000);
+  c.events.keydown({ target: { closest: () => false } });
+  c.advance(5000);
+  assert.equal(c.value('saek.review'), 5);
+  assert.equal(c.value('saek.study'), 5);
+  assert.equal(c.value('pharma.study'), 10);
 });

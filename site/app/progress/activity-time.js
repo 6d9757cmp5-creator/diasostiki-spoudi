@@ -9,6 +9,7 @@ const allowed=/^(saek|eoppep|bls|pbls|ils|phtls|als|pharma)$/;
 const MAX=315360000,IDLE_MS=120000,PERIOD=5000;
 let device,activity=Date.now(),last=performance.now(),lastPersist=Date.now();
 const pending=new Map();
+let reviewing=false;
 try{
  device=localStorage.getItem(DEVICE);
  if(!/^[a-f0-9]{32}$/.test(device||'')){
@@ -19,7 +20,8 @@ try{
 const page=location.pathname.split('/').pop()||'index.html';
 function locationScope(){
  const review=document.getElementById('atlas-recall-window');
- if(review&&!review.hidden)return ['saek','study','review'];
+ if(!review || review.hidden)reviewing=false;
+ if(reviewing)return ['saek','study','review'];
  if(page==='cases.html'){
   const root=document.getElementById('caseRoot');
   if(root?.querySelector('.cs-choices'))return [root.dataset.subject,'exam','case'];
@@ -32,6 +34,8 @@ function locationScope(){
  }
  if(page==='theory.html'){
   const exam=document.getElementById('examView');
+  const catalog=document.getElementById('catalogReaderContent');
+  if(catalog&&!catalog.hidden&&catalog.getClientRects().length)return ['eoppep','study'];
   const question=document.getElementById('study');
   if(!exam||!question||exam.classList.contains('hidden')||question.classList.contains('hidden'))return null;
   return ['eoppep','exam'];
@@ -49,7 +53,8 @@ function locationScope(){
  }
  return null;
 }
-function mark(){
+function mark(event){
+ if(event)reviewing=Boolean(event.target?.closest?.('#atlas-recall-window'));
  const now=Date.now();
  if(now-activity>IDLE_MS)last=performance.now();
  activity=now;

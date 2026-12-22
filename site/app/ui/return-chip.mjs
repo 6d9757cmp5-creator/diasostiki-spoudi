@@ -19,7 +19,8 @@ function rememberOnLeave() {
     if (!lesson || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
     const name = lesson.querySelector('.chapter-heading')?.firstChild?.textContent?.trim() || 'μάθημα';
     const tool = new URL(a.href).pathname.split('/').pop();
-    write({ page: file(), lesson: lesson.id, tool, y: Math.round(scrollY), title: name.slice(0, 60), at: Date.now() });
+    const paragraph = Number(a.closest('[data-return-paragraph]')?.dataset.returnParagraph);
+    write({ page: file(), paragraph, lesson: lesson.id, tool, y: Math.round(scrollY), title: name.slice(0, 60), at: Date.now() });
   }, true);
 }
 
@@ -28,11 +29,12 @@ function restore() {
   if (!r) return;
   write(null);
   if (r.page !== file() || !r.back || location.hash !== '#' + r.lesson) return;
-  // Return to the chapter's reading paragraph, not to the tool link at its end.
+  // The panel records the index of its reading passage before navigating.
   const go = () => {
     const l = r.lesson && document.getElementById(r.lesson);
     if (l && 'open' in l) l.open = true;
-    const target = l?.querySelector('.reader-paragraph');
+    const paragraphs = l?.querySelectorAll('.reader-paragraph');
+    const target = paragraphs?.[r.paragraph] || paragraphs?.[0];
     if (!target) { scrollTo(0, r.y); return; }
     // Late figures can move the text. Stop adjusting as soon as the reader takes over.
     const controller = new AbortController();

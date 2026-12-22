@@ -1,4 +1,4 @@
-import { TOPIC_GROUPS, deadlineLabel, filterPosts, forHome, iconForPost, isPinned, rankPosts, relativeTime, validateFeed } from './enimerosi-core.mjs?v=6';
+import { TOPIC_GROUPS, deadlineLabel, filterPosts, forHome, iconForPost, rankPosts, relativeTime, validateFeed } from './enimerosi-core.mjs?v=7';
 
 /* News cards keep original source links, available visuals, and anonymous reactions. */
 const ICONS = {
@@ -31,7 +31,6 @@ const ICONS = {
   virus: '<circle cx="12" cy="12" r="5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5M4.9 4.9l3.6 3.6M15.5 15.5l3.6 3.6M19.1 4.9l-3.6 3.6M8.5 15.5l-3.6 3.6"/>',
 };
 const HEART = '<path d="M12 20.5S4 15.5 4 9.8A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8c0 5.7-8 10.7-8 10.7z"/>';
-const PIN = '<path d="M9 4h6l-1 7 3 3H7l3-3z"/><path d="M12 14v7"/>';
 const INFO = '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>';
 const SHARE = '<circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="m8.7 10.7 6.6-3.4M8.7 13.3l6.6 3.4"/>';
 const LIKES_URL = 'https://ekab-spoudi-answer-grader.6d9757cmp5.workers.dev/enimerosi/likes';
@@ -137,7 +136,7 @@ const chapterLinks = new Map();
 
 function card(post, { liked }) {
   const article = document.createElement('article');
-  article.className = `enimerosi-card${isPinned(post) ? ' is-pinned' : ''}`;
+  article.className = 'enimerosi-card';
   article.dataset.post = post.id;
 
   const top = document.createElement('div');
@@ -149,13 +148,6 @@ function card(post, { liked }) {
   topic.className = 'enimerosi-topic';
   topic.textContent = post.topic;
   top.append(iconBox, topic);
-  if (isPinned(post)) {
-    const pin = document.createElement('span');
-    pin.className = 'enimerosi-pin';
-    pin.title = 'Σημαντικό';
-    pin.innerHTML = icon(PIN);
-    top.append(pin);
-  }
 
   const title = document.createElement('h3');
   title.textContent = post.title;
@@ -355,7 +347,7 @@ export async function bootEnimerosi() {
   const render = () => {
     const focusedId = document.activeElement?.closest?.('[data-post]')?.dataset.post;
     const scrollTop = list.scrollTop;
-    const ranked = rankPosts(posts, likes);
+    const ranked = rankPosts(posts, likes, new Date(), { prioritizePins: false });
     const visible = filterPosts(ranked, { group });
     if (!visible.length) {
       const empty = document.createElement('p');

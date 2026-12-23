@@ -72,7 +72,16 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)expired();
 function history(){try{const v=JSON.parse(localStorage.getItem(STORE)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch{return {};}}
 function record(kind,result){
  const all=history(),mine=all[course.id]&&typeof all[course.id]==='object'?all[course.id]:{};
- mine[kind]=[{...result,at:Date.now()},...(Array.isArray(mine[kind])?mine[kind]:[])].slice(0,10);
+ const now=Date.now();
+ const attempts=[{...result,at:now},...(Array.isArray(mine[kind])?mine[kind]:[])];
+ const successes=attempts.filter(r=>{
+  if(r?.total!==result.total||!Number.isInteger(r.score)||r.score>result.total)return false;
+  if(!Number.isSafeInteger(r.at)||r.at<Date.UTC(2000,0,1)||r.at>now)return false;
+  return kind==='scenario'?r.critical===0&&r.score===r.total:r.score*100>=TARGET*r.total;
+ });
+ const first=successes.sort((a,b)=>a.at-b.at)[0];
+ mine[kind]=attempts.slice(0,10);
+ if(first&&!mine[kind].includes(first))mine[kind].push(first);
  all[course.id]=mine;
  try{localStorage.setItem(STORE,JSON.stringify(all));}catch{/* The result is still shown; only the history is lost. */}
 }

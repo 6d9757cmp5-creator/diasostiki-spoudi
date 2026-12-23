@@ -77,3 +77,15 @@ test('unscored passes stay separate from percentages and do not invent marks', a
  assert.equal(computeResult(data,scores).total,null);
  assert.equal(JSON.stringify([scores,log]),snapshot);
 });
+
+test('print uses the same weighted grade and excludes text and IDs',async()=>{
+ const {standardRecord}=await import('./overall-result.mjs');
+ const scores={a:90,b:90,c:90,'exam-1':80,'exam-2':80,'exam-final':75};
+ const rec=()=>standardRecord(data,{getItem:key=>key==='ekab.gs.scores.v1'?JSON.stringify(scores):'{"done.a":{"ev":[[1,1]],"note":"private"}}'});
+ assert.equal(rec().result,'Τελικό αποτέλεσμα 81%');
+ delete scores.a;
+ assert.equal(rec().missing,1);
+ assert.equal(rec().rows[0][1],'2 από 3');
+ assert.doesNotMatch(JSON.stringify(rec()),/private|done.a|81%/);
+ assert.equal(standardRecord(data,{getItem:()=>'{'}).rows[0][2],'—');
+});

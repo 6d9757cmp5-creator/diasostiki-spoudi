@@ -3,7 +3,7 @@
    Middle: progress in four equal squares. Lower: details (four weeks of study, last SAEK test, what to repeat).
    Read-only: nothing here writes grades, notes or progress. Updates live when data changes in another tab,
    after a cloud sync, and when the page comes back into view. */
-import { activeTime, timeSummary } from './learning-record.mjs?v=5';
+import { activeTime, timeSummary } from './learning-record.mjs?v=6';
 import { canonicalLearnerProfile } from '../../atla/student/profile.mjs';
 const PROGRESS_BASE=new URL('../../',import.meta.url);
 import { parseExams, nextExam, daysUntil, EXAM_TYPES } from '../../services/study-plan/plan.mjs';

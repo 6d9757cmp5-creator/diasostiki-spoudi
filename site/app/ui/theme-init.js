@@ -103,7 +103,7 @@ function ekabAt(p){return new URL(p,EKAB_BASE).href;}
 (function(){if(document.querySelector('script[src*="app/radio/shift-presence.js"]'))return;const s=document.createElement('script');s.src=new URL('app/radio/shift-presence.js?v=20261204-1',document.currentScript?.src||location.href).href;s.defer=true;document.head.appendChild(s)})();
 
 /* Study days for the "Συνέπεια μελέτης" widget: the date only (YYYY-MM-DD), on this device, after an explicit study action or five active minutes. */
-(function(){try{const file=location.pathname.split('/').pop()||'';if(!/^(saek-course-\d\d|saek-exams|theory|eoppep|practical_exam|written_exam|exam_focus|supplementary_practice|seminar-prep|farmaka|protocols|profession-law|mentor-[a-z-]+)\.html$/.test(file))return;
+(function(){try{const file=location.pathname.split('/').pop()||'';if(!/^(saek-course-\d\d|saek-exams|theory|eoppep|practical_exam|written_exam|exam_focus|supplementary_practice|seminar-prep|global-standard|farmaka|protocols|profession-law|mentor-[a-z-]+)\.html$/.test(file))return;
 /* A day counts as studied only after real study: marking a chapter/question/topic as read, answering a test
    question, or 5 minutes of reading with the page in front (opening a page alone does not count). */
 const key='ekab.study.days.v1',dayOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -123,7 +123,7 @@ for(const event of ['pointerdown','keydown','touchstart','scroll'])document.addE
 document.addEventListener('visibilitychange',resetClock,options);
 window.addEventListener('blur',resetClock,options);
 window.addEventListener('focus',resetClock,options);
-const timedExam=file==='saek-exams.html'||file==='theory.html';
+const timedExam=file==='global-standard.html'||file==='saek-exams.html'||file==='theory.html';
 const iv=setInterval(()=>{
  const now=Date.now(),elapsed=now-last;last=now;
  if(elapsed<=0||elapsed>16000||now-interaction>120000)return;

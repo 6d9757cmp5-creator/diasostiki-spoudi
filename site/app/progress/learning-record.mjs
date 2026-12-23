@@ -1,6 +1,6 @@
 import { readLog, hoursText } from '../exams/practice-log.mjs?v=3';
 
-const subjects = new Map([['saek','ΣΑΕΚ'],['eoppep','ΕΟΠΠΕΠ'],['pharma','Φαρμακολογία'],
+const subjects = new Map([['saek','ΣΑΕΚ'],['eoppep','ΕΟΠΠΕΠ'],['pharma','Φαρμακολογία'],['gs','Διεθνές πρότυπο (τοπικά)'],
   ...['bls','pbls','ils','phtls','als'].map(k => [k,k.toUpperCase()])]);
 const activity = /^ekab\.activity\.v1\.[a-f0-9]{32}\.([a-z]+)\.(study|exam|review|case)$/;
 const dateText = value => {
@@ -17,6 +17,7 @@ export function activeTime(storage) {
     const key = storage.key(i);
     const match = activity.exec(key);
     if (!match || !subjects.has(match[1])) continue;
+    if (match[1] === 'gs' && (!local || !key.startsWith('ekab.activity.v1.'+local+'.') || !['study','exam'].includes(match[2]))) continue;
     const seconds = Number(storage.getItem(key));
     if (!Number.isSafeInteger(seconds) || seconds<=0 || seconds>315360000) continue;
     if (match[2] === 'review' || match[2] === 'case') {

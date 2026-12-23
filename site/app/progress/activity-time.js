@@ -5,7 +5,7 @@
 (()=>{'use strict';
 if(window.EkabActivityTimer)return;
 const PREFIX='ekab.activity.v1.',DEVICE='ekab.sync.device.v1';
-const allowed=/^(saek|eoppep|bls|pbls|ils|phtls|als|pharma)$/;
+const allowed=/^(saek|eoppep|bls|pbls|ils|phtls|als|pharma|gs)$/;
 const MAX=315360000,IDLE_MS=120000,PERIOD=5000;
 let device,activity=Date.now(),last=performance.now(),lastPersist=Date.now();
 const pending=new Map();
@@ -91,6 +91,20 @@ function pharmaScope(){
  if(pharmaTask==='quiz'&&active(document.getElementById('quiz'),'#quizQuestion','#quizOptions button'))return ['pharma','exam'];
  return ['pharma','study'];
 }
+function standardScope(){
+ if(document.querySelector('dialog[open]'))return null;
+ const exam=document.querySelector('#exam:not([hidden]) .gs-nav');
+ if(exam)return exam.parentElement.querySelector('.gs-fb')?null:['gs','exam'];
+ const lesson=document.querySelector('#learn:not([hidden]) .gs-reader');
+ if(!lesson)return null;
+ // A lesson mounts its quiz before the reader reaches it.
+ const quiz=lesson.querySelector('[id^="gs-assessment-"]');
+ if(quiz && quiz.contains(document.activeElement) && !quiz.querySelector('.gs-fb')){
+  const rect=quiz.getBoundingClientRect();
+  if(rect.bottom>0 && rect.top<window.innerHeight)return ['gs','exam'];
+ }
+ return ['gs','study'];
+}
 function locationScope(){
  const radio=document.getElementById('channelHub');
  if(radio&&!radio.hidden)return null;
@@ -119,6 +133,7 @@ function locationScope(){
   return ['eoppep','exam'];
  }
  if(page==='eoppep.html')return null;
+ if(page==='global-standard.html')return standardScope();
  if(page==='farmaka.html')return pharmaScope();
  if(page==='seminar-prep.html')return seminarScope();
  if(page==='exam-sim.html')return simulationScope();

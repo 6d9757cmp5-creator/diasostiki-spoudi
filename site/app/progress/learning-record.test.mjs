@@ -55,3 +55,14 @@ test('total active time counts each second once across devices and excludes manu
 test('seconds remain visible when minute rounding would hide part of the total',()=>{
   assert.equal(timeSummary({study:90,exam:90,seconds:180}),'Ενεργός χρόνος 3 λ · Μελέτη 1 λ 30 δευτ. · Εξάσκηση 1 λ 30 δευτ.');
 });
+
+test('standard time stays on the current device',()=>{
+ const id='a'.repeat(32);
+ const result=learningRecord(storage({'ekab.sync.device.v1':id,
+  ['ekab.activity.v1.'+id+'.gs.study']:'60',
+  ['ekab.activity.v1.'+id+'.gs.exam']:'120',
+  ['ekab.activity.v1.'+'b'.repeat(32)+'.gs.exam']:'100'
+ }),courses);
+ assert.equal(result.totals.seconds,180);
+ assert.deepEqual(result.hours,[['Διεθνές πρότυπο (τοπικά)','1 λ','2 λ']]);
+});

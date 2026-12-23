@@ -14,10 +14,15 @@ export function recordAttempt(rows, entry, now = Date.now()) {
   const attempts = kept.filter(same).sort((a,b) => b.date - a.date);
   const recent = new Set(attempts.slice(0, 50));
   if (entry.type !== 'practical') {
-    const first = attempts.reverse().find(row => Number.isInteger(row.grade) &&
-      row.grade >= FORMATS[entry.type].pass && row.grade <= 20 &&
-      Number.isSafeInteger(row.date) && row.date >= Date.UTC(2000,0,1) && row.date <= now);
-    if (first) recent.add(first);
+    const preserved = new Set();
+    for (const row of attempts.reverse()) {
+      if (!Number.isInteger(row.grade) || row.grade < FORMATS[entry.type].pass || row.grade > 20 ||
+          !Number.isSafeInteger(row.date) || row.date < Date.UTC(2000,0,1) || row.date > now) continue;
+      const scope = entry.type === 'saek' && ['Α','Β','Γ','Δ','all'].includes(row.semester) ? row.semester : 'original';
+      if (preserved.has(scope)) continue;
+      preserved.add(scope);
+      recent.add(row);
+    }
   }
   return kept.filter(row => !same(row) || recent.has(row));
 }

@@ -51,3 +51,7 @@ test('total active time counts each second once across devices and excludes manu
   assert.match(timeSummary(record.totals),/1 ώ 11 λ/);
   assert.match(timeSummary(learningRecord(storage({}),courses).totals),/Δεν έχει/);
 });
+
+test('seconds remain visible when minute rounding would hide part of the total',()=>{
+  assert.equal(timeSummary({study:90,exam:90,seconds:180}),'Ενεργός χρόνος 3 λ · Μελέτη 1 λ 30 δευτ. · Εξάσκηση 1 λ 30 δευτ.');
+});

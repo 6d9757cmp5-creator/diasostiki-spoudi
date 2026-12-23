@@ -34,3 +34,10 @@ details.saek-anatomy-jump .saek-anatomy-jump-actions{padding:0 12px 12px}
 .saek-anatomy-dialog-bar button{min-height:40px;padding:0 14px;border-radius:9px;border:1px solid #7dbf8f;background:#255b34;color:#fff;font-weight:700;cursor:pointer}
 .saek-anatomy-dialog iframe{display:block;width:100%;height:calc(100% - 56px);border:0;background:#000}
 @media(max-width:620px){.saek-anatomy-dialog{width:100vw;height:100dvh;max-width:none;max-height:none;border-radius:0}.saek-anatomy-dialog-bar a{display:none}}
+
+#saek-anatomy-dialog[open]{display:flex;flex-direction:column;box-sizing:border-box}
+#saek-anatomy-dialog iframe{flex:1;min-height:0;height:auto}
+#saek-anatomy-dialog .saek-anatomy-dialog-bar{flex:none;padding:8px 14px;gap:10px;background:#153e37;color:white}
+#saek-anatomy-dialog .saek-anatomy-dialog-bar strong{white-space:normal;line-height:1.3;overflow-wrap:anywhere}
+#saek-anatomy-dialog .saek-anatomy-dialog-bar button{min-height:44px;flex:none;color:#153e37!important;background:white!important}
+#saek-anatomy-dialog .saek-anatomy-dialog-bar a{color:white!important;text-decoration:underline}

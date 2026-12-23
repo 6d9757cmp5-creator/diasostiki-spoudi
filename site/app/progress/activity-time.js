@@ -94,6 +94,8 @@ function pharmaScope(){
 function locationScope(){
  const radio=document.getElementById('channelHub');
  if(radio&&!radio.hidden)return null;
+ // Reporting is not study, even when a lesson or an exam stays open underneath.
+ if(document.getElementById('reportSheet')?.open)return null;
  if(page==='pentalepto.html'||page==='placement.html')return assessmentScope();
  const review=document.getElementById('atlas-recall-window');
  if(!review || review.hidden)reviewing=false;

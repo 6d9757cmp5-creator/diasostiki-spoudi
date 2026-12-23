@@ -52,7 +52,7 @@
   };
   const participantId = randomId();
   const aliases = ["Άρης", "Μαρία", "Νίκη", "Ίριδα", "Λέων", "Ελένη", "Αλέξης", "Σοφία", "Μάριος", "Δανάη", "Πέτρος", "Αθηνά"];
-  const seed = parseInt(participantId.replace(/[^a-f0-9]/gi, "").slice(0, 7), 16) || Math.floor(Math.random() * 1000000);
+  const seed = Number.parseInt(participantId.replace(/[^a-f0-9]/gi, "").slice(0, 7), 16) || 0;
   const pseudonym = aliases[seed % aliases.length] + " · " + String(100 + seed % 900);
   $("channelChatName").value = pseudonym;
   $("channelSelfName").textContent = "Εσύ: " + pseudonym;
@@ -288,17 +288,17 @@
   };
   const startPolling = (channel, code) => {
     stopPolling();
-    heartbeat(channel, code);
-    refreshChat(channel);
+    void heartbeat(channel, code);
+    void refreshChat(channel);
     refreshInterval = setInterval(() => {
       if (document.hidden || joined !== channel) return;
-      refreshChat(channel);
+      void refreshChat(channel);
       api(channel, "state").then((state) => {
         if (joined === channel) refreshCount(channel, Math.max(state.participants, actualPeers || 0));
       }).catch(() => {});
     }, 6000);
     heartbeatInterval = setInterval(() => {
-      if (joined === channel) heartbeat(channel, code);
+      if (joined === channel) void heartbeat(channel, code);
     }, 50000);
   };
   const leaveRoom = (switchTo = null) => {
@@ -328,7 +328,7 @@
       switching = switchTo;
       send({ type: "leave" });
     } else if (switchTo) {
-      connect(switchTo);
+      void connect(switchTo);
     }
   };
   // Voxal's iframe bridge has no receiver-mute command. Unloading its frame
@@ -377,9 +377,9 @@
       if (target) setTimeout(() => {
         if (switching !== target || selected !== target) return;
         switching = null;
-        connect(target);
+        void connect(target);
       }, 1200);
-    } else if (channel !== "private" && !audioPaused) connect(channel);
+    } else if (channel !== "private" && !audioPaused) void connect(channel);
   };
   const connect = async (channel, override = null) => {
     if (!pick(channel) || audioPaused || (channel === "private" && !privateApproved)) return;
@@ -471,7 +471,7 @@
     } else {
       audioPaused = false;
       status("Επανασύνδεση ήχου…");
-      if (selected) connect(selected);
+      if (selected) void connect(selected);
     }
     updatePauseButton();
   });
@@ -502,7 +502,7 @@
       $("channelPrivateStatus").textContent = "";
       select("private");
       status("Η έγκριση ολοκληρώθηκε. Σύνδεση στο ιδιωτικό δωμάτιο…");
-      connect("private");
+      void connect("private");
     } catch (error) {
       $("channelPrivateStatus").textContent = error.message;
       if (error.status === 503) $("channelPrivateStatus").textContent =
@@ -534,7 +534,7 @@
       await post(joined, "messages", { participantId, name: pseudonym, text });
       $("channelChatText").value = "";
       chatStatus("");
-      refreshChat(joined);
+      void refreshChat(joined);
     } catch (error) { chatStatus(error.message); }
     finally { $("channelChatSend").disabled = false; }
   });
@@ -587,7 +587,7 @@
       case "host-changed":
         if (joined && validRoom(data.roomCode)) {
           roomCode = data.roomCode;
-          register(joined, roomCode, "migrate");
+          void register(joined, roomCode, "migrate");
           startPolling(joined, roomCode);
           status("Η φιλοξενία του δωματίου μεταφέρθηκε αυτόματα.");
         }
@@ -601,8 +601,8 @@
         if (switching) {
           const target = switching;
           switching = null;
-          if (typeof target === "string") connect(target);
-          else connect(target.channel, target.room);
+          if (typeof target === "string") void connect(target);
+          else void connect(target.channel, target.room);
         } else if (joining) {
           clearJoinTimer();
           joining = null;
@@ -640,10 +640,10 @@
   if (deepChannel) {
     show();
     select(deepChannel);
-    if (deepChannel !== "private") connect(deepChannel, deepRoom);
+    if (deepChannel !== "private") void connect(deepChannel, deepRoom);
   } else if (pick(remembered()) && remembered() !== "private") {
     const channel = remembered();
     select(channel);
-    connect(channel);
+    void connect(channel);
   }
 })();

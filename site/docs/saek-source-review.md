@@ -139,3 +139,11 @@
 - 08/3 (2), 08/7 (4, 6) και 08/9 (6) · Εμπιστευτικότητα, έλεγχος πρόσβασης και ελαχιστοποίηση στοιχείων. [ΓΚΠΔ, άρθρα 5 και 32](https://eur-lex.europa.eu/legal-content/EL/TXT/?uri=CELEX:32016R0679) και [παράδειγμα πολιτικής του NHS](https://northeastnorthcumbria.nhs.uk/media/lkqffuog/icbp008-confidentiality-and-data-protection-policy-3.pdf#page=27).
 - 08/6 (4) · Η θέση έχει δική της χρονική σήμανση. [W3C Geolocation](https://www.w3.org/TR/geolocation/#timestamp-attribute).
 - 08/11 (3) · Η διορθωμένη εγγραφή παραμένει ανιχνεύσιμη. [NHS England, Amending records](https://transform.england.nhs.uk/information-governance/guidance/amending-patient-and-service-user-records/).
+
+## Διακομιδή μεταξύ μονάδων · επιμέρους εμβάθυνση
+
+[ΠΟΥ, Interfacility Acute Transfer Checklist](https://cdn.who.int/media/docs/default-source/integrated-health-services-%28ihs%29/csy/prehospital/interfacility-transfer-checklist.pdf). Η αντιπαραβολή αφορά τα τρία νέα κείμενα, όχι το σύνολο του μαθήματος ή τοπικό πρωτόκολλο.
+
+- 19/5 · Στερέωση γραμμών και μετάβαση στη φορητή παρακολούθηση πριν από τη μετακίνηση.
+- 19/6 · Επάρκεια οξυγόνου για καθυστερήσεις και τροφοδοσία κατά τη διαδρομή, ενότητες 4–5.
+- 19/12 · Δομή SBAR και μετάβαση στον εξοπλισμό της ομάδας υποδοχής, ενότητα 6.

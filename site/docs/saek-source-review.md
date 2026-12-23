@@ -13,3 +13,11 @@
 | [NHLBI · Στεφανιαία νόσος](https://www.nhlbi.nih.gov/health/coronary-heart-disease/causes) | Plaque buildup, Normal versus blocked artery | Σχήμα στένωσης και ερώτηση 1. Η παροχή προς τον καρδιακό μυ μπορεί να μειωθεί. Δεν αξιολογήθηκε ποσοτικά η τρισδιάστατη απεικόνιση. |
 | [NHLBI · Έμφραγμα](https://www.nhlbi.nih.gov/health/heart-attack/symptoms) | Symptoms | Εισαγωγή, δεύτερο περιστατικό και ερώτηση 5. Συμπτώματα που υποχωρούν και επιστρέφουν και πιθανή απουσία χαρακτηριστικού πόνου σε ηλικιωμένους ή άτομα με διαβήτη. |
 | [NICE · CG95](https://www.nice.org.uk/guidance/cg95/resources/recentonset-chest-pain-of-suspected-cardiac-origin-assessment-and-diagnosis-pdf-975751034821#page=10) | 1.2.1.1–2, 1.2.2.1, 1.2.2.5, 1.2.3.4 | Παράδοση, ερωτήσεις 2, 3 και 6 και γραπτή ερώτηση. Ιστορικό, χρόνος επεισοδίου, ζωτικά σημεία και έγκαιρο ΗΚΓ χωρίς καθυστέρηση διακομιδής. Φυσιολογικό ΗΚΓ από μόνο του δεν αποκλείει το σύνδρομο. |
+
+## 16/7 · Σειρά ενεργειών στην εισαγωγή και στο παράδειγμα
+
+Στις 23 Δεκεμβρίου 2026 διευκρινίστηκε πότε αρχίζει η κλήση στο παράδειγμα με ενήλικο χωρίς ανταπόκριση. Ενημερώθηκαν η εισαγωγή, η αναζήτηση και το σενάριο. Η αλλαγή αφορά το συγκεκριμένο σημείο. Ο συνολικός έλεγχος του κεφαλαίου παραμένει ανοιχτός.
+
+- [ERC 2025, Adult Basic Life Support, σελ. 2–3](https://www.erc.edu/media/wrhj5sye/gl2025-04-bls-e.pdf#page=2)
+- [RCUK 2025, Recognising cardiac arrest](https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-basic-life-support-guidelines)
+- [Πολιτική Προστασία, κλήση στο 112 στην Ελλάδα](https://civilprotection.gov.gr/112/pote-pos-kalo)

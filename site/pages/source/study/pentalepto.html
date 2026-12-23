@@ -17,6 +17,7 @@ permalink: /pentalepto.html
 <link rel="stylesheet" href="styles/placement-pentalepto.css?v=1">
 <style>
 .pl-why{margin:0 0 12px}
+#pl-next[hidden],#pl-again[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -165,6 +166,7 @@ function ask(saved=null){
  }
 }
 $('pl-next').addEventListener('click',()=>{
+ if($('pl-next').hidden||$('pl-question').hidden)return;
  index++;
  if(index<list.length){ask();return}
  clearLive();show('pl-result');

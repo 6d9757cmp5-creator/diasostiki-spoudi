@@ -9,10 +9,10 @@
    Τι δεν κάνει: δεν μιλά στο backend της εφαρμογής, δεν διαβάζει δεδομένα χρήστη και
    δεν γράφει πουθενά. Είναι αναπαράσταση — ο παλμός κινείται και προς τις δύο
    κατευθύνσεις σε κάθε γραμμή, αλλά η πραγματική κατεύθυνση γράφεται στην κάρτα
-   της σύνδεσης («μονόδρομη» ή «αμφίδρομη στον κώδικα»).
+   της σύνδεσης («μονόδρομη» ή «και προς τις δύο κατευθύνσεις»).
 */
 
-import { PHASES, NODES, EDGES, STATUS, HEALTH, EDGE_KINDS } from './architecture-graph.mjs?v=20261209-book-evidence';
+import { PHASES, NODES, EDGES, STATUS, HEALTH, EDGE_KINDS } from './architecture-graph.mjs?v=20261223-plain';
 
 const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 const RAD = Math.PI / 180;
@@ -198,7 +198,7 @@ function buildUI(host){
   help.className = 'a3-pop a3-help';
   help.hidden = true;
   help.innerHTML =
-    `<p>Περιστροφή: σύρε με το ποντίκι ή με ένα δάχτυλο. Zoom: ροδέλα ή δύο δάχτυλα. Μετακίνηση: δύο δάχτυλα, ή σύρε με δεξί πλήκτρο. Πάτησε κάρτα για τα στοιχεία, τις εξαρτήσεις και, όπου υπάρχουν, τους τύπους του υποσυστήματος.</p>` +
+    `<p>Περιστροφή: σύρε με το ποντίκι ή με ένα δάχτυλο. Μεγέθυνση: ροδέλα ή δύο δάχτυλα. Μετακίνηση: δύο δάχτυλα, ή σύρε με δεξί πλήκτρο. Πάτησε κάρτα για να δεις τι κάνει και πώς συνδέεται με τα υπόλοιπα μέρη.</p>` +
     `<p>Κουκκίδα πάνω δεξιά στην κάρτα: ζωντανός έλεγχος, ανανεώνεται κάθε λεπτό.</p>` +
     `<p class="a3-legend">` + Object.entries(HEALTH).map(([k, v]) =>
       `<span><i class="a3-dot a3-h-${k}"></i>${v.name} — ${v.hint}</span>`).join('') + `</p>` +
@@ -234,15 +234,17 @@ export function summaryHTML(health, facts){
   const entries = Object.entries(health || {}).filter(([id]) => byId[id]);
   if (!entries.length) return '<p>Έλεγχος λειτουργίας σε εξέλιξη…</p>';
   const source = facts?.checkedAt
-    ? `<p class="a3-sum-u">Στοιχεία από τον κώδικα${facts.version ? ' · έκδοση ' + esc(facts.version) : ''} · μέτρηση ${esc(new Date(facts.checkedAt).toLocaleString('el-GR', { day:'numeric', month:'numeric', hour:'2-digit', minute:'2-digit' }))} · ανανεώνεται μόνο του</p>`
+    ? `<p class="a3-sum-u">Στοιχεία εφαρμογής${facts.version ? ' · έκδοση ' + esc(facts.version) : ''} · μέτρηση ${esc(new Date(facts.checkedAt).toLocaleString('el-GR', { day:'numeric', month:'numeric', hour:'2-digit', minute:'2-digit' }))} · αυτόματη ενημέρωση</p>`
     : '';
   const bad = entries.filter(([, h]) => h.state === 'error');
   const ok = entries.filter(([, h]) => h.state === 'ok').length;
   const unknown = entries.filter(([, h]) => h.state === 'unknown');
   const pick = ([id, h]) => `<button type="button" class="a3-pick" data-node="${esc(id)}"><i class="a3-dot a3-h-${esc(h.state)}"></i>${esc(byId[id].label)}</button>`;
+  const confirmed = ok ? `<p class="a3-sum-h"><i class="a3-dot a3-h-ok"></i>Επιβεβαιωμένη λειτουργία σε ${ok} ${ok === 1 ? 'μέρος' : 'μέρη'}</p>`
+    : '<p class="a3-sum-u">Η λειτουργία δεν έχει επιβεβαιωθεί ακόμη.</p>';
   const head = bad.length
     ? `<p class="a3-sum-h"><i class="a3-dot a3-h-error"></i>${bad.length === 1 ? '1 μέρος έχει πρόβλημα' : bad.length + ' μέρη έχουν πρόβλημα'} · ${ok} λειτουργούν</p>`
-    : `<p class="a3-sum-h"><i class="a3-dot a3-h-ok"></i>Λειτουργούν όλα όσα ελέγχονται (${ok})</p>`;
+    : confirmed;
   return head +
     (bad.length ? `<div class="a3-picks">${bad.map(pick).join('')}</div>` : '') +
     (unknown.length ? `<p class="a3-sum-u">Χωρίς επιβεβαίωση: ${unknown.map(([id]) => esc(byId[id].label)).join(', ')}.</p>` : '') +
@@ -255,10 +257,8 @@ export function cardHTML(node, health){
   const links = linksOf(node.id).map(e => {
     const other = e.f === node.id ? byId[e.t] : byId[e.f];
     const arrow = e.k === 'gap' ? '⇢' : (e.dir === 'both' ? '↔' : (e.f === node.id ? '→' : '←'));
-    return `<li><b>${arrow} ${other.label}</b><span>${EDGE_KINDS[e.k]}${e.dir === 'both' ? ' · αμφίδρομη στον κώδικα' : ' · μονόδρομη'}. ${e.note}</span></li>`;
+    return `<li><b>${arrow} ${other.label}</b><span>${EDGE_KINDS[e.k]}${e.dir === 'both' ? ' · και προς τις δύο κατευθύνσεις' : ' · μονόδρομη'}. ${e.note}</span></li>`;
   }).join('');
-  const math = (node.math || []).map(m =>
-    `<figure><figcaption>${m.t}</figcaption><p><code>${m.f}</code></p><p class="a3-mnote">${m.d}</p></figure>`).join('');
   return `<div class="a3-ch"><h3>${node.label}</h3><button type="button" class="a3-x" data-act="close" aria-label="Κλείσιμο">×</button></div>
     <p class="a3-st"><i class="a3-dot a3-${node.status}"></i>${st.name} — ${st.hint}</p>
     <p class="a3-st${health?.state === 'error' ? ' a3-st-err' : ''}" data-health-node="${node.id}">${live
@@ -266,8 +266,7 @@ export function cardHTML(node, health){
       : 'Δεν υπάρχει ζωντανός έλεγχος για αυτό το μέρος.'}</p>
     <p class="a3-in">${node.info}</p>
     <ul class="a3-facts">${node.facts.map(f => `<li>${f}</li>`).join('')}</ul>
-    ${math ? `<h4>Οι τύποι</h4><div class="a3-math">${math}</div>` : ''}
-    <h4>Συνδέσεις και εξαρτήσεις (${linksOf(node.id).length})</h4>
+    <h4>Συνδέσεις (${linksOf(node.id).length})</h4>
     <ul class="a3-links">${links}</ul>`;
 }
 
@@ -275,6 +274,20 @@ export function cardHTML(node, health){
 async function load(){
   try { return await import(THREE_URL); }
   catch { await new Promise(r => setTimeout(r, 900)); return import(THREE_URL); }
+}
+
+const lightweight = () => document.documentElement.hasAttribute('data-lite');
+
+function waitForGraphics() {
+  if (!lightweight()) return Promise.resolve();
+  return new Promise(resolve => {
+    const observer = new MutationObserver(() => {
+      if (lightweight()) return;
+      observer.disconnect();
+      resolve();
+    });
+    observer.observe(document.documentElement, { attributes:true, attributeFilter:['data-lite'] });
+  });
 }
 
 export async function start(host){
@@ -287,21 +300,47 @@ export async function start(host){
      τιμών του γράφου, που μένουν μόνο ως αρχική τιμή μέχρι να έρθει το στιγμιότυπο. */
   let facts = host.archFacts || null;
   const shown = n => ({ ...n, ...(facts?.nodes?.[n.id] || {}) });
+  const guide = document.createElement('details');
+  guide.className = 'arch-guide';
+  guide.innerHTML = '<summary>Οι επτά ενότητες σε λίστα</summary>' + PHASES.map(phase =>
+    `<details><summary>${phase.n} · ${phase.name}</summary>` +
+    NODES.filter(node => node.p === phase.id).map(node =>
+      `<details><summary>${node.label}</summary><p>${node.info}</p><ul>${node.facts.map(f => `<li>${f}</li>`).join('')}</ul></details>`
+    ).join('') + '</details>'
+  ).join('');
+  host.after(guide);
   let onHealth = () => {};
-  const showSummary = () => { ui.summary.innerHTML = summaryHTML(health, facts); };
+  const showSummary = () => {
+    ui.summary.innerHTML = summaryHTML(health, facts);
+    if (lightweight() && !host.archHealth) {
+      ui.summary.textContent = 'Για έλεγχο των σελίδων πάτησε «Έλεγχος τώρα».';
+    }
+    if (lightweight() || host.classList.contains('a3-fail')) {
+      for (const button of ui.summary.querySelectorAll('button')) button.replaceWith(button.textContent + ' ');
+    }
+  };
   host.addEventListener('architecture:facts', ev => { facts = ev.detail || null; });
   host.addEventListener('architecture:health', ev => {
     health = ev.detail || {};
     showSummary();
     onHealth();
   });
-  showSummary();
+  const motionChanged = () => {
+    if (lightweight()) guide.open = true;
+    showSummary();
+  };
+  new MutationObserver(motionChanged).observe(document.documentElement, { attributes:true, attributeFilter:['data-lite'] });
+  motionChanged();
+  await waitForGraphics();
   let THREE;
   try {
     THREE = await load();
+    await waitForGraphics();
   } catch {
     host.classList.add('a3-fail');
-    ui.hint.textContent = 'Το τρισδιάστατο μοντέλο δεν φόρτωσε: δεν ήταν διαθέσιμη η βιβλιοθήκη γραφικών. Δοκίμασε ξανά με σύνδεση στο διαδίκτυο.';
+    showSummary();
+    guide.open = true;
+    ui.hint.textContent = 'Το μοντέλο δεν φόρτωσε. Δες τις ενότητες στη λίστα.';
     return;
   }
 
@@ -314,7 +353,9 @@ export async function start(host){
     renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true, powerPreference:'high-performance' });
   } catch {
     host.classList.add('a3-fail');
-    ui.hint.textContent = 'Ο browser δεν έδωσε WebGL, άρα το τρισδιάστατο μοντέλο δεν μπορεί να σχεδιαστεί εδώ.';
+    showSummary();
+    guide.open = true;
+    ui.hint.textContent = 'Η συσκευή δεν εμφανίζει το μοντέλο. Δες τις ενότητες στη λίστα.';
     return;
   }
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
@@ -545,6 +586,7 @@ export async function start(host){
     selected = node;
     ui.bar.querySelector('[data-act="isolate"]').disabled = !node;
     if (!node) {
+      ui.bar.querySelector('[data-act="isolate"]').classList.remove('a3-on');
       ui.card.hidden = true;
       outline.visible = false;
       if (isolated) { isolated = false; applyVisibility(); }
@@ -615,26 +657,26 @@ export async function start(host){
   function runCycle(on){
     clearInterval(cycleTimer);
     const btn = ui.bar.querySelector('[data-act="cycle"]');
-    if (!on) { cyclePhase = null; btn.classList.remove('a3-on'); applyVisibility(); return; }
-    btn.classList.add('a3-on');
+    btn.classList.toggle('a3-on', on);
+    if (!on) {
+      cyclePhase = null;
+      ui.hint.textContent = 'Πάτησε μια κάρτα για τα στοιχεία της.';
+      applyVisibility();
+      return;
+    }
     isolated = false;
-    cyclePhase = 0;
+    ui.bar.querySelector('[data-act="isolate"]').classList.remove('a3-on');
+    let index = 0;
     step();
     cycleTimer = setInterval(step, 2300);
     function step(){
-      if (cyclePhase === null) return;
+      if (index >= PHASES.length) { runCycle(false); return; }
+      cyclePhase = index++;
       const ph = PHASES[cyclePhase];
       want.target.set(0, ph.y, 0);
       want.dist = 82;
       applyVisibility();
       ui.hint.textContent = `Κύκλος ζωής · ${ph.n} ${ph.name}`;
-      cyclePhase = cyclePhase + 1 > PHASES.length - 1 ? null : cyclePhase + 1;
-      if (cyclePhase === null) {
-        clearInterval(cycleTimer);
-        btn.classList.remove('a3-on');
-        ui.hint.textContent = 'Πάτησε μια κάρτα για τα στοιχεία της.';
-        setTimeout(applyVisibility, 40);
-      }
     }
   }
 
@@ -683,6 +725,7 @@ export async function start(host){
       ui.hint.textContent = 'Πάτησε μια κάρτα για τα στοιχεία της.';
     } else if (act === 'isolate') {
       if (!selected) return;
+      if (cyclePhase !== null) runCycle(false);
       isolated = !isolated;
       ev.target.classList.toggle('a3-on', isolated);
       applyVisibility();
@@ -763,13 +806,24 @@ export async function start(host){
   el.addEventListener('webglcontextlost', ev => {
     ev.preventDefault();
     running = false;
-    ui.hint.textContent = 'Τα γραφικά σταμάτησαν από τον browser. Ανανέωσε τη σελίδα για να ξαναφορτώσει το μοντέλο.';
+    ui.hint.textContent = 'Η προβολή του μοντέλου διακόπηκε. Ανανέωσε τη σελίδα για να ξαναφορτώσει το μοντέλο.';
   });
 
   const tmp = new THREE.Vector3();
+  let frameId;
+  function refreshMotion() {
+    cancelAnimationFrame(frameId);
+    if (lightweight()) {
+      runCycle(false);
+      return;
+    }
+    prev = performance.now();
+    frameId = requestAnimationFrame(frame);
+  }
+  new MutationObserver(refreshMotion).observe(document.documentElement, { attributes:true, attributeFilter:['data-lite'] });
   function frame(now){
-    requestAnimationFrame(frame);
-    if (!running) return;
+    if (!running || lightweight()) return;
+    frameId = requestAnimationFrame(frame);
     const dt = Math.min((now - prev) / 1000, 0.05);
     prev = now;
     if (document.hidden || !onScreen) return;
@@ -825,7 +879,7 @@ export async function start(host){
   applyVisibility();
   highlight();
   placeCamera();
-  requestAnimationFrame(frame);
+  refreshMotion();
 }
 
 export default start;

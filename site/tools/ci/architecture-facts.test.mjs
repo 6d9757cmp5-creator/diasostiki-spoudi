@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { collectFacts, latestRuns } from './architecture-facts.mjs';
-import { nodeHealth, gateHealth, gateGrader, liveFacts } from '../../app/ui/architecture-health.mjs';
+import { discoveredRoutes, nodeHealth, gateHealth, gateGrader, liveFacts } from '../../app/ui/architecture-health.mjs';
 import { NODES } from '../../app/ui/architecture-graph.mjs';
 
 const repository = fileURLToPath(new URL('../../../', import.meta.url));
@@ -63,4 +63,25 @@ test('gate results are read from the workflow runs', async () => {
   const gates = await latestRuns('owner/repo', '', request);
   assert.equal(gates.siteChecks.conclusion, 'success');
   assert.equal(gates.hygiene.conclusion, 'failure');
+});
+
+test('cards explain learning in plain language without displaying formulas', async () => {
+  const { cardHTML } = await import('../../app/ui/architecture-3d.mjs');
+  for (const node of NODES) {
+    assert.equal(node.math, undefined);
+    assert.doesNotMatch(cardHTML(node), /Rasch|FSRS|4xx|HIGH|CRITICAL|W3C|<code>|Οι τύποι/);
+  }
+});
+
+test('public checks use page titles or readable labels without exposing file names', () => {
+  const routes = discoveredRoutes('https://example.org/site/', ['/abc.html', '/saek-course-06.html', '/other.html', '/abc.html', '/../outside.html'], {'/abc.html':'Ημερολόγιο'});
+  assert.deepEqual(routes.map(row => row[1]), ['Ημερολόγιο', 'Μάθημα ΣΑΕΚ 6', 'Σελίδα 3']);
+});
+
+test('missing evidence is neither a success nor an extra failure', async () => {
+  const { summaryHTML } = await import('../../app/ui/architecture-3d.mjs');
+  const summary = summaryHTML({ core: { state: 'unknown' } });
+  assert.doesNotMatch(summary, /a3-h-ok/);
+  const health = nodeHealth({ results: ['error', 'unverified', 'ok'].map(state => ({ node: 'core', state })) }, []);
+  assert.match(health.core.text, /^1 από 3/);
 });

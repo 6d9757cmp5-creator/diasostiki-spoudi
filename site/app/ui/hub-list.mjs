@@ -41,9 +41,13 @@ export function mountHub(root, { label, placeholder, kinds, items, loadDetails, 
   function paint(limit=20) {
     const needle = fold(input.value.trim());
     const pool = needle ? items.concat(details) : items;
-    const hits = pool.filter(i => (!kind || i.kind === kind) &&
+    const matches = pool.filter(i => (!kind || i.kind === kind) &&
       (!needle || (i.matches ? i.matches(needle) : fold([i.name,i.note,i.kind,i.caption].join(' ')).includes(needle))));
-    prioritizeTitle(hits,needle);
+    const unique = new Map();
+    for (const item of matches) {
+      if (!unique.has(item.href)) unique.set(item.href,item);
+    }
+    const hits = prioritizeTitle([...unique.values()],needle);
     const visible = loadDetails ? hits.slice(0,limit) : hits;
     list.replaceChildren(...visible.map(row));
     if (visible.length < hits.length) root.append(more);

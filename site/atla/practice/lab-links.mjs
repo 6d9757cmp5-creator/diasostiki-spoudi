@@ -17,7 +17,25 @@ const EQUIPMENT={topic:/εξοπλ|φορεί|μετακίν|συσκευ|βοη
  note:'Δες τις φωτογραφίες και ταίριαξε κάθε μέσο με τη χρήση του.'};
 const PARK={topic:/ανταπόκριση|αναζωογόνηση|υποστήριξη αναπνοής/iu,lab:'Περιστατικό στο πάρκο',href:'cases.html',
  title:'Περιστατικό στο πάρκο',note:'Ένας άνδρας έχει πέσει δίπλα σε ένα παγκάκι. Τι κάνεις πρώτα;'};
+function emergency(id,topic,title){
+ return [{topic,lab:'Επείγοντα',href:'protocols.html?topic='+id,title,
+  note:'Άνοιξε το θέμα στα Επείγοντα. Αν θέλεις, δοκίμασε το κουίζ με τεχνητή νοημοσύνη.'}];
+}
 export const SAEK_LABS=Object.freeze({
+ 'saek-course-05.html#lesson-10':emergency('consciousness',/συνείδη|συνειδη/iu,'Επίπεδο συνείδησης'),
+ 'saek-course-05.html#lesson-14':emergency('transport',/διακομιδ|μεταφορ/iu,'Ασφάλεια διακομιδής'),
+ 'saek-course-10.html#lesson-1':emergency('chest',/θωρακ|στήθος/iu,'Οξύ θωρακικό άλγος'),
+ 'saek-course-10.html#lesson-2':emergency('stroke',/εγκεφαλ|νευρολογ/iu,'Νευρολογικά συμπτώματα'),
+ 'saek-course-10.html#lesson-10':emergency('dyspnea',/δύσπνο|αναπν/iu,'Δύσπνοια'),
+ 'saek-course-11.html#lesson-7':emergency('bleeding',/αιμορραγ/iu,'Τραύμα και αιμορραγία'),
+ 'saek-course-14.html#lesson-2':emergency('bleeding',/αιμορραγ/iu,'Τραύμα και αιμορραγία'),
+ 'saek-course-14.html#lesson-5':emergency('trauma',/ασφάλεια σκηνής|καταστροφικής/iu,'Αρχική εκτίμηση τραύματος'),
+ 'saek-course-15.html#lesson-1':emergency('mci',/διαθέσιμους πόρους|διαχείριση/iu,'Συμβάν πολλαπλών ασθενών'),
+ 'saek-course-15.html#lesson-7':emergency('mci',/διαλογ/iu,'Συμβάν πολλαπλών ασθενών'),
+ 'saek-course-16.html#lesson-6':emergency('stroke',/εγκεφαλ|νευρολογ/iu,'Νευρολογικά συμπτώματα'),
+ 'saek-course-16.html#lesson-11':emergency('pediatric',/παιδ|παιδί/iu,'Παιδιατρικό επείγον'),
+ 'saek-course-17.html#lesson-11':emergency('chest',/θωρακ|χαρακτήρας πόνου/iu,'Οξύ θωρακικό άλγος'),
+ 'saek-course-18.html#lesson-5':emergency('bleeding',/αιμορραγ/iu,'Τραύμα και αιμορραγία'),
  'saek-course-16.html#lesson-7':[PARK],
  'saek-course-17.html#lesson-9':[PARK],
  'saek-course-01.html#lesson-11':[AIRWAY],
@@ -62,7 +80,7 @@ function style(doc){
  doc.head.append(s);
 }
 export function panel(doc,links,base){
- const box=doc.createElement('aside');box.className='lab-lesson-links';box.setAttribute('aria-label','Εξάσκηση στο εργαστήριο');
+ const box=doc.createElement('aside');box.className='lab-lesson-links';box.setAttribute('aria-label','Εξάσκηση στο κεφάλαιο');
  const h=doc.createElement('p');h.className='lab-lesson-links-title';h.textContent='Δοκίμασέ το';box.append(h);
  for(const link of links){
   const a=doc.createElement('a');a.href=new URL(link.href,base).href;

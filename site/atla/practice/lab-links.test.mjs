@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {insertPractice} from './lesson-practice.mjs';
 import fs from 'node:fs';
+import {TOPICS} from '../../app/study/protocols-data.mjs';
 import {SAEK_LABS} from './lab-links.mjs';
 const root=new URL('../../pages/source/',import.meta.url);
 const sources=new Map();
@@ -12,7 +13,9 @@ test('every link sits in a lesson that exists and points to a real lab page',()=
   const [page,id]=key.split('#');
   assert.ok(sources.get(page)?.includes(`id="${id}"`),key);
   for(const l of links){
-   const file=l.href.split('#')[0];
+   const url=new URL(l.href,'https://study.invalid/');
+   const file=url.pathname.slice(1);
+   if(file==='protocols.html')assert.ok(TOPICS.some(t=>t.id===url.searchParams.get('topic')),key);
    assert.ok(sources.has(file),file);
    if(l.href.includes('#'))assert.ok(sources.get(file).includes(`id="${l.href.split('#')[1]}"`),l.href);
   }
@@ -35,16 +38,16 @@ test('transport and emergency department links use the matching tools',()=>{
  }
 });
 
-test('new lesson links match actual reading passages and cover five labs and the existing case',()=>{
+test('new lesson links match actual reading passages and cover five labs, emergency topics and the existing case',()=>{
  const tools=new Set();
  for(const [key,[link]] of Object.entries(SAEK_LABS)){
   const [page,id]=key.split('#');
-  tools.add(link.href.split('#')[0]);
+  tools.add(link.href.split(/[?#]/)[0]);
   const section=sources.get(page).split('id="'+id+'"')[1].split('id="lesson-')[0];
   const paragraphs=Array.from(section.matchAll(/<p[^>]*reader-paragraph[^>]*>(.*?)<\/p>/gs),m=>m[1].replace(/<[^>]+>/g,' '));
   assert.ok(paragraphs.some(text=>link.topic.test(text)),key);
  }
- assert.equal(tools.size,6);
+ assert.equal(tools.size,7);
 });
 
 test('the park case is available only in the three relevant chapters and keeps the airway lab',()=>{

@@ -7,7 +7,7 @@ export async function postReport(body){
  if(!r.ok)throw new Error(data.error||'');
  if (body.kind !== 'feedback') {
   // A slow or offline receipt module must never delay submission confirmation.
-  void import('./corrections.mjs?v=2').then(m => m.rememberPoint(body)).catch(() => {});
+  void import('./corrections.mjs?v=3').then(m => m.rememberPoint(body)).catch(() => {});
  }
  return data;
 }
@@ -50,7 +50,7 @@ export function openReport(where='',point={}){
   });
  }
  const id=point.question||questionInView();
- const q=/^(?:EOP-[AB]-[0-9]{3}|saek-[0-9]{2}-[0-9]{1,3}|S1-(?:bls|pbls|ils|phtls|als)-[MWCP][0-9]{2})$/.test(id)?id:'';
+ const q=/^(?:eoppep-practical-[1-6]|EOP-[AB]-[0-9]{3}|saek-[0-9]{2}-[0-9]{1,3}|S1-(?:bls|pbls|ils|phtls|als)-[MWCP][0-9]{2})$/.test(id)?id:'';
  d.dataset.question=q;
  d.querySelector('#reportCategory').value=point.question&&q?'answer':'';
  d.dataset.where=where;

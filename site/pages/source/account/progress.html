@@ -22,7 +22,7 @@ permalink: /progress-v6.html
   <h1>Εσύ <button type="button" class="b-info" popovertarget="youInfo" aria-label="Πώς μετράται"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button></h1>
   <div class="b-tip" id="youInfo" popover><ul><li>Ό,τι βλέπεις εδώ έρχεται από τη μελέτη και την εξάσκησή σου σε αυτή τη συσκευή, και στις συσκευές σου αν έχεις συνδεθεί. Ενημερώνεται μόνο του.</li><li>Μετρώνται μόνο οι 314 επίσημες ερωτήσεις ΕΟΠΠΕΠ· οι 121 συμπληρωματικές και τα σεμινάρια έχουν ξεχωριστή πρόοδο.</li><li>Η ανάγνωση ή μία προσπάθεια δεν αποδεικνύει γνώση.</li></ul></div>
 
-  <div class="b-feature b-next"><span class="b-feature-text"><span class="b-next-l">Επόμενο βήμα</span><b id="nextTitle">Ετοιμάζεται…</b><span id="nextDescription"></span></span><a class="b-btn" id="nextLink" href="study.html">Συνέχεια</a></div>
+  <div class="b-feature b-next"><span class="b-feature-text"><span class="b-next-l">Επόμενο βήμα</span><b id="nextTitle">Ετοιμάζεται…</b><span id="nextDescription"></span></span><a class="b-btn" id="nextLink" href="study.html">Ξεκίνα</a></div>
 
 
   <div class="b-seg b-you-tabs" role="tablist" aria-label="Εσύ">
@@ -151,7 +151,7 @@ import('./services/monetization/monetization.mjs?v=4').then(({linkDonate})=>link
  tabs.addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(b)show(b.id.slice(5))});
  tabs.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const i=PARTS.indexOf(document.activeElement.id.slice(5));if(i<0)return;const n=PARTS[(i+(e.key==='ArrowRight'?1:-1)+PARTS.length)%PARTS.length];show(n);document.getElementById('ytab-'+n).focus()})}
 </script>
-<script type="module" src="app/progress/progress-v6.mjs?v=20261222-1"></script>
+<script type="module" src="app/progress/progress-v6.mjs?v=20261223-1"></script>
 <script type="module" src="app/progress/my-notes.mjs?v=2"></script>
 </body>
 </html>

@@ -1,3 +1,4 @@
+import { storeAttempt } from './history.mjs?v=1';
 /* Practical exam of EOPPEP (exam-sim.html?type=practical). Real format: the candidate describes in
    writing the sequence of actions for a scenario, about 2 hours, judged ΕΠΙΤΥΧΩΝ / ΑΠΟΤΥΧΩΝ by examiners.
    Here: one of the 6 official scenarios is drawn, the student writes the actions, then checks the answer
@@ -5,7 +6,7 @@
 import {remaining,clock} from './core.mjs';
 import {shareButton} from './share.mjs?v=1';
 const $=s=>document.querySelector(s);
-const KEY='ekab.examsim.practical.v1',HIST='ekab.examsim.history.v1',MINUTES=120;
+const KEY='ekab.examsim.practical.v1',MINUTES=120;
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch{return null}};
 const save=s=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}};
 const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -71,16 +72,20 @@ function sheet(){
 }
 function result(){
  const s=state,steps=s.scenario.steps,v=verdict(s.checked.length,steps.length);
- if(!s.saved){try{const h=JSON.parse(localStorage.getItem(HIST)||'[]');h.push({type:'practical',date:s.endedAt,passed:v.passed,covered:v.covered,total:v.total});localStorage.setItem(HIST,JSON.stringify(h.slice(-50)))}catch{}s.saved=true;save(s);(window.__ekabLearnQ||=[]).push({e:'practical_finish',p:{scenario:String(s.scenario.id||s.scenario.title||'').slice(0,90),covered:v.covered,total:v.total,passed:v.passed?1:0}})}
+ const shouldReport=!s.saved;
+ if(!s.saved){s.saved=storeAttempt({type:'practical',date:s.endedAt,passed:v.passed,covered:v.covered,total:v.total});save(s);}
+ if(s.saved&&!s.reported&&shouldReport){s.reported=true;save(s);(window.__ekabLearnQ||=[]).push({e:'practical_finish',p:{scenario:String(s.scenario.id||s.scenario.title||'').slice(0,90),covered:v.covered,total:v.total,passed:v.passed?1:0}})}
  const missed=steps.filter((_,i)=>!s.checked.includes(i));
- root.innerHTML=`<div class="sim-card sim-score"><b class="sim-grade">${v.covered}<small>/${v.total}</small></b><span>${v.passed?'Επιτυχών':'Αποτυχών'} · κάλυψες ${v.covered} από τα ${v.total} βήματα</span></div>
+ root.innerHTML=`${!s.saved?'<p role="status">Το αποτέλεσμα δεν αποθηκεύτηκε στο ιστορικό αυτής της συσκευής.</p>':''}<div class="sim-card sim-score"><b class="sim-grade">${v.covered}<small>/${v.total}</small></b><span>${v.passed?'Επιτυχών':'Αποτυχών'} · κάλυψες ${v.covered} από τα ${v.total} βήματα</span></div>
  <div class="sim-actions"><button type="button" class="sim-2" id="simRegrade">Διόρθωση φύλλου</button><button type="button" class="sim-2" id="simShare">Κοινοποίηση</button><button type="button" class="sim-1" id="simNew">Νέα εξέταση</button></div>
  ${missed.length?`<div class="sim-card sim-q sim-miss"><p class="sim-qt">Τι έλειπε</p><ul class="sim-missed">${missed.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
  <a class="sim-link" href="${esc(s.scenario.href)}">Δες το σενάριο με βίντεο</a></div>`:''}
  <div class="sim-card sim-q"><p class="sim-lbl">Η απάντησή σου</p><p class="sim-ans">${esc(s.answer||'Χωρίς απάντηση')}</p></div>`;
  shareButton($('#simShare'),`Κάλυψα ${v.covered} από τα ${v.total} βήματα στην προσομοίωση πρακτικής ΕΟΠΠΕΠ στο Διασωστική Σπουδή.`);
- $('#simNew').onclick=()=>{state=null;try{localStorage.removeItem(KEY)}catch{}setup()};
- $('#simRegrade').onclick=()=>{s.graded=false;s.saved=false;try{const h=JSON.parse(localStorage.getItem(HIST)||'[]');h.pop();localStorage.setItem(HIST,JSON.stringify(h))}catch{}save(s);sheet()};
+ $('#simNew').onclick=()=>{
+  if(!s.saved&&!confirm('Το αποτέλεσμα δεν αποθηκεύτηκε στο ιστορικό. Αν ξεκινήσεις νέα εξέταση, θα χαθεί η τρέχουσα προσπάθεια. Συνέχεια;'))return;
+  state=null;try{localStorage.removeItem(KEY)}catch{}setup()};
+ $('#simRegrade').onclick=()=>{s.graded=false;s.reported=Boolean(s.reported||s.saved);s.saved=false;save(s);sheet()};
 }
 export function start(){
  $('#simTitle').textContent='Προσομοίωση πρακτικής εξέτασης ΕΟΠΠΕΠ';

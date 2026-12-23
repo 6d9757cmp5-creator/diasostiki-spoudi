@@ -117,7 +117,7 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 const read = (k, fb) => { try { return JSON.parse(localStorage.getItem(k)) ?? fb; } catch { return fb; } };
 
 function displayRecord(k,title,name,simulation,log,sample) {
-  const t = certificateText({ kind: k === 'final' ? 'final' : 'level', title: title, name: name });
+  const t = certificateText({ kind: k === 'final' ? 'final' : 'level', title, name });
   if (simulation) {
     t.head = 'Βεβαίωση μελέτης';
     t.line = 'ολοκλήρωσε τη μελέτη στην ενότητα «'+simulation.label+'» και πέρασε τη γραπτή προσομοίωση της εφαρμογής. Η βεβαίωση αφορά μόνο την εξάσκηση στη Διασωστική Σπουδή.';
@@ -135,15 +135,17 @@ function displayRecord(k,title,name,simulation,log,sample) {
 }
 
 export async function mountCertificates(root, dataUrl) {
-  const data = await fetch(dataUrl).then((r) => r.json());
-  const keys = [...data.levels.map((l) => String(l.key)), 'final'];
+  const data = await fetch(dataUrl).then(r => r.ok ? r.json() : null).catch(() => null);
+  const levels = Array.isArray(data?.levels) ? data.levels : [];
+  if (!levels.length) root.append(el('p','ct-note','Δεν φορτώθηκε το Διεθνές πρότυπο. Ανανέωσε τη σελίδα για να δεις και αυτές τις βεβαιώσεις.'));
+  const keys = [...levels.map((l) => String(l.key)), 'final'];
   const log = read(LOG_KEY, {});
   const simulations = simulationRecords(read('ekab.examsim.history.v1',[]), key => {
     try { return localStorage.getItem(key); } catch { return null; }
   });
   simulations.push(...seminarRecords(read('ekab.seminar-prep.local.v1',{}),read('ekab.seminar-exam.v1',{})));
-  const passed = [...finishedLevels(data.levels,log), ...simulations.filter(r=>r.earned).map(r=>r.type)];
-  const title = (k) => (k === 'final' ? 'Τελική εξέταση' : data.levels.find((l) => String(l.key) === k)?.title || '');
+  const passed = [...finishedLevels(levels,log), ...simulations.filter(r=>r.earned).map(r=>r.type)];
+  const title = (k) => (k === 'final' ? 'Τελική εξέταση' : levels.find((l) => String(l.key) === k)?.title || '');
 
   const nameRow = el('div', 'ct-name');
   const label = el('label', '', 'Όνομα που θα γράφει η βεβαίωση'); label.htmlFor = 'ctName';
@@ -153,7 +155,7 @@ export async function mountCertificates(root, dataUrl) {
   root.append(nameRow);
 
   const unfinished = passedKeys(log,keys).filter(k=>!passed.includes(k));
-  if(unfinished.length)root.append(el('p','ct-note','Η επιτυχία έχει καταγραφεί. Για τη βεβαίωση ολοκλήρωσε και τα μαθήματα στο Διεθνές πρότυπο.'));
+  if(levels.length && unfinished.length)root.append(el('p','ct-note','Η επιτυχία έχει καταγραφεί. Για τη βεβαίωση ολοκλήρωσε και τα μαθήματα στο Διεθνές πρότυπο.'));
   for(const item of simulations.filter(r=>!r.earned)){
     const info=el('a','ct-progress',item.label+' · Ολοκλήρωσες '+item.count+' από '+item.total+'. Συνέχισε τη μελέτη');
     info.href=item.type==='saek'?'saek.html':'theory.html';
@@ -164,6 +166,7 @@ export async function mountCertificates(root, dataUrl) {
     root.append(info);
   }
   const sample = !passed.length;
+  if (sample && !levels.length) return;
   if (sample) {
     root.append(el('p', 'ct-empty', 'Δεν έχεις ακόμη βεβαίωση. Παρακάτω βλέπεις ένα δείγμα.'));
     const a = el('a', 'b-btn', 'Πήγαινε στο Διεθνές πρότυπο'); a.href = 'global-standard.html'; root.append(a);

@@ -69,9 +69,19 @@ function showWritten(){
 window.addEventListener('pageshow',()=>{if(state?.kind==='written')showWritten();});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)expired();});
 
-function history(){try{const v=JSON.parse(localStorage.getItem(STORE)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch{return {};}}
-function record(kind,result){
- const all=history(),mine=all[course.id]&&typeof all[course.id]==='object'?all[course.id]:{};
+function history(){
+ try{
+  const raw=localStorage.getItem(STORE);
+  if(raw===null)return {};
+  const v=JSON.parse(raw);
+  return v&&typeof v==='object'&&!Array.isArray(v)?v:null;
+ }catch{return null;}
+}
+function saveAttempt(kind,result){
+ const all=history();
+ if(!all)return false;
+ const mine=all[course.id]??{};
+ if(typeof mine!=='object'||Array.isArray(mine)||Object.hasOwn(mine,kind)&&!Array.isArray(mine[kind]))return false;
  const now=Date.now();
  const attempts=[{...result,at:now},...(Array.isArray(mine[kind])?mine[kind]:[])];
  const successes=attempts.filter(r=>{
@@ -83,10 +93,18 @@ function record(kind,result){
  mine[kind]=attempts.slice(0,10);
  if(first&&!mine[kind].includes(first))mine[kind].push(first);
  all[course.id]=mine;
- try{localStorage.setItem(STORE,JSON.stringify(all));}catch{/* The result is still shown; only the history is lost. */}
+ try{localStorage.setItem(STORE,JSON.stringify(all));return true;}catch{return false;}
+}
+function record(kind,result,box){
+ if(saveAttempt(kind,result))return;
+ const warning=make('p','seminar-save-error','Το αποτέλεσμα δεν αποθηκεύτηκε και δεν θα μετρήσει στη βεβαίωση. Κράτησε αντίγραφο πριν φύγεις.');
+ warning.setAttribute('role','alert');
+ box.append(warning);
 }
 function lastLine(kind){
- const last=history()[course.id]?.[kind]?.[0];
+ const data=history();
+ if(!data)return 'Το ιστορικό δεν είναι διαθέσιμο.';
+ const last=data[course.id]?.[kind]?.[0];
  if(!last)return 'Δεν έχεις δώσει ακόμη.';
  return 'Τελευταία φορά: '+last.score+'/'+last.total+' ('+Math.round(100*last.score/last.total)+'%)'+(kind==='scenario'&&last.critical?' · κρίσιμα λάθη: '+last.critical:'')+'.';
 }
@@ -160,10 +178,10 @@ function finishWritten(timeUp){
  discard();
  stopTimer();
  const items=state.items,score=items.filter(i=>i.choice===0).length,total=items.length,pct=Math.round(100*score/total);
- record('written',{score,total});
  const r=root(),box=make('section','panel seminar-practice seminar-exam-result');
  box.append(make('h3',null,(timeUp?'Τέλος χρόνου. ':'')+'Αποτέλεσμα: '+score+'/'+total+' ('+pct+'%)'),
   make('p','seminar-exam-verdict '+(pct>=TARGET?'is-pass':'is-fail'),pct>=TARGET?'✓ Πάνω από τον στόχο εξάσκησης '+TARGET+'%.':'✗ Κάτω από τον στόχο εξάσκησης '+TARGET+'%. Ξαναδιάβασε τις θεματικές παρακάτω.'));
+ record('written',{score,total},box);
  const wrong=items.filter(i=>i.choice!==0);
  if(wrong.length){
   box.append(make('h4',null,'Ερωτήσεις για επανάληψη'));
@@ -214,11 +232,11 @@ function finishScenario(){
  const steps=state.steps,total=steps.length;
  const picked=steps.map(i=>i.s.options[i.choice]);
  const score=picked.filter(o=>o[1]).length,critical=picked.filter(o=>!o[1]&&o[3]).length;
- record('scenario',{score,total,critical});
  const r=root(),box=make('section','panel seminar-practice seminar-exam-result');
  const passed=!critical&&score===total;
  box.append(make('h3',null,'Αξιολόγηση σεναρίου: '+score+'/'+total+' σωστά βήματα'),
   make('p','seminar-exam-verdict '+(passed?'is-pass':'is-fail'),passed?'✓ Όλα τα βήματα σωστά, χωρίς κρίσιμο λάθος.':critical?'✗ '+critical+' κρίσιμα λάθη: στην πραγματική αξιολόγηση ένα κρίσιμο λάθος συνήθως σημαίνει επανάληψη.':'Χωρίς κρίσιμο λάθος, αλλά με βήματα για βελτίωση.'));
+ record('scenario',{score,total,critical},box);
  const list=make('ol','seminar-exam-review');
  steps.forEach((i,n)=>{
   const o=picked[n],li=make('li',o[1]?'is-right':'is-wrong');

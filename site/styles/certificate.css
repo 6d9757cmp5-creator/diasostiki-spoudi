@@ -34,5 +34,10 @@
  body[data-printing] .b-wrap{max-width:none!important;padding:0!important;margin:0!important}
  .ct-list[data-only] .ct-item{display:none}
  .ct-list[data-only] .ct-item[data-print="yes"]{display:block}
- .ct-cert{width:297mm;height:210mm;max-width:none;outline-color:#b08d3c;-webkit-print-color-adjust:exact;print-color-adjust:exact;break-inside:avoid}
+ .ct-cert .ct-emblem{width:20mm;height:20mm}
+ .ct-cert .ct-who{font-size:30pt;max-width:100%}
+ .ct-cert .ct-line{font-size:16pt;max-width:205mm}
+ .ct-cert .ct-head{font-size:28pt}
+ .ct-cert .ct-brand,.ct-cert .ct-cert-sub,.ct-cert .ct-date{font-size:14pt}
+ .ct-cert{width:297mm;height:210mm;padding:14mm;gap:3mm;box-sizing:border-box;max-width:none;outline-color:#b08d3c;-webkit-print-color-adjust:exact;print-color-adjust:exact;break-inside:avoid}
 }

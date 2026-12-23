@@ -20,10 +20,33 @@ function recommendedLayout(lesson){
 }
 
 function sections(body){
- // The outline uses the lesson's own headings, so it matches what the user reads.
- const nodes=[...body.querySelectorAll('.lesson-more h3,.knowledge-check>summary,.atlas-chapter-practice>summary,.atlas-chapter-practice h3')];
+ const nodes=body.querySelectorAll('.reader-paragraph,.ls-concept,.ls-acs-case,.lesson-more h3,.knowledge-check>summary,.atlas-chapter-practice>summary,.atlas-chapter-practice h3');
  const seen=new Set();
- return nodes.map((node,i)=>({id:'s'+i,label:node.textContent.replace(/\s+/g,' ').trim(),node})).filter(s=>s.label&&!seen.has(s.label)&&seen.add(s.label));
+ const sections=[];
+ for(const node of nodes){
+  let label=node.textContent.replace(/\s+/g,' ').trim();
+  if(node.matches('.reader-paragraph'))label='Θεωρία';
+  if(node.matches('.ls-concept'))label='Σχήμα';
+  if(node.matches('.ls-acs-case'))label='Παράδειγμα';
+  if(!label||seen.has(label))continue;
+  seen.add(label);
+  sections.push({id:'s'+sections.length,label,node});
+ }
+ return sections;
+}
+function goToSection(body,state,node){
+ for(let d=node.closest('details');d;d=d.parentElement?.closest('details'))d.open=true;
+ const exercise=state.exercise?.contains(node);
+ const target=exercise?state.trigger:node;
+ const reduced=document.documentElement.hasAttribute('data-lite')||matchMedia('(prefers-reduced-motion:reduce)').matches;
+ target.scrollIntoView({behavior:reduced?'instant':'smooth',block:'start'});
+ if(exercise)showAside(body,'exercise');
+ else if(!state.selected&&state.aside?.classList.contains('ls-aside-on'))showAside(body,'images');
+ if(!target.hasAttribute('tabindex')&&target.tabIndex<0){
+  target.tabIndex=-1;
+  target.addEventListener('blur',()=>target.removeAttribute('tabindex'),{once:true});
+ }
+ target.focus({preventScroll:true});
 }
 function asideItems(body){
  return {video:body.querySelector('figure.b-lesson-video'),images:body.querySelector('aside.saek-study-images'),exercise:body.querySelector(':scope>.ls-exercise-aside')};
@@ -73,7 +96,7 @@ function build(lesson){
  const ul=el('ul');
  for(const s of secs){
   const li=el('li');const b=el('button','',s.label);b.type='button';b.dataset.sec=s.id;
-  b.addEventListener('click',()=>{for(let d=s.node.closest('details');d;d=d.parentElement?.closest('details'))d.open=true;const target=state.exercise?.contains(s.node)?state.trigger:s.node;target.scrollIntoView({behavior:document.documentElement.hasAttribute('data-lite')||matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});if(target===state.trigger)showAside(body,'exercise');mark(s.id)});
+  b.addEventListener('click',()=>{goToSection(body,state,s.node);mark(s.id)});
   li.append(b);ul.append(li);s.btn=b;
  }
  outline.append(ul);
@@ -311,7 +334,7 @@ function installDiagramZoom(){
  }
 }
 if(isCourse){
- const css=el('link');css.rel='stylesheet';css.href=new URL('../../styles/lesson-sync.css?v=24',import.meta.url).href;document.head.append(css);
+ const css=el('link');css.rel='stylesheet';css.href=new URL('../../styles/lesson-sync.css?v=25',import.meta.url).href;document.head.append(css);
  const run=()=>{spaceLessonText();sync();installMobileExercise();installDiagramZoom();
   if(document.readyState==='complete')requestAnimationFrame(openReviewPoint);
   else addEventListener('load',()=>requestAnimationFrame(openReviewPoint),{once:true});

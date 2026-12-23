@@ -126,6 +126,23 @@ const ROOT=new URL('./',import.meta.url);
 const at=h=>/^(https?:|#|mailto:|tel:|data:)/.test(h)?h:new URL(String(h).replace(/^\.\//,''),ROOT).href;
 const relPath=()=>location.pathname.startsWith(ROOT.pathname)?location.pathname.slice(ROOT.pathname.length)||'index.html':location.pathname.split('/').pop()||'index.html';
 
+// Keyboard shortcut past the fixed navigation. Leave lesson and dialog hashes intact.
+function skipNavigation(){
+ const main=document.querySelector('main');
+ if(!main||document.querySelector('.b-skip-content'))return;
+ const skip=document.createElement('button');
+ skip.type='button';
+ skip.className='b-skip-content';
+ skip.textContent='Μετάβαση στο περιεχόμενο';
+ skip.addEventListener('click',()=>{
+  const target=document.querySelector('main');
+  if(!target)return;
+  if(!target.hasAttribute('tabindex'))target.tabIndex=-1;
+  target.focus({preventScroll:true});
+  if(target.getBoundingClientRect().top>innerHeight)target.scrollIntoView({block:'start'});
+ });
+ document.body.prepend(skip);
+}
 export function shell(current,opts={}){
  applyBranding();
  import('./app/ui/back-layers.mjs?v=3').then(m=>m.watchLayers()).catch(()=>{});
@@ -186,6 +203,7 @@ export function shell(current,opts={}){
   top.querySelector('.b-brand').after(back);document.documentElement.classList.add('b-has-back');
  }
  document.body.prepend(top,side,backdrop);document.body.append(tabs);
+ skipNavigation();
  // The shell and radio load independently. Move the original control with its PTT listeners.
  const mountRadio=()=>{
   const radio=document.getElementById('radioLaunch');

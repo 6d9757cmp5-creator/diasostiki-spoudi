@@ -133,7 +133,7 @@ function result(){
   s.topics.forEach((t,i)=>(window.__ekabLearnQ||=[]).push({e:'question_result',p:{q_id:String(t.id),verdict:(s.answers[i]||'').trim()?verdicts[i]:'unanswered',source:'exam_sim'}}))}
  const why=assessmentMessage(s,answered,tooShort);
  root.innerHTML=`${complete&&!s.saved?'<p role="status">Το αποτέλεσμα δεν αποθηκεύτηκε στο ιστορικό αυτής της συσκευής.</p>':''}<div class="sim-card sim-score">${complete?`<b class="sim-grade">${g.grade}<small>/20</small></b><span>${g.passed?'Πέρασες':'Δεν πέρασες'} · βάση ${F.pass}</span>`:`<span>${why||'Δεν απάντησες σε κανένα θέμα.'}</span>`}</div>
- <div class="sim-actions">${!complete&&answered&&graded<answered?'<button type="button" class="sim-2" id="simRetry">Αποστολή για βαθμολόγηση AI</button>':''}${complete?'<button type="button" class="sim-2" id="simShare">Κοινοποίηση</button><button type="button" class="sim-2" id="simDebrief">Λήψη debrief</button>':''}<button type="button" class="sim-1" id="simNew">Νέα εξέταση</button></div>
+ <div class="sim-actions">${!complete&&answered&&graded<answered?'<button type="button" class="sim-2" id="simRetry">Αποστολή για βαθμολόγηση AI</button>':''}${complete?'<button type="button" class="sim-2" id="simShare">Κοινοποίηση</button><button type="button" class="sim-2" id="simDebrief">Λήψη αναφοράς</button>':''}<button type="button" class="sim-1" id="simNew">Νέα εξέταση</button></div>
  <ol class="sim-review">${s.topics.map((t,i)=>{const r=res[t.id],none=!(s.answers[i]||'').trim(),v=none?'none':r?.ok&&r.verdict!=='uncertain'?r.verdict:'';return `<li class="sim-card"${v?` data-v="${v}"`:''}><p class="sim-qt">${i+1}. ${esc(t.question)}</p>
   <p class="sim-lbl">Η απάντησή σου${none?' · <b>Χωρίς απάντηση · Λάθος</b>':r?.ok?' · <b>'+LABEL[r.verdict]+'</b>':''}</p>${none?'':`<p class="sim-ans">${esc(s.answers[i])}</p>`}
   ${r?.ok?`<div class="sim-ai" data-ai="${i}"></div>`:''}
@@ -142,7 +142,7 @@ function result(){
  s.topics.forEach((t,i)=>{const box=root.querySelector(`[data-ai="${i}"]`);if(box&&window.EkabAIGrade?.render)try{window.EkabAIGrade.render(box,res[t.id])}catch{}});
  if(complete)shareButton($('#simShare'),`Πήρα ${g.grade}/20 στην προσομοίωση εξέτασης ${type==='saek'?'ΣΑΕΚ':'ΕΟΠΠΕΠ'} στο Διασωστική Σπουδή.`);
  $('#simDebrief')?.addEventListener('click',()=>{
-  const lines=[`Διασωστική Σπουδή — Αναφορά debrief`,`Τύπος: ${type==='saek'?'ΣΑΕΚ':'ΕΟΠΠΕΠ'}`,`Ημερομηνία: ${new Date(s.endedAt||Date.now()).toLocaleString('el-GR')}`,`Βαθμός: ${g.grade}/20 · ${g.passed?'Επιτυχία':'Χρειάζεται επανάληψη'}`,'','Ανασκόπηση ανά θέμα:'];
+  const lines=[`Διασωστική Σπουδή — Αναφορά εξέτασης`,`Τύπος: ${type==='saek'?'ΣΑΕΚ':'ΕΟΠΠΕΠ'}`,`Ημερομηνία: ${new Date(s.endedAt||Date.now()).toLocaleString('el-GR')}`,`Βαθμός: ${g.grade}/20 · ${g.passed?'Επιτυχία':'Χρειάζεται επανάληψη'}`,'','Ανασκόπηση ανά θέμα:'];
   s.topics.forEach((t,i)=>{const r=res[t.id];lines.push(`${i+1}. ${t.question}`,`Απάντηση: ${s.answers[i]||'Χωρίς απάντηση'}`,`Αξιολόγηση: ${r?.ok?LABEL[r.verdict]:'Δεν αξιολογήθηκε'}`,...(r?.missingPoints?.length?[`Ελλείψεις: ${r.missingPoints.join(' · ')}`]:[]),...(r?.takeaway?[`Να θυμάμαι: ${r.takeaway}`]:[]),'');});
   const blob=new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ekab-debrief-'+type+'-'+new Date().toISOString().slice(0,10)+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
  });
@@ -156,7 +156,7 @@ function result(){
  });
 }
 // The practical exam has its own flow (practical.mjs).
-if(new URLSearchParams(location.search).get('type')==='practical')void import('./practical.mjs?v=10').then(m=>m.start());
+if(new URLSearchParams(location.search).get('type')==='practical')void import('./practical.mjs?v=grade-498').then(m=>m.start());
 else{
  document.querySelector('#simTitle').textContent='Προσομοίωση εξέτασης '+F.label;
  document.title='Προσομοίωση εξέτασης '+F.label+' — Διασωστική Σπουδή';

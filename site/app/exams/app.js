@@ -498,7 +498,7 @@ $('#eoppepGradeAI').onclick=async ()=>{
  }catch(err){
   if(pool[index]?.id!==qid||index!==started)return;
   output.hidden=false;output.className='ai-grading-result ai-grading-unavailable';
-  output.textContent=err.message||'Η αξιολόγηση δεν ολοκληρώθηκε. Η απάντησή σου διατηρείται.';
+  output.textContent=err?.userMessage||'Η αξιολόγηση δεν ολοκληρώθηκε. Η απάντησή σου διατηρείται.';
  }finally{
   gradingPending=false;
   if(pool[index]?.id===qid&&index===started){

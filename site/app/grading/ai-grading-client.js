@@ -39,11 +39,18 @@ const withSource=async(input,result)=>{
 };
 const labels={correct:'Σωστή',partial:'Μερικώς σωστή',incorrect:'Χρειάζεται διόρθωση',uncertain:'Απαιτεί επανέλεγχο'};
 const allowed=new Set(Object.keys(labels));
-const AI_LIMIT_MESSAGE="Μικρό διάλειμμα από την αξιολόγηση. Οι διαθέσιμες αξιολογήσεις έχουν φτάσει προσωρινά στο όριό τους. Είναι μια καλή ευκαιρία να κάνεις μια επανάληψη στη θεωρία σου και να επιστρέψεις αργότερα για νέα προσπάθεια. Η απάντησή σου παραμένει αποθηκευμένη και δεν έχει βαθμολογηθεί.";
+const LOGIN='Συνδέσου στον λογαριασμό σου για να αξιολογηθεί η απάντησή σου.';
+const RETRY='Η απάντησή σου δεν βαθμολογήθηκε. Δοκίμασε ξανά σε λίγο.';
+const LIMIT='Οι αξιολογήσεις έφτασαν προσωρινά στο όριο. Η απάντησή σου δεν βαθμολογήθηκε. Δοκίμασε αργότερα.';
 const SUBSCRIBE_MESSAGE='Τελείωσαν οι δωρεάν αξιολογήσεις με τεχνητή νοημοσύνη για σήμερα. Γίνε συνδρομητής για απεριόριστη αξιολόγηση ή συνέχισε αύριο.';
-// Tells the page shell to offer the subscription (one place: subscription.html).
-function subscriptionNeeded(){try{window.dispatchEvent(new CustomEvent('ekab:subscription-required'))}catch{}return new Error(SUBSCRIBE_MESSAGE)}
-const STUDENT_LIMIT_MESSAGE="Μικρό διάλειμμα από την αξιολόγηση. Οι διαθέσιμες αξιολογήσεις έχουν φτάσει προσωρινά στο όριό τους. Είναι μια καλή ευκαιρία να κάνεις μια επανάληψη στη θεωρία σου και να επιστρέψεις αργότερα για νέα προσπάθεια. Η απάντησή σου παραμένει αποθηκευμένη και δεν έχει βαθμολογηθεί.";
+function notice(userMessage){return Object.assign(new Error(userMessage),{userMessage})}
+function subscriptionNeeded(){try{window.dispatchEvent(new CustomEvent('ekab:subscription-required'))}catch{}return notice(SUBSCRIBE_MESSAGE)}
+function checkAccess(status,code){
+ if(status===401||status===403)throw notice(LOGIN);
+ if(status===402||code==='subscription_required')throw subscriptionNeeded();
+ if(status===429||code==='student_ai_limit'||code==='all_ai_limits')throw notice(LIMIT);
+ if(status===400)throw notice('Δεν έγινε αξιολόγηση. Έλεγξε την απάντηση και άνοιξε ξανά την ερώτηση.');
+}
 function available(){return /^[a-zA-Z0-9._-]{3,64}$/.test(window.EkabAIConfig?.functionId||'')||
  /^https:\/\/[a-z0-9-]+\.[a-z0-9.-]+\.workers\.dev\/?$/.test(window.EkabAIConfig?.workerUrl||'')}
 // Student level for adaptive grading (1 beginner → 3 advanced), from the last 40 AI grades on this device:
@@ -53,60 +60,47 @@ function studentLevel(){try{const g=JSON.parse(localStorage.getItem(GRADES)||'[]
  const score=g.reduce((n,v)=>n+(v==='correct'?1:v==='partial'?0.5:0),0)/g.length;return g.length>=25&&score>=0.8?3:score>=0.6?2:1}catch{return 1}}
 function rememberGrade(verdict){if(!['correct','partial','incorrect'].includes(verdict))return;try{const g=JSON.parse(localStorage.getItem(GRADES)||'[]');const a=Array.isArray(g)?g:[];a.push(verdict);localStorage.setItem(GRADES,JSON.stringify(a.slice(-40)))}catch{}}
 async function evaluate(input){
- if(!available())throw new Error('Η υπηρεσία αξιολόγησης δεν είναι διαθέσιμη αυτή τη στιγμή. Η απάντηση παραμένει χωρίς βαθμό.');
- if(navigator.onLine===false)throw new Error('Χρειάζεται σύνδεση στο διαδίκτυο για αξιολόγηση με τεχνητή νοημοσύνη.');
+ if(!available())throw notice('Η υπηρεσία αξιολόγησης δεν είναι διαθέσιμη αυτή τη στιγμή. Η απάντηση παραμένει χωρίς βαθμό.');
+ if(navigator.onLine===false)throw notice('Χρειάζεται σύνδεση στο διαδίκτυο για αξιολόγηση με τεχνητή νοημοσύνη.');
  const answer=typeof input?.answer==='string'?input.answer.trim():'';
- if(answer.length<3||answer.length>3500)throw new Error('Γράψε μια απάντηση από 3 έως 3500 χαρακτήρες.');
+ if(answer.length<3||answer.length>3500)throw notice('Γράψε μια απάντηση από 3 έως 3500 χαρακτήρες.');
  let client;
- try{({client}=await import('./appwrite-client.js'));}catch{throw new Error('Δεν φορτώθηκε η υπηρεσία λογαριασμού. Δοκίμασε ενημέρωση.');}
+ try{({client}=await import('./appwrite-client.js'));}catch{throw notice('Δεν φορτώθηκε η υπηρεσία λογαριασμού. Δοκίμασε ενημέρωση.');}
  const workerUrl=window.EkabAIConfig.workerUrl;
  if(workerUrl){
-  try{
   let jwt;
   try{
    const {Account}=await import('./vendor/appwrite-29.1.0/account.js');
    jwt=(await new Account(client).createJWT()).jwt;
-  }catch{throw new Error('Συνδέσου στον λογαριασμό σου για ασφαλή αξιολόγηση με τεχνητή νοημοσύνη.');}
-  let response;
-  try{response=await fetch(workerUrl,{method:'POST',headers:{'Content-Type':'application/json','X-Appwrite-JWT':jwt},
-   body:JSON.stringify({...input,answer,level:studentLevel()}),cache:'no-store'});}
-  catch{throw new Error('Δεν ήταν δυνατή η σύνδεση με την υπηρεσία αξιολόγησης. Η απάντησή σου παραμένει στη συσκευή.');}
-  let result;
-  try{result=await response.json();}catch{throw new Error('Η υπηρεσία επέστρεψε μη αναγνωρίσιμη απάντηση.');}
-  if(!response.ok||!allowed.has(result.verdict)){
-   if(result.code==='all_ai_limits')throw new Error(AI_LIMIT_MESSAGE);
-   if(result.code==='subscription_required'||response.status===402)throw subscriptionNeeded();
-   if(result.code==='student_ai_limit'||response.status===429)throw new Error(STUDENT_LIMIT_MESSAGE);
-   if(response.status===401||response.status===403)throw new Error('Συνδέσου στον λογαριασμό σου για ασφαλή αξιολόγηση με τεχνητή νοημοσύνη.');
-   throw new Error(result.error||'Η αξιολόγηση δεν ολοκληρώθηκε. Η απάντηση παραμένει χωρίς βαθμολογία.');
-  }
-  if(result.criticalError&&result.verdict==='correct')result.verdict='uncertain';
-  rememberGrade(result.verdict);
-  return withSource(input,{...result,studentAnswer:answer});
-  }catch(error){
-   // Keep the existing Appwrite grader available if the new Worker is temporarily unavailable.
-   if(error.message==='Συνδέσου στον λογαριασμό σου για ασφαλή αξιολόγηση με τεχνητή νοημοσύνη.'||error.message===STUDENT_LIMIT_MESSAGE||error.message===SUBSCRIBE_MESSAGE)throw error;
+  }catch{throw notice(LOGIN)}
+  let response,result;
+  try{
+   response=await fetch(workerUrl,{method:'POST',headers:{'Content-Type':'application/json','X-Appwrite-JWT':jwt},
+    body:JSON.stringify({...input,answer,level:studentLevel()}),cache:'no-store'});
+   result=await response.json();
+  }catch{ /* Temporary failures may use the existing fallback below. */ }
+  checkAccess(response?.status,result?.code);
+  if(response?.ok&&allowed.has(result?.verdict)){
+   if(result.criticalError&&result.verdict==='correct')result.verdict='uncertain';
+   rememberGrade(result.verdict);
+   return withSource(input,{...result,studentAnswer:answer});
   }
  }
  const functionId=window.EkabAIConfig.functionId;
- const url=new URL(client.config.endpoint+'/functions/'+encodeURIComponent(functionId)+'/executions');
- const payload={body:JSON.stringify({...input,answer}),async:false,path:'/',method:'POST',headers:{'content-type':'application/json'}};
+ if(!functionId)throw notice(RETRY);
  let execution;
- try{execution=await client.call('POST',url,{'X-Appwrite-Project':client.config.project,'content-type':'application/json',accept:'application/json'},payload);}
- catch(e){
-  if(e.code===401||e.code===403)throw new Error('Συνδέσου στον λογαριασμό σου για ασφαλή αξιολόγηση με τεχνητή νοημοσύνη.');
-  if(e.code===429)throw new Error(STUDENT_LIMIT_MESSAGE);
-  throw new Error('Δεν ήταν δυνατή η σύνδεση με την υπηρεσία αξιολόγησης. Η απάντησή σου παραμένει στη συσκευή.');
+ try{
+  const url=new URL(client.config.endpoint+'/functions/'+encodeURIComponent(functionId)+'/executions');
+  const payload={body:JSON.stringify({...input,answer}),async:false,path:'/',method:'POST',headers:{'content-type':'application/json'}};
+  execution=await client.call('POST',url,{'X-Appwrite-Project':client.config.project,'content-type':'application/json',accept:'application/json'},payload);
+ }catch(e){
+  checkAccess(e?.code);
+  throw notice(RETRY);
  }
  let result;
- try{result=JSON.parse(execution.responseBody||'{}');}catch{throw new Error('Η υπηρεσία επέστρεψε μη αναγνωρίσιμη απάντηση.');}
- if(execution.responseStatusCode!==200||execution.status!=='completed'||!allowed.has(result.verdict)){
-  // Only explicit limit codes display the study-break message. Network,
-  // provider failures, and invalid responses retain their own clear errors.
-  if(result.code==='all_ai_limits')throw new Error(AI_LIMIT_MESSAGE);
-  if(result.code==='student_ai_limit'||execution.responseStatusCode===429)throw new Error(STUDENT_LIMIT_MESSAGE);
-  throw new Error(result.error||'Η αξιολόγηση δεν ολοκληρώθηκε. Η απάντηση παραμένει χωρίς βαθμολογία.');
- }
+ try{result=JSON.parse(execution?.responseBody||'{}')}catch{ /* Keep the status even for a missing or invalid body. */ }
+ checkAccess(execution?.responseStatusCode,result?.code);
+ if(execution?.responseStatusCode!==200||execution.status!=='completed'||!allowed.has(result?.verdict))throw notice(RETRY);
  if(result.criticalError&&result.verdict==='correct')result.verdict='uncertain';
  // Only appended in the browser. The server does not receive any extra personal history.
  return withSource(input,{...result,studentAnswer:answer});

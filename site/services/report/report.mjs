@@ -1,3 +1,4 @@
+import { exercisePage, atlasPage } from './atlas-points.mjs';
 import { isExercisePoint } from './lab-points.mjs';
 import { isSupplementary } from './supplementary-points.mjs';
 /* Structured report; detailed descriptions are sent separately through support. */
@@ -55,7 +56,8 @@ export function openReport(where='',point={}){
    if(!category){msg.textContent='Επίλεξε κατηγορία.';return}
    send.disabled=true;d.querySelector('#reportCategory').disabled=true;msg.textContent='Αποστολή…';
    try{
-    await postReport({category,page:location.pathname,lesson:Number(d.dataset.lesson)||undefined,paragraph:Number(d.dataset.paragraph)||undefined,question:d.dataset.question});
+    const page=exercisePage(location.pathname)===atlasPage?atlasPage:location.pathname;
+    await postReport({category,page,lesson:Number(d.dataset.lesson)||undefined,paragraph:Number(d.dataset.paragraph)||undefined,question:d.dataset.question});
     if(!active())return;
     msg.textContent='Ευχαριστούμε. Η αναφορά στάλθηκε.';d.querySelector('#reportCategory').value='';
     d.reportClose=setTimeout(()=>{if(active())d.close()},1400);
@@ -73,7 +75,7 @@ export function openReport(where='',point={}){
  d.querySelector('#reportCategory').disabled=false;
  d.querySelector('.b-report-send').disabled=false;
  const id=point.question||questionInView();
- const q=isExercisePoint(id,location.pathname.split('/').pop())||isSupplementary(id)||/^(?:eoppep-practical-[1-6]|EOP-[AB]-[0-9]{3}|saek-[0-9]{2}-[0-9]{1,3}|S1-(?:bls|pbls|ils|phtls|als)-[MWCP][0-9]{2})$/.test(id)?id:'';
+ const q=isExercisePoint(id,exercisePage(location.pathname))||isSupplementary(id)||/^(?:eoppep-practical-[1-6]|EOP-[AB]-[0-9]{3}|saek-[0-9]{2}-[0-9]{1,3}|S1-(?:bls|pbls|ils|phtls|als)-[MWCP][0-9]{2})$/.test(id)?id:'';
  d.dataset.question=q;
  d.querySelector('#reportCategory').value=point.question&&q?'answer':'';
  d.dataset.where=where;

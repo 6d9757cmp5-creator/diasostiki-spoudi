@@ -22,7 +22,7 @@ export function projectReport(input,knownQuestions=new Set(),now=new Date(),sour
  if(!Object.hasOwn(REPORT_CATEGORIES,input.category))return null;
  const page=reportPage(input.page);
  if(!page&&source!=='telegram')return null;
- if(typeof input.question==='string'&&/^[LGP]-/.test(input.question)&&
+ if(typeof input.question==='string'&&/^[LGPA]-/.test(input.question)&&
     (!isExercisePoint(input.question,page)||!knownQuestions.has(input.question)))return null;
  if(typeof input.question==='string'&&input.question.startsWith('S1-')&&
     (page!=='seminar-prep.html'||!knownQuestions.has(input.question)))return null;

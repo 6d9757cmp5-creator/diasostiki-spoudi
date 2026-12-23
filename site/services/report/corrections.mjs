@@ -1,4 +1,4 @@
-import { isExercisePoint } from './lab-points.mjs';
+import { isExercisePoint, isPharmaPoint } from './lab-points.mjs';
 import { isSupplementary } from './supplementary-points.mjs';
 // Only published corrections belong here. Increase revision for each new fix at the same point.
 // The key is the bank question ID or course/lesson/point. Never store report text or account data.
@@ -17,7 +17,7 @@ function points() {
   try {
     const rows = JSON.parse(localStorage.getItem(key) || '[]');
     return new Map(rows.slice(-max).filter(row => Array.isArray(row) && typeof row[0] === 'string' &&
-      row[0].length <= 18 && Number.isSafeInteger(row[1]) && row[1] >= 0));
+      (row[0].length <= 18 || isPharmaPoint(row[0])) && Number.isSafeInteger(row[1]) && row[1] >= 0));
   } catch { return new Map(); }
 }
 function save(rows) {

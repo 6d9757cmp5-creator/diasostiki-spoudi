@@ -12,6 +12,19 @@ register('mentor-vitals', 'bp-cuff bp-position spo2-artefact spo2-data temp-meth
 register('mentor-ecg', 'strip-1 strip-2 strip-3 strip-4 strip-5');
 register('farmaka', 'ph-01 ph-02 ph-03 ph-04 ph-05 ph-06 ph-07 ph-08 ph-09 ph-10 ph-11 ph-12');
 
+// The adaptive quiz reorders cases. Only the original case ID determines the report.
+const pharma = new Set();
+for (let i=1;i<=76;i++) pharma.add('P-single-' + String(i).padStart(2,'0'));
+const pairs = [
+  'asthma-dual','asthma-steroid','asthma-oxygen','asthma-refractory',
+  'anaphylaxis-oxygen','anaphylaxis-bronchospasm','als-amiodarone','als-lidocaine',
+  'acs-clopidogrel','acs-ticagrelor','acs-anticoag','status-midaz-lev',
+  'status-diaz-lev','status-lora-phen','status-lora-val','eclampsia','pph',
+  'organophosphate','hyperkalaemia'
+];
+for (const pair of pairs) for (let variant=1;variant<=4;variant++) pharma.add('P-combo-' + pair + '-' + variant);
+export const pharmaPoints = () => [...pharma];
+export const isPharmaPoint = id => pharma.has(id);
 export const labPoints = () => [...routes.keys()];
-export const isExercisePoint = (id, page) => isGlobalPoint(id, page) || (routes.has(id) && routes.get(id) === page);
+export const isExercisePoint = (id, page) => (page === 'farmaka.html' && isPharmaPoint(id)) || isGlobalPoint(id, page) || (routes.has(id) && routes.get(id) === page);
 export const isLabPoint = isExercisePoint;

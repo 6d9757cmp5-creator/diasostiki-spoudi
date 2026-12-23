@@ -22,12 +22,12 @@ import { registrationService, verifiedRegistrationStatus } from '../registration
 import { termQuery, termReply, feedQuery, feedReply, FEED_URL, inlineResults, INLINE_CACHE_SECONDS, GROUP_ANONYMOUS_BOT_ID, privately } from '../telegram-bot.mjs';
 import { reportQuery, REPORT_REPLIES } from '../telegram-bot.mjs';
 import { globalPoints } from '../../../services/report/global-points.mjs';
-import { labPoints } from '../../../services/report/lab-points.mjs';
+import { labPoints, pharmaPoints } from '../../../services/report/lab-points.mjs';
 import { supplementaryPoints } from '../../../services/report/supplementary-points.mjs';
 import { seminarPoints } from './seminar-points.mjs';
 import { projectReport, telegramReportInput } from '../../../services/report/report-fields.mjs';
 const knownReportQuestions=new Set([...eoppepRubrics,...saekRubrics.items,...EXTRA_GRADING_REFERENCES,...practicalScenarios].map(q=>q.id).filter(id=>typeof id==='string'));
-for(const point of [...seminarPoints(),...supplementaryPoints(),...labPoints(),...globalPoints()])knownReportQuestions.add(point);
+for(const point of [...seminarPoints(),...supplementaryPoints(),...labPoints(),...globalPoints(),...pharmaPoints()])knownReportQuestions.add(point);
 
 const gradingSamples = {
   saek: { section:'saek', questionId:saekRubrics.items[0]?.id },

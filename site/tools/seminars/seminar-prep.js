@@ -243,6 +243,12 @@ function renderTheory(){
  $('seminarMarkStudied').textContent=p.studied.includes(unit)?'✓ Μελετημένη':'Σημείωσε ως μελετημένη';
  $('seminarPrevUnit').disabled=unit===0;$('seminarNextUnit').disabled=unit===11;
 }
+function showReport(anchor,kind,index){
+ const title=$(anchor);
+ if(title.nextElementSibling?.classList.contains('seminar-report'))title.nextElementSibling.remove();
+ const button=window.EkabSeminarExamUI?.reportButton?.(selected.id,kind,index);
+ if(button)title.after(button);
+}
 function renderMixed(){
  const run=current()?.mixedRun;if(!run)return;
  
@@ -258,7 +264,9 @@ function renderMixed(){
  $('seminarNextQuestion').hidden=true;
  $('seminarPrevQuestion').hidden=true;
  $('seminarQuestionState').textContent='';
- if(item.type==='multiple')renderMultiple(item);
+ const multiple=item.type==='multiple';
+ showReport('seminarQuestionTitle',multiple?'M':'W',multiple?item.unit:item.unit*4+item.prompt);
+ if(multiple)renderMultiple(item);
  else renderWritten(item);
 }
 function renderMultiple(item){
@@ -479,6 +487,7 @@ function renderOral(){
  $('seminarOralCounter').textContent=(p.retryIndices.length?'Επανάληψη ':'Κλινικό σενάριο ')+(step+1)+' / '+active.length+(p.retryIndices.length?' · Αρχικό '+(oral+1):'');
  $('seminarOralTitle').textContent='Περιέγραψε τις ενέργειές σου, με σωστή σειρά: '+u[0];
  $('seminarOralCase').textContent=u[4];
+ showReport('seminarOralCase','C',oral);
  const savedDraft=p.oralNotes[oral]||'',isVisible=!!prior||visibleOralDrafts.has(oralDraftKey(selected.id,oral));
  $('seminarOralNotes').value=isVisible?savedDraft:'';
  $('seminarOralNotes').readOnly=!!prior||scenarioSubmitting;

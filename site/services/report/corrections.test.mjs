@@ -48,3 +48,13 @@ test('reject unstructured input, support bank IDs, and bound device storage', t 
   assert.ok(!value.includes('free text'));
   assert.equal(nextCorrection(new Map([[question,{revision:1,text:'X'}]])).point,question);
 });
+
+test('seminar notices belong to the exact bank item and wait for a later fix',t=>{
+ storage(t);
+ const question='S1-phtls-P04';
+ rememberPoint({category:'answer',page:'seminar-prep.html',question});
+ const fixes=new Map([['S1-phtls-P03',{revision:1,text:'other'}]]);
+ assert.equal(nextCorrection(fixes),undefined);
+ fixes.set(question,{revision:1,text:'test'});
+ assert.equal(nextCorrection(fixes).point,question);
+});

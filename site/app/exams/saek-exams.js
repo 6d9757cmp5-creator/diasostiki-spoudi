@@ -108,6 +108,7 @@ function reportButton(q){
  });
  return button;
 }
+const reviewLink=q=>q.href.replace('#lesson-','?review=answer#lesson-');
 function renderQuestion(){
  if(!validSession()){state.active=null;save();updateSetup();openView('examSetup');return}
  const a=state.active,step=current(),q=byId.get(step.id);
@@ -134,7 +135,7 @@ function renderQuestion(){
  $('examReferenceText').textContent=q.answer;
  $('examReference').querySelector('.exam-reason')?.remove();
  explainChoice($('examReference'),step);
- $('examSourceLink').href=q.href;
+ $('examSourceLink').href=reviewLink(q);
  $('examManual').hidden=true;
  $('examGradeState').textContent=step.grade?'Καταχωρίστηκε: '+({correct:'Σωστή',partial:'Μερικώς σωστή',incorrect:'Για επανάληψη'}[step.grade]):step.revealed?'Η προσπάθεια ολοκληρώθηκε χωρίς βαθμολογία. Συνέχισε στην επόμενη ερώτηση.':'';
  const result=$('examAIResult');
@@ -308,7 +309,7 @@ function reviewList(a){
   explainChoice(body,st);
   if(st.grade&&st.grade!=='correct')line('Από πού προέρχεται',q.sourceSection);
   if(st.feedback&&window.EkabAIGrade?.render){const box=document.createElement('div');box.className='ai-grading-result';window.EkabAIGrade.render(box,st.feedback);body.append(box)}
-  const link=document.createElement('a');link.href=q.href;link.textContent=(st.grade&&st.grade!=='correct'?'Διάβασε το σημείο στο κεφάλαιο: ':'Άνοιγμα κεφαλαίου: ')+q.chapterTitle;body.append(link);
+  const link=document.createElement('a');link.href=st.grade?reviewLink(q):q.href;link.textContent=(st.grade&&st.grade!=='correct'?'Διάβασε το σημείο στο κεφάλαιο: ':'Άνοιγμα κεφαλαίου: ')+q.chapterTitle;body.append(link);
   body.append(reportButton(q));d.append(body);host.append(d)});
 }
 // Results graded from another page (the bell's background grading) are applied here.
@@ -342,7 +343,7 @@ async function finalize(){
  for(const [name,value] of figures){const node=document.createElement('div');const strong=document.createElement('strong');strong.textContent=String(value);const label=document.createElement('span');label.textContent=name;node.append(strong,label);$('examResultsStats').append(node)}
  const host=$('examWeakChapters');host.replaceChildren();
  if(!run.items.length){const p=document.createElement('p');p.textContent='Δεν σημειώθηκαν συγκεκριμένα θέματα για επανάληψη. Συνέχισε με νέα τυχαία εξέταση.';host.append(p)}
- else for(const id of run.items.slice(0,12)){const q=byId.get(id);if(!q)continue;const link=document.createElement('a');link.href=q.href;link.textContent=q.course+' · '+q.chapterTitle;host.append(link)}
+ else for(const id of run.items.slice(0,12)){const q=byId.get(id);if(!q)continue;const link=document.createElement('a');link.href=reviewLink(q);link.textContent=q.course+' · '+q.chapterTitle;host.append(link)}
  state.lastReview={id:a.id,steps:a.steps.map(st=>({...st}))};save();
  reviewList(a,graded);
  updateSetup();openView('examResults');

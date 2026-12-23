@@ -99,7 +99,7 @@ function ask(saved=null){
    saveLive(index,answer);
   }
   $('pl-feedback').textContent=text;
-  if(!ok){$('pl-lesson').href=q.href;$('pl-why').hidden=false}
+  if(!ok){$('pl-lesson').href=q.href.replace('#lesson-','?review=answer#lesson-');$('pl-why').hidden=false}
   $('pl-next').hidden=false;$('pl-next').textContent=index+1<list.length?'Επόμενη':'Δες το αποτέλεσμα';$('pl-next').focus();
  };
  const opts=buildOptions(q,mcq,seed);

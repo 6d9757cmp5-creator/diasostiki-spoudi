@@ -25,7 +25,23 @@ function pharmacology(id,topic,title){
  return [{topic,lab:'Φαρμακολογία',href:'farmaka.html?question=ph-'+id+'#quiz',title,
   note:'Το τεστ ξεκινά με αυτή την ερώτηση. Δες την εξήγηση και γύρισε στο μάθημα ή συνέχισε το τεστ.'}];
 }
+function algorithm(track,step,topic,title){
+ return {topic,lab:'Αλγόριθμοι',href:'algorithms.html?step='+step+'#'+track,title,
+  note:'Δες το βήμα '+step+' στον αλγόριθμο '+track.toUpperCase()+' και διάβασε την εξήγηση.'};
+}
+const THORAX=algorithm('phtls',6,/θωρακ|θώρακ/iu,'Θωρακικός τραυματισμός');
+const PELVIS=algorithm('phtls',9,/λεκάν|πυελ/iu,'Πυελικός τραυματισμός');
 export const SAEK_LABS=Object.freeze({
+ 'saek-course-14.html#lesson-4':[algorithm('phtls',11,/υποθερμ/iu,'Χρόνος και υποθερμία')],
+ 'saek-course-14.html#lesson-6':[algorithm('phtls',2,/σύγκρουση|μηχανισμ/iu,'Εκτίμηση μηχανισμού κάκωσης')],
+ 'saek-course-14.html#lesson-7':[THORAX],
+ 'saek-course-14.html#lesson-8':[PELVIS],
+ 'saek-course-14.html#lesson-9':[algorithm('phtls',8,/συνείδησης|κρανιο/iu,'Κρανιοεγκεφαλική κάκωση')],
+ 'saek-course-14.html#lesson-10':[algorithm('phtls',10,/σπονδυλ/iu,'Σπονδυλική στήλη')],
+ 'saek-course-18.html#lesson-9':[THORAX],
+ 'saek-course-18.html#lesson-10':[PELVIS],
+ 'saek-course-18.html#lesson-13':[algorithm('phtls',3,/ασφάλεια|XABCDE/iu,'Πρωτογενής εκτίμηση XABCDE')],
+ 'saek-course-16.html#lesson-4':[algorithm('bls',1,/αλγόριθμ/iu,'Παράδειγμα αλγορίθμου για ενήλικο')],
  'saek-course-10.html#lesson-9':pharmacology('10',/συριγμ/iu,'Άσθμα και επιδείνωση'),
  'saek-course-10.html#lesson-11':pharmacology('04',/υπογλυκαιμ/iu,'Υπογλυκαιμία και γλυκόζη'),
  'saek-course-10.html#lesson-12':pharmacology('01',/αναφυλαξ/iu,'Αναφυλαξία ενηλίκου'),
@@ -61,7 +77,7 @@ export const SAEK_LABS=Object.freeze({
  'saek-course-17.html#lesson-11':emergency('chest',/θωρακ|χαρακτήρας πόνου/iu,'Οξύ θωρακικό άλγος'),
  'saek-course-18.html#lesson-5':emergency('bleeding',/αιμορραγ/iu,'Τραύμα και αιμορραγία'),
  'saek-course-16.html#lesson-7':[PARK],
- 'saek-course-17.html#lesson-9':[PARK],
+ 'saek-course-17.html#lesson-9':[PARK,algorithm('bls',6,/συμπιέσ/iu,'Ρυθμός συμπιέσεων')],
  'saek-course-01.html#lesson-11':[AIRWAY],
  'saek-course-05.html#lesson-8':[AIRWAY],
  'saek-course-11.html#lesson-6':[AIRWAY],

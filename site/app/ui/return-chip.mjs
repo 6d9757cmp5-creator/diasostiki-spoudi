@@ -110,7 +110,7 @@ function showChip() {
   });
   a.addEventListener('click', () => save(true));
   const css = document.createElement('link'); css.rel = 'stylesheet';
-  css.href = new URL('../../styles/return-chip.css?v=3', import.meta.url).href;
+  css.href = new URL('../../styles/return-chip.css?v=4', import.meta.url).href;
   document.head.append(css);
   const host = document.querySelector('main') || document.body;
   host.insertBefore(a, host.firstChild);

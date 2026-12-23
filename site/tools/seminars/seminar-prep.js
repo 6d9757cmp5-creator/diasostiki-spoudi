@@ -60,6 +60,62 @@ function validRun(raw){
  let pos=Number.isInteger(raw.pos)?Math.max(0,Math.min(TOTAL,raw.pos)):0;
  return {items,responses,pos};
 }
+function validHistory(history=[]){
+ if(!Array.isArray(history)||history.length>20)return false;
+ const validItem=item=>Number.isInteger(item?.index)&&item.index>=0&&item.index<12;
+ return history.every(entry=>{
+  if(!entry||typeof entry!=='object'||Array.isArray(entry))return false;
+  if(entry.kind!=='incorrect_retry')return Number.isInteger(entry.completed)&&Array.isArray(entry.grades);
+  return typeof entry.at==='string' && Array.isArray(entry.before) && entry.before.every(validItem)
+   && (entry.after==null || Array.isArray(entry.after)&&entry.after.every(validItem));
+ });
+}
+async function seminarBackup(file){
+ const data=JSON.parse(await file.text());
+ if(data?.type!=='ekab-seminar-prep'||data.version!==1||!data.progress||typeof data.progress!=='object'||Array.isArray(data.progress))return null;
+ const {validSeminarCourse,SEMINAR_COURSES}=await import('../../app/seminars/seminar-sync.js');
+ const incoming={};
+ for(const [id,row] of Object.entries(data.progress)){
+  if(!SEMINAR_COURSES.includes(id)||!row||typeof row!=='object'||Array.isArray(row))return null;
+  // A local export can contain longer retry history than a cloud update.
+  const {scenarioHistory,...course}=row;
+  if(!validSeminarCourse(course)||!validHistory(scenarioHistory))return null;
+  if(Object.values(row).some(v=>v&&Object.keys(v).length))incoming[id]=row;
+ }
+ return Object.keys(incoming).length?incoming:null;
+}
+async function importSeminars(e){
+ const input=e.target,file=input.files?.[0],status=$('seminarSaveStatus');
+ input.value='';
+ if(!file||scenarioSubmitting)return;
+ if(file.size>3000000){status.textContent='Το αντίγραφο ξεπερνά τα 3 MB.';return}
+ input.disabled=true;
+ let failure='Δεν διαβάστηκε το αντίγραφο σεμιναρίων. Η πρόοδός σου έμεινε όπως ήταν.';
+ try{
+  const previous=localStorage.getItem(STORE);
+  const incoming=await seminarBackup(file);
+  if(!incoming){status.textContent=failure;return}
+  const names=Object.keys(incoming).map(id=>id.toUpperCase()).join(', ');
+  if(!confirm('Να αντικατασταθούν η πρόοδος, οι απαντήσεις και οι σημειώσεις στα '+names+'; Με ενεργό συγχρονισμό η αλλαγή μπορεί να περάσει και σε άλλες συσκευές. Τα υπόλοιπα σεμινάρια διατηρούνται.'))return;
+  if(scenarioSubmitting||localStorage.getItem(STORE)!==previous){
+   status.textContent='Η πρόοδος άλλαξε. Έλεγξέ την και δοκίμασε ξανά.';return;
+  }
+  const currentData=JSON.parse(previous||'{}');
+  if(!currentData||typeof currentData!=='object'||Array.isArray(currentData)){status.textContent=failure;return}
+  const next=cleanRecord({...progress,...currentData,...incoming});
+  failure='Δεν αποθηκεύτηκε το αντίγραφο. Έλεγξε τον χώρο στη συσκευή.';
+  const merged={...currentData};
+  for(const id of Object.keys(incoming))merged[id]=next[id];
+  localStorage.setItem(STORE,JSON.stringify(merged));
+  progress=next;
+  failure='Το αντίγραφο αποθηκεύτηκε. Ανανέωσε τη σελίδα για να δεις τις αλλαγές.';
+  scenarioEpoch++;scenarioError='';visibleOralDrafts.clear();
+  window.dispatchEvent(new Event('ekab:progress-changed'));
+  if(selected)switchView(view);else showHome();
+  status.textContent='Έγινε επαναφορά στα '+names+'.';
+ }catch{status.textContent=failure}
+ finally{input.disabled=false}
+}
 function cleanRecord(raw){
  const obj={};for(const c of COURSES){
   const p=raw&&typeof raw==='object'?raw[c.id]||{}:{};
@@ -676,18 +732,7 @@ function bind(){
   a.href=url;a.download='ekab-seminars-progress.json';document.body.append(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
  });
- $('seminarImport').addEventListener('change',async e=>{
-  const file=e.target.files?.[0];e.target.value='';if(!file||scenarioSubmitting)return;
-  try{
-   if(file.size>3000000)throw Error('Το αντίγραφο είναι πολύ μεγάλο.');
-   const data=JSON.parse(await file.text());
-   if(data?.type!=='ekab-seminar-prep'||data.version!==1||!data.progress||typeof data.progress!=='object')throw Error('Μη αναγνωρισμένο αντίγραφο σεμιναρίων.');
-   if(!confirm('Να αντικατασταθεί ΜΟΝΟ η πρόοδος σεμιναρίων αυτής της συσκευής; ΕΟΠΠΕΠ και ΣΑΕΚ δεν επηρεάζονται.'))return;
-   scenarioError='';visibleOralDrafts.clear();progress=cleanRecord(data.progress);save();
-   if(selected)switchView(view);else showHome();
-   $('seminarSaveStatus').textContent='Το αντίγραφο προετοιμασίας σεμιναρίων εισήχθη.';
-  }catch(error){$('seminarSaveStatus').textContent=error.message||'Αποτυχία εισαγωγής.';}
- });
+ $('seminarImport').addEventListener('change',importSeminars);
  window.addEventListener('hashchange',()=>{
   if(scenarioSubmitting)return;
   const id=location.hash.slice(1),next=COURSES.find(c=>c.id===id);

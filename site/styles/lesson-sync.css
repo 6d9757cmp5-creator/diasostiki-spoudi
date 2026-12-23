@@ -209,3 +209,29 @@ html[data-page-family] :is(.reader-fold,.ls-exercise-dialog) mark.ls-phrase {
   color: #242115 !important;
 }
 button.exam-note { min-height: 44px; margin-block: 4px; }
+
+/* All diagrams keep their accessible title and description in the enlarged view. */
+.reader-fold .ls-concept:has(.ls-zoom)>svg{cursor:zoom-in}
+.reader-fold .ls-concept figcaption:has(.ls-zoom){position:relative;padding-inline-end:46px;min-height:44px}
+html body main figure.ls-concept button.ls-zoom{
+ position:absolute;right:0;top:0;width:44px;height:44px;min-width:44px;padding:0;
+ background:transparent!important;color:var(--link)!important;border:0;cursor:zoom-in;
+ display:grid;place-items:center
+}
+.ls-zoom::before{content:"";width:14px;height:14px;border:2px solid currentColor;border-radius:50%;transform:translate(-2px,-2px)}
+.ls-zoom::after{content:"";position:absolute;width:9px;height:2px;background:currentColor;transform:translate(7px,7px) rotate(45deg)}
+html body dialog.ls-diagram-view[open]{
+ width:min(960px,100%);height:min(830px,100vh);height:min(830px,100dvh);max-width:100%;max-height:100%;
+ padding:10px;box-sizing:border-box;border:0;border-radius:16px;margin:auto;background:var(--raise);color:var(--ink);
+ display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;overflow:hidden
+}
+.ls-diagram-view::backdrop{background:rgb(0 0 0/.66)}
+.ls-diagram-controls{display:flex;align-items:center;gap:6px}
+.ls-diagram-controls output{font-variant-numeric:tabular-nums;min-width:48px;text-align:center}
+html body .ls-diagram-controls button{font:600 22px/1 system-ui;min-width:44px;min-height:44px;border:0;background:var(--accent-soft);color:var(--link);border-radius:12px;cursor:pointer}
+html body .ls-diagram-controls button:last-child{margin-inline-start:auto;padding:0 12px;font-size:15px}
+.ls-diagram-controls button:disabled{opacity:.5;cursor:default}
+.ls-diagram-pane{min-width:0;overflow:auto;overscroll-behavior:contain;display:flex;background:#fff;border-radius:10px}
+.ls-diagram-pane svg{display:block;flex:none;width:var(--diagram-size,100%);max-width:none;max-height:none;height:auto;margin:auto}
+.ls-diagram-caption{margin:0 auto;max-width:64ch;max-height:18vh;overflow:auto;text-align:center;font-size:15px;line-height:1.45}
+@media print{html body main figure.ls-concept button.ls-zoom{display:none!important}}

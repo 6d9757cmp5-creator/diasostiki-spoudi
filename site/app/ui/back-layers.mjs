@@ -13,6 +13,7 @@ const LAYERS = [
   { open: () => document.querySelector('#atlas-recall-window:not([hidden])'), close: click('#atlas-recall-window .atlas-recall-close') },
   // Back acts like Escape. Minimise without ending a live receiving session.
   { open: () => document.querySelector('#channelHub:not([hidden])'), close: click('#channelHubMinimize') },
+  { open: () => document.getElementById('ekab-tour'), close: click('#ekab-tour .tour-skip') },
   // The full news route already has its own #enimerosi history entry. Pushing a
   // second one makes Close/Back return to the same hash and reopen the feed.
   { open: () => document.querySelector('.b-aa[aria-expanded="true"]'), close: click('.b-aa[aria-expanded="true"]') },
@@ -84,6 +85,8 @@ export function watchLayers() {
   document.addEventListener('toggle', e => {
     if (e.target.matches?.('.ls-touch-actions')) schedule();
   }, true);
+  // The tour mounts directly on body, including pages without a highlighted tab.
+  new MutationObserver(schedule).observe(document.body, { childList: true });
   new MutationObserver(schedule).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['open', 'class', 'aria-expanded', 'data-open', 'hidden'] });
   schedule();
 }

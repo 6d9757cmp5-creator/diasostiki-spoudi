@@ -39,9 +39,14 @@ const schedule = () => { if (!queued) { queued = true; requestAnimationFrame(syn
 function keepLauncherFocus() {
   const button = document.getElementById('radioLaunch');
   if (!button || document.activeElement !== button) return;
+  const top = window.scrollY;
   requestAnimationFrame(() => {
-    if (document.activeElement === document.body && button.getAttribute('aria-expanded') === 'false') {
+    if (button.getAttribute('aria-expanded') !== 'false') return;
+    if (document.activeElement === document.body) {
       button.focus({ preventScroll: true });
+    }
+    if (document.activeElement === button && window.scrollY !== top) {
+      window.scrollTo({ top, behavior: 'instant' });
     }
   });
 }

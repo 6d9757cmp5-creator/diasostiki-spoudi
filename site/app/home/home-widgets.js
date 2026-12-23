@@ -1,6 +1,7 @@
 /* Home: live bar (own GPS, hospital on call) and the study widgets the learner picks and orders.
    Every number comes from data on this device, the app's own files or a public schedule; a widget with
    nothing to show says so instead of inventing a value. */
+import { currentRange, homeBank } from '../../services/learning-model/home-range.mjs?v=1';
 import { agendaFor } from '../../services/study-plan/agenda.mjs';
 import { heraklionOnDuty } from '../../services/on-duty/heraklion.mjs';
 import { weakestStudyArea } from '../../services/progress/study-pulse.mjs';
@@ -16,6 +17,32 @@ const svg = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const json = (k, f) => { try { const v = JSON.parse(store.get(k) || 'null'); return v ?? f; } catch (_) { return f; } };
 // Same item for everyone on a given day, different every day.
 const daily = n => { const d = new Date(); return (d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate()) % n; };
+let estimate = null;
+let revision = 0;
+async function refreshEstimate() {
+  const request = ++revision;
+  const model = window.EkabLearningModel;
+  const history = json('ekab.saek.exams.v1', {})?.history || {};
+  let range = null;
+  if (model && order().includes('estimate') && Object.keys(history).length >= model.MIN_FOR_RANGE) {
+    try {
+      const bank = await homeBank();
+      if (request !== revision) return;
+      const read = new Set();
+      for (const course of SAEK_COURSES) {
+        for (let n = 1; n <= course.chapters; n++) if (isRead(course.id, n)) read.add(course.id + '.' + n);
+      }
+      range = currentRange(model, model.saekItems(bank, history, read));
+    } catch { range = null; }
+  }
+  if (request !== revision) return;
+  estimate = range;
+  const el = $('.b-tiles [data-w="estimate"]');
+  if (el) {
+    W.estimate.paint(el);
+    el.style.display = estimate ? '' : 'none';
+  }
+}
 const agendaRequest = new WeakMap();
 const files = {};
 const load = f => files[f] ||= fetch(f).then(r => r.ok ? r.json() : null).catch(() => null);
@@ -83,6 +110,12 @@ const W = {
         ['50 κεφάλαια', chapters, 50], ['500 σωστές απαντήσεις', correct, 500]];
       const next = goals.find(([, v, t]) => v < t);
       $('.w-goal', el).textContent = next ? `Επόμενος στόχος: ${next[0]} (${Math.min(next[1], next[2])}/${next[2]})` : `Πέτυχες και τους ${goals.length} στόχους`;
+    } },
+
+  estimate: { icon: I.ring, group: 'study', title: 'Εκτίμηση βαθμού ΣΑΕΚ', desc: 'Εύρος βαθμού με τις σημερινές γνώσεις σου μετά από 20 διαφορετικές ερωτήσεις ΣΑΕΚ.', size: 's', base: true, hasData: () => !!estimate, link: './progress-v6.html',
+    html: () => head('ring', 'Εκτίμηση βαθμού ΣΑΕΚ') + '<p><span class="w-num"></span></p><p class="w-sub">Στα 20 αν έγραφες σήμερα</p>',
+    paint(el) {
+      $('.w-num', el).textContent = estimate ? (estimate.lo === estimate.hi ? String(estimate.lo) : estimate.lo + '–' + estimate.hi) : '';
     } },
 
   pulse: { icon: I.pulse, group: 'study', title: 'Παλμός μελέτης', desc: 'Το πιο αδύναμο σημείο σου από τις απαντήσεις που έχεις δώσει.', size: 's', base: true, hasData: () => !!weakestStudyArea(), link: './practice.html',
@@ -178,7 +211,7 @@ const W = {
     paint() {} }
 };
 Object.assign(W, TOOLS);
-const DEFAULT = ['today', 'streak', 'pulse', 'cal']; // R4-02: το σημερινό πλάνο πρώτο· όσοι έχουν δική τους επιλογή (KEY) δεν αλλάζουν
+const DEFAULT = ['today', 'streak', 'estimate', 'pulse', 'cal']; // R4-02: το σημερινό πλάνο πρώτο· όσοι έχουν δική τους επιλογή (KEY) δεν αλλάζουν
 const KEY = 'ekab.home.widgets.v1';
 const order = () => { const v = json(KEY, null); return Array.isArray(v) ? v.filter(id => W[id]) : DEFAULT.slice(); };
 const save = list => store.set(KEY, JSON.stringify(list));
@@ -195,6 +228,7 @@ function build() {
   grid.innerHTML = list.filter(id => id !== 'today' || !pinned).map(card).join('')
     || (list.length ? '' : '<p class="w-empty">Δεν έχεις widget. Πάτα «Επεξεργασία» για να προσθέσεις.</p>');
   paintAll();
+  void refreshEstimate();
 }
 // R4-58: a data widget with nothing to show yet stays out of sight (no «0» or «—»); it appears by itself once there is data,
 // and stays in the list of «Επεξεργασία».
@@ -282,8 +316,9 @@ function duty() {
 
 build(); editor(); gps(); duty();
 setInterval(duty, 30e3);
-const refreshAll = () => paintAll();
+const refreshAll = () => { paintAll(); void refreshEstimate(); };
 addEventListener('storage', refreshAll);
 addEventListener('pageshow', refreshAll);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshAll(); });
 addEventListener('ekab:progress-changed', refreshAll);
+addEventListener('ekab:cloud-applied', refreshAll);

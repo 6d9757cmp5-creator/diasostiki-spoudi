@@ -51,11 +51,11 @@ function render() {
     $('nextDescription').textContent = pick.source === 'due-review' ? 'Έχεις επανάληψη ΕΟΠΠΕΠ που εκκρεμεί.' :
       pick.source === 'resume' ? 'Συνέχισε από εκεί που σταμάτησες.' :
       pick.source === 'historical-errors' ? 'Ερωτήσεις ΣΑΕΚ που θέλουν επανάληψη.' : 'Το επόμενο βήμα με βάση την πρόοδό σου.';
-    link.href = pick.href; link.textContent = 'Συνέχεια';
+    link.href = pick.href; link.textContent = 'Συνέχισε';
   } else {
-    $('nextTitle').textContent = 'Ξεκίνα από ένα μάθημα';
+    $('nextTitle').textContent = 'Διάλεξε το πρώτο σου μάθημα';
     $('nextDescription').textContent = 'Δεν υπάρχει ακόμη πρόοδος σε αυτή τη συσκευή.';
-    link.href = 'pages/study/study.html'; link.textContent = 'Μελέτη';
+    link.href = 'study.html'; link.textContent = 'Ξεκίνα';
   }
 
   /* streak + this week */

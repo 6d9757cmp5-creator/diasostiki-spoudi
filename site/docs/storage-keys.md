@@ -30,7 +30,7 @@
 | `ekab.enimerosi.seen.v1` | `app/ui/news-dot.mjs` | `app/ui/news-dot.mjs` | — | `app/ui/news-dot.mjs` |
 | `ekab.eoppep.session.v1` | `app/exams/app.js` | `app/exams/app.js` | `app/exams/app.js` | `app/exams/app.js` |
 | `ekab.examsim.` | — | `tools/exam-sim/app.mjs` | — | `tools/exam-sim/app.mjs` |
-| `ekab.examsim.history.v1` | — | `tools/exam-sim/app.mjs`, `tools/exam-sim/practical.mjs` | — | `tools/exam-sim/app.mjs` |
+| `ekab.examsim.history.v1` | `tools/exam-sim/history.mjs` | `tools/exam-sim/history.mjs` | — | `tools/exam-sim/history.mjs` |
 | `ekab.examsim.practical.v1` | `tools/exam-sim/practical.mjs` | `tools/exam-sim/practical.mjs` | `tools/exam-sim/practical.mjs` | `tools/exam-sim/practical.mjs` |
 | `ekab.feedback.week.v1` | — | `services/report/weekly.mjs` | — | `services/report/weekly.mjs` |
 | `ekab.groups.v1` | `services/community/community.mjs` | — | — | `services/community/community.mjs` |
@@ -113,6 +113,7 @@
 | `ekab.text.v1` | `pages/source/account/progress.html`, `app/ui/shell.js` | `app/ui/shell.js`, `app/ui/theme-init.js`, `pages/source/account/progress.html` | — | `app/ui/shell.js` |
 | `ekab.tg.miniapp.v1` | `app/ui/telegram-miniapp.js` | `app/ui/telegram-miniapp.js` | — | `app/ui/telegram-miniapp.js` |
 | `ekab.theme.v1` | `app/ui/shell-compatibility.js`, `app/ui/shell.js`, `app/ui/updates.js`, `services/sync/sync-local.js` | `app/ui/telegram-miniapp.js`, `app/ui/theme-apply.js`, `app/ui/theme-init.js`, `tools/ecg-lab/monitor.html`, `services/sync/sync-local.js`, `app/ui/shell.js` | `services/sync/sync-local.js` | `app/ui/shell.js` |
+| `ekab.tools.last.v1` | `app/ui/tool-stars.mjs` | `app/ui/tool-stars.mjs` | — | `app/ui/tool-stars.mjs` |
 | `ekab.tools.starred.v1` | `app/ui/tool-stars.mjs` | `app/ui/tool-stars.mjs` | — | `app/ui/tool-stars.mjs` |
 | `ekab.tour.seen.v1` | `app/ui/tour.mjs` | `app/ui/tour.mjs` | — | `app/ui/tour.mjs` |
 | `ekab.ui.notifications.v1` | `ui-components/notification-center.js`, `app/ui/shell.js` | `app/ui/shell.js`, `ui-components/notification-center.js` | — | `ui-components/notification-center.js` |

@@ -12,6 +12,13 @@ test('international reports match each question once and exclude student answers
   assert.equal(known.size, lessons.length + exams.length);
   const actual = new Set();
   for (const q of [...lessons, ...exams]) {
+    if (q.type === 'calc') {
+      assert.ok(Number.isFinite(q.answer) && !q.options, q.id);
+    } else if (q.type !== 'open') {
+      const keys = q.type === 'multi' ? q.correct : [q.correct];
+      assert.ok(Array.isArray(keys) && keys.length && Array.isArray(q.options), q.id);
+      for (const index of keys) assert.ok(Number.isInteger(index) && index >= 0 && index < q.options.length, q.id);
+    }
     const question = 'G-' + q.id;
     actual.add(question);
     assert.ok(question.length <= 18);

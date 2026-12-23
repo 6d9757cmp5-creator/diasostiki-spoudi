@@ -1,7 +1,7 @@
 // R4-31. Add a record only after checking this chapter against its sources.
 // Each record has checkedAt (ISO day), topic (medication/resuscitation/general)
 // and optionally a one-line change. A related article is never evidence of review.
-// Bibliographic cross-check only. Evidence and limits in docs/saek-source-review.md.
+// Bibliographic cross-check only. Evidence and limits in the repository file saek-source-review.md.
 export const reviews = {
   '10:7': { checkedAt: '2026-12-23', topic: 'general', bibliographyOnly: true }
 };

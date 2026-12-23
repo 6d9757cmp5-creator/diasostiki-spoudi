@@ -87,7 +87,7 @@ html[data-page-family] main.reader-main .atlas-practice-disclaimer{color:var(--m
 }
 
 /* Reading rhythm only. Keep the chosen text size and the existing lesson controls. */
-html[data-page-family] body main.reader-main .reader-fold .reader-paragraph{line-height:1.68!important;text-wrap:pretty}
+html[data-page-family] body main.reader-main .reader-fold .reader-paragraph{line-height:1.75!important;text-wrap:pretty}
 .reader-fold .reader-paragraph>.ls-passage{display:block}
 .reader-fold .reader-paragraph>.ls-passage+.ls-passage{margin-block-start:.8em}
 html[data-page-family] main.reader-main .reader-fold .chapter-heading{line-height:1.26;letter-spacing:-.01em;text-wrap:balance}
@@ -241,3 +241,5 @@ html body .ls-diagram-controls button:last-child{margin-inline-start:auto;paddin
  .ls-grid :is(.reader-paragraph,.ls-concept,.ls-acs-case,.lesson-more h3,.ls-exercise-trigger,.atlas-chapter-practice>summary,.atlas-chapter-practice h3){scroll-margin-top:96px}
  .ls-grid>.ls-outline button{overflow-wrap:anywhere}
 }
+
+html[data-page-family]:not([data-text]) body main.reader-main .reader-fold .reader-paragraph{font-size:17px!important}

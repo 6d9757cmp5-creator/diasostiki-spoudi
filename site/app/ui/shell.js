@@ -220,13 +220,27 @@ export function shell(current,opts={}){
 
  // Phone drawer
  const menu=top.querySelector('.b-menu'),phone=matchMedia('(max-width:720px)');
- const setOpen=open=>{document.documentElement.classList.toggle('b-open',open);menu.setAttribute('aria-expanded',String(open));menu.innerHTML=svg(open?'close':'menu');menu.setAttribute('aria-label',open?'Κλείσιμο μενού':'Άνοιγμα μενού');side.inert=phone.matches&&!open;if(open)side.querySelector('a')?.focus()};
- menu.addEventListener('click',()=>setOpen(!document.documentElement.classList.contains('b-open')));
+ const tablet=matchMedia('(720px < width < 1200px)');
+ const html=document.documentElement;
+ const setOpen=open=>{
+  html.classList.toggle('b-open',phone.matches&&open);
+  html.classList.toggle('b-side-hidden',tablet.matches&&!open);
+  menu.setAttribute('aria-expanded',String(open));
+  menu.innerHTML=svg(open&&phone.matches?'close':'menu');
+  const label=tablet.matches?(open?'Απόκρυψη πλαϊνού μενού':'Εμφάνιση πλαϊνού μενού'):(open?'Κλείσιμο μενού':'Άνοιγμα μενού');
+  menu.setAttribute('aria-label',label);
+  menu.title=label;
+  side.inert=(phone.matches||tablet.matches)&&!open;
+  if(phone.matches&&open)side.querySelector('a')?.focus();
+ };
+ menu.addEventListener('click',()=>setOpen(menu.getAttribute('aria-expanded')!=='true'));
  backdrop.addEventListener('click',()=>{setOpen(false);menu.focus()});
- side.addEventListener('click',e=>{if(e.target.closest('a'))setOpen(false)});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.documentElement.classList.contains('b-open')){setOpen(false);menu.focus()}});
- const sync=()=>{if(!phone.matches)setOpen(false);side.inert=phone.matches&&!document.documentElement.classList.contains('b-open')};
- phone.addEventListener('change',sync);sync();
+ side.addEventListener('click',e=>{if(phone.matches&&e.target.closest('a'))setOpen(false)});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&html.classList.contains('b-open')){setOpen(false);menu.focus()}});
+ const sync=()=>setOpen(tablet.matches);
+ phone.addEventListener('change',sync);
+ tablet.addEventListener('change',sync);
+ sync();
 
  // Theme
  const tbtn=top.querySelector('[data-theme-toggle]');
@@ -249,8 +263,10 @@ export function shell(current,opts={}){
  const panel=document.createElement('div');panel.className='b-aa-panel';panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Μέγεθος κειμένου και εμφάνιση');
  const readText=()=>{try{return JSON.parse(store.get('ekab.text.v1')||'{}')||{}}catch{return {}}};
  const group=(title,key,opts)=>`<div class="b-aa-group" role="group" aria-label="${title}"><span>${title}</span>${opts.map(([v,l])=>`<button type="button" data-aa="${key}" data-v="${v}" aria-pressed="false">${l}</button>`).join('')}</div>`;
- panel.innerHTML=group('Κείμενο','size',[['m','Κανονικό'],['l','Μεγάλο'],['xl','Πολύ μεγάλο']])+group('Εμφάνιση','theme',[['auto','Αυτόματα'],['light','Φωτεινή'],['dark','Σκούρα']])+group('Κίνηση','motion',[['auto','Αυτόματα'],['lite','Ελαφριά'],['full','Πλήρης']]);
- const paintAa=()=>{const t=readText(),th=store.get('ekab.theme.v1'),mo=store.get('ekab.motion.v1');panel.querySelectorAll('[data-aa]').forEach(b=>{const on=b.dataset.aa==='motion'?(b.dataset.v==='auto'?mo!=='lite'&&mo!=='full':mo===b.dataset.v):b.dataset.aa==='size'?(b.dataset.v==='m'?!(t.size==='l'||t.size==='xl'):t.size===b.dataset.v):(b.dataset.v==='auto'?th!=='light'&&th!=='dark':th===b.dataset.v);b.setAttribute('aria-pressed',String(on))})};
+ const reading=/^saek-course-\d\d\.html$/.test(relPath());
+ const sizes=reading?[['m','16 px'],['l','17 px'],['xl','20 px']]:[['m','Κανονικό'],['l','Μεγάλο'],['xl','Πολύ μεγάλο']];
+ panel.innerHTML=group('Κείμενο','size',sizes)+group('Εμφάνιση','theme',[['auto','Αυτόματα'],['light','Φωτεινή'],['dark','Σκούρα']])+group('Κίνηση','motion',[['auto','Αυτόματα'],['lite','Ελαφριά'],['full','Πλήρης']]);
+ const paintAa=()=>{const t=readText(),th=store.get('ekab.theme.v1'),mo=store.get('ekab.motion.v1');panel.querySelectorAll('[data-aa]').forEach(b=>{const on=b.dataset.aa==='motion'?(b.dataset.v==='auto'?mo!=='lite'&&mo!=='full':mo===b.dataset.v):b.dataset.aa==='size'?(b.dataset.v===(['m','l','xl'].includes(t.size)?t.size:(reading?'l':'m'))):(b.dataset.v==='auto'?th!=='light'&&th!=='dark':th===b.dataset.v);b.setAttribute('aria-pressed',String(on))})};
  panel.addEventListener('click',e=>{const b=e.target.closest('[data-aa]');if(!b)return;
   if(b.dataset.aa==='size'){const t=readText();t.size=b.dataset.v;store.set('ekab.text.v1',JSON.stringify(t));applyText(t)}
   else if(b.dataset.aa==='motion'){setMotion(b.dataset.v);paintAa()}

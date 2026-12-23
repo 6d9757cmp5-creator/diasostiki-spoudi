@@ -23,3 +23,19 @@ a.b-btn[aria-disabled=true]{opacity:.5}
 .as-item{display:grid;gap:6px}
 .as-diff{font-size:13px;font-weight:600;color:var(--ink)}
 .as-source{font-size:14px;color:var(--link);min-height:44px;display:inline-flex;align-items:center}
+
+.as-bar button:disabled,.as-warning:empty,.as-root [hidden],.as-state:empty,.as-paper{display:none}
+.as-warning{color:var(--ink);border-inline-start:4px solid var(--ink);padding:10px}
+.as-stage,.as-item,.as-card,.as-sugg,.as-field{min-width:0;overflow-wrap:anywhere;grid-template-columns:minmax(0,1fr)}
+.as-stage .b-btn,.as-root>button{max-width:100%;height:auto;white-space:normal;min-height:44px}
+@media print{
+  @page{size:A4;margin:20mm}
+  html:has(.as-paper),body:has(.as-paper){display:block!important;background:white!important;margin:0!important;padding:0!important;height:auto!important;overflow:visible!important}
+  body:has(.as-paper)>:not(.as-paper){display:none!important}
+  .as-paper{display:block;color:#182a36;font:12pt/1.55 Georgia,serif;overflow-wrap:anywhere}
+  .as-paper small,.as-paper h1,.as-paper h2{color:#143750;font-family:Arial,sans-serif;break-after:avoid}
+  .as-paper small{font-size:10pt}
+  .as-paper h1{font-size:21pt;line-height:1.2;border-bottom:1pt solid #147570;padding-bottom:12pt;margin:12pt 0}
+  .as-paper h2{font-size:14pt;margin:16pt 0 4pt}
+  .as-paper p{white-space:pre-wrap;orphans:3;widows:3;margin:0}
+}

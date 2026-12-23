@@ -402,6 +402,8 @@ export async function bootEnimerosi() {
       for (const item of linked.links || []) chapterLinks.set(item.post, item);
     } catch { /* optional */ }
     render();
+    root.newsIds = posts.map(post => post.id);
+    root.dispatchEvent(new Event('ekab:feed-ready'));
     if (requested && chapterLinks.has(requested) && location.hash === '#enimerosi') {
       list.querySelector(`[data-post="${CSS.escape(requested)}"] .enimerosi-summary`)?.click();
     }

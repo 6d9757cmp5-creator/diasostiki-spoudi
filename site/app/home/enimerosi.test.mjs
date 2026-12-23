@@ -272,3 +272,13 @@ test('R4-41: the home preview hides hiring and pay news but the feed itself keep
   assert.deepEqual(forHome(posts).map(p => p.id), ['b', 'c']);
   assert.equal(posts.length, 3);
 });
+
+test('R4-47: a new ID is unread even on the same day. Reordering is harmless', async () => {
+  const { hasUnread } = await import('../ui/news-dot.mjs');
+  const stored = JSON.stringify(['a', 'b']);
+  assert.equal(hasUnread(['b', 'a'], stored), false);
+  assert.equal(hasUnread(['a'], stored), false);
+  assert.equal(hasUnread(['b', 'c'], stored), true);
+  assert.equal(hasUnread(['a'], 'corrupt'), true);
+  assert.equal(hasUnread(['a'], '{}'), true);
+});

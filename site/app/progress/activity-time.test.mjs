@@ -248,7 +248,7 @@ test('tool exercise time needs a visible active task and stops at feedback',()=>
   assert.equal(c.seconds(),0);
   let verdict=null;
   const exercise={isConnected:true,getBoundingClientRect:()=>({width:200,top:10,bottom:400}),
-    querySelector:sel=>sel.startsWith('.sl-verdict')?verdict:{}};
+    querySelectorAll:()=>verdict?[verdict]:[],querySelector:()=>({})};
   const target={closest:sel=>sel.startsWith('.sl-ex')?exercise:null};
   c.events.focusin({target,type:'focusin'});
   c.advance(5000);
@@ -256,6 +256,9 @@ test('tool exercise time needs a visible active task and stops at feedback',()=>
   verdict={}; c.advance(5000);
   assert.equal(c.seconds(),5);
   c.events.input({target,type:'input'});c.advance(5000);
+  assert.equal(c.seconds(),10);
+  exercise.querySelectorAll=()=>[verdict,{}];
+  c.advance(5000);
   assert.equal(c.seconds(),10);
   exercise.isConnected=false;c.advance(5000);
   assert.equal(c.seconds(),10);

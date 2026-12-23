@@ -106,28 +106,28 @@ function standardScope(){
  return ['gs','study'];
 }
 const practicePage=/^mentor-(airway|equipment|auscultation|handover|ecg|vitals)\.html$/.test(page);
-let exercise=null,priorVerdict=null;
-const verdict='.sl-verdict,.hl-verdict';
+let exercise=null,previousResults=new Set();
+const verdict='.sl-verdict,.hl-verdict,.vs-task-status:not([hidden])';
 function trackExercise(event){
  const target=event.target;
  if(!target.closest||target.closest('.lab-report,dialog'))return;
- const root=target.closest('.sl-ex,#hl-exercise,#vs-choices,#ecg-practice-choices');
+ const root=target.closest('.sl-ex,#hl-exercise,#vs-interaction .vs-task,#vs-choices,#ecg-practice-choices');
  if(target.closest('#ecg-practice-next'))exercise=document.getElementById('ecg-practice-choices');
  else if(target.closest('#vs-next-question'))exercise=document.getElementById('vs-choices');
  else exercise=root;
- if(!exercise){priorVerdict=null;return}
+ if(!exercise){previousResults.clear();return}
+ if(target.closest('.vs-task button,.sl-check,.hl-check'))previousResults.clear();
  // A reattempt starts with an edit, not by reading the previous feedback.
- if(event.type==='input'||target.closest('.hl-move,.sl-move'))priorVerdict=exercise.querySelector(verdict);
+ if(event.type==='input'||target.closest('.hl-move,.sl-move'))previousResults=new Set(exercise.querySelectorAll(verdict));
 }
 if(practicePage){
- for(const type of ['focusin','pointerdown','input'])document.addEventListener(type,trackExercise,true);
+ for(const type of ['focusin','pointerdown','input','click'])document.addEventListener(type,trackExercise,true);
 }
 function exerciseScope(){
  if(!exercise?.isConnected||document.querySelector('dialog[open],.ekab-image-viewer:not([hidden]),.ekab-term-pop:not([hidden])'))return null;
  const rect=exercise.getBoundingClientRect();
  if(!rect.width||rect.bottom<=0||rect.top>=window.innerHeight)return null;
- const result=exercise.querySelector(verdict);
- if(result&&result!==priorVerdict)return null;
+ for(const result of exercise.querySelectorAll(verdict))if(!previousResults.has(result))return null;
  if(!exercise.querySelector('button:enabled:not(.lab-report),input:enabled,select:enabled,textarea:enabled'))return null;
  return ['labs','exam'];
 }

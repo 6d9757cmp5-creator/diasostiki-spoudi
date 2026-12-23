@@ -57,3 +57,15 @@ test('bad responses are rejected before replacing a stored index',()=>{
  assert.equal(api.validSource([],4),false);
  assert.equal(api.validSource({items:[null]},5),false);
 });
+test('example matches select the corresponding text without changing later searches',()=>{
+ const select=vm.runInNewContext(source.slice(source.indexOf('function exampleResult('),source.indexOf('function find(query,data)'))+'exampleResult',{alternatives:w=>[w]});
+ const item=Object.freeze({href:'saek-course-13.html?review=example#lesson-5',preview:'first',searchText:'second'});
+ const fields={t:'card',prev:'gate behind',body:'blue gate'};
+ const lookup=q=>select(item,q,q.split(' '),fields);
+ assert.equal(lookup('blue gate').preview,'second');
+ assert.equal(lookup('blue').href,'saek-course-13.html?review=example-2#lesson-5');
+ assert.equal(lookup('behind').href,'saek-course-13.html?review=example-1#lesson-5');
+ assert.equal(lookup('behind').preview,'first');
+ assert.equal(lookup('card'),item);
+ assert.equal(lookup('course'),item);
+});

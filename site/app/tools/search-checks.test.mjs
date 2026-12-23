@@ -23,7 +23,7 @@ test('the four public indexes follow the current order of each lesson’s self-c
    const section=files.get(file).split('id="'+lesson+'"')[1]?.split('id="lesson-')[0];
    assert.ok(section,item.href);
    const titles=Array.from(section.matchAll(/<details[^>]*ls-check[^>]*>\s*<summary[^>]*>(.*?)<\/summary>/gs),m=>promptText(m[1]));
-   const example=section.match(/<h3 data-study-example>(.*?)<\/h3><p>(.*?)<\/p><p>(.*?)<\/p>/s);
+   const example=section.match(/<h3 data-study-example>(.*?)<\/h3><p data-example-part="1">(.*?)<\/p><p data-example-part="2">(.*?)<\/p>/s);
    assert.deepEqual(item.example,example?.slice(1).map(promptText),item.href);
    assert.equal(titles.length,6,item.href);
    assert.deepEqual(item.checks,titles,item.href);

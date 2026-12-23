@@ -297,10 +297,10 @@ function resumeChecks(lesson,saved,reopen){
 function openReviewPoint(){
  const url=new URL(location.href);
  const review=url.searchParams.get('review');
- if(!/^(answer|example|check-[1-6])$/.test(review)||!/^#lesson-\d+$/.test(url.hash))return;
+ if(!/^(answer|example(?:-[12])?|check-[1-6])$/.test(review)||!/^#lesson-\d+$/.test(url.hash))return;
  const lesson=document.getElementById(url.hash.slice(1));
  const fromSearch=review!=='answer';
- const example=review==='example';
+ const example=review.startsWith('example');
  const reference=example?lesson?.querySelector('.lesson-more [data-study-example]'):fromSearch
   ?lesson?.querySelectorAll('.knowledge-check .ls-acs-quiz .ls-check > summary')[Number(review.slice(-1))-1]
   :lesson?.querySelector('.knowledge-check .check-answer');
@@ -320,7 +320,9 @@ function openReviewPoint(){
   showAside(body,'exercise');
  }
  const question=exercise?.querySelector('.check-question');
- const target=fromSearch?reference:question||reference;
+ const paragraph=example&&review!=='example'
+  ?lesson.querySelector('[data-example-part="'+review.slice(-1)+'"]'):null;
+ const target=paragraph?.matches('p')?paragraph:fromSearch?reference:question||reference;
  if(example||!fromSearch)target.tabIndex=-1;
  target.focus({preventScroll:true});
  const controller=new AbortController();
@@ -335,8 +337,12 @@ function openReviewPoint(){
  }
  const align=()=>{
   if(controller.signal.aborted||!lesson.open||!target.isConnected)return;
-  const rect=reference.getBoundingClientRect();
-  if(rect.top<85||rect.bottom>innerHeight-100)reference.scrollIntoView({block:'center',behavior:'instant'});
+  const anchor=example?target:reference;
+  const rect=anchor.getBoundingClientRect();
+  if(rect.top<85||rect.bottom>innerHeight-100){
+   if(example&&rect.height>innerHeight-200)scrollBy({top:rect.top-100,behavior:'instant'});
+   else anchor.scrollIntoView({block:'center',behavior:'instant'});
+  }
  };
  align();
  // Layout changes while the reading grid and original images load.

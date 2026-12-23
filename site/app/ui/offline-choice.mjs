@@ -16,8 +16,12 @@ const set = (k, v) => { try { localStorage.setItem(k, v); } catch { /* storage m
 const supported = () => 'serviceWorker' in navigator && 'caches' in globalThis && globalThis.isSecureContext;
 
 async function worker() {
-  const reg = await navigator.serviceWorker.ready;
-  return reg.active;
+  let timer;
+  try {
+    const limit = new Promise(resolve => { timer = setTimeout(() => resolve(null), 8000); });
+    const registration = await Promise.race([navigator.serviceWorker.ready, limit]);
+    return registration?.active;
+  } finally { clearTimeout(timer); }
 }
 
 // Ask the worker how many files of the offline list are already on the device.
@@ -26,9 +30,13 @@ export async function offlineStatus() {
   if (!sw) return { have: 0, total: 0 };
   return new Promise((resolve) => {
     const ch = new MessageChannel();
-    ch.port1.onmessage = (e) => resolve(e.data || { have: 0, total: 0 });
+    const timer = setTimeout(() => { ch.port1.close(); resolve({ have: 0, total: 0 }); }, 6000);
+    ch.port1.onmessage = (e) => {
+      clearTimeout(timer);
+      ch.port1.close();
+      resolve(e.data || { have: 0, total: 0 });
+    };
     sw.postMessage({ type: 'EKAB_OFFLINE_STATUS' }, [ch.port2]);
-    setTimeout(() => resolve({ have: 0, total: 0 }), 4000);
   });
 }
 
@@ -53,11 +61,30 @@ export async function downloadAll(onProgress) {
   if (!sw) throw new Error('no worker');
   return new Promise((resolve, reject) => {
     const ch = new MessageChannel();
-    ch.port1.onmessage = (e) => {
+    let timer;
+    function close() { clearTimeout(timer); ch.port1.close(); }
+    function fail() { close(); reject(new Error('download incomplete')); }
+    function waitForUpdate() {
+      clearTimeout(timer);
+      timer = setTimeout(fail, 90000);
+    }
+    waitForUpdate();
+    ch.port1.onmessage = async (e) => {
       const d = e.data || {};
-      if (d.type === 'progress') onProgress?.(Math.round((d.done / Math.max(1, d.total)) * 100));
-      if (d.type === 'done') { set(KEY, 'all'); resolve(d); }
-      if (d.type === 'error') reject(new Error('download failed'));
+      if (d.type === 'progress') {
+        waitForUpdate();
+        onProgress?.(Math.min(99, Math.round(d.done / Math.max(1, d.total) * 100)));
+      } else if (d.type === 'done') {
+        close();
+        // An older worker can still be active while the page is updating.
+        try {
+          const check = await offlineStatus();
+          if (!check.total || check.have !== check.total) return fail();
+          set(KEY, 'all');
+          onProgress?.(100);
+          resolve(check);
+        } catch { fail(); }
+      } else if (d.type === 'error') fail();
     };
     sw.postMessage({ type: 'EKAB_DOWNLOAD_ALL' }, [ch.port2]);
   });
@@ -83,13 +110,14 @@ export async function watchOffline() {
   const go = el('button', { type: 'button', className: 'go' });
   startButtonLabel(go);
   const no = el('button', { type: 'button', className: 'no', textContent: 'Όχι τώρα' });
-  no.addEventListener('click', () => { set(KEY, 'no'); note.remove(); });
+  no.onclick = () => { set(KEY, 'no'); note.remove(); };
   go.addEventListener('click', async () => {
     go.disabled = true; no.disabled = true; startButtonLabel(go, 0);
     try {
       await downloadAll((p) => startButtonLabel(go, p));
       msg.textContent = 'Έτοιμο. Η ύλη είναι πλέον και στη συσκευή σου.';
       go.remove(); no.textContent = 'Εντάξει'; no.disabled = false;
+      no.onclick = () => note.remove();
     } catch {
       msg.textContent = 'Το κατέβασμα δεν ολοκληρώθηκε. Δοκίμασε ξανά από το «Αα» → «Χωρίς ίντερνετ».';
       go.remove(); no.textContent = 'Εντάξει'; no.disabled = false;
@@ -114,8 +142,13 @@ export function mountOfflineRow(panel) {
   };
   btn.addEventListener('click', async () => {
     btn.disabled = true; startButtonLabel(btn, 0);
-    try { await downloadAll((p) => startButtonLabel(btn, p)); } catch { info.textContent = 'Το κατέβασμα δεν ολοκληρώθηκε. Δοκίμασε ξανά.'; }
-    btn.disabled = false; btn.textContent = 'Κατέβασμα ύλης'; refresh().catch(() => {});
+    try {
+      await downloadAll((p) => startButtonLabel(btn, p));
+      btn.hidden = true;
+      info.textContent = 'Η ύλη είναι στη συσκευή σου.';
+    } catch {
+      info.textContent = 'Το κατέβασμα δεν ολοκληρώθηκε. Δοκίμασε ξανά για τα αρχεία που λείπουν.';
+    } finally { btn.disabled = false; btn.textContent = 'Κατέβασμα ύλης'; }
   });
   refresh().catch(() => {});
 }

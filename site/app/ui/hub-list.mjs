@@ -3,8 +3,22 @@
  * mountHub(root, {label, placeholder, kinds, items, emptyText}) builds search, chips, count and one row per item.
  * Nothing is removed from where it lives today; the rows are doors to the existing pages.
  */
-const fold = (t) => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const fold = (t) => String(t).toLowerCase().replaceAll('ς','σ').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+
+export function hubMatches(items, details, kind, query) {
+  const needle=fold(query.trim());
+  const terms=needle.split(/\s+/u);
+  const pool=needle||kind ? items.concat(details) : items;
+  return pool.filter(item => {
+    if (kind && item.kind !== kind) return false;
+    // A selected category lists chapters and references, never hundreds of pages without a search.
+    if (item.matches) return !!needle && item.matches(needle);
+    if (!needle) return true;
+    const text=fold([item.name,item.note,item.kind,item.caption].join(' '));
+    return terms.every(term=>text.includes(term));
+  });
+}
 
 export function mountHub(root, { label, placeholder, kinds, items, loadDetails, emptyText = 'Δεν βρέθηκε τίποτα. Δοκίμασε άλλη λέξη ή διάλεξε «Όλα».' }) {
   const input = el('input', { type: 'search', placeholder, autocomplete: 'off' });
@@ -18,7 +32,7 @@ export function mountHub(root, { label, placeholder, kinds, items, loadDetails, 
   const chip = (text, value) => {
     const b = el('button', { type: 'button', textContent: text });
     b.dataset.kind = value; b.setAttribute('aria-pressed', String(value === kind));
-    b.addEventListener('click', () => { kind = value; for (const x of chips.children) x.setAttribute('aria-pressed', String(x.dataset.kind === kind)); paint(); });
+    b.addEventListener('click', () => { kind = value; for (const x of chips.children) x.setAttribute('aria-pressed', String(x.dataset.kind === kind)); refresh(); });
     return b;
   };
   chips.append(chip('Όλα', ''), ...kinds.map((k) => chip(k, k)));
@@ -40,9 +54,7 @@ export function mountHub(root, { label, placeholder, kinds, items, loadDetails, 
 
   function paint(limit=20) {
     const needle = fold(input.value.trim());
-    const pool = needle ? items.concat(details) : items;
-    const matches = pool.filter(i => (!kind || i.kind === kind) &&
-      (!needle || (i.matches ? i.matches(needle) : fold([i.name,i.note,i.kind,i.caption].join(' ')).includes(needle))));
+    const matches = hubMatches(items,details,kind,input.value);
     const unique = new Map();
     for (const item of matches) {
       if (!unique.has(item.href)) unique.set(item.href,item);
@@ -57,12 +69,14 @@ export function mountHub(root, { label, placeholder, kinds, items, loadDetails, 
       list.children[limit]?.focus();
     };
     const status = hits.length ? `${hits.length} ${hits.length===1?'αποτέλεσμα':'αποτελέσματα'}` : emptyText;
-    count.textContent = needle && loading ? 'Αναζήτηση στο υλικό…' : status +
-      (needle && partial ? ' Δεν φορτώθηκε όλο το υλικό. Δοκίμασε ανανέωση.' : '');
+    count.textContent = (needle || kind) && loading ? 'Αναζήτηση στο υλικό…' : status +
+      ((needle || kind) && partial ? ' Δεν φορτώθηκε όλο το υλικό. Δοκίμασε ανανέωση.' : '');
 
   }
-  input.addEventListener('input', () => paint());
-  if (loadDetails) input.addEventListener('input', async () => {
+  let requested=false;
+  async function refresh() {
+    if (!loadDetails || requested || !(input.value.trim() || kind)) { paint(); return; }
+    requested=true;
     loading=true;
     paint();
     try {
@@ -71,6 +85,7 @@ export function mountHub(root, { label, placeholder, kinds, items, loadDetails, 
       partial=result.partial;
     } catch { partial=true; }
     finally { loading=false; paint(); }
-  }, {once:true});
+  }
+  input.addEventListener('input',refresh);
   paint();
 }

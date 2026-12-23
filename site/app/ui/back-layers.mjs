@@ -8,6 +8,8 @@ const LAYERS = [
   { open: () => 'showPopover' in HTMLElement.prototype && document.querySelector('.ls-touch-actions:popover-open'), close: (p) => p.hidePopover() },
   // The lesson exercise already pushes its own entry. Only track the layers above it.
   { open: () => [...document.querySelectorAll('dialog[open]:not(.ls-exercise-dialog)')].pop(), close: (d) => d.close() },
+  // Back acts like Escape. Minimise without ending a live receiving session.
+  { open: () => document.querySelector('#channelHub:not([hidden])'), close: click('#channelHubMinimize') },
   // The full news route already has its own #enimerosi history entry. Pushing a
   // second one makes Close/Back return to the same hash and reopen the feed.
   { open: () => document.querySelector('.b-aa[aria-expanded="true"]'), close: click('.b-aa[aria-expanded="true"]') },

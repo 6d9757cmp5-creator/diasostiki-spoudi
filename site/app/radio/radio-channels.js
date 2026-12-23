@@ -10,7 +10,7 @@
   const panel = $("radioPanel");
   const launch = $("radioLaunch");
   const badge = $("radioBadge");
-  const frame = $("voxalFrame");
+  let frame = $("voxalFrame");
   const VOXAL = "https://web.voxal.app";
   const apiBase = typeof window.EKAB_RADIO_CONFIG?.apiBase === "string"
     ? window.EKAB_RADIO_CONFIG.apiBase.replace(/\/$/, "") : "";
@@ -214,6 +214,15 @@
     if (channel === selected) $("channelCurrentCount").textContent = audioPaused ? "Εκτός σύνδεσης" :
       value === null ? "Πληρότητα άγνωστη" : value + " μέσα";
   };
+  // Navigating a mounted iframe adds a history entry to the parent page.
+  // Mount a fresh frame so Back only has to dismiss the radio once.
+  const replaceVoiceFrame = (src) => {
+    const next = frame.cloneNode(false);
+    if (src) next.src = src;
+    else next.removeAttribute("src");
+    frame.replaceWith(next);
+    frame = next;
+  };
   const ensureFrame = () => {
     if (frame.getAttribute("src") && frame.getAttribute("src") !== "about:blank") return;
     const url = new URL(VOXAL);
@@ -223,7 +232,7 @@
     url.searchParams.set("parentOrigin", location.origin);
     // Voxal accepts ?name= during bootstrap; voice and our chat share one alias.
     url.searchParams.set("name", pseudonym);
-    frame.src = url.toString();
+    replaceVoiceFrame(url.toString());
     status("Φόρτωση της σύνδεσης ήχου…");
   };
   const send = (message) => {
@@ -340,7 +349,7 @@
     switching = null;
     frameReady = false;
     pending = null;
-    frame.src = "about:blank";
+    if (frame.hasAttribute("src")) replaceVoiceFrame(null);
     $("channelVoiceSetup").open = false;
   };
   const select = (channel) => {
@@ -541,7 +550,7 @@
 
   window.addEventListener("message", async (event) => {
     if (event.origin !== VOXAL || event.source !== frame.contentWindow || event.data?.source !== "voxal") return;
-    if (audioPaused || frame.getAttribute("src") === "about:blank") return;
+    if (audioPaused || !frame.hasAttribute("src") || frame.getAttribute("src") === "about:blank") return;
     const data = event.data;
     switch (data.type) {
       case "ready":

@@ -19,7 +19,7 @@ permalink: /ergasia.html
  </div>
 </main>
 <script type="module">
-import {shell} from './shell.js?v=20261223-11';
+import {shell} from './shell.js?v=20261223-13';
 shell();
 import('./app/exams/assignment.mjs?v=4').then(m=>m.mountAssignment(document.getElementById('asRoot'),'content/assignments/topics.json')).catch(()=>{document.getElementById('asRoot').textContent='Ο οδηγός δεν φορτώθηκε. Έλεγξε τη σύνδεση και ανανέωσε τη σελίδα.'});
 </script>

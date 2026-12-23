@@ -48,7 +48,21 @@ function assessmentScope(){
  const subject=panel.dataset.subject;
  return subject==='saek'||subject==='eoppep'?[subject,'exam']:null;
 }
+function courseScope(){
+ // A phone opens the exercise in a modal. On desktop an expanded
+ // self-check may remain below the reading position for a long time.
+ const dialog=document.querySelector('dialog.ls-exercise-dialog[open]');
+ if(dialog)return ['saek','study','review'];
+ const check=document.activeElement?.closest?.('details.knowledge-check[open],details.atlas-chapter-practice[open]');
+ if(check&&check.getClientRects().length){
+  const box=check.getBoundingClientRect();
+  if(box.bottom>0&&box.top<window.innerHeight)return ['saek','study','review'];
+ }
+ return ['saek','study'];
+}
 function locationScope(){
+ const radio=document.getElementById('channelHub');
+ if(radio&&!radio.hidden)return null;
  if(page==='pentalepto.html'||page==='placement.html')return assessmentScope();
  const review=document.getElementById('atlas-recall-window');
  if(!review || review.hidden)reviewing=false;
@@ -58,7 +72,7 @@ function locationScope(){
   if(root?.querySelector('.cs-choices'))return [root.dataset.subject,'exam','case'];
   return null;
  }
- if(/^saek-course-(0[1-9]|1\d|20)\.html$/.test(page))return ['saek','study'];
+ if(/^saek-course-(0[1-9]|1\d|20)\.html$/.test(page))return courseScope();
  if(page==='saek-exams.html'){
   const live=document.getElementById('examLive');
   return live&&!live.hidden?['saek','exam']:null;

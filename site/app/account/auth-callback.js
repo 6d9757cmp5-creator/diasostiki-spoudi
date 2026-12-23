@@ -1,4 +1,4 @@
-import { afterLogin } from './app/account/certificate-return.mjs';
+import { afterLogin } from './app/account/certificate-return.mjs?v=2';
 import { client } from './appwrite-client.js?app=27.1.65';
 import { Account } from './vendor/appwrite-29.1.0/account.js';
 import { finishOAuthReturn } from './app/account/oauth-return.js';

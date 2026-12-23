@@ -1,6 +1,6 @@
 import { completed } from '../../services/study-plan/agenda.mjs';
 import { examItems, SAEK_COURSES } from '../../services/study-plan/plan.mjs';
-import { rememberCertificate } from '../account/certificate-return.mjs';
+import { accountButton, checkSession, rememberStudyPage } from '../account/study-access.mjs';
 import { fullSheet } from '../../tools/exam-sim/history.mjs?v=4';
 import { FORMATS } from '../../tools/exam-sim/core.mjs';
 /**
@@ -169,24 +169,6 @@ function displayRecord(k,title,name,simulation,log,sample) {
   return {t,date};
 }
 
-async function checkSession() {
-  let timer;
-  try {
-    const load = async () => {
-      const {client} = await import('../../appwrite-client.js');
-      const {Account} = await import('../../vendor/appwrite-29.1.0/account.js');
-      const user = await new Account(client).get();
-      return Boolean(user?.$id);
-    };
-    return await Promise.race([load(), new Promise((_,reject) => {
-      timer = setTimeout(() => reject(new Error('timeout')), 9000);
-    })]);
-  } catch (error) {
-    if (error?.code === 401) return false;
-    throw error;
-  } finally { clearTimeout(timer); }
-}
-
 function issueButton(section, startPrint) {
   const btn = el('button', 'b-btn', 'Αποθήκευση ως PDF');
   btn.type = 'button';
@@ -195,21 +177,7 @@ function issueButton(section, startPrint) {
   const login = el('button','b-btn','Σύνδεση για έκδοση');
   login.type = 'button';
   login.hidden = true;
-  login.dataset.accountOpen = '';
-  login.addEventListener('click',async event => {
-    if (document.getElementById('accountDialog')) return;
-    event.stopPropagation();
-    login.disabled = true;
-    try {
-      const account = await import('../../account-ui.js?app=reset-all-27.1.325');
-      account.initAccountUI();
-      if (!document.getElementById('accountDialog')) throw new Error('dialog');
-      login.disabled = false;
-      if (login.isConnected) login.click();
-    } catch {
-      status.textContent = 'Δεν άνοιξε η σύνδεση. Ανανέωσε τη σελίδα και δοκίμασε ξανά.';
-    } finally { login.disabled = false; }
-  });
+  accountButton(login,status);
   btn.addEventListener('click',async () => {
     btn.disabled = true;
     login.hidden = true;
@@ -232,10 +200,7 @@ function issueButton(section, startPrint) {
 }
 
 export async function mountCertificates(root, dataUrl) {
-  document.addEventListener('click', event => {
-    const button = event.target.closest?.('#accountDialog [data-google-login], #accountDialog [data-telegram-login]');
-    if (button && !button.disabled) rememberCertificate(button.hasAttribute('data-google-login') ? 'google' : 'telegram');
-  },true);
+  rememberStudyPage('certificate');
   const data = await fetch(dataUrl).then(r => r.ok ? r.json() : null).catch(() => null);
   const levels = Array.isArray(data?.levels) ? data.levels : [];
   if (!levels.length) root.append(el('p','ct-note','Δεν φορτώθηκε το Διεθνές πρότυπο. Ανανέωσε τη σελίδα για να δεις και αυτές τις βεβαιώσεις.'));

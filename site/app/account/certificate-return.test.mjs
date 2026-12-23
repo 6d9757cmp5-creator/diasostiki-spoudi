@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { afterLogin, rememberCertificate } from './certificate-return.mjs';
+import { afterLogin, rememberStudyLogin } from './certificate-return.mjs';
 
 test('certificate return is short-lived, fixed, provider specific and single use', () => {
  let value;
@@ -11,11 +11,15 @@ test('certificate return is short-lived, fixed, provider specific and single use
  try {
   const home='./index.html?login=success';
   for (const kind of ['google','telegram']) {
-   rememberCertificate(kind);
+   rememberStudyLogin(kind);
    assert.equal(afterLogin(kind),'./certificate.html?login=success');
    assert.equal(afterLogin(kind),home);
   }
-  rememberCertificate('telegram');
+  rememberStudyLogin('google','assignment');
+  assert.equal(afterLogin('google'),'./ergasia.html?login=success');
+  rememberStudyLogin('google','https://example.invalid');
+  assert.equal(afterLogin('google'),home);
+  rememberStudyLogin('telegram');
   assert.equal(afterLogin('google'),home);
   value='google:'+(Date.now()-620000);
   assert.equal(afterLogin('google'),home);

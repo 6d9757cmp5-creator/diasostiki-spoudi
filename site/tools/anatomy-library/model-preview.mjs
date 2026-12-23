@@ -24,6 +24,7 @@ const quality=choose3DQuality({deviceMemory:navigator.deviceMemory,hardwareConcu
  pixelRatio:window.devicePixelRatio||1,viewportWidth:window.innerWidth,
  reducedMotion:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches===true});
 $('quality-status').textContent='Αυτόματη απόδοση: '+quality.tier+' · έως '+quality.targetFps+' FPS · pixel ratio '+quality.pixelRatio.toFixed(2)+' · προτεινόμενος άτλας '+(quality.recommendedAtlas==='bp3d43'?'BodyParts3D 4.3':'BodyParts3D 4.0')+'.';
+let catalogState="loading";
 let assets=[],allAssets=[],registry=null,renderer,scene,camera,controls,mixer,live,raf=0,loader,draco,THREE,clock,loadVersion=0;
 const partSelect=$('source-part'),animationSelect=$('source-clip'),opacity=$('source-opacity');
 const meshInfo=$('source-mesh-info'),studyFilter=$('study-filter'),studyCard=$('source-education-summary'),previewCaption=$('source-preview-caption'),qualityNote=$('source-quality-note'),partControls=['part-isolate','part-show','view-reset','view-front','view-side','source-opacity'];
@@ -258,6 +259,7 @@ async function init3D(){
  loop();
 }
 button.addEventListener('click',async()=>{
+ if(catalogState==='failed'){await openLibrary();return}
  const item=assets[Number(select.value)];if(!item?.available||!item.path)return;
  const current=++loadVersion;
  if(item.bytes>quality.maxRecommendedBytes&&!confirm('Αυτό το 3D μοντέλο είναι '+(item.bytes/1048576).toFixed(1)+' MiB και μπορεί να επιβαρύνει τη συσκευή. Να φορτωθεί;'))return;
@@ -289,7 +291,7 @@ button.addEventListener('click',async()=>{
   showDetails(item);
   status('Φορτώθηκε '+item.label+' · περιστροφή / μεγέθυνση με αφή ή ποντίκι.');
   if(inUnifiedAnatomy&&window.innerWidth<=820)$('source-stage')?.scrollIntoView({behavior:'smooth',block:'start'});
- }catch(e){if(current===loadVersion)status('Αδυναμία φόρτωσης: '+String(e.message||e).slice(0,170),true)}
+ }catch{if(current===loadVersion)status('Το μοντέλο δεν άνοιξε. Πάτησε ξανά «Προβολή 3D» ή διάλεξε άλλη δομή.',true)}
  finally{if(current===loadVersion)button.disabled=false}
 });
 function refreshComposition(){
@@ -368,7 +370,7 @@ function showSelection(){
  $('source-license').textContent=selected?(selected.license+' · '+selected.status):'';
  showDetails(selected||{details:null});
  if(!selected)status('Δεν βρέθηκαν μοντέλα σε αυτή την κατηγορία. Δοκίμασε άλλη επιλογή.');
- else if(!selected.available)status('Υπάρχουν μόνο μεταδεδομένα: δεν υπάρχει εγκεκριμένο για λήψη αρχείο σε αυτό το μητρώο.');
+ else if(!selected.available)status('Υπάρχει περιγραφή για τη δομή, αλλά δεν διατίθεται τρισδιάστατη προβολή.');
  else status('Επιλεγμένο: '+selected.label+'. Πάτησε «Προβολή 3D».');
 }
 function invalidatePreview(){
@@ -378,14 +380,23 @@ function invalidatePreview(){
  if(qualityNote)qualityNote.textContent='';
 }
 select.addEventListener('change',()=>{invalidatePreview();showSelection()});
-$('source-query').addEventListener('input',()=>{invalidatePreview();renderChoices();showSelection()});
-studyFilter?.addEventListener('change',()=>{invalidatePreview();renderChoices();showSelection()});
+// A search while the catalog is in flight must not cancel the pending download.
+function filterModels(){
+ if(catalogState!=='ready')return;
+ invalidatePreview();renderChoices();showSelection();
+}
+$('source-query').addEventListener('input',filterModels);
+studyFilter?.addEventListener('change',filterModels);
 async function loadDataset(){
  const request=++loadVersion;
+ catalogState='loading';
+ button.textContent='Προβολή 3D';
+ select.disabled=true;
+ $('source-count').textContent='Φόρτωση μοντέλων…';
  assets=[];allAssets=[];button.disabled=true;select.replaceChildren();
  $('source-license').textContent='';$('source-details').replaceChildren();
  $('source-details').hidden=true;dispose();
- status('Ανάγνωση της μοναδικής κοινής βιβλιοθήκης 3D…');
+ status('Μπορείς να αναζητήσεις μια δομή όσο περιμένεις.');
  try{
   const data=await loadLibrary(root);
   if(request!==loadVersion)return;
@@ -409,7 +420,7 @@ async function loadDataset(){
   allAssets=next;
   if(!next.length)throw Error('Δεν υπάρχουν μοντέλα σε αυτή τη συλλογή');
   renderChoices();
-  status('Το κοινό μητρώο φορτώθηκε. Επίλεξε μοντέλο για έλεγχο και προεπισκόπηση.');
+  catalogState='ready';select.disabled=false;
   if(deepLinkModel){
    const index=assets.findIndex(a=>a.details?.accession===deepLinkModel||a.path===deepLinkModel||a.id===deepLinkModel);
    deepLinkModel=null;
@@ -419,7 +430,14 @@ async function loadDataset(){
     else status('Το μοντέλο καταγράφεται, αλλά δεν διατίθεται για λήψη.',true);
    }else status('Το ζητούμενο μοντέλο δεν είναι διαθέσιμο σε αυτή την προβολή.',true);
   }else showSelection();
- }catch(e){if(request===loadVersion)status('Το κοινό μητρώο δεν είναι διαθέσιμο: '+String(e.message||e),true)}
+ }catch{
+  if(request!==loadVersion)return;
+  catalogState='failed';
+  $('source-count').textContent='';
+  button.textContent='Δοκίμασε ξανά';
+  button.disabled=false;
+  status('Δεν φορτώθηκε η λίστα μοντέλων. Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.',true);
+ }
 }
 /** Opens the curated detail models of one structure selected in the whole-body atlas. */
 function applyExplore(request){
@@ -437,8 +455,12 @@ function applyExplore(request){
  showDetails({details:null});button.disabled=true;
  status('Για «'+request.greek+'» η λεπτομερής προβολή γίνεται στον πλήρη άτλαντα: πάτησε «Δες τη δομή από κοντά».');
 }
-window.addEventListener('atla:explore-structure',event=>{invalidatePreview();applyExplore(event.detail)});
+window.addEventListener('atla:explore-structure',event=>{if(catalogState==='ready'){invalidatePreview();applyExplore(event.detail)}});
 $('source-atlas-closeup')?.addEventListener('click',()=>window.dispatchEvent(new CustomEvent('atla:atlas-closeup')));
 dataset.addEventListener('change',loadDataset);
-void loadDataset().then(()=>{if(window.ATLA_EXPLORE_REQUEST)applyExplore(window.ATLA_EXPLORE_REQUEST)});
+async function openLibrary(){
+ await loadDataset();
+ if(catalogState==='ready'&&window.ATLA_EXPLORE_REQUEST)applyExplore(window.ATLA_EXPLORE_REQUEST);
+}
+void openLibrary();
 window.addEventListener('pagehide',()=>{dispose();cancelAnimationFrame(raf);controls?.dispose();draco?.dispose();renderer?.dispose();renderer=null});

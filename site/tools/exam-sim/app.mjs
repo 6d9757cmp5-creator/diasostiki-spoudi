@@ -45,6 +45,7 @@ function setup(){
 }
 function exam(){
  const s=state;
+ try{history.replaceState({...history.state,examStart:s.startedAt},'');}catch{/* Storage may be disabled. */}
  if(expire())return;
  root.innerHTML=`<div class="sim-top"><span id="simCount"></span><span class="sim-time" id="simTime" role="timer" aria-live="off"></span></div>
  <div class="sim-card sim-q"><p class="sim-qt" id="simQ"></p>
@@ -142,5 +143,5 @@ else{
  document.querySelector('#simTitle').textContent='Προσομοίωση εξέτασης '+F.label;
  document.title='Προσομοίωση εξέτασης '+F.label+' — Διασωστική Σπουδή';
  // A finished exam opens on its results; an exam in progress continues (its time keeps running).
- if(state?.done)result();else if(!expire()){if(state&&performance.getEntriesByType('navigation')[0]?.type==='reload')exam();else setup();}
+ if(state?.done)result();else if(!expire()){if(state&&(history.state?.examStart===state.startedAt||performance.getEntriesByType('navigation')[0]?.type==='reload'))exam();else setup();}
 }

@@ -33,6 +33,7 @@ function setup(){
 }
 function exam(){
  const s=state;
+ try{history.replaceState({...history.state,examStart:s.startedAt},'');}catch{/* Storage may be disabled. */}
  root.innerHTML=`<div class="sim-top"><span>Σενάριο ${esc(s.scenario.id.split('-').pop())}</span><span class="sim-time" id="simTime" role="timer" aria-live="off"></span></div>
  <div class="sim-card sim-q"><p class="sim-qt">${esc(s.scenario.title)}: ${esc(s.scenario.focus)}</p>
  <p class="sim-lbl">Περιέγραψε με τη σειρά τι κάνεις, από την άφιξη ως την παράδοση του ασθενή.</p>
@@ -99,5 +100,5 @@ export function start(){
  document.title='Προσομοίωση πρακτικής εξέτασης ΕΟΠΠΕΠ — Διασωστική Σπουδή';
  const info=document.querySelector('p.sim-info');
  if(info)info.textContent='Όπως στην πρακτική εξέταση ΕΟΠΠΕΠ: περιγράφεις γραπτά τη σειρά των ενεργειών σου σε ένα σενάριο, σε 2 ώρες. Στην πραγματική εξέταση κρίνουν τρεις εξεταστές και περνάς με δύο «Επιτυχών». Εδώ ελέγχεις μόνος σου την απάντηση με το φύλλο βαθμολόγησης, που βγαίνει από τα 6 επίσημα σενάρια.';
- if(state?.done)sheet();else if(!expire()){if(state&&performance.getEntriesByType('navigation')[0]?.type==='reload')exam();else setup();}
+ if(state?.done)sheet();else if(!expire()){if(state&&(history.state?.examStart===state.startedAt||performance.getEntriesByType('navigation')[0]?.type==='reload'))exam();else setup();}
 }

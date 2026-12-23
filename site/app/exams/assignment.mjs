@@ -127,7 +127,12 @@ export async function mountAssignment(root, dataUrl) {
     previous = undefined;
     warn('Το πρόχειρο δεν διαβάστηκε. Η αυτόματη αποθήκευση σταμάτησε για να μη χαθεί η παλιά έκδοση.');
   }
+  const pendingEdit = event => {
+    event.preventDefault();
+    event.returnValue = true;
+  };
   const save = () => {
+    window.addEventListener('beforeunload', pendingEdit);
     if (previous === undefined) return;
     try {
       if (localStorage.getItem(KEY) !== previous) {
@@ -137,10 +142,12 @@ export async function mountAssignment(root, dataUrl) {
       const raw = JSON.stringify(d);
       localStorage.setItem(KEY, raw);
       previous = raw;
+      window.removeEventListener('beforeunload', pendingEdit);
       warn('');
     } catch { warn('Οι αλλαγές δεν αποθηκεύτηκαν στη συσκευή. Κράτησε αντίγραφο σε PDF πριν φύγεις.'); }
   };
-  const changed = () => { d.confirmed = false; d.checks = {}; save(); };
+  let undoDraft;
+  const changed = () => { undoDraft = null; d.confirmed = false; d.checks = {}; save(); };
   const print = () => { if (!d.code) { d.code = makeCode(); save(); } printPaper(d); };
   backup.addEventListener('click', print);
   const pdfButton = () => {
@@ -151,15 +158,30 @@ export async function mountAssignment(root, dataUrl) {
   };
   const nav = el('ol', 'as-steps'); const stage = el('div', 'as-stage'); const bar = el('div', 'as-bar');
   root.append(nav, stage, bar);
-  const choices = topicChoices(data, d);
+  let choices = topicChoices(data, d);
+  const undoButton = () => {
+    const button = el('button', 'b-btn ghost', 'Αναίρεση αλλαγής θέματος');
+    button.type = 'button';
+    button.dataset.undoTopic = '';
+    button.addEventListener('click', () => {
+      Object.assign(d, undoDraft);
+      undoDraft = null;
+      choices = topicChoices(data, d);
+      save();
+      render();
+      stage.querySelector('.as-card.is-on')?.focus({ preventScroll: true });
+    });
+    return button;
+  };
   const field = (label, node) => { const w = el('label', 'as-field'); w.append(el('span', '', label), node); return w; };
   const area = (key, rows, ph) => { const t = el('textarea'); t.setAttribute('aria-label', {question:'Ερώτημα', sources:'Πηγές', text:'Κείμενο εργασίας', refs:'Παραπομπές'}[key]); t.rows = rows; t.value = d[key]; t.placeholder = ph || ''; t.addEventListener('input', () => { d[key] = t.value; changed(); const c = stage.querySelector('.as-count'); if (c) c.textContent = wordCount(d[key]) + ' λέξεις'; }); return t; };
-  const select = (key, opts) => { const s = el('select'); for (const o of opts) { const op = el('option', '', o); op.value = o; s.append(op); } s.value = d[key]; s.addEventListener('change', () => { d[key] = s.value; changed(); }); return s; };
+  const select = (key, opts) => { const s = el('select'); for (const o of opts) { const op = el('option', '', o); op.value = o; s.append(op); } s.value = d[key]; s.addEventListener('change', () => { d[key] = s.value; changed(); stage.querySelector('[data-undo-topic]')?.remove(); }); return s; };
 
   const views = [
     () => {
       stage.append(el('p', 'as-help', 'Διάλεξε διαδρομή και επίπεδο, και μία από τις τρεις προτάσεις θέματος. Προηγούνται όσα δεν έχεις επιλέξει σε αυτή τη συσκευή.'));
       stage.append(field('Διαδρομή', select('path', ['ΣΑΕΚ', 'ΕΟΠΠΕΠ', 'Διεθνές πρότυπο'])), field('Επίπεδο', select('level', ['Επίπεδο 1', 'Επίπεδο 2', 'Επίπεδο 3', 'Επίπεδο 4', 'Επίπεδο 5'])));
+      if (undoDraft) stage.append(undoButton());
       if (d.topic) stage.append(el('p', 'as-help', 'Επιλεγμένο θέμα · ' + d.topic));
       stage.append(el('p', 'as-help', 'Ενδεικτικά θέματα υπό ιατρικό έλεγχο.'));
       const list = el('div', 'as-sugg');
@@ -170,7 +192,9 @@ export async function mountAssignment(root, dataUrl) {
         b.setAttribute('aria-pressed', String(d.taskId === t.id));
         b.addEventListener('click', () => {
           const approve = () => window.confirm('Αλλαγή θέματος; Θα αντικατασταθούν ο τίτλος και το ερώτημα. Το κείμενο, οι πηγές και οι παραπομπές μένουν. Θα χρειαστεί νέος έλεγχος και νέος κωδικός.');
+          const before = d.topic || d.question ? { ...d, given: [...d.given] } : null;
           if (!selectTopic(d, t, approve)) return;
+          undoDraft = before;
           save();
           render();
           stage.querySelector('.as-card.is-on')?.focus({ preventScroll: true });
@@ -222,6 +246,7 @@ export async function mountAssignment(root, dataUrl) {
   ];
   const renderBar = () => { bar.replaceChildren(); const p = el('button', 'b-btn ghost', 'Πίσω'); p.type = 'button'; p.disabled = d.step === 0; p.addEventListener('click', () => { d.step--; save(); render(); }); const n = el('button', 'b-btn', 'Επόμενο'); n.type = 'button'; n.disabled = d.step === STEPS.length - 1; n.addEventListener('click', () => { d.step++; save(); render(); }); bar.append(p, n); };
   function render() {
+    if (d.step !== 0) undoDraft = null;
     nav.replaceChildren(...STEPS.map((s, i) => { const li = el('li', i === d.step ? 'is-on' : i < d.step ? 'is-done' : '', s); if (i === d.step) li.setAttribute('aria-current', 'step'); return li; }));
     stage.replaceChildren(); views[d.step](); renderBar();
   }

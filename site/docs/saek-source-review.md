@@ -26,6 +26,28 @@
 
 Στις 23/12/2026 συγκρίθηκαν το παράδειγμα ενηλίκου και η ενδεικτική απάντηση με [ERC 2025, σελ. 2–3 του PDF](https://www.erc.edu/media/wrhj5sye/gl2025-04-bls-e.pdf#page=2) και [RCUK, Recognising cardiac arrest](https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-basic-life-support-guidelines). Η κλήση αρχίζει μόλις αναγνωριστεί η μη ανταπόκριση. Ο έλεγχος της αναπνοής γίνεται όσο αναμένεται απάντηση. Ο έλεγχος αφορά τη συγκεκριμένη διατύπωση. Εκκρεμεί ανεξάρτητη κλινική επιμέλεια.
 
+## 17/8 · Αποτελεσματικότητα του βήχα
+
+Στις 23/12/2026 ελέγχθηκε η διάκριση αποτελεσματικού και αναποτελεσματικού βήχα στη σύνοψη. Το προηγούμενο βέλος μπορούσε να διαβαστεί ως αυτόματη μετάβαση από κάθε βήχα σε χτυπήματα. Διατηρήθηκε η εξαίρεση της εγκυμοσύνης. Ο χρόνος ειδοποίησης υπηρεσίας αναφέρεται στην έγκαιρη κλήση σε σοβαρή απόφραξη όπως στον αλγόριθμο της AHA. Η βρετανική ακολουθία κλήσης διαφέρει. Η AHA αναφέρεται ειδικά σε προχωρημένη κύηση, ενώ η βρετανική υπηρεσία ασθενοφόρων εξαιρεί τις εγκύους από κοιλιακές ωθήσεις.
+
+- [RCUK 2025, Choking in an adult](https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/first-aid-guidelines)
+- [AHA 2025, Adult Foreign-Body Airway Obstruction](https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-BLS-Adult-FBAO-250630.pdf#page=1)
+- [North East Ambulance Service, Choking](https://www.neas.nhs.uk/community-learning/emergency-advice/choking)
+
+## Μάθημα 17 · Παραδείγματα εργαστηρίου
+
+Οι διάλογοι, οι μετρήσεις και οι ώρες είναι επινοημένα παραδείγματα για συζήτηση με τον εκπαιδευτή. Δεν αποτελούν πραγματικά περιστατικά ή ολοκληρωμένα πρωτόκολλα. Ελέγχθηκαν επιμέρους σημεία των παραδειγμάτων, χωρίς ανεξάρτητη κλινική επιμέλεια των κεφαλαίων.
+
+| Κεφάλαια | Τι εξετάστηκε | Πηγές |
+| --- | --- | --- |
+| 1, 2, 3, 9 | Ασφάλεια στην ανάλυση, αναγνώριση ανακοπής, έργο ομάδας και ανατροφοδότηση | [RCUK, Adult BLS](https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-basic-life-support-guidelines), [Εκπαίδευση](https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/education-guidelines) |
+| 4, 5 | Επανεκτίμηση, φάρμακα στο ιστορικό | [ABCDE](https://www.resus.org.uk/library/abcde-approach), [WHO και ICRC, SAMPLE](https://hlh.who.int/docs/librariesprovider4/clinical-care/who-icrc-basic-emergency-care.pdf#page=38) |
+| 6, 11 | Συνθήκες έναρξης, τι μεταβάλλει την ένταση, επέκταση πόνου | [EMS, εκτίμηση πόνου](https://media.api.sf.gov/documents/EMSA-Protocol-1.02-Patient-Assessment-Secondary-Survey-Final-10.01.2025.pdf#page=2), [NHS](https://www.nhs.uk/conditions/heart-attack/symptoms/) |
+| 7 | Ενδείξεις οξυμέτρου | [FDA](https://www.fda.gov/consumers/consumer-updates/pulse-oximeter-basics) |
+| 8 | Μεταβολή του βήχα | Πηγές του 17/8 παραπάνω |
+| 10 | Στεγανότητα, αεραγωγός και ορατή ανύψωση θώρακα | [AHA, Adult BLS, αερισμός με ασκό και μάσκα](https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-basic-life-support) |
+| 12, 13 | Τελευταία γνωστή φυσιολογική κατάσταση, νέα σύγχυση | [American Stroke Association](https://www.stroke.org/-/media/stroke-files/ems-resources/ems-algorithm-acute-stroke-routing.pdf?hash=6A937C7F731090513F738085749AE5640CE67DE5&la=en#page=1), [NHS](https://www.nhs.uk/conditions/confusion/) |
+
 ## 17/9 · Εισαγωγή, ενδεικτική απάντηση και αυτοέλεγχος
 
 Στις 23 Δεκεμβρίου 2026 διευκρινίστηκαν η χρονική σειρά της κλήσης και της εκτίμησης της αναπνοής και η συνέχιση της ΚΑΡΠΑ όσο άλλο μέλος της ομάδας φέρνει τον απινιδωτή. Ελέγχθηκαν οι [οδηγίες ERC για ενήλικο, σελ. 2–4](https://www.erc.edu/media/wrhj5sye/gl2025-04-bls-e.pdf#page=2), οι [ενότητες αναγνώρισης ανακοπής, συμπιέσεων και απινίδωσης του RCUK](https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-basic-life-support-guidelines) και η [ελληνική υπηρεσία 112](https://civilprotection.gov.gr/112/pote-pos-kalo). Ο έλεγχος αφορά αυτά τα σημεία. Δεν πιστοποιεί πρακτική επάρκεια.

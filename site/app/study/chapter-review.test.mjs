@@ -24,7 +24,7 @@ test('the 10/7 source record stays distinct from a clinical review', () => {
 
 test('a change to an individual BLS point does not complete a chapter review', () => {
   const evidence = readFileSync(new URL('../../docs/saek-source-review.md', import.meta.url), 'utf8');
-  for (const key of ['16:7', '17:2', '17:9']) {
+  for (const key of ['16:7', '17:2', '17:8', '17:9']) {
     const point = changes[key];
     assert.ok(evidence.includes('## ' + key.replace(':','/') + ' ·'));
     assert.ok(point.change && evidence.includes(point.source));
@@ -81,4 +81,23 @@ test('each news item leads back to an existing chapter and guidance has a public
       assert.equal(reviewStatus(undefined, now, item.effectiveAt), null);
     }
   }
+});
+
+test('each of the 13 practice stations has its own example and task mirrored in search', () => {
+  const root = new URL('../../', import.meta.url);
+  const page = readFileSync(new URL('pages/source/saek/saek-course-17.html', root), 'utf8');
+  const index = JSON.parse(readFileSync(new URL('content/search/saek-semester-d-index.json', root), 'utf8'));
+  const samples = new Set(), tasks = new Set();
+  for (let i=1; i<=13; i++) {
+    const lesson = page.split('id="lesson-' + i + '"')[1].split('id="lesson-')[0];
+    const entry = index.items.find(item => item.courseId === '17' && item.chapter === i);
+    const example = lesson.split('<p class="specific-study-case">')[1].split('</p>')[0];
+    const task = lesson.split('<strong>Στην πράξη</strong><br> ')[1].split('</p>')[0].replaceAll(/<[^>]+>/g,'');
+    assert.ok(entry.searchText.includes(example) && entry.searchText.includes(task), String(i));
+    assert.equal(lesson.split('class="ls-check"').length-1, 6);
+    samples.add(example);
+    tasks.add(task);
+  }
+  assert.equal(samples.size, 13);
+  assert.equal(tasks.size, 13);
 });

@@ -14,6 +14,12 @@ const adultBls = {
 export const changes = {
   '16:7': { ...adultBls, change: 'Διευκρινίστηκε πότε καλούμε βοήθεια στο παράδειγμα με ενήλικο.' },
   '17:2': { ...adultBls, change: 'Η απάντηση εξηγεί τι ελέγχουμε όσο περιμένουμε να απαντήσουν στην κλήση.' },
+  '17:8': {
+    checkedAt: '2026-12-23', topic: 'resuscitation',
+    source: 'https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/first-aid-guidelines',
+    label: 'RCUK 2025 · Πνιγμονή ενηλίκου',
+    change: 'Η σύνοψη ξεχωρίζει τον αποτελεσματικό βήχα από τον αναποτελεσματικό.'
+  },
   '17:9': { ...adultBls, change: 'Διευκρινίστηκαν η σειρά ενεργειών και ο ρόλος της ομάδας μέχρι να φτάσει ο απινιδωτής.' }
 };
 

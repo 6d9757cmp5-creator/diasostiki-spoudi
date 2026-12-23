@@ -11,18 +11,29 @@ function make(tag, props = {}, ...kids) {
   return el;
 }
 
+// Never turn a title, an expiry date or a medical topic into advice.
+export function impactFor(post) {
+  const note = typeof post.impact === 'string' ? post.impact.trim() : '';
+  return note.length <= 240 ? note : '';
+}
+
 export function openReader(post, opener) {
   cleanupActive?.(false);
   const dlg = make('dialog', { className: 'enimerosi-reader' });
   dlg.setAttribute('aria-labelledby', 'enimerosiReaderTitle');
   const when = new Date(post.publishedAt);
-  const date = Number.isNaN(+when) ? '' : when.toLocaleDateString('el-GR', { day: 'numeric', month: 'long', year: 'numeric' });
+  const date = Number.isNaN(+when) ? '' : when.toLocaleDateString('el-GR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Athens' });
   const back = make('button', { type: 'button', className: 'er-back', textContent: '← Πίσω' });
   back.addEventListener('click', () => dlg.close());
   const body = make('div', { className: 'er-body' },
     make('p', { className: 'er-meta' }, post.topic || 'Ενημέρωση', date ? ` · ${date}` : ''),
     make('h2', { id: 'enimerosiReaderTitle', textContent: post.title }),
     make('p', { className: 'er-text', textContent: String(post.text || '').split('{source}').join(post.source?.name || '') }));
+  const impact = impactFor(post);
+  if (impact) body.append(
+    make('h3', { textContent: 'Τι αλλάζει για τον διασώστη' }),
+    make('p', { className: 'er-text er-impact', textContent: impact })
+  );
   if (post.detail) body.append(make('p', { className: 'er-detail' }, make('b', { textContent: post.detail.value }), ` ${post.detail.label}`));
   body.append(make('p', { className: 'er-src', textContent: `Πηγή: ${post.source?.name || ''}${post.source?.date ? ` · ${post.source.date}` : ''}` }));
   const official = make('a', { className: 'er-go', href: post.source?.url || '#', target: '_blank', rel: 'noopener noreferrer', textContent: 'Επίσημη σελίδα' });

@@ -129,3 +129,13 @@
 - Στο 11/8 η ελληνική απόδοση ακολουθεί τα τέσσερα μέρη του [SBAR της AHRQ](https://www.ahrq.gov/teamstepps-program/curriculum/communication/tools/sbar.html).
 
 Οι γλωσσικές επεξηγήσεις δεν αλλάζουν κλινικές οδηγίες, απαντήσεις ή βαθμολογία.
+
+## 08 · Τεχνολογίες επικοινωνίας και καταγραφής
+
+Σύγκριση της βασικής εξήγησης με 66 ερωτήσεις. Προσθήκες σε οκτώ κεφάλαια, χωρίς αλλαγή της βαθμολόγησης. Οι αριθμοί σε παρένθεση είναι οι σχετικές ερωτήσεις. Τα παραδείγματα εξηγούν έννοιες και δεν περιγράφουν συγκεκριμένη εγκατάσταση του ΕΚΑΒ.
+
+- 08/1 (2, 4, 6) · Σύνδεση του δελτίου με το συμβάν και νόημα μονάδας μέτρησης. [NEMSIS eResponse.03](https://git.nemsis.org/projects/NEP/repos/nemsis_public/raw/DataDictionary/PDFHTML/EMSDEMSTATE/sections/elements/eResponse.03.xml.pdf?at=b24728ebb553d4cff6f03004b41b09479c6b1bb6#page=1) και [NIST SP 330](https://www.nist.gov/pml/special-publication-330/sp-330-section-2).
+- 08/2 (1) και 08/5 (3, 4) · Διακριτικό, κοινή ορολογία και επιβεβαίωση. [FEMA NIMS](https://training.fema.gov/programs/independent-study/_course-files/is-700.b/handouts/national_incident_management%20system_third%20edition_october_2017.pdf#page=67) και [AHRQ Check-Back](https://www.ahrq.gov/teamstepps-program/curriculum/communication/tools/checkback.html).
+- 08/3 (2), 08/7 (4, 6) και 08/9 (6) · Εμπιστευτικότητα, έλεγχος πρόσβασης και ελαχιστοποίηση στοιχείων. [ΓΚΠΔ, άρθρα 5 και 32](https://eur-lex.europa.eu/legal-content/EL/TXT/?uri=CELEX:32016R0679) και [παράδειγμα πολιτικής του NHS](https://northeastnorthcumbria.nhs.uk/media/lkqffuog/icbp008-confidentiality-and-data-protection-policy-3.pdf#page=27).
+- 08/6 (4) · Η θέση έχει δική της χρονική σήμανση. [W3C Geolocation](https://www.w3.org/TR/geolocation/#timestamp-attribute).
+- 08/11 (3) · Η διορθωμένη εγγραφή παραμένει ανιχνεύσιμη. [NHS England, Amending records](https://transform.england.nhs.uk/information-governance/guidance/amending-patient-and-service-user-records/).

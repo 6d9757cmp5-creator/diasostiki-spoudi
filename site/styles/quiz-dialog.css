@@ -15,3 +15,13 @@
 .ekab-ai-quiz .quiz-issue p{margin:6px 0;font-size:15px}
 .ekab-ai-quiz .quiz-issue [role=status]:empty{margin:0}
 .ekab-ai-quiz .quiz-issue button{white-space:normal;overflow-wrap:anywhere}
+.ekab-ai-quiz .ekab-ai-q[hidden],.ekab-ai-quiz .quiz-steps[hidden]{display:none!important}
+.ekab-ai-quiz .ekab-ai-q,.ekab-ai-quiz .ekab-ai-answer{scroll-margin-block-start:5rem}
+.ekab-ai-quiz .quiz-count{font-size:15px;font-weight:600;margin:12px 0 6px}
+.ekab-ai-quiz .ekab-ai-q h3{margin:0 0 6px;line-height:1.5}
+.ekab-ai-quiz .ekab-ai-answer:empty{margin:0}
+.ekab-ai-quiz .ekab-ai-answer:not(:empty){border-inline-start:3px solid #438bd0;margin:14px 0 4px;padding-inline-start:12px}
+.ekab-ai-quiz .ekab-ai-options button{min-height:52px;white-space:normal;overflow-wrap:anywhere}
+.ekab-ai-quiz .quiz-steps{display:flex;flex-wrap:wrap;gap:8px}
+.ekab-ai-quiz [data-quiz-body] .quiz-steps button{width:auto;flex:1 1 7rem;text-align:center;min-height:48px}
+.ekab-ai-quiz .quiz-steps button:last-child:enabled{color:white;background:#125fa6}

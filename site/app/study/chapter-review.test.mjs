@@ -8,6 +8,15 @@ import { newsLabel, reviewStatus, reviews } from './chapter-review.mjs';
 test('the 10/7 source record stays distinct from a clinical review', () => {
   const record = reviews['10:7'];
   assert.equal(record.bibliographyOnly, true);
+  const root = new URL('../../', import.meta.url);
+  const index = JSON.parse(readFileSync(new URL('content/search/saek-semester-b-index.json', root), 'utf8'));
+  const entry = index.items.find(item => item.courseId === '10' && item.chapter === 7);
+  const page = readFileSync(new URL('pages/source/saek/saek-course-10.html', root), 'utf8');
+  const date = record.checkedAt.split('-').reverse().join('/');
+  for (const text of [entry.searchText, page.split('id="lesson-7"')[1].split('id="lesson-8"')[0]]) {
+    assert.ok(text.includes('Βιβλιογραφικός έλεγχος στις ' + date));
+    assert.ok(text.includes('Εκκρεμεί κλινική επιμέλεια.'));
+  }
   const next = reviewStatus(record, new Date('2026-12-23T12:00:00Z')).next;
   assert.equal(next.toISOString().slice(0, 10), '2027-12-23');
   assert.ok(reviewStatus(record, next).due);

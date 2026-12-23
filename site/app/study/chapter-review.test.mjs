@@ -92,7 +92,7 @@ test('each of the 13 practice stations has its own example and task mirrored in 
     const lesson = page.split('id="lesson-' + i + '"')[1].split('id="lesson-')[0];
     const entry = index.items.find(item => item.courseId === '17' && item.chapter === i);
     const example = lesson.split('<p class="specific-study-case">')[1].split('</p>')[0];
-    const task = lesson.split('<strong>Στην πράξη</strong> ')[1].split('</p>')[0].replaceAll(/<[^>]+>/g,'');
+    const task = lesson.split('<strong>Στην πράξη</strong><br> ')[1].split('</p>')[0].replaceAll(/<[^>]+>/g,'');
     assert.ok(entry.searchText.includes(example) && entry.searchText.includes(task), String(i));
     assert.equal(lesson.split('class="ls-check"').length-1, 6);
     samples.add(example);

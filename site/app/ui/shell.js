@@ -145,7 +145,7 @@ function skipNavigation(){
 }
 export function shell(current,opts={}){
  applyBranding();
- import('./app/ui/back-layers.mjs?v=3').then(m=>m.watchLayers()).catch(()=>{});
+ import('./app/ui/back-layers.mjs?v=4').then(m=>m.watchLayers()).catch(()=>{});
  watchReturn();
  {const l=document.createElement('link');l.rel='stylesheet';l.href=at('styles/lite-mode.css?v=2');document.head.append(l);watchLite();}
  {const l=document.createElement('link');l.rel='stylesheet';l.href=at('styles/offline-choice.css?v=2');document.head.append(l);import('./app/ui/offline-choice.mjs').then(m=>m.watchOffline()).catch(()=>{});}

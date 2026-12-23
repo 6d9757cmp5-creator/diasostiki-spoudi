@@ -2953,13 +2953,13 @@
    "course": "Πρακτική Εφαρμογή σε Τεχνικές και Δεξιότητες Επειγόντων Παθολογικών",
    "chapter": 2,
    "chapterTitle": "Αεραγωγός, αναπνοή και BLS",
-   "question": "Πότε ενεργοποιείται η υπηρεσία επείγουσας βοήθειας σε άτομο που δεν ανταποκρίνεται;",
-   "answer": "Άμεσα, συνεχίζοντας αξιολόγηση της αναπνοής και ακολουθώντας τις σύγχρονες οδηγίες.",
+   "question": "Πότε καλούμε βοήθεια για έναν ενήλικο που δεν ανταποκρίνεται και τι ελέγχουμε όσο περιμένουμε να απαντήσουν;",
+   "answer": "Καλούμε αμέσως μόλις διαπιστώσουμε ότι ο ενήλικος δεν ανταποκρίνεται. Όσο περιμένουμε να απαντήσουν, ελέγχουμε αν αναπνέει φυσιολογικά.",
    "href": "saek-course-17.html#lesson-2",
    "difficulty": 1,
    "source": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-basic-life-support-guidelines",
-   "sourceSection": "RCUK Adult BLS 2025 — Call the emergency services",
-   "sourceCheck": "checked-2026-12-10"
+   "sourceSection": "RCUK Adult BLS 2025 — Recognising cardiac arrest",
+   "sourceCheck": "checked-2026-12-23"
   },
   {
    "id": "saek-17-3",

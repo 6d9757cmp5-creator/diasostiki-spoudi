@@ -20,7 +20,7 @@ export async function postReport(body){
  if(data?.ok!==true)throw new Error('Δεν επιβεβαιώθηκε η αποστολή.');
  if (body.kind !== 'feedback') {
   // A slow or offline receipt module must never delay submission confirmation.
-  void import('./corrections.mjs?v=6').then(m => m.rememberPoint(body)).catch(() => {});
+  void import('./corrections.mjs?v=7').then(m => m.rememberPoint(body)).catch(() => {});
  }
  return data;
 }

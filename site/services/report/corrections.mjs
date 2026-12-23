@@ -4,7 +4,10 @@ import { isSupplementary } from './supplementary-points.mjs';
 // Only published corrections belong here. Increase revision for each new fix at the same point.
 // The key is the bank question ID or course/lesson/point. Never store report text or account data.
 const response = {revision:1, text:'ΣΑΕΚ 17/9 · Στην ενδεικτική απάντηση διευκρινίστηκε πότε ξεκινά η κλήση βοήθειας.', href:'saek-course-17.html?review=answer#lesson-9'};
+const call = {revision:1, text:'ΣΑΕΚ 17/2 · Η απάντηση διευκρινίζει τι ελέγχουμε όσο περιμένουμε να απαντήσουν στην κλήση.', href:'saek-course-17.html?review=answer#lesson-2'};
 const published = new Map([
+  ['17/2/6', call],
+  ['saek-17-2', call],
   ['17/9/1', {revision:1, text:'ΣΑΕΚ 17/9 · Η εισαγωγή ξεχωρίζει την κλήση βοήθειας από τον έλεγχο της αναπνοής.', href:'saek-course-17.html#lesson-9'}],
   ['17/9/6', response],
   ['saek-17-9', response],

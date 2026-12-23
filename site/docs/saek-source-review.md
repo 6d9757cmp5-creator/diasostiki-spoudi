@@ -22,6 +22,10 @@
 - [RCUK 2025, Recognising cardiac arrest](https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-basic-life-support-guidelines)
 - [Πολιτική Προστασία, κλήση στο 112 στην Ελλάδα](https://civilprotection.gov.gr/112/pote-pos-kalo)
 
+## 17/2 · Κλήση και έλεγχος αναπνοής
+
+Στις 23/12/2026 συγκρίθηκαν το παράδειγμα ενηλίκου και η ενδεικτική απάντηση με [ERC 2025, σελ. 2–3 του PDF](https://www.erc.edu/media/wrhj5sye/gl2025-04-bls-e.pdf#page=2) και [RCUK, Recognising cardiac arrest](https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-basic-life-support-guidelines). Η κλήση αρχίζει μόλις αναγνωριστεί η μη ανταπόκριση. Ο έλεγχος της αναπνοής γίνεται όσο αναμένεται απάντηση. Ο έλεγχος αφορά τη συγκεκριμένη διατύπωση. Εκκρεμεί ανεξάρτητη κλινική επιμέλεια.
+
 ## 17/9 · Εισαγωγή, ενδεικτική απάντηση και αυτοέλεγχος
 
 Στις 23 Δεκεμβρίου 2026 διευκρινίστηκαν η χρονική σειρά της κλήσης και της εκτίμησης της αναπνοής και η συνέχιση της ΚΑΡΠΑ όσο άλλο μέλος της ομάδας φέρνει τον απινιδωτή. Ελέγχθηκαν οι [οδηγίες ERC για ενήλικο, σελ. 2–4](https://www.erc.edu/media/wrhj5sye/gl2025-04-bls-e.pdf#page=2), οι [ενότητες αναγνώρισης ανακοπής, συμπιέσεων και απινίδωσης του RCUK](https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-basic-life-support-guidelines) και η [ελληνική υπηρεσία 112](https://civilprotection.gov.gr/112/pote-pos-kalo). Ο έλεγχος αφορά αυτά τα σημεία. Δεν πιστοποιεί πρακτική επάρκεια.

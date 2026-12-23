@@ -18,16 +18,20 @@ if(!document.querySelector('[data-ekab-notice-js]')){
 
 const normalize=value=>String(value||'').replace(/₂/g,'2').replace(/₃/g,'3').replace(/₄/g,'4').replace(/µ/g,'μ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('el').replace(/ς/g,'σ').trim();
 const el=(tag,cls,content)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(content!==undefined)n.textContent=content;return n};
-const fetchJson=async url=>{
+const fetchJson=async (path,valid=()=>true)=>{
+ const url=new URL(path,ekabToolRoot).href;
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),8000);
  try{
-  const r=await fetch(url,{cache:'no-cache'});if(!r.ok)throw Error(url+' HTTP '+r.status);
+  const r=await fetch(url,{cache:'no-cache',signal:controller.signal});if(!r.ok)throw Error(url+' HTTP '+r.status);
   const data=await r.json();
+  if(!valid(data))throw Error('Incomplete source');
   if('caches' in window)void caches.open('ekab-search-index-v1').then(c=>c.put(new Request(url),new Response(JSON.stringify(data),{headers:{'Content-Type':'application/json'}}))).catch(()=>{});
   return data;
  }catch(error){
-  if('caches' in window){const cached=await caches.match(new Request(url)).catch(()=>null);if(cached)return cached.json();}
+  if('caches' in window){const cached=await caches.match(new Request(url)).catch(()=>null);if(cached){const data=await cached.json();if(valid(data))return data;}}
   throw error;
- }
+ }finally{clearTimeout(timeout)}
 };
 let searchCache=null,glossaryCache=null;
 const FILES=['saek-search-A.json','saek-search-B.json','saek-search-C.json','saek-search-D.json','official_questions.json','app-pages-search-1.json','app-pages-search-2.json','app-pages-search-3.json','extra-exercises-search.json','farmaka-search.json'];
@@ -51,6 +55,14 @@ function entries(parts){
  for(let i=0;i<4;i++){
   for(const ch of parts[i]?.items||[]){
    results.push({kind:'saek',title:ch.chapterTitle,subtitle:'ΣΑΕΚ · '+ch.semester+'΄ εξάμηνο · '+ch.course,preview:ch.preview||'',href:ch.href,searchText:ch.searchText||'',keywords:ch.course+' '+ch.chapter+' '+ch.semester});
+   if(Array.isArray(ch.checks)&&/^saek-course-\d{2}\.html#lesson-\d+$/.test(ch.href)){
+    const [page,lesson]=ch.href.split('#');
+    ch.checks.slice(0,6).forEach((title,i)=>{
+     if(typeof title!=='string'||!title.trim())return;
+     results.push({kind:'check',title,subtitle:ch.chapterTitle+' · '+(i+1)+'/6',
+      href:page+'?review=check-'+(i+1)+'#'+lesson,keywords:ch.course+' '+ch.chapter});
+    });
+   }
   }
  }
  for(const q of Array.isArray(parts[4])?parts[4]:[]){
@@ -66,20 +78,43 @@ function entries(parts){
 function newsEntries(news){
  return (Array.isArray(news)?news:news?.posts||[]).filter(p=>p&&p.title&&p.text).map(p=>({kind:'news',title:p.title,subtitle:'Ενημέρωση · '+(p.topic||''),preview:String(p.text).split('{source}').join(p.source?.name||'').slice(0,160),href:'index.html#enimerosi',searchText:String(p.text).split('{source}').join(p.source?.name||'')+' '+(p.detail?.value||'')+' '+(p.detail?.label||''),keywords:(p.topic||'')+' ενημερωση νεα'}));
 }
-async function loadSearch(){
+const sources=[...FILES,'content/enimerosi/posts.json'];
+const sections=['ΣΑΕΚ Α΄','ΣΑΕΚ Β΄','ΣΑΕΚ Γ΄','ΣΑΕΚ Δ΄','ΕΟΠΠΕΠ','Ενότητες','Ενότητες','Ενότητες','Ασκήσεις','Φάρμακα','Ενημέρωση'];
+const loaded=new Map();
+let notice='',loading=false;
+function validSource(data,index){
+ if(index===4)return Array.isArray(data)&&data.length>0&&data.every(q=>q?.id&&typeof q.question==='string'&&typeof q.answer==='string');
+ if(index===FILES.length)return Array.isArray(data?.posts??data)&&newsEntries(data).length>0;
+ const rows=data?.items;
+ return Array.isArray(rows)&&rows.length>0&&(data.count==null||rows.length===data.count)&&
+  rows.every(row=>typeof row?.href==='string'&&typeof (index<4?row.chapterTitle:row.title)==='string');
+}
+async function readSource(path,index){
+ if(!loaded.has(path))loaded.set(path,await fetchJson(path,data=>validSource(data,index)));
+}
+function collect(){
+ const missing=sources.flatMap((path,i)=>loaded.has(path)?[]:[sections[i]]);
+ notice=missing.length?'Λείπει υλικό από '+[...new Set(missing)].join(', ')+'.':'';
+ if(!loaded.size){
+  notice='Δεν φορτώθηκε το υλικό. Έλεγξε τη σύνδεσή σου.';
+  return [];
+ }
+ const data=entries(FILES.map(path=>loaded.get(path)));
+ return data.concat(newsEntries(loaded.get(sources.at(-1))));
+}
+function loadSearch(){
  if(!searchCache){
-  searchCache=Promise.allSettled(FILES.map(fetchJson)).then(rs=>{
-   if(!rs[0]||!rs[4]||rs[4].status!=='fulfilled')throw Error('Η τράπεζα ΕΟΠΠΕΠ δεν φορτώθηκε');
-   const parts=rs.map(r=>r.status==='fulfilled'?r.value:null);
-   const data=entries(parts);
-   if(data.length<560)throw Error('Ελλιπές ευρετήριο: '+data.length+' αποτελέσματα');
-   // R4-53: the news are searchable too; if they cannot load, everything else still works.
-   return fetchJson('content/enimerosi/posts.json').then(news=>{data.push(...newsEntries(news));return data}).catch(()=>data);
-  }).catch(e=>{searchCache=null;throw e});
+  loading=true;
+  searchCache=Promise.allSettled(sources.map(readSource)).then(collect)
+   .catch(error=>{searchCache=null;throw error}).finally(()=>{loading=false});
  }
  return searchCache;
 }
-const weight={saek:4,eoppep:4,seminar:5,practical:3,practice:3,page:2,news:2};
+function retryMissing(){
+ if(!loading&&notice)searchCache=null;
+}
+window.addEventListener('online',retryMissing);
+const weight={check:3,saek:4,eoppep:4,seminar:5,practical:3,practice:3,page:2,news:2};
 // Abbreviations and spellings students use for the same thing (single words, matched like the query).
 const SYNONYMS=[['gcs','glasgow','γλασκωβη'],['καρπα','cpr','αναζωογονηση'],['αεα','aed','απινιδωτης','απινιδωτη'],
  ['αδρεναλινη','επινεφρινη','adrenaline','epinephrine'],['ηκγ','ecg','ηλεκτροκαρδιογραφημα'],['stemi','εμφραγμα'],
@@ -122,6 +157,15 @@ function fuzzyFind(words,data){
  out.sort((a,b)=>b.score-a.score||a.item.title.localeCompare(b.item.title,'el'));
  return out.map(x=>x.item);
 }
+// Public entries are immutable after indexing. Avoid reprocessing every chapter on each key.
+const searchFields=new WeakMap();
+function fieldsFor(item){
+ if(!searchFields.has(item)){
+  const [t,sub,keys,body,prev]=[item.title,item.subtitle,item.keywords,item.searchText,item.preview].map(normalize);
+  searchFields.set(item,{t,sub,keys,body,prev,full:[t,sub,keys,body,prev].join(' ')});
+ }
+ return searchFields.get(item);
+}
 function find(query,data){
  const needle=normalize(query);
  if(!needle)return [];
@@ -129,8 +173,7 @@ function find(query,data){
  if(!words.length)return [];
  const scored=[];
  for(const item of data){
-  const t=normalize(item.title),sub=normalize(item.subtitle),keys=normalize(item.keywords),body=normalize(item.searchText),prev=normalize(item.preview);
-  const full=t+' '+sub+' '+keys+' '+body+' '+prev;
+  const {t,sub,keys,body,prev,full}=fieldsFor(item);
   if(!words.every(w=>alternatives(w).some(a=>full.includes(a))))continue;
   let score=weight[item.kind]||0;
   if(t===needle)score+=250;
@@ -159,10 +202,10 @@ function pickDiverse(found,limit){
  for(const entry of found){if(list.length>=limit)break;if(!used.has(entry))list.push(entry)}
  return list;
 }
-window.EkabGlobalSearch={async query(query,category='Όλα'){
+window.EkabGlobalSearch={retryMissing,notice:()=>notice,async query(query,category='Όλα'){
  let found=find(query,await loadSearch());
  if(category==='Μαθήματα')found=found.filter(item=>item.kind==='saek');
- else if(category==='Ερωτήσεις')found=found.filter(item=>item.kind==='eoppep');
+ else if(category==='Ερωτήσεις')found=found.filter(item=>item.kind==='eoppep'||item.kind==='check');
  else if(category==='Σεμινάρια')found=found.filter(item=>item.kind==='seminar');
  else if(category==='Ενημέρωση')found=found.filter(item=>item.kind==='news');
  else if(category==='Φάρμακα')found=found.filter(item=>item.href.startsWith('farmaka.html'));
@@ -171,13 +214,14 @@ window.EkabGlobalSearch={async query(query,category='Όλα'){
 },
 // Quick results in the top bar: a few per group, so one kind of result does not crowd out the rest.
 async groups(query,per=3){
- const found=find(query,await loadSearch()),drug=i=>String(i.href||'').startsWith('farmaka.html');
- const out=[['Μαθήματα',i=>['saek','seminar','practical'].includes(i.kind)],['Ερωτήσεις',i=>['eoppep','practice'].includes(i.kind)],
+ const [data,terms]=await Promise.all([loadSearch(),loadGlossary().catch(()=>[])]);
+ const found=find(query,data),drug=i=>String(i.href||'').startsWith('farmaka.html');
+ const out=[['Μαθήματα',i=>['saek','seminar','practical'].includes(i.kind)],['Ερωτήσεις',i=>['eoppep','check','practice'].includes(i.kind)],
   ['Φάρμακα',drug],['Ενημέρωση',i=>i.kind==='news'],['Εργαλεία',i=>i.kind==='page'&&!drug(i)]]
   .map(([name,f])=>{const all=found.filter(f);return {name,total:all.length,items:all.slice(0,per),best:found.indexOf(all[0])}}).filter(g=>g.total)
   .sort((a,b)=>a.best-b.best); // the group holding the best match comes first
  // R4-53: dictionary entries too, after the rest (only close matches, so common words do not flood the list).
- try{const hits=findGlossary(query,await loadGlossary()).filter(h=>h.score>=110);
+ try{const hits=findGlossary(query,terms).filter(h=>h.score>=110);
   if(hits.length)out.push({name:'Λεξικό',total:hits.length,items:hits.slice(0,per).map(h=>({kind:'lexicon',title:h.term.term,subtitle:h.term.en&&h.term.en!==h.term.term?h.term.en:'',lexicon:h.term.term})),best:found.length+1})}catch{}
  return out;
 }};
@@ -197,7 +241,8 @@ function mountV6Search(){
    window.EkabGlobalSearch.query(q,'Όλα').then(found=>{
     if(token!==request||!input.isConnected)return;
     results.replaceChildren();
-    if(!found.length)results.append(el('p','saek-result-empty','Δεν βρέθηκαν αποτελέσματα. Δοκίμασε άλλη λέξη.'));
+    if(notice)results.append(el('p','saek-result-empty',notice));
+    if(!found.length){if(!notice)results.append(el('p','saek-result-empty','Δεν βρέθηκαν αποτελέσματα. Δοκίμασε άλλη λέξη.'))}
     else{
      results.append(el('p','saek-result-count',found.length+' αποτελέσματα · Διασωστική Σπουδή'));
      for(const item of found.slice(0,6)){const link=resultLink(item);results.append(link);links.push(link)}
@@ -220,7 +265,7 @@ mountV6Search();
 function resultLink(item){
  const link=el('a','saek-result-item');
  link.href=item.href;
- const icon=item.kind==='eoppep'?'❓':item.kind==='saek'?'📚':item.kind==='practical'?'🚑':'🔎';
+ const icon=['check','eoppep'].includes(item.kind)?'❓':item.kind==='saek'?'📚':item.kind==='practical'?'🚑':'🔎';
  link.append(el('strong',null,icon+' '+item.title));
  link.append(el('small',null,item.subtitle));
  if(item.preview)link.append(el('span','saek-result-preview',item.preview));
@@ -259,7 +304,7 @@ function installSearch(){
  const hint=el('p','ekab-search-hint','Πλήρης αναζήτηση σε θεωρία ΕΟΠΠΕΠ, πρακτικό, μαθήματα ΣΑΕΚ και ασκήσεις.');
  const input=el('input','ekab-search-field');
  const filter=el('select','ekab-search-filter');filter.setAttribute('aria-label','Φίλτρο κατηγορίας αναζήτησης');
- for(const [value,label] of [['all','Όλες οι κατηγορίες'],['saek','Μαθήματα ΣΑΕΚ'],['eoppep','Ερωτήσεις ΕΟΠΠΕΠ'],['practice','Ασκήσεις'],['seminar','Σεμινάρια'],['practical','Πρακτικό μέρος'],['page','Ενότητες']]){const option=el('option',null,label);option.value=value;filter.append(option)}
+ for(const [value,label] of [['all','Όλες οι κατηγορίες'],['saek','Μαθήματα ΣΑΕΚ'],['check','Αυτοέλεγχος ΣΑΕΚ'],['eoppep','Ερωτήσεις ΕΟΠΠΕΠ'],['practice','Ασκήσεις'],['seminar','Σεμινάρια'],['practical','Πρακτικό μέρος'],['page','Ενότητες']]){const option=el('option',null,label);option.value=value;filter.append(option)}
  input.id='ekabGlobalSearch';input.type='search';input.autocomplete='off';input.placeholder='π.χ. ΚΑΡΠΑ, αεραγωγός, Glasgow…';
  input.setAttribute('aria-label','Αναζήτηση σε όλη την εφαρμογή');
  input.setAttribute('aria-controls','ekabGlobalResults');input.setAttribute('aria-expanded','false');
@@ -289,7 +334,8 @@ function installSearch(){
   results.replaceChildren();links=[];selected=-1;
   if(!q.trim()){results.hidden=true;input.setAttribute('aria-expanded','false');return}
   if(filter.value!=='all')found=found.filter(item=>item.kind===filter.value);
-  if(!found.length)results.append(el('p','saek-result-empty','Δεν βρέθηκαν αποτελέσματα. Δοκίμασε άλλη λέξη ή αγγλικό όρο.'));
+  if(notice)results.append(el('p','saek-result-empty',notice));
+  if(!found.length){if(!notice)results.append(el('p','saek-result-empty','Δεν βρέθηκαν αποτελέσματα. Δοκίμασε άλλη λέξη ή αγγλικό όρο.'))}
   else{
    results.append(el('p','saek-result-count',found.length+' αποτελέσματα · Πρόβλεψη από τα μαθήματα'));
    for(const item of pickDiverse(found,6)){const link=resultLink(item);results.append(link);links.push(link)}
@@ -514,13 +560,23 @@ function showSearchPage(){
  if(heading)heading.textContent=query?'Αποτελέσματα για: '+query:'Αναζήτηση στην Διασωστική Σπουδή';
  if(field){field.value=query;if(!query)field.focus()}
  if(!query){results.replaceChildren(el('p',null,'Γράψε έναν όρο και πάτησε «Αναζήτηση».'));return}
- results.replaceChildren(el('p',null,'Φόρτωση αποτελεσμάτων…'));
+ function renderResults(){
  loadSearch().then(data=>{
   const found=find(query,kind==='all'?data:data.filter(item=>item.kind===kind));results.replaceChildren();
   const summary=el('p','global-search-summary',found.length+(found.length===1?' αποτέλεσμα':' αποτελέσματα')+' στο δημόσιο εκπαιδευτικό περιεχόμενο της εφαρμογής.');
+  if(notice){
+   const retry=el('button','btn compact secondary','Δοκίμασε ξανά');
+   retry.type='button';
+   retry.addEventListener('click',()=>{
+    retry.disabled=true;retry.textContent='Αναζήτηση…';
+    retryMissing();renderResults();
+   });
+   results.append(el('p',null,notice),retry);
+  }
+  if(!found.length&&notice)return;
   results.append(summary);
   if(!found.length){results.append(el('p','saek-result-empty','Δεν βρέθηκε αποτέλεσμα. Δοκίμασε διαφορετική λέξη ή όρο από τα μαθήματα.'));return}
-  const kinds=[['eoppep','Ερωτήσεις ΕΟΠΠΕΠ'],['saek','Κατάρτιση ΣΑΕΚ'],['seminar','Σεμινάρια'],['practical','Πρακτικό ΕΟΠΠΕΠ'],['practice','Συμπληρωματικές ασκήσεις'],['page','Ενότητες και σελίδες'],['news','Ενημέρωση']];
+  const kinds=[['eoppep','Ερωτήσεις ΕΟΠΠΕΠ'],['saek','Κατάρτιση ΣΑΕΚ'],['check','Αυτοέλεγχος ΣΑΕΚ'],['seminar','Σεμινάρια'],['practical','Πρακτικό ΕΟΠΠΕΠ'],['practice','Συμπληρωματικές ασκήσεις'],['page','Ενότητες και σελίδες'],['news','Ενημέρωση']];
   for(const [kind,title] of kinds){
    const matches=found.filter(x=>x.kind===kind);if(!matches.length)continue;
    const section=el('section','global-search-category'),h=el('h2',null,title+' ('+matches.length+')');
@@ -530,7 +586,10 @@ function showSearchPage(){
     more.addEventListener('click',()=>{for(const x of matches.slice(30))section.insertBefore(resultLink(x),more);more.remove()});section.append(more)}
    results.append(section);
   }
- }).catch(()=>results.replaceChildren(el('p','saek-result-empty','Δεν φορτώθηκε το ευρετήριο. Έλεγξε τη σύνδεση ή ενημέρωσε την εφαρμογή.')));
+ }).catch(()=>results.replaceChildren(el('p','saek-result-empty','Δεν φορτώθηκε η αναζήτηση. Έλεγξε τη σύνδεσή σου.')));
+ }
+ results.replaceChildren(el('p',null,'Φόρτωση αποτελεσμάτων…'));
+ renderResults();
 }
 function showExtraExercise(){
  if(!location.pathname.endsWith('supplementary_practice.html'))return;

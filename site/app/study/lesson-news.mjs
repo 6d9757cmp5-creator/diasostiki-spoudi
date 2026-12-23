@@ -20,6 +20,9 @@ function information(body, record) {
       ? 'Τελευταίος έλεγχος στις ' + date.format(status.checked) + '. ' +
         (status.due ? 'Χρειάζεται επανέλεγχος.' : 'Επανέλεγχος έως ' + date.format(status.next) + '.')
       : 'Δεν έχει καταγραφεί ακόμη έλεγχος πηγών για αυτό το κεφάλαιο.';
+    if (status && record.bibliographyOnly) {
+      text.textContent += ' Έγινε σύγκριση με τις πηγές με τη βοήθεια τεχνητής νοημοσύνης. Εκκρεμεί κλινική επιμέλεια.';
+    }
     return status;
   }
   if (paint() && record.change) {

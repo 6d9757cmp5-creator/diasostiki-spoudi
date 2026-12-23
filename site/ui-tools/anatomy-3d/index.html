@@ -9,11 +9,11 @@
 <link rel="icon" href="../../media/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../tools/anatomy-3d/anatomy.css?v=greek-quiz-20261029">
 <link rel="stylesheet" href="../../tools/anatomy-3d/anatomy-responsive.css?v=responsive-20261029-1">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 <script type="module" src="../../tools/anatomy-3d/hires-anatomy.js?v=quiz-20261223"></script>
 
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 <link rel="stylesheet" href="../../tools/anatomy-3d/unified-workspace.css?v=1">
-<script type="module" src="../../tools/anatomy-3d/unified-workspace.mjs?v=2"></script>
+<script type="module" src="../../tools/anatomy-3d/unified-workspace.mjs?v=3"></script>
 <link rel="stylesheet" href="../../styles/navigation.css?v=4"><script src="../../navigation.js?v=20261208-2" defer data-ekab-navigation data-ekab-back-only></script>
 <link rel="stylesheet" href="../../tools/anatomy-3d/anatomy-v6.css?v=2"><script src="../../theme-init.js?v=20261223-1"></script><style id="preview-compact-layout">main :is(.pagehead,.page-head,.hero,.tool-hero,.lab-hero,.mentor-hero,.ecg-head){padding-block:clamp(.75rem,2vw,1.1rem);margin-block:.65rem;min-height:0}main :is(.pagehead,.page-head,.hero,.tool-hero,.lab-hero,.mentor-hero,.ecg-head) h1{font-size:clamp(1.4rem,3vw,1.85rem);line-height:1.2;margin-block:0 .3rem}main :is(.pagehead,.page-head,.hero,.tool-hero,.lab-hero,.mentor-hero,.ecg-head) p{margin-block:.3rem 0;max-width:72ch}.ecg-head{background:none;border:0;padding-inline:0}.ecg-training-note{color:#c1ccc3;font-size:.88rem;margin:.35rem 0}.ecg-panel#ecg-monitor-training{margin-top:.6rem;padding:clamp(.5rem,2vw,.85rem)}</style><script defer src="../../app/ui/arrow-navigation.js"></script><link rel="stylesheet" href="../../styles/spoudi-theme.css"><link rel="stylesheet" href="../../tools/anatomy-3d/anatomy-apple.css?v=16"><link rel="stylesheet" href="../../tools/anatomy-3d/fallback-2d.css?v=1">
 <link rel="stylesheet" href="../../tools/anatomy-3d/quiz-report.css?v=1">
@@ -145,7 +145,7 @@
             <option value="pathology">Παθολογικά παραδείγματα</option>
             <option value="all">Ανατομία και παθολογικά παραδείγματα</option>
           </select>
-          <p class="source-filter-help">Εμφανίζονται μόνο ελεγμένες ανθρώπινες δομές. Μόρια, κύτταρα, συσκευές, ζωικά δείγματα και χαρακτήρες προσομοίωσης δεν ανήκουν στον άτλαντα.</p>
+          <p class="source-filter-help">Διάλεξε ανθρώπινη ανατομία ή παθολογικά παραδείγματα.</p>
           <label for="source-query">Αναζήτηση μοντέλου ή ανατομικής δομής</label>
           <input type="search" id="source-query" placeholder="π.χ. μηριαίο, καρδιά, γόνατο, σπόνδυλος…" autocomplete="off">
           <select id="source-dataset" hidden aria-label="Ενιαίος κατάλογος συλλογών">
@@ -200,7 +200,7 @@
             <button id="source-camera-reset" type="button">Επαναφορά όψης</button>
           </div>
           <p id="source-quality-note" class="source-quality-note" role="status"></p>
-          <p class="source-note">Σύρσιμο για περιστροφή, ροδέλα ή δύο δάχτυλα για μεγέθυνση. Η εφαρμογή χρησιμοποιεί τον δικό της προβολέα και τα μοντέλα του υπάρχοντος εσωτερικού αρχείου.</p>
+          <p class="source-note">Σύρε για περιστροφή. Για μεγέθυνση άνοιξε δύο δάχτυλα ή κύλησε τη ροδέλα του ποντικιού.</p>
 
           </div>
           <div id="atlas-stage" hidden>

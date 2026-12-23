@@ -96,6 +96,24 @@
 
   const status = (message) => { $("voxalStatus").textContent = message; };
   const chatStatus = (message) => { $("channelChatStatus").textContent = message; };
+  let approvalSerial = 0;
+  const cancelApproval = () => {
+    approvalSerial++;
+    $("channelPassword").value = "";
+    $("channelPrivateJoin").disabled = false;
+    $("channelPrivateStatus").textContent = privateApproved ? "" : "Για είσοδο χρειάζεται κωδικός.";
+  };
+  const privateNotice = (error) => {
+    if (error.status === 401) return "Ο κωδικός δεν εγκρίθηκε. Έλεγξέ τον και δοκίμασε ξανά.";
+    if (error.status === 429) return "Πολλές προσπάθειες. Περίμενε λίγο πριν δοκιμάσεις ξανά.";
+    return "Δεν ολοκληρώθηκε ο έλεγχος. Δοκίμασε ξανά αργότερα.";
+  };
+  const sendNotice = (error) => {
+    if (error.status === 401) return "Συνδέσου ξανά στον ασύρματο πριν γράψεις.";
+    if (error.status === 429) return "Περίμενε λίγο πριν στείλεις άλλο μήνυμα.";
+    if ([400,413].includes(error.status)) return "Γράψε από 1 έως 240 χαρακτήρες.";
+    return "Δεν επιβεβαιώθηκε η αποστολή. Έλεγξε τη συνομιλία πριν ξαναστείλεις.";
+  };
   const api = async (channel, action, options = {}) => {
     if (!apiBase) throw new Error("Η υπηρεσία ασυρμάτου δεν έχει ρυθμιστεί.");
     const response = await fetch(apiBase + "/api/radio/" + channel + "/" + action, {
@@ -107,9 +125,9 @@
       }
     });
     let data;
-    try { data = await response.json(); } catch { data = { error: "Μη διαθέσιμη υπηρεσία." }; }
-    if (!response.ok) {
-      const error = new Error(data.error || "Σφάλμα " + response.status);
+    try { data = await response.json(); } catch { data = null; }
+    if (!response.ok || !data || typeof data !== "object" || Array.isArray(data)) {
+      const error = new Error("Η υπηρεσία ασυρμάτου δεν απάντησε.");
       error.status = response.status;
       error.data = data;
       throw error;
@@ -174,12 +192,14 @@
     $("channelHubMinimize").focus({ preventScroll: true });
   };
   const minimize = () => {
+    cancelApproval();
     transmit(false); // Release a held PTT, but keep the live receiving session.
     hub.hidden = true;
     launch.setAttribute("aria-expanded", "false");
     launch.focus({ preventScroll: true });
   };
   const close = () => {
+    cancelApproval();
     remember(null);
     audioPaused = false;
     stopVoice();
@@ -196,6 +216,7 @@
     });
   };
   const showList = () => {
+    cancelApproval();
     detail.hidden = true;
     main.hidden = false;
     hub.dataset.view = "list";
@@ -250,6 +271,8 @@
     heartbeatInterval = null;
   };
   const chatReset = () => {
+    $("channelChatText").value = "";
+    $("channelChatSend").disabled = false;
     chatCache = "";
     lastChatId = -1;
     $("channelChatMessages").replaceChildren();
@@ -258,10 +281,13 @@
     $("channelChatMessages").appendChild(hint);
     chatStatus("");
   };
+  const readFailure = "Τα μηνύματα δεν φορτώθηκαν. Θα δοκιμάσουμε ξανά αυτόματα.";
   const refreshChat = async (channel) => {
+    const serial = voiceSerial;
     try {
       const result = await api(channel, "messages?participantId=" + encodeURIComponent(participantId));
-      if (joined !== channel) return;
+      if (joined !== channel || serial !== voiceSerial) return;
+      if ($("channelChatStatus").textContent === readFailure) chatStatus("");
       const key = JSON.stringify(result.messages || []);
       if (key === chatCache) return;
       chatCache = key;
@@ -284,7 +310,7 @@
       box.replaceChildren(...nodes);
       if (shouldFollow) box.scrollTop = box.scrollHeight;
       lastChatId = (result.messages || []).at(-1)?.id ?? -1;
-    } catch (error) { if (joined === channel) chatStatus(error.message); }
+    } catch { if (joined === channel && serial === voiceSerial && !$("channelChatStatus").textContent) chatStatus(readFailure); }
   };
   const heartbeat = async (channel, code) => {
     if (joined !== channel || roomCode !== code) return;
@@ -293,7 +319,7 @@
         participantId, roomCode: code, action: "heartbeat"
       });
       if (joined === channel) refreshCount(channel, Math.max(state.participants, actualPeers || 0));
-    } catch (error) { if (joined === channel) status("Ο ήχος λειτουργεί, αλλά η μέτρηση δεν ενημερώθηκε: " + error.message); }
+    } catch { if (joined === channel && roomCode === code) status("Ο ήχος λειτουργεί. Ο αριθμός συμμετεχόντων δεν ενημερώθηκε."); }
   };
   const startPolling = (channel, code) => {
     stopPolling();
@@ -355,6 +381,7 @@
   const select = (channel) => {
     if (!pick(channel)) return;
     const previous = selected;
+    if (previous === "private" && channel !== previous) cancelApproval();
     selected = channel;
     hub.dataset.view = "detail";
     hub.dataset.provider = channel;
@@ -422,7 +449,7 @@
         if (joining !== channel || serial !== voiceSerial) return;
         joining = null;
         send({ type: "leave" });
-        status("Η σύνδεση P2P δεν ολοκληρώθηκε. Δοκίμασε ξανά ή έλεγξε το δίκτυο/μικρόφωνο.");
+        status("Δεν συνδέθηκε ο ήχος. Δοκίμασε ξανά ή έλεγξε το δίκτυο/μικρόφωνο.");
         $("channelVoiceConnect").hidden = false;
         $("channelVoiceSetup").open = true;
       }, 26000);
@@ -442,11 +469,12 @@
       if (joined !== channel || roomCode !== code) return;
       refreshCount(channel, Math.max(result.participants, actualPeers || 0));
     } catch (error) {
+      if (joined !== channel || roomCode !== code) return;
       if (error.status === 409 && validRoom(error.data?.roomCode)) {
         status("Υπάρχει ήδη ενεργό δωμάτιο· γίνεται μεταφορά εκεί…");
         leaveRoom();
         switching = { channel, room: error.data.roomCode };
-      } else status("Φωνή συνδεδεμένη · η καταμέτρηση δεν ενημερώθηκε: " + error.message);
+      } else status("Ο ήχος λειτουργεί. Ο αριθμός συμμετεχόντων δεν ενημερώθηκε.");
     }
   };
 
@@ -475,6 +503,7 @@
   $("channelPauseAudio").addEventListener("click", () => {
     if (!audioPaused) {
       audioPaused = true;
+    cancelApproval();
       stopVoice();
       status("Ήχος σε παύση · αποσυνδέθηκες προσωρινά. Πάτησε «Συνέχεια» για επανασύνδεση.");
     } else {
@@ -497,12 +526,15 @@
     status("Αποσυνδέθηκες. Μπορείς να ξαναμπείς οποιαδήποτε στιγμή.");
   });
   $("channelPrivateJoin").addEventListener("click", async () => {
+    if (selected !== "private" || hub.hidden || $("channelPrivateJoin").disabled) return;
+    const serial = ++approvalSerial;
     const code = $("channelPassword").value;
     $("channelPassword").value = "";
     $("channelPrivateJoin").disabled = true;
     $("channelPrivateStatus").textContent = "Έλεγχος έγκρισης…";
     try {
       const approval = await post("private", "auth", { code });
+      if (serial !== approvalSerial || navigatingAway) return;
       privateToken = typeof approval.privateToken === "string" ? approval.privateToken : "";
       if (!privateToken) throw new Error("Δεν εκδόθηκε ασφαλής πρόσβαση στο ιδιωτικό κανάλι.");
       privateApproved = true;
@@ -513,10 +545,8 @@
       status("Η έγκριση ολοκληρώθηκε. Σύνδεση στο ιδιωτικό δωμάτιο…");
       void connect("private");
     } catch (error) {
-      $("channelPrivateStatus").textContent = error.message;
-      if (error.status === 503) $("channelPrivateStatus").textContent =
-        "Η προστατευμένη υπηρεσία δεν ενεργοποιήθηκε. Δοκίμασε ξανά αργότερα.";
-    } finally { $("channelPrivateJoin").disabled = false; }
+      if (serial === approvalSerial) $("channelPrivateStatus").textContent = privateNotice(error);
+    } finally { if (serial === approvalSerial) $("channelPrivateJoin").disabled = false; }
   });
   $("channelPassword").addEventListener("keydown", (event) => {
     if (event.key === "Enter") { event.preventDefault(); $("channelPrivateJoin").click(); }
@@ -537,15 +567,21 @@
   $("channelChatForm").addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!joined) { chatStatus("Συνδέσου πρώτα στον ασύρματο."); return; }
-    const text = $("channelChatText").value.trim();
-    $("channelChatSend").disabled = true;
+    const field = $("channelChatText");
+    const button = $("channelChatSend");
+    const draft = field.value;
+    if (button.disabled || !draft.trim()) return;
+    const serial = voiceSerial;
+    const channel = joined;
+    button.disabled = true;
     try {
-      await post(joined, "messages", { participantId, name: pseudonym, text });
-      $("channelChatText").value = "";
+      await post(channel, "messages", { participantId, name: pseudonym, text: draft.trim() });
+      if (serial !== voiceSerial) return;
+      if (field.value === draft) field.value = "";
       chatStatus("");
-      void refreshChat(joined);
-    } catch (error) { chatStatus(error.message); }
-    finally { $("channelChatSend").disabled = false; }
+      void refreshChat(channel);
+    } catch (error) { if (serial === voiceSerial) chatStatus(sendNotice(error)); }
+    finally { if (serial === voiceSerial) button.disabled = false; }
   });
 
   window.addEventListener("message", async (event) => {
@@ -629,7 +665,7 @@
           $("channelVoiceSetup").open = true;
           renderSpeech();
         }
-        status("Voxal: " + String(data.message || "Έλεγξε το δίκτυο ή το μικρόφωνο.").slice(0, 150));
+        status(micUnavailable ? "Έλεγξε την άδεια χρήσης του μικροφώνου." : "Παρουσιάστηκε πρόβλημα στον ήχο. Έλεγξε τη σύνδεσή σου.");
         break;
     }
   });

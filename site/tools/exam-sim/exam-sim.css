@@ -117,3 +117,5 @@ html[data-page-family] .sim-actions button.sim-2{background:rgba(118,118,128,.12
  .sim-main .sim-page{padding-inline:4px}
  .sim-page .sim-card{padding-inline:8px}
 }
+
+.sim-review .sim-study{display:flex;width:fit-content;max-width:100%;color:var(--link,#005bb8);text-decoration:underline;text-underline-offset:3px;line-height:1.55;overflow-wrap:anywhere}

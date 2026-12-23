@@ -4,6 +4,7 @@ import {insertPractice} from './lesson-practice.mjs';
 import fs from 'node:fs';
 import {TOPICS} from '../../app/study/protocols-data.mjs';
 import {SAEK_LABS} from './lab-links.mjs';
+const tracks=JSON.parse(fs.readFileSync(new URL('../../tools/seminars/seminar-tracks.js',import.meta.url),'utf8').split('window.EkabSeminarTracks = ')[1].split('];')[0]+']');
 const root=new URL('../../pages/source/',import.meta.url);
 const sources=new Map();
 for(const dir of fs.readdirSync(root))for(const f of fs.readdirSync(new URL(dir+'/',root)))sources.set(f,fs.readFileSync(new URL(dir+'/'+f,root),'utf8'));
@@ -17,7 +18,11 @@ test('every link sits in a lesson that exists and points to a real lab page',()=
    const file=url.pathname.slice(1);
    if(file==='protocols.html')assert.ok(TOPICS.some(t=>t.id===url.searchParams.get('topic')),key);
    assert.ok(sources.has(file),file);
-   if(l.href.includes('#'))assert.ok(sources.get(file).includes(`id="${l.href.split('#')[1]}"`),l.href);
+   if(file==='algorithms.html'){
+    const track=tracks.find(t=>t.id===url.hash.slice(1));
+    const unit=track?.units[Number(url.searchParams.get('step'))-1];
+    assert.equal(unit?.[0],key==='saek-course-16.html#lesson-4'?'Ασφάλεια σκηνής':l.title,key);
+   }else if(l.href.includes('#'))assert.ok(sources.get(file).includes(`id="${l.href.split('#')[1]}"`),l.href);
   }
  }
 });
@@ -47,7 +52,7 @@ test('new lesson links match actual reading passages and cover five labs, pharma
   const paragraphs=Array.from(section.matchAll(/<p[^>]*reader-paragraph[^>]*>(.*?)<\/p>/gs),m=>m[1].replace(/<[^>]+>/g,' '));
   assert.ok(paragraphs.some(text=>link.topic.test(text)),key);
  }
- assert.deepEqual([...tools].sort(),['cases.html','farmaka.html','mentor-airway.html','mentor-auscultation.html','mentor-equipment.html','mentor-handover.html','mentor-vitals.html','protocols.html']);
+ assert.deepEqual([...tools].sort(),['algorithms.html','cases.html','farmaka.html','mentor-airway.html','mentor-auscultation.html','mentor-equipment.html','mentor-handover.html','mentor-vitals.html','protocols.html']);
 });
 
 test('the park case is available only in the three relevant chapters and keeps the airway lab',()=>{
@@ -69,4 +74,17 @@ test('pharmacology deep links select existing stable quiz identifiers',()=>{
   assert.equal(url.hash,'#quiz');
   assert.ok(source.includes("id:'"+url.searchParams.get('question')+"'"),link.href);
  }
+});
+
+test('each emergency link opens a unique topic for the chapter, including obstetric practice',()=>{
+ const links=Object.entries(SAEK_LABS).filter(([,items])=>items.some(item=>item.href.startsWith('protocols.html?topic=')));
+ const targets=new Set();
+ for(const [key,items] of links){
+  const paths=items.filter(item=>item.href.startsWith('protocols.html?topic='));
+  assert.equal(paths.length,1,key);
+  const target=paths[0].href.split('topic=')[1];
+  targets.add(target);
+  if(target==='obstetric')assert.ok(['saek-course-10.html#lesson-5','saek-course-17.html#lesson-13'].includes(key));
+ }
+ assert.ok(links.length>=24 && targets.size>=10 && targets.has('obstetric'));
 });

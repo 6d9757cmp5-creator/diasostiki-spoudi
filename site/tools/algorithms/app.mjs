@@ -16,20 +16,42 @@ function flow(t){
  </li>`).join('')}</ol>
  <div class="alg-actions"><a class="sim-link" href="seminar-prep.html?section=study#${esc(t.id)}">Μελέτη ${esc(t.name)}</a><a class="sim-link" href="seminar-prep.html?section=practice#${esc(t.id)}">Ερωτήσεις ${esc(t.name)}</a></div>`;
 }
-function show(id,focus){
+function show(id,focus,step=0){
  const t=tracks.find(x=>x.id===id)||tracks[0];if(!t)return;
  for(const b of seg.querySelectorAll('[role=tab]')){const on=b.dataset.id===t.id;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;if(on&&focus)b.focus()}
  root.innerHTML=flow(t);root.setAttribute('aria-labelledby','alg-tab-'+t.id);
  try{localStorage.setItem(KEY,t.id)}catch{}
- const u=new URL(location.href);u.hash=t.id;history.replaceState(null,'',u);
+ const u=new URL(location.href);u.hash=t.id;
+ const item=Number.isSafeInteger(step)&&step>0&&root.querySelectorAll('.alg-step')[step-1];
+ if(!item)u.searchParams.delete('step');
+ history.replaceState(history.state,'',u);
+ if(item)revealStep(item);
+}
+function revealStep(item){
+ item.querySelector('details').open=true;
+ const controller=new AbortController();
+ const stop=()=>controller.abort();
+ const reveal=()=>{
+  stop();
+  if(!item.isConnected)return;
+  item.querySelector('summary').focus({preventScroll:true});
+  item.scrollIntoView({block:'center',behavior:'instant'});
+ };
+ if(document.readyState==='complete'){reveal();return}
+ for(const type of ['pointerdown','wheel','keydown','touchstart','pagehide']){
+  window.addEventListener(type,stop,{passive:true,signal:controller.signal});
+ }
+ window.addEventListener('load',reveal,{once:true,signal:controller.signal});
 }
 if(!tracks.length){root.innerHTML='<p class="sim-wait">Οι αλγόριθμοι δεν φόρτωσαν. Δοκίμασε ξανά.</p>'}
 else{
  seg.innerHTML=tracks.map(t=>`<button type="button" role="tab" id="alg-tab-${esc(t.id)}" data-id="${esc(t.id)}" aria-controls="alg" aria-selected="false">${esc(t.name.replace('/AED',''))}</button>`).join('');
  seg.addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(b)show(b.dataset.id)});
  seg.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const ids=tracks.map(t=>t.id),cur=ids.indexOf(seg.querySelector('[aria-selected=true]')?.dataset.id);show(ids[(cur+(e.key==='ArrowRight'?1:-1)+ids.length)%ids.length],true)});
- let start=location.hash.slice(1);try{if(!tracks.some(t=>t.id===start))start=localStorage.getItem(KEY)||''}catch{}
- show(start);
+ let start=location.hash.slice(1);
+ const step=tracks.some(t=>t.id===start)?Number(new URL(location.href).searchParams.get('step')):0;
+ try{if(!tracks.some(t=>t.id===start))start=localStorage.getItem(KEY)||''}catch{}
+ show(start,false,step);
  // Sources of every algorithm: only in the closing fold of the page.
  window.EkabSourcesFold?.(tracks.flatMap(t=>(t.sources||[]).map(s=>/^https:\/\//.test(s)?{href:s,label:t.name+' · '+new URL(s).hostname}:{label:s})),'Πηγές αλγορίθμων');
 }

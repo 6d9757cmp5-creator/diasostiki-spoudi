@@ -1,3 +1,5 @@
+import {hubVisit,restoreRow} from './hub-visit.mjs';
+import {protectAttemptView} from '../study/standard-attempt.mjs';
 /**
  * One searchable list with kind chips, used by «Βιβλιοθήκη» (R4-08) and «Επείγοντα» (R4-09).
  * mountHub(root, {label, placeholder, kinds, items, emptyText}) builds search, chips, count and one row per item.
@@ -28,11 +30,11 @@ export function mountHub(root, { label, placeholder, kinds, items, loadDetails, 
   count.setAttribute('role', 'status'); count.setAttribute('aria-live', 'polite');
   const list = el('div', { className: 'b-glist lib-list' });
   root.replaceChildren(el('label', { className: 'lib-search' }, el('span', { textContent: label }), input), chips, count, list);
-  let kind = '';
+  let kind = '', shown = 20;
   const chip = (text, value) => {
     const b = el('button', { type: 'button', textContent: text });
     b.dataset.kind = value; b.setAttribute('aria-pressed', String(value === kind));
-    b.addEventListener('click', () => { kind = value; for (const x of chips.children) x.setAttribute('aria-pressed', String(x.dataset.kind === kind)); void refresh(); });
+    b.addEventListener('click', () => { stop(); kind = value; for (const x of chips.children) x.setAttribute('aria-pressed', String(x.dataset.kind === kind)); void refresh(); });
     return b;
   };
   chips.append(chip('Όλα', ''), ...kinds.map((k) => chip(k, k)));
@@ -53,6 +55,7 @@ export function mountHub(root, { label, placeholder, kinds, items, loadDetails, 
   }
 
   function paint(limit=20) {
+    shown=limit;
     const needle = fold(input.value.trim());
     const matches = hubMatches(items,details,kind,input.value);
     const unique = new Map();
@@ -74,18 +77,47 @@ export function mountHub(root, { label, placeholder, kinds, items, loadDetails, 
 
   }
   let requested=false;
-  async function refresh() {
-    if (!loadDetails || requested || !(input.value.trim() || kind)) { paint(); return; }
+  async function refresh(limit=20) {
+    if (!loadDetails || requested || !(input.value.trim() || kind)) { paint(limit); return; }
     requested=true;
     loading=true;
-    paint();
+    paint(limit);
     try {
       const result=await loadDetails();
       details=result.items;
       partial=result.partial;
     } catch { partial=true; }
-    finally { loading=false; paint(); }
+    finally { loading=false; paint(shown); }
   }
-  input.addEventListener('input',refresh);
-  paint();
+  const visit=hubVisit(kinds);
+  const controller=new AbortController();
+  const stop=()=>controller.abort();
+  let selected=null;
+  function reset(){
+    stop();
+    kind='';
+    input.value='';
+    selected=null;
+    for(const x of chips.children)x.setAttribute('aria-pressed',String(x.dataset.kind===''));
+    paint();
+  }
+  protectAttemptView(reset);
+  function remember(){
+    const anchor=selected?.isConnected?selected:[...list.children].find(a=>a.getBoundingClientRect().bottom>70);
+    visit.save({query:input.value,kind,limit:shown,y:scrollY,href:anchor?.href||'',top:anchor?.getBoundingClientRect().top||0});
+  }
+  list.addEventListener('click',e=>{selected=e.target.closest('a')});
+  addEventListener('pagehide',()=>{remember();stop()});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)remember()});
+  input.addEventListener('input',()=>{stop();void refresh()});
+  if(visit.saved){
+    const {saved,back}=visit;
+    for(const type of ['pointerdown','wheel','touchstart','keydown']){
+      addEventListener(type,stop,{capture:true,passive:true,signal:controller.signal});
+    }
+    input.value=saved.query;
+    kind=saved.kind;
+    for(const x of chips.children)x.setAttribute('aria-pressed',String(x.dataset.kind===kind));
+    void refresh(saved.limit).then(()=>restoreRow(list,saved,back,controller.signal));
+  }else paint();
 }

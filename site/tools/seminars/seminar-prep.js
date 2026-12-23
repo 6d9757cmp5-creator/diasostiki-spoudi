@@ -84,10 +84,15 @@ async function seminarBackup(file){
  }
  return Object.keys(incoming).length?incoming:null;
 }
+function pendingSeminarEdits(status){
+ if(!unsaved.size)return false;
+ status.textContent='Υπάρχουν αλλαγές που δεν αποθηκεύτηκαν. Κράτησε πρώτα αντίγραφο και μετά ανανέωσε τη σελίδα.';
+ return true;
+}
 async function importSeminars(e){
  const input=e.target,file=input.files?.[0],status=$('seminarSaveStatus');
  input.value='';
- if(!file||scenarioSubmitting)return;
+ if(!file||scenarioSubmitting||pendingSeminarEdits(status))return;
  if(file.size>3000000){status.textContent='Το αντίγραφο ξεπερνά τα 3 MB.';return}
  input.disabled=true;
  let failure='Δεν διαβάστηκε το αντίγραφο σεμιναρίων. Η πρόοδός σου έμεινε όπως ήταν.';
@@ -95,19 +100,23 @@ async function importSeminars(e){
   const previous=localStorage.getItem(STORE);
   const incoming=await seminarBackup(file);
   if(!incoming){status.textContent=failure;return}
+  if(pendingSeminarEdits(status))return;
   const names=Object.keys(incoming).map(id=>id.toUpperCase()).join(', ');
-  if(!confirm('Να αντικατασταθούν η πρόοδος, οι απαντήσεις και οι σημειώσεις στα '+names+'; Με ενεργό συγχρονισμό η αλλαγή μπορεί να περάσει και σε άλλες συσκευές. Τα υπόλοιπα σεμινάρια διατηρούνται.'))return;
+  if(!confirm('Να αντικατασταθούν η πρόοδος, οι απαντήσεις και οι σημειώσεις στα '+names+'; Με ενεργό συγχρονισμό η αλλαγή μπορεί να περάσει και σε άλλες συσκευές. Όσα πεδία λείπουν από το αντίγραφο και τα υπόλοιπα σεμινάρια διατηρούνται.'))return;
   if(scenarioSubmitting||localStorage.getItem(STORE)!==previous){
    status.textContent='Η πρόοδος άλλαξε. Έλεγξέ την και δοκίμασε ξανά.';return;
   }
   const currentData=JSON.parse(previous||'{}');
   if(!currentData||typeof currentData!=='object'||Array.isArray(currentData)){status.textContent=failure;return}
-  const next=cleanRecord({...progress,...currentData,...incoming});
+  // Older v1 exports can predate a field such as oralNotes. Explicit empty fields still reset it.
+  const combined={...progress,...currentData};
+  for(const [id,row] of Object.entries(incoming))combined[id]={...combined[id],...row};
+  const next=cleanRecord(combined);
   failure='Δεν αποθηκεύτηκε το αντίγραφο. Έλεγξε τον χώρο στη συσκευή.';
   const merged={...currentData};
   for(const id of Object.keys(incoming))merged[id]=next[id];
   localStorage.setItem(STORE,JSON.stringify(merged));
-  progress=next;baseline=JSON.parse(JSON.stringify(merged));unsaved=false;
+  progress=next;baseline=JSON.parse(JSON.stringify(merged));unsaved.clear();
   failure='Το αντίγραφο αποθηκεύτηκε. Ανανέωσε τη σελίδα για να δεις τις αλλαγές.';
   scenarioEpoch++;scenarioError='';visibleOralDrafts.clear();
   window.dispatchEvent(new Event('ekab:progress-changed'));
@@ -162,7 +171,8 @@ function cleanRecord(raw){
  }
  return obj;
 }
-let progress,baseline={},unsaved=false;
+let progress,baseline={};
+const unsaved=new Set();
 function storedSeminars(){
  const value=JSON.parse(localStorage.getItem(STORE)||'{}');
  if(!value||typeof value!=='object'||Array.isArray(value))throw new Error('invalid seminar record');
@@ -182,18 +192,18 @@ function save(){
   if(!selected)return;
   const latest=storedSeminars(),id=selected.id;
   if(JSON.stringify(latest[id])!==JSON.stringify(baseline[id])){
-   unsaved=true;
+   unsaved.add(id);
    $('seminarSaveStatus').textContent='Η πρόοδος άλλαξε αλλού. Η νέα απάντηση δεν αποθηκεύτηκε. Κράτησε αντίγραφο πριν ανανεώσεις τη σελίδα.';
    return;
   }
   const next=JSON.stringify({...latest,[id]:progress[id]});
   localStorage.setItem(STORE,next);
   baseline[id]=JSON.parse(next)[id];
-  unsaved=false;
+  unsaved.delete(id);
   window.dispatchEvent(new Event('ekab:progress-changed'));
   $('seminarSaveStatus').textContent='Αποθηκεύτηκε στη συσκευή.';
  }catch{
-  unsaved=true;
+  unsaved.add(selected.id);
   $('seminarSaveStatus').textContent='Αδυναμία αποθήκευσης στη συσκευή· χρησιμοποίησε αντίγραφο.';
  }
 }
@@ -736,7 +746,7 @@ function bind(){
   visibleOralDrafts.add(oralDraftKey(selected.id,oral));
   $('seminarRestoreOralDraft').hidden=true;
   p.oralNotes[oral]=e.target.value.slice(0,3500);save();
-  $('seminarScenarioStatus').textContent=unsaved?'Η απάντηση δεν αποθηκεύτηκε.':'Η απάντηση αποθηκεύτηκε. Συνέχισε όταν είσαι έτοιμος.';
+  $('seminarScenarioStatus').textContent=unsaved.has(selected.id)?'Η απάντηση δεν αποθηκεύτηκε.':'Η απάντηση αποθηκεύτηκε. Συνέχισε όταν είσαι έτοιμος.';
   renderOralDraftProgress();
  });
  $('seminarScenarioSubmit').addEventListener('click',submitOralBatch);
@@ -758,7 +768,7 @@ function bind(){
 }
 // Keep an active draft intact when another tab changes a different seminar.
 function refreshProgress(){
- if(scenarioSubmitting||unsaved)return;
+ if(scenarioSubmitting||unsaved.size)return;
  try{
   const fresh=storedSeminars();
   const next=cleanRecord(fresh);

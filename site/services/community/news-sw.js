@@ -2,7 +2,7 @@
 self.addEventListener('push', event => {
  event.waitUntil(self.registration.showNotification('Διασωστική Σπουδή', {
   body: 'Υπάρχει νέα ανάρτηση στις ενημερώσεις που επέλεξες.',
-  tag: 'study-news'
+  tag: 'study-news', renotify: true
  }));
 });
 self.addEventListener('notificationclick', event => {

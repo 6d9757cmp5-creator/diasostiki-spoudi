@@ -100,21 +100,29 @@ export async function setupNews(root) {
   field.disabled = true;
   status.textContent = 'Έλεγχος συνδρομής…';
   try { status.textContent = await operation(); }
-  catch { status.textContent = 'Δεν επιβεβαιώθηκε η κατάσταση. Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.'; }
+  catch {
+   status.textContent = submit.disabled
+    ? 'Δεν φορτώθηκαν οι επιλογές. Άνοιξε ξανά τη σελίδα για να τις αλλάξεις. Η διακοπή είναι διαθέσιμη.'
+    : 'Δεν επιβεβαιώθηκε η κατάσταση. Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.';
+  }
   finally { field.disabled = false; }
  }
- root.querySelector('#newsSave').onclick = () => run(() => save({
+ const submit = root.querySelector('#newsSave');
+ submit.disabled = true;
+ submit.onclick = () => run(() => save({
   urgent: urgent.checked, topics: inputs.filter(i => i.checked).map(i => i.value)
  }));
  root.querySelector('#newsStop').onclick = () => run(async () => {
   const message = await stop();
   show(null);
+  submit.disabled = false;
   return message;
  });
  await run(async () => {
   const sub = await existing();
   const settings = sub && (await api('status',sub)).settings;
   show(settings);
+  submit.disabled = false;
   if (!settings) return 'Οι ειδοποιήσεις Ενημέρωσης είναι κλειστές.';
   if (Notification.permission !== 'granted') return 'Η άδεια είναι κλειστή. Πάτησε «Διακοπή» για διαγραφή.';
   return confirmation(settings.until);

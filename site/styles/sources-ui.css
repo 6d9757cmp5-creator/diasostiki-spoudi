@@ -22,3 +22,8 @@ details.compact-sources>summary>span[aria-hidden]{display:none}
 .compact-sources .pill-button,.compact-sources .btn{font-size:.78rem;padding:5px 8px}
 .compact-sources .chapter-source-note,.compact-sources .review-source{font-size:inherit}
 @media print{details.compact-sources>summary{color:inherit}.compact-sources-body{display:block!important}details.compact-sources::details-content{content-visibility:visible;display:block}}
+
+/* Keep the single closing bibliography available in the SAEK reader. */
+html[data-page-family="page-saek-courses"] main.reader-main>.course-sources.compact-source-container{display:block!important}
+html[data-page-family="page-saek-courses"] main.reader-main>.course-sources .compact-sources>summary{min-height:44px;display:list-item!important}
+html[data-page-family="page-saek-courses"] main.reader-main>.course-sources .compact-sources-body{overflow-wrap:anywhere}

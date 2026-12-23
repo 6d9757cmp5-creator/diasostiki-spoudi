@@ -34,6 +34,7 @@ permalink: /global-standard.html
 </main>
 <script src="app/ui/sources-ui.js?v=27.1.75" defer></script>
 <script type="module">
+import {exerciseButton} from './services/report/lab-button.mjs?v=2';
 import {shell} from './shell.js?v=20261223-14';
 shell();
 
@@ -171,7 +172,7 @@ function renderQuestion(host,q,onResolved){
    }else rubric();
   };
   btn.addEventListener('click',()=>{
-   if(ta.value.trim().length<10){err.hidden=false;err.innerHTML='<span role="img" aria-label="Σφάλμα">⚠</span> Δεν έγραψες απάντηση. Γράψε κάτι πρώτα.';ta.setAttribute('aria-invalid','true');ta.focus();return;}
+   if(ta.value.trim().length<10){err.hidden=false;err.innerHTML='<span role="img" aria-label="Σφάλμα">⚠</span> Γράψε τουλάχιστον 10 χαρακτήρες για να ελέγξεις την απάντησή σου.';ta.setAttribute('aria-invalid','true');ta.focus();return;}
    reveal();
   });
   host.append(ta,err,btn);return;
@@ -186,8 +187,8 @@ function renderQuestion(host,q,onResolved){
   const btn=document.createElement('button');btn.type='button';btn.className='b-btn';btn.textContent='Έλεγξε';
   inp.addEventListener('input',()=>{err.hidden=true;err.textContent='';inp.removeAttribute('aria-invalid');});
   btn.addEventListener('click',()=>{
-   const raw=inp.value.trim().replace(',','.'),val=Number.parseFloat(raw);
-   if(raw===''||!Number.isFinite(val)){err.hidden=false;err.innerHTML='<span role="img" aria-label="Σφάλμα">⚠</span> Γράψε έναν αριθμό.';inp.setAttribute('aria-invalid','true');inp.focus();return;}
+   const raw=inp.value.trim().replace(',','.'),val=/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(raw)?Number(raw):NaN;
+   if(raw===''||!Number.isFinite(val)){err.hidden=false;err.innerHTML='<span role="img" aria-label="Σφάλμα">⚠</span> Γράψε μόνο τον αριθμό, π.χ. 2,5.';inp.setAttribute('aria-invalid','true');inp.focus();return;}
    inp.disabled=true;btn.disabled=true;
    const tol=q.tol!=null?q.tol:(q.tolPct!=null?Math.abs(q.answer)*q.tolPct/100:Math.max(Math.abs(q.answer)*0.01,1e-9));
    const correct=Math.abs(val-q.answer)<=tol;
@@ -238,6 +239,7 @@ function runQuiz(root,questions,opts){
   const count=document.createElement('span');count.className='gs-count';count.textContent=`${st.i+1} από ${questions.length}`;
   const bw=document.createElement('div');bw.style.display='flex';bw.style.gap='8px';
   nav.append(count,bw);
+  exerciseButton(card.querySelector('.gs-q'),'G-'+q.id,opts.group+' · Ερώτηση '+(st.i+1));
   renderQuestion(card,q,passFn=>{
    const nx=document.createElement('button');nx.type='button';nx.className='b-btn';
    nx.textContent=st.i<questions.length-1?'Επόμενη':'Τέλος';

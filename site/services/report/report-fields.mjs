@@ -1,4 +1,4 @@
-import { isLabPoint } from './lab-points.mjs';
+import { isExercisePoint } from './lab-points.mjs';
 // Only reviewed public route names and fixed vocabulary can be written to a report.
 const ROUTES = new Set(["chapter.html","exam_focus.html","index-v6.html","mentor-live.html","practical_exam.html","progress-v6.html","study_map.html","supplementary_practice.html","written_exam.html","agglika.html","algorithms.html","anatomia.html","apantiseis.html","arxitektoniki.html","cases.html","certificate.html","chapter-compatibility.html","contact-verification.html","contacts.html","courses.html","diasostis.html","dimosia_ygeia.html","eclass.html","ektimisi.html","eoppep.html","ergasia.html","exam-focus.html","exam-sim.html","farmaka.html","fysiologia.html","global-standard.html","home-compatibility.html","index.html","leaderboard.html","legal.html","library.html","manual.html","mentor-airway.html","mentor-auscultation.html","mentor-ecg.html","mentor-equipment.html","mentor-handover.html","mentor-lab.html","mentor-library.html","mentor-media-credits.html","mentor-next.html","mentor-oral.html","mentor-protocol-suite.html","mentor-readonly.html","mentor-scenarios.html","mentor-vitals.html","oauth-callback.html","paramedic.html","pdf-library.html","pentalepto.html","piges.html","placement.html","practical-exam.html","practice-log.html","practice.html","profession-law.html","progress.html","protocols.html","radio-widget.html","retired-live-view.html","saek-course-01.html","saek-course-02.html","saek-course-03.html","saek-course-04.html","saek-course-05.html","saek-course-06.html","saek-course-07.html","saek-course-08.html","saek-course-09.html","saek-course-10.html","saek-course-11.html","saek-course-12.html","saek-course-13.html","saek-course-14.html","saek-course-15.html","saek-course-16.html","saek-course-17.html","saek-course-18.html","saek-course-19.html","saek-course-20.html","saek-exams.html","saek-images.html","saek-videos.html","saek.html","search.html","seminar-prep.html","sources.html","study-map.html","study-plan.html","study.html","subscription.html","supervisors.html","supplementary-practice-compatibility.html","telegram-callback.html","theory.html","tools.html","urgent.html","written-exam-compatibility.html","ui-tools/anatomy-3d/index.html","ui-tools/anatomy-full-atlas.html"]);
 export const REPORT_CATEGORIES = Object.freeze({content:'Περιεχόμενο μαθήματος',answer:'Απάντηση ερώτησης',technical:'Τεχνικό πρόβλημα',suggestion:'Πρόταση βελτίωσης'});
@@ -22,8 +22,8 @@ export function projectReport(input,knownQuestions=new Set(),now=new Date(),sour
  if(!Object.hasOwn(REPORT_CATEGORIES,input.category))return null;
  const page=reportPage(input.page);
  if(!page&&source!=='telegram')return null;
- if(typeof input.question==='string'&&input.question.startsWith('L-')&&
-    (!isLabPoint(input.question,page)||!knownQuestions.has(input.question)))return null;
+ if(typeof input.question==='string'&&/^[LG]-/.test(input.question)&&
+    (!isExercisePoint(input.question,page)||!knownQuestions.has(input.question)))return null;
  if(typeof input.question==='string'&&input.question.startsWith('S1-')&&
     (page!=='seminar-prep.html'||!knownQuestions.has(input.question)))return null;
  if(typeof input.question==='string'&&input.question.startsWith('eoppep-practical-')&&

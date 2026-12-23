@@ -1,4 +1,5 @@
 // Public exercise identifiers only. Never infer the exercise from a URL or student input.
+import { isGlobalPoint } from './global-points.mjs';
 const routes = new Map();
 function register(page, names) {
   for (const name of names.split(' ')) routes.set('L-' + name, page + '.html');
@@ -12,4 +13,5 @@ register('mentor-ecg', 'strip-1 strip-2 strip-3 strip-4 strip-5');
 register('farmaka', 'ph-01 ph-02 ph-03 ph-04 ph-05 ph-06 ph-07 ph-08 ph-09 ph-10 ph-11 ph-12');
 
 export const labPoints = () => [...routes.keys()];
-export const isLabPoint = (id, page) => routes.has(id) && routes.get(id) === page;
+export const isExercisePoint = (id, page) => isGlobalPoint(id, page) || (routes.has(id) && routes.get(id) === page);
+export const isLabPoint = isExercisePoint;

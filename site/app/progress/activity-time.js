@@ -132,6 +132,12 @@ function exerciseScope(){
  return ['labs','exam'];
 }
 function locationScope(){
+ // The docked sidebar leaves the lesson usable. The mobile drawer covers it.
+ const root=document.documentElement;
+ const search=document.getElementById('b-q');
+ if(root?.classList.contains('b-open')||(search&&document.activeElement===search)||
+    document.getElementById('b-res')?.hidden===false||
+    root?.querySelector('.b-aa-panel:not([hidden]),dialog.ekab-quick-dialog[open]'))return null;
  const radio=document.getElementById('channelHub');
  if(radio&&!radio.hidden)return null;
  // Reporting is not study, even when a lesson or an exam stays open underneath.

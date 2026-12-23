@@ -41,17 +41,78 @@ function addQuestionReport(section, index, page){
  section.append(box);
 }
 
-function showQuiz(panel,data,sourceType){
- const body=panel.querySelector('[data-quiz-body]');body.replaceChildren();
- data.questions.forEach((q,index)=>{
-  const section=document.createElement('section');section.className='ekab-ai-q';
-  const h=document.createElement('h3');h.textContent=`${index+1}. ${q.question}`;section.append(h);
-  const answers=document.createElement('div');answers.className='ekab-ai-options';
-  q.options.forEach((option,i)=>{const b=document.createElement('button');b.type='button';b.textContent=option;b.addEventListener('click',()=>{answers.querySelectorAll('button').forEach(x=>x.disabled=true);b.dataset.correct=String(i===q.correctIndex);b.textContent=(i===q.correctIndex?'✓ ':'✕ ')+option;const note=document.createElement('p');note.className='ekab-ai-answer';note.textContent=(i===q.correctIndex?'Σωστό. ':'Όχι αυτή τη φορά. ')+q.explanation;answers.after(note);});answers.append(b);});
-  section.append(answers);
-  addQuestionReport(section,index,sourceType==='pdf'?'pdf-library.html':'protocols.html');
-  body.append(section);
+function answerOptions(question){
+ const answers=document.createElement('div');
+ answers.className='ekab-ai-options';
+ const feedback=document.createElement('p');
+ feedback.className='ekab-ai-answer';
+ feedback.setAttribute('role','status');
+ question.options.forEach((text,index)=>{
+  const button=document.createElement('button');
+  button.type='button';
+  button.textContent=text;
+  button.addEventListener('click',()=>{
+   const right=index===question.correctIndex;
+   const buttons=answers.querySelectorAll('button');
+   for(const option of buttons)option.disabled=true;
+   button.dataset.correct=String(right);
+   button.textContent=(right?'✓ ':'✕ ')+text;
+   const correct=question.options[question.correctIndex];
+   const lead=right?'Σωστό. ':'Η προτεινόμενη απάντηση είναι «'+correct+'». ';
+   feedback.textContent=lead+question.explanation;
+   feedback.tabIndex=-1;
+   feedback.focus({preventScroll:true});
+   feedback.scrollIntoView({block:'nearest'});
+  });
+  answers.append(button);
  });
+ return [answers,feedback];
+}
+
+function showQuiz(panel,data,sourceType){
+ const body=panel.querySelector('[data-quiz-body]');
+ const sections=data.questions.map((question,index)=>{
+  const section=document.createElement('section');
+  section.className='ekab-ai-q';
+  const heading=document.createElement('h3');
+  heading.tabIndex=-1;
+  heading.textContent=question.question;
+  const count=document.createElement('p');
+  count.className='quiz-count';
+  count.textContent='Ερώτηση '+(index+1)+' από '+data.questions.length;
+  heading.setAttribute('aria-label',count.textContent+'. '+question.question);
+  section.append(count,heading,...answerOptions(question));
+  addQuestionReport(section,index,sourceType==='pdf'?'pdf-library.html':'protocols.html');
+  return section;
+ });
+ const controls=document.createElement('div');
+ controls.className='quiz-steps';
+ let current=0;
+ function step(label,delta){
+  const button=document.createElement('button');
+  button.type='button';
+  button.textContent=label;
+  button.addEventListener('click',()=>show(current+delta));
+  controls.append(button);
+  return button;
+ }
+ const previous=step('Πίσω',-1);
+ const next=step('Επόμενη',1);
+ controls.hidden=sections.length<2;
+ body.replaceChildren(...sections,controls);
+ function show(index){
+  current=index;
+  sections.forEach((section,i)=>{section.hidden=i!==current;});
+  previous.disabled=current===0;
+  next.disabled=current===sections.length-1;
+  panel.scrollTop=0;
+  const heading=sections[index].querySelector('h3');
+  heading.focus({preventScroll:true});
+  if(heading.getBoundingClientRect().bottom>panel.getBoundingClientRect().bottom){
+   sections[index].scrollIntoView({block:'start'});
+  }
+ }
+ show(0);
 }
 function reviewExcerpt(panel,text,start) {
  const section=panel.querySelector('[data-quiz-body]');

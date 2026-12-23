@@ -92,7 +92,7 @@ export function initAccountUI() {
 <section class="backup-card"><h3>Επαναφορά από αντίγραφο</h3><p>Επίλεξε το αρχείο αντιγράφου που είχες αποθηκεύσει. Θα ζητηθεί επιβεβαίωση πριν αντικατασταθεί η πρόοδος.</p><div class="file-select"><input id="importEverything" data-restore-all type="file" accept=".json,application/json" aria-label="Επιλογή αρχείου αντιγράφου προόδου"><label class="btn compact secondary" for="importEverything">Επιλογή αρχείου</label><span data-file-label>Δεν έχει επιλεγεί αρχείο</span></div></section>
 </div>
 <div class="app-version-row"><div><strong>Έκδοση <span id="currentAppVersion">v27.1.73</span></strong><p id="updateCheckStatus" role="status" aria-live="polite">Έλεγχος διαθέσιμης έκδοσης…</p></div><button class="btn compact secondary" id="checkAppUpdates" type="button">Έλεγχος ενημέρωσης</button></div>
-<details class="storage-advanced"><summary>Προχωρημένες επιλογές</summary><div class="advanced-content"><h3>Παλαιό αντίγραφο ΕΟΠΠΕΠ</h3><p class="small muted">Μόνο για παλιό αντίγραφο από την ενότητα ΕΟΠΠΕΠ.</p><div class="file-select"><input id="restore" type="file" accept=".json,application/json" aria-label="Επιλογή παλαιού αντιγράφου ΕΟΠΠΕΠ"><label class="btn compact secondary" for="restore">Επιλογή παλαιού αντιγράφου</label><span data-file-label>Δεν έχει επιλεγεί αρχείο</span></div><p class="small muted" id="restoreNotice" role="status" aria-live="polite"></p><div class="reset-progress"><h3>Επαναφορά προόδου ανά ενότητα</h3><p>Διάλεξε τι θέλεις να μηδενίσεις. Τα προσωπικά PDF, ο λογαριασμός και οι ρυθμίσεις σύνδεσης δεν διαγράφονται.</p>
+<details class="storage-advanced"><summary>Προχωρημένες επιλογές</summary><div class="advanced-content"><h3>Παλαιό αντίγραφο ΕΟΠΠΕΠ</h3><p class="small muted">Μόνο για παλιό αντίγραφο από την ενότητα ΕΟΠΠΕΠ. Για να κρατήσεις και τη σημερινή πρόοδο, πάτησε πρώτα «Λήψη αντιγράφου προόδου».</p><div class="file-select"><input id="restore" type="file" accept=".json,application/json" aria-label="Επιλογή παλαιού αντιγράφου ΕΟΠΠΕΠ"><label class="btn compact secondary" for="restore">Επιλογή παλαιού αντιγράφου</label><span data-file-label>Δεν έχει επιλεγεί αρχείο</span></div><p class="small muted" id="restoreNotice" role="status" aria-live="polite"></p><div class="reset-progress"><h3>Επαναφορά προόδου ανά ενότητα</h3><p>Διάλεξε τι θέλεις να μηδενίσεις. Τα προσωπικά PDF, ο λογαριασμός και οι ρυθμίσεις σύνδεσης δεν διαγράφονται.</p>
 <div class="actions"><button class="btn compact danger-button" data-reset-scope="all" type="button">Μηδενισμός όλων</button><button class="btn compact danger-button" data-reset-scope="eoppep" type="button">Μηδενισμός ΕΟΠΠΕΠ</button><button class="btn compact danger-button" data-reset-scope="saek" type="button">Μηδενισμός ΣΑΕΚ</button><button class="btn compact danger-button" data-reset-scope="seminar:bls" type="button">Μηδενισμός BLS/AED</button><button class="btn compact danger-button" data-reset-scope="seminar:pbls" type="button">Μηδενισμός PBLS</button><button class="btn compact danger-button" data-reset-scope="seminar:ils" type="button">Μηδενισμός ILS</button><button class="btn compact danger-button" data-reset-scope="seminar:phtls" type="button">Μηδενισμός PHTLS</button><button class="btn compact danger-button" data-reset-scope="seminar:als" type="button">Μηδενισμός ALS</button></div><p class="small muted" data-reset-notice role="status" aria-live="polite"></p></div></div></details>
 </div></details>
     <details class="fold atlas-recall-settings"><summary>Υπενθυμίσεις επανάληψης</summary><div class="body">
@@ -364,9 +364,16 @@ export function initAccountUI() {
         notice.textContent='Το αντίγραφο δεν περιέχει έγκυρη πρόοδο ΕΟΠΠΕΠ. Η πρόοδός σου έμεινε όπως ήταν.';
         return;
       }
-      if(!confirm('Βρέθηκαν καταγραφές για '+Object.keys(clean).length+' ερωτήσεις. Να αντικατασταθεί η τωρινή πρόοδος ΕΟΠΠΕΠ με το παλιό αντίγραφο;'))return;
+      const key='ekab-eoppep-official-v15';
+      const previous=localStorage.getItem(key);
+      const warning=previous?' Θα αντικατασταθούν και οι τωρινές σημειώσεις και απαντήσεις ΕΟΠΠΕΠ. Αν έχεις συγχρονισμό, η αλλαγή μπορεί να περάσει και σε άλλες συσκευές. Για να κρατήσεις αντίγραφο, πάτησε Ακύρωση και μετά «Λήψη αντιγράφου προόδου».':'';
+      if(!confirm('Βρέθηκαν καταγραφές για '+Object.keys(clean).length+' ερωτήσεις.'+warning+' Να γίνει επαναφορά;'))return;
+      if(localStorage.getItem(key)!==previous){
+        notice.textContent='Η πρόοδος άλλαξε όσο ήταν ανοιχτό το μήνυμα. Έλεγξέ την και δοκίμασε ξανά.';
+        return;
+      }
       importNotice='Δεν αποθηκεύτηκε το αντίγραφο. Έλεγξε τον διαθέσιμο χώρο στη συσκευή.';
-      localStorage.setItem('ekab-eoppep-official-v15',JSON.stringify(clean));
+      localStorage.setItem(key,JSON.stringify(clean));
       importNotice='Η πρόοδος αποθηκεύτηκε σε αυτή τη συσκευή. Η ενημέρωση του αντιγράφου δεν επιβεβαιώθηκε. Ανανέωσε τη σελίδα.';
       await window.EkabProgress?.flush();
       location.reload();

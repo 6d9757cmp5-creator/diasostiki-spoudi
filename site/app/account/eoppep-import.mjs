@@ -18,6 +18,8 @@ export function legacyProgress(data,bank){
     for(const [field,value] of Object.entries(clean)){
       if(value==null || !validValue('q:'+id+':'+field,value))return null;
     }
+    // A queued assessment already applied on this device must not be graded twice.
+    if(typeof row.lastBatch==='string' && /^eoppep-[0-9]{13}$/.test(row.lastBatch))clean.lastBatch=row.lastBatch;
     result[id]=clean;
   }
   return Object.keys(result).length?result:null;

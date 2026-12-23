@@ -16,7 +16,6 @@ function loadPdfEngine(){
 
 function open(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB,1);req.onupgradeneeded=()=>req.result.createObjectStore(STORE,{keyPath:'id'});req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
 function tx(mode,fn){return new Promise((resolve,reject)=>{const t=db.transaction(STORE,mode),s=t.objectStore(STORE);let out;const req=fn(s);req.onsuccess=()=>out=req.result;t.oncomplete=()=>resolve(out);t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error)})}
-const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let loading,painting;
 function revoke(){
  const task=loading;
@@ -31,7 +30,63 @@ function revoke(){
  $('pdfPageInfo').textContent='';
  $('pdfPrev').disabled=$('pdfNext').disabled=true;
 }
-async function list(){const all=await tx('readonly',s=>s.getAll());const filtered=all.filter(x=>!$('filterSemester').value||x.semester===$('filterSemester').value).sort((a,b)=>b.created-a.created);$('pdfList').innerHTML=filtered.length?filtered.map(x=>'<div class="pdf-item"><div><strong>'+escape(x.name)+'</strong><div class="small muted">'+escape(x.semester)+' εξάμηνο · '+escape(x.course)+' · '+(x.blob.size/1048576).toFixed(1)+' MB</div></div><div class="actions"><button class="btn compact secondary" data-action="view" data-id="'+x.id+'">Προβολή</button><button class="btn compact secondary" data-action="quiz" data-id="'+x.id+'">Ερωτήσεις από PDF</button><button class="btn compact secondary" data-action="download" data-id="'+x.id+'">Εξαγωγή</button><button class="btn compact ghost" data-action="delete" data-id="'+x.id+'">Διαγραφή</button></div></div>').join(''):'<p class="small muted">Δεν υπάρχουν αποθηκευμένα PDF.</p>'}
+// Keep searchable metadata in memory only. Typing never reads blobs or calls the network.
+let filesIndex=[],readGeneration=0,firstList=true;
+function normalize(value){
+ return String(value).normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replaceAll('ς','σ')
+  .replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+}
+function fileRow(file){
+ const row=document.createElement('div'),info=document.createElement('div'),actions=document.createElement('div');
+ const name=document.createElement('strong'),meta=document.createElement('div');
+ row.className='pdf-item';actions.className='actions';meta.className='small muted';
+ name.textContent=file.name;
+ meta.textContent=file.semester+' εξάμηνο · '+file.course+' · '+(file.size/1048576).toFixed(1)+' MB';
+ info.append(name,meta);
+ for(const [action,label] of [['view','Προβολή'],['quiz','Ερωτήσεις από PDF'],['download','Εξαγωγή'],['delete','Διαγραφή']]){
+  const button=document.createElement('button');
+  button.type='button';button.className='btn compact '+(action==='delete'?'ghost':'secondary');
+  button.dataset.action=action;button.dataset.id=file.id;
+  button.textContent=label;button.setAttribute('aria-label',label+' · '+file.name);
+  actions.append(button);
+ }
+ row.append(info,actions);return row;
+}
+function filterFiles(){
+ const semester=$('filterSemester').value,query=normalize($('pdfFind').value);
+ const terms=query.split(' ').filter(Boolean);
+ const visible=filesIndex.filter(x=>(!semester||semester===x.semester)&&terms.every(t=>x.key.includes(t)));
+ $('pdfFilters').hidden=!filesIndex.length;
+ $('pdfClear').hidden=!semester&&!$('pdfFind').value;
+ $('pdfCount').textContent=visible.length+' από '+filesIndex.length+' PDF';
+ const list=$('pdfList');
+ if(visible.length){list.replaceChildren(...visible.map(fileRow));return}
+ const empty=document.createElement('p');empty.className='small muted';
+ empty.textContent=filesIndex.length?'Δεν βρέθηκε PDF. Δοκίμασε άλλη λέξη ή άλλαξε εξάμηνο.':'Δεν υπάρχουν αποθηκευμένα PDF.';
+ list.replaceChildren(empty);
+}
+async function list(){
+ const generation=++readGeneration;
+ const all=await tx('readonly',store=>store.getAll());
+ if(generation!==readGeneration)return;
+ filesIndex=all.map(({id,name,course,semester,created,blob})=>({
+  id,name,course,semester,created,size:blob.size,key:normalize(name+' '+course)
+ })).sort((a,b)=>b.created-a.created);
+ const panel=$('pdfAddPanel');
+ if(!filesIndex.length)panel.open=true;
+ else if(firstList&&!panel.contains(document.activeElement)&&!$('pdfFile').files.length&&!$('course').value&&matchMedia('(max-width:1099px)').matches)panel.open=false;
+ firstList=false;
+ if(!filesIndex.length){$('pdfFind').value='';$('filterSemester').value=''}
+ filterFiles();
+}
+$('pdfFind').addEventListener('input',filterFiles);
+$('pdfFind').addEventListener('focus',()=>{
+ if($('pdfFind').getBoundingClientRect().top>innerHeight/2)$('pdfSaved').scrollIntoView({block:'start',behavior:'instant'});
+});
+$('filterSemester').addEventListener('change',filterFiles);
+$('pdfClear').addEventListener('click',()=>{
+ $('pdfFind').value='';$('filterSemester').value='';filterFiles();$('pdfFind').focus();
+});
 async function renderPdf(){
  if(!pdfDoc||rendering)return;
  rendering=true;
@@ -110,7 +165,7 @@ $('addPdf').addEventListener('click',async()=>{
    catch(error){store.transaction.abort();throw error}
    return last;
   });
-  input.value='';
+  input.value='';$('pdfFind').value='';$('filterSemester').value='';
   status('Αποθηκεύτηκαν '+rows.length+' PDF στη συσκευή.');
   window.dispatchEvent(new Event('ekab:pdf-changed'));
   await list().catch(listError);
@@ -121,7 +176,7 @@ $('addPdf').addEventListener('click',async()=>{
   status('Δεν αποθηκεύτηκε κανένα νέο PDF. '+reason);
  }finally{button.disabled=input.disabled=false}
 });
-$('filterSemester').addEventListener('change',()=>list().catch(listError));
+
 $('pdfList').addEventListener('click',async e=>{const b=e.target.closest('button[data-action]');if(!b)return;try{const x=await tx('readonly',s=>s.get(b.dataset.id));if(!x)return;if(b.dataset.action==='delete'){if(!confirm('Να διαγραφεί οριστικά το PDF «'+x.name+'» από αυτή τη συσκευή;'))return;await tx('readwrite',s=>s.delete(x.id));window.dispatchEvent(new Event('ekab:pdf-changed'));if($('reader').dataset.id===x.id)close();await list()}else if(b.dataset.action==='download')download(x);else if(b.dataset.action==='quiz')await aiQuizPdf(x);else await viewPdf(x)}catch{status('Η ενέργεια δεν ολοκληρώθηκε. Άνοιξε ξανά τη Βιβλιοθήκη.')}});
 function close(){void window.EkabMobileExperience?.releaseWakeLock?.();const id=$('reader').dataset.id;$('reader').hidden=true;pdfDoc=null;$('downloadReader').removeAttribute('href');$('reader').dataset.id='';revoke();
  // Return focus to the button that opened the PDF (the list may have been redrawn, so look it up by id).

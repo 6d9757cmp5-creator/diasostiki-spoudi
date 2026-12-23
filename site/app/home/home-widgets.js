@@ -226,7 +226,7 @@ function build() {
   const pinned = list[0] === 'today';
   today.innerHTML = pinned ? card('today') : '';
   grid.innerHTML = list.filter(id => id !== 'today' || !pinned).map(card).join('')
-    || (list.length ? '' : '<p class="w-empty">Δεν έχεις widget. Πάτα «Επεξεργασία» για να προσθέσεις.</p>');
+    || (list.length ? '' : '<p class="w-empty">Δεν έχεις κάρτες στην αρχική. Πάτα «Επεξεργασία» για να προσθέσεις.</p>');
   paintAll();
   void refreshEstimate();
 }
@@ -243,11 +243,11 @@ function editor() {
     $('.ws-on', dlg).innerHTML = list.map((id, i) => `<li><span class="ws-ic">${svg(W[id].icon)}</span><span class="ws-t"><b>${W[id].title}</b>${noData(id) ? '<small>Εμφανίζεται μόλις υπάρξουν στοιχεία</small>' : ''}</span>
       <button type="button" class="ws-b" data-up="${id}" aria-label="Πιο πάνω: ${W[id].title}" ${i === 0 ? 'disabled' : ''}>${svg('<path d="m6 15 6-6 6 6"/>')}</button>
       <button type="button" class="ws-b" data-down="${id}" aria-label="Πιο κάτω: ${W[id].title}" ${i === list.length - 1 ? 'disabled' : ''}>${svg('<path d="m6 9 6 6 6-6"/>')}</button>
-      <button type="button" class="ws-b ws-rm" data-rm="${id}" aria-label="Αφαίρεση: ${W[id].title}">${svg('<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>')}</button></li>`).join('') || '<li class="ws-none">Κανένα widget στην αρχική.</li>';
+      <button type="button" class="ws-b ws-rm" data-rm="${id}" aria-label="Αφαίρεση: ${W[id].title}">${svg('<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>')}</button></li>`).join('') || '<li class="ws-none">Καμία κάρτα στην αρχική.</li>';
     const row = id => `<li><span class="ws-ic">${svg(W[id].icon)}</span><span class="ws-t"><b>${W[id].title}</b><small>${W[id].desc}</small></span>
       <button type="button" class="ws-b ws-add" data-add="${id}" aria-label="Προσθήκη: ${W[id].title}">${svg('<circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/>')}</button></li>`;
     const part = (g, name) => { const ids = off.filter(id => W[id].group === g); return ids.length ? `<li class="ws-group">${name}</li>` + ids.map(row).join('') : ''; };
-    $('.ws-off', dlg).innerHTML = part('study', 'Μελέτη') + part('tools', 'Εργαλεία βάρδιας') || '<li class="ws-none">Όλα τα widget είναι ήδη στην αρχική.</li>';
+    $('.ws-off', dlg).innerHTML = part('study', 'Μελέτη') + part('tools', 'Εργαλεία βάρδιας') || '<li class="ws-none">Όλες οι κάρτες είναι ήδη στην αρχική.</li>';
   };
   dlg.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;

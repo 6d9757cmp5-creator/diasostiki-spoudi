@@ -12,17 +12,54 @@ export const STEPS = ['Θέμα', 'Ερώτημα', 'Πηγές', 'Κείμεν�
 export const LEVELS = { easy: 'Εύκολη', medium: 'Μέτρια', hard: 'Απαιτητική' };
 
 /** One suggestion per difficulty; tasks not given before come first, a repeat is allowed when all were given. */
-export function suggest(data, given = [], n = 3, rnd = Math.random) {
+export function suggest(data, given = [], n = 3, rnd = Math.random, seen = new Set()) {
   const used = new Set(given);
-  const shuffle = (a) => { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
-  const out = [];
-  for (const diff of Object.keys(LEVELS).slice(0, n)) {
-    const pool = data.tasks.filter((t) => t.difficulty === diff);
-    const fresh = shuffle(pool.filter((t) => !used.has(t.id)));
-    const pick = fresh[0] || shuffle(pool)[0];
-    if (pick) out.push(pick);
-  }
-  return out;
+  return Object.keys(LEVELS).slice(0, n).flatMap(diff => {
+    const pool = data.tasks.filter(t => t.difficulty === diff);
+    if (!pool.length) return [];
+    const fresh = pool.filter(t => !used.has(t.id));
+    const candidates = fresh.length ? fresh : pool;
+    const unseen = candidates.filter(t => !seen.has(t.id));
+    const choices = unseen.length ? unseen : candidates;
+    return [choices[Math.floor(rnd() * choices.length)]];
+  });
+}
+
+/** Keep the selected topic in view on reopening. Browsing does not mark a topic as assigned. */
+export function topicChoices(data, draft, rnd = Math.random) {
+  const seen = new Set();
+  const selected = data.tasks.find(t => t.id === draft.taskId);
+  let current = suggest(data, draft.given, 3, rnd).map(t =>
+    t.difficulty === selected?.difficulty ? selected : t);
+  return function choices(rotate = false) {
+    if (rotate) {
+      for (const t of current) seen.add(t.id);
+      for (const task of current) {
+        const pool = data.tasks.filter(t => t.difficulty === task.difficulty);
+        const fresh = pool.filter(t => !draft.given.includes(t.id));
+        const active = fresh.length ? fresh : pool;
+        if (active.every(t => seen.has(t.id))) {
+          for (const t of pool) seen.delete(t.id);
+          seen.add(task.id);
+        }
+      }
+      current = suggest(data, draft.given, 3, rnd, seen);
+    }
+    return current;
+  };
+}
+
+export function selectTopic(draft, task, approve) {
+  if (draft.taskId === task.id) return false;
+  if ((draft.topic.trim() || draft.question.trim() || draft.confirmed) && !approve()) return false;
+  draft.taskId = task.id;
+  draft.topic = task.title;
+  draft.question = task.brief;
+  draft.code = '';
+  draft.confirmed = false;
+  draft.checks = {};
+  if (!draft.given.includes(task.id)) draft.given.push(task.id);
+  return true;
 }
 
 export function makeCode(now = Date.now(), rnd = Math.random) {
@@ -90,7 +127,12 @@ export async function mountAssignment(root, dataUrl) {
     previous = undefined;
     warn('Το πρόχειρο δεν διαβάστηκε. Η αυτόματη αποθήκευση σταμάτησε για να μη χαθεί η παλιά έκδοση.');
   }
+  const pendingEdit = event => {
+    event.preventDefault();
+    event.returnValue = true;
+  };
   const save = () => {
+    window.addEventListener('beforeunload', pendingEdit);
     if (previous === undefined) return;
     try {
       if (localStorage.getItem(KEY) !== previous) {
@@ -100,10 +142,12 @@ export async function mountAssignment(root, dataUrl) {
       const raw = JSON.stringify(d);
       localStorage.setItem(KEY, raw);
       previous = raw;
+      window.removeEventListener('beforeunload', pendingEdit);
       warn('');
     } catch { warn('Οι αλλαγές δεν αποθηκεύτηκαν στη συσκευή. Κράτησε αντίγραφο σε PDF πριν φύγεις.'); }
   };
-  const changed = () => { d.confirmed = false; d.checks = {}; save(); };
+  let undoDraft;
+  const changed = () => { undoDraft = null; d.confirmed = false; d.checks = {}; save(); };
   const print = () => { if (!d.code) { d.code = makeCode(); save(); } printPaper(d); };
   backup.addEventListener('click', print);
   const pdfButton = () => {
@@ -114,27 +158,52 @@ export async function mountAssignment(root, dataUrl) {
   };
   const nav = el('ol', 'as-steps'); const stage = el('div', 'as-stage'); const bar = el('div', 'as-bar');
   root.append(nav, stage, bar);
-  let sugg = null;
+  let choices = topicChoices(data, d);
+  const undoButton = () => {
+    const button = el('button', 'b-btn ghost', 'Αναίρεση αλλαγής θέματος');
+    button.type = 'button';
+    button.dataset.undoTopic = '';
+    button.addEventListener('click', () => {
+      Object.assign(d, undoDraft);
+      undoDraft = null;
+      choices = topicChoices(data, d);
+      save();
+      render();
+      stage.querySelector('.as-card.is-on')?.focus({ preventScroll: true });
+    });
+    return button;
+  };
   const field = (label, node) => { const w = el('label', 'as-field'); w.append(el('span', '', label), node); return w; };
   const area = (key, rows, ph) => { const t = el('textarea'); t.setAttribute('aria-label', {question:'Ερώτημα', sources:'Πηγές', text:'Κείμενο εργασίας', refs:'Παραπομπές'}[key]); t.rows = rows; t.value = d[key]; t.placeholder = ph || ''; t.addEventListener('input', () => { d[key] = t.value; changed(); const c = stage.querySelector('.as-count'); if (c) c.textContent = wordCount(d[key]) + ' λέξεις'; }); return t; };
-  const select = (key, opts) => { const s = el('select'); for (const o of opts) { const op = el('option', '', o); op.value = o; s.append(op); } s.value = d[key]; s.addEventListener('change', () => { d[key] = s.value; changed(); }); return s; };
+  const select = (key, opts) => { const s = el('select'); for (const o of opts) { const op = el('option', '', o); op.value = o; s.append(op); } s.value = d[key]; s.addEventListener('change', () => { d[key] = s.value; changed(); stage.querySelector('[data-undo-topic]')?.remove(); }); return s; };
 
   const views = [
     () => {
-      stage.append(el('p', 'as-help', 'Διάλεξε διαδρομή και επίπεδο, και μία από τις τρεις προτάσεις θέματος. Πρώτα προτείνονται όσα δεν έχουν δοθεί.'));
+      stage.append(el('p', 'as-help', 'Διάλεξε διαδρομή και επίπεδο, και μία από τις τρεις προτάσεις θέματος. Προηγούνται όσα δεν έχεις επιλέξει σε αυτή τη συσκευή.'));
       stage.append(field('Διαδρομή', select('path', ['ΣΑΕΚ', 'ΕΟΠΠΕΠ', 'Διεθνές πρότυπο'])), field('Επίπεδο', select('level', ['Επίπεδο 1', 'Επίπεδο 2', 'Επίπεδο 3', 'Επίπεδο 4', 'Επίπεδο 5'])));
-      sugg = sugg || suggest(data, d.given);
+      if (undoDraft) stage.append(undoButton());
+      if (d.topic) stage.append(el('p', 'as-help', 'Επιλεγμένο θέμα · ' + d.topic));
+      stage.append(el('p', 'as-help', 'Ενδεικτικά θέματα υπό ιατρικό έλεγχο.'));
       const list = el('div', 'as-sugg');
-      for (const t of sugg) {
+      for (const t of choices()) {
         const row = el('div', 'as-item');
         const b = el('button', 'as-card' + (d.taskId === t.id ? ' is-on' : '')); b.type = 'button';
         b.append(el('span', 'as-diff', LEVELS[t.difficulty]), el('b', '', t.title), el('span', '', t.brief));
-        b.addEventListener('click', () => { if (d.taskId === t.id) return; d.taskId = t.id; d.topic = t.title; d.question = t.brief; if (!d.given.includes(t.id)) d.given.push(t.id); changed(); render(); });
+        b.setAttribute('aria-pressed', String(d.taskId === t.id));
+        b.addEventListener('click', () => {
+          const approve = () => window.confirm('Αλλαγή θέματος; Θα αντικατασταθούν ο τίτλος και το ερώτημα. Το κείμενο, οι πηγές και οι παραπομπές μένουν. Θα χρειαστεί νέος έλεγχος και νέος κωδικός.');
+          const before = d.topic || d.question ? { ...d, given: [...d.given] } : null;
+          if (!selectTopic(d, t, approve)) return;
+          undoDraft = before;
+          save();
+          render();
+          stage.querySelector('.as-card.is-on')?.focus({ preventScroll: true });
+        });
         const a = el('a', 'as-source', 'Δες την ύλη: ' + t.where); a.href = t.page;
         row.append(b, a); list.append(row);
       }
       stage.append(list);
-      const more = el('button', 'b-btn ghost', 'Άλλες προτάσεις'); more.type = 'button'; more.addEventListener('click', () => { sugg = suggest(data, d.given); render(); }); stage.append(more);
+      const more = el('button', 'b-btn ghost', 'Άλλες προτάσεις'); more.type = 'button'; more.addEventListener('click', () => { choices(true); render(); stage.querySelector('.as-card')?.focus(); }); stage.append(more);
     },
     () => { stage.append(el('p', 'as-help', 'Το ερώτημα είναι αυτό που απαντά η εργασία. Μπορείς να το αλλάξεις με δικά σου λόγια.'), field('Θέμα', Object.assign(el('input'), { type: 'text', value: d.topic, oninput(e) { d.topic = e.target.value; changed(); } })), field('Ερώτημα', area('question', 3))); },
     () => stage.append(el('p', 'as-help', 'Γράψε μία πηγή σε κάθε γραμμή: συγγραφέας ή φορέας, τίτλος, έτος. Προτίμησε επίσημες οδηγίες (π.χ. ERC) και αναγνωρισμένα συγγράμματα.'), area('sources', 8, 'ERC Guidelines 2025 — Basic Life Support')),
@@ -177,6 +246,7 @@ export async function mountAssignment(root, dataUrl) {
   ];
   const renderBar = () => { bar.replaceChildren(); const p = el('button', 'b-btn ghost', 'Πίσω'); p.type = 'button'; p.disabled = d.step === 0; p.addEventListener('click', () => { d.step--; save(); render(); }); const n = el('button', 'b-btn', 'Επόμενο'); n.type = 'button'; n.disabled = d.step === STEPS.length - 1; n.addEventListener('click', () => { d.step++; save(); render(); }); bar.append(p, n); };
   function render() {
+    if (d.step !== 0) undoDraft = null;
     nav.replaceChildren(...STEPS.map((s, i) => { const li = el('li', i === d.step ? 'is-on' : i < d.step ? 'is-done' : '', s); if (i === d.step) li.setAttribute('aria-current', 'step'); return li; }));
     stage.replaceChildren(); views[d.step](); renderBar();
   }

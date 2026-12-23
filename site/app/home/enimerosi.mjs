@@ -64,15 +64,6 @@ function saveLiked(set) {
   store.set(LIKED_KEY, JSON.stringify([...set].slice(-500)));
 }
 
-async function fetchLikes() {
-  try {
-    const response = await fetch(LIKES_URL, { headers: { accept: 'application/json' } });
-    if (!response.ok) return {};
-    const data = await response.json();
-    return data && typeof data.likes === 'object' ? data.likes : {};
-  } catch { return {}; }
-}
-
 async function sendLike(postId, liked) {
   try {
     const response = await fetch(LIKES_URL, {
@@ -115,18 +106,7 @@ export function createNewsFigure(post, doc = globalThis.document) {
   img.alt = post.image.alt;
   img.loading = 'lazy'; img.decoding = 'async'; img.width = 1120; img.height = 760;
   caption.textContent = post.image.caption;
-  img.addEventListener('error', () => {
-    const visual = doc.createElement('div');
-    visual.className = 'enimerosi-editorial-visual';
-    visual.setAttribute('aria-hidden', 'true');
-    const symbol = doc.createElement('span');
-    symbol.innerHTML = icon(ICONS[iconForPost(post)] || ICONS.news);
-    const category = doc.createElement('span');
-    category.textContent = post.topic;
-    visual.append(symbol, category);
-    caption.textContent = 'Γραφικό Ενημέρωσης · Η φωτογραφία πηγής δεν φορτώθηκε.';
-    figure.replaceChildren(visual, caption);
-  }, { once: true });
+  img.addEventListener('error', () => figure.remove(), { once: true });
   figure.append(img, caption);
   img.src = post.image.url;
   return figure;
@@ -211,9 +191,8 @@ function card(post, { liked }) {
   summary.textContent = 'Σύνοψη';
   summary.setAttribute('aria-label', `Σύνοψη: ${post.title}`);
   summary.addEventListener('click', () => {
-    import('./enimerosi-reader.mjs?v=2').then((m) => {
+    import('./enimerosi-reader.mjs?v=3').then((m) => {
       if (location.hash !== '#enimerosi') return;
-      // The likes response may have replaced the opener while the reader was open.
       m.openReader(post, { focus: () => document.querySelector(
         `[data-post="${CSS.escape(post.id)}"] .enimerosi-summary`
       )?.focus() });
@@ -325,7 +304,6 @@ export async function bootEnimerosi() {
   const liked = likedSet();
   const requested = location.hash === '#enimerosi' ? new URLSearchParams(location.search).get('post') : null;
   let posts = [];
-  let likes = {};
   let shown = 10; // R4-42: ten at a time, nothing is deleted
   let group = 'all'; // R4-44: filter with the six groups; the order inside a group stays the same
   const chips = document.createElement('div');
@@ -347,7 +325,7 @@ export async function bootEnimerosi() {
   const render = () => {
     const focusedId = document.activeElement?.closest?.('[data-post]')?.dataset.post;
     const scrollTop = list.scrollTop;
-    const ranked = rankPosts(posts, likes, new Date(), { prioritizePins: false });
+    const ranked = rankPosts(posts, {}, new Date(), { prioritizePins: false });
     const visible = filterPosts(ranked, { group });
     if (!visible.length) {
       const empty = document.createElement('p');
@@ -404,7 +382,6 @@ export async function bootEnimerosi() {
     button.setAttribute('aria-pressed', String(nowLiked));
     const result = await sendLike(postId, nowLiked);
     if (result) {
-      likes[postId] = result.total;
       if (result.status === 'liked') liked.add(postId);
       if (result.status === 'unliked') liked.delete(postId);
       saveLiked(liked);
@@ -428,7 +405,6 @@ export async function bootEnimerosi() {
     if (requested && chapterLinks.has(requested) && location.hash === '#enimerosi') {
       list.querySelector(`[data-post="${CSS.escape(requested)}"] .enimerosi-summary`)?.click();
     }
-    void fetchLikes().then((fetchedLikes) => { likes = fetchedLikes; render(); });
   } catch {
     const state = document.createElement('p');
     state.className = 'enimerosi-state';

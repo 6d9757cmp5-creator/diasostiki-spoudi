@@ -21,7 +21,7 @@ permalink: /ergasia.html
 <script type="module">
 import {shell} from './shell.js?v=20261222-9';
 shell();
-import('./app/exams/assignment.mjs?v=2').then(m=>m.mountAssignment(document.getElementById('asRoot'),'content/assignments/topics.json')).catch(()=>{document.getElementById('asRoot').textContent='Ο οδηγός δεν φορτώθηκε. Έλεγξε τη σύνδεση και ανανέωσε τη σελίδα.'});
+import('./app/exams/assignment.mjs?v=3').then(m=>m.mountAssignment(document.getElementById('asRoot'),'content/assignments/topics.json')).catch(()=>{document.getElementById('asRoot').textContent='Ο οδηγός δεν φορτώθηκε. Έλεγξε τη σύνδεση και ανανέωσε τη σελίδα.'});
 </script>
 <script src="./app/radio/radio-config.js?v=20261122-1" defer></script><script src="./radio-widget-loader.js?v=20261222-4" defer></script>
 </body></html>

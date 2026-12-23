@@ -61,6 +61,36 @@ function courseScope(){
  }
  return ['saek','study'];
 }
+let pharmaTask=location.hash==='#quiz'?'quiz':null;
+if(page==='farmaka.html'){
+ // Capture before the next question replaces the clicked control.
+ document.addEventListener('click',event=>{
+  const node=event.target;
+  if(node.closest?.('dialog,.lab-report'))return;
+  pharmaTask=node.closest?.('#clinicalThinking,a[href="#phCaseStage"]')?'cases':
+   node.closest?.('#quiz,a[href="#quiz"]')?'quiz':null;
+ },true);
+ document.addEventListener('focusin',event=>{
+  const root=event.target.closest?.('#clinicalThinking,#quiz');
+  if(root)pharmaTask=root.id==='quiz'?'quiz':'cases';
+ });
+}
+function pharmaScope(){
+ if(document.querySelector('dialog[open]'))return null;
+ const top=Math.max(0,document.querySelector('.ph-quick-search')?.getBoundingClientRect().bottom||0);
+ const visible=el=>{
+  if(!el?.getClientRects().length)return false;
+  const rect=el.getBoundingClientRect();
+  return rect.bottom>top&&rect.top<window.innerHeight;
+ };
+ // Both quizzes render early, even when the student is reading the catalogue.
+ const active=(root,prompt,options)=>root?.querySelector(options+':enabled')&&
+  (visible(root.querySelector(prompt))||visible(root.querySelector(options)?.parentElement));
+ const cases=document.getElementById('clinicalThinking');
+ if(pharmaTask==='cases'&&cases?.open&&active(cases,'.ph-case-question','.ph-case-option'))return ['pharma','exam','case'];
+ if(pharmaTask==='quiz'&&active(document.getElementById('quiz'),'#quizQuestion','#quizOptions button'))return ['pharma','exam'];
+ return ['pharma','study'];
+}
 function locationScope(){
  const radio=document.getElementById('channelHub');
  if(radio&&!radio.hidden)return null;
@@ -87,7 +117,7 @@ function locationScope(){
   return ['eoppep','exam'];
  }
  if(page==='eoppep.html')return null;
- if(page==='farmaka.html')return ['pharma','study'];
+ if(page==='farmaka.html')return pharmaScope();
  if(page==='seminar-prep.html')return seminarScope();
  if(page==='exam-sim.html')return simulationScope();
  return null;

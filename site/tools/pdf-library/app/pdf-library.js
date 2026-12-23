@@ -31,7 +31,7 @@ function revoke(){
  $('pdfPrev').disabled=$('pdfNext').disabled=true;
 }
 // Keep searchable metadata in memory only. Typing never reads blobs or calls the network.
-let filesIndex=[],readGeneration=0;
+let filesIndex=[],readGeneration=0,firstList=true;
 function normalize(value){
  return String(value).normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replaceAll('ς','σ')
   .replace(/[^\p{L}\p{N}]+/gu,' ').trim();
@@ -72,10 +72,17 @@ async function list(){
  filesIndex=all.map(({id,name,course,semester,created,blob})=>({
   id,name,course,semester,created,size:blob.size,key:normalize(name+' '+course)
  })).sort((a,b)=>b.created-a.created);
+ const panel=$('pdfAddPanel');
+ if(!filesIndex.length)panel.open=true;
+ else if(firstList&&!panel.contains(document.activeElement)&&!$('pdfFile').files.length&&!$('course').value&&matchMedia('(max-width:1099px)').matches)panel.open=false;
+ firstList=false;
  if(!filesIndex.length){$('pdfFind').value='';$('filterSemester').value=''}
  filterFiles();
 }
 $('pdfFind').addEventListener('input',filterFiles);
+$('pdfFind').addEventListener('focus',()=>{
+ if($('pdfFind').getBoundingClientRect().top>innerHeight/2)$('pdfSaved').scrollIntoView({block:'start',behavior:'instant'});
+});
 $('filterSemester').addEventListener('change',filterFiles);
 $('pdfClear').addEventListener('click',()=>{
  $('pdfFind').value='';$('filterSemester').value='';filterFiles();$('pdfFind').focus();

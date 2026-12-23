@@ -1,5 +1,5 @@
 import {CATEGORIES,TOPICS} from './protocols-data.mjs';
-import {openAiQuiz} from './ai-quiz.mjs';
+import {openAiQuiz} from './ai-quiz.mjs?v=2';
 const $=id=>document.getElementById(id);
 const safeText=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('el');
 let current='all';
@@ -16,7 +16,7 @@ function renderCategories(){
  for(const c of options){
   const btn=document.createElement('button');btn.type='button';btn.className='category';
   btn.textContent=c.label;btn.setAttribute('aria-pressed',String(current===c.id));
-  btn.addEventListener('click',()=>{current=c.id;renderCategories();renderTopics();});
+  btn.addEventListener('click',()=>{if(selectedTopic){$('protocol-search').value='';selectedTopic=null;}current=c.id;renderCategories();renderTopics();});
   nav.append(btn);
  }
 }
@@ -33,13 +33,17 @@ function renderTopics(){
   const category=document.createElement('p');category.textContent=categoryFor(t.category);
   const desc=document.createElement('p');desc.textContent=t.focus.charAt(0).toUpperCase()+t.focus.slice(1)+'.';
   const actions=document.createElement('div');actions.className='actions';
-  const quiz=document.createElement('button');quiz.type='button';quiz.className='b-topic-link';quiz.textContent='AI quiz';quiz.addEventListener('click',()=>openAiQuiz({title:t.name,text:`Θέμα: ${t.name}\nΣενάριο: ${t.scenario}\nΕκπαιδευτική εστίαση: ${t.focus}`,sourceType:'protocol'}));actions.append(quiz);
-  const topic=encodeURIComponent(t.id);
+  const quiz=document.createElement('button');quiz.type='button';quiz.className='b-topic-link';quiz.textContent='Δοκιμή με τεχνητή νοημοσύνη';quiz.addEventListener('click',()=>openAiQuiz({title:t.name,text:`Θέμα: ${t.name}\nΣενάριο: ${t.scenario}\nΕκπαιδευτική εστίαση: ${t.focus}`,sourceType:'protocol'}));actions.append(quiz);
   if(MATERIAL[t.id])appendLink(actions,'Στην ύλη ›','search.html?q='+encodeURIComponent(MATERIAL[t.id]),'b-topic-link');
   card.append(title,category,desc,actions);list.append(card);
  }
 }
-$('protocol-search').addEventListener('input',renderTopics);
-const requested=new URLSearchParams(location.search).get('category');
-if(CATEGORIES.some(c=>c.id===requested))current=requested;
+const query=new URLSearchParams(location.search);
+let selectedTopic=TOPICS.find(t=>t.id===query.get('topic'));
+$('protocol-search').addEventListener('input',()=>{selectedTopic=null;renderTopics();});
+const requested=query.get('category');
+if(selectedTopic){
+ current=selectedTopic.category;
+ $('protocol-search').value=selectedTopic.name;
+}else if(CATEGORIES.some(c=>c.id===requested))current=requested;
 renderCategories();renderTopics();

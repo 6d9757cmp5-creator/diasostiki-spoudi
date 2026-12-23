@@ -30,11 +30,20 @@ export function mountHub(root, { label, placeholder, kinds, items, loadDetails, 
   let details = [], loading = false, partial = false;
   const more = el('button', { type:'button', className:'b-btn', textContent:'Περισσότερα αποτελέσματα' });
 
+  // Put the requested title before a description that happens to contain it.
+  function prioritizeTitle(hits, needle) {
+    if (!needle) return hits;
+    const exact = hits.findIndex(item => fold(item.name) === needle);
+    if (exact > 0) hits.unshift(...hits.splice(exact, 1));
+    return hits;
+  }
+
   function paint(limit=20) {
     const needle = fold(input.value.trim());
     const pool = needle ? items.concat(details) : items;
     const hits = pool.filter(i => (!kind || i.kind === kind) &&
       (!needle || (i.matches ? i.matches(needle) : fold([i.name,i.note,i.kind,i.caption].join(' ')).includes(needle))));
+    prioritizeTitle(hits,needle);
     const visible = loadDetails ? hits.slice(0,limit) : hits;
     list.replaceChildren(...visible.map(row));
     if (visible.length < hits.length) root.append(more);

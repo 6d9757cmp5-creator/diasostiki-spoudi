@@ -5,9 +5,14 @@ const config=async()=>{
 };
 const jwt=async()=>{const {client}=await import('../account/appwrite-client.js');const {Account}=await import('../../vendor/appwrite-29.1.0/account.js');return (await new Account(client).createJWT()).jwt;};
 let dialog;
-function close(){dialog?.remove();dialog=null;}
-function showQuiz(data){
- const body=dialog.querySelector('[data-quiz-body]');body.replaceChildren();
+function close(){
+ if (!dialog) return;
+ dialog.close();
+ dialog.remove();
+ dialog = null;
+}
+function showQuiz(panel,data){
+ const body=panel.querySelector('[data-quiz-body]');body.replaceChildren();
  data.questions.forEach((q,index)=>{
   const section=document.createElement('section');section.className='ekab-ai-q';
   const h=document.createElement('h3');h.textContent=`${index+1}. ${q.question}`;section.append(h);
@@ -16,14 +21,93 @@ function showQuiz(data){
   section.append(answers);body.append(section);
  });
 }
+function reviewExcerpt(panel,text,start) {
+ const section=panel.querySelector('[data-quiz-body]');
+ const label=document.createElement('label');
+ label.textContent='Έλεγξε το απόσπασμα πριν το στείλεις. Αφαίρεσε ονόματα, στοιχεία ασθενών και κάθε προσωπικό δεδομένο.';
+ const excerpt=document.createElement('textarea');
+ excerpt.rows=7;
+ excerpt.maxLength=8000;
+ excerpt.spellcheck=false;
+ excerpt.autocomplete='off';
+ excerpt.value=text.slice(0,8000);
+ label.append(excerpt);
+ const info=document.createElement('p');
+ info.textContent='Η υπηρεσία τεχνητής νοημοσύνης θα λάβει το κείμενο που βλέπεις. Το αρχείο και το όνομά του μένουν στη συσκευή. Η δημιουργία ερωτήσεων μετρά στο όριο χρήσης σου.';
+ const send=document.createElement('button');
+ send.type='button';
+ send.textContent='Αποστολή αποσπάσματος και δημιουργία ερωτήσεων';
+ const status=panel.querySelector('[data-quiz-status]');
+ const update=()=>{
+   send.disabled=excerpt.readOnly||excerpt.value.trim().replace(/\s+/g,' ').length<80;
+   status.textContent=send.disabled?'Χρειάζονται τουλάχιστον 80 χαρακτήρες.':'';
+ };
+ excerpt.addEventListener('input',update);
+ section.append(label,info,send);
+ update();
+ send.addEventListener('click',()=>{
+   if(send.disabled||!panel.open)return;
+   send.disabled=true;
+   const source=excerpt.value.trim();
+   excerpt.readOnly=true;
+   void start(source).finally(()=>{
+    if(!panel.open||!excerpt.isConnected)return;
+    excerpt.readOnly=false;
+    send.disabled=false;
+   });
+ });
+}
+
+function quizError(error){
+ if(error.code===401||error.message==='login')return 'Συνδέσου για να δημιουργήσεις ερωτήσεις.';
+ if(error.message==='limit')return 'Έφτασες το όριο δημιουργίας ερωτήσεων.';
+ return 'Οι ερωτήσεις δεν δημιουργήθηκαν. Δοκίμασε ξανά αργότερα.';
+}
+
+async function generate(panel,input,signal){
+ const status=panel.querySelector('[data-quiz-status]');
+ status.textContent='Δημιουργία ερωτήσεων…';
+ try{
+  const cfg=await config();
+  if(!cfg?.workerUrl)throw Error('no-worker');
+  if(!panel.open)return;
+  const token=await jwt();
+  if(!panel.open)return;
+  const response=await fetch(cfg.workerUrl+'quiz/generate',{
+   method:'POST',headers:{'Content-Type':'application/json','X-Appwrite-JWT':token},
+   body:JSON.stringify(input),cache:'no-store',signal
+  });
+  if(response.status===401)throw Error('login');
+  if([402,429].includes(response.status))throw Error('limit');
+  if(!response.ok)throw Error('quiz-failed');
+  const data=await response.json();
+  if(!panel.open)return;
+  if(!Array.isArray(data?.questions)||!data.questions.length)throw Error('empty');
+  showQuiz(panel,data);
+  status.textContent='';
+ }catch(error){
+  if(panel.open)status.textContent=quizError(error);
+ }
+}
+
 export async function openAiQuiz({title,text,sourceType='protocol'}){
  close();
- dialog=document.createElement('dialog');dialog.className='ekab-ai-quiz';dialog.innerHTML='<form method="dialog"><header><h2>AI quiz · '+String(title||'Επανάληψη').replace(/[<>&"']/g,'')+'</h2><button aria-label="Κλείσιμο">✕</button></header><p class="small">Δημιουργείται μόνο από το εκπαιδευτικό κείμενο. Είναι άσκηση επανάληψης, όχι κλινική οδηγία.</p><p data-quiz-status>Φόρτωση…</p><div data-quiz-body></div></form>';
- document.body.append(dialog);dialog.showModal?.();
- try{
-  const cfg=await config();if(!cfg?.workerUrl)throw Error('no-worker');
-  const response=await fetch(cfg.workerUrl+'quiz/generate',{method:'POST',headers:{'Content-Type':'application/json','X-Appwrite-JWT':await jwt()},body:JSON.stringify({title,text,sourceType}),cache:'no-store'});
-  const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||'quiz-failed');
-  dialog.querySelector('[data-quiz-status]').remove();showQuiz(data);
- }catch(error){const status=dialog?.querySelector('[data-quiz-status]');if(status)status.textContent=error.message==='login'?'Συνδέσου για να δημιουργήσεις quiz.':'Το quiz δεν δημιουργήθηκε τώρα. Δοκίμασε ξανά αργότερα.';}
+ const panel=document.createElement('dialog');
+ dialog=panel;
+ const controller=new AbortController();
+ panel.className='ekab-ai-quiz';
+ panel.setAttribute('aria-labelledby','quiz-dialog-title');
+ panel.innerHTML='<form method="dialog"><header><h2 id="quiz-dialog-title"></h2><button aria-label="Κλείσιμο">Κλείσιμο</button></header><p>Ερωτήσεις επανάληψης με τεχνητή νοημοσύνη. Μπορεί να υπάρχουν λάθη. Το υλικό προορίζεται μόνο για μελέτη.</p><p role="status" data-quiz-status></p><div data-quiz-body></div></form>';
+ const heading=sourceType==='pdf'?'Επανάληψη από PDF':String(title||'Επανάληψη');
+ panel.querySelector('h2').textContent=heading;
+ panel.addEventListener('close',()=>{
+  controller.abort();
+  panel.remove();
+  if(dialog===panel)dialog=null;
+ },{once:true});
+ document.body.append(panel);
+ panel.showModal();
+ const start=source=>generate(panel,{title:heading,text:source,sourceType},controller.signal);
+ if(sourceType==='pdf')reviewExcerpt(panel,text,start);
+ else await start(text);
 }

@@ -71,6 +71,7 @@ test('a later correction belongs only to the same practical scenario', t => {
 });
 
 for (const [page,question,other] of [
+  ['cases.html','L-park-01','L-park-06'],
   ['ui-tools/anatomy-3d/index.html','A-m-01','A-f-04'],
   ['mentor-handover.html','L-breath-structure','L-fall-structure'],
   ['farmaka.html','P-combo-anaphylaxis-bronchospasm-2','P-combo-anaphylaxis-bronchospasm-1'],

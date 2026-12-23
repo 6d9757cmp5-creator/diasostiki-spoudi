@@ -125,12 +125,15 @@ async function read(p, root, job) {
 
 async function outline(p, root) {
   await root.locator('.ls-layout').selectOption('wide');
+  await p.evaluate(()=>document.fonts.ready.then(()=>true));
   const nav = root.locator('.ls-outline');
+  await nav.waitFor();
   const targets = [['Σχήμα','.ls-concept'],['Θεωρία','.reader-paragraph']];
   if (await root.locator('.ls-acs-case').count()) targets.push(['Παράδειγμα','.ls-acs-case']);
   for (const [name, selector] of targets) {
     const button = nav.getByRole('button',{name,exact:true});
-    await button.press('Enter');
+    await button.focus();
+    await p.keyboard.press('Enter');
     await p.waitForFunction(([scope,q]) => {
       const el = document.getElementById(scope).querySelector(q);
       const top = el.getBoundingClientRect().top;
@@ -251,7 +254,7 @@ async function worker() {
     const job=jobs.shift();
     const context=await browser.newContext({
       viewport:{width:job.width,height:844},hasTouch:true,isMobile:job.width<768,
-      colorScheme:job.width===1200?'dark':'light',serviceWorkers:'block'
+      colorScheme:job.width===1200?'dark':'light',serviceWorkers:'block',reducedMotion:'reduce'
     });
     try {
       await context.route('**/*',r=>r.request().url().startsWith(base) && r.request().method()==='GET' ? r.continue() : r.abort());

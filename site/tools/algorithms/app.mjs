@@ -32,16 +32,24 @@ function revealStep(item){
  const controller=new AbortController();
  const stop=()=>controller.abort();
  const reveal=()=>{
-  stop();
-  if(!item.isConnected)return;
-  item.querySelector('summary').focus({preventScroll:true});
-  item.scrollIntoView({block:'center',behavior:'instant'});
+  if(controller.signal.aborted||!item.isConnected)return;
+  const title=item.querySelector('b').getBoundingClientRect();
+  if(title.top<64||title.bottom>innerHeight-100){
+   item.querySelector('b').scrollIntoView({block:'center',behavior:'instant'});
+  }
  };
- if(document.readyState==='complete'){reveal();return}
+ // Do not wait for unrelated images or fonts to finish downloading.
+ item.querySelector('summary').focus({preventScroll:true});
  for(const type of ['pointerdown','wheel','keydown','touchstart','pagehide']){
   window.addEventListener(type,stop,{passive:true,signal:controller.signal});
  }
- window.addEventListener('load',reveal,{once:true,signal:controller.signal});
+ const observer=new ResizeObserver(reveal);
+ observer.observe(root);
+ controller.signal.addEventListener('abort',()=>observer.disconnect(),{once:true});
+ requestAnimationFrame(reveal);
+ const settled=()=>requestAnimationFrame(()=>{reveal();stop()});
+ if(document.readyState==='complete')settled();
+ else window.addEventListener('load',settled,{once:true,signal:controller.signal});
 }
 if(!tracks.length){root.innerHTML='<p class="sim-wait">Οι αλγόριθμοι δεν φόρτωσαν. Δοκίμασε ξανά.</p>'}
 else{

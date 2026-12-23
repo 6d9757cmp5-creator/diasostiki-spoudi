@@ -48,13 +48,18 @@ export function hubVisit(kinds){
   }catch{return {saved:null,save(){}}}
 }
 
-export function restoreRow(list,saved,back,signal){
+export function restoreRow(list,saved,back,signal,searchBottom){
   const target=[...list.children].find(a=>a.href===saved.href);
   if(back&&target&&!signal.aborted)target.focus({preventScroll:true});
   function position(){
     if(signal.aborted||!list.isConnected)return;
     const top=target?.isConnected ? scrollY+target.getBoundingClientRect().top-saved.top : saved.y;
     scrollTo({top,behavior:'instant'});
+    // A row chosen before rotation may now sit behind the search field.
+    if(back&&target?.isConnected){
+      const offset=target.getBoundingClientRect().top-searchBottom();
+      if(offset<0)scrollBy({top:offset,behavior:'instant'});
+    }
   }
   position();
   requestAnimationFrame(position);

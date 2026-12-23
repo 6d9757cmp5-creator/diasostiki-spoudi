@@ -83,21 +83,23 @@ test('each news item leads back to an existing chapter and guidance has a public
   }
 });
 
-test('each of the 13 practice stations has its own example and task mirrored in search', () => {
-  const root = new URL('../../', import.meta.url);
-  const page = readFileSync(new URL('pages/source/saek/saek-course-17.html', root), 'utf8');
-  const index = JSON.parse(readFileSync(new URL('content/search/saek-semester-d-index.json', root), 'utf8'));
-  const samples = new Set(), tasks = new Set();
-  for (let i=1; i<=13; i++) {
-    const lesson = page.split('id="lesson-' + i + '"')[1].split('id="lesson-')[0];
-    const entry = index.items.find(item => item.courseId === '17' && item.chapter === i);
-    const example = lesson.split('<p class="specific-study-case">')[1].split('</p>')[0];
-    const task = lesson.split('<strong>Στην πράξη</strong><br> ')[1].split('</p>')[0].replaceAll(/<[^>]+>/g,'');
-    assert.ok(entry.searchText.includes(example) && entry.searchText.includes(task), String(i));
-    assert.equal(lesson.split('class="ls-check"').length-1, 6);
-    samples.add(example);
-    tasks.add(task);
-  }
-  assert.equal(samples.size, 13);
-  assert.equal(tasks.size, 13);
-});
+for (const [course, semester, count] of [['13','c',11],['17','d',13]]) {
+  test('SAEK ' + course + ' has distinct examples and tasks mirrored in search', () => {
+    const root = new URL('../../', import.meta.url);
+    const page = readFileSync(new URL('pages/source/saek/saek-course-' + course + '.html', root), 'utf8');
+    const index = JSON.parse(readFileSync(new URL('content/search/saek-semester-' + semester + '-index.json', root), 'utf8'));
+    const samples = new Set(), tasks = new Set();
+    for (let i=1; i<=count; i++) {
+      const lesson = page.split('id="lesson-' + i + '"')[1].split('id="lesson-')[0];
+      const entry = index.items.find(item => item.courseId === course && item.chapter === i);
+      const example = lesson.split('<p class="specific-study-case">')[1].split('</p>')[0];
+      const task = lesson.split('<strong>Στην πράξη</strong><br> ')[1].split('</p>')[0].replaceAll(/<[^>]+>/g,'');
+      assert.ok(entry.searchText.includes(example) && entry.searchText.includes(task), String(i));
+      assert.equal(lesson.split('class="ls-check"').length-1, 6);
+      samples.add(example);
+      tasks.add(task);
+    }
+    assert.equal(samples.size, count);
+    assert.equal(tasks.size, count);
+  });
+}

@@ -6,15 +6,10 @@
 const PDFJS_VERSION='6.4.299';
 const PDFJS_CDN='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/'+PDFJS_VERSION+'/';
 let pdfEnginePromise;
-// PDF.js 6 uses Map/WeakMap getOrInsert(Computed), which many current browsers do not have yet (the viewer then
-// fails with "getOrInsertComputed is not a function"). Same behaviour, added only where missing.
-for(const C of [Map,WeakMap]){
- if(!C.prototype.getOrInsert)Object.defineProperty(C.prototype,'getOrInsert',{value(key,value){if(!this.has(key))this.set(key,value);return this.get(key)},writable:true,configurable:true});
- if(!C.prototype.getOrInsertComputed)Object.defineProperty(C.prototype,'getOrInsertComputed',{value(key,fn){if(!this.has(key))this.set(key,fn(key));return this.get(key)},writable:true,configurable:true});
-}
 function loadPdfEngine(){
- if(!pdfEnginePromise)pdfEnginePromise=import(PDFJS_CDN+'pdf.min.mjs')
-   .then(engine=>{engine.GlobalWorkerOptions.workerSrc=PDFJS_CDN+'pdf.worker.min.mjs';return engine;})
+ if(!pdfEnginePromise)pdfEnginePromise=import('./pdf-compat.mjs?v=1')
+   .then(()=>import(PDFJS_CDN+'pdf.min.mjs'))
+   .then(engine=>{engine.GlobalWorkerOptions.workerSrc=new URL('tools/pdf-library/app/pdf-worker.mjs?v=1',location.href).href;return engine;})
    .catch(err=>{pdfEnginePromise=null;throw err});
  return pdfEnginePromise;
 }

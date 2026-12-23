@@ -22,28 +22,29 @@ const avg = (a) => {
 const valid = v => Number.isFinite(v) && v >= 0 && v <= 100;
 
 // A recorded pass survives sync even when the numeric score is absent on this device.
-export function unscoredPasses(data, scores, log) {
+export function unscoredPasses(data, scores, log, unlocked=0) {
   const found = [];
-  function add(id,part,title,href) {
+  function add(id,part,title,href,prior=false) {
     const events = log?.['done.'+id]?.ev;
-    if (valid(scores?.[id]) || !Array.isArray(events)) return;
-    if (events.some(e=>Array.isArray(e) && e[1]===1)) found.push({id,part,title,href});
+    if (valid(scores?.[id]) && scores[id]>=BASE) return;
+    if (prior || Array.isArray(events) && events.some(e=>Array.isArray(e) && e[1]===1)) found.push({id,part,title,href});
   }
   for(const level of data.levels) {
     if (!/^\d+$/.test(String(level.key))) continue;
     for(const lesson of level.lessons) {
       if(lesson.quiz?.length) add(lesson.id,'courses',lesson.title,'global-standard.html#'+encodeURIComponent(lesson.id));
     }
-    add('exam-'+level.key,'levels','Εξέταση επιπέδου '+level.key,'global-standard.html?view=exam');
+    add('exam-'+level.key,'levels','Εξέταση επιπέδου '+level.key,'global-standard.html?view=exam&set='+level.key,
+      Number.isInteger(unlocked) && unlocked<=5 && +level.key===unlocked && unlocked>0);
   }
-  add('exam-final','final','Τελική γραπτή','global-standard.html?view=exam');
+  add('exam-final','final','Τελική γραπτή','global-standard.html?view=exam&set=final');
   return found;
 }
 
 function missingScores(rows) {
   const box=el('details','fg-missing');
-  box.append(el('summary','','Επιτυχίες χωρίς ποσοστό ('+rows.length+')'));
-  box.append(el('p','fg-note','Η επιτυχία σου παραμένει. Αν έχεις τον βαθμό σε άλλη συσκευή, έλεγξε πρώτα εκεί. Για να υπολογιστεί το τελικό αποτέλεσμα εδώ, μπορείς να επαναλάβεις τους παρακάτω ελέγχους.'));
+  box.append(el('summary','','Παλαιότερη πρόοδος χωρίς αντίστοιχο βαθμό ('+rows.length+')'));
+  box.append(el('p','fg-note','Εδώ λείπει ο βαθμός της επιτυχίας σου. Τυχόν χαμηλότερος βαθμός από άλλη προσπάθεια εξακολουθεί να μετρά. Έλεγξε πρώτα την άλλη συσκευή σου ή επανάλαβε τον έλεγχο.'));
   const list=el('ul','');
   for(const row of rows) {
     const link=el('a','',row.title);
@@ -86,7 +87,7 @@ export async function mountFinalGrade(root, dataUrl) {
   const update = () => renderFinalGrade(root, data);
   update();
   window.addEventListener('storage', e => {
-    if (!e.key || e.key === 'ekab.gs.scores.v1' || e.key === 'ekab.gs.answers.v1' || e.key === 'ekab-eoppep-official-v15') update();
+    if (!e.key || e.key === 'ekab.gs.scores.v1' || e.key === 'ekab.gs.unlocked' || e.key === 'ekab.gs.answers.v1' || e.key === 'ekab-eoppep-official-v15') update();
   });
   window.addEventListener('ekab:cloud-applied', update);
   window.addEventListener('pageshow', e => { if (e.persisted) update(); });
@@ -95,15 +96,15 @@ export async function mountFinalGrade(root, dataUrl) {
 function renderFinalGrade(root, data) {
   let scores = {}; try { scores = JSON.parse(localStorage.getItem('ekab.gs.scores.v1')) || {}; } catch { /* none */ }
   const r = computeResult(data, scores);
-  let log;
-  try { log=JSON.parse(localStorage.getItem('ekab.gs.answers.v1')); } catch { /* No readable history. */ }
-  const missing=unscoredPasses(data,scores,log);
+  let log, unlocked;
+  try { unlocked=Number(localStorage.getItem('ekab.gs.unlocked')); log=JSON.parse(localStorage.getItem('ekab.gs.answers.v1')); } catch { /* No readable history. */ }
+  const missing=unscoredPasses(data,scores,log,unlocked);
   root.replaceChildren(el('h3', 'b-you-sub', 'Τελικό αποτέλεσμα · Διεθνές πρότυπο'));
   const list = el('ul', 'fg-parts');
   for (const k of Object.keys(WEIGHTS)) {
     const p = r.parts[k];
     const li = el('li', p.pct == null ? 'is-empty' : p.pct >= BASE ? 'is-ok' : 'is-low');
-    const absent = missing.some(entry=>entry.part===k) ? 'επιτυχία χωρίς ποσοστό' : 'δεν έχει δοθεί ακόμη';
+    const absent = missing.some(entry=>entry.part===k) ? 'πρόοδος χωρίς βαθμό' : 'δεν έχει δοθεί ακόμη';
     const what = p.pct == null ? absent : gradeLabel(p.pct) + (p.have < p.of ? ` (${p.have} από ${p.of})` : '') + (p.pct < BASE ? ' · ακόμα λίγο, στόχος 70%' : '');
     li.append(el('b', '', `${NAMES[k]} · ${WEIGHTS[k]}%`), el('span', '', what));
     list.append(li);

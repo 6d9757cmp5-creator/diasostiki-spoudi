@@ -68,9 +68,12 @@ test('unscored passes stay separate from percentages and do not invent marks', a
  const scores={c:0,'exam-1':87};
  const snapshot=JSON.stringify([scores,log]);
  const missing=unscoredPasses(data,scores,log);
- assert.deepEqual(missing.map(x=>x.id),['a','exam-final']);
+ assert.deepEqual(missing.map(x=>x.id),['a','c','exam-final']);
  assert.equal(missing[0].href,'global-standard.html#a');
- assert.equal(missing[1].href,'global-standard.html?view=exam');
+ assert.equal(missing[2].href,'global-standard.html?view=exam&set=final');
+ assert.deepEqual(unscoredPasses(data,{},null,2).map(x=>x.href),['global-standard.html?view=exam&set=2']);
+ for(const v of [-1,1.5,6,NaN]) assert.deepEqual(unscoredPasses(data,{},null,v),[]);
+ assert.deepEqual(unscoredPasses(data,{'exam-2':70},null,2),[]);
  assert.equal(computeResult(data,scores).total,null);
  assert.equal(JSON.stringify([scores,log]),snapshot);
 });

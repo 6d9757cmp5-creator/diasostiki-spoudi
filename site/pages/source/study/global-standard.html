@@ -14,7 +14,7 @@ permalink: /global-standard.html
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="styles/shell.css?v=76">
-<link rel="stylesheet" href="styles/global-standard.css?v=10">
+<link rel="stylesheet" href="styles/global-standard.css?v=11">
 <link rel="stylesheet" href="styles/sources-ui.css?v=27.1.73">
 </head>
 <body>
@@ -241,18 +241,19 @@ function runQuiz(root,questions,opts){
   const events=gsStore()[q.id]?.ev;
   return Array.isArray(events)?events.at(-1)?.[0]||0:0;
  };
- function step(){
+ function step(restarted=false){
   root.innerHTML='';const q=questions[st.i];
   if(q.ctx&&(q.ctx.chief||q.ctx.ageSex||q.ctx.vitals))root.append(ctxEl(q));
   const card=document.createElement('div');card.className='gs-card';
   card.innerHTML=(q.topic?`<p class="gs-h3" style="margin-top:0">${esc(q.topic)}</p>`:'')+`<p class="gs-q">${esc(q.q)}</p>`+(q.formula?`<div class="gs-formula">${q.formula}</div>`:'');
   root.append(card);
   if(resume && resume.previous!==recorded(q)){
-   store.discard();resume=null;st.i=0;st.results=[];step();return;
+   store.discard();resume=null;st.i=0;st.results=[];step(true);return;
   }
   const previous=resume?.previous??recorded(q);
   const note=document.createElement('p');note.className='gs-note';note.setAttribute('role','status');
-  note.hidden=!resume;
+  note.hidden=!resume&&!restarted;
+  if(restarted)note.textContent='Η απάντηση άλλαξε σε άλλη καρτέλα. Ξεκινάς από την αρχή για να μη μετρηθεί δύο φορές.';
   if(resume)note.textContent='Συνέχεια από την ερώτηση '+(st.i+1)+'.';
   let choice=resume?.answer?.choice,advanced=false;
   const persist=()=>{
@@ -450,7 +451,7 @@ function renderReader(id){
  const li=lv.lessons.indexOf(l);
  let html=`<p class="gs-eyebrow">${esc(lv.code)} · Μάθημα ${li+1} από ${lv.lessons.length}</p><h2>${esc(l.title)}</h2>`+(l.subtitle?`<p class="gs-sub">${esc(l.subtitle)}</p>`:'');
  if(chips)html+=`<div class="gs-chips">${chips}</div>`;
- if(!l.sections)html+=`<section class="gs-learning-panel" aria-label="Χάρτης μελέτης"><p class="gs-panel-title">Στόχος και checkpoint</p><p>${esc(l.subtitle||'Κατανόησε την αρχή, εφάρμοσέ την με ασφάλεια και αιτιολόγησε την κλινική απόφαση.')}</p><ol class="gs-learning-map"><li><b>Κατανόησε</b><span>Θεωρία και μηχανισμός</span></li><li><b>Εφάρμοσε</b><span>Πρωτόκολλο και δεξιότητα</span></li><li><b>Έλεγξε</b><span>Checkpoint και quiz</span></li><li><b>Επανέλαβε</b><span>Remediation όπου χρειάζεται</span></li></ol></section>`;
+ if(!l.sections)html+=`<section class="gs-learning-panel" aria-label="Χάρτης μελέτης"><p class="gs-panel-title">Στόχος μαθήματος</p><p>${esc(l.subtitle||'Κατανόησε την αρχή, εφάρμοσέ την με ασφάλεια και αιτιολόγησε την κλινική απόφαση.')}</p><ol class="gs-learning-map"><li><b>Κατανόησε</b><span>Θεωρία και μηχανισμός</span></li><li><b>Εφάρμοσε</b><span>Πρωτόκολλο και δεξιότητα</span></li><li><b>Έλεγξε</b><span>Ερωτήσεις κατανόησης</span></li><li><b>Επανέλαβε</b><span>Τα σημεία που σε δυσκόλεψαν</span></li></ol></section>`;
  html+=renderVisualSummary(l);
  if(l.sections)html+=studySections(l);
  else if(l.theory&&l.theory.length){html+=`<details class="gs-subsection" open><summary>Παθοφυσιολογία και θεωρία</summary>`+l.theory.map(p=>`<p>${esc(p)}</p>`).join('')+`</details>`;}
@@ -491,17 +492,33 @@ function renderReader(id){
   const spacedId=`gs-spaced-${l.id}`;
   const assessmentId=`gs-assessment-${l.id}`;
   const spaced=document.createElement('details');spaced.className='gs-subsection gs-lesson-tool';spaced.id=spacedId;
-  spaced.innerHTML='<summary>Κατανεμημένη επανάληψη του μαθήματος</summary><div class="gs-card"><p>Η επανάληψη αφορά μόνο αυτό το μάθημα — όχι το γενικό ημερολόγιο εξετάσεων.</p><ol class="gs-steps"><li>Σήμερα: ξαναδές τη θεωρία και το πρωτόκολλο.</li><li>Σε 1 ημέρα: απάντησε ξανά στο assessment.</li><li>Σε 3 ημέρες: επανάλαβε τα κρίσιμα σημεία.</li><li>Σε 7 και 14 ημέρες: κάνε τελικό recall.</li></ol></div>';
+  spaced.innerHTML='<summary>Πότε να κάνεις επανάληψη</summary><div class="gs-card"><p>Η επανάληψη αφορά μόνο αυτό το μάθημα — όχι το γενικό ημερολόγιο εξετάσεων.</p><ol class="gs-steps"><li>Σήμερα: ξαναδές τη θεωρία και το πρωτόκολλο.</li><li>Αύριο απάντησε ξανά στις ερωτήσεις.</li><li>Σε 3 ημέρες: επανάλαβε τα κρίσιμα σημεία.</li><li>Σε 7 και 14 ημέρες προσπάθησε να θυμηθείς τα βασικά χωρίς σημειώσεις.</li></ol></div>';
   nextBox.append(spaced);
   const tools=document.createElement('div');tools.className='gs-study-tools';
-  tools.innerHTML=`<p class="gs-panel-title">Μετά το μάθημα</p><div class="gs-tool-links"><a class="b-btn ghost" href="#${spacedId}">Κατανεμημένη επανάληψη μαθήματος</a><a class="b-btn ghost" href="#${assessmentId}">Remediation και εξέταση μαθήματος</a><a class="b-btn ghost" href="progress-v6.html">Portfolio δεξιοτήτων</a></div>`;
+  tools.innerHTML=`<p class="gs-panel-title">Μετά το μάθημα</p><div class="gs-tool-links"><button type="button" class="b-btn ghost" aria-controls="${spacedId}">Πρόγραμμα επανάληψης</button><button type="button" class="b-btn ghost" aria-controls="${assessmentId}">Έλεγχος μαθήματος</button><a class="b-btn ghost" href="progress-v6.html">Η πρόοδός μου</a></div>`;
+  tools.querySelectorAll('button[aria-controls]').forEach(btn=>btn.addEventListener('click',()=>goToLessonPart(btn.getAttribute('aria-controls'))));
   nextBox.append(tools);
  }
  drawNext();
  const note=document.createElement('p');note.className='gs-note';note.textContent='Το διεθνές εύρος περιλαμβάνει πράξεις εκτός αρμοδιοτήτων Έλληνα διασώστη. Η εφαρμογή στην πράξη γίνεται μόνο σύμφωνα με τα ισχύοντα επίσημα πρωτόκολλα και τα όρια αρμοδιότητας του ΕΚΑΒ.';
  root.append(back,art,nextBox,note);window.scrollTo(0,0);
 }
-function routeLearn(){const id=location.hash.slice(1);if(id&&findLesson(id))renderReader(id);else renderLearnList()}
+function goToLessonPart(id){
+ const part=document.getElementById(id);
+ if(!part)return;
+ if(part.tagName==='DETAILS')part.open=true;
+ const target=part.querySelector('summary,.gs-q')||part;
+ if(target.tagName!=='SUMMARY')target.tabIndex=-1;
+ target.focus({preventScroll:true});
+ target.scrollIntoView({block:'center',behavior:'instant'});
+}
+function routeLearn(){
+ const raw=location.hash.slice(1),id=raw.replace(/^gs-(?:assessment|spaced)-/,'');
+ if(!id||!findLesson(id))return renderLearnList();
+ if(raw!==id){const url=new URL(location.href);url.hash=id;history.replaceState(history.state,'',url)}
+ renderReader(id);
+ if(raw!==id)requestAnimationFrame(()=>goToLessonPart(raw));
+}
 
 /* ---- Ερωτήσεις: pick a set, then one question at a time via runQuiz ---- */
 function unlockLevel(n){try{const k='ekab.gs.unlocked',cur= +(localStorage.getItem(k)||0);if(n>cur)localStorage.setItem(k,String(n));}catch(e){}}

@@ -272,9 +272,23 @@ export function initAccountUI() {
       telegramLogin.disabled = !cloudFeatures.telegramLogin;
     }
   });
+  async function endSession() {
+    try { await account.deleteSession({ sessionId: 'current' }); }
+    catch (error) {
+      if (error?.code !== 401) throw error;
+      // Confirm that the session expired before clearing local state.
+      try { await account.get(); }
+      catch (check) { if (check?.code === 401) return; throw check; }
+      throw error;
+    }
+  }
   logout.addEventListener('click', async () => {
     logout.disabled = true;
-    try { syncManager?.stop(); syncManager=null; await account.deleteSession({ sessionId: 'current' }); sessionHint('none'); user = null; dialog.querySelector('[data-cloud-controls]').hidden=true; paint(); }
+    try {
+      await endSession();
+      syncManager?.stop(); syncManager=null; sessionHint('none'); user = null;
+      dialog.querySelector('[data-cloud-controls]').hidden=true; paint();
+    }
     catch { message.textContent = 'Η αποσύνδεση δεν ολοκληρώθηκε. Έλεγξε τη σύνδεσή σου.'; }
     finally { logout.disabled = false; }
   });

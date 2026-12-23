@@ -10,3 +10,8 @@
 .ekab-ai-quiz [data-quiz-body]>button{background:#065ab7;color:white;text-align:center}
 .ekab-ai-quiz button:disabled{opacity:.74}
 .ekab-ai-quiz [data-correct]{border-width:2px;opacity:1}
+.ekab-ai-quiz .quiz-issue{margin:4px 0 16px}
+.ekab-ai-quiz .quiz-issue summary{font-size:15px;cursor:pointer;line-height:1.5;min-height:44px;padding:11px 0;box-sizing:border-box;text-decoration:underline;text-underline-offset:3px}
+.ekab-ai-quiz .quiz-issue p{margin:6px 0;font-size:15px}
+.ekab-ai-quiz .quiz-issue [role=status]:empty{margin:0}
+.ekab-ai-quiz .quiz-issue button{white-space:normal;overflow-wrap:anywhere}

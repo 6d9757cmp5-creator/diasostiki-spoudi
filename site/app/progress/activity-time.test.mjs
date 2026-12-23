@@ -211,3 +211,19 @@ test('pharmacology separates visible exercises from reading and counts cases onc
   assert.equal(c.value('pharma.exam'), 10);
   assert.equal(c.value('pharma.case'), 5);
 });
+
+test('reporting pauses both a live exam and a lesson until the sheet closes', () => {
+ for (const [page, metric] of [['saek-course-10.html','study'], ['saek-exams.html','exam']]) {
+  const c = clock(page);
+  c.elements.examLive = {hidden:false};
+  c.elements.reportSheet = {open:false};
+  c.advance(5000);
+  c.elements.reportSheet.open = true;
+  c.advance(5000);
+  c.advance(5000);
+  assert.equal(c.value('saek.'+metric),5);
+  c.elements.reportSheet.open = false;
+  c.advance(5000);
+  assert.equal(c.value('saek.'+metric),10);
+ }
+});

@@ -200,9 +200,50 @@ function installMobileExercise(){
  },true);
  addEventListener('popstate',()=>{if(active&&history.state?.__lessonExercise!==active.token)restore();if(pendingScroll!==null){const y=pendingScroll;pendingScroll=null;requestAnimationFrame(()=>scrollTo(0,y))}});
 }
+// A link from a graded answer targets the matching source question, even in a side column.
+function openReviewPoint(){
+ const url=new URL(location.href);
+ if(url.searchParams.get('review')!=='answer'||!/^#lesson-\d+$/.test(url.hash))return;
+ const lesson=document.getElementById(url.hash.slice(1));
+ const reference=lesson?.querySelector('.knowledge-check .check-answer');
+ if(!reference)return;
+ const exercise=reference.closest('.knowledge-check');
+ const body=lesson.querySelector(':scope>.body');
+ if(!body)return;
+ url.searchParams.delete('review');
+ history.replaceState(history.state,'',url);
+ lesson.open=true;
+ sync();
+ exercise.open=true;
+ reference.closest('details').open=true;
+ const state=wideState.get(body);
+ if(state?.exercise===exercise){
+  state.selected='exercise';
+  showAside(body,'exercise');
+ }
+ const question=exercise.querySelector('.check-question');
+ const target=question||reference;
+ target.tabIndex=-1;
+ target.focus({preventScroll:true});
+ const controller=new AbortController();
+ const stop=()=>controller.abort();
+ for(const event of ['pointerdown','wheel','touchstart','keydown','hashchange','pagehide']){
+  addEventListener(event,stop,{capture:true,passive:true,signal:controller.signal});
+ }
+ const align=()=>{
+  if(controller.signal.aborted||!lesson.open||!target.isConnected)return;
+  const rect=reference.getBoundingClientRect();
+  if(rect.top<85||rect.bottom>innerHeight-100)reference.scrollIntoView({block:'center',behavior:'instant'});
+ };
+ align();
+ // Layout changes while the reading grid and original images load.
+ for(const ms of [300,900,1800,3000])setTimeout(()=>{align();if(ms===3000)stop()},ms);
+}
 if(isCourse){
  const css=el('link');css.rel='stylesheet';css.href=new URL('../../styles/lesson-sync.css?v=22',import.meta.url).href;document.head.append(css);
  const run=()=>{spaceLessonText();sync();installMobileExercise();
+  if(document.readyState==='complete')requestAnimationFrame(openReviewPoint);
+  else addEventListener('load',()=>requestAnimationFrame(openReviewPoint),{once:true});
   document.addEventListener('toggle',e=>{if(e.target.matches?.('details.reader-fold'))setTimeout(sync,60)},true);
   WIDE.addEventListener('change',sync);
   // runtime scripts add the figures and video after load: look again as they arrive

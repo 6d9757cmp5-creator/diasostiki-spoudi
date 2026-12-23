@@ -67,3 +67,26 @@ test('chapter reports keep original paragraph numbers separate from practice que
     }
   }
 });
+
+test('every SAEK exam link has a unique source question with a revealable answer', () => {
+  const local = new URL('../../content/saek/exam-bank.json', import.meta.url);
+  const bank = JSON.parse(readFileSync(existsSync(local) ? local : new URL('../../saek-exams-bank.json', import.meta.url), 'utf8'));
+  const pages = new Map();
+  const links = new Set();
+  for (const q of bank.items) {
+    const page = 'saek-course-' + q.courseId + '.html';
+    assert.equal(q.href, page + '#lesson-' + q.chapter);
+    assert.ok(!links.has(q.href));
+    links.add(q.href);
+    if (!pages.has(page)) {
+      const file = new URL('../../pages/source/saek/' + page, import.meta.url);
+      pages.set(page, readFileSync(existsSync(file) ? file : new URL('../../' + page, import.meta.url), 'utf8'));
+    }
+    const chapter = pages.get(page).split('id="lesson-' + q.chapter + '"')[1].split('id="lesson-')[0];
+    const exercise = chapter.split('<details class="knowledge-check">')[1];
+    assert.equal(exercise.match(/class="check-question"/g)?.length, 1, q.id);
+    assert.equal(exercise.match(/class="check-answer"/g)?.length, 1, q.id);
+    assert.match(exercise, /class="check-question"[\s\S]*?<details[^>]*><summary>[\s\S]*?class="check-answer"/, q.id);
+  }
+  assert.ok(links.size >= 247);
+});

@@ -15,6 +15,7 @@ const START_ORDER={loop:[2,0,1],transfer:[3,0,4,1,2]};
 
 function score(result){
  state.right+=result.correct;state.total+=result.total;
+ window.dispatchEvent(new CustomEvent('ekab:lab-progress',{detail:{tool:'mentor-handover.html',correct:state.right,total:state.total}}));
  document.getElementById('hl-score').textContent=`Σωστά σημεία: ${state.right} / ${state.total}`;
 }
 function verdict(box,result,extra=''){
@@ -183,7 +184,7 @@ function boot(){
  TOPICS.forEach((t,i)=>{const b=$('button','',`${i+1}. ${t.title}`);b.type='button';b.dataset.topic=t.id;b.addEventListener('click',()=>{state.topic=t.id;render();document.getElementById('hl-title').focus?.();});nav.append(b);});
  const sel=document.getElementById('hl-case');for(const c of CASES)sel.append(new Option(c.title,c.id));sel.value=state.case;
  sel.addEventListener('change',()=>{state.case=sel.value;render();});
- document.getElementById('hl-reset').addEventListener('click',()=>{state.right=0;state.total=0;document.getElementById('hl-score').textContent='Σωστά σημεία: 0 / 0';render();});
+ document.getElementById('hl-reset').addEventListener('click',()=>{state.right=0;state.total=0;window.dispatchEvent(new CustomEvent('ekab:lab-progress',{detail:{tool:'mentor-handover.html',correct:0,total:0}}));document.getElementById('hl-score').textContent='Σωστά σημεία: 0 / 0';render();});
  document.getElementById('hl-title').tabIndex=-1;
   const qrStatus=document.getElementById('hl-qr-status');
   const qrButton=document.getElementById('hl-live-qr');

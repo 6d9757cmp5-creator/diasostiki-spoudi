@@ -10,7 +10,7 @@ html[data-page-family][data-text="xl"] body main.reader-main .reader-fold .reade
  html[data-page-family] body main.reader-main .reader-chapters.ls-wide-in{max-width:none!important}
  html[data-page-family] body main.reader-main .reader-fold[open]>.body.ls-grid{display:grid!important;grid-template-columns:170px minmax(0,580px) minmax(280px,1fr);column-gap:28px;row-gap:0;align-items:start;max-width:none}
  html[data-page-family] body main.reader-main .reader-fold[open]>.body.ls-grid>*{grid-column:2;min-width:0;order:0}
- .ls-grid :is(.reader-paragraph,.lesson-sos,.reader-actions,.ecg-lesson-links,.lab-lesson-links,.b-group,.b-drugs,.chapter-source-note,.lesson-more,.knowledge-check,.atlas-chapter-practice,.atlas-chapter-practice-inner,.saek-anatomy-jump,.reader-fold-extra){grid-column:2!important}
+ .ls-grid :is(.lesson-lab-result,.reader-paragraph,.lesson-sos,.reader-actions,.ecg-lesson-links,.lab-lesson-links,.b-group,.b-drugs,.chapter-source-note,.lesson-more,.knowledge-check,.atlas-chapter-practice,.atlas-chapter-practice-inner,.saek-anatomy-jump,.reader-fold-extra){grid-column:2!important}
  .ls-grid>.ls-bar{grid-column:2/4!important;display:flex;gap:10px;justify-content:flex-end;margin:0 0 14px}
  .ls-grid>.ls-outline{max-height:calc(100dvh - 112px);overflow-y:auto;scrollbar-width:thin;grid-column:1!important;grid-row:2/span 30;position:sticky;top:84px;align-self:start}
  .ls-outline ul{list-style:none;margin:0;padding:0 0 0 14px;border-left:1px solid var(--line)}
@@ -34,7 +34,7 @@ html[data-page-family][data-text="xl"] body main.reader-main .reader-fold .reade
  .ls-grid.ls-text-only :is(figure.b-lesson-video,aside.saek-study-images){display:none!important}
  .ls-grid.ls-collapsed>.ls-exercise-aside,.ls-grid.ls-text-only>.ls-exercise-aside{display:block!important;grid-column:1!important;grid-row:auto;order:100!important;position:static;max-height:none;overflow:visible}
  .ls-grid.ls-collapsed .ls-exercise-trigger,.ls-grid.ls-text-only .ls-exercise-trigger{display:none!important}
- .ls-grid.ls-collapsed :is(.reader-paragraph,.lesson-sos,.reader-actions,.ecg-lesson-links,.lab-lesson-links,.b-group,.b-drugs,.chapter-source-note,.lesson-more,.knowledge-check,.atlas-chapter-practice,.atlas-chapter-practice-inner,.saek-anatomy-jump),.ls-grid.ls-text-only :is(.reader-paragraph,.lesson-sos,.reader-actions,.ecg-lesson-links,.lab-lesson-links,.b-group,.b-drugs,.chapter-source-note,.lesson-more,.knowledge-check,.atlas-chapter-practice,.atlas-chapter-practice-inner,.saek-anatomy-jump){grid-column:1!important}
+ .ls-grid.ls-collapsed :is(.lesson-lab-result,.reader-paragraph,.lesson-sos,.reader-actions,.ecg-lesson-links,.lab-lesson-links,.b-group,.b-drugs,.chapter-source-note,.lesson-more,.knowledge-check,.atlas-chapter-practice,.atlas-chapter-practice-inner,.saek-anatomy-jump),.ls-grid.ls-text-only :is(.lesson-lab-result,.reader-paragraph,.lesson-sos,.reader-actions,.ecg-lesson-links,.lab-lesson-links,.b-group,.b-drugs,.chapter-source-note,.lesson-more,.knowledge-check,.atlas-chapter-practice,.atlas-chapter-practice-inner,.saek-anatomy-jump){grid-column:1!important}
  .ls-grid.ls-collapsed>*,.ls-grid.ls-text-only>*{grid-column:1!important}
  .ls-grid.ls-collapsed>.ls-bar,.ls-grid.ls-text-only>.ls-bar{grid-column:1!important}
  /* inside a wide lesson the menu shows icons only (66px), so the text gets the room */
@@ -87,7 +87,8 @@ html[data-page-family] main.reader-main .atlas-practice-disclaimer{color:var(--m
 }
 
 /* Reading rhythm only. Keep the chosen text size and the existing lesson controls. */
-html[data-page-family] body main.reader-main .reader-fold .reader-paragraph{line-height:1.68!important;text-wrap:pretty}
+html[data-page-family] body main.reader-main .reader-fold .reader-paragraph{line-height:1.75!important;text-wrap:pretty}
+.reader-fold .lesson-lab-result{order:1;border-inline-start:3px solid var(--accent);padding-inline-start:12px;color:var(--ink)}
 .reader-fold .reader-paragraph>.ls-passage{display:block}
 .reader-fold .reader-paragraph>.ls-passage+.ls-passage{margin-block-start:.8em}
 html[data-page-family] main.reader-main .reader-fold .chapter-heading{line-height:1.26;letter-spacing:-.01em;text-wrap:balance}
@@ -241,3 +242,5 @@ html body .ls-diagram-controls button:last-child{margin-inline-start:auto;paddin
  .ls-grid :is(.reader-paragraph,.ls-concept,.ls-acs-case,.lesson-more h3,.ls-exercise-trigger,.atlas-chapter-practice>summary,.atlas-chapter-practice h3){scroll-margin-top:96px}
  .ls-grid>.ls-outline button{overflow-wrap:anywhere}
 }
+
+html[data-page-family]:not([data-text]) body main.reader-main .reader-fold .reader-paragraph{font-size:17px!important}

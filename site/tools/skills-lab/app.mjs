@@ -1,6 +1,6 @@
 /**
  * Εργαστήρια δεξιοτήτων: διεπαφή. Η σελίδα δηλώνει ποιο εργαστήριο φορτώνει με <body data-lab="...">.
- * Όλη η αξιολόγηση γίνεται στο core.mjs· εδώ μόνο εμφάνιση. Δεν αποθηκεύει τίποτα.
+ * Όλη η αξιολόγηση γίνεται στο core.mjs· η πρόοδος αποθηκεύεται τοπικά όταν επιτρέπεται.
  */
 import {loadLab,grade,CHEST_POINTS,displayOrder} from './core.mjs';
 import {parseWav,spectrogram,drawSound,clippedFraction,SATURATED} from './sound.mjs';
@@ -14,8 +14,11 @@ const getTopic=id=>LAB.topics.find(t=>t.id===id);
 const state={topic:getTopic(new URLSearchParams(location.search).get('topic'))?.id||LAB.topics[0].id,right:0,total:0};
 const mark=ok=>ok?'✓ ':'✗ ';
 
+function reportSession(){
+ window.dispatchEvent(new CustomEvent('ekab:lab-progress',{detail:{tool:location.pathname.split('/').pop(),correct:state.right,total:state.total}}));
+}
 function score(r){
- state.right+=r.correct;state.total+=r.total;
+ state.right+=r.correct;state.total+=r.total;reportSession();
  document.getElementById('sl-score').textContent=`Σωστά σημεία: ${state.right} / ${state.total}`;
 }
 function checkButton(label,onClick){const b=$('button','vs-primary sl-check',label);b.type='button';b.addEventListener('click',onClick);return b;}
@@ -240,7 +243,7 @@ function shell(){
  root.innerHTML=`<aside class="vs-aside" aria-labelledby="sl-topics-heading">
   <h2 id="sl-topics-heading">Υποενότητες</h2><nav id="sl-topic-nav" aria-label="Υποενότητες εργαστηρίου"></nav>
   <div class="vs-session"><strong>Προσωρινή πρόοδος εξάσκησης</strong><p id="sl-score" aria-live="polite">Σωστά σημεία: 0 / 0</p>
-   <p>Η επίδοση δεν αποθηκεύεται ούτε μεταβάλλει τους βαθμούς ΣΑΕΚ/ΕΟΠΠΕΠ.</p><button id="sl-reset" type="button">Νέα εξάσκηση</button></div>
+   <p>Η πρόοδος κρατιέται στη συσκευή και δεν αλλάζει τους βαθμούς ΣΑΕΚ ή ΕΟΠΠΕΠ.</p><button id="sl-reset" type="button">Νέα εξάσκηση</button></div>
  </aside>
  <div class="vs-content">
   <section class="vs-panel" aria-labelledby="sl-title">
@@ -258,7 +261,7 @@ function boot(){
  shell();
  const nav=document.getElementById('sl-topic-nav');
  LAB.topics.forEach((t,i)=>{const b=$('button','',`${i+1}. ${t.title}`);b.type='button';b.dataset.topic=t.id;b.addEventListener('click',()=>{state.topic=t.id;render();document.getElementById('sl-title').focus();});nav.append(b);});
- document.getElementById('sl-reset').addEventListener('click',()=>{state.right=0;state.total=0;document.getElementById('sl-score').textContent='Σωστά σημεία: 0 / 0';render();});
+ document.getElementById('sl-reset').addEventListener('click',()=>{state.right=0;state.total=0;reportSession();document.getElementById('sl-score').textContent='Σωστά σημεία: 0 / 0';render();});
  document.getElementById('sl-title').tabIndex=-1;
  render();
  document.body.dataset.ready='1';

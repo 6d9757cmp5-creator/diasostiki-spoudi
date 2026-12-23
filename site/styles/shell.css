@@ -4,13 +4,13 @@
  --bg:#f5f5f7;--surface:#f2f2f7;--raise:#fff;--ink:#1d1d1f;--muted:#6e6e73;--line:rgba(0,0,0,.08);
  --accent:#0071e3;--accent-hover:#0077ed;--accent-soft:rgba(0,113,227,.1);--accent-ink:#fff;--link:#0066cc;
  --glass:rgba(255,255,255,.72);--shadow:0 2px 10px rgba(0,0,0,.04);--sos:#fff8e6;--sos-line:#d9a520;
- --focus:rgba(0,113,227,.35);--side:216px;--top:54px;--radius:16px;--radius-in:10px;
+ --focus:#0066cc;--side:216px;--top:54px;--radius:16px;--radius-in:10px;
  color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
- --bg:#000;--surface:#1c1c1e;--raise:#1c1c1e;--ink:#f5f5f7;--muted:#98989d;--line:rgba(255,255,255,.1);--accent:#0071e3;--accent-hover:#0a84ff;--accent-soft:rgba(10,132,255,.2);--accent-ink:#fff;--link:#4da3ff;--glass:rgba(28,28,30,.72);--shadow:none;--sos:#2a2414;--sos-line:#b8892a;--focus:rgba(10,132,255,.5);color-scheme:dark}}
+ --bg:#000;--surface:#1c1c1e;--raise:#1c1c1e;--ink:#f5f5f7;--muted:#98989d;--line:rgba(255,255,255,.1);--accent:#0071e3;--accent-hover:#0a84ff;--accent-soft:rgba(10,132,255,.2);--accent-ink:#fff;--link:#4da3ff;--glass:rgba(28,28,30,.72);--shadow:none;--sos:#2a2414;--sos-line:#b8892a;--focus:#69b3ff;color-scheme:dark}}
 :root[data-theme="dark"]{
- --bg:#000;--surface:#1c1c1e;--raise:#1c1c1e;--ink:#f5f5f7;--muted:#98989d;--line:rgba(255,255,255,.1);--accent:#0071e3;--accent-hover:#0a84ff;--accent-soft:rgba(10,132,255,.2);--accent-ink:#fff;--link:#4da3ff;--glass:rgba(28,28,30,.72);--shadow:none;--sos:#2a2414;--sos-line:#b8892a;--focus:rgba(10,132,255,.5);color-scheme:dark}
+ --bg:#000;--surface:#1c1c1e;--raise:#1c1c1e;--ink:#f5f5f7;--muted:#98989d;--line:rgba(255,255,255,.1);--accent:#0071e3;--accent-hover:#0a84ff;--accent-soft:rgba(10,132,255,.2);--accent-ink:#fff;--link:#4da3ff;--glass:rgba(28,28,30,.72);--shadow:none;--sos:#2a2414;--sos-line:#b8892a;--focus:#69b3ff;color-scheme:dark}
 
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -1509,3 +1509,19 @@ html body button.b-skip-content{
 }
 html body button.b-skip-content:not(:focus){clip-path:inset(50%);pointer-events:none;width:1px;height:1px;min-height:0;padding:0;border:0;overflow:hidden}
 @media print{html body button.b-skip-content{display:none!important}}
+
+/* Keep all tablet routes in the same order, with more room for the lesson on demand. */
+@media (720px < width < 1200px){
+ .b-top>.b-menu{display:grid;flex:0 0 44px}
+ html.b-side-hidden{--side:0px}
+ html.b-side-hidden .b-side{display:none}
+ .b-top{gap:8px}
+ .b-top>.b-brand{min-width:0}
+}
+@media (720px < width < 900px){
+ .b-has-back .b-top>.b-brand{display:none}
+ .b-top>.b-back span{max-width:25vw;text-overflow:ellipsis;overflow:hidden}
+}
+@media (forced-colors:active){
+ html body :focus-visible{outline:2px solid Highlight!important;outline-offset:2px}
+}

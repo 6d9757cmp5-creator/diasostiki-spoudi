@@ -24,7 +24,7 @@ const EKAB_UPDATE_ASSETS=Object.freeze({
  activity:'app/progress/activity-time.js?v=20261223-6',
  progress:'app/progress/progress.js?v=20261223-1',
  cloud:'appwrite-client.js?app=27.1.73',
- account:'account-ui.js?app=restore-27.1.487',
+ account:'account-ui.js?app=resume-27.1.490',
  firstRun:'app/home/ekab-first-run.js',
  courseStyle:'styles/saek-course-series.css?v=27.1.90',
  courseConfig:'app/exams/saek-videos.js?v=27.1.90',

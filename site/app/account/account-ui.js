@@ -1,3 +1,4 @@
+import {changeStudyContext} from './app/study/standard-attempt.mjs';
 import { client, cloudFeatures } from './appwrite-client.js?app=27.1.68';
 import { Account } from './vendor/appwrite-29.1.0/account.js';
 import { contactRequest, startContactPhone, sendContactEmail } from './app/account/contact-client.mjs';
@@ -11,7 +12,14 @@ let initialized = false;
 // A Google login (?login=…) always asks again; a network error never changes the hint.
 const SESSION_HINT = 'ekab.account.session-hint';
 function sessionHint(value) {
-  try { if (value) localStorage.setItem(SESSION_HINT, value); return localStorage.getItem(SESSION_HINT); } catch { return null; }
+  try {
+    const old=localStorage.getItem(SESSION_HINT);
+    if(value){
+      localStorage.setItem(SESSION_HINT,value);
+      if((old==='yes')!==(value==='yes'))changeStudyContext();
+    }
+    return value||old;
+  } catch { return null; }
 }
 
 // Keep return URLs on this installation, including the GitHub Pages subdirectory.
@@ -264,9 +272,23 @@ export function initAccountUI() {
       telegramLogin.disabled = !cloudFeatures.telegramLogin;
     }
   });
+  async function endSession() {
+    try { await account.deleteSession({ sessionId: 'current' }); }
+    catch (error) {
+      if (error?.code !== 401) throw error;
+      // Confirm that the session expired before clearing local state.
+      try { await account.get(); }
+      catch (check) { if (check?.code === 401) return; throw check; }
+      throw error;
+    }
+  }
   logout.addEventListener('click', async () => {
     logout.disabled = true;
-    try { syncManager?.stop(); syncManager=null; await account.deleteSession({ sessionId: 'current' }); sessionHint('none'); user = null; dialog.querySelector('[data-cloud-controls]').hidden=true; paint(); }
+    try {
+      await endSession();
+      syncManager?.stop(); syncManager=null; sessionHint('none'); user = null;
+      dialog.querySelector('[data-cloud-controls]').hidden=true; paint();
+    }
     catch { message.textContent = 'Η αποσύνδεση δεν ολοκληρώθηκε. Έλεγξε τη σύνδεσή σου.'; }
     finally { logout.disabled = false; }
   });
@@ -336,6 +358,7 @@ export function initAccountUI() {
         }else localStorage.removeItem(key);
       }
       window.dispatchEvent(new Event('ekab:progress-changed'));
+      if(scope==='all')changeStudyContext();
       await window.EkabProgress?.checkpoint?.();
       notice.textContent='Ο μηδενισμός ολοκληρώθηκε. Ενημέρωση σελίδας…';
       location.reload();
@@ -390,6 +413,7 @@ export function initAccountUI() {
       history.replaceState(null, '', clean.href);
     }
     if (params.has('login') || sessionHint() !== 'none') account.get().then(value => {
+      if(params.get('login')==='success'&&sessionHint()==='yes')changeStudyContext();
       sessionHint('yes');
       user = value; paint(); void refreshContacts();
       if (params.get('login') === 'success') dialog.showModal();

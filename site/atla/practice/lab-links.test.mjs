@@ -35,7 +35,7 @@ test('transport and emergency department links use the matching tools',()=>{
  }
 });
 
-test('new lesson links match actual reading passages and cover the five lab destinations',()=>{
+test('new lesson links match actual reading passages and cover five labs and the existing case',()=>{
  const tools=new Set();
  for(const [key,[link]] of Object.entries(SAEK_LABS)){
   const [page,id]=key.split('#');
@@ -44,5 +44,15 @@ test('new lesson links match actual reading passages and cover the five lab dest
   const paragraphs=Array.from(section.matchAll(/<p[^>]*reader-paragraph[^>]*>(.*?)<\/p>/gs),m=>m[1].replace(/<[^>]+>/g,' '));
   assert.ok(paragraphs.some(text=>link.topic.test(text)),key);
  }
- assert.equal(tools.size,5);
+ assert.equal(tools.size,6);
+});
+
+test('the park case is available only in the three relevant chapters and keeps the airway lab',()=>{
+ const linked=Object.entries(SAEK_LABS).filter(([,links])=>links.some(link=>link.href==='cases.html'));
+ assert.deepEqual(linked.map(([id])=>id).sort(),[
+  'saek-course-16.html#lesson-7','saek-course-17.html#lesson-2','saek-course-17.html#lesson-9'
+ ]);
+ const links=SAEK_LABS['saek-course-17.html#lesson-2'];
+ assert.deepEqual(links.map(l=>l.href),['mentor-airway.html','cases.html']);
+ assert.equal(sources.get('cases.html').includes('content/cases/cases.json'),true);
 });

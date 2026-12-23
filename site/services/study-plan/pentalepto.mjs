@@ -42,4 +42,25 @@ export function pickFive(bank, readIds, history = {}, { count = COUNT, now = Dat
     .map((x) => x.q);
 }
 
-export const record = (history, id, ok, now = Date.now()) => ({ ...history, [id]: { at: now, ok: ok === true } });
+// A second miss alternates back to the original prompt. Keep one history entry per concept.
+export function record(history, id, ok, now = Date.now(), retry = false) {
+  const entry = { at: now, ok: ok === true };
+  if (retry && !entry.ok) entry.retry = true;
+  return { ...history, [id]: entry };
+}
+
+// Only call for questions that pickFive has already established are due.
+// Resume uses the round snapshot because the latest answer may have changed history.
+export function reviewQuestion(q, reviews, history, savedRetry) {
+  const review = reviews?.[q.id];
+  const last = history[q.id];
+  const retry = savedRetry ?? (last?.ok === false && !last.retry);
+  if (!retry || !review?.question) return q;
+  return { ...q, question: review.question, retry: true };
+}
+
+export function optionFeedback(q, reviews, option) {
+  const reason = reviews?.[q.id]?.reasons?.[option.text];
+  if (!reason) return option.right ? 'Σωστό.' : 'Σωστή απάντηση: ' + q.answer;
+  return (option.right ? 'Σωστά. ' : 'Σκέψου ξανά. ') + reason;
+}

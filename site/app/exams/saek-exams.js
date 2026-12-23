@@ -50,6 +50,24 @@ function makeStep(){
 // Multiple choice: the correct answer plus three plausible wrong options on the SAME topic, written for each
 // question and checked against its chapter (content/saek/exam-mcq.json). A question without them is asked as written.
 let MCQ={};
+// Explanations are optional. A late response may only populate its own still-mounted paragraph.
+const reviews=fetch('content/saek/review-questions.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>({}));
+function explainChoice(host,step){
+ const answer=step.options?.[step.choice]?.text;
+ if(step.form!=='mcq'||!step.grade||!answer)return;
+ const p=document.createElement('p');
+ p.className='exam-reason';
+ p.setAttribute('role','status');
+ p.hidden=true;
+ host.append(p);
+ reviews.then(data=>{
+  if(!p.isConnected)return;
+  const reason=data?.[step.id]?.reasons?.[answer];
+  if(typeof reason!=='string')return;
+  p.hidden=false;
+  p.textContent=reason;
+ });
+}
 fetch('content/saek/exam-mcq.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(d=>{MCQ=d&&typeof d==='object'?d:{}}).catch(()=>{});
 const hasMcq=q=>Array.isArray(MCQ[q.id])&&MCQ[q.id].length===3;
 function mcqOptions(q){
@@ -114,6 +132,8 @@ function renderQuestion(){
  $('examReveal').hidden=Boolean(step.revealed)||Boolean(step.grade)||mcq;$('examReveal').disabled=requestPending;
  $('examReference').hidden=!step.revealed&&!step.grade;$('examReference').querySelector('strong').hidden=$('examReferenceText').hidden=mcq;
  $('examReferenceText').textContent=q.answer;
+ $('examReference').querySelector('.exam-reason')?.remove();
+ explainChoice($('examReference'),step);
  $('examSourceLink').href=q.href;
  $('examManual').hidden=true;
  $('examGradeState').textContent=step.grade?'Καταχωρίστηκε: '+({correct:'Σωστή',partial:'Μερικώς σωστή',incorrect:'Για επανάληψη'}[step.grade]):step.revealed?'Η προσπάθεια ολοκληρώθηκε χωρίς βαθμολογία. Συνέχισε στην επόμενη ερώτηση.':'';
@@ -285,6 +305,7 @@ function reviewList(a){
   if(st.form==='mcq'&&Array.isArray(st.options)){line('Η επιλογή σου',st.options[st.choice]?.text||'—');}
   else line('Η απάντησή σου',(st.draft||'').trim()||'—');
   line('Σωστή απάντηση',q.answer);
+  explainChoice(body,st);
   if(st.grade&&st.grade!=='correct')line('Από πού προέρχεται',q.sourceSection);
   if(st.feedback&&window.EkabAIGrade?.render){const box=document.createElement('div');box.className='ai-grading-result';window.EkabAIGrade.render(box,st.feedback);body.append(box)}
   const link=document.createElement('a');link.href=q.href;link.textContent=(st.grade&&st.grade!=='correct'?'Διάβασε το σημείο στο κεφάλαιο: ':'Άνοιγμα κεφαλαίου: ')+q.chapterTitle;body.append(link);

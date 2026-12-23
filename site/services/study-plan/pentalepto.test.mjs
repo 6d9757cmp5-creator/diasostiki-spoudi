@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readChapterIds, pickFive, record } from './pentalepto.mjs';
+import { readChapterIds, pickFive, record, reviewQuestion, optionFeedback } from './pentalepto.mjs';
+
+import { existsSync, readFileSync } from 'node:fs';
+import { buildOptions } from './placement.mjs';
 
 const bank = Array.from({ length: 8 }, (_, i) => ({ id: `saek-01-${i + 1}` }));
 test('only chapters marked as read count', () => {
@@ -41,4 +44,49 @@ test('a graded mistake becomes due without requiring a separate read flag', () =
   const h = record({}, bank[0].id, false, 1000);
   assert.deepEqual(pickFive(bank, new Set(), h, {now:1000+2*864e5}), [bank[0]]);
   assert.deepEqual(pickFive(bank, new Set(), record(h, bank[0].id, true)), []);
+});
+
+const load = name => JSON.parse(readFileSync(new URL('../../content/saek/' + name + '.json', import.meta.url), 'utf8'));
+const publicBank = new URL('../../saek-exams-bank.json', import.meta.url);
+const questions = (existsSync(publicBank) ? JSON.parse(readFileSync(publicBank,'utf8')) : load('exam-bank')).items;
+const reviews = load('review-questions');
+const choices = load('exam-mcq');
+
+test('due mistakes rotate prompts, including misses on the second prompt, and resume the saved version', () => {
+  const q = questions[0];
+  const h = record({}, q.id, false, 1000);
+  const due = 1000 + 2 * 864e5;
+  assert.equal(pickFive([q], new Set(), h, {now:due - 1}).length, 0);
+  const [picked] = pickFive([q], new Set(), h, {now:due});
+  const retry = reviewQuestion(picked, reviews, h);
+  assert.notEqual(retry.question, q.question);
+  assert.equal(retry.id, q.id);
+  assert.equal(retry.href, q.href);
+  const again = record(h, q.id, false, due, retry.retry);
+  assert.equal(reviewQuestion(q, reviews, again), q);
+  assert.deepEqual(reviewQuestion(q, reviews, again, true), retry);
+  assert.equal(reviewQuestion(q, reviews, h, false), q);
+  assert.equal(reviewQuestion(q, reviews, record(h, q.id, true, due, true)), q);
+  assert.equal(reviewQuestion(q, {}, h), q);
+  assert.ok(optionFeedback(q, {}, {right:false}).includes(q.answer));
+});
+
+test('each alternate prompt has feedback bound to all four actual choices in any shuffled order', () => {
+  const covered = questions.filter(q => ['01','03','06','07','08','11','13'].includes(q.courseId));
+  for (const q of covered) assert.ok(reviews[q.id], q.id);
+  for (const [id, review] of Object.entries(reviews)) {
+    const q = questions.find(row => row.id === id);
+    assert.ok(q, id);
+    assert.notEqual(review.question, q.question);
+    assert.equal(Object.keys(review.reasons).length, 4);
+    for (const seed of ['1','2','3','4']) {
+      const options = buildOptions(q, choices, seed);
+      assert.equal(options.length, 4);
+      for (const o of options) {
+        const reason = review.reasons[o.text];
+        assert.ok(reason?.trim().length > 15, id);
+        assert.equal(optionFeedback(q, reviews, o), (o.right ? 'Σωστά. ' : 'Σκέψου ξανά. ') + reason);
+      }
+    }
+  }
 });

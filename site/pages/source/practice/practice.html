@@ -13,7 +13,7 @@ permalink: /practice.html
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="styles/shell.css?v=75">
-<link rel="stylesheet" href="styles/practice-hub.css?v=2">
+<link rel="stylesheet" href="styles/practice-hub.css?v=3">
 <style>@media (min-width:901px){.radio-icon-sprite{display:none}.b-main{min-height:0;padding-bottom:24px}}</style>
 </head>
 <body>
@@ -54,7 +54,29 @@ permalink: /practice.html
   </section>
 
   <section class="b-section b-hub" id="seminars" role="tabpanel" aria-labelledby="tab-seminars">
-   <div class="b-cards b-cards-sm"><a href="seminar-prep.html?section=practice#bls"><b>BLS / AED</b><span>Βασική υποστήριξη ζωής</span></a><a href="seminar-prep.html?section=practice#pbls"><b>PBLS</b><span>Παιδιατρική</span></a><a href="seminar-prep.html?section=practice#ils"><b>ILS</b><span>Άμεση υποστήριξη ζωής</span></a><a href="seminar-prep.html?section=practice#phtls"><b>PHTLS</b><span>Τραύμα</span></a><a href="seminar-prep.html?section=practice#als"><b>ALS</b><span>Εξειδικευμένη υποστήριξη</span></a></div>
+   <p class="b-lead">Γρήγορη άσκηση με 10 ερωτήσεις ή εξέταση με γραπτό τεστ 20 λεπτών και επιλογή πρακτικού σεναρίου.</p>
+   <div class="p-seminars">
+    <div><h2>BLS / AED</h2><p>Βασική υποστήριξη ζωής</p>
+     <a href="seminar-prep.html?section=practice#bls" aria-label="Γρήγορη άσκηση BLS / AED">Άσκηση</a>
+     <a href="seminar-prep.html?section=practice&amp;mode=exam#bls" aria-label="Εξέταση BLS / AED">Εξέταση</a>
+    </div>
+    <div><h2>PBLS</h2><p>Παιδιατρική</p>
+     <a href="seminar-prep.html?section=practice#pbls" aria-label="Γρήγορη άσκηση PBLS">Άσκηση</a>
+     <a href="seminar-prep.html?section=practice&amp;mode=exam#pbls" aria-label="Εξέταση PBLS">Εξέταση</a>
+    </div>
+    <div><h2>ILS</h2><p>Άμεση υποστήριξη ζωής</p>
+     <a href="seminar-prep.html?section=practice#ils" aria-label="Γρήγορη άσκηση ILS">Άσκηση</a>
+     <a href="seminar-prep.html?section=practice&amp;mode=exam#ils" aria-label="Εξέταση ILS">Εξέταση</a>
+    </div>
+    <div><h2>PHTLS</h2><p>Τραύμα</p>
+     <a href="seminar-prep.html?section=practice#phtls" aria-label="Γρήγορη άσκηση PHTLS">Άσκηση</a>
+     <a href="seminar-prep.html?section=practice&amp;mode=exam#phtls" aria-label="Εξέταση PHTLS">Εξέταση</a>
+    </div>
+    <div><h2>ALS</h2><p>Εξειδικευμένη υποστήριξη</p>
+     <a href="seminar-prep.html?section=practice#als" aria-label="Γρήγορη άσκηση ALS">Άσκηση</a>
+     <a href="seminar-prep.html?section=practice&amp;mode=exam#als" aria-label="Εξέταση ALS">Εξέταση</a>
+    </div>
+   </div>
   </section>
 
   <section class="b-section b-hub" id="skills" role="tabpanel" aria-labelledby="tab-skills">
@@ -71,6 +93,7 @@ const TABS=['saek','eoppep','seminars','skills'];
 const show=(id,push)=>{
  for(const t of TABS){const on=t===id;document.getElementById('tab-'+t).setAttribute('aria-selected',String(on));document.getElementById('tab-'+t).tabIndex=on?0:-1;document.getElementById(t).hidden=!on}
  store.set('ekab.practice.tab',id);
+ document.dispatchEvent(new Event('practice-route'));
  if(push){const u=new URL(location.href);u.searchParams.set('type',id);u.hash='';history.replaceState(null,'',u)}
 };
 const asked=new URLSearchParams(location.search).get('type')||location.hash.slice(1);

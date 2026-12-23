@@ -6,3 +6,10 @@
 .p-routes [role=tab]:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 main .b-modes .b-feature b{font-size:16px}
 @media(max-width:720px){.p-routes{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.p-routes [role=tab]{min-height:64px;padding:12px}}
+
+.p-seminars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:0 24px}
+.p-seminars>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;border-top:1px solid var(--line);padding:16px 0}
+.p-seminars h2,.p-seminars p{grid-column:1/-1;margin:0;font-size:1rem}
+.p-seminars p{margin-bottom:6px;color:var(--muted)}
+.p-seminars a{display:grid;place-items:center;min-height:46px;color:var(--ink);font-weight:600;background:var(--raise);border:1px solid var(--line);border-radius:var(--radius-in);text-decoration:none}
+.p-seminars a:hover,.p-seminars a:focus-visible{outline:2px solid var(--accent)}

@@ -39,7 +39,7 @@ function reviewExcerpt(panel,text,start) {
  send.textContent='Αποστολή αποσπάσματος και δημιουργία ερωτήσεων';
  const status=panel.querySelector('[data-quiz-status]');
  const update=()=>{
-   send.disabled=excerpt.value.trim().replace(/\s+/g,' ').length<80;
+   send.disabled=excerpt.readOnly||excerpt.value.trim().replace(/\s+/g,' ').length<80;
    status.textContent=send.disabled?'Χρειάζονται τουλάχιστον 80 χαρακτήρες.':'';
  };
  excerpt.addEventListener('input',update);
@@ -49,13 +49,17 @@ function reviewExcerpt(panel,text,start) {
    if(send.disabled||!panel.open)return;
    send.disabled=true;
    const source=excerpt.value.trim();
-   section.replaceChildren();
-   void start(source);
- },{once:true});
+   excerpt.readOnly=true;
+   void start(source).finally(()=>{
+    if(!panel.open||!excerpt.isConnected)return;
+    excerpt.readOnly=false;
+    send.disabled=false;
+   });
+ });
 }
 
 function quizError(error){
- if(error.message==='login')return 'Συνδέσου για να δημιουργήσεις ερωτήσεις.';
+ if(error.code===401||error.message==='login')return 'Συνδέσου για να δημιουργήσεις ερωτήσεις.';
  if(error.message==='limit')return 'Έφτασες το όριο δημιουργίας ερωτήσεων.';
  return 'Οι ερωτήσεις δεν δημιουργήθηκαν. Δοκίμασε ξανά αργότερα.';
 }

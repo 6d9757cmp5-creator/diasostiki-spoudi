@@ -1,9 +1,10 @@
 /**
  * R4-01 (large screen): a lesson with three parts — contents on the left, text in the middle, the helper
  * (figure or video) on the right that follows the part being read. One layout menu controls both side columns.
- * Small screens keep the existing single column (figure under the paragraph). No data is read or written.
+ * Small screens keep the existing single column (figure under the paragraph). The ungraded self-check can resume in the current tab.
  * Applies to every chapter of every SAEK course page, after the first page (course 02, chapter 7) was checked against the sample.
  */
+import {watchQuiz} from './lesson-quiz.mjs';
 import {SAEK_ECG} from '../../atla/practice/ecg-links.mjs';
 const WIDE=matchMedia('(min-width:1200px)');
 const PHONE=matchMedia('(max-width:720px)');
@@ -232,15 +233,19 @@ function installMobileExercise(){
  chapters.addEventListener('click',event=>{
   const summary=event.target.closest?.('details.knowledge-check > summary,details.atlas-chapter-practice > summary');
   if(!summary||!PHONE.matches||active)return;
-  const exercise=summary.parentElement,chapter=exercise.closest('details.reader-fold');if(!chapter)return;
   event.preventDefault();event.stopPropagation();
+  openExercise(summary);
+ },true);
+ function openExercise(summary,previous){
+  const exercise=summary?.parentElement,chapter=exercise?.closest('details.reader-fold');if(!chapter||active)return;
   const marker=document.createComment('exercise-return');exercise.before(marker);
-  const wasOpen=exercise.open,scroll=scrollY,token=crypto.randomUUID();
+  const wasOpen=exercise.open,scroll=previous?.y??scrollY,token=previous?history.state.__lessonExercise:crypto.randomUUID();
   if(savedRestoration===null)savedRestoration=history.scrollRestoration;
   history.scrollRestoration='manual';
   const dialog=el('dialog','ls-exercise-dialog');
-  const head=el('header','ls-exercise-head');const back=el('button','ls-exercise-back','‹ Πίσω στο μάθημα');back.type='button';
-  const heading=el('h2','',summary.textContent.trim()||'Αυτοέλεγχος');heading.id='ls-exercise-title';dialog.setAttribute('aria-labelledby',heading.id);head.append(back,heading);
+  const head=el('header','ls-exercise-head');const back=el('button','ls-exercise-back','‹ Πίσω');back.type='button';
+  back.setAttribute('aria-label','Πίσω στο μάθημα');
+  const heading=el('h2','',exercise.matches('.knowledge-check')?'Αυτοέλεγχος':summary.textContent.trim());heading.id='ls-exercise-title';dialog.setAttribute('aria-labelledby',heading.id);head.append(back,heading);
   dialog.append(head,exercise);chapter.append(dialog);
   exercise.classList.add('ls-modal-exercise');exercise.open=true;
   active={dialog,exercise,marker,wasOpen,scroll,summary,token};
@@ -248,10 +253,45 @@ function installMobileExercise(){
   dialog.addEventListener('cancel',e=>{e.preventDefault();goBack()});
   // Chromium may consume browser Back to close a modal before emitting popstate.
   dialog.addEventListener('close',()=>{if(active?.dialog!==dialog)return;restore();setTimeout(()=>{if(history.state?.__lessonExercise===token)history.back()},0)});
-  dialog.showModal();history.pushState({...((history.state&&typeof history.state==='object')?history.state:{}),__lessonExercise:token},'',location.href);
+  dialog.showModal();if(!previous)history.pushState({...((history.state&&typeof history.state==='object')?history.state:{}),__lessonExercise:token},'',location.href);
   back.focus();
- },true);
+ }
  addEventListener('popstate',()=>{if(active&&history.state?.__lessonExercise!==active.token)restore();if(pendingScroll!==null){const y=pendingScroll;pendingScroll=null;requestAnimationFrame(()=>scrollTo(0,y))}});
+ return openExercise;
+}
+function resumeChecks(lesson,saved,reopen){
+ const body=lesson.querySelector(':scope>.body');
+ const exercise=lesson.querySelector('.knowledge-check');
+ if(!body||!exercise)return;
+ lesson.open=true;
+ if(['wide','inline','text'].includes(saved.layout))chapterLayouts.set(lesson,saved.layout);
+ sync();
+ const layout=chapterLayouts.get(lesson);
+ if(layout)setLayout(body,layout);
+ const modal=PHONE.matches&&saved.panel==='dialog'&&history.state?.__lessonExercise;
+ if(modal&&reopen)reopen(exercise.querySelector(':scope>summary'),saved);
+ else exercise.open=true;
+ const controller=new AbortController();
+ const stop=()=>controller.abort();
+ for(const event of ['pointerdown','wheel','touchstart','keydown','hashchange','pagehide','popstate','ekab:study-context']){
+  addEventListener(event,stop,{capture:true,passive:true,signal:controller.signal});
+ }
+ const align=()=>{
+  if(controller.signal.aborted||!lesson.open)return;
+  const dialog=exercise.closest('.ls-exercise-dialog[open]');
+  if(dialog){dialog.scrollTop=saved.scroll;return}
+  if(modal)return;
+  const state=wideState.get(body);
+  if(state?.exercise===exercise&&body.querySelector('.ls-layout')?.value==='wide'){
+   state.selected='exercise';
+   showAside(body,'exercise');
+   state.aside.scrollTop=saved.scroll;
+  }else if(saved.panel==='inline'){
+   scrollTo({top:saved.y,behavior:'instant'});
+  }
+ };
+ align();
+ for(const ms of [100,450,1050,2150,3350])setTimeout(()=>{align();if(ms===3350)stop()},ms);
 }
 // A link from a graded answer targets the matching source question, even in a side column.
 function openReviewPoint(){
@@ -369,8 +409,9 @@ function installDiagramZoom(){
  }
 }
 if(isCourse){
- const css=el('link');css.rel='stylesheet';css.href=new URL('../../styles/lesson-sync.css?v=26',import.meta.url).href;document.head.append(css);
- const run=()=>{spaceLessonText();sync();installMobileExercise();installDiagramZoom();
+ const css=el('link');css.rel='stylesheet';css.href=new URL('../../styles/lesson-sync.css?v=27',import.meta.url).href;document.head.append(css);
+ const run=()=>{spaceLessonText();sync();const reopen=installMobileExercise();installDiagramZoom();
+  watchQuiz(file,(lesson,saved)=>resumeChecks(lesson,saved,reopen));
   if(document.readyState==='complete')requestAnimationFrame(openReviewPoint);
   else addEventListener('load',()=>requestAnimationFrame(openReviewPoint),{once:true});
   document.addEventListener('toggle',e=>{if(e.target.matches?.('details.reader-fold'))setTimeout(sync,60)},true);

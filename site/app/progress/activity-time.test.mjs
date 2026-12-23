@@ -11,8 +11,8 @@ function clock(page, options = {}) {
   const elements = {};
   const storage = new Map([['ekab.sync.device.v1', 'a'.repeat(32)]]);
   const addEventListener = (name, fn) => { events[name] = fn; };
-  const window = { addEventListener, dispatchEvent() {} };
-  const document = { addEventListener, visibilityState: 'visible', hasFocus: () => true,
+  const window = { innerHeight: 844, addEventListener, dispatchEvent() {} };
+  const document = { querySelector: () => null, addEventListener, visibilityState: 'visible', hasFocus: () => true,
     getElementById: id => elements[id] };
   runInNewContext(source, {
     window, document, Event, location: { pathname: page, ...options }, URLSearchParams,
@@ -148,4 +148,30 @@ test('placement and daily review count only active questions in their own route'
     assert.equal(c.value(subject+'.'+kind), 5);
     assert.equal(c.value(subject+'.review'), page==='pentalepto'?5:0);
   }
+});
+
+test('radio pauses activity, then a phone self-check adds review time only once', () => {
+  const c = clock('saek-course-10.html');
+  c.advance(5000);
+  c.elements.channelHub = { hidden: false };
+  c.advance(5000);
+  c.elements.channelHub.hidden = true;
+  c.document.querySelector = selector => selector.includes('.ls-exercise-dialog') ? {} : null;
+  c.advance(5000);
+  assert.equal(c.value('saek.study'), 10);
+  assert.equal(c.value('saek.review'), 5);
+  assert.equal(c.value('saek.exam'), 0);
+});
+
+test('a desktop self-check below the viewport does not turn reading into review', () => {
+  const c = clock('saek-course-10.html');
+  let top = 1200;
+  c.document.activeElement = { closest: () => ({
+    getClientRects: () => [1], getBoundingClientRect: () => ({ top, bottom: top + 300 })
+  }) };
+  c.advance(5000);
+  top = 200;
+  c.advance(5000);
+  assert.equal(c.value('saek.study'), 10);
+  assert.equal(c.value('saek.review'), 5);
 });

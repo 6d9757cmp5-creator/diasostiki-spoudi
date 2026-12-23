@@ -98,17 +98,31 @@ function finish(){
  save(state);
  result();
 }
-async function requestAssessment(){
+function hasMark(r){
+ return r?.ok===true&&['correct','partial','incorrect'].includes(r.verdict);
+}
+function pendingAnswers(s){
+ return s.topics.map((t,i)=>({section:t.section,questionId:t.id,answer:(s.answers[i]||'').trim()}))
+  .filter(x=>x.answer.length>=3&&!hasMark(s.results?.[x.questionId]));
+}
+async function requestAssessment(items){
  const s=state;
  root.innerHTML='<div class="sim-card"><p class="sim-wait" role="status">Αξιολόγηση απαντήσεων…</p></div>';
- const items=s.topics.map((t,i)=>({section:t.section,questionId:t.id,answer:(s.answers[i]||'').trim()})).filter(x=>x.answer.length>=3);
- const results=[];
  try{
   const ai=window.EkabAIGrade;if(!ai?.evaluateBatch)throw new Error('unavailable');
-  for(let i=0;i<items.length;i+=12)results.push(...await ai.evaluateBatch(items.slice(i,i+12)));
-  s.results=Object.fromEntries(items.map((x,i)=>[x.questionId,results[i]]));
-  if(Object.values(s.results).some(r=>r&&r.code==='all_ai_limits'))s.error='busy';
- }catch(err){s.error=err.message||'failed'}
+  const reviewed={...s.results};
+  for(let i=0;i<items.length;i+=12){
+   const part=items.slice(i,i+12);
+   const results=await ai.evaluateBatch(part);
+   for(const [index,item] of part.entries()){
+    const response=results?.[index];
+    if(hasMark(response)||response?.ok&&response.verdict==='uncertain')reviewed[item.questionId]=response;
+    if(response?.code==='all_ai_limits')s.error='busy';
+   }
+   s.results=reviewed;
+   if(s.error)break;
+  }
+ }catch(err){s.error=err?.message||'failed'}
  save(s);result();
 }
 function assessmentMessage(s,answered,tooShort){
@@ -121,7 +135,7 @@ function assessmentMessage(s,answered,tooShort){
 }
 function result(){
  const s=state,res=s.results||{};
- const assessed=t=>res[t.id]?.ok&&['correct','partial','incorrect'].includes(res[t.id].verdict);
+ const assessed=t=>hasMark(res[t.id]);
  const verdicts=s.topics.map(t=>assessed(t)?res[t.id].verdict:'incorrect');
  const graded=s.topics.filter(assessed).length,answered=s.answers.filter(a=>a.trim().length>=3).length;
  const tooShort=s.answers.some(a=>a.trim().length>0&&a.trim().length<3);
@@ -133,7 +147,7 @@ function result(){
   s.topics.forEach((t,i)=>(window.__ekabLearnQ||=[]).push({e:'question_result',p:{q_id:String(t.id),verdict:(s.answers[i]||'').trim()?verdicts[i]:'unanswered',source:'exam_sim'}}))}
  const why=assessmentMessage(s,answered,tooShort);
  root.innerHTML=`${complete&&!s.saved?'<p role="status">Το αποτέλεσμα δεν αποθηκεύτηκε στο ιστορικό αυτής της συσκευής.</p>':''}<div class="sim-card sim-score">${complete?`<b class="sim-grade">${g.grade}<small>/20</small></b><span>${g.passed?'Πέρασες':'Δεν πέρασες'} · βάση ${F.pass}</span>`:`<span>${why||'Δεν απάντησες σε κανένα θέμα.'}</span>`}</div>
- <div class="sim-actions">${!complete&&answered&&graded<answered?'<button type="button" class="sim-2" id="simRetry">Αποστολή για βαθμολόγηση AI</button>':''}${complete?'<button type="button" class="sim-2" id="simShare">Κοινοποίηση</button><button type="button" class="sim-2" id="simDebrief">Λήψη αναφοράς</button>':''}<button type="button" class="sim-1" id="simNew">Νέα εξέταση</button></div>
+ <div class="sim-actions">${!complete&&answered&&graded<answered?'<button type="button" class="sim-2" id="simRetry">'+(graded?'Αξιολόγηση μόνο των εκκρεμών απαντήσεων':'Αποστολή για βαθμολόγηση AI')+'</button>':''}${complete?'<button type="button" class="sim-2" id="simShare">Κοινοποίηση</button><button type="button" class="sim-2" id="simDebrief">Λήψη αναφοράς</button>':''}<button type="button" class="sim-1" id="simNew">Νέα εξέταση</button></div>
  <ol class="sim-review">${s.topics.map((t,i)=>{const r=res[t.id],none=!(s.answers[i]||'').trim(),v=none?'none':r?.ok&&r.verdict!=='uncertain'?r.verdict:'';return `<li class="sim-card"${v?` data-v="${v}"`:''}><p class="sim-qt">${i+1}. ${esc(t.question)}</p>
   <p class="sim-lbl">Η απάντησή σου${none?' · <b>Χωρίς απάντηση · Λάθος</b>':r?.ok?' · <b>'+LABEL[r.verdict]+'</b>':''}</p>${none?'':`<p class="sim-ans">${esc(s.answers[i])}</p>`}
   ${r?.ok?`<div class="sim-ai" data-ai="${i}"></div>`:''}
@@ -150,9 +164,12 @@ function result(){
   if(!s.saved&&!confirm('Το αποτέλεσμα δεν αποθηκεύτηκε στο ιστορικό. Αν ξεκινήσεις νέα εξέταση, θα χαθεί η τρέχουσα προσπάθεια. Συνέχεια;'))return;
   state=null;try{localStorage.removeItem(KEY)}catch{}setup()};
  $('#simRetry')?.addEventListener('click',()=>{
-  if(!confirm('Θα σταλούν για αξιολόγηση AI οι απαντήσεις σου, οι κωδικοί ερωτήσεων και το επίπεδο σπουδών. Μη στέλνεις στοιχεία ασθενών. Να συνεχίσω;'))return;
+  const items=pendingAnswers(s);
+  if(!items.length)return;
+  const count=items.length===1?'η μία απάντηση που εκκρεμεί':'οι '+items.length+' απαντήσεις που εκκρεμούν';
+  if(!confirm('Για αξιολόγηση με τεχνητή νοημοσύνη θα σταλούν μόνο '+count+', οι αντίστοιχοι κωδικοί ερωτήσεων και το επίπεδο σπουδών. Μη στέλνεις στοιχεία ασθενών. Συνέχεια;'))return;
   delete s.error;
-  void requestAssessment();
+  void requestAssessment(items);
  });
 }
 // The practical exam has its own flow (practical.mjs).

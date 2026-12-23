@@ -63,12 +63,13 @@ function courseScope(){
 }
 let pharmaTask=location.hash==='#quiz'?'quiz':null;
 if(page==='farmaka.html'){
+ // Capture before the next question replaces the clicked control.
  document.addEventListener('click',event=>{
   const node=event.target;
   if(node.closest?.('dialog,.lab-report'))return;
   pharmaTask=node.closest?.('#clinicalThinking,a[href="#phCaseStage"]')?'cases':
    node.closest?.('#quiz,a[href="#quiz"]')?'quiz':null;
- });
+ },true);
  document.addEventListener('focusin',event=>{
   const root=event.target.closest?.('#clinicalThinking,#quiz');
   if(root)pharmaTask=root.id==='quiz'?'quiz':'cases';

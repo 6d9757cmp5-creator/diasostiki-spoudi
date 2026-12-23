@@ -5,7 +5,7 @@ import { runInNewContext } from 'node:vm';
 
 const source = readFileSync(new URL('./activity-time.js', import.meta.url), 'utf8');
 
-function clock(page) {
+function clock(page, options = {}) {
   let now = 0, tick;
   const events = {};
   const elements = {};
@@ -15,7 +15,7 @@ function clock(page) {
   const document = { addEventListener, visibilityState: 'visible', hasFocus: () => true,
     getElementById: id => elements[id] };
   runInNewContext(source, {
-    window, document, Event, location: { pathname: page },
+    window, document, Event, location: { pathname: page, ...options }, URLSearchParams,
     localStorage: { getItem: k => storage.get(k), setItem: (k,v) => storage.set(k,v) },
     performance: { now: () => now }, Date: { now: () => now },
     setInterval(fn) { tick = fn; },
@@ -92,4 +92,43 @@ test('a passive recall suggestion does not claim another lesson’s time', () =>
   assert.equal(c.value('saek.review'), 5);
   assert.equal(c.value('saek.study'), 5);
   assert.equal(c.value('pharma.study'), 10);
+});
+
+test('timed simulations accrue practice only while the answer field is active', () => {
+  for (const type of ['saek','eoppep','practical']) {
+    const c = clock('exam-sim.html', { search: '?type=' + type });
+    c.advance(5000);
+    c.elements.simA = { getClientRects: () => [{}] };
+    c.advance(5000);
+    c.elements.simA.readOnly = true;
+    c.advance(5000);
+    delete c.elements.simA;
+    c.advance(5000);
+    const subject = type === 'saek' ? type : 'eoppep';
+    assert.equal(c.value(subject + '.exam'), 5);
+    assert.equal(c.value(subject + '.case'), type === 'practical' ? 5 : 0);
+    assert.equal(c.value(subject + '.study'), 0);
+  }
+});
+
+test('each seminar separates study, written practice and scenarios and ignores the lobby', () => {
+  for (const id of ['bls','pbls','ils','phtls','als']) {
+    const c = clock('seminar-prep.html', { hash: '#' + id });
+    c.elements.seminarCourse = { hidden: false };
+    const tab = { dataset: { seminarTab: 'theory' } };
+    let run = null;
+    c.document.querySelector = selector => selector.startsWith('[data-seminar') ? tab : run;
+    c.advance(5000);
+    tab.dataset.seminarTab = 'exam';
+    c.advance(5000);
+    run = { querySelector: () => ({}) };
+    c.advance(5000);
+    run = { querySelector: () => null };
+    c.advance(5000);
+    run = null;
+    c.advance(5000);
+    assert.equal(c.value(id + '.study'), 5);
+    assert.equal(c.value(id + '.exam'), 10);
+    assert.equal(c.value(id + '.case'), 5);
+  }
 });

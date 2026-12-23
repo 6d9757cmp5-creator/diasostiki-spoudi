@@ -18,6 +18,29 @@ try{
  }
 }catch{return}
 const page=location.pathname.split('/').pop()||'index.html';
+function seminarScope(){
+ const panel=document.getElementById('seminarCourse');
+ if(!panel||panel.hidden)return null;
+ const id=location.hash.slice(1);
+ if(!['bls','pbls','ils','phtls','als'].includes(id))return null;
+ const tab=document.querySelector('[data-seminar-tab][aria-selected="true"]')?.dataset.seminarTab;
+ if(tab==='theory')return [id,'study'];
+ if(tab==='exam'){
+  const run=document.querySelector('#seminarExam:not([hidden]) .seminar-exam-run');
+  if(!run)return null;
+  return run.querySelector('#seminarExamClock')?[id,'exam']:[id,'exam','case'];
+ }
+ if(tab==='quiz'&&document.querySelector('#seminarQuiz:not([hidden]) #seminarMixedQuestion:not([hidden])'))return [id,'exam'];
+ if(tab==='oral'&&document.querySelector('#seminarOral:not([hidden]) #seminarOralQuestion:not([hidden])'))return [id,'exam','case'];
+ return null;
+}
+function simulationScope(){
+ const answer=document.getElementById('simA');
+ if(!answer||answer.disabled||answer.readOnly||!answer.getClientRects().length)return null;
+ const type=new URLSearchParams(location.search).get('type');
+ if(type==='practical')return ['eoppep','exam','case'];
+ return [type==='saek'?'saek':'eoppep','exam'];
+}
 function locationScope(){
  const review=document.getElementById('atlas-recall-window');
  if(!review || review.hidden)reviewing=false;
@@ -42,15 +65,8 @@ function locationScope(){
  }
  if(page==='eoppep.html')return null;
  if(page==='farmaka.html')return ['pharma','study'];
- if(page==='seminar-prep.html'){
-  const panel=document.getElementById('seminarCourse');
-  if(!panel||panel.hidden)return null;
-  const name=(document.getElementById('seminarCourseTitle')?.textContent||'').toUpperCase();
-  const id=/\bPBLS\b/.test(name)?'pbls':/\bPHTLS\b/.test(name)?'phtls':/\bILS\b/.test(name)?'ils':/\bALS\b/.test(name)?'als':/\bBLS\b/.test(name)?'bls':null;
-  if(!id)return null;
-  const tab=document.querySelector('[data-seminar-tab][aria-selected="true"]')?.dataset.seminarTab;
-  return [id,tab==='quiz'||tab==='oral'?'exam':'study'];
- }
+ if(page==='seminar-prep.html')return seminarScope();
+ if(page==='exam-sim.html')return simulationScope();
  return null;
 }
 function mark(event){

@@ -152,7 +152,7 @@ import('./services/monetization/monetization.mjs?v=4').then(({linkDonate})=>link
  tabs.addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(b)show(b.id.slice(5))});
  tabs.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const i=PARTS.indexOf(document.activeElement.id.slice(5));if(i<0)return;const n=PARTS[(i+(e.key==='ArrowRight'?1:-1)+PARTS.length)%PARTS.length];show(n);document.getElementById('ytab-'+n).focus()})}
 </script>
-<script type="module" src="app/progress/progress-v6.mjs?v=20261223-2"></script>
+<script type="module" src="app/progress/progress-v6.mjs?v=20261223-3"></script>
 <script type="module" src="app/progress/my-notes.mjs?v=3"></script>
 </body>
 </html>

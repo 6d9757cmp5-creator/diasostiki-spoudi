@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { computeResult, eoppepProgress } from './overall-result.mjs';
+import { gradeLabel, computeResult, eoppepProgress } from './overall-result.mjs';
 
 const data = { levels: [
   { key: '1', lessons: [{ id: 'a', quiz: [1] }, { id: 'b', quiz: [1] }] },
@@ -35,4 +35,28 @@ test('ΕΟΠΠΕΠ progress counts worked questions and never exceeds the bank',
   assert.deepEqual(eoppepProgress({ a: { seen: 2 }, b: { selfAttempts: 1 }, c: { seen: 0 } }, 314), { worked: 2, total: 314, pct: 1 });
   assert.equal(eoppepProgress({}, 314).worked, 0);
   assert.equal(eoppepProgress({ a: { seen: 1 } }, 0).pct, 0);
+});
+
+test('rounding never moves a part across the pass mark',()=>{
+  const grades = { a: 70, b: 70, c: 69, 'exam-1': 99, 'exam-2': 100, 'exam-final': 100 };
+  const low = computeResult(data,grades);
+  assert.equal(low.passing,false);
+  assert.equal(low.total,null);
+  assert.equal(gradeLabel(low.parts.courses.pct),'69,67%');
+  assert.equal(gradeLabel(69.9999),'κάτω από 70%');
+  assert.equal(computeResult(data,{...grades,c:70}).passing,true);
+  assert.equal(computeResult(data,{...grades,c:100,'exam-2':39}).passing,false);
+  for(const invalid of [-1,101,Infinity,'70',null]){
+    assert.equal(computeResult(data,{...grades,c:invalid}).complete,false);
+    assert.equal(computeResult(data,{...grades,c:70,'exam-final':invalid}).complete,false);
+  }
+});
+
+test('coverage reserves 100% for completion and decimal noise does not fail a passing mean',()=>{
+  const questions=Array.from({length:313},()=>({seen:1}));
+  assert.equal(eoppepProgress(questions,314).pct,99);
+  questions.push({seen:1});
+  assert.equal(eoppepProgress(questions,314).pct,100);
+  const grades = { a: 70, b: 70, c: 69.99999999999996, 'exam-1': 80, 'exam-2': 80, 'exam-final': 85 };
+  assert.equal(computeResult(data,grades).passing,true);
 });

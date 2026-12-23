@@ -33,6 +33,9 @@ function renderDuty() {
   const phone = card.querySelector('[data-duty-phone]');
   const status = card.querySelector('[data-duty-status]');
   const duty = heraklionOnDuty(new Date());
+  const shift = duty?.shiftLabel ?? 'unknown';
+  if (card.dataset.renderedShift === shift) return;
+  card.dataset.renderedShift = shift;
   if (!duty) {
     hospital.textContent = 'Δεν υπάρχει επιβεβαιωμένο πρόγραμμα για αυτή την ημερομηνία.';
     windowLabel.textContent = 'Το δημοσιευμένο πρόγραμμα έχει λήξει ή δεν καλύπτει τη σημερινή ημερομηνία.';
@@ -44,7 +47,7 @@ function renderDuty() {
     phone.href = `tel:${duty.phone}`;
     phone.textContent = `Κλήση ${duty.displayPhone}`;
     phone.hidden = false;
-    status.textContent = `Ενημέρωση ${formatTime(new Date())} · ώρα Ελλάδας`;
+    status.textContent = 'Με βάση το δημοσιευμένο πρόγραμμα της 7ης ΥΠΕ · ώρα Ελλάδας';
   }
   const source = card.querySelector('[data-duty-roster]');
   if (source) source.href = HERAKLION_DUTY_SOURCES.roster;

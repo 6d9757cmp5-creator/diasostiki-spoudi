@@ -264,3 +264,22 @@ test('tool exercise time needs a visible active task and stops at feedback',()=>
   assert.equal(c.seconds(),10);
  }
 });
+
+test('navigation and settings pause learning without blocking a docked sidebar',()=>{
+ const c=clock('saek-course-10.html');
+ const query={};
+ c.elements['b-q']=query;
+ c.elements['b-res']={hidden:true};
+ let drawer=false,options=false;
+ c.document.documentElement={classList:{contains:cls=>cls==='b-open'&&drawer}};
+ c.document.documentElement.querySelector=selector=>options&&selector.includes('.b-aa-panel')?{}:null;
+ c.advance(5000);
+ assert.equal(c.seconds(),5);
+ drawer=true;c.advance(5000);
+ drawer=false;c.document.activeElement=query;c.advance(5000);
+ c.document.activeElement=null;c.elements['b-res'].hidden=false;c.advance(5000);
+ c.elements['b-res'].hidden=true;options=true;c.advance(5000);
+ assert.equal(c.seconds(),5);
+ options=false;c.advance(5000);
+ assert.equal(c.seconds(),10);
+});

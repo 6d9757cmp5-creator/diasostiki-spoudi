@@ -142,6 +142,7 @@ async function findReference(input){
   return {
    question:cleanText(q.question,1200),
    reference:cleanText(q.answer,4000),
+   referenceRevision:q.referenceRevision,
    context:'Κεφάλαιο: '+cleanText(q.chapterTitle,250)+' · '+cleanText(q.course,250)+' · '+q.semester+' εξάμηνο. Ενδεικτική εκπαιδευτική απάντηση, όχι επίσημη εξέταση.',
    id:q.id,
    kind:'Εξετάσεις ΣΑΕΚ'
@@ -306,7 +307,8 @@ async function gradeCached(input,env){
  const bookPassages=await reviewedPassages(input,ref).catch(()=>[]);
  const id=input.questionId||((input.courseId||'')+':'+(input.caseIndex??input.questionIndex??''));
  const level=clampLevel(input.level);
- const key=await cacheKey(input.section,id+'|L'+level+(bookPassages.length?'|B'+bookPassages.map(p=>p.excerptSha256).join('.'):''),input.answer);
+ const revision=ref.referenceRevision?'|R'+ref.referenceRevision:'';
+ const key=await cacheKey(input.section,id+revision+'|L'+level+(bookPassages.length?'|B'+bookPassages.map(p=>p.excerptSha256).join('.'):''),input.answer);
  // Workers KV (env.GRADES) is shared by every request and works on workers.dev; the Cache API does not.
  const kv=env.GRADES&&typeof env.GRADES.get==='function'?env.GRADES:null;
  if(kv){try{const hit=await kv.get(key,'json');if(hit)return {...hit,cached:true}}catch{}}

@@ -21,3 +21,9 @@
 - [ERC 2025, Adult Basic Life Support, σελ. 2–3](https://www.erc.edu/media/wrhj5sye/gl2025-04-bls-e.pdf#page=2)
 - [RCUK 2025, Recognising cardiac arrest](https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-basic-life-support-guidelines)
 - [Πολιτική Προστασία, κλήση στο 112 στην Ελλάδα](https://civilprotection.gov.gr/112/pote-pos-kalo)
+
+## 17/9 · Εισαγωγή, ενδεικτική απάντηση και αυτοέλεγχος
+
+Στις 23 Δεκεμβρίου 2026 διευκρινίστηκαν η χρονική σειρά της κλήσης και της εκτίμησης της αναπνοής και η συνέχιση της ΚΑΡΠΑ όσο άλλο μέλος της ομάδας φέρνει τον απινιδωτή. Ελέγχθηκαν οι [οδηγίες ERC για ενήλικο, σελ. 2–4](https://www.erc.edu/media/wrhj5sye/gl2025-04-bls-e.pdf#page=2), οι [ενότητες αναγνώρισης ανακοπής, συμπιέσεων και απινίδωσης του RCUK](https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-basic-life-support-guidelines) και η [ελληνική υπηρεσία 112](https://civilprotection.gov.gr/112/pote-pos-kalo). Ο έλεγχος αφορά αυτά τα σημεία. Δεν πιστοποιεί πρακτική επάρκεια.
+
+Το αναγνωριστικό saek-17-9 παραμένει σταθερό. Η νέα έκδοση της ενδεικτικής απάντησης διαχωρίζει τις νέες αξιολογήσεις στην προσωρινή μνήμη. Το ιστορικό του σπουδαστή διατηρείται.

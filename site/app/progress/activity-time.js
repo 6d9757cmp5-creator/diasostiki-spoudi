@@ -41,7 +41,15 @@ function simulationScope(){
  if(type==='practical')return ['eoppep','exam','case'];
  return [type==='saek'?'saek':'eoppep','exam'];
 }
+function assessmentScope(){
+ const panel=document.getElementById('pl-question');
+ if(!panel||panel.hidden||!panel.getClientRects().length)return null;
+ if(page==='pentalepto.html')return ['saek','study','review'];
+ const subject=panel.dataset.subject;
+ return subject==='saek'||subject==='eoppep'?[subject,'exam']:null;
+}
 function locationScope(){
+ if(page==='pentalepto.html'||page==='placement.html')return assessmentScope();
  const review=document.getElementById('atlas-recall-window');
  if(!review || review.hidden)reviewing=false;
  if(reviewing)return ['saek','study','review'];

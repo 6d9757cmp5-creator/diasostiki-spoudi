@@ -16,7 +16,7 @@ test('record keeps zero grades, excludes private text and ignores unknown scopes
     ['ekab.activity.v1.'+'a'.repeat(32)+'.unknown.study']:'3780'
   }),courses);
   assert.equal(result.lessons[0][2],'1 / 7');
-  assert.deepEqual(result.grades,[['—','ΣΑΕΚ','0 / 20']]);
+  assert.deepEqual(result.grades,[['—','ΣΑΕΚ · Χωρίς καταγραφή εξαμήνου','0 / 20']]);
   assert.deepEqual(result.hours,[['ΣΑΕΚ','1 ώ 3 λ','0 λ']]);
   assert.deepEqual(result.log,[['20/12/2026','ΗΚΓ','50 λ']]);
 });
@@ -65,4 +65,11 @@ test('standard time stays on the current device',()=>{
  }),courses);
  assert.equal(result.totals.seconds,180);
  assert.deepEqual(result.hours,[['Διεθνές πρότυπο (τοπικά)','1 λ','2 λ']]);
+});
+
+test('only known semesters appear in print and EOPPEP stays separate',()=>{
+ const rows=['Α','all','secret'].map(semester=>({type:'saek',grade:10,semester}));
+ rows.push({type:'eoppep',grade:11,semester:'Β'});
+ const result=learningRecord(storage({'ekab.examsim.history.v1':JSON.stringify(rows)}),courses);
+ assert.deepEqual(result.grades.map(row=>row[1]),['ΕΟΠΠΕΠ','ΣΑΕΚ · Χωρίς καταγραφή εξαμήνου','ΣΑΕΚ · Όλα τα εξάμηνα','ΣΑΕΚ · Α΄ εξάμηνο']);
 });

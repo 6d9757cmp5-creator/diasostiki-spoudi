@@ -5,23 +5,22 @@
  */
 export function band(pct) {
   const p = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
-  if (p === 100) return { pct: p, level: 'top', text: 'Τέλεια: 100%. Το έχεις κατακτήσει.' };
+  if (p === 100) return { pct: p, level: 'top', text: 'Τέλεια: 100%. Πέτυχες σε όλες τις ερωτήσεις αυτής της προσπάθειας.' };
   if (p >= 90) return { pct: p, level: 'high', text: `${p}%. Σχεδόν τέλεια. Δες τι έμεινε και φτάνεις στο 100%.` };
-  if (p >= 70) return { pct: p, level: 'good', text: `${p}%. Πολύ καλά. Με μία ακόμη επανάληψη των λαθών ανεβαίνεις πάνω από το 90%.` };
-  if (p >= 50) return { pct: p, level: 'ok', text: `${p}%. Καλή βάση. Ξαναδιάβασε τα σημεία που έχασες και ξαναδώσε: κάθε προσπάθεια ανεβάζει το ποσοστό.` };
-  if (p >= 30) return { pct: p, level: 'start', text: `${p}%. Έχεις ξεκινήσει. Διάβασε τα κεφάλαια των λαθών και ξαναδώσε· θα δεις διαφορά.` };
+  if (p >= 70) return { pct: p, level: 'good', text: `${p}%. Πολύ καλά. Δες τις απαντήσεις που σε δυσκόλεψαν και δοκίμασε ξανά.` };
+  if (p >= 50) return { pct: p, level: 'ok', text: `${p}%. Καλή βάση. Ξαναδιάβασε τα σημεία που έχασες πριν από την επόμενη προσπάθεια.` };
+  if (p >= 30) return { pct: p, level: 'start', text: `${p}%. Έχεις ξεκινήσει. Διάβασε τα κεφάλαια των λαθών και δοκίμασε ξανά.` };
   return { pct: p, level: 'begin', text: `${p}%. Κάθε αρχή θέλει υπομονή. Ξεκίνα από τα πιο σύντομα κεφάλαια και ξαναδώσε όταν νιώσεις έτοιμος.` };
 }
 
 /** ΕΟΠΠΕΠ mock: correct answers count 1, partly correct 0.5, unanswered 0. Theory pass is 10 out of 20. */
 export function eoppepMock(correct, partial, total) {
   const t = Math.max(0, Number(total) || 0);
-  const score = t ? ((Number(correct) || 0) + 0.5 * (Number(partial) || 0)) / t : 0;
-  const pct = Math.round(Math.min(1, score) * 100);
-  const mark = Math.max(1, Math.min(20, Math.round(score * 20)));
-  const pass = mark >= 10;
-  const head = pass
-    ? `Εκτίμηση βαθμού ${mark}/20: στην πραγματική εξέταση θα ήταν επιτυχία (από 10 και πάνω).`
-    : `Εκτίμηση βαθμού ${mark}/20: ακόμα λίγο για το 10 που χρειάζεται στο θεωρητικό. Ξαναδώσε, θα φτάσεις.`;
-  return { pct, mark, pass, text: `${head} ${band(pct).text}`, estimate: true };
+  const credit = Math.max(0,Number(correct)||0) + 0.5*Math.max(0,Number(partial)||0);
+  const score = t ? Math.min(1,credit/t) : 0;
+  const pass = score >= 0.5;
+  const pct = Math.min(score === 1 ? 100 : pass ? 99 : 49, Math.round(score*100));
+  const mark = Math.max(1, Math.min(score === 1 ? 20 : pass ? 19 : 9, Math.round(score*20)));
+  const head = 'Εκτίμηση εξάσκησης '+mark+'/20. '+(pass?'Έφτασες τον στόχο της εφαρμογής.':'Στόχος εξάσκησης 10/20.');
+  return { pct, mark, pass, text: head+' '+band(pct).text, estimate: true };
 }

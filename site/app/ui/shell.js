@@ -697,8 +697,10 @@ async function drainAIQueue(){
  for(const job of ai.queue.all()){
   try{
    if(job.section==='saek'&&location.pathname.endsWith('/saek-exams.html'))continue;
+   const route=new URLSearchParams(location.search);
+   if(job.section==='eoppep'&&location.pathname.endsWith('/theory.html')&&route.get('mode')==='exam'&&route.get('section')==='practice')continue;
    let results;
-   if(job.section==='saek'){
+   if(job.section==='saek'||job.section==='eoppep'){
     const {evaluateSaek,splitBatch}=await import('./app/grading/saek-batch.mjs');
     const batch=splitBatch(job,await evaluateSaek(ai,job.items));
     if(!batch.items.length||!ai.queue.all().some(x=>x.id===job.id))continue;

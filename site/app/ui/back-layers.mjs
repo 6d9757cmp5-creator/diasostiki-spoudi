@@ -34,6 +34,17 @@ function sync() {
 }
 const schedule = () => { if (!queued) { queued = true; requestAnimationFrame(sync); } };
 
+// History traversal to a chapter fragment can clear the focus set by
+// minimise(). Restore it after traversal unless the user has moved on.
+function keepLauncherFocus() {
+  const button = document.getElementById('radioLaunch');
+  if (!button || document.activeElement !== button) return;
+  requestAnimationFrame(() => {
+    if (document.activeElement === document.body && button.getAttribute('aria-expanded') === 'false') {
+      button.focus({ preventScroll: true });
+    }
+  });
+}
 let started = false;
 export function watchLayers() {
   if (started) return;
@@ -41,10 +52,11 @@ export function watchLayers() {
   if (history.state?.ekabLayer) history.replaceState(null, '');
   addEventListener('pageshow', (e) => { if (e.persisted && history.state?.ekabLayer) history.replaceState(null, ''); });
   addEventListener('popstate', () => {
-    if (ignore) { ignore--; if (pendingHref && !ignore) { const h = pendingHref; pendingHref = ''; location.assign(h); } else if (!ignore) schedule(); return; }
+    if (ignore) { keepLauncherFocus(); ignore--; if (pendingHref && !ignore) { const h = pendingHref; pendingHref = ''; location.assign(h); } else if (!ignore) schedule(); return; }
     if (pushed) {
       pushed = false;
       closeTop();
+      keepLauncherFocus();
       // If more than one layer was open, keep going: the next one gets its own entry.
       if (anyOpen()) { history.pushState({ ekabLayer: 1 }, ''); pushed = true; }
     }

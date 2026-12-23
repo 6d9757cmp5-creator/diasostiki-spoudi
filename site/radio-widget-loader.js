@@ -25,7 +25,7 @@
       document.body.insertAdjacentHTML("beforeend", (/<body[^>]*>([\s\S]*)<\/body>/i.exec(markup) || [0, markup])[1]);
       // The shell can mount the button before the channel handlers have loaded.
       document.getElementById("radioLaunch").disabled = true;
-      return ["app/radio/radio.js?v=20261223-12", "app/radio/radio-channels.js?v=20261223-2"].reduce(
+      return ["app/radio/radio.js?v=20261223-12", "app/radio/radio-channels.js?v=20261223-3"].reduce(
         (chain, file) => chain.then(() => new Promise((resolve, reject) => {
           const node = document.createElement("script");
           node.src = new URL(file, base).href;

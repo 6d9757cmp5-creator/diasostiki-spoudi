@@ -92,13 +92,14 @@ permalink: /progress-v6.html
   </div>
    <div class="b-details">
    <article class="b-stat" id="youMemory"><span class="b-stat-l">Μνήμη</span><strong id="youMemPct">—</strong><span class="b-stat-s" id="youMemSub">μέση ανάκληση σήμερα</span><span class="b-hist" id="youMemHist" aria-hidden="true"></span><span class="b-stat-s" id="youMemLegend"></span></article>
-   <article class="b-stat" id="youAccuracy"><span class="b-stat-l">Πόσο σωστές ήταν οι προβλέψεις</span><strong id="youAccPct">—</strong><span class="b-stat-s" id="youAccSub"></span><span class="b-calib" id="youAccBins" aria-hidden="true"></span><span class="b-stat-s" id="youAccLegend"></span></article>
+   <article class="b-stat" id="youAccuracy"><span class="b-stat-l">Επίδοση και πρόβλεψη</span><strong id="youAccPct">—</strong><span class="b-stat-s" id="youAccSub"></span><span class="b-calib" id="youAccBins" aria-hidden="true"></span><span class="b-stat-s" id="youAccLegend"></span></article>
    <article class="b-stat b-courses" id="youCourses"><span class="b-stat-l">Μαθήματα ΣΑΕΚ · από το πιο αδύναμο</span><ol class="b-course-bars" id="youCourseBars"></ol><a class="b-weak-go" id="youWeakGo" href="saek-exams.html" hidden>Επανάληψη αδύναμων</a><details class="b-more"><summary>Όλα τα μαθήματα</summary><ol class="b-course-bars" id="youCourseAll"></ol></details></article>
    <article class="b-stat" id="youRepeat" hidden><span class="b-stat-l">Για επανάληψη</span><a class="b-rep" id="youRepeatSaekRow" href="saek-exams.html"><strong id="youRepeatSaek">0</strong><span>ερωτήσεις ΣΑΕΚ με λάθη</span></a><a class="b-rep" id="youRepeatEopRow" href="theory.html?mode=exam&amp;section=practice"><strong id="youRepeatEop">0</strong><span>ερωτήσεις ΕΟΠΠΕΠ θέλουν επανάληψη</span></a></article>
    </div>
   </section>
   <section class="b-you-part" id="ypart-mine" role="tabpanel" aria-labelledby="ytab-mine">
    <h2 class="b-you-part-h">Τα δικά μου</h2>
+   <p class="b-stat-s" id="youActiveTime"></p>
    <button class="b-btn" type="button" id="open-learning-record">Καρτέλα μάθησης · PDF</button>
    <section class="b-details fg" id="youFinal" aria-label="Τελικό αποτέλεσμα"></section>
    <section class="b-details" id="youNotes" hidden aria-labelledby="youNotesH"><h3 id="youNotesH" class="b-you-sub">Οι σημειώσεις μου στα μαθήματα</h3><div data-notes-list></div></section>
@@ -122,7 +123,7 @@ permalink: /progress-v6.html
 <script src="app/study/study-scheduler.js"></script>
 <script src="services/learning-model/model.js?v=4"></script>
 <script type="module">
-import {openRecord} from './app/progress/learning-record.mjs?v=3';
+import {openRecord} from './app/progress/learning-record.mjs?v=5';
 import {shell,store,applyText,COURSES} from './shell.js?v=20261222-9';
 shell();
 document.getElementById('open-learning-record').addEventListener('click',()=>openRecord(COURSES));
@@ -151,7 +152,7 @@ import('./services/monetization/monetization.mjs?v=4').then(({linkDonate})=>link
  tabs.addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(b)show(b.id.slice(5))});
  tabs.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const i=PARTS.indexOf(document.activeElement.id.slice(5));if(i<0)return;const n=PARTS[(i+(e.key==='ArrowRight'?1:-1)+PARTS.length)%PARTS.length];show(n);document.getElementById('ytab-'+n).focus()})}
 </script>
-<script type="module" src="app/progress/progress-v6.mjs?v=20261223-1"></script>
+<script type="module" src="app/progress/progress-v6.mjs?v=20261223-4"></script>
 <script type="module" src="app/progress/my-notes.mjs?v=3"></script>
 </body>
 </html>

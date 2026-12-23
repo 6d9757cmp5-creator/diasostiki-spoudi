@@ -11,3 +11,8 @@
 .pl-t{display:grid;min-width:0;overflow-wrap:anywhere}.pl-t span{font-size:14px;color:var(--muted)}
 .pl-del{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
 .pl-msg a{color:var(--ink);text-decoration:underline}
+
+.pl-field,.pl-field input,.pl-field select{min-width:0;max-width:100%;box-sizing:border-box}
+.pl-t{overflow-wrap:anywhere;min-width:0}
+.pl-msg a{display:inline-flex;align-items:center;min-height:44px}
+@media(min-width:960px){.pl-form{grid-template-columns:1fr 1.45fr .7fr 1.4fr;align-items:end}.pl-form .pl-add,.pl-form .pl-msg{grid-column:1/-1}}

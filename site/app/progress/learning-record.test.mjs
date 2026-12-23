@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { learningRecord } from './learning-record.mjs';
+import { learningRecord, timeSummary } from './learning-record.mjs';
 
 const courses = [{id:'10',title:'Δοκιμή',semester:'Β',chapters:7}];
 function storage(data) {
@@ -36,4 +36,22 @@ test('device details do not double count synced activity or include another devi
   }),courses);
   assert.deepEqual(result.breakdown,{case:60,review:0});
   assert.deepEqual(result.hours,[['BLS','0 λ','2 λ']]);
+});
+
+test('total active time counts each second once across devices and excludes manual practice',()=>{
+  const a='ekab.activity.v1.'+'a'.repeat(32)+'.', b='ekab.activity.v1.'+'b'.repeat(32)+'.';
+  const record=learningRecord(storage({
+    'ekab.sync.device.v1':'a'.repeat(32),
+    [a+'saek.study']:'3630', [a+'saek.review']:'300',
+    [a+'bls.exam']:'620', [a+'bls.case']:'400',
+    [b+'eoppep.exam']:'10', [b+'saek.study']:'-1',
+    'ekab.practicelog.v1':JSON.stringify([{date:'2026-12-20',skill:'ΗΚΓ',minutes:100}])
+  }),courses);
+  assert.deepEqual(record.totals,{study:3630,exam:630,seconds:4260});
+  assert.match(timeSummary(record.totals),/1 ώ 11 λ/);
+  assert.match(timeSummary(learningRecord(storage({}),courses).totals),/Δεν έχει/);
+});
+
+test('seconds remain visible when minute rounding would hide part of the total',()=>{
+  assert.equal(timeSummary({study:90,exam:90,seconds:180}),'Ενεργός χρόνος 3 λ · Μελέτη 1 λ 30 δευτ. · Εξάσκηση 1 λ 30 δευτ.');
 });

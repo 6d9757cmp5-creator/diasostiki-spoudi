@@ -1,4 +1,4 @@
-import { readLog, hoursText } from '../exams/practice-log.mjs?v=2';
+import { readLog, hoursText } from '../exams/practice-log.mjs?v=3';
 
 const subjects = new Map([['saek','ΣΑΕΚ'],['eoppep','ΕΟΠΠΕΠ'],['pharma','Φαρμακολογία'],
   ...['bls','pbls','ils','phtls','als'].map(k => [k,k.toUpperCase()])]);
@@ -9,12 +9,7 @@ const dateText = value => {
 };
 const duration = s => s > 0 && s < 60 ? '< 1 λ' : hoursText(Math.floor(s/60));
 
-export function learningRecord(storage, courses) {
-  const lessons = courses.map(({id,title,semester:term,chapters:count}) => {
-    let read = 0;
-    for (let i=1;i<=count;i++) if (storage.getItem(`ekab.saek.read.v1.${id}.${i}`)==='1') read++;
-    return [term+'΄',title,read+' / '+count];
-  });
+export function activeTime(storage) {
   const time = new Map();
   const local = storage.getItem('ekab.sync.device.v1');
   const breakdown = { review: 0, case: 0 };
@@ -33,6 +28,31 @@ export function learningRecord(storage, courses) {
     time.set(match[1],row);
   }
   const hours = [...time].map(([key,row]) => [subjects.get(key),duration(row.study),duration(row.exam)]);
+  let study = 0, exam = 0;
+  for (const row of time.values()) {
+    study += row.study;
+    exam += row.exam;
+  }
+  return {hours, breakdown, totals:{study, exam, seconds:study+exam}};
+}
+
+export function timeSummary({study, exam, seconds}) {
+  if (!seconds) return 'Δεν έχει καταγραφεί ακόμα ενεργός χρόνος στην εφαρμογή.';
+  const exact = s => {
+    const rest = s % 60;
+    if (!rest) return duration(s);
+    return (s >= 60 ? duration(s) + ' ' : '') + rest + ' δευτ.';
+  };
+  return 'Ενεργός χρόνος ' + exact(seconds) + ' · Μελέτη ' + exact(study) + ' · Εξάσκηση ' + exact(exam);
+}
+
+export function learningRecord(storage, courses) {
+  const lessons = courses.map(({id,title,semester:term,chapters:count}) => {
+    let read = 0;
+    for (let i=1;i<=count;i++) if (storage.getItem(`ekab.saek.read.v1.${id}.${i}`)==='1') read++;
+    return [term+'΄',title,read+' / '+count];
+  });
+  const {hours, breakdown, totals} = activeTime(storage);
   let history;
   try { history = JSON.parse(storage.getItem('ekab.examsim.history.v1') || '[]'); }
   catch { history = []; }
@@ -41,7 +61,7 @@ export function learningRecord(storage, courses) {
       [dateText(r.date),subjects.get(r.type),r.grade.toLocaleString('el-GR')+' / 20']);
   const log = readLog(storage).filter(r=>Number.isSafeInteger(Number(r.minutes)) && Number(r.minutes)<=1440)
     .sort((a,b)=>b.date.localeCompare(a.date)).map(r=>[r.date.split('-').reverse().join('/'),r.skill,hoursText(Number(r.minutes))]);
-  return {lessons,hours,grades,log,breakdown};
+  return {lessons,hours,grades,log,breakdown,totals};
 }
 
 function node(tag,text) {
@@ -97,6 +117,7 @@ export function openRecord(courses) {
     section(dialog,'Μαθήματα ΣΑΕΚ',['Εξάμ.','Μάθημα','Κεφάλαια που διάβασα'],data.lessons,'Δεν υπάρχουν μαθήματα.');
     section(dialog,'Βαθμοί προσομοίωσης',['Ημερομηνία','Εξέταση','Βαθμός'],data.grades,'Δεν υπάρχουν βαθμολογημένες προσομοιώσεις.');
     section(dialog,'Ενεργός χρόνος στην εφαρμογή',['Ενότητα','Μελέτη','Εξάσκηση'],data.hours,'Δεν έχει καταγραφεί ενεργός χρόνος.');
+    if(data.totals.seconds) dialog.append(node('p',timeSummary(data.totals)));
     if(data.breakdown.review || data.breakdown.case) {
       dialog.append(node('p','Στους παραπάνω χρόνους περιλαμβάνονται οι δραστηριότητες αυτής της συσκευής. ' +
         'Επανάληψη στη μελέτη · ' + duration(data.breakdown.review) +

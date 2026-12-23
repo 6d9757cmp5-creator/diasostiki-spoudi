@@ -43,19 +43,35 @@ function setup(){
   state={type,startedAt:Date.now(),topics,answers:topics.map(()=>''),at:0,done:false};save(state);exam();
  };
 }
+function reportButton(question,index){
+ const b=document.createElement('button');
+ b.type='button';
+ b.className='sim-link btn compact ghost sim-report';
+ b.textContent='Λάθος εδώ;';
+ b.setAttribute('aria-label','Λάθος εδώ; Αναφορά για το θέμα '+(index+1));
+ b.onclick=async()=>{
+  try{
+   const {openReport}=await import('../../services/report/report.mjs?v=4');
+   if(b.isConnected&&b.getClientRects().length)openReport('Θέμα '+(index+1),{question});
+  }catch{b.textContent='Δεν φορτώθηκε. Δοκίμασε ξανά.'}
+ };
+ return b;
+}
 function exam(){
  const s=state;
  try{history.replaceState({...history.state,examStart:s.startedAt},'');}catch{/* Storage may be disabled. */}
  if(expire())return;
  root.innerHTML=`<div class="sim-top"><span id="simCount"></span><span class="sim-time" id="simTime" role="timer" aria-live="off"></span></div>
  <div class="sim-card sim-q"><p class="sim-qt" id="simQ"></p>
- <label class="sim-sr" for="simA">Απάντηση</label><textarea id="simA" rows="9" placeholder="Γράψε την απάντησή σου"></textarea></div>
+ <label class="sim-sr" for="simA">Απάντηση</label><textarea id="simA" rows="9" placeholder="Γράψε την απάντησή σου"></textarea><div id="simReport"></div></div>
  <nav class="sim-nums" id="simNums" aria-label="Θέματα"></nav>
  <div class="sim-actions"><button type="button" class="sim-2" id="simPrev">Προηγούμενο</button><button type="button" class="sim-2" id="simNext">Επόμενο</button><button type="button" class="sim-1" id="simEnd">Παράδοση</button></div>`;
  const area=$('#simA');
  const show=()=>{
   $('#simCount').textContent='Θέμα '+(s.at+1)+' από '+s.topics.length;
   $('#simQ').textContent=s.topics[s.at].question;area.value=s.answers[s.at]||'';
+  $('#simQ').dataset.reportQuestion=s.topics[s.at].id;
+  $('#simReport').replaceChildren(reportButton(s.topics[s.at].id,s.at));
   $('#simNums').innerHTML=s.topics.map((_,i)=>`<button type="button" data-i="${i}" aria-label="Θέμα ${i+1}${s.answers[i].trim()?', απαντημένο':''}"${i===s.at?' aria-current="true"':''} class="${s.answers[i].trim()?'done':''}">${i+1}</button>`).join('');
   $('#simPrev').disabled=s.at===0;$('#simNext').disabled=s.at===s.topics.length-1;
  };
@@ -121,6 +137,7 @@ function result(){
   <p class="sim-lbl">Η απάντησή σου${none?' · <b>Χωρίς απάντηση · Λάθος</b>':r?.ok?' · <b>'+LABEL[r.verdict]+'</b>':''}</p>${none?'':`<p class="sim-ans">${esc(s.answers[i])}</p>`}
   ${r?.ok?`<div class="sim-ai" data-ai="${i}"></div>`:''}
   <details class="sim-ref"><summary>Σωστή απάντηση</summary><p>${esc(t.answer)}</p></details></li>`}).join('')}</ol>`;
+ root.querySelectorAll('.sim-review > li').forEach((li,i)=>li.append(reportButton(s.topics[i].id,i)));
  s.topics.forEach((t,i)=>{const box=root.querySelector(`[data-ai="${i}"]`);if(box&&window.EkabAIGrade?.render)try{window.EkabAIGrade.render(box,res[t.id])}catch{}});
  if(complete)shareButton($('#simShare'),`Πήρα ${g.grade}/20 στην προσομοίωση εξέτασης ${type==='saek'?'ΣΑΕΚ':'ΕΟΠΠΕΠ'} στο Διασωστική Σπουδή.`);
  $('#simDebrief')?.addEventListener('click',()=>{

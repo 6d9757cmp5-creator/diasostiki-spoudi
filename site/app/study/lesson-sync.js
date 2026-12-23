@@ -296,9 +296,13 @@ function resumeChecks(lesson,saved,reopen){
 // A link from a graded answer targets the matching source question, even in a side column.
 function openReviewPoint(){
  const url=new URL(location.href);
- if(url.searchParams.get('review')!=='answer'||!/^#lesson-\d+$/.test(url.hash))return;
+ const review=url.searchParams.get('review');
+ if(!/^(answer|check-[1-6])$/.test(review)||!/^#lesson-\d+$/.test(url.hash))return;
  const lesson=document.getElementById(url.hash.slice(1));
- const reference=lesson?.querySelector('.knowledge-check .check-answer');
+ const fromSearch=review!=='answer';
+ const reference=fromSearch
+  ?lesson?.querySelectorAll('.knowledge-check .ls-acs-quiz .ls-check > summary')[Number(review.slice(-1))-1]
+  :lesson?.querySelector('.knowledge-check .check-answer');
  if(!reference)return;
  const exercise=reference.closest('.knowledge-check');
  const body=lesson.querySelector(':scope>.body');
@@ -315,8 +319,8 @@ function openReviewPoint(){
   showAside(body,'exercise');
  }
  const question=exercise.querySelector('.check-question');
- const target=question||reference;
- target.tabIndex=-1;
+ const target=fromSearch?reference:question||reference;
+ if(!fromSearch)target.tabIndex=-1;
  target.focus({preventScroll:true});
  const controller=new AbortController();
  // Consent can be dismissed while the lesson images are still loading.

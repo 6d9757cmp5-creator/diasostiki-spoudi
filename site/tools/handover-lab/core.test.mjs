@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+import {readPageRoutes} from '../ci/page-layout.mjs';
+import {assetInputUrl} from '../ci/asset-layout.mjs';
 import {TOPICS,SOURCES,ATMIST,CLOSED_LOOP,TRANSFER_STEPS,TRANSFER_FLAW,gradeCapture,gradeReadback,gradeOrder,gradePrealert,gradeStructure,gradeRecord,gradeTransferFlaw,modelHandover,norm,loadCases} from './core.mjs';
 const CASES=loadCases(JSON.parse(readFileSync(new URL('./cases.json',import.meta.url),'utf8')));
 
@@ -13,11 +16,13 @@ test('the case file is checked before use',()=>{
 test('six subsections, each with at least one source that exists in the published material',()=>{
  assert.deepEqual(TOPICS.map(t=>t.id),['capture','dispatch','prealert','structure','record','transfer']);
  for(const t of TOPICS)assert.ok(SOURCES.some(s=>s.topic===t.id),t.id);
+ const site=new URL('../../',import.meta.url);
+ const pages=new Map(readPageRoutes(fileURLToPath(site)).map(r=>[r.publicPath,r.bytes]));
  for(const s of SOURCES){
   const [file,anchor]=s.href.split('#');
   // Pages of the original handbook PDF: the file exists and the page number is valid.
-  if(file==='original.pdf'){assert.match(anchor,/^page=\d+$/,s.href);assert.ok(readFileSync(new URL('../../'+file,import.meta.url)).length>1000,s.href);continue}
-  const html=readFileSync(new URL('../../'+file,import.meta.url),'utf8');
+  if(file==='original.pdf'){assert.match(anchor,/^page=\d+$/,s.href);assert.ok(readFileSync(assetInputUrl(site,file)).length>1000,s.href);continue}
+  const html=pages.get(file)?.toString('utf8')??readFileSync(new URL(file,site),'utf8');
   assert.ok(html.includes(`id="${anchor}"`),s.href);
  }
 });

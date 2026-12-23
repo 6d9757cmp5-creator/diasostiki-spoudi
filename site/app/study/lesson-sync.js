@@ -364,7 +364,7 @@ function installDiagramZoom(){
  }
 }
 if(isCourse){
- const css=el('link');css.rel='stylesheet';css.href=new URL('../../styles/lesson-sync.css?v=25',import.meta.url).href;document.head.append(css);
+ const css=el('link');css.rel='stylesheet';css.href=new URL('../../styles/lesson-sync.css?v=26',import.meta.url).href;document.head.append(css);
  const run=()=>{spaceLessonText();sync();installMobileExercise();installDiagramZoom();
   if(document.readyState==='complete')requestAnimationFrame(openReviewPoint);
   else addEventListener('load',()=>requestAnimationFrame(openReviewPoint),{once:true});

@@ -19,6 +19,7 @@ const fmtDelta=n=>(n>0?'+':'')+n;
 function updateScore(){
  const answered=[...answers.values()];
  const correct=[...answers.entries()].filter(([id,index])=>{const q=QUESTIONS.find(item=>item.id===id);return q&&q.correct===index;}).length;
+ window.dispatchEvent(new CustomEvent('ekab:lab-progress',{detail:{tool:'mentor-vitals.html',correct:correct,total:answered.length}}));
  $('vs-score').textContent='Ορθές: '+correct+' / '+answered.length+' απαντημένες · '+12+' διαθέσιμες';
 }
 

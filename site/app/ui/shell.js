@@ -3,7 +3,7 @@ applyLite();
 import {COMMUNITY_URL} from './services/community/telegram-link.mjs?v=1';
 import './app/ui/telegram-miniapp.js';
 import {BRAND, applyBranding} from './brand.mjs';
-import {watchReturn} from './app/ui/return-chip.mjs?v=2';
+import {watchReturn} from './app/ui/return-chip.mjs?v=3';
 /* Shared shell for the beta pages: top bar with search, side navigation (drawer on phones), theme.
    Reading progress uses the same keys as the course pages, so both views show the same chapters as read. */
 export const COURSES=[
@@ -198,8 +198,19 @@ export function shell(current,opts={}){
   const back=document.createElement('a');back.className='b-back';back.href=at(parent[0]);
   back.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span>${parent[1]}</span>`;
   back.setAttribute('aria-label','Πίσω: '+parent[1]);
+  const lessonLink=document.getElementById('return-chip');
+  if(lessonLink){
+   back.href=lessonLink.href;
+   back.querySelector('span').textContent='Μάθημα';
+   back.setAttribute('aria-label',lessonLink.getAttribute('aria-label'));
+  }
   // Return to the exact place when the previous page was in the app; otherwise open the parent page.
-  back.addEventListener('click',e=>{try{if(history.length>1&&document.referrer&&new URL(document.referrer).origin===location.origin){e.preventDefault();history.back()}}catch(_){}});
+  back.addEventListener('click',e=>{
+   const chip=document.getElementById('return-chip');
+   if(chip&&!e.defaultPrevented&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){
+    e.preventDefault();chip.click();return;
+   }
+   try{if(history.length>1&&document.referrer&&new URL(document.referrer).origin===location.origin){e.preventDefault();history.back()}}catch(_){}});
   top.querySelector('.b-brand').after(back);document.documentElement.classList.add('b-has-back');
  }
  document.body.prepend(top,side,backdrop);document.body.append(tabs);
@@ -220,13 +231,36 @@ export function shell(current,opts={}){
 
  // Phone drawer
  const menu=top.querySelector('.b-menu'),phone=matchMedia('(max-width:720px)');
- const setOpen=open=>{document.documentElement.classList.toggle('b-open',open);menu.setAttribute('aria-expanded',String(open));menu.innerHTML=svg(open?'close':'menu');menu.setAttribute('aria-label',open?'Κλείσιμο μενού':'Άνοιγμα μενού');side.inert=phone.matches&&!open;if(open)side.querySelector('a')?.focus()};
- menu.addEventListener('click',()=>setOpen(!document.documentElement.classList.contains('b-open')));
+ const tablet=matchMedia('(720px < width < 1200px)');
+ const html=document.documentElement;
+ const setOpen=open=>{
+  html.classList.toggle('b-open',phone.matches&&open);
+  html.classList.toggle('b-side-hidden',tablet.matches&&!open);
+  menu.setAttribute('aria-expanded',String(open));
+  menu.innerHTML=svg(open&&phone.matches?'close':'menu');
+  const label=tablet.matches?(open?'Απόκρυψη πλαϊνού μενού':'Εμφάνιση πλαϊνού μενού'):(open?'Κλείσιμο μενού':'Άνοιγμα μενού');
+  menu.setAttribute('aria-label',label);
+  menu.title=label;
+  side.inert=(phone.matches||tablet.matches)&&!open;
+  if(phone.matches&&open)side.querySelector('a')?.focus();
+ };
+ const hiddenKey='ekab.tablet.side.hidden';
+ menu.addEventListener('click',()=>{
+  const open=menu.getAttribute('aria-expanded')!=='true';
+  setOpen(open);
+  if(tablet.matches)try{sessionStorage.setItem(hiddenKey,open?'0':'1')}catch(_){}
+ });
  backdrop.addEventListener('click',()=>{setOpen(false);menu.focus()});
- side.addEventListener('click',e=>{if(e.target.closest('a'))setOpen(false)});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.documentElement.classList.contains('b-open')){setOpen(false);menu.focus()}});
- const sync=()=>{if(!phone.matches)setOpen(false);side.inert=phone.matches&&!document.documentElement.classList.contains('b-open')};
- phone.addEventListener('change',sync);sync();
+ side.addEventListener('click',e=>{if(phone.matches&&e.target.closest('a'))setOpen(false)});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&html.classList.contains('b-open')){setOpen(false);menu.focus()}});
+ const sync=()=>{
+  let hidden=false;
+  try{hidden=sessionStorage.getItem(hiddenKey)==='1'}catch(_){}
+  setOpen(tablet.matches&&!hidden);
+ };
+ phone.addEventListener('change',sync);
+ tablet.addEventListener('change',sync);
+ sync();
 
  // Theme
  const tbtn=top.querySelector('[data-theme-toggle]');
@@ -249,8 +283,10 @@ export function shell(current,opts={}){
  const panel=document.createElement('div');panel.className='b-aa-panel';panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Μέγεθος κειμένου και εμφάνιση');
  const readText=()=>{try{return JSON.parse(store.get('ekab.text.v1')||'{}')||{}}catch{return {}}};
  const group=(title,key,opts)=>`<div class="b-aa-group" role="group" aria-label="${title}"><span>${title}</span>${opts.map(([v,l])=>`<button type="button" data-aa="${key}" data-v="${v}" aria-pressed="false">${l}</button>`).join('')}</div>`;
- panel.innerHTML=group('Κείμενο','size',[['m','Κανονικό'],['l','Μεγάλο'],['xl','Πολύ μεγάλο']])+group('Εμφάνιση','theme',[['auto','Αυτόματα'],['light','Φωτεινή'],['dark','Σκούρα']])+group('Κίνηση','motion',[['auto','Αυτόματα'],['lite','Ελαφριά'],['full','Πλήρης']]);
- const paintAa=()=>{const t=readText(),th=store.get('ekab.theme.v1'),mo=store.get('ekab.motion.v1');panel.querySelectorAll('[data-aa]').forEach(b=>{const on=b.dataset.aa==='motion'?(b.dataset.v==='auto'?mo!=='lite'&&mo!=='full':mo===b.dataset.v):b.dataset.aa==='size'?(b.dataset.v==='m'?!(t.size==='l'||t.size==='xl'):t.size===b.dataset.v):(b.dataset.v==='auto'?th!=='light'&&th!=='dark':th===b.dataset.v);b.setAttribute('aria-pressed',String(on))})};
+ const reading=/^saek-course-\d\d\.html$/.test(relPath());
+ const sizes=reading?[['m','16 px'],['l','17 px'],['xl','20 px']]:[['m','Κανονικό'],['l','Μεγάλο'],['xl','Πολύ μεγάλο']];
+ panel.innerHTML=group('Κείμενο','size',sizes)+group('Εμφάνιση','theme',[['auto','Αυτόματα'],['light','Φωτεινή'],['dark','Σκούρα']])+group('Κίνηση','motion',[['auto','Αυτόματα'],['lite','Ελαφριά'],['full','Πλήρης']]);
+ const paintAa=()=>{const t=readText(),th=store.get('ekab.theme.v1'),mo=store.get('ekab.motion.v1');panel.querySelectorAll('[data-aa]').forEach(b=>{const on=b.dataset.aa==='motion'?(b.dataset.v==='auto'?mo!=='lite'&&mo!=='full':mo===b.dataset.v):b.dataset.aa==='size'?(b.dataset.v===(['m','l','xl'].includes(t.size)?t.size:(reading?'l':'m'))):(b.dataset.v==='auto'?th!=='light'&&th!=='dark':th===b.dataset.v);b.setAttribute('aria-pressed',String(on))})};
  panel.addEventListener('click',e=>{const b=e.target.closest('[data-aa]');if(!b)return;
   if(b.dataset.aa==='size'){const t=readText();t.size=b.dataset.v;store.set('ekab.text.v1',JSON.stringify(t));applyText(t)}
   else if(b.dataset.aa==='motion'){setMotion(b.dataset.v);paintAa()}
@@ -565,6 +601,12 @@ function drugLinks(f,body,g){
   if(!seen.size)return;
   const box=document.createElement('aside');box.className='b-drugs';
   box.innerHTML='<p class="b-drugs-title">Φάρμακα στο κεφάλαιο</p><div>'+[...seen.values()].slice(0,6).map(([id,label])=>`<a href="${at('farmaka.html')}#drug-${id}">${label}</a>`).join('')+'</div>';
+  const paragraphs=[...body.querySelectorAll('.reader-paragraph')];
+  for(const a of box.querySelectorAll('a')){
+   const root=stemOf(plain(a.textContent.split(' · ')[0]));
+   const index=paragraphs.findIndex(p=>plain(p.textContent).includes(root));
+   a.dataset.returnParagraph=String(Math.max(index,0));
+  }
   body.insertBefore(box,g&&g.parentNode===body?g:null);
  });
 }

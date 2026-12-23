@@ -184,6 +184,7 @@
         if (answered) return;
         answered = true;
         if (i === item.correct) score++;
+        window.dispatchEvent(new CustomEvent('ekab:lab-progress',{detail:{tool:'farmaka.html',correct:score,total:pos+1}}));
         Array.from(byId('quizOptions').children).forEach(function (b, j) {
           b.disabled = true;
           if (j === item.correct) b.classList.add('correct');
@@ -201,6 +202,6 @@
     });
   }
   byId('quizNext').addEventListener('click', function () { if (answered && pos < quiz.length - 1) { pos++; showQuestion(); } });
-  byId('quizRestart').addEventListener('click', function () { pos = 0; score = 0; showQuestion(); });
+  byId('quizRestart').addEventListener('click', function () { pos = 0; score = 0; window.dispatchEvent(new CustomEvent('ekab:lab-progress',{detail:{tool:'farmaka.html',correct:0,total:0}})); showQuestion(); });
   showQuestion();
 })();

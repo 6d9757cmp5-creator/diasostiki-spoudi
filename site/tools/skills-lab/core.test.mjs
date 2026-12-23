@@ -4,6 +4,13 @@ import {readFileSync,existsSync,statSync} from 'node:fs';
 import {loadLab,grade,mediaOf,CHEST_POINTS,TYPES,displayOrder} from './core.mjs';
 import {parseWav,spectrogram,clippedFraction,SATURATED} from './sound.mjs';
 
+import {fileURLToPath} from 'node:url';
+import {readPageRoutes} from '../ci/page-layout.mjs';
+import {assetInputUrl} from '../ci/asset-layout.mjs';
+const site=new URL('../../',import.meta.url);
+const pages=new Map(readPageRoutes(fileURLToPath(site)).map(r=>[r.publicPath,r.bytes]));
+const page=file=>pages.get(file)?.toString('utf8')??readFileSync(new URL(file,site),'utf8');
+
 const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
 const MEDIA=JSON.parse(read('./media/media.json'));
 const IDS=['airway','equipment','auscultation'];
@@ -14,9 +21,9 @@ const LICENCES=/^(CC0|Public domain|CC BY(-SA)? [0-9.]+( [a-z]+)?|ODC-By 1\.0)$/
 test('the three labs load, have 5, 5 and 4 subsections and are linked from Δεξιότητες',()=>{
  assert.deepEqual(IDS.map(id=>LABS[id].topics.length),[5,5,4]);
  // The old hub (paramedic.html) now forwards to Εξάσκηση › Δεξιότητες, which links every lab; topics are chosen inside the lab.
- const hub=read('../../practice.html');
+ const hub=page('practice.html');
  for(const id of IDS)assert.ok(hub.includes(`mentor-${id}.html`),`${id} linked from Εξάσκηση › Δεξιότητες`);
- assert.match(read('../../paramedic.html'),/practice\.html\?type=skills/,'old hub forwards to Δεξιότητες');
+ assert.match(page('paramedic.html'),/practice\.html\?type=skills/,'old hub forwards to Δεξιότητες');
  for(const id of IDS)for(const t of LABS[id].topics)assert.ok(t.exercises.length>=2,`${id}/${t.id} has at least two exercises`);
 });
 
@@ -40,8 +47,8 @@ test('every local source link points to an existing chapter',()=>{
   if(/^https:/.test(s.href))continue;
   const [file,anchor]=s.href.split('#');
   // Pages of the original handbook PDF: the file exists and the page number is valid.
-  if(file==='original.pdf'){assert.match(anchor,/^page=\d+$/,s.href);assert.ok(readFileSync(new URL('../../'+file,import.meta.url)).length>1000,s.href);continue}
-  assert.ok(read('../../'+file).includes(`id="${anchor}"`),s.href);
+  if(file==='original.pdf'){assert.match(anchor,/^page=\d+$/,s.href);assert.ok(readFileSync(assetInputUrl(site,file)).length>1000,s.href);continue}
+  assert.ok(page(file).includes(`id="${anchor}"`),s.href);
  }
 });
 

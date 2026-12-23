@@ -120,3 +120,12 @@
 - 10/14–17 · Χρονισμός κρίσης, πιθανή έκθεση, μέλαινα και συμπτώματα λιθίασης. [Π233](https://www.nhs.uk/symptoms/what-to-do-if-someone-has-a-seizure-fit/), [Π112](https://www.nhs.uk/conditions/poisoning/), [Π211](https://www.msdmanuals.com/professional/gastrointestinal-disorders/gastrointestinal-bleeding/overview-of-gastrointestinal-bleeding), [Π227](https://www.nhs.uk/conditions/kidney-stones/symptoms/).
 - 11 · Πρωτότυπες δίγλωσσες προτάσεις για εκτίμηση, επικοινωνία και παράδοση. Η αγγλική φράση επισημαίνεται με lang="en".
 - 12 · Αντενδείξεις, ασφαλής ταυτοποίηση, κινητική και δράση, αντίδραση, οξυγόνο και μονάδες. [Π137](https://medlineplus.gov/ency/article/002314.htm), [Π013](https://openstax.org/books/clinical-nursing-skills/pages/11-1-rights-of-medication-administration), [Π057](https://www.who.int/publications/i/item/9789240058897), [Π048](https://www.msdmanuals.com/professional/clinical-pharmacology/pharmacokinetics/overview-of-pharmacokinetics), [Π210](https://www.msdmanuals.com/professional/clinical-pharmacology/pharmacodynamics/overview-of-pharmacodynamics), [Π135](https://medlineplus.gov/ency/article/000819.htm), [Π047](https://www.msdmanuals.com/home/drugs/administration-and-kinetics-of-drugs/drug-administration), [Π179](https://www.brit-thoracic.org.uk/clinical-resources/guidelines/emergency-oxygen-target-oxygen-saturation/), [Π238](https://www.nist.gov/pml/owm/metric-si-prefixes).
+
+## Αγγλικά · μαθήματα 06 και 11
+
+Η σύγκριση των 126 ερωτήσεων με το κείμενο πριν από την εμβάθυνση ανέδειξε όρους που εμφανίζονταν μόνο στην κλειστή μετάφραση ή στην άσκηση. Σε 20 κεφάλαια προστέθηκε σύντομη επεξήγηση πριν από τις τρεις αντιστοιχίσεις όρων. Στο 06/6 οι όροι ήδη καλύπτονταν.
+
+- Στο 06/4 και το 06/5 χρησιμοποιούνται όροι θέσης και περιοχών του άνω άκρου. [OpenStax, Anatomical Terminology](https://openstax.org/books/anatomy-and-physiology/pages/1-6-anatomical-terminology).
+- Στο 11/8 η ελληνική απόδοση ακολουθεί τα τέσσερα μέρη του [SBAR της AHRQ](https://www.ahrq.gov/teamstepps-program/curriculum/communication/tools/sbar.html).
+
+Οι γλωσσικές επεξηγήσεις δεν αλλάζουν κλινικές οδηγίες, απαντήσεις ή βαθμολογία.

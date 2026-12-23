@@ -34,9 +34,14 @@ permalink: /global-standard.html
 </main>
 <script src="app/ui/sources-ui.js?v=27.1.75" defer></script>
 <script type="module">
+import {attempt,captureAnswer,restoreAnswer,protectAttemptView} from './app/study/standard-attempt.mjs';
 import {exerciseButton} from './services/report/lab-button.mjs?v=2';
 import {shell} from './shell.js?v=20261223-14';
 shell();
+protectAttemptView(()=>{
+ for(const id of ['learn','exam'])document.getElementById(id)?.replaceChildren();
+ location.reload();
+});
 
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const VIT={hr:'Καρδ. σφ.',bp:'Αρτ. πίεση',rr:'Αναπνοές',spo2:'SpO₂',etco2:'EtCO₂',temp:'Θερμ.',gcs:'GCS',glucose:'Γλυκόζη',map:'MAP'};
@@ -88,7 +93,7 @@ function stepLink(st){
 
 function showTab(id,push){
  for(const t of TABS){const on=t===id;$('tab-'+t).setAttribute('aria-selected',String(on));$('tab-'+t).tabIndex=on?0:-1;$(t).hidden=!on}
- if(push){const u=new URL(location.href);u.searchParams.set('view',id);if(id!=='learn')u.hash='';history.replaceState(null,'',u)}
+ if(push){const u=new URL(location.href);u.searchParams.set('view',id);if(id==='exam'&&$('exam').dataset.set)u.searchParams.set('set',$('exam').dataset.set);else u.searchParams.delete('set');if(id!=='learn')u.hash='';history.replaceState(null,'',u)}
 }
 
 /* ---- AI grading is the basic engine but currently unavailable. Enable only after the
@@ -228,13 +233,33 @@ function gsRecord(id,ok,group){
   const ev=Array.isArray(s[id]?.ev)?s[id].ev:[];s[id]={g:String(group||''),ev:[...ev,[Date.now(),ok?1:0]].slice(-24)};localStorage.setItem(k,JSON.stringify(s));}catch(e){}
 }
 function runQuiz(root,questions,opts){
- opts=opts||{};const st={i:0,results:[]};
+ const store=attempt(opts.id,questions);
+ const results=store.saved?.results||[];
+ const st={i:results.length,results};
+ let resume=store.saved;
+ const recorded=q=>{
+  const events=gsStore()[q.id]?.ev;
+  return Array.isArray(events)?events.at(-1)?.[0]||0:0;
+ };
  function step(){
   root.innerHTML='';const q=questions[st.i];
   if(q.ctx&&(q.ctx.chief||q.ctx.ageSex||q.ctx.vitals))root.append(ctxEl(q));
   const card=document.createElement('div');card.className='gs-card';
   card.innerHTML=(q.topic?`<p class="gs-h3" style="margin-top:0">${esc(q.topic)}</p>`:'')+`<p class="gs-q">${esc(q.q)}</p>`+(q.formula?`<div class="gs-formula">${q.formula}</div>`:'');
   root.append(card);
+  if(resume && resume.previous!==recorded(q)){
+   store.discard();resume=null;st.i=0;st.results=[];step();return;
+  }
+  const previous=resume?.previous??recorded(q);
+  const note=document.createElement('p');note.className='gs-note';note.setAttribute('role','status');
+  note.hidden=!resume;
+  if(resume)note.textContent='Συνέχεια από την ερώτηση '+(st.i+1)+'.';
+  let choice=resume?.answer?.choice,advanced=false;
+  const persist=()=>{
+   if(!advanced&&!store.save(st.results,previous,captureAnswer(card,choice))){
+    note.hidden=false;note.textContent='Η προσπάθεια δεν αποθηκεύτηκε. Συνέχισε χωρίς ανανέωση της σελίδας.';
+   }
+  };
   const nav=document.createElement('div');nav.className='gs-nav';
   const count=document.createElement('span');count.className='gs-count';count.textContent=`${st.i+1} από ${questions.length}`;
   const bw=document.createElement('div');bw.style.display='flex';bw.style.gap='8px';
@@ -243,10 +268,35 @@ function runQuiz(root,questions,opts){
   renderQuestion(card,q,passFn=>{
    const nx=document.createElement('button');nx.type='button';nx.className='b-btn';
    nx.textContent=st.i<questions.length-1?'Επόμενη':'Τέλος';
-   nx.onclick=()=>{st.results[st.i]=!!passFn();gsRecord(q.id,st.results[st.i],opts.group);if(st.i<questions.length-1){st.i++;step();}else finish();};
+   nx.onclick=()=>{
+    if(advanced||!card.isConnected)return;
+    advanced=true;nx.disabled=true;
+    if(recorded(q)!==previous){
+     store.discard();note.hidden=false;note.textContent='Η απάντηση ενημερώθηκε αλλού. Ανανέωσε τη σελίδα για νέα προσπάθεια.';
+     return;
+    }
+    const ok=!!passFn();st.results.push(ok);st.i++;
+    const next=questions[st.i];
+    if(next)store.save(st.results,recorded(next));else store.discard();
+    gsRecord(q.id,ok,opts.group);
+    if(next)step();else finish();
+   };
    bw.append(nx);
   });
-  root.append(nav);if(opts.scrollTop!==false)window.scrollTo(0,0);
+  root.append(note,nav);
+  restoreAnswer(card,resume?.answer);
+  if(resume && opts.scrollTop===false && location.hash==='#'+opts.id){
+   requestAnimationFrame(()=>{if(card.isConnected)card.scrollIntoView({block:'center',behavior:'instant'})});
+  }
+  resume=null;
+  card.addEventListener('input',persist);
+  card.addEventListener('change',persist);
+  card.addEventListener('click',event=>{
+   const option=event.target.closest('button.gs-opt');
+   if(option)choice=[...card.querySelectorAll('button.gs-opt')].indexOf(option);
+   if(option||event.target.closest('button.b-btn'))persist();
+  });
+  if(opts.scrollTop!==false)window.scrollTo(0,0);
  }
  function finish(){
   root.innerHTML='';const pass=st.results.filter(Boolean).length,total=questions.length,pct=pass*100/total,ok=pass*100>=70*total;
@@ -254,7 +304,7 @@ function runQuiz(root,questions,opts){
   const c=document.createElement('div');c.className='gs-card';
   c.innerHTML=`<p class="gs-q">Αποτέλεσμα: ${pass} / ${total} (${shown}%)</p><p class="gs-score ${ok?'pass':'fail'}">${ok?'Πέρασες — στόχος 70%':'Ακόμα λίγο — στόχος 70%'}</p><p class="gs-note" id="gsEncourage"></p>`;
   import('./app/exams/encouragement.mjs').then(m=>{const e=c.querySelector('#gsEncourage');if(e)e.textContent=m.band(pct).text}).catch(()=>{});
-  const again=document.createElement('button');again.type='button';again.className='b-btn ghost';again.textContent='Ξανά';again.onclick=()=>{st.i=0;st.results=[];step();};
+  const again=document.createElement('button');again.type='button';again.className='b-btn ghost';again.textContent='Ξανά';again.onclick=()=>{store.discard();st.i=0;st.results=[];step();};
   c.append(again);root.append(c);
   if(opts.onComplete)opts.onComplete(ok,pct);
   if(opts.scrollTop!==false)window.scrollTo(0,0);
@@ -420,7 +470,7 @@ function renderReader(id){
  if(l.quiz&&l.quiz.length){
   const qh=document.createElement('p');qh.className='gs-h3';qh.textContent='Έλεγξε τον εαυτό σου';art.append(qh);
   const qroot=document.createElement('div');qroot.id=`gs-assessment-${l.id}`;art.append(qroot);
-  runQuiz(qroot,l.quiz,{scrollTop:false,group:lv.title,onComplete:(ok,pct)=>{
+  runQuiz(qroot,l.quiz,{id:l.id,scrollTop:false,group:lv.title,onComplete:(ok,pct)=>{
    gsScore(l.id,pct);
    if(ok&&!gsPassed(l.id))gsRecord('done.'+l.id,true,lv.title);
    drawNext();
@@ -456,6 +506,7 @@ function routeLearn(){const id=location.hash.slice(1);if(id&&findLesson(id))rend
 /* ---- Ερωτήσεις: pick a set, then one question at a time via runQuiz ---- */
 function unlockLevel(n){try{const k='ekab.gs.unlocked',cur= +(localStorage.getItem(k)||0);if(n>cur)localStorage.setItem(k,String(n));}catch(e){}}
 function renderExamPicker(){
+ delete $('exam').dataset.set;
  const root=$('exam');root.innerHTML='';
  const p=document.createElement('p');p.className='gs-h3';p.textContent='Διάλεξε σετ ερωτήσεων';root.append(p);
  const grid=document.createElement('div');grid.className='b-cards b-cards-sm';
@@ -472,15 +523,22 @@ function examNotice(){
  const note=document.createElement('p');note.className='gs-note';note.textContent='Τα διεθνή σενάρια περιλαμβάνουν πράξεις εκτός αρμοδιοτήτων Έλληνα διασώστη. Η εφαρμογή στην πράξη γίνεται μόνο σύμφωνα με τα ισχύοντα επίσημα πρωτόκολλα και τα όρια αρμοδιότητας του ΕΚΑΒ.';
  return note;
 }
+function examAddress(key){
+ const u=new URL(location.href);
+ u.searchParams.set('view','exam');
+ if(key==null)u.searchParams.delete('set');else u.searchParams.set('set',key);
+ u.hash='';history.replaceState(history.state,'',u);
+}
 function startExam(ex){
+ examAddress(ex.key);$('exam').dataset.set=ex.key;
  const root=$('exam');root.innerHTML='';
  const back=document.createElement('a');back.className='b-back-in';back.href='#';
  back.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span>Σετ ερωτήσεων</span>';
- back.addEventListener('click',e=>{e.preventDefault();renderExamPicker();});
+ back.addEventListener('click',e=>{e.preventDefault();examAddress(null);renderExamPicker();});
  const qroot=document.createElement('div');
  root.append(back,examNotice(),qroot);
  const lvl=/^[0-9]+$/.test(ex.key)?+ex.key:null;
- runQuiz(qroot,ex.questions,{group:ex.label,onComplete:(ok,pct)=>{
+ runQuiz(qroot,ex.questions,{id:'exam-'+ex.key,group:ex.label,onComplete:(ok,pct)=>{
   gsScore('exam-'+ex.key,pct);
   const card=qroot.querySelector('.gs-card'),msg=document.createElement('p');msg.className='gs-result';
   if(!ok){msg.textContent='Χρειάζεσαι 70%. Ξαναδιάβασε τα μαθήματα του επιπέδου και πάτα «Ξανά».';card?.insertBefore(msg,card.querySelector('.b-btn'));return;}

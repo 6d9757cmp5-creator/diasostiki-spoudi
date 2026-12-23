@@ -1,0 +1,25 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {attempt,validAttempt,PREFIX,clearAttempts} from './standard-attempt.mjs';
+const questions=[{id:'one'},{id:'two'}];
+const now=Date.now();
+const row={context:'state',ids:['one','two'],at:now,previous:0,results:[false]};
+test('rejects expired, future, completed, reordered or malformed attempts and a different user',()=>{
+ assert.ok(validAttempt(row,questions,'state',now));
+ for(const changes of [{at:now+1},{at:now-43200000},{context:'other'},{ids:['two','one']},{results:[true,true]},{results:[1]},{previous:-1}]){
+  assert.equal(validAttempt({...row,...changes},questions,'state',now),false);
+ }
+});
+test('attempts are scoped by set and only drafts are erased',()=>{
+ globalThis.sessionStorage={getItem(k){return this[k]},setItem(k,v){this[k]=v},removeItem(k){delete this[k]},other:'keep'};
+ globalThis.localStorage={getItem:()=>null};
+ try{
+  const a=attempt('exam-1',questions);
+  assert.ok(a.save([false],0,{value:'test'}));
+  assert.equal(attempt('lesson',questions).saved,null);
+  assert.equal(attempt('exam-1',questions).saved.answer.value,'test');
+  clearAttempts();
+  assert.equal(sessionStorage[PREFIX+'exam-1'],undefined);
+  assert.equal(sessionStorage.other,'keep');
+ }finally{delete globalThis.sessionStorage;delete globalThis.localStorage}
+});

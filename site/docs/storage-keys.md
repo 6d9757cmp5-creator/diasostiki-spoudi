@@ -38,6 +38,8 @@
 | `ekab.groups.v1` | `services/community/community.mjs` | — | — | `services/community/community.mjs` |
 | `ekab.gs.answers.v1` | — | `pages/source/study/global-standard.html` | — | `pages/source/study/global-standard.html` |
 | `ekab.gs.master` | `pages/source/study/global-standard.html` | `pages/source/study/global-standard.html` | `pages/source/study/global-standard.html` | `pages/source/study/global-standard.html` |
+| `ekab.gs.attempt.v1.<set>` (sessionStorage, πρόχειρη απάντηση στην ίδια καρτέλα, επαναφορά έως 12 ώρες) | `app/study/standard-attempt.mjs` | `app/study/standard-attempt.mjs` | — | `app/study/standard-attempt.mjs` |
+| `ekab.gs.context.v1` (τυχαία τιμή που αλλάζει στη σύνδεση, αποσύνδεση και πλήρη μηδενισμό) | `app/study/standard-attempt.mjs` | `app/study/standard-attempt.mjs` | — | `app/account/account-ui.js` |
 | `ekab.gs.scores.v1` | `pages/source/study/global-standard.html` | `app/progress/overall-result.mjs` | — | `pages/source/study/global-standard.html` |
 | `ekab.gs.skills.v1` | `pages/source/study/global-standard.html` | `pages/source/study/global-standard.html` | `pages/source/study/global-standard.html` | `pages/source/study/global-standard.html` |
 | `ekab.gs.unlocked` | `pages/source/study/global-standard.html` | `pages/source/study/global-standard.html` | — | `pages/source/study/global-standard.html` |

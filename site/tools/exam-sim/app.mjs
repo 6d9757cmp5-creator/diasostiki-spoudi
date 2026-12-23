@@ -1,3 +1,4 @@
+import { storeAttempt } from './history.mjs?v=1';
 /* Exam simulation page (exam-sim.html?type=eoppep|saek). Real exam format: all topics at once,
    move freely between them, change answers until «Παράδοση» or until time runs out.
    Answers, grade and AI feedback appear only at the end. Answers are kept on this device. */
@@ -5,7 +6,7 @@ import {FORMATS,drawEoppep,drawSaek,grade,remaining,clock} from './core.mjs';
 import {shareButton} from './share.mjs?v=1';
 const $=s=>document.querySelector(s);
 const type=new URLSearchParams(location.search).get('type')==='saek'?'saek':'eoppep';
-const F=FORMATS[type],KEY='ekab.examsim.'+type+'.v1',HIST='ekab.examsim.history.v1';
+const F=FORMATS[type],KEY='ekab.examsim.'+type+'.v1';
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch{return null}};
 const save=s=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}};
 const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -81,13 +82,13 @@ function result(){
  const verdicts=s.topics.map(t=>res[t.id]?.ok?res[t.id].verdict:'incorrect');
  const graded=s.topics.filter(t=>res[t.id]?.ok).length,answered=s.answers.filter(a=>a.trim().length>=3).length;
  const complete=answered>0&&graded===answered,g=grade(verdicts,s.topics.length);
- if(complete&&!s.saved){try{const h=JSON.parse(localStorage.getItem(HIST)||'[]');h.push({type:s.type,date:s.endedAt,grade:g.grade});localStorage.setItem(HIST,JSON.stringify(h.slice(-50)))}catch{}s.saved=true;save(s);
+ if(complete&&!s.saved){s.saved=storeAttempt({type:s.type,date:s.endedAt,grade:g.grade});save(s);
   (window.__ekabLearnQ||=[]).push({e:'exam_finish',p:{exam_type:s.type,grade:g.grade,passed:g.passed?1:0}});
   s.topics.forEach((t,i)=>(window.__ekabLearnQ||=[]).push({e:'question_result',p:{q_id:String(t.id),verdict:(s.answers[i]||'').trim()?verdicts[i]:'unanswered',source:'exam_sim'}}))}
  const why=s.error==='login'?'Συνδέσου στον λογαριασμό σου για να βαθμολογηθούν οι απαντήσεις. Είναι αποθηκευμένες.'
   :s.error==='subscription'?'Τελείωσαν οι δωρεάν αξιολογήσεις AI για σήμερα. Οι απαντήσεις είναι αποθηκευμένες.'
   :s.error?'Η αξιολόγηση δεν ολοκληρώθηκε. Οι απαντήσεις είναι αποθηκευμένες· πάτα «Βαθμολόγηση ξανά».':'';
- root.innerHTML=`<div class="sim-card sim-score">${complete?`<b class="sim-grade">${g.grade}<small>/20</small></b><span>${g.passed?'Πέρασες':'Δεν πέρασες'} · βάση ${F.pass}</span>`:`<span>${why||'Δεν απάντησες σε κανένα θέμα.'}</span>`}</div>
+ root.innerHTML=`${complete&&!s.saved?'<p role="status">Το αποτέλεσμα δεν αποθηκεύτηκε στο ιστορικό αυτής της συσκευής.</p>':''}<div class="sim-card sim-score">${complete?`<b class="sim-grade">${g.grade}<small>/20</small></b><span>${g.passed?'Πέρασες':'Δεν πέρασες'} · βάση ${F.pass}</span>`:`<span>${why||'Δεν απάντησες σε κανένα θέμα.'}</span>`}</div>
  <div class="sim-actions">${!complete&&answered?'<button type="button" class="sim-2" id="simRetry">Βαθμολόγηση ξανά</button>':''}${complete?'<button type="button" class="sim-2" id="simShare">Κοινοποίηση</button><button type="button" class="sim-2" id="simDebrief">Λήψη debrief</button>':''}<button type="button" class="sim-1" id="simNew">Νέα εξέταση</button></div>
  <ol class="sim-review">${s.topics.map((t,i)=>{const r=res[t.id],none=!(s.answers[i]||'').trim(),v=none?'none':r?.ok&&r.verdict!=='uncertain'?r.verdict:'';return `<li class="sim-card"${v?` data-v="${v}"`:''}><p class="sim-qt">${i+1}. ${esc(t.question)}</p>
   <p class="sim-lbl">Η απάντησή σου${none?' · <b>Χωρίς απάντηση · Λάθος</b>':r?.ok?' · <b>'+LABEL[r.verdict]+'</b>':''}</p>${none?'':`<p class="sim-ans">${esc(s.answers[i])}</p>`}
@@ -104,7 +105,7 @@ function result(){
  $('#simRetry')?.addEventListener('click',()=>{delete s.error;void finish()});
 }
 // The practical exam has its own flow (practical.mjs).
-if(new URLSearchParams(location.search).get('type')==='practical')void import('./practical.mjs?v=5').then(m=>m.start());
+if(new URLSearchParams(location.search).get('type')==='practical')void import('./practical.mjs?v=6').then(m=>m.start());
 else{
  document.querySelector('#simTitle').textContent='Προσομοίωση εξέτασης '+F.label;
  document.title='Προσομοίωση εξέτασης '+F.label+' — Διασωστική Σπουδή';

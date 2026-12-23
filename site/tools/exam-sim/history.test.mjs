@@ -1,0 +1,46 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { recordAttempt, storeAttempt } from './history.mjs';
+import { simulationRecords } from '../../app/progress/certificate.mjs';
+
+const day = 86400000;
+const start = Date.UTC(2025, 0, 1);
+const now = start + 300 * day;
+
+test('first written successes still qualify after both tracks exceed 50 later failures', () => {
+  const first = [{ type:'saek', date:start, grade:10 }, { type:'eoppep', date:start+1, grade:11 }];
+  const expected = simulationRecords(first, () => '1', now);
+  assert.equal(expected.length, 2);
+  let rows = first;
+  for (let n = 1; n <= 120; n++) {
+    for (const type of ['saek','eoppep']) {
+      rows = recordAttempt(rows, { type, date:start + n*day, grade:n === 4 ? 18 : 8 }, now);
+    }
+  }
+  assert.equal(rows.length, 102);
+  assert.deepEqual(simulationRecords(rows, () => '1', now), expected);
+  assert.ok(rows.includes(first[0]) && rows.includes(first[1]));
+});
+
+test('correcting a practical score leaves later written entries and their order intact', () => {
+  const exam = { type:'saek', date:start, grade:14 };
+  const last = { type:'eoppep', date:start+1, grade:15 };
+  const original = { type:'practical', date:start, passed:false, covered:1, total:5 };
+  const corrected = { ...original, passed:true, covered:5 };
+  const rows = recordAttempt([exam,original,last], corrected, now);
+  assert.deepEqual(rows, [exam,corrected,last]);
+  assert.deepEqual(recordAttempt(rows, corrected, now), rows);
+});
+
+test('practical attempts cannot evict other routes', () => {
+  const other = { type:'eoppep', date:start, grade:9 };
+  let rows = [other];
+  for (let n = 1; n <= 81; n++) rows = recordAttempt(rows, { type:'practical', date:start+n, passed:true }, now);
+  assert.equal(rows.length, 51);
+  assert.equal(rows[0], other);
+});
+
+test('unavailable storage and malformed history never report success', () => {
+  assert.equal(storeAttempt({ type:'saek', date:start, grade:12 }, { getItem() { throw Error('blocked'); } }), false);
+  assert.throws(() => recordAttempt({}, { type:'saek', date:start, grade:12 }));
+});

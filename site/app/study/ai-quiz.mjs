@@ -1,8 +1,21 @@
 /* Small, user-triggered AI quiz surface for reviewed educational text. */
-const config=async()=>{
- if(!window.EkabAIConfig){const s=document.createElement('script');s.src='app/grading/ai-grading-config.js?v=27.1.82';document.head.append(s);await new Promise(resolve=>{s.onload=resolve;s.onerror=resolve});}
+async function config(signal){
+ if(!window.EkabAIConfig){
+  const script=document.createElement('script');
+  script.src='app/grading/ai-grading-config.js?v=27.1.82';
+  await new Promise(resolve=>{
+   const done=()=>{
+    signal.removeEventListener('abort',done);
+    script.remove();
+    resolve();
+   };
+   script.onload=script.onerror=done;
+   signal.addEventListener('abort',done,{once:true});
+   document.head.append(script);
+  });
+ }
  return window.EkabAIConfig;
-};
+}
 const jwt=async()=>{const {client}=await import('../../appwrite-client.js');const {Account}=await import('../../vendor/appwrite-29.1.0/account.js');return (await new Account(client).createJWT()).jwt;};
 let dialog;
 function close(){
@@ -28,9 +41,14 @@ function addQuestionReport(section, index, page){
   send.disabled=true;
   status.textContent='Αποστολή…';
   try{
-   const {postReport}=await import('../../services/report/report.mjs?v=9');
+   const module=await import('../../services/report/report.mjs?v=9').catch(()=>null);
+   if(!module){
+    status.textContent='Δεν φορτώθηκε η αναφορά. Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.';
+    send.disabled=false;
+    return;
+   }
    if (!box.isConnected) return;
-   await postReport({page,category:'generated'});
+   await module.postReport({page,category:'generated'});
    status.textContent='Η γενική αναφορά στάλθηκε.';
   }catch(error){
    status.textContent=error.message||'Δεν επιβεβαιώθηκε η αποστολή.';
@@ -151,35 +169,78 @@ function reviewExcerpt(panel,text,start) {
  });
 }
 
-function quizError(error){
- if(error.code===401||error.message==='login')return 'Συνδέσου για να δημιουργήσεις ερωτήσεις.';
- if(error.message==='limit')return 'Έφτασες το όριο δημιουργίας ερωτήσεων.';
+export function quizError(error){
+ if(error?.code===401||error?.message==='login')return 'Συνδέσου για να δημιουργήσεις ερωτήσεις.';
+ if(error?.message==='limit')return 'Έφτασες το όριο δημιουργίας ερωτήσεων.';
+ if(error?.message==='offline')return 'Δεν έχεις σύνδεση. Όταν συνδεθείς, μπορείς να δοκιμάσεις ξανά.';
+ if(error?.message==='timeout')return 'Η δημιουργία άργησε και σταμάτησε η αναμονή. Η προσπάθεια μπορεί να έχει μετρήσει στο όριό σου.';
+ if(error?.message==='incomplete')return 'Οι ερωτήσεις ήταν ελλιπείς. Δεν εμφανίστηκε άσκηση. Η προσπάθεια μπορεί να έχει μετρήσει στο όριό σου.';
  return 'Οι ερωτήσεις δεν δημιουργήθηκαν. Δοκίμασε ξανά αργότερα.';
+}
+
+export function completeQuiz(data){
+ const filled=value=>typeof value==='string'&&value.trim().length>0;
+ return Array.isArray(data?.questions)&&data.questions.length===3&&data.questions.every(q=>
+  filled(q?.question)&&filled(q.explanation)&&Array.isArray(q.options)&&q.options.length===4&&
+  q.options.every(filled)&&new Set(q.options.map(x=>x.trim())).size===4&&
+  Number.isInteger(q.correctIndex)&&q.correctIndex>=0&&q.correctIndex<4);
+}
+
+async function requestQuiz(input,signal,panel){
+ if(navigator.onLine===false)throw Error('offline');
+ const cfg=await config(signal);
+ if(!cfg?.workerUrl)throw Error('no-worker');
+ if(signal.aborted||!panel.open)return;
+ const token=await jwt();
+ if(signal.aborted||!panel.open)return;
+ const response=await fetch(cfg.workerUrl+'quiz/generate',{
+  method:'POST',headers:{'Content-Type':'application/json','X-Appwrite-JWT':token},
+  body:JSON.stringify(input),cache:'no-store',signal
+ });
+ if(response.status===401)throw Error('login');
+ if([402,429].includes(response.status))throw Error('limit');
+ if(!response.ok)throw Error('quiz-failed');
+ const data=await response.json();
+ if(!completeQuiz(data))throw Error('incomplete');
+ return data;
+}
+
+// Bound config and sign-in too. A late sign-in must never send an expired excerpt.
+export async function oneAttempt(operation,closed,timeout=45000){
+ const controller=new AbortController();
+ let stop;
+ const ended=new Promise((_,reject)=>{
+  stop=()=>{reject(Error(closed.aborted?'closed':'timeout'));controller.abort();};
+ });
+ if(closed.aborted)throw Error('closed');
+ closed.addEventListener('abort',stop,{once:true});
+ const timer=setTimeout(stop,timeout);
+ try{return await Promise.race([ended,operation(controller.signal)]);}
+ finally{clearTimeout(timer);closed.removeEventListener('abort',stop);}
 }
 
 async function generate(panel,input,signal){
  const status=panel.querySelector('[data-quiz-status]');
+ const body=panel.querySelector('[data-quiz-body]');
  status.textContent='Δημιουργία ερωτήσεων…';
  try{
-  const cfg=await config();
-  if(!cfg?.workerUrl)throw Error('no-worker');
-  if(!panel.open)return;
-  const token=await jwt();
-  if(!panel.open)return;
-  const response=await fetch(cfg.workerUrl+'quiz/generate',{
-   method:'POST',headers:{'Content-Type':'application/json','X-Appwrite-JWT':token},
-   body:JSON.stringify(input),cache:'no-store',signal
-  });
-  if(response.status===401)throw Error('login');
-  if([402,429].includes(response.status))throw Error('limit');
-  if(!response.ok)throw Error('quiz-failed');
-  const data=await response.json();
-  if(!panel.open)return;
-  if(!Array.isArray(data?.questions)||!data.questions.length)throw Error('empty');
+  const data=await oneAttempt(attempt=>requestQuiz(input,attempt,panel),signal);
+  if(!panel.open||signal.aborted)return;
   showQuiz(panel,data,input.sourceType);
   status.textContent='';
  }catch(error){
-  if(panel.open)status.textContent=quizError(error);
+  if(!panel.open||signal.aborted)return;
+  status.textContent=quizError(error);
+  if(input.sourceType==='pdf'||['login','limit'].includes(error?.message)||error?.code===401)return;
+  const retry=document.createElement('button');
+  retry.type='button';
+  retry.textContent='Δοκίμασε ξανά';
+  retry.addEventListener('click',()=>{
+   if(!panel.open||!retry.isConnected)return;
+   retry.remove();
+   void generate(panel,input,signal);
+  },{once:true});
+  body.replaceChildren(retry);
  }
 }
 

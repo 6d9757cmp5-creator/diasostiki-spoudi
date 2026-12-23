@@ -11,7 +11,14 @@ const ITEMS = [
   { kind: 'PDF', name: 'Οδηγός Κατάρτισης', note: 'Επίσημο PDF του ΕΚΑΒ (2024), ανοίγει σε νέα καρτέλα', href: 'https://www.ekab.gr/files/2024/10/%CE%9F%CE%B4%CE%B7%CE%B3%CF%8C%CF%82_%CE%9A%CE%B1%CF%84%CE%AC%CF%81%CF%84%CE%B9%CF%83%CE%B7%CF%82_%CE%94%CE%B9%CE%B1%CF%83%CF%8E%CF%83%CF%84%CE%B7%CF%82-%CE%A0%CE%BB%CE%AE%CF%81%CF%89%CE%BC%CE%B1_%CE%91%CF%83%CE%B8%CE%B5%CE%BD%CE%BF%CF%86%CF%8C%CF%81%CE%BF%CF%85-%CE%A4%CE%B5%CE%BB%CE%B9%CE%BA%CF%8C%CF%82-7.10.2024.pdf', external: true },
   { kind: 'Βιβλιογραφία', name: 'Βιβλιογραφία διασώστη', note: 'Επίσημες πηγές και συγγράμματα', href: 'mentor-library.html' },
 ];
-import { mountHub } from '../ui/hub-list.mjs?v=2';
+import { mountHub } from '../ui/hub-list.mjs?v=3';
+import { pdfPages } from './pdf-pages.mjs?v=1';
+
+async function publicPdfs() {
+  const response = await fetch('./content/library/pdf-terms.json');
+  if (!response.ok) throw Error('PDF index unavailable');
+  return pdfPages(await response.json());
+}
 
 async function images() {
   const response=await fetch('./content/saek/image-review-2026.json');
@@ -54,7 +61,7 @@ async function bibliography() {
       note:s.publisher+' · Αναφορά χωρίς κλινική επαλήθευση · Νέα καρτέλα',href:s.source_url,external:true}));
 }
 async function loadDetails() {
-  const results=await Promise.allSettled([images(),videos(),handbook(),bibliography()]);
+  const results=await Promise.allSettled([images(),videos(),handbook(),bibliography(),publicPdfs()]);
   return {items:results.flatMap(r=>r.value||[]),partial:results.some(r=>r.status==='rejected')};
 }
 

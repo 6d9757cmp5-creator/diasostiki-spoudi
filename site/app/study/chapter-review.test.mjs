@@ -1,4 +1,7 @@
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { readPageRoutes } from '../../tools/ci/page-layout.mjs';
 import assert from 'node:assert/strict';
 import { newsLabel, reviewStatus } from './chapter-review.mjs';
 
@@ -25,5 +28,26 @@ test('new guidance triggers immediate review, drafts remain distinct', () => {
   assert.equal(newsLabel({ status: 'draft' }, update), 'Σχέδιο σε διαβούλευση');
   for (const day of ['2025-01-01', '2027-01-01', undefined]) {
     assert.equal(newsLabel({ status: 'guidance' }, reviewStatus(checked, now, day)), 'Σχετική ενημέρωση');
+  }
+});
+
+test('each news item leads back to an existing chapter and guidance has a publication date', () => {
+  const root = new URL('../../', import.meta.url);
+  const read = name => JSON.parse(readFileSync(new URL('content/enimerosi/' + name + '.json', root), 'utf8'));
+  const { links } = read('chapter-links');
+  const posts = new Map(read('posts').posts.map(post => [post.id, post]));
+  const pages = new Map(readPageRoutes(fileURLToPath(root)).map(route => [route.publicPath, route.bytes]));
+  assert.equal(new Set(links.map(item => item.post)).size, links.length);
+  for (const item of links) {
+    assert.ok(posts.has(item.post), item.post);
+    const page = 'saek-course-' + String(item.course).padStart(2, '0') + '.html';
+    const html = pages.get(page)?.toString('utf8') ?? readFileSync(new URL(page, root), 'utf8');
+    const chapter = html.split('id="lesson-' + item.lesson + '"')[1]?.split('</summary>')[0];
+    assert.ok(chapter?.includes(item.chapter), item.post);
+    if (item.status === 'guidance') {
+      const status = reviewStatus({checkedAt:'2000-01-01'}, new Date('2100-01-01'), item.effectiveAt);
+      assert.equal(status.newer, true, item.post);
+      assert.equal(reviewStatus(undefined, now, item.effectiveAt), null);
+    }
   }
 });

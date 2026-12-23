@@ -253,6 +253,8 @@ node tools/telegram/post.mjs enimerosi --dry-run
 
 ## Σύνδεση με κεφάλαια (R4-48)
 
+Στα 17/9 και 17/8 συνδέονται αντίστοιχα οι δημοσιεύσεις [ERC](https://www.erc.edu/news/2025-erc-guidelines-is-released) και [AHA](https://newsroom.heart.org/news/updated-cpr-guidelines-tackle-choking-response-opioid-related-emergencies-and-a-revised-chain-of-survival) της 22/10/2025. Η ημερομηνία αφορά τη δημοσίευση της οδηγίας. Ο έλεγχος του κεφαλαίου καταγράφεται χωριστά. Στο 17/8 η πρόταση υπό διαβούλευση εμφανίζεται με δική της ένδειξη.
+
 Το `content/enimerosi/chapter-links.json` ενώνει μια ανάρτηση με ένα κεφάλαιο ΣΑΕΚ (μόνο βέβαιες αντιστοιχίες). Η κάρτα δείχνει «Δες το κεφάλαιο» και το κεφάλαιο ανοίγει τη σύνοψη της συγκεκριμένης ανάρτησης με `index.html?post=ID#enimerosi` (`app/study/lesson-news.mjs`). Το `status: draft` δηλώνει σχέδιο. Το `status: guidance` χρειάζεται επιβεβαιωμένη ημερομηνία `effectiveAt` μετά τον καταγεγραμμένο έλεγχο για να δηλωθεί νεότερη οδηγία. Οι έλεγχοι αποθηκεύονται στο `app/study/chapter-review.mjs` με κλειδί μάθημα:κεφάλαιο, ημερομηνία `checkedAt`, κατηγορία `topic` και προαιρετική σύνοψη αλλαγής `change`.
 
 ### Σύνοψη και εικόνες

@@ -1,6 +1,8 @@
 {
   "description": "R4-48: news posts that concern a SAEK chapter. Only certain matches; the post id must exist in posts.json.",
   "links": [
+    { "post": "erc-guidelines-2025", "status": "guidance", "effectiveAt": "2025-10-22", "course": 17, "lesson": 9, "chapter": "Βασική αναζωογόνηση σε ενήλικο" },
+    { "post": "aha-guidelines-2025", "status": "guidance", "effectiveAt": "2025-10-22", "course": 17, "lesson": 8, "chapter": "Απόφραξη αεραγωγού: αναγνώριση" },
     { "post": "ilcor-fa7334-aimostatika-2026", "status": "draft", "course": 14, "lesson": 2, "chapter": "Καταστροφική αιμορραγία" },
     { "post": "ilcor-fbao-draft-2026", "status": "draft", "course": 17, "lesson": 8, "chapter": "Απόφραξη αεραγωγού: αναγνώριση" }
   ]

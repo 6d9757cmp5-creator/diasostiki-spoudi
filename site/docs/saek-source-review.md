@@ -34,6 +34,14 @@
 - [AHA 2025, Adult Foreign-Body Airway Obstruction](https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-BLS-Adult-FBAO-250630.pdf#page=1)
 - [North East Ambulance Service, Choking](https://www.neas.nhs.uk/community-learning/emergency-advice/choking)
 
+## Μάθημα 13 · Συντονισμός
+
+Στις 23/12/2026 τα έντεκα παραδείγματα της εμβάθυνσης συνδέθηκαν με διαφορετικές ασκήσεις διαβίβασης και καταγραφής. Οι ώρες, οι τοποθεσίες και οι συνομιλίες είναι υποθετικές. Δεν ορίζουν προτεραιότητες, χρόνους απόκρισης ή πρωτόκολλο του ΕΚΑΒ. Οι πηγές τεκμηριώνουν τις επιμέρους έννοιες. Η συνολική αξιολόγηση της ύλης παραμένει ανοιχτή.
+
+- [ΠΟΥ, προνοσοκομειακή φροντίδα](https://www.who.int/publications/i/item/9789240114067) για τον ρόλο των κέντρων διαβίβασης και τη δομημένη παράδοση.
+- [AHRQ, επιβεβαίωση μηνύματος](https://www.ahrq.gov/teamstepps-program/curriculum/communication/tools/checkback.html) και [ομαδική επικοινωνία](https://www.ahrq.gov/teamstepps-program/curriculum/communication/overview/index.html) για την επανάληψη, τη διόρθωση και την ανάθεση.
+- [NEMSIS 3.5.1, eTimes.03 και eTimes.05](https://nemsis.org/media/nemsis_v3/release-3.5.1/DataDictionary/PDFHTML/EMSDEMSTATE_National/NEMSISDataDictionary.pdf#page=59) για τη διαφορά ανάμεσα στην ειδοποίηση και στην αναχώρηση μονάδας. Τα πεδία χρησιμοποιούνται ως παράδειγμα διάκρισης γεγονότων.
+
 ## Μάθημα 17 · Παραδείγματα εργαστηρίου
 
 Οι διάλογοι, οι μετρήσεις και οι ώρες είναι επινοημένα παραδείγματα για συζήτηση με τον εκπαιδευτή. Δεν αποτελούν πραγματικά περιστατικά ή ολοκληρωμένα πρωτόκολλα. Ελέγχθηκαν επιμέρους σημεία των παραδειγμάτων, χωρίς ανεξάρτητη κλινική επιμέλεια των κεφαλαίων.

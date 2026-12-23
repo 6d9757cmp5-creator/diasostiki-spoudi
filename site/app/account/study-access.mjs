@@ -25,7 +25,7 @@ export function accountButton(login,status) {
     event.stopPropagation();
     login.disabled = true;
     try {
-      const account = await import('../../account-ui.js?app=reset-all-27.1.325');
+      const account = await import('../../account-ui.js?app=restore-27.1.487');
       account.initAccountUI();
       if (!document.getElementById('accountDialog')) throw new Error('dialog');
       login.disabled = false;

@@ -92,7 +92,7 @@ export function initAccountUI() {
 <section class="backup-card"><h3>Επαναφορά από αντίγραφο</h3><p>Επίλεξε το αρχείο αντιγράφου που είχες αποθηκεύσει. Θα ζητηθεί επιβεβαίωση πριν αντικατασταθεί η πρόοδος.</p><div class="file-select"><input id="importEverything" data-restore-all type="file" accept=".json,application/json" aria-label="Επιλογή αρχείου αντιγράφου προόδου"><label class="btn compact secondary" for="importEverything">Επιλογή αρχείου</label><span data-file-label>Δεν έχει επιλεγεί αρχείο</span></div></section>
 </div>
 <div class="app-version-row"><div><strong>Έκδοση <span id="currentAppVersion">v27.1.73</span></strong><p id="updateCheckStatus" role="status" aria-live="polite">Έλεγχος διαθέσιμης έκδοσης…</p></div><button class="btn compact secondary" id="checkAppUpdates" type="button">Έλεγχος ενημέρωσης</button></div>
-<details class="storage-advanced"><summary>Προχωρημένες επιλογές</summary><div class="advanced-content"><h3>Παλαιό αντίγραφο ΕΟΠΠΕΠ</h3><p class="small muted">Μόνο για παλαιότερα αρχεία προόδου v15–v19.</p><div class="file-select"><input id="restore" type="file" accept=".json,application/json" aria-label="Επιλογή παλαιού αντιγράφου ΕΟΠΠΕΠ"><label class="btn compact secondary" for="restore">Επιλογή παλαιού αντιγράφου</label><span data-file-label>Δεν έχει επιλεγεί αρχείο</span></div><p class="small muted" id="restoreNotice" role="status" aria-live="polite"></p><div class="reset-progress"><h3>Επαναφορά προόδου ανά ενότητα</h3><p>Διάλεξε τι θέλεις να μηδενίσεις. Τα προσωπικά PDF, ο λογαριασμός και οι ρυθμίσεις σύνδεσης δεν διαγράφονται.</p>
+<details class="storage-advanced"><summary>Προχωρημένες επιλογές</summary><div class="advanced-content"><h3>Παλαιό αντίγραφο ΕΟΠΠΕΠ</h3><p class="small muted">Μόνο για παλιό αντίγραφο από την ενότητα ΕΟΠΠΕΠ.</p><div class="file-select"><input id="restore" type="file" accept=".json,application/json" aria-label="Επιλογή παλαιού αντιγράφου ΕΟΠΠΕΠ"><label class="btn compact secondary" for="restore">Επιλογή παλαιού αντιγράφου</label><span data-file-label>Δεν έχει επιλεγεί αρχείο</span></div><p class="small muted" id="restoreNotice" role="status" aria-live="polite"></p><div class="reset-progress"><h3>Επαναφορά προόδου ανά ενότητα</h3><p>Διάλεξε τι θέλεις να μηδενίσεις. Τα προσωπικά PDF, ο λογαριασμός και οι ρυθμίσεις σύνδεσης δεν διαγράφονται.</p>
 <div class="actions"><button class="btn compact danger-button" data-reset-scope="all" type="button">Μηδενισμός όλων</button><button class="btn compact danger-button" data-reset-scope="eoppep" type="button">Μηδενισμός ΕΟΠΠΕΠ</button><button class="btn compact danger-button" data-reset-scope="saek" type="button">Μηδενισμός ΣΑΕΚ</button><button class="btn compact danger-button" data-reset-scope="seminar:bls" type="button">Μηδενισμός BLS/AED</button><button class="btn compact danger-button" data-reset-scope="seminar:pbls" type="button">Μηδενισμός PBLS</button><button class="btn compact danger-button" data-reset-scope="seminar:ils" type="button">Μηδενισμός ILS</button><button class="btn compact danger-button" data-reset-scope="seminar:phtls" type="button">Μηδενισμός PHTLS</button><button class="btn compact danger-button" data-reset-scope="seminar:als" type="button">Μηδενισμός ALS</button></div><p class="small muted" data-reset-notice role="status" aria-live="polite"></p></div></div></details>
 </div></details>
     <details class="fold atlas-recall-settings"><summary>Υπενθυμίσεις επανάληψης</summary><div class="body">
@@ -339,35 +339,39 @@ export function initAccountUI() {
       await window.EkabProgress?.checkpoint?.();
       notice.textContent='Ο μηδενισμός ολοκληρώθηκε. Ενημέρωση σελίδας…';
       location.reload();
-    }catch(error){notice.textContent='Ο μηδενισμός δεν ολοκληρώθηκε: '+error.message;button.disabled=false}
+    }catch{notice.textContent='Ο μηδενισμός δεν ολοκληρώθηκε. Έλεγξε την πρόοδό σου πριν δοκιμάσεις ξανά.';button.disabled=false}
   }));
   legacyInput.addEventListener('change',async event=>{
     const file=event.target.files?.[0];
     if(!file)return;
     const notice=dialog.querySelector('#restoreNotice');
+    notice.textContent='';
+    if(file.size>2000000){
+      notice.textContent='Το αρχείο είναι πολύ μεγάλο. Επίλεξε παλιό αντίγραφο ΕΟΠΠΕΠ έως 2 MB.';
+      event.target.value='';
+      return;
+    }
+    legacyInput.disabled=true;
+    let importNotice='Δεν διαβάστηκε το αρχείο. Επίλεξε παλιό αντίγραφο προόδου ΕΟΠΠΕΠ.';
     try{
-      if(file.size>2000000)throw Error('Το αρχείο είναι πολύ μεγάλο.');
       const data=JSON.parse(await file.text());
-      const schemas=['ekab-official-progress-v15','ekab-official-progress-v16','ekab-official-progress-v17','ekab-official-progress-v18','ekab-official-progress-v19'];
-      if(!schemas.includes(data.schema)||!data.progress||typeof data.progress!=='object'||Array.isArray(data.progress))
-        throw Error('Δεν αναγνωρίστηκε αρχείο προόδου v15–v19.');
-      const bankResponse=await fetch(new URL('official_questions.json',EKAB_ACCOUNT_BASE).href);
-      if(!bankResponse.ok)throw Error('Δεν φορτώθηκε η τράπεζα ΕΟΠΠΕΠ.');
-      const ids=new Set((await bankResponse.json()).map(q=>q.id));
-      const clean={};
-      for(const [id,v] of Object.entries(data.progress)){
-        if(!ids.has(id))continue;
-        if(!v||!Number.isInteger(v.seen)||v.seen<0||!Number.isInteger(v.weak)||v.weak<0||
-          !Number.isInteger(v.streak)||v.streak<0||typeof v.draft!=='string'||v.draft.length>25000)
-          throw Error('Μη έγκυρα δεδομένα προόδου.');
-        clean[id]={seen:v.seen,weak:v.weak,streak:v.streak,selfCorrect:Number(v.selfCorrect)||0,selfAttempts:Number(v.selfAttempts)||0,draft:v.draft};
+      importNotice='Δεν φορτώθηκε η τράπεζα ΕΟΠΠΕΠ. Έλεγξε τη σύνδεση και δοκίμασε ξανά.';
+      const {legacyProgress}=await import('./app/account/eoppep-import.mjs');
+      const bank=await fetch(new URL('official_questions.json',EKAB_ACCOUNT_BASE).href);
+      if(!bank.ok){notice.textContent=importNotice;return}
+      const clean=legacyProgress(data,await bank.json());
+      if(!clean){
+        notice.textContent='Το αντίγραφο δεν περιέχει έγκυρη πρόοδο ΕΟΠΠΕΠ. Η πρόοδός σου έμεινε όπως ήταν.';
+        return;
       }
-      if(!confirm('Να αντικατασταθεί η τωρινή πρόοδος ΕΟΠΠΕΠ με το παλιό αντίγραφο;'))return;
+      if(!confirm('Βρέθηκαν καταγραφές για '+Object.keys(clean).length+' ερωτήσεις. Να αντικατασταθεί η τωρινή πρόοδος ΕΟΠΠΕΠ με το παλιό αντίγραφο;'))return;
+      importNotice='Δεν αποθηκεύτηκε το αντίγραφο. Έλεγξε τον διαθέσιμο χώρο στη συσκευή.';
       localStorage.setItem('ekab-eoppep-official-v15',JSON.stringify(clean));
+      importNotice='Η πρόοδος αποθηκεύτηκε σε αυτή τη συσκευή. Η ενημέρωση του αντιγράφου δεν επιβεβαιώθηκε. Ανανέωσε τη σελίδα.';
       await window.EkabProgress?.flush();
       location.reload();
-    }catch(error){notice.textContent='Σφάλμα: '+error.message}
-    finally{event.target.value=''}
+    }catch{notice.textContent=importNotice}
+    finally{legacyInput.disabled=false;event.target.value=''}
   });
   paint();
   // No session request until the provider is configured; never create guest users.

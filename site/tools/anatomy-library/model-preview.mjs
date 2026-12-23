@@ -108,10 +108,10 @@ function installModelTools(gltf,modelRoot){
  animationPaused=false;
  if(animationClips.length){mixer=new THREE.AnimationMixer(modelRoot);applyAnimation()}
  const triangles=meshParts.reduce((sum,p)=>sum+Math.floor((p.geometry?.index?.count??p.geometry?.attributes?.position?.count??0)/3),0);
- meshInfo.textContent=meshParts.length+' '+(meshParts.length===1?'τμήμα':'τμήματα')+' 3D · περίπου '+triangles.toLocaleString('el-GR')+' τρίγωνα · '+animationClips.length+' κινήσεις.';
+ meshInfo.textContent=meshParts.length+' '+(meshParts.length===1?'τμήμα':'τμήματα')+(animationClips.length?' · κινήσεις διαθέσιμες για αναπαραγωγή':'');
  if(qualityNote)qualityNote.textContent=triangles<2000?
-  'Απλή γεωμετρία: η επιφάνεια μπορεί να φαίνεται γωνιώδης. Η εμφάνιση εξαρτάται από το πρωτότυπο αρχείο.':
-  'Το 3D αποτελείται από περίπου '+triangles.toLocaleString('el-GR')+' μικρές τριγωνικές επιφάνειες. Ο αριθμός τους δεν εγγυάται ανατομική ακρίβεια.';
+  'Το μοντέλο δείχνει το γενικό σχήμα. Σε μεγέθυνση η επιφάνεια μπορεί να φαίνεται γωνιώδης.':
+  'Περίστρεψε το μοντέλο. Πώς αλλάζει το περίγραμμα της δομής όταν τη βλέπεις από το πλάι;';
 }
 partSelect.addEventListener('change',()=>choosePart(Number(partSelect.value)));
 $('part-isolate').addEventListener('click',()=>{
@@ -187,11 +187,11 @@ function showStudyCard(item){
  const add=(txt,small=false)=>{const p=document.createElement('p');p.textContent=txt;if(small)p.className='study-note';studyCard.append(p)};
  const structures=(d.greekStructures||[]).filter(Boolean);
  if(structures.length)add('Τι βλέπεις: '+structures.join(', ')+'.');
- else add('Δεν υπάρχουν επαληθευμένες ονομασίες επιμέρους δομών στο μητρώο.');
+ else add('Δεν υπάρχουν επιβεβαιωμένες ετικέτες για τα επιμέρους τμήματα.');
  if(scope==='pathology')add('Παράδειγμα πάθησης ή κάκωσης από την πηγή — όχι πρότυπο φυσιολογικής ανατομίας.');
  if(scope==='research')add('Δεν έχει επαληθευτεί αντιστοίχιση με τη βασική ύλη ανατομίας.');
  const names={nih3d:'Ερευνητικό 3D',hra:'Άτλαντας οργάνων','z-anatomy':'Ερευνητικό μοντέλο',patients:'Συλλογή ασθενών',makehuman:'Μοντέλο ανθρώπου',quaternius:'Μοντέλο ανθρώπου','makehuman-rigged':'Μοντέλο ανθρώπου'};
- add('Προέλευση: '+(names[item.source]||item.source)+'. Η λεπτομέρεια καθορίζεται από το πρωτότυπο· δεν έχουν προστεθεί επαληθευμένες επισημάνσεις πάνω στο 3D.',true);
+ add('Προέλευση: '+(names[item.source]||item.source)+'. Εκπαιδευτική προβολή χωρίς κλινική επικύρωση.',true);
 }
 function showDetails(item){
  showStudyCard(item);
@@ -262,7 +262,7 @@ button.addEventListener('click',async()=>{
  if(catalogState==='failed'){await openLibrary();return}
  const item=assets[Number(select.value)];if(!item?.available||!item.path)return;
  const current=++loadVersion;
- if(item.bytes>quality.maxRecommendedBytes&&!confirm('Αυτό το 3D μοντέλο είναι '+(item.bytes/1048576).toFixed(1)+' MiB και μπορεί να επιβαρύνει τη συσκευή. Να φορτωθεί;'))return;
+ if(item.bytes>quality.maxRecommendedBytes&&!confirm('Η λήψη είναι περίπου '+Math.ceil(item.bytes/1000000)+' MB και μπορεί να επιβραδύνει τη συσκευή. Να συνεχίσεις;'))return;
  button.disabled=true;status('Φόρτωση '+item.label+'…');
  try{
   await init3D();

@@ -83,11 +83,16 @@ test('each news item leads back to an existing chapter and guidance has a public
   }
 });
 
-for (const [course, semester, count] of [['13','c',11],['17','d',13]]) {
+for (const [course, semester, count] of [
+  ['13','c',11], ['14','c',14], ['15','c',13], ['16','c',13],
+  ['17','d',13], ['18','d',13], ['19','d',13], ['20','d',13]
+]) {
   test('SAEK ' + course + ' has distinct examples and tasks mirrored in search', () => {
     const root = new URL('../../', import.meta.url);
     const page = readFileSync(new URL('pages/source/saek/saek-course-' + course + '.html', root), 'utf8');
     const index = JSON.parse(readFileSync(new URL('content/search/saek-semester-' + semester + '-index.json', root), 'utf8'));
+    assert.doesNotMatch(page, /το σημείο εφαρμογής είναι|Σενάριο κεφαλαίου:/);
+    assert.equal(page.split('class="specific-study-case"').length - 1, count);
     const samples = new Set(), tasks = new Set();
     for (let i=1; i<=count; i++) {
       const lesson = page.split('id="lesson-' + i + '"')[1].split('id="lesson-')[0];
@@ -97,7 +102,8 @@ for (const [course, semester, count] of [['13','c',11],['17','d',13]]) {
       assert.ok(entry.searchText.includes(example) && entry.searchText.includes(task), String(i));
       assert.equal(lesson.split('class="ls-check"').length-1, 6);
       samples.add(example);
-      tasks.add(task);
+      assert.ok(task.includes('Πρόκειται για εκπαιδευτική άσκηση'));
+      tasks.add(task.split('Τι να προσέξεις')[0].trim());
     }
     assert.equal(samples.size, count);
     assert.equal(tasks.size, count);

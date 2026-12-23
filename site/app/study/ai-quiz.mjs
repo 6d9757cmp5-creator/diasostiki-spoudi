@@ -3,7 +3,7 @@ const config=async()=>{
  if(!window.EkabAIConfig){const s=document.createElement('script');s.src='app/grading/ai-grading-config.js?v=27.1.82';document.head.append(s);await new Promise(resolve=>{s.onload=resolve;s.onerror=resolve});}
  return window.EkabAIConfig;
 };
-const jwt=async()=>{const {client}=await import('../account/appwrite-client.js');const {Account}=await import('../../vendor/appwrite-29.1.0/account.js');return (await new Account(client).createJWT()).jwt;};
+const jwt=async()=>{const {client}=await import('../../appwrite-client.js');const {Account}=await import('../../vendor/appwrite-29.1.0/account.js');return (await new Account(client).createJWT()).jwt;};
 let dialog;
 function close(){
  if (!dialog) return;

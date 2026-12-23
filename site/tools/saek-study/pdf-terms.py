@@ -1,5 +1,7 @@
 """Build the public study PDF word index with Python and pypdf. No personal files."""
 from pathlib import Path
+import hashlib
+import sys
 import json
 import re
 import unicodedata
@@ -31,7 +33,30 @@ def page_index(path):
     return pages
 
 
-if __name__ == "__main__":
+def handbook_index(path):
+    # Source: the ministry handbook linked from study-map.html. Never accept a personal PDF.
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    if digest != "75879d1e4bbd652ece45b5a40261553bdd5dc05fbec99b12fd19eb85849f17f5":
+        raise ValueError("Check pagination and edition before updating the index")
+    result = {}
+    for number, page in enumerate(PdfReader(path).pages, 1):
+        if not 7 <= number <= 199:
+            continue
+        lines = page.extract_text().splitlines()
+        body = "\n".join(line.strip() for line in lines if line.strip() and
+                         not line.strip().startswith(("ΕΚΠΑΙΔΕΥΤΙΚΟ ΕΓΧΕΙΡΙΔΙΟ", "ΔΙΑΣΤΩΣΤΗΣ/-ΤΡΙΑ", "ΔΙΑΣΩΣΤΗΣ/-ΤΡΙΑ")))
+        words = terms(body)
+        if words:
+            result[number] = " ".join(words)
+    return result
+
+
+if __name__ == "__main__" and len(sys.argv) == 3 and sys.argv[1] == "--handbook":
+    result = handbook_index(Path(sys.argv[2]))
+    output = ROOT / "library/handbook-terms.json"
+    output.write_bytes((json.dumps(result, ensure_ascii=False, indent=1) + "\n").encode())
+    print(len(result), "searchable handbook pages")
+elif __name__ == "__main__":
     result = [page_index(ROOT / book) for book in BOOKS]
     output = ROOT / "library/pdf-terms.json"
     output.write_bytes((json.dumps(result, ensure_ascii=False, indent=1) + "\n").encode())

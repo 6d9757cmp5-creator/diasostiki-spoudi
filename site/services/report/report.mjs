@@ -3,18 +3,20 @@ import { isExercisePoint } from './lab-points.mjs';
 import { isSupplementary } from './supplementary-points.mjs';
 /* Structured report; detailed descriptions are sent separately through support. */
 const WORKER=()=>(window.EkabAIConfig?.workerUrl||'https://ekab-spoudi-answer-grader.6d9757cmp5.workers.dev/').replace(/\/$/,'')+'/report';
-/** POST to the worker's /report; kind 'feedback' is the weekly question. Throws with the worker's message. */
+/** POST to the worker's /report; kind 'feedback' is the weekly question. Only show messages defined here. */
 export async function postReport(body){
  const controller=new AbortController();
  const timeout=setTimeout(()=>controller.abort(),15000);
  let response,data;
  try{
   response=await fetch(WORKER(),{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify(body),signal:controller.signal});
-  data=await response.json();
+  if(response.ok)data=await response.json();
  }catch{
-  throw new Error('Δεν επιβεβαιώθηκε η αποστολή. Η αναφορά μπορεί να έχει φτάσει.');
+  throw new Error('Δεν επιβεβαιώθηκε η αποστολή. Το μήνυμά σου μπορεί να έχει φτάσει.');
  }finally{clearTimeout(timeout)}
- if(!response.ok)throw new Error(data?.error||'Δεν στάλθηκε. Δοκίμασε ξανά σε λίγο.');
+ if(response.status===429)throw new Error('Συμπληρώθηκε το ημερήσιο όριο. Δοκίμασε αύριο.');
+ if(response.status===400)throw new Error('Έλεγξε την επιλογή σου. Αν το πρόβλημα συνεχίζεται, ανανέωσε τη σελίδα.');
+ if(!response.ok)throw new Error('Δεν στάλθηκε. Δοκίμασε ξανά σε λίγο.');
  if(data?.ok!==true)throw new Error('Δεν επιβεβαιώθηκε η αποστολή.');
  if (body.kind !== 'feedback') {
   // A slow or offline receipt module must never delay submission confirmation.

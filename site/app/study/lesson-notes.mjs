@@ -9,6 +9,41 @@ import { readNotes, writeNotes } from '../../services/notes/notes-store.js';
 // The visible prefix keeps highlights searchable in the existing personal notes list and backups.
 const MARK = 'Επισήμανση · ';
 const clean = (t) => String(t || '').replace(/\s+/g, ' ').trim();
+// Keep the occurrence and its short surrounding text in the two existing searchable fields.
+const PHRASE = 'Επισήμανση φράσης · ';
+function offsets(paragraph, quote) {
+  const starts = [];
+  if (quote) {
+    for (let from = paragraph.indexOf(quote); from >= 0; from = paragraph.indexOf(quote, from + 1)) starts.push(from);
+  }
+  return starts;
+}
+export function phraseOf(note, paragraph) {
+  if (!note?.title.startsWith(PHRASE)) return null;
+  const count = /^(\d+) από (\d+) · /.exec(note.title.slice(PHRASE.length));
+  const quote = count ? note.context.split('【')[1]?.split('】')[0] : note.context;
+  if (!quote) return null;
+  const starts = offsets(paragraph, quote);
+  if (starts.length !== (count ? Number(count[2]) : 1)) return null;
+  const index = count ? Number(count[1]) - 1 : 0;
+  if (starts[index] === undefined) return null;
+  const match = {start: starts[index], quote};
+  if (count && phraseContext(match, paragraph) !== note.context) return null;
+  return match;
+}
+export function phraseContext({start, quote}, paragraph) {
+  if (offsets(paragraph, quote).length === 1) return quote;
+  const end = start + quote.length;
+  const before = Array.from(paragraph.slice(0, start)).slice(-8).join('').replaceAll('【', '(');
+  const after = Array.from(paragraph.slice(end)).slice(0, 8).join('');
+  return before + '【' + quote + '】' + after;
+}
+export function phraseTitle(phrase, paragraph) {
+  const starts = offsets(paragraph, phrase.quote);
+  const index = starts.indexOf(phrase.start);
+  if (index < 0) throw Error('changed selection');
+  return PHRASE + (starts.length > 1 ? `${index + 1} από ${starts.length} · ` : '');
+}
 async function noteId(course, lesson, para) {
   const bytes = new TextEncoder().encode(`paragraph|${course}|${lesson}|${para}`);
   const hash = await crypto.subtle.digest('SHA-256', bytes);
@@ -25,7 +60,8 @@ function ensureSheet() {
     <div class="ws-head"><h2 id="lsNoteT">Η σημείωσή μου</h2></div>
     <label class="b-report-label" for="lsNoteText">Τι θέλεις να θυμάσαι εδώ;</label>
     <textarea id="lsNoteText" maxlength="8000" rows="4"></textarea>
-    <label class="ls-mark-choice"><input type="checkbox" id="lsMark"> Επισήμανση παραγράφου</label>
+    <label class="ls-mark-choice"><input type="checkbox" id="lsMark"> <span data-kind>Επισήμανση παραγράφου</span></label>
+    <small data-quote hidden></small>
     <small>Μπορείς να αποθηκεύσεις μόνο την επισήμανση. Θα τη βρεις στην ενότητα «Τα δικά μου» μαζί με τις σημειώσεις.</small>
     <p class="b-report-where" data-where></p>
     <p class="b-report-msg" data-msg role="status" aria-live="polite"></p>
@@ -39,6 +75,8 @@ function ensureSheet() {
 /** Opens the note sheet for one paragraph. `info` = {course, lesson, para, chapter, snippet, onChange}. */
 export async function openNote(info) {
   const d = ensureSheet();
+  const exam = info.course === 'eoppep';
+  const locationLabel = exam ? info.chapter : `${info.chapter} · παράγραφος ${info.para}`;
   const id = await noteId(info.course, info.lesson, info.para);
   const notes = read();
   const msg = d.querySelector('[data-msg]'), text = d.querySelector('#lsNoteText');
@@ -51,12 +89,34 @@ export async function openNote(info) {
   text.value = mine?.body || '';
   mark.checked = !!mine?.title.startsWith(MARK);
   del.hidden = !mine;
-  d.querySelector('[data-where]').textContent = `${info.chapter} · παράγραφος ${info.para}`;
+  d.querySelector('[data-where]').textContent = locationLabel;
   msg.textContent = '';
-  const changed = mine && mine.context !== context;
-  mark.checked = info.highlight === true || (mark.checked && !changed);
-  if (changed) msg.textContent = 'Η παράγραφος άλλαξε. Αν αποθηκεύσεις, η σημείωση θα συνδεθεί με το σημερινό κείμενο.';
+  const previous = phraseOf(mine, info.snippet);
+  const tooLong = info.selection?.quote?.length > 180;
+  const repeated = info.selection?.quote && offsets(info.snippet, info.selection.quote).length > 1;
+  const ambiguous = repeated && (/[【】]/.test(info.selection.quote) || phraseContext(info.selection, info.snippet).length > 180);
+  const invalid = tooLong || info.selection?.outside || ambiguous;
+  let phrase = previous;
+  if (info.whole) phrase = null;
+  else if (info.selection?.quote && !invalid) phrase = info.selection;
+  const changed = mine && (mine.title.startsWith(PHRASE) ? !previous : mine.context !== context);
+  const preview = d.querySelector('[data-quote]');
+  preview.hidden = !phrase && !changed;
+  preview.textContent = phrase ? '«' + phrase.quote + '»' : '';
+  if (!phrase && changed) preview.textContent = 'Προηγούμενο απόσπασμα «' + mine.context + '»';
+  d.querySelector('[data-kind]').textContent = phrase ? 'Επισήμανση φράσης' : 'Επισήμανση παραγράφου';
+  if (exam && !phrase) d.querySelector('[data-kind]').textContent = 'Επισήμανση κειμένου';
+  mark.checked = !!info.whole || !!phrase || (mark.checked && !changed);
+  if (invalid) {
+    msg.textContent = tooLong ? 'Επίλεξε έως 180 χαρακτήρες στην ίδια παράγραφο.' : 'Επίλεξε κείμενο μέσα σε μία παράγραφο.';
+    if (ambiguous) msg.textContent = 'Η φράση επαναλαμβάνεται. Διάλεξε ένα διακριτό απόσπασμα έως 180 χαρακτήρες.';
+  } else if (changed) {
+    msg.textContent = 'Το κείμενο άλλαξε. Για να αλλάξεις την επισήμανση, επίλεξε νέο κείμενο ή ολόκληρη την παράγραφο.';
+  } else if ((info.selection?.quote && (mine?.title.startsWith(MARK) || previous)) || (info.whole && previous)) {
+    msg.textContent = 'Η νέα επιλογή θα αντικαταστήσει την προηγούμενη επισήμανση.';
+  }
   for (const control of [mark, text, form.querySelector('[type=submit]')]) control.disabled = !notes;
+  form.querySelector('[type=submit]').disabled = !notes || !!invalid;
   if (!notes) {
     msg.textContent = 'Οι σημειώσεις δεν είναι διαθέσιμες σε αυτή τη συσκευή.';
     form.onsubmit = e => e.preventDefault();
@@ -72,21 +132,30 @@ export async function openNote(info) {
         return;
       }
       if (remove) delete all[id];
-      else all[id] = {
-        title: `${mark.checked ? MARK : ''}${info.chapter} · παράγραφος ${info.para}`.slice(0, 140),
-        body: text.value.trim(), section: 'saek', context,
-        href: `saek-course-${info.course}.html#lesson-${info.lesson}`, updatedAt: Date.now()
-      };
+      else {
+        const prefix = phrase ? phraseTitle(phrase, info.snippet) : MARK;
+        all[id] = {
+          title: ((mark.checked ? prefix : '') + locationLabel).slice(0, 140),
+          body: text.value.trim(), section: exam ? 'eoppep' : 'saek',
+          context: mark.checked && phrase ? phraseContext(phrase, info.snippet) : context,
+          href: exam ? 'theory.html?question=' + info.lesson : `saek-course-${info.course}.html#lesson-${info.lesson}`, updatedAt: Date.now()
+        };
+      }
       writeNotes(all);
       window.dispatchEvent(new Event('ekab:progress-changed'));
-      info.onChange?.(!remove, !remove && mark.checked);
+      info.onChange?.(!remove, !remove && mark.checked, !remove && mark.checked ? phrase : null);
       d.close();
     } catch { msg.textContent = 'Η αλλαγή δεν αποθηκεύτηκε. Δοκίμασε ξανά.'; }
   }
   form.onsubmit = (e) => {
     e.preventDefault();
+    if (invalid) return;
+    if (changed && !mark.checked && (mine.title.startsWith(MARK) || mine.title.startsWith(PHRASE))) {
+      msg.textContent = 'Η παλιά επισήμανση διατηρήθηκε. Επίλεξε νέα επισήμανση ή πάτησε «Διαγραφή».';
+      return;
+    }
     if (!text.value.trim() && !mark.checked) {
-      if (mine?.title.startsWith(MARK) && !mine.body) save(true);
+      if ((mine?.title.startsWith(MARK) || mine?.title.startsWith(PHRASE)) && !mine.body) save(true);
       else msg.textContent = 'Γράψε μια σημείωση ή επίλεξε επισήμανση.';
       return;
     }
@@ -101,7 +170,11 @@ export async function notedParagraphs(course, lesson, snippets) {
   if (!notes) return out;
   for (const [i, snippet] of snippets.entries()) {
     const note = notes[await noteId(course, lesson, i + 1)];
-    if (note) out.set(i + 1, note.title.startsWith(MARK) && note.context === clean(snippet).slice(0, 180));
+    if (note) {
+      const phrase = phraseOf(note, snippet);
+      const marked = !!phrase || (note.title.startsWith(MARK) && note.context === clean(snippet).slice(0, 180));
+      out.set(i + 1, {marked, phrase});
+    }
   }
   return out;
 }

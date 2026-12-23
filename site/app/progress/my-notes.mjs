@@ -25,7 +25,8 @@ if (host) {
   let notes = {};
   try { notes = readNotes(); } catch { notes = {}; }
   const rows = Object.values(notes).filter((n) => n.section === 'saek' && n.href).sort((a, b) => b.updatedAt - a.updatedAt);
-  const exam = examNotes();
+  const exam = Object.values(notes).filter(n => n.section === 'eoppep' && n.href).sort((a, b) => b.updatedAt - a.updatedAt);
+  exam.push(...examNotes());
   const list = host.querySelector('[data-notes-list]');
   host.hidden = false;
   if (!rows.length && !exam.length) {

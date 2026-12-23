@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { QUESTIONS } from '../../tools/vital-signs/core.mjs';
 import { TOPICS } from '../../tools/handover-lab/core.mjs';
 import { ITEMS } from '../../tools/ecg-lab/core/ecg-practice.mjs';
-import { labPoints } from './lab-points.mjs';
+import { labPoints, casePoint, casePoints } from './lab-points.mjs';
 import { projectReport } from './report-fields.mjs';
 
 const read = path => readFileSync(new URL('../../tools/' + path, import.meta.url), 'utf8');
@@ -37,4 +37,20 @@ test('the public lab registry exactly covers the exercise banks and binds each c
   }
   assert.equal(known.size, 80);
   assert.deepEqual(seen, known);
+});
+
+test('the public case reports the decision point without the path or outcome', () => {
+  const item = JSON.parse(read('../content/cases/cases.json')).cases[0];
+  const known = new Set(casePoints());
+  assert.equal(known.size, 6);
+  assert.deepEqual(new Set(Object.keys(item.nodes).map(step => casePoint(item.id,step))), known);
+  assert.equal(casePoint('other',item.start), undefined);
+  assert.equal(casePoint(item.id,'safe'), undefined);
+  for (const question of known) {
+    const data = { page:'cases.html', category:'answer', question };
+    assert.ok(projectReport(data,known)?.body.includes(question));
+    assert.equal(projectReport({...data,page:'practice.html'},known), null);
+    assert.equal(projectReport({...data,path:[1]},known), null);
+    assert.equal(projectReport({...data,outcome:'safe'},known), null);
+  }
 });

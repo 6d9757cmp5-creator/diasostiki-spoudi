@@ -84,3 +84,21 @@ test('a failed replacement keeps the previous complete worker active',async()=>{
   await assert.rejects(f.install(),/incomplete/);
   assert.ok(await old.match('./__offline_complete__'));
 });
+test('full download includes practical labs, their media, sources, assessment and progress',async()=>{
+  const f=fixture();
+  assert.equal((await f.download()).type,'done');
+  const paths=new Set([...f.calls.keys()].map(x=>new URL(x).pathname));
+  const requireFile=path=>assert.ok(paths.has('/course/'+path),path);
+  for(const name of ['vitals','handover','equipment','airway','auscultation','library','media-credits']){
+    requireFile('mentor-'+name+'.html');
+  }
+  for(const name of ['airway','auscultation','equipment'])requireFile('tools/skills-lab/labs/'+name+'.json');
+  for(const path of ['tools/vital-signs/core.mjs','tools/skills-lab/sound.mjs','tools/handover-lab/cases.json',
+    'tools/skills-lab/media/auscultation/heart-1.wav','tools/skills-lab/media/airway/bvm.webp',
+    'mentor/app/library.js','mentor/library/source-index.json','placement.html','services/learning-model/sections.mjs']){
+    requireFile(path);
+  }
+  for(const name of ['oauth-callback','telegram-callback','contact-verification']){
+    assert.ok(!paths.has('/course/'+name+'.html'));
+  }
+});

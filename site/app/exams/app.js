@@ -171,10 +171,32 @@ function sourceModal(q){
 }
 function showHome(){if(pool[index]&&$('#draft'))st(pool[index]).draft=$('#draft').value;save();if(new URLSearchParams(location.search).get('section')==='practice'||new URLSearchParams(location.search).get('mode')==='exam'){showExam();return;}$('#homeView').classList.remove('hidden');$('#examView').classList.add('hidden');updateMetrics();window.scrollTo({top:0,behavior:'smooth'})}
 function showExam(){offerSession();lockedThisRun.clear();gradedFeedback.clear();$('#homeView').classList.add('hidden');$('#examView').classList.remove('hidden');$('#setup').classList.remove('hidden');$('#study').classList.add('hidden');updateMatches();window.scrollTo({top:0,behavior:'smooth'})}
+function offerTopicChange(container){
+ if(new URLSearchParams(location.search).get('quick')!=='1')return;
+ const button=$('#quickTopic')||document.createElement('button');
+ button.id='quickTopic';button.type='button';button.className='btn secondary';
+ button.textContent='Αλλαγή θέματος';
+ button.onclick=()=>{
+  if(gradingPending)return;
+  offerSession();
+  $('#study').classList.add('hidden');
+  $('#setup').classList.remove('hidden');
+  $('#topic').focus({preventScroll:true});
+  $('#setup').scrollIntoView({block:'start'});
+ };
+ container.prepend(button);
+}
 function present(){
  if(!pool.length){$('#study').classList.add('hidden');$('#setup').classList.remove('hidden');return}
  const q=pool[index];
- if(q.supplementary){window.EkabAdditionalQuestion(q,index+1,pool.length,advance);return;}
+ if(q.supplementary){
+  rememberSession();
+  window.EkabAdditionalQuestion(q,index+1,pool.length,advance);
+  offerTopicChange($('#supplementaryPanel'));
+  $('#study').scrollIntoView({block:'start'});
+  return;
+ }
+ offerTopicChange($('#study'));
  delete $('#study').dataset.supplementary;const extraPanel=$('#supplementaryPanel');if(extraPanel)extraPanel.hidden=true;
  const s=st(q);s.seen=(s.seen||0)+1;save();updateMetrics();shownAnswer=false;
  $('#eoppepAIResult').hidden=true;$('#eoppepGradeAI').disabled=false;$('#eoppepGradeAI').hidden=false;$('#showAnswer').hidden=false;$('#showAnswer').disabled=false;$('#eoppepGradeAI').textContent='Υποβολή αξιολόγησης';
@@ -518,6 +540,11 @@ async function init(){state=saved();try{const response=await fetch(BANK_URL);if(
   const group=['A','B'].includes(route.get('group'))?route.get('group'):'all';
   if(route.get('mode')==='exam'){
    showExam();$('#group').value=group;updateMatches();
+   if(route.get('section')==='practice'&&route.get('quick')==='1'){
+    const active=savedSession();
+    if(active)resumeSession(active);
+    else $('#begin').click();
+   }
   }else if(route.get('view')==='catalog'){
    $('#catalogGroupFilter').value=group;
    const button=$('#allQuestionsToggle');

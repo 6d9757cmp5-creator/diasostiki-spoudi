@@ -45,12 +45,14 @@ test('transport and emergency department links use the matching tools',()=>{
 
 test('new lesson links match actual reading passages and cover five labs, pharmacology, emergency topics and the existing case',()=>{
  const tools=new Set();
- for(const [key,[link]] of Object.entries(SAEK_LABS)){
+ for(const [key,links] of Object.entries(SAEK_LABS)){
   const [page,id]=key.split('#');
-  tools.add(link.href.split(/[?#]/)[0]);
   const section=sources.get(page).split('id="'+id+'"')[1].split('id="lesson-')[0];
   const paragraphs=Array.from(section.matchAll(/<p[^>]*reader-paragraph[^>]*>(.*?)<\/p>/gs),m=>m[1].replace(/<[^>]+>/g,' '));
-  assert.ok(paragraphs.some(text=>link.topic.test(text)),key);
+  for(const link of links){
+   tools.add(link.href.split(/[?#]/)[0]);
+   assert.ok(paragraphs.some(text=>link.topic.test(text)),key+' → '+link.href);
+  }
  }
  assert.deepEqual([...tools].sort(),['algorithms.html','cases.html','farmaka.html','mentor-airway.html','mentor-auscultation.html','mentor-equipment.html','mentor-handover.html','mentor-vitals.html','protocols.html']);
 });

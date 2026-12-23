@@ -1,4 +1,4 @@
-import {hubVisit,restoreRow} from './hub-visit.mjs';
+import {hubVisit,restoreRow} from './hub-visit.mjs?v=2';
 import {protectAttemptView} from '../study/standard-attempt.mjs';
 /**
  * One searchable list with kind chips, used by «Βιβλιοθήκη» (R4-08) and «Επείγοντα» (R4-09).
@@ -90,6 +90,7 @@ export function mountHub(root, { label, placeholder, kinds, items, loadDetails, 
     finally { loading=false; paint(shown); }
   }
   const visit=hubVisit(kinds);
+  const searchBottom=()=>input.parentElement.getBoundingClientRect().bottom+6;
   const controller=new AbortController();
   const stop=()=>controller.abort();
   let selected=null;
@@ -103,13 +104,21 @@ export function mountHub(root, { label, placeholder, kinds, items, loadDetails, 
   }
   protectAttemptView(reset);
   function remember(){
-    const anchor=selected?.isConnected?selected:[...list.children].find(a=>a.getBoundingClientRect().bottom>70);
+    const edge=searchBottom();
+    const anchor=selected?.isConnected?selected:[...list.children].find(a=>a.getBoundingClientRect().bottom>edge);
     visit.save({query:input.value,kind,limit:shown,y:scrollY,href:anchor?.href||'',top:anchor?.getBoundingClientRect().top||0});
   }
   list.addEventListener('click',e=>{selected=e.target.closest('a')});
   addEventListener('pagehide',()=>{remember();stop()});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)remember()});
-  input.addEventListener('input',()=>{stop();void refresh()});
+  input.addEventListener('input',()=>{
+    stop();
+    selected=null;
+    const edge=searchBottom();
+    const first=count.getBoundingClientRect().top;
+    if(first<edge)scrollBy({top:first-edge,behavior:'instant'});
+    void refresh();
+  });
   if(visit.saved){
     const {saved,back}=visit;
     for(const type of ['pointerdown','wheel','touchstart','keydown']){
@@ -118,6 +127,6 @@ export function mountHub(root, { label, placeholder, kinds, items, loadDetails, 
     input.value=saved.query;
     kind=saved.kind;
     for(const x of chips.children)x.setAttribute('aria-pressed',String(x.dataset.kind===kind));
-    void refresh(saved.limit).then(()=>restoreRow(list,saved,back,controller.signal));
+    void refresh(saved.limit).then(()=>restoreRow(list,saved,back,controller.signal,searchBottom));
   }else paint();
 }

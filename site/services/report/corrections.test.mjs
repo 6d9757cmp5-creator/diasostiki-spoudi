@@ -69,3 +69,17 @@ test('a later correction belongs only to the same practical scenario', t => {
   fixes.set(question,{revision:1,text:'Same'});
   assert.equal(nextCorrection(fixes)?.point,question);
 });
+
+test('a lab correction belongs only to its own page and exercise', t => {
+  const data = storage(t);
+  const question = 'L-breath-structure';
+  const payload = {category:'answer',page:'/diasostiki-spoudi/mentor-handover.html', question};
+  const fixes = new Map();
+  rememberPoint({...payload,page:'index.html'}, fixes);
+  assert.equal(data.size, 0);
+  rememberPoint(payload, fixes);
+  fixes.set('L-fall-structure',{revision:1,text:'A'});
+  assert.equal(nextCorrection(fixes), undefined);
+  fixes.set(question,{revision:1,text:'B'});
+  assert.equal(nextCorrection(fixes).point, question);
+});

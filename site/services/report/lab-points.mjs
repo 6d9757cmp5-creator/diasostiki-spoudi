@@ -1,0 +1,15 @@
+// Public exercise identifiers only. Never infer the exercise from a URL or student input.
+const routes = new Map();
+function register(page, names) {
+  for (const name of names.split(' ')) routes.set('L-' + name, page + '.html');
+}
+register('mentor-airway', 'anatomy-label air-path child-adult a-or-b assessment-traps choking-order bvm-parts bvm-practice o2-devices o2-concentration o2-safety adjunct-id adjunct-rules suction-order');
+register('mentor-auscultation', 'lung-listen lung-terms heart-count-1 heart-count-2 heart-extra heart-terms heart-sites lung-sites technique assessable noise-causes limits');
+register('mentor-equipment', 'device-id cylinder-colours device-rules stretcher-id before-moving moving-rules shift-findings shift-rules ppe-don ppe-doff hygiene-rules fault-order fault-rules');
+register('mentor-handover', 'fall-capture fall-dispatch fall-prealert fall-structure fall-record fall-transfer breath-capture breath-dispatch breath-prealert breath-structure breath-record breath-transfer');
+register('mentor-vitals', 'bp-cuff bp-position spo2-artefact spo2-data temp-method temp-unit avpu-a avpu-v trend-time trend-artefact pulse-calc resp-calc');
+register('mentor-ecg', 'strip-1 strip-2 strip-3 strip-4 strip-5');
+register('farmaka', 'ph-01 ph-02 ph-03 ph-04 ph-05 ph-06 ph-07 ph-08 ph-09 ph-10 ph-11 ph-12');
+
+export const labPoints = () => [...routes.keys()];
+export const isLabPoint = (id, page) => routes.has(id) && routes.get(id) === page;

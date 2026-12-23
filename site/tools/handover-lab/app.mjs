@@ -1,3 +1,4 @@
+import {labButton} from '../../services/report/lab-button.mjs';
 /**
  * Εργαστήριο Επικοινωνίας & Παράδοσης: διεπαφή. Όλη η αξιολόγηση γίνεται στο core.mjs.
  * Δεν αποθηκεύει τίποτα· η πρόοδος της συνεδρίας μηδενίζεται με «Νέα εξάσκηση».
@@ -171,6 +172,7 @@ function render(){
  document.getElementById('hl-index').textContent=`${i+1} / ${TOPICS.length}`;
  document.getElementById('hl-goal').textContent=topic.goal;
  const box=document.getElementById('hl-exercise');box.replaceChildren();RENDER[topic.id](c,box);
+ labButton(document.getElementById('hl-goal'),c.id+'-'+topic.id,topic.title+' · '+c.title);
  const list=document.getElementById('hl-source-list');list.replaceChildren();
  // Handbook pages (original.pdf) stay in the data as sources but are not shown to students.
  for(const s of topicSources(topic.id).filter(s=>!/^original\.pdf/.test(s.href||''))){const li=$('li');const a=$('a','',s.label);a.href=s.href;li.append(a);list.append(li);}

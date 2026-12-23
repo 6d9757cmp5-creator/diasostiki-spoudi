@@ -95,7 +95,8 @@ test('full download includes practical labs, their media, sources, assessment an
   for(const name of ['airway','auscultation','equipment'])requireFile('tools/skills-lab/labs/'+name+'.json');
   for(const path of ['tools/vital-signs/core.mjs','tools/skills-lab/sound.mjs','tools/handover-lab/cases.json',
     'tools/skills-lab/media/auscultation/heart-1.wav','tools/skills-lab/media/airway/bvm.webp',
-    'mentor/app/library.js','mentor/library/source-index.json','placement.html','services/learning-model/sections.mjs']){
+    'mentor/app/library.js','mentor/library/source-index.json','placement.html','services/learning-model/sections.mjs',
+    'services/monetization/monetization.mjs','app/ui/install-controls.js']){
     requireFile(path);
   }
   for(const name of ['oauth-callback','telegram-callback','contact-verification']){

@@ -82,8 +82,15 @@ export function gradeLabel(value) {
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const NAMES = { courses: 'Έλεγχοι μαθημάτων', levels: 'Εξετάσεις επιπέδων', final: 'Τελική γραπτή' };
 
-export async function mountFinalGrade(root, dataUrl) {
-  const data = await fetch(dataUrl).then((r) => r.json());
+let standardData;
+export function loadStandard(){
+  standardData ??= fetch('global-standard/global-standard.json', {signal:globalThis.AbortSignal?.timeout?.(10000)})
+    .then(r=>r.json()).catch(err=>{ standardData=undefined; throw err; });
+  return standardData;
+}
+
+export async function mountFinalGrade(root) {
+  const data = await loadStandard();
   const update = () => renderFinalGrade(root, data);
   update();
   window.addEventListener('storage', e => {
@@ -93,12 +100,28 @@ export async function mountFinalGrade(root, dataUrl) {
   window.addEventListener('pageshow', e => { if (e.persisted) update(); });
 }
 
-function renderFinalGrade(root, data) {
-  let scores = {}; try { scores = JSON.parse(localStorage.getItem('ekab.gs.scores.v1')) || {}; } catch { /* none */ }
+function readStandard(data,storage) {
+  let scores = {}; try { scores = JSON.parse(storage.getItem('ekab.gs.scores.v1')) || {}; } catch { /* none */ }
   const r = computeResult(data, scores);
   let log, unlocked;
-  try { unlocked=Number(localStorage.getItem('ekab.gs.unlocked')); log=JSON.parse(localStorage.getItem('ekab.gs.answers.v1')); } catch { /* No readable history. */ }
+  try { unlocked=Number(storage.getItem('ekab.gs.unlocked')); log=JSON.parse(storage.getItem('ekab.gs.answers.v1')); } catch { /* No readable history. */ }
   const missing=unscoredPasses(data,scores,log,unlocked);
+  return {r,missing};
+}
+
+// Use the same best scores, completion rules and rounding for the screen and print.
+export function standardRecord(data,storage){
+  const {r,missing}=readStandard(data,storage);
+  const rows=Object.entries(r.parts).map(([key,part])=>[
+    NAMES[key]+' · '+WEIGHTS[key]+'%', part.have+' από '+part.of,
+    part.pct==null?'—':gradeLabel(part.pct)
+  ]);
+  const result=r.total==null ? (r.complete?'Δεν καλύφθηκε η βάση σε κάθε μέρος.':'Εκκρεμούν βαθμοί.') : 'Τελικό αποτέλεσμα '+r.total+'%';
+  return {rows, result, missing:missing.length};
+}
+
+function renderFinalGrade(root, data) {
+  const {r,missing}=readStandard(data,localStorage);
   root.replaceChildren(el('h3', 'b-you-sub', 'Τελικό αποτέλεσμα · Διεθνές πρότυπο'));
   const list = el('ul', 'fg-parts');
   for (const k of Object.keys(WEIGHTS)) {

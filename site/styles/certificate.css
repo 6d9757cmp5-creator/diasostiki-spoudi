@@ -37,6 +37,9 @@
   display:block!important;box-sizing:border-box!important;width:100%!important;max-width:none!important;
   min-height:0!important;height:auto!important;margin:0!important;padding:0!important;border:none!important
  }
+ html body[data-printing] #main.b-main{position:fixed!important;inset:0!important;height:209mm!important}
+ html:has(body[data-printing])::before,html:has(body[data-printing])::after,
+ body[data-printing]::before,body[data-printing]::after{display:none!important}
  body[data-printing] .ct-cert{margin:0 auto!important;width:296mm!important;height:208mm!important;gap:2.5mm;padding:12mm}
  body[data-printing] .ct-date{margin-top:0;font-size:13pt}
  body[data-printing] .ct-cert-sub{font-size:13pt}

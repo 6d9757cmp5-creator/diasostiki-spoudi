@@ -196,6 +196,20 @@ function issueButton(section, startPrint) {
   login.type = 'button';
   login.hidden = true;
   login.dataset.accountOpen = '';
+  login.addEventListener('click',async event => {
+    if (document.getElementById('accountDialog')) return;
+    event.stopPropagation();
+    login.disabled = true;
+    try {
+      const account = await import('../../account-ui.js?app=reset-all-27.1.325');
+      account.initAccountUI();
+      if (!document.getElementById('accountDialog')) throw new Error('dialog');
+      login.disabled = false;
+      if (login.isConnected) login.click();
+    } catch {
+      status.textContent = 'Δεν άνοιξε η σύνδεση. Ανανέωσε τη σελίδα και δοκίμασε ξανά.';
+    } finally { login.disabled = false; }
+  });
   btn.addEventListener('click',async () => {
     btn.disabled = true;
     login.hidden = true;

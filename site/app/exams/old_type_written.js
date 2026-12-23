@@ -76,7 +76,7 @@ $('#ai-grade').addEventListener('click',async()=>{
  }catch(e){
   if(epoch!==attemptEpoch)return;
   resultBox.className='ai-grading-result ai-grading-unavailable';
-  resultBox.textContent=e.message||'Η αξιολόγηση δεν ολοκληρώθηκε. Μπορείς να κάνεις αυτοαξιολόγηση.';
+  resultBox.textContent=e?.userMessage||'Η αξιολόγηση δεν ολοκληρώθηκε. Μπορείς να κάνεις αυτοαξιολόγηση.';
  }finally{
   aiBusy=false;
   if(epoch===attemptEpoch){$('#myanswer').disabled=false;$('#reveal').disabled=!$('#solution').hidden;$('#ai-grade').disabled=!$('#solution').hidden;}
@@ -88,4 +88,4 @@ fetch('old_type_written.json').then(r=>{if(!r.ok)throw Error('HTTP '+r.status);r
   const o=document.createElement('option');o.textContent=c;o.value=c;$('#category').append(o);
  }
  next();
-}).catch(()=>{$('#question').textContent='Δεν φορτώθηκαν τα θέματα. Άνοιξε την εφαρμογή από τον δημοσιευμένο HTTPS σύνδεσμο.';});
+}).catch(()=>{$('#question').textContent='Δεν φορτώθηκαν τα θέματα. Έλεγξε τη σύνδεσή σου και άνοιξε ξανά τη σελίδα.';});

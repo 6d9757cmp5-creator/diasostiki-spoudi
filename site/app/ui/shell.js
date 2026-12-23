@@ -762,7 +762,7 @@ async function drainAIQueue(){
  const lock=Number(localStorage.getItem('ekab.ai.drain.lock')||0);if(Date.now()-lock<60000)return;
  try{localStorage.setItem('ekab.ai.drain.lock',String(Date.now()))}catch{}
  const load=src=>new Promise((ok,no)=>{const n=document.createElement('script');n.src=at(src);n.onload=ok;n.onerror=no;document.head.append(n)});
- try{if(!window.EkabAIConfig)await load('app/grading/ai-grading-config.js?v=27.1.82');if(!window.EkabAIGrade)await load('ai-grading-client.js?v=20261208-2')}catch{return}
+ try{if(!window.EkabAIConfig)await load('app/grading/ai-grading-config.js?v=27.1.82');if(!window.EkabAIGrade)await load('ai-grading-client.js?v=grade-498')}catch{return}
  const ai=window.EkabAIGrade;if(!ai?.evaluateBatch)return;
  let done={};try{done=JSON.parse(localStorage.getItem('ekab.ai.done.v1')||'{}')||{}}catch{}
  for(const job of ai.queue.all()){

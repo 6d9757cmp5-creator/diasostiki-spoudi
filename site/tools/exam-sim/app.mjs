@@ -1,4 +1,4 @@
-import { chapterReview, scheduleReviews } from './review.mjs';
+import { chapterReview, reviewDestination, scheduleReviews } from './review.mjs';
 import { storeAttempt, saveProgress } from './history.mjs?v=4';
 /* Exam simulation page (exam-sim.html?type=eoppep|saek). Real exam format: all topics at once,
    move freely between them, change answers until «Παράδοση» or until time runs out.
@@ -155,7 +155,7 @@ function result(){
   ${r?.ok?`<div class="sim-ai" data-ai="${i}"></div>`:''}
   <details class="sim-ref"><summary>Σωστή απάντηση</summary><p>${esc(t.answer)}</p></details></li>`}).join('')}</ol>`;
  root.querySelectorAll('.sim-review > li').forEach((li,i)=>{
-  const topic=s.topics[i],review=chapterReview(topic);
+  const topic=s.topics[i],review=reviewDestination(topic);
   if(review){
    const link=document.createElement('a');
    link.className='sim-link sim-study';

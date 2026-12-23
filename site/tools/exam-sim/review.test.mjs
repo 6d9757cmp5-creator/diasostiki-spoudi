@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {chapterReview,scheduleReviews} from './review.mjs';
+import {chapterReview,reviewDestination,scheduleReviews} from './review.mjs';
 import {pickFive,HISTORY_KEY} from '../../services/study-plan/pentalepto.mjs?v=3';
 
 const bank=JSON.parse(readFileSync(new URL('../../content/saek/exam-bank.json',import.meta.url),'utf8')).items;
@@ -34,4 +34,15 @@ test('unreadable history is never overwritten',()=>{
   scheduleReviews(exam,{[ids[0]]:{ok:true,verdict:'partial'}},{getItem:()=>data,setItem(){writes++}},350);
   assert.equal(writes,0);
  }
+});
+
+test('all EOPPEP questions lead to the reader without starting another exam',()=>{
+ const questions=JSON.parse(readFileSync(new URL('../../official_questions.json',import.meta.url),'utf8'));
+ assert.equal(questions.length,314);
+ for(const q of questions){
+  const link=reviewDestination({section:'eoppep',id:q.id});
+  assert.equal(link.href,'theory.html?section=study&question='+q.id);
+ }
+ for(const id of ['EOP-A-000','EOP-A-106','EOP-B-210','EOP-A-001&mode=exam'])
+  assert.equal(reviewDestination({section:'eoppep',id}),null);
 });

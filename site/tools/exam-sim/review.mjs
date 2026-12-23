@@ -10,6 +10,16 @@ export function chapterReview(topic){
   return {href:page+'?review=answer#lesson-'+chapter,label:'Μάθημα '+Number(course)+' · Κεφάλαιο '+chapter+' · Ενδεικτική απάντηση'};
 }
 
+export function reviewDestination(topic){
+  if(topic?.section!=='eoppep')return chapterReview(topic);
+  const match=/^EOP-([AB])-(\d{3})$/.exec(topic.id);
+  if(!match)return null;
+  const number=Number(match[2]);
+  if(!number||number>(match[1]==='A'?105:209))return null;
+  const group=match[1]==='A'?'Α':'Β';
+  return {href:'theory.html?section=study&question='+topic.id,label:'Ομάδα '+group+' · Ερώτηση '+number+' · Μελέτη και πηγές'};
+}
+
 // Only newly assessed mistakes enter the review queue. Never replay a grade on reload.
 export function scheduleReviews(exam,results,storage,now=Date.now()){
   if(exam.type!=='saek'||!Number.isSafeInteger(exam.endedAt)||exam.endedAt>now)return;

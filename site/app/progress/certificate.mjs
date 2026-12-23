@@ -245,6 +245,7 @@ export async function mountCertificates(root, dataUrl) {
     try { return localStorage.getItem(key); } catch { return null; }
   });
   simulations.push(...seminarRecords(read('ekab.seminar-prep.local.v1',{}),read('ekab.seminar-exam.v1',{})));
+  if (simulations.some(r => r.type.startsWith("seminar-") || r.type === "eoppep-practice")) root.append(el("p","ct-note","Για τα σεμινάρια και την αυτοαξιολόγηση πρακτικού μέρους μετρά η πρόοδος σε αυτή τη συσκευή."));
   const passed = [...finishedLevels(levels,log), ...simulations.filter(r=>r.earned).map(r=>r.type)];
   const title = (k) => (k === 'final' ? 'Τελική εξέταση' : levels.find((l) => String(l.key) === k)?.title || '');
 

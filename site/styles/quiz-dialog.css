@@ -1,0 +1,12 @@
+/* A single review surface for the two study entry points. */
+.ekab-ai-quiz{box-sizing:border-box;width:min(38rem,94vw);max-height:86dvh;overflow:auto;padding:0 1rem 1rem;color:var(--ink,#162331);background:var(--raise,#fff);border:1px solid var(--line,#bcc7d1);border-radius:16px;line-height:1.55;overflow-wrap:anywhere}
+.ekab-ai-quiz::backdrop{background:rgba(15,26,38,.44)}
+.ekab-ai-quiz header{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0;background:inherit}
+.ekab-ai-quiz form{margin:0;background:inherit}
+.ekab-ai-quiz h2{font-size:20px;margin:0}
+.ekab-ai-quiz h3{font-size:17px}
+.ekab-ai-quiz button,.ekab-ai-quiz textarea{box-sizing:border-box;font:inherit;color:inherit;background:var(--raise,#fff);border:1px solid var(--line,#aab6c0);border-radius:12px;padding:10px;min-height:44px}
+.ekab-ai-quiz textarea,.ekab-ai-quiz [data-quiz-body] button{width:100%;margin-top:8px;text-align:left}
+.ekab-ai-quiz [data-quiz-body]>button{background:#065ab7;color:white;text-align:center}
+.ekab-ai-quiz button:disabled{opacity:.74}
+.ekab-ai-quiz [data-correct]{border-width:2px;opacity:1}

@@ -13,6 +13,15 @@ register('mentor-vitals', 'bp-cuff bp-position spo2-artefact spo2-data temp-meth
 register('mentor-ecg', 'strip-1 strip-2 strip-3 strip-4 strip-5');
 register('farmaka', 'ph-01 ph-02 ph-03 ph-04 ph-05 ph-06 ph-07 ph-08 ph-09 ph-10 ph-11 ph-12');
 
+// The public step is independent of attempts, choices and the outcome.
+const park = new Map([
+  ['scene','L-park-01'], ['response','L-park-02'], ['breathing','L-park-03'],
+  ['compressions','L-park-04'], ['aed','L-park-05'], ['shock','L-park-06']
+]);
+export const casePoint = (id, step) => id === 'adult-collapse-park' ? park.get(step) : undefined;
+const parkPoints = new Set(park.values());
+export const casePoints = () => [...parkPoints];
+
 // The adaptive quiz reorders cases. Only the original case ID determines the report.
 const pharma = new Set();
 for (let i=1;i<=76;i++) pharma.add('P-single-' + String(i).padStart(2,'0'));
@@ -27,5 +36,5 @@ for (const pair of pairs) for (let variant=1;variant<=4;variant++) pharma.add('P
 export const pharmaPoints = () => [...pharma];
 export const isPharmaPoint = id => pharma.has(id);
 export const labPoints = () => [...routes.keys()];
-export const isExercisePoint = (id, page) => isAtlasPoint(id, page) || (page === 'farmaka.html' && isPharmaPoint(id)) || isGlobalPoint(id, page) || (routes.has(id) && routes.get(id) === page);
+export const isExercisePoint = (id, page) => (page === 'cases.html' && parkPoints.has(id)) || isAtlasPoint(id, page) || (page === 'farmaka.html' && isPharmaPoint(id)) || isGlobalPoint(id, page) || (routes.has(id) && routes.get(id) === page);
 export const isLabPoint = isExercisePoint;

@@ -332,12 +332,16 @@ export function mountArchitectureHealth(section) {
     void loadGrading();
     void run();
   });
-  window.addEventListener('online', run);
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && (!report || Date.now() - Date.parse(report.checkedAt) > 60000)) void run();
-  });
-  setInterval(() => { if (!document.hidden) { void loadGrading(); void run(); } }, 60000);
-  void loadGrading();
-  void run();
+  // The full page inventory is expensive on low-memory devices and metered connections.
+  // Manual checks remain available in either mode.
+  function refreshIfNeeded(force = false) {
+    if (document.hidden || document.documentElement.hasAttribute('data-lite')) return;
+    void loadGrading();
+    if (force || !report || Date.now() - Date.parse(report.checkedAt) >= 60000) void run();
+  }
+  window.addEventListener('online', () => refreshIfNeeded(true));
+  document.addEventListener('visibilitychange', () => refreshIfNeeded());
+  new MutationObserver(() => refreshIfNeeded()).observe(document.documentElement, { attributes:true, attributeFilter:['data-lite'] });
+  setInterval(() => refreshIfNeeded(true), 60000);
+  refreshIfNeeded();
 }
-

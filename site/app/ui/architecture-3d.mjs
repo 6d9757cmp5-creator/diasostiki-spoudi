@@ -276,6 +276,20 @@ async function load(){
   catch { await new Promise(r => setTimeout(r, 900)); return import(THREE_URL); }
 }
 
+const lightweight = () => document.documentElement.hasAttribute('data-lite');
+
+function waitForGraphics() {
+  if (!lightweight()) return Promise.resolve();
+  return new Promise(resolve => {
+    const observer = new MutationObserver(() => {
+      if (lightweight()) return;
+      observer.disconnect();
+      resolve();
+    });
+    observer.observe(document.documentElement, { attributes:true, attributeFilter:['data-lite'] });
+  });
+}
+
 export async function start(host){
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const ui = buildUI(host);
@@ -298,7 +312,10 @@ export async function start(host){
   let onHealth = () => {};
   const showSummary = () => {
     ui.summary.innerHTML = summaryHTML(health, facts);
-    if (host.classList.contains('a3-fail')) {
+    if (lightweight() && !host.archHealth) {
+      ui.summary.textContent = 'Για έλεγχο των σελίδων πάτησε «Έλεγχος τώρα».';
+    }
+    if (lightweight() || host.classList.contains('a3-fail')) {
       for (const button of ui.summary.querySelectorAll('button')) button.replaceWith(button.textContent + ' ');
     }
   };
@@ -308,10 +325,17 @@ export async function start(host){
     showSummary();
     onHealth();
   });
-  showSummary();
+  const motionChanged = () => {
+    if (lightweight()) guide.open = true;
+    showSummary();
+  };
+  new MutationObserver(motionChanged).observe(document.documentElement, { attributes:true, attributeFilter:['data-lite'] });
+  motionChanged();
+  await waitForGraphics();
   let THREE;
   try {
     THREE = await load();
+    await waitForGraphics();
   } catch {
     host.classList.add('a3-fail');
     showSummary();
@@ -786,9 +810,20 @@ export async function start(host){
   });
 
   const tmp = new THREE.Vector3();
+  let frameId;
+  function refreshMotion() {
+    cancelAnimationFrame(frameId);
+    if (lightweight()) {
+      runCycle(false);
+      return;
+    }
+    prev = performance.now();
+    frameId = requestAnimationFrame(frame);
+  }
+  new MutationObserver(refreshMotion).observe(document.documentElement, { attributes:true, attributeFilter:['data-lite'] });
   function frame(now){
-    requestAnimationFrame(frame);
-    if (!running) return;
+    if (!running || lightweight()) return;
+    frameId = requestAnimationFrame(frame);
     const dt = Math.min((now - prev) / 1000, 0.05);
     prev = now;
     if (document.hidden || !onScreen) return;
@@ -844,7 +879,7 @@ export async function start(host){
   applyVisibility();
   highlight();
   placeCamera();
-  requestAnimationFrame(frame);
+  refreshMotion();
 }
 
 export default start;

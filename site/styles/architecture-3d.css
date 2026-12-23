@@ -198,3 +198,6 @@
 .arch-guide ul { padding-inline-start: 1.3rem; }
 
 .a3-fail .a3-stage, .a3-fail .a3-bar { display: none; }
+
+html[data-lite] #arch3d > :not(.a3-sum) { display: none; }
+html[data-lite] .arch-guide > details { border-inline-start-color: var(--link, #0769bd); }

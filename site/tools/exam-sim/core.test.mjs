@@ -1,8 +1,11 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {existsSync,readFileSync} from 'node:fs';
 import {drawEoppep,drawSaek,grade,rng,clock,remaining,FORMATS} from './core.mjs';
 const bank=JSON.parse(readFileSync(new URL('../../official_questions.json',import.meta.url)));
-const saek=JSON.parse(readFileSync(new URL('../../saek-exams-bank.json',import.meta.url))).items;
+// The preview materializes the same bank at its published URL.
+const published=new URL('../../saek-exams-bank.json',import.meta.url);
+const source=new URL('../../content/saek/exam-bank.json',import.meta.url);
+const saek=JSON.parse(readFileSync(existsSync(published)?published:source)).items;
 test('EOPPEP draw: 3 general + 7 specialty, unique, reviewed only',()=>{
  const d=drawEoppep(bank,rng(7));assert.equal(d.length,10);
  assert.equal(d.filter(q=>q.group==='A').length,3);assert.equal(new Set(d.map(q=>q.id)).size,10);

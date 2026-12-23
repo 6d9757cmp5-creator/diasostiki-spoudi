@@ -1,4 +1,4 @@
-import { storeAttempt } from './history.mjs?v=1';
+import { storeAttempt, saveProgress } from './history.mjs?v=2';
 /* Practical exam of EOPPEP (exam-sim.html?type=practical). Real format: the candidate describes in
    writing the sequence of actions for a scenario, about 2 hours, judged ΕΠΙΤΥΧΩΝ / ΑΠΟΤΥΧΩΝ by examiners.
    Here: one of the 6 official scenarios is drawn, the student writes the actions, then checks the answer
@@ -8,7 +8,7 @@ import {shareButton} from './share.mjs?v=1';
 const $=s=>document.querySelector(s);
 const KEY='ekab.examsim.practical.v1',MINUTES=120;
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch{return null}};
-const save=s=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}};
+const save=s=>saveProgress(KEY,s);
 const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let state=load(),timer=null;
 const root=$('#sim');
@@ -33,18 +33,26 @@ function setup(){
 }
 function exam(){
  const s=state;
+ try{history.replaceState({...history.state,examStart:s.startedAt},'');}catch{/* Storage may be disabled. */}
  root.innerHTML=`<div class="sim-top"><span>Σενάριο ${esc(s.scenario.id.split('-').pop())}</span><span class="sim-time" id="simTime" role="timer" aria-live="off"></span></div>
  <div class="sim-card sim-q"><p class="sim-qt">${esc(s.scenario.title)}: ${esc(s.scenario.focus)}</p>
  <p class="sim-lbl">Περιέγραψε με τη σειρά τι κάνεις, από την άφιξη ως την παράδοση του ασθενή.</p>
  <label class="sim-sr" for="simA">Απάντηση</label><textarea id="simA" rows="12" placeholder="1. …"></textarea></div>
  <div class="sim-actions"><button type="button" class="sim-1" id="simEnd">Παράδοση</button></div>`;
  const area=$('#simA');area.value=s.answer||'';
- area.addEventListener('input',()=>{s.answer=area.value;save(s)});
+ area.addEventListener('input',()=>{if(expire())return;s.answer=area.value;save(s)});
  $('#simEnd').onclick=()=>{if(!area.value.trim()&&!confirm('Δεν έγραψες τίποτα. Παράδοση;'))return;finish()};
  const tick=()=>{const left=remaining(s.startedAt,MINUTES);$('#simTime').textContent=clock(left);if(!left)finish()};
  clearInterval(timer);timer=setInterval(tick,1000);tick();
 }
-function finish(){clearInterval(timer);state.done=true;state.endedAt=state.endedAt||Date.now();save(state);sheet()}
+function expire(){
+ if(!state||state.done||remaining(state.startedAt,MINUTES)>0)return false;
+ finish();
+ return true;
+}
+window.addEventListener('pageshow',expire);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)expire();});
+function finish(){if(!state||state.done)return;clearInterval(timer);state.done=true;state.endedAt=Math.min(Date.now(),state.startedAt+MINUTES*60000);save(state);sheet()}
 // Grading sheet: the student marks each reviewed step their answer covers; then the verdict.
 function sheet(){
  const s=state,steps=s.scenario.steps;
@@ -92,5 +100,5 @@ export function start(){
  document.title='Προσομοίωση πρακτικής εξέτασης ΕΟΠΠΕΠ — Διασωστική Σπουδή';
  const info=document.querySelector('p.sim-info');
  if(info)info.textContent='Όπως στην πρακτική εξέταση ΕΟΠΠΕΠ: περιγράφεις γραπτά τη σειρά των ενεργειών σου σε ένα σενάριο, σε 2 ώρες. Στην πραγματική εξέταση κρίνουν τρεις εξεταστές και περνάς με δύο «Επιτυχών». Εδώ ελέγχεις μόνος σου την απάντηση με το φύλλο βαθμολόγησης, που βγαίνει από τα 6 επίσημα σενάρια.';
- if(state?.done)sheet();else if(state&&remaining(state.startedAt,MINUTES)===0)finish();else setup();
+ if(state?.done)sheet();else if(!expire()){if(state&&(history.state?.examStart===state.startedAt||performance.getEntriesByType('navigation')[0]?.type==='reload'))exam();else setup();}
 }

@@ -132,8 +132,35 @@ function updateCourseProgress(){
  const p=current();
  $('seminarCourseProgress').textContent=p.studied.length+'/12 θεματικές · '+completedCount(p.mixedRun)+'/10 τεστ · '+Object.keys(p.scenarioGrades).length+'/12 σενάρια';
 }
+function rememberView(){
+ if(!selected)return;
+ const place={id:selected.id,view,unit,oral};
+ try{history.replaceState({...history.state,seminar:place},'');}catch{/* Optional navigation metadata. */}
+ if(sectionMode==='practice'){
+  try{sessionStorage.setItem('ekab.practice.seminar.v1',JSON.stringify(place));}catch{/* Optional shortcut. */}
+ }
+}
+function initialView(id){
+ const params=new URLSearchParams(location.search);
+ const fallback=sectionMode==='practice'?'quiz':'theory';
+ const place=history.state?.seminar;
+ if(place?.id===id&&['theory','quiz','oral','exam'].includes(place.view)){
+  if(Number.isInteger(place.unit)&&place.unit>=0&&place.unit<12)unit=place.unit;
+  if(Number.isInteger(place.oral)&&place.oral>=0&&place.oral<12)oral=place.oral;
+  return place.view;
+ }
+ if(sectionMode!=='practice')return fallback;
+ if(params.get('mode')==='exam')return 'exam';
+ if(params.get('mode')==='oral'){
+  const pos=Number(params.get('step'));
+  if(params.has('step')&&Number.isInteger(pos)&&pos>=0&&pos<12)oral=pos;
+  return 'oral';
+ }
+ return fallback;
+}
 function showHome(){
  if(scenarioSubmitting)return;
+ window.EkabSeminarExamUI?.close();
  selected=null;
  $('seminarHome').hidden=false;$('seminarCourse').hidden=true;
  const host=$('seminarCards');host.replaceChildren();
@@ -153,6 +180,7 @@ function showHome(){
 function openCourse(id,updateHash=true){
  if(scenarioSubmitting)return;
  const course=COURSES.find(c=>c.id===id);if(!course)return;
+ if(selected?.id!==course.id)window.EkabSeminarExamUI?.close();
  selected=course;unit=0;
  // Opening a course is a fresh visit: prior editable drafts require explicit restoration.
  for(let i=0;i<12;i++)visibleOralDrafts.delete(oralDraftKey(id,i));
@@ -177,14 +205,14 @@ function openCourse(id,updateHash=true){
   }
  }
  if(updateHash)history.replaceState(null,'','#'+id);
- switchView(sectionMode==='practice'?'quiz':'theory');window.scrollTo({top:0,behavior:'instant'});
+ switchView(initialView(id));window.scrollTo({top:0,behavior:'instant'});
 }
 function switchView(target){
  if(sectionMode==='study')target='theory';
  if(sectionMode==='practice'&&target==='theory')target='quiz';
  if(scenarioSubmitting&&target!=='oral')return;
  
- view=target;
+ view=target;rememberView();
  for(const b of document.querySelectorAll('[data-seminar-tab]')){
   const active=b.dataset.seminarTab===view;
   b.classList.toggle('active',active);b.setAttribute('aria-selected',String(active));
@@ -201,6 +229,7 @@ function switchView(target){
  else renderOral();
 }
 function renderTheory(){
+ rememberView();
  const list=$('seminarUnits'),p=current();list.replaceChildren();
  selected.units.forEach((u,i)=>{
   const b=make('button','seminar-unit'+(unit===i?' active':''),(p.studied.includes(i)?'✓ ':'')+(i+1)+'. '+u[0]);
@@ -445,6 +474,7 @@ function renderOral(){
  if(finished){renderOralResults();return;}
  $('seminarOralQuestion').hidden=false;$('seminarOralResults').hidden=true;
  if(!active.includes(oral))oral=active[0];
+ rememberView();
  const step=active.indexOf(oral),u=selected.units[oral],prior=p.scenarioGrades[oral];
  $('seminarOralCounter').textContent=(p.retryIndices.length?'Επανάληψη ':'Κλινικό σενάριο ')+(step+1)+' / '+active.length+(p.retryIndices.length?' · Αρχικό '+(oral+1):'');
  $('seminarOralTitle').textContent='Περιέγραψε τις ενέργειές σου, με σωστή σειρά: '+u[0];
@@ -621,7 +651,7 @@ window.addEventListener('ekab:cloud-applied',()=>{
   updateCourseProgress();
   if(view==='theory')renderTheory();
   else if(view==='quiz')renderMixed();
-  else renderOral();
+  else if(view==='oral')renderOral();
  }catch{
   $('seminarSaveStatus').textContent='Η πρόοδος δεν ανανεώθηκε στην οθόνη. Ανανέωσε τη σελίδα πριν συνεχίσεις.';
  }

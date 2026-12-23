@@ -11,6 +11,64 @@ const make=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.classNam
 const shuffle=items=>{const a=Array.from(items);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 let course=null,state=null,timer=null;
 
+// The tab retains only indices, choices and the original deadline. Rebuild all
+// prompts from this edition's bank, never from storage.
+const runKey=()=> 'ekab.seminar.active.erc2025-1.'+course.id;
+const writtenBank=()=>[...(MCQ[course.id]||[]),...EXAM[course.id].written];
+function remember(){
+ try{
+  const {kind,pos,deadline}=state;
+  const rows=(state.items||state.steps).map(({index,order,choice})=>({index,order,choice}));
+  sessionStorage.setItem(runKey(),JSON.stringify({kind,pos,deadline,rows}));
+ }catch{
+  $('seminarSaveStatus').textContent='Η θέση της εξέτασης δεν αποθηκεύτηκε. Κράτησε ανοιχτή την καρτέλα.';
+ }
+}
+function discard(){
+ try{sessionStorage.removeItem(runKey());}catch{/* Storage disabled. */}
+}
+const validIndex=(i,size)=>Number.isInteger(i)&&i>=0&&i<size;
+function validOrder(row,size){
+ return Array.isArray(row.order)&&row.order.length===size&&new Set(row.order).size===size&&
+  row.order.every(i=>validIndex(i,size))&&(row.choice===null||validIndex(row.choice,size));
+}
+function restoreWritten({rows,deadline,pos}){
+ const bank=writtenBank();
+ if(!Number.isFinite(deadline)||deadline>Date.now()+QUESTIONS*SECONDS_PER_QUESTION*1000)return null;
+ if(rows.length!==QUESTIONS||new Set(rows.map(row=>row.index)).size!==QUESTIONS)return null;
+ if(!rows.every(row=>validIndex(row.index,bank.length)&&validOrder(row,4)))return null;
+ const items=rows.map(({index,order,choice})=>({index,order,choice,q:bank[index]}));
+ return {kind:'written',pos,items,deadline};
+}
+function restoreScenario({rows,pos}){
+ const bank=EXAM[course.id].scenario.steps;
+ if(rows.length!==bank.length||!rows.every((row,i)=>row.index===i&&validOrder(row,bank[i].options.length)&&(i>=pos||row.choice!==null)))return null;
+ const steps=rows.map(({index,order,choice})=>({index,order,choice,s:bank[index]}));
+ return {kind:'scenario',pos,steps};
+}
+function restore(){
+ try{
+  const saved=JSON.parse(sessionStorage.getItem(runKey()));
+  if(!Array.isArray(saved?.rows)||!validIndex(saved.pos,saved.rows.length))return null;
+  if(saved.kind==='written')return restoreWritten(saved);
+  if(saved.kind==='scenario')return restoreScenario(saved);
+ }catch{/* Stale or unavailable entry. */}
+ return null;
+}
+function expired(){
+ if(state?.kind!=='written'||Date.now()<state.deadline)return false;
+ finishWritten(true);
+ return true;
+}
+function showWritten(){
+ stopTimer();
+ if(expired())return;
+ timer=setInterval(()=>{if(!expired())paintClock();},1000);
+ renderQuestion();
+}
+window.addEventListener('pageshow',()=>{if(state?.kind==='written')showWritten();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)expired();});
+
 function history(){try{const v=JSON.parse(localStorage.getItem(STORE)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch{return {};}}
 function record(kind,result){
  const all=history(),mine=all[course.id]&&typeof all[course.id]==='object'?all[course.id]:{};
@@ -27,7 +85,7 @@ function stopTimer(){if(timer){clearInterval(timer);timer=null;}}
 function root(){const r=$('seminarExam');r.replaceChildren();return r;}
 
 function home(){
- stopTimer();state=null;
+ stopTimer();discard();state=null;
  const exam=EXAM[course.id],r=root();
  const intro=make('div','panel seminar-exam-intro');
  intro.append(make('h3',null,'Δοκιμαστική εξέταση '+course.name),make('p',null,exam.format),
@@ -44,12 +102,10 @@ function home(){
 }
 
 function startWrittenExam(){
- const exam=EXAM[course.id];
- const bank=[...(MCQ[course.id]||[]),...exam.written];
- const items=shuffle(bank).slice(0,QUESTIONS).map(q=>({q,order:shuffle([0,1,2,3]),choice:null}));
+ const bank=writtenBank();
+ const items=shuffle(bank.map((_,i)=>i)).slice(0,QUESTIONS).map(index=>({index,q:bank[index],order:shuffle([0,1,2,3]),choice:null}));
  state={kind:'written',items,pos:0,deadline:Date.now()+items.length*SECONDS_PER_QUESTION*1000};
- timer=setInterval(()=>{if(state?.kind!=='written')return stopTimer();paintClock();if(Date.now()>=state.deadline)finishWritten(true);},1000);
- renderQuestion();
+ showWritten();
 }
 function paintClock(){
  const el=$('seminarExamClock');if(!el)return;
@@ -58,6 +114,7 @@ function paintClock(){
  el.classList.toggle('is-low',left<120);
 }
 function renderQuestion(){
+ remember();
  const r=root(),item=state.items[state.pos],q=item.q;
  const box=make('section','panel seminar-practice seminar-exam-run');
  const head=make('div','seminar-exam-head');
@@ -70,26 +127,28 @@ function renderQuestion(){
  item.order.forEach((original,j)=>{
   const label=make('label','seminar-mcq-option');
   const radio=make('input');radio.type='radio';radio.name='seminarExamAnswer';radio.value=String(original);radio.checked=item.choice===original;
-  radio.addEventListener('change',()=>{item.choice=original;fill.style.width=Math.round(100*state.items.filter(i=>i.choice!==null).length/state.items.length)+'%';});
+  radio.addEventListener('change',()=>{if(expired())return;item.choice=original;remember();fill.style.width=Math.round(100*state.items.filter(i=>i.choice!==null).length/state.items.length)+'%';});
   label.append(radio,make('span','seminar-mcq-label',String.fromCharCode(913+j)+'. '+q[original+1]));
   choices.append(label);
  });
  const nav=make('div','seminar-practice-actions');
  const prev=make('button','btn compact ghost','Προηγούμενη');prev.type='button';prev.disabled=state.pos===0;
- prev.addEventListener('click',()=>{state.pos--;renderQuestion();});
+ prev.addEventListener('click',()=>{if(expired())return;state.pos--;renderQuestion();});
  const last=state.pos===state.items.length-1;
  const next=make('button','btn compact',last?'Υποβολή τεστ':'Επόμενη');next.type='button';next.dataset.examNext='';
  next.addEventListener('click',()=>{
+  if(expired())return;
   if(!last){state.pos++;renderQuestion();return;}
   const blank=state.items.filter(i=>i.choice===null).length;
   if(blank&&!confirm('Έχεις '+blank+' αναπάντητες ερωτήσεις. Υποβολή;'))return;
-  finishWritten(false);
+  if(!expired())finishWritten(false);
  });
- const quit=make('button','btn compact ghost','Διακοπή');quit.type='button';quit.addEventListener('click',()=>{if(confirm('Διακοπή του τεστ χωρίς αποτέλεσμα;'))home();});
+ const quit=make('button','btn compact ghost','Διακοπή');quit.type='button';quit.addEventListener('click',()=>{if(!expired()&&confirm('Διακοπή του τεστ χωρίς αποτέλεσμα;')&&!expired())home();});
  nav.append(prev,next,quit);
  box.append(choices,nav);r.append(box);paintClock();
 }
 function finishWritten(timeUp){
+ discard();
  stopTimer();
  const items=state.items,score=items.filter(i=>i.choice===0).length,total=items.length,pct=Math.round(100*score/total);
  record('written',{score,total});
@@ -110,15 +169,16 @@ function finishWritten(timeUp){
  const again=make('button','btn','Νέο τεστ');again.type='button';again.addEventListener('click',startWrittenExam);
  const back=make('button','btn secondary','Πίσω στην εξέταση');back.type='button';back.addEventListener('click',home);
  const nav=make('div','seminar-practice-actions');nav.append(again,back);box.append(nav);
- state=null;r.append(box);window.scrollTo({top:0,behavior:'instant'});
+ state=null;r.append(box);if(!r.hidden)window.scrollTo({top:0,behavior:'instant'});
 }
 
 function startScenarioExam(){
  stopTimer();
- state={kind:'scenario',steps:EXAM[course.id].scenario.steps.map(s=>({s,order:shuffle(s.options.map((_,i)=>i)),choice:null})),pos:0};
+ state={kind:'scenario',steps:EXAM[course.id].scenario.steps.map((s,index)=>({s,index,order:shuffle(s.options.map((_,i)=>i)),choice:null})),pos:0};
  renderStep();
 }
 function renderStep(){
+ remember();
  const sc=EXAM[course.id].scenario,item=state.steps[state.pos],r=root();
  const box=make('section','panel seminar-practice seminar-exam-run');
  const head=make('div','seminar-exam-head');head.append(make('span',null,'Βήμα '+(state.pos+1)+' από '+state.steps.length));
@@ -130,7 +190,7 @@ function renderStep(){
  item.order.forEach((original,j)=>{
   const label=make('label','seminar-mcq-option');
   const radio=make('input');radio.type='radio';radio.name='seminarExamStep';radio.value=String(original);radio.checked=item.choice===original;
-  radio.addEventListener('change',()=>{item.choice=original;next.disabled=false;});
+  radio.addEventListener('change',()=>{item.choice=original;remember();next.disabled=false;});
   label.append(radio,make('span','seminar-mcq-label',String.fromCharCode(913+j)+'. '+item.s.options[original][0]));
   choices.append(label);
  });
@@ -140,6 +200,7 @@ function renderStep(){
  box.append(choices,nav);r.append(box);
 }
 function finishScenario(){
+ discard();
  const steps=state.steps,total=steps.length;
  const picked=steps.map(i=>i.s.options[i.choice]);
  const score=picked.filter(o=>o[1]).length,critical=picked.filter(o=>!o[1]&&o[3]).length;
@@ -159,15 +220,20 @@ function finishScenario(){
  const again=make('button','btn','Ξανά το σενάριο');again.type='button';again.addEventListener('click',startScenarioExam);
  const back=make('button','btn secondary','Πίσω στην εξέταση');back.type='button';back.addEventListener('click',home);
  const nav=make('div','seminar-practice-actions');nav.append(again,back);box.append(nav);
- state=null;r.append(box);window.scrollTo({top:0,behavior:'instant'});
+ state=null;r.append(box);if(!r.hidden)window.scrollTo({top:0,behavior:'instant'});
 }
 
 window.EkabSeminarExamUI={
  // Called by the seminar page when the exam tab opens; an exam in progress for the same course is kept.
  open(selected){
   if(!selected||!EXAM[selected.id]||!$('seminarExam'))return;
-  if(state&&course?.id===selected.id)return;
-  course=selected;home();
+  if(course?.id===selected.id&&(state||$('seminarExam').querySelector('.seminar-exam-result'))){expired();return;}
+  stopTimer();
+  course=selected;
+  state=restore();
+  if(state?.kind==='written')showWritten();
+  else if(state?.kind==='scenario')renderStep();
+  else home();
  },
  close(){stopTimer();state=null;course=null;}
 };

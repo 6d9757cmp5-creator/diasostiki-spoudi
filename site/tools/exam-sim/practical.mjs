@@ -95,12 +95,12 @@ function sheet(){
     btn.disabled=false;
     return;
    }
-   if(!Array.isArray(r.steps)||r.steps.length!==steps.length)throw new Error('Η AI δεν έδωσε αποτέλεσμα ανά βήμα. Σημείωσε τα βήματα μόνος σου.');
+   if(!Array.isArray(r.steps)||r.steps.length!==steps.length){msg.textContent='Δεν έγινε έλεγχος ανά βήμα. Μπορείς να σημειώσεις τα βήματα μόνος σου.';btn.disabled=false;return}
    s.checked=r.steps.map((v,i)=>v==='present'?i:-1).filter(i=>i>=0);s.ai=r.steps;save(s);
    for(const box of root.querySelectorAll('.sim-sheet input'))box.checked=s.checked.includes(+box.dataset.i);
    const wrong=r.steps.filter(v=>v==='wrong').length;
    msg.textContent=`Η αυτόματη αξιολόγηση εντόπισε ${s.checked.length} από τα ${steps.length} βήματα${wrong?` και ${wrong} με λάθος`:''}. Έλεγξε τα κουτιά και πάτα «Αποτέλεσμα».`+(r.explanation?' '+r.explanation:'');
-  }catch(err){msg.textContent=err.message||'Ο έλεγχος δεν ολοκληρώθηκε.';btn.disabled=false}
+  }catch(err){msg.textContent=err?.userMessage||'Ο έλεγχος δεν ολοκληρώθηκε.';btn.disabled=false}
  });
 }
 function result(){

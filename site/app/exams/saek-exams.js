@@ -221,7 +221,7 @@ async function gradeAI(){
   }
  }catch(err){
   if(state.active?.id!==sessionId||state.active.index!==atIndex||current()?.id!==qid)return;
-  status.hidden=false;status.className='ai-grading-result ai-grading-unavailable';status.textContent=err.message||'Η αξιολόγηση δεν ολοκληρώθηκε. Η απάντησή σου έχει αποθηκευτεί.';
+  status.hidden=false;status.className='ai-grading-result ai-grading-unavailable';status.textContent=err?.userMessage||'Δεν εμφανίστηκε αποτέλεσμα. Έλεγξε την απάντησή σου και δοκίμασε ξανά.';
  }finally{
   requestPending=false;
   if(state.active?.id===sessionId&&state.active.index===atIndex){

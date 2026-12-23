@@ -649,7 +649,7 @@ async function submitOralBatch(){
    save();updateCourseProgress();
   }
  }catch(err){
-  scenarioError='Η αξιολόγηση διακόπηκε: '+(err.message||'Προσωρινό πρόβλημα.')+
+  scenarioError='Η αξιολόγηση διακόπηκε: '+(err?.userMessage||'Δοκίμασε ξανά σε λίγο.')+
    ' Οι ήδη αξιολογημένες απαντήσεις αποθηκεύτηκαν. Μπορείς να συνεχίσεις χωρίς να τις επαναυποβάλεις.';
  }finally{
   scenarioSubmitting=false;
@@ -708,7 +708,7 @@ function bind(){
   }catch(error){
    if(selected?.id!==courseId||view!=='quiz'||current().mixedRun!==run||run.pos!==pos)return;
    status.className='ai-grading-result ai-grading-unavailable';
-   status.textContent=error.message||'Η αξιολόγηση δεν ολοκληρώθηκε.';
+   status.textContent=error?.userMessage||'Η αξιολόγηση δεν ολοκληρώθηκε.';
   }finally{
    if(selected?.id===courseId&&view==='quiz'&&current().mixedRun===run&&run.pos===pos){
     button.disabled=!!run.responses[pos];button.textContent=run.responses[pos]?'Ολοκληρώθηκε':'Υποβολή αξιολόγησης';

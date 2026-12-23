@@ -72,7 +72,7 @@ test('due mistakes rotate prompts, including misses on the second prompt, and re
 });
 
 test('each alternate prompt has feedback bound to all four actual choices in any shuffled order', () => {
-  const covered = questions.filter(q => ['01','02','03','04','05','06','07','08','11','13'].includes(q.courseId));
+  const covered = questions.filter(q => ['01','02','03','04','05','06','07','08','09','11','13'].includes(q.courseId));
   for (const q of covered) assert.ok(reviews[q.id], q.id);
   for (const [id, review] of Object.entries(reviews)) {
     const q = questions.find(row => row.id === id);

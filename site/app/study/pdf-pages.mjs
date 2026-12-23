@@ -13,6 +13,7 @@ export function pdfPages(index) {
       kind: 'PDF', name: title + ' · Σελίδα ' + (j + 1), note: size + " · Νέα καρτέλα",
       href: url + '#page=' + (j + 1), external: true,
       matches: needle => {
+        if (/[0-9]/u.test(needle)) return false;
         const words = needle.replaceAll('ς', 'σ').match(/[α-ωa-z]+/gu)?.filter(word => word.length >= 3);
         return !!words?.length && words.every(word => text.includes(word));
       }

@@ -19,6 +19,7 @@ test('all words must occur on the same page, with either final sigma', () => {
   assert.deepEqual(links('επιχειλιοσ'), links('επιχειλιος'));
   assert.deepEqual(links('επιχειλιος ρινικων'), []);
   assert.deepEqual(links('...'), []);
+  assert.deepEqual(links('ρινικων 12'), []);
   assert.deepEqual(links('το'), []);
 });
 test('invalid data cannot create arbitrary links', () => {

@@ -163,3 +163,13 @@
 - 19/7 · Στερέωση εξοπλισμού και πρόσβαση σε υλικά έκτακτης ανάγκης, ενότητες 4–5.
 - 19/11 · Κατάλληλη ομάδα νεογνού και πρόβλεψη έκθεσης σε κρύο κατά την προετοιμασία.
 - 19/13 · Ενημέρωση μονάδας υποδοχής, τεκμηρίωση και παράδοση, ενότητες 5–6.
+
+## Προσομοίωση · Επικοινωνία και παρατήρηση
+
+Οι διάλογοι και οι ώρες είναι παραδείγματα εργαστηρίου. Ο έλεγχος αφορά τις νέες επεξηγήσεις.
+
+- 16/13 και 17/3 · [Επανάληψη και επιβεβαίωση](https://www.ahrq.gov/teamstepps-program/curriculum/communication/tools/checkback.html) και [ανασκόπηση ομάδας](https://www.ahrq.gov/teamstepps-program/curriculum/team/tools/debrief.html), AHRQ TeamSTEPPS.
+- 17/5 · Διαχωρισμός πεδίων ιστορικού με βάση το [Basic Emergency Care του ΠΟΥ και της ΔΕΕΣ](https://hlh.who.int/docs/librariesprovider4/clinical-care/who-icrc-basic-emergency-care.pdf#page=23).
+- 17/6 · Χρονική πορεία του πόνου, [Open RN, Comfort, πίνακας 11.3a](https://www.ncbi.nlm.nih.gov/books/NBK610831/).
+- 17/7 · Συνθήκες καθιστής μέτρησης σε εθελοντή, [CDC](https://www.cdc.gov/high-blood-pressure/measure/).
+- 17/12 · Διάκριση τελευταίας γνωστής συνήθους κατάστασης και ανακάλυψης συμπτωμάτων, [American Heart Association](https://www.heart.org/-/media/Files/Professional/Quality-Improvement/Get-With-the-Guidelines/Get-With-The-Guidelines-Stroke/Onboarding-Series-2025/Hospitalization_Tab_Get_With_The_Guidelines_Stroke_updates_1_25.pdf#page=3).

@@ -1,9 +1,9 @@
-import { reviews, reviewStatus, newsLabel } from './chapter-review.mjs';
+import { changes, reviews, reviewStatus, newsLabel } from './chapter-review.mjs';
 
 const date = new Intl.DateTimeFormat('el-GR', { dateStyle: 'long', timeZone: 'UTC' });
 const base = new URL('../../', import.meta.url);
 
-function information(body, record) {
+function information(body, record, point) {
   const note = document.createElement('details');
   note.className = 'ls-review';
   const label = document.createElement('summary');
@@ -11,11 +11,30 @@ function information(body, record) {
   const text = document.createElement('p');
   note.append(label, text);
   body.prepend(note);
+  const pointStatus = reviewStatus(point);
+  if (pointStatus) {
+    label.textContent += ' · Άλλαξε';
+    const line = document.createElement('p');
+    line.textContent = point.change;
+    const link = document.createElement('a');
+    link.href = point.source;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = 'ERC 2025 · σελ. 2–4 (PDF)';
+    label.after(line);
+    note.append(link);
+  }
   let latest;
   function paint(guidance) {
-    const status = reviewStatus(record, new Date(), guidance);
+    const status = reviewStatus(record || point, new Date(), guidance);
     if (latest?.newer && !status?.newer) return status;
     latest = status;
+    if (!record && status && pointStatus) {
+      text.textContent = 'Ελέγχθηκε μόνο αυτό το σημείο στις ' + date.format(status.checked) +
+        ' με τη βοήθεια τεχνητής νοημοσύνης. Εκκρεμεί ο έλεγχος του κεφαλαίου. ' +
+        (status.due ? 'Χρειάζεται επανέλεγχος του σημείου.' : 'Επανέλεγχος του σημείου έως ' + date.format(status.next) + '.');
+      return status;
+    }
     text.textContent = status
       ? 'Τελευταίος έλεγχος στις ' + date.format(status.checked) + '. ' +
         (status.due ? 'Χρειάζεται επανέλεγχος.' : 'Επανέλεγχος έως ' + date.format(status.next) + '.')
@@ -25,7 +44,7 @@ function information(body, record) {
     }
     return status;
   }
-  if (paint() && record.change) {
+  if (paint() && record?.change) {
     const change = document.createElement('p');
     change.textContent = 'Άλλαξε: ' + record.change;
     note.after(change);
@@ -52,11 +71,16 @@ async function setup(course) {
     const body = lesson.querySelector(':scope>.body');
     if (!body || body.querySelector('.ls-review')) continue;
     const id = Number(lesson.id.slice(7));
-    chapters.set(id, information(body, reviews[course + ':' + id]));
+    const key = course + ':' + id;
+    chapters.set(id, information(body, reviews[key], changes[key]));
   }
   const links = await (await fetch(new URL('content/enimerosi/chapter-links.json', base))).json();
   const matches = links.links.filter(item => item.course === course && chapters.has(item.lesson));
   if (!matches.length) return;
+  // The guidance date comes from the curated index even when the feed is unavailable.
+  for (const item of matches) {
+    if (item.status === 'guidance') chapters.get(item.lesson).paint(item.effectiveAt);
+  }
   const feed = await (await fetch(new URL('content/enimerosi/posts.json', base))).json();
   for (const item of matches) {
     const post = feed.posts.find(p => p.id === item.post);

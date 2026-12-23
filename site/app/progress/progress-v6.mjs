@@ -271,6 +271,7 @@ async function renderModel() {
     $('youAccLegend').textContent = 'Με γκρι η πρόβλεψη και με μπλε η επίδοσή σου.';
   } else { $('youAccPct').textContent = '—'; $('youAccSub').textContent = `Η σύγκριση ξεκινά μετά από 30 απαντήσεις ΕΟΠΠΕΠ (τώρα ${timeline.length})`; $('youAccBins').innerHTML = ''; $('youAccLegend').textContent = ''; }
 
+  showComparison(saekStore.runs);
   renderSections(saekStore, eopStore);
 
   /* courses: expected success now per SAEK course, weakest first */
@@ -287,6 +288,16 @@ async function renderModel() {
   }
 }
 /* Per section: what you know and where (services/learning-model/sections.mjs), weakest first; untouched sections last. */
+function showComparison(runs) {
+  const comparison = SEC.lastComparison(runs);
+  const el = $('youSaekComparison');
+  el.hidden = !comparison;
+  if (!comparison) { el.textContent = ''; return; }
+  const {score,expected,difference,count} = comparison;
+  const gap = difference === 0 ? 'Ίδια ποσοστά.' : 'Διαφορά '+difference+(difference === 1 ? ' μονάδα.' : ' μονάδες.');
+  el.textContent = 'ΣΑΕΚ · Στο τελευταίο συγκρίσιμο τεστ ('+count+' ερωτήσεις) πέτυχες '+score+'%. Η μέση εκτίμηση πριν από κάθε απάντηση ήταν '+expected+'%. '+gap;
+}
+
 function renderSections(saekStore, eopStore) {
   const list = $('youSectionBars'); if (!list) return;
   const now = Date.now();

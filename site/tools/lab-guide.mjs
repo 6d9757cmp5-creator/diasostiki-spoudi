@@ -48,7 +48,7 @@ function intro() {
     const target = (cfg.start && document.querySelector(cfg.start)) || document.querySelector('.b-labnow') || document.querySelector('#sl-exercise,#hl-exercise,#vs-workspace,.vs-content');
     target?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     if (!target) { toggle.focus(); return; }
-    const controls = target.querySelectorAll('select,input,button:not(.b-labstep),textarea,a[href]');
+    const controls = target.querySelectorAll('select,input,button:not(.b-labstep):not(.lab-report),textarea,a[href]');
     const first = Array.from(controls).find(e => !e.disabled && e.getClientRects().length && getComputedStyle(e).visibility === 'visible');
     if (!first && target.tabIndex < 0 && !target.hasAttribute('tabindex')) target.tabIndex = -1;
     (first || target).focus({ preventScroll: true });

@@ -1,3 +1,4 @@
+import {labButton} from '../../services/report/lab-button.mjs';
 /**
  * Εργαστήρια δεξιοτήτων: διεπαφή. Η σελίδα δηλώνει ποιο εργαστήριο φορτώνει με <body data-lab="...">.
  * Όλη η αξιολόγηση γίνεται στο core.mjs· η πρόοδος αποθηκεύεται τοπικά όταν επιτρέπεται.
@@ -228,6 +229,7 @@ function render(){
  topic.exercises.forEach((e,k)=>{
   const sec=$('section','sl-ex');sec.dataset.exercise=e.id;sec.dataset.type=e.type;
   sec.append($('h3','',`${k+1}. ${e.prompt}`));RENDER[e.type](e,sec);box.append(sec);
+  labButton(sec.querySelector('h3'),e.id,topic.title+' · Άσκηση '+(k+1));
  });
  const list=document.getElementById('sl-source-list');list.replaceChildren();
  // Handbook pages (original.pdf) stay in the data as sources but are not shown to students.

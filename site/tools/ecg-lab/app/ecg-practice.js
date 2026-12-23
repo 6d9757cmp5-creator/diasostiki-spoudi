@@ -1,3 +1,4 @@
+import {labButton} from '../../../services/report/lab-button.mjs';
 /* Guided QRS-counting exercise on the synthetic ECG strip. Local, own storage namespace, no network, no AI. */
 import {toSvgPoints} from '../core/ecg-synthetic.mjs';
 import {ITEMS,SECONDS,expectedCount,stripFor,qrsTimes,answer,debrief,load,save,clear} from '../core/ecg-practice.mjs';
@@ -23,6 +24,8 @@ function mark(bpm){
 }
 function render(){
  const done=state.completed;
+ const step=$('ecg-practice-step');
+ labButton(step,ITEMS[state.answers.length]?.id,'Μέτρηση QRS · Λωρίδα '+(state.answers.length+1));
  $('ecg-practice-debrief').hidden=!done;
  $('ecg-practice-next').hidden=true;
  $('ecg-practice-choices').replaceChildren();

@@ -31,3 +31,16 @@ test('the evidence file holds a verbatim passage for every checked answer', () =
   }
   assert.equal(report.checked, checked.length);
 });
+
+test('all SAEK written grading references match the study bank by ID', () => {
+  const data = JSON.parse(readFileSync(new URL('../../functions/answer-grader/saek-exam-rubrics.json', import.meta.url), 'utf8'));
+  const refs = new Map(data.items.map(row => [row.id, row]));
+  assert.equal(refs.size, items.length);
+  for(const item of items)assert.equal(refs.get(item.id)?.answer,item.answer,item.id);
+  const bls = refs.get('saek-17-9');
+  assert.ok(bls.referenceRevision >= 2);
+  const page = readFileSync(new URL('../../pages/source/saek/saek-course-17.html', import.meta.url), 'utf8');
+  const index = JSON.parse(readFileSync(new URL('../../content/search/saek-semester-d-index.json', import.meta.url), 'utf8'));
+  assert.ok(page.split('id="lesson-9"')[1].split('id="lesson-10"')[0].includes(bls.answer));
+  assert.ok(index.items.find(row => row.href === bls.href).searchText.includes(bls.answer));
+});

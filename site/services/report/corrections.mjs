@@ -3,7 +3,13 @@ import { isExercisePoint, isPharmaPoint } from './lab-points.mjs';
 import { isSupplementary } from './supplementary-points.mjs';
 // Only published corrections belong here. Increase revision for each new fix at the same point.
 // The key is the bank question ID or course/lesson/point. Never store report text or account data.
-const published = new Map();
+const response = {revision:1, text:'ΣΑΕΚ 17/9 · Στην ενδεικτική απάντηση διευκρινίστηκε πότε ξεκινά η κλήση βοήθειας.', href:'saek-course-17.html?review=answer#lesson-9'};
+const published = new Map([
+  ['17/9/1', {revision:1, text:'ΣΑΕΚ 17/9 · Η εισαγωγή ξεχωρίζει την κλήση βοήθειας από τον έλεγχο της αναπνοής.', href:'saek-course-17.html#lesson-9'}],
+  ['17/9/6', response],
+  ['saek-17-9', response],
+  ['17/9/105', {revision:1, text:'ΣΑΕΚ 17/9 · Η πέμπτη ερώτηση εξηγεί πώς συνεχίζεται η ΚΑΡΠΑ όσο φτάνει ο απινιδωτής.', href:'saek-course-17.html?review=check-5#lesson-9'}]
+]);
 const key = 'ekab.report.points.v1';
 const max = 50;
 function exactPoint({category, page, lesson, paragraph, question}) {
@@ -58,9 +64,18 @@ export function showCorrection(fixes = published) {
   box.setAttribute('aria-labelledby', 'report-correction-title');
   box.innerHTML = '<div class="b-weekly-card"><h2 id="report-correction-title">Διορθώθηκε κάτι στο σημείο που ανέφερες</h2><p></p><button type="button" class="b-btn ghost">Το είδα</button></div>';
   box.querySelector('p').textContent = current.text;
+  const href = fixes.get(current.point)?.href;
+  if (href) {
+    const link = document.createElement('a');
+    link.className = 'b-btn';
+    link.href = href;
+    link.textContent = 'Δες την αλλαγή';
+    box.querySelector('button').before(link, ' ');
+  }
   box.querySelector('button').onclick = () => {
     dismissCorrection(current);
     box.remove();
+    if (!points().has(current.point)) showCorrection(fixes);
   };
   anchor.after(box);
 }

@@ -65,7 +65,10 @@ function explainChoice(host,step){
  host.append(p);
  reviews.then(data=>{
   if(!p.isConnected)return;
-  const reason=data?.[step.id]?.reasons?.[answer];
+  const row=data?.[step.id];
+  // Retain the original choice and grade in older attempts, but show the updated explanation.
+  const key=step.options[step.choice].right&&answer===row?.previousCorrect?byId.get(step.id)?.answer:answer;
+  const reason=row?.reasons?.[key];
   if(typeof reason!=='string')return;
   p.hidden=false;
   p.textContent=reason;

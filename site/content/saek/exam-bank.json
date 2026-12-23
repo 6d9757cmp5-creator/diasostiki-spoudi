@@ -3060,12 +3060,12 @@
    "chapter": 9,
    "chapterTitle": "Βασική αναζωογόνηση σε ενήλικο",
    "question": "Ποια είναι η προτεραιότητα μετά την αναγνώριση ανακοπής;",
-   "answer": "Άμεση ΚΑΡΠΑ, κλήση βοήθειας και χρήση AED.",
+   "answer": "Η κλήση βοήθειας ξεκινά μόλις διαπιστώσουμε ότι ο ενήλικος δεν ανταποκρίνεται. Αν δεν αναπνέει φυσιολογικά, ξεκινάμε αμέσως ΚΑΡΠΑ. Χρησιμοποιούμε τον ΑΕΑ μόλις είναι διαθέσιμος.",
    "href": "saek-course-17.html#lesson-9",
    "difficulty": 1,
    "source": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-basic-life-support-guidelines",
-   "sourceSection": "RCUK Adult BLS 2025 — Sequence",
-   "sourceCheck": "checked-2026-12-10"
+   "sourceSection": "RCUK Adult BLS 2025 — Recognising cardiac arrest, CPR and AED",
+   "sourceCheck": "checked-2026-12-23"
   },
   {
    "id": "saek-17-10",

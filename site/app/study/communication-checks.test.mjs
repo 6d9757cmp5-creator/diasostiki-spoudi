@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { existsSync, readFileSync } from 'node:fs';
 
-for (const [course, count] of [['03', 10], ['06', 10], ['07', 11], ['08', 11], ['11', 11], ['13', 11]]) {
+for (const [course, count] of [['01', 14], ['03', 10], ['06', 10], ['07', 11], ['08', 11], ['11', 11], ['13', 11]]) {
   const page = 'saek-course-' + course + '.html';
   const file = new URL('../../pages/source/saek/' + page, import.meta.url);
   const source = readFileSync(existsSync(file) ? file : new URL('../../' + page, import.meta.url), 'utf8');
@@ -10,10 +10,22 @@ for (const [course, count] of [['03', 10], ['06', 10], ['07', 11], ['08', 11], [
   test('SAEK ' + course + ' has three exercise levels per chapter', () => {
     assert.equal(chapters.length, count);
     const names = new Set();
+    const figureIds = new Set();
+    const hasDiagram = !['06', '11'].includes(course);
     for (const chapter of chapters) {
-      if (['03', '07', '08', '13'].includes(course)) {
+      if (hasDiagram) {
         assert.equal(chapter.match(/<figure class="ls-concept">/g)?.length, 1);
-        assert.match(chapter, /<svg [^>]+role="img"[^>]+aria-labelledby="[^"]+"[^>]*>[\s\S]*?<desc /);
+        const figure = chapter.split('<figure class="ls-concept">')[1].split('</figure>')[0];
+        const refs = figure.match(/<svg [^>]+role="img"[^>]+aria-labelledby="([^"]+)"[^>]*>/);
+        assert.ok(refs);
+        const labels = [...figure.matchAll(/<(title|desc) id="([^"]+)">([^<]+)</g)];
+        assert.deepEqual(labels.map(m => m[1]), ['title', 'desc']);
+        assert.deepEqual(labels.map(m => m[2]), refs[1].split(' '));
+        for (const [, , id, label] of labels) {
+          assert.ok(!figureIds.has(id), id);
+          figureIds.add(id);
+          assert.ok(label.trim());
+        }
       } else {
         assert.equal(chapter.match(/class="study-pair" lang="en"/g)?.length, 1);
         assert.equal(chapter.match(/<dt lang="en">/g)?.length, 3);
@@ -23,7 +35,7 @@ for (const [course, count] of [['03', 10], ['06', 10], ['07', 11], ['08', 11], [
       assert.match(chapter, /class="check-question"[\s\S]*class="check-answer"[\s\S]*class="ls-acs-quiz"/);
       const groups = chapter.split('class="ls-acs-quiz">')[1].split('</div>')[0].split('<h3>').slice(1);
       assert.deepEqual(groups.slice(0, 3).map(g => g.split('</h3>')[0]), ['Θυμάμαι', 'Εξηγώ', 'Εφαρμόζω']);
-      if (['03', '07', '08', '13'].includes(course)) assert.match(groups[3], /href="https:\/\//);
+      if (hasDiagram) assert.match(groups[3], /href="https:\/\//);
       for (const group of groups.slice(0, 3)) {
         const checks = group.split('<details class="ls-check">').slice(1);
         assert.equal(checks.length, 2);

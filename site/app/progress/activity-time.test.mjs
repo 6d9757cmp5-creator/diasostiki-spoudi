@@ -227,3 +227,16 @@ test('reporting pauses both a live exam and a lesson until the sheet closes', ()
   assert.equal(c.value('saek.'+metric),10);
  }
 });
+
+test('standard ignores menus and feedback and never counts a lesson and an exam twice',()=>{
+ const c=clock('global-standard.html');
+ c.advance(5000);
+ let focused=false, feedback=false;
+ const panel={contains:()=>focused,getBoundingClientRect:()=>({bottom:700,top:200}),querySelector:()=>feedback};
+ c.document.querySelector=q=>q.startsWith('#learn')?{querySelector:()=>panel}:null;
+ c.advance(5000);focused=true;c.advance(5000);
+ c.document.querySelector=q=>q.startsWith('#exam')?{parentElement:panel}:null;
+ c.advance(5000);feedback=true;c.advance(5000);
+ assert.equal(c.value('gs.exam'),10);
+ assert.equal(c.value('gs.study'),5);
+});

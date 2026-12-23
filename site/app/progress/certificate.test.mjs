@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { finishedLevels, simulationRecords, completionDate, passedKeys, certificateText } from './certificate.mjs';
+import { seminarRecords, finishedLevels, simulationRecords, completionDate, passedKeys, certificateText } from './certificate.mjs';
 
 test('only levels whose exam was passed give a certificate', () => {
   const log = { 'done.exam-1': { ev: [[1, 0], [2, 1]] }, 'done.exam-2': { ev: [[3, 0]] }, 'done.exam-final': { ev: [[4, 1]] } };
@@ -53,4 +53,44 @@ test('the printed text itself identifies study within the application',()=>{
   for(const kind of ['level','final']){
     assert.match(certificateText({kind,title:'Μάθημα',name:'Δοκιμή'}).line,/μόνο τη μελέτη στη Διασωστική Σπουδή/);
   }
+});
+
+const checkDate=Date.UTC(2026,1,1);
+const studied=Array.from({length:12},(_,i)=>i);
+const attempts=steps=>({
+ written:[{score:16,total:20,at:checkDate}],
+ scenario:[{score:steps,total:steps,critical:0,at:checkDate+864e5}]
+});
+test('a seminar requires real distinct units, a written pass and a perfect scenario for the same course',()=>{
+ const earned=(units,history)=>seminarRecords({bls:{studied:units}},{bls:history},checkDate+4*864e5).filter(r=>r.earned).length;
+ assert.equal(earned(studied,attempts(8)),1);
+ assert.equal(earned(studied,attempts(7)),0);
+ assert.equal(earned([...studied.slice(1),11,12],attempts(8)),0);
+ for(const [kind,patch] of [['written',{score:15}],['written',{score:21}],['written',{at:checkDate+5*864e5}],['scenario',{score:7}],['scenario',{critical:1}],['scenario',{critical:null}]]){
+  const h=attempts(8);
+  Object.assign(h[kind][0],patch);
+  assert.equal(earned(studied,h),0);
+ }
+ assert.equal(earned(studied,{}),0);
+ assert.deepEqual(seminarRecords(null,null),[]);
+});
+test('the overall seminar record uses the last of the first qualifying passes',async()=>{
+ globalThis.window={};
+ try{
+  await import('../../tools/seminars/seminar-exam-data.js');
+  const progress={},history={};
+  for(const [key,course] of Object.entries(window.EkabSeminarExam)){
+   progress[key]={studied};
+   history[key]=attempts(course.scenario.steps.length);
+  }
+  history.als.written[0].at=checkDate+2*864e5;
+  history.als.written.unshift({score:19,total:20,at:checkDate+3*864e5});
+  const all=seminarRecords(progress,history,checkDate+4*864e5);
+  assert.equal(all.length,6);
+  assert.equal(all.at(-1).type,'seminar-all');
+  assert.equal(all.at(-1).date,all.find(r=>r.type==='seminar-als').date);
+  assert.equal(all.find(r=>r.type==='seminar-als').at,checkDate+2*864e5);
+  delete history.ils;
+  assert.equal(seminarRecords(progress,history,checkDate+4*864e5).filter(r=>r.earned).length,4);
+ }finally{delete globalThis.window}
 });

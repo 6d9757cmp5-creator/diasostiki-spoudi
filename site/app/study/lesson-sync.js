@@ -239,9 +239,80 @@ function openReviewPoint(){
  // Layout changes while the reading grid and original images load.
  for(const ms of [300,900,1800,3000])setTimeout(()=>{align();if(ms===3000)stop()},ms);
 }
+function openDiagram(svg,caption,button){
+ const dialog=el('dialog','ls-diagram-view');
+ const title=svg.querySelector('title')?.textContent||'Σχήμα μαθήματος';
+ dialog.setAttribute('aria-label',title);
+ const controls=el('div','ls-diagram-controls');
+ const pane=el('div','ls-diagram-pane');
+ pane.tabIndex=0;
+ pane.setAttribute('role','region');
+ pane.setAttribute('aria-label','Σχήμα με κύλιση');
+ const control=(name,label)=>{
+  const b=el('button','',name);
+  b.type='button';b.setAttribute('aria-label',label);
+  controls.append(b);return b;
+ };
+ const minus=control('−','Σμίκρυνση');
+ const number=el('output');number.setAttribute('aria-label','Μεγέθυνση');controls.append(number);
+ const plus=control('+','Μεγέθυνση');
+ const close=control('Κλείσιμο','Κλείσιμο');
+ close.autofocus=true;
+ close.onclick=()=>dialog.close();
+ // Move the original drawing so its title, labels and internal references stay unique.
+ const holder=el('div');
+ const view=svg.viewBox.baseVal;
+ holder.style.aspectRatio=view.width+'/'+view.height;
+ svg.replaceWith(holder);
+ pane.append(svg);
+ dialog.append(controls,pane,el('p','ls-diagram-caption',caption.textContent));
+ document.body.append(dialog);
+ let zoom=100;
+ const size=()=>{
+  const x=(pane.scrollLeft+pane.clientWidth/2)/Math.max(1,pane.scrollWidth);
+  const y=(pane.scrollTop+pane.clientHeight/2)/Math.max(1,pane.scrollHeight);
+  const fit=Math.min(pane.clientWidth,pane.clientHeight*view.width/view.height);
+  pane.style.setProperty('--diagram-size',Math.floor(fit*zoom/100)+'px');
+  pane.scrollLeft=x*pane.scrollWidth-pane.clientWidth/2;
+  pane.scrollTop=y*pane.scrollHeight-pane.clientHeight/2;
+  number.textContent=zoom+'%';
+  minus.disabled=zoom<=100;plus.disabled=zoom>=300;
+ };
+ const change=delta=>{
+  zoom=Math.max(100,Math.min(300,zoom+delta));size();
+  if(plus.disabled||minus.disabled)pane.focus({preventScroll:true});
+ };
+ minus.onclick=()=>change(-50);
+ plus.onclick=()=>change(50);
+ dialog.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||!['+','=','-'].includes(e.key))return;
+  e.preventDefault();change(e.key==='-'?-50:50);
+ });
+ const observer=new ResizeObserver(size);
+ const restore=()=>{
+  observer.disconnect();holder.replaceWith(svg);dialog.remove();
+  button.focus({preventScroll:true});
+ };
+ dialog.addEventListener('close',restore,{once:true});
+ try{dialog.showModal();size();observer.observe(pane)}catch{restore()}
+}
+function installDiagramZoom(){
+ if(!HTMLDialogElement.prototype.showModal||!window.ResizeObserver)return;
+ for(const figure of document.querySelectorAll('figure.ls-concept')){
+  const svg=figure.querySelector('svg'),caption=figure.querySelector('figcaption');
+  if(!svg||!caption||figure.querySelector('.ls-zoom'))continue;
+  const button=el('button','ls-zoom');
+  button.type='button';button.title='Μεγέθυνση σχήματος';
+  button.setAttribute('aria-label',button.title);
+  button.setAttribute('aria-haspopup','dialog');
+  button.onclick=()=>{if(figure.contains(svg))openDiagram(svg,caption,button)};
+  svg.addEventListener('click',()=>button.click());
+  caption.append(button);
+ }
+}
 if(isCourse){
- const css=el('link');css.rel='stylesheet';css.href=new URL('../../styles/lesson-sync.css?v=23',import.meta.url).href;document.head.append(css);
- const run=()=>{spaceLessonText();sync();installMobileExercise();
+ const css=el('link');css.rel='stylesheet';css.href=new URL('../../styles/lesson-sync.css?v=24',import.meta.url).href;document.head.append(css);
+ const run=()=>{spaceLessonText();sync();installMobileExercise();installDiagramZoom();
   if(document.readyState==='complete')requestAnimationFrame(openReviewPoint);
   else addEventListener('load',()=>requestAnimationFrame(openReviewPoint),{once:true});
   document.addEventListener('toggle',e=>{if(e.target.matches?.('details.reader-fold'))setTimeout(sync,60)},true);

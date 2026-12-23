@@ -107,7 +107,7 @@ async function importSeminars(e){
   const merged={...currentData};
   for(const id of Object.keys(incoming))merged[id]=next[id];
   localStorage.setItem(STORE,JSON.stringify(merged));
-  progress=next;
+  progress=next;baseline=JSON.parse(JSON.stringify(merged));unsaved=false;
   failure='Το αντίγραφο αποθηκεύτηκε. Ανανέωσε τη σελίδα για να δεις τις αλλαγές.';
   scenarioEpoch++;scenarioError='';visibleOralDrafts.clear();
   window.dispatchEvent(new Event('ekab:progress-changed'));
@@ -154,7 +154,7 @@ function cleanRecord(raw){
     Number.isInteger(Number(key))&&Number(key)>=0&&Number(key)<12&&val&&['correct','partial','incorrect','uncertain'].includes(val.verdict)
    ).map(([key,val])=>[key,{verdict:val.verdict,criticalError:!!val.criticalError}])),
    mcAnswers,mcRight:indices(p.mcRight,12),mcNeeds:indices(p.mcNeeds,12),
-   scenarioHistory:Array.isArray(p.scenarioHistory)?p.scenarioHistory.slice(-20):[],
+   scenarioHistory:Array.isArray(p.scenarioHistory)?JSON.parse(JSON.stringify(p.scenarioHistory.slice(-20))):[],
    retryIndices:indices(p.retryIndices,12),
    mixedRun:validRun(p.mixedRun)
   };
@@ -162,9 +162,14 @@ function cleanRecord(raw){
  }
  return obj;
 }
-let progress;
-try{progress=cleanRecord(JSON.parse(localStorage.getItem(STORE)||'{}'));}
-catch{progress=cleanRecord({});}
+let progress,baseline={},unsaved=false;
+function storedSeminars(){
+ const value=JSON.parse(localStorage.getItem(STORE)||'{}');
+ if(!value||typeof value!=='object'||Array.isArray(value))throw new Error('invalid seminar record');
+ return value;
+}
+try{baseline=storedSeminars()}catch{/* A broken record must never be overwritten by save(). */}
+progress=cleanRecord(baseline);
 let selected=null,unit=0,oral=0,view='theory',scenarioEpoch=0;
 let scenarioSubmitting=false,scenarioError='';
 // Only drafts written or explicitly restored during this page visit appear in editable fields.
@@ -174,10 +179,21 @@ const oralDraftKey=(courseId,index)=>courseId+':'+index;
 const current=()=>selected?progress[selected.id]:null;
 function save(){
  try{
-  localStorage.setItem(STORE,JSON.stringify(progress));
+  if(!selected)return;
+  const latest=storedSeminars(),id=selected.id;
+  if(JSON.stringify(latest[id])!==JSON.stringify(baseline[id])){
+   unsaved=true;
+   $('seminarSaveStatus').textContent='Η πρόοδος άλλαξε αλλού. Η νέα απάντηση δεν αποθηκεύτηκε. Κράτησε αντίγραφο πριν ανανεώσεις τη σελίδα.';
+   return;
+  }
+  const next=JSON.stringify({...latest,[id]:progress[id]});
+  localStorage.setItem(STORE,next);
+  baseline[id]=JSON.parse(next)[id];
+  unsaved=false;
   window.dispatchEvent(new Event('ekab:progress-changed'));
   $('seminarSaveStatus').textContent='Αποθηκεύτηκε στη συσκευή.';
  }catch{
+  unsaved=true;
   $('seminarSaveStatus').textContent='Αδυναμία αποθήκευσης στη συσκευή· χρησιμοποίησε αντίγραφο.';
  }
 }
@@ -720,7 +736,7 @@ function bind(){
   visibleOralDrafts.add(oralDraftKey(selected.id,oral));
   $('seminarRestoreOralDraft').hidden=true;
   p.oralNotes[oral]=e.target.value.slice(0,3500);save();
-  $('seminarScenarioStatus').textContent='Η απάντηση αποθηκεύτηκε. Συνέχισε όταν είσαι έτοιμος.';
+  $('seminarScenarioStatus').textContent=unsaved?'Η απάντηση δεν αποθηκεύτηκε.':'Η απάντηση αποθηκεύτηκε. Συνέχισε όταν είσαι έτοιμος.';
   renderOralDraftProgress();
  });
  $('seminarScenarioSubmit').addEventListener('click',submitOralBatch);
@@ -740,11 +756,18 @@ function bind(){
   else if(!next&&selected)showHome();
  });
 }
-// Refresh the displayed seminar course after a cloud merge.
-window.addEventListener('ekab:cloud-applied',()=>{
- if(scenarioSubmitting)return;
+// Keep an active draft intact when another tab changes a different seminar.
+function refreshProgress(){
+ if(scenarioSubmitting||unsaved)return;
  try{
-  progress=cleanRecord(JSON.parse(localStorage.getItem(STORE)||'{}'));
+  const fresh=storedSeminars();
+  const next=cleanRecord(fresh);
+  if(selected&&JSON.stringify(fresh[selected.id])===JSON.stringify(baseline[selected.id])){
+   next[selected.id]=current();progress=next;baseline=fresh;
+   return;
+  }
+  progress=next;baseline=fresh;
+  visibleOralDrafts.clear();
   if(!selected){showHome();return;}
   updateCourseProgress();
   if(view==='theory')renderTheory();
@@ -753,6 +776,10 @@ window.addEventListener('ekab:cloud-applied',()=>{
  }catch{
   $('seminarSaveStatus').textContent='Η πρόοδος δεν ανανεώθηκε στην οθόνη. Ανανέωσε τη σελίδα πριν συνεχίσεις.';
  }
+}
+window.addEventListener('ekab:cloud-applied',refreshProgress);
+window.addEventListener('storage',event=>{
+ if(event.key===STORE||event.key===null)refreshProgress();
 });
 if(COURSES.length!==5||COURSES.some(c=>c.units?.length!==12||c.units.some(u=>u.length!==5)||MCQ[c.id]?.length!==12||MCQ[c.id].some(q=>q.length!==6||new Set(q.slice(1,5)).size!==4))){
  $('seminarCards').textContent='Το εκπαιδευτικό υλικό δεν φορτώθηκε πλήρως.';

@@ -116,3 +116,16 @@ test('English lessons explain vocabulary before optional details and include it 
     }
   }
 });
+
+test('Dispatch concepts precede the exercises and match the right search entry', () => {
+  const root = new URL('../../', import.meta.url);
+  const source = readFileSync(new URL('pages/source/saek/saek-course-08.html', root), 'utf8');
+  const index = JSON.parse(readFileSync(new URL('content/search/saek-semester-b-index.json', root), 'utf8'));
+  const chapters = source.split(/id="lesson-\d+"/).slice(1);
+  for (const n of [1,2,3,5,6,7,9,11]) {
+    const core = chapters[n-1].split('class="ls-acs-core">')[1].split('</div>')[0];
+    const text = core.split('<p class="study-communication">')[1].split('</p>')[0];
+    const entry = index.items.find(item => item.courseId === '08' && item.chapter === n);
+    assert.ok(text && entry.searchText.includes(text), String(n));
+  }
+});

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { existsSync, readFileSync } from 'node:fs';
 
-for (const [course, count] of [['01', 14], ['02', 13], ['03', 10], ['06', 10], ['07', 11], ['08', 11], ['11', 11], ['13', 11]]) {
+for (const [course, count] of [['01', 14], ['02', 13], ['03', 10], ['04', 10], ['06', 10], ['07', 11], ['08', 11], ['11', 11], ['13', 11]]) {
   const page = 'saek-course-' + course + '.html';
   const file = new URL('../../pages/source/saek/' + page, import.meta.url);
   const source = readFileSync(existsSync(file) ? file : new URL('../../' + page, import.meta.url), 'utf8');

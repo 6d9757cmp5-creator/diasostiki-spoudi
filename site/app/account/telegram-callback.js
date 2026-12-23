@@ -1,3 +1,4 @@
+import { afterLogin } from './app/account/certificate-return.mjs';
 import { client } from './appwrite-client.js?app=27.1.68';
 import { Account } from './vendor/appwrite-29.1.0/account.js';
 import { finishTelegramReturn } from './app/account/telegram-return.mjs';
@@ -19,7 +20,7 @@ finishTelegramReturn({
   closeSession: () => account.deleteSession('current'),
   getUser: () => account.get()
 }).then(() => {
-  location.replace(new URL('./index.html?login=success', import.meta.url).href);
+  location.replace(new URL(afterLogin('telegram'), import.meta.url).href);
 }).catch(() => {
   document.getElementById('authStatus').textContent =
     'Η σύνδεση με Telegram δεν ολοκληρώθηκε. Επέστρεψε στην εφαρμογή και δοκίμασε ξανά. Η τοπική πρόοδός σου δεν επηρεάστηκε.';

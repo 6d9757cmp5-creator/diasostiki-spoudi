@@ -1,5 +1,6 @@
 import { completed } from '../../services/study-plan/agenda.mjs';
 import { examItems, SAEK_COURSES } from '../../services/study-plan/plan.mjs';
+import { rememberCertificate } from '../account/certificate-return.mjs';
 import { fullSheet } from '../../tools/exam-sim/history.mjs?v=4';
 import { FORMATS } from '../../tools/exam-sim/core.mjs';
 /**
@@ -75,12 +76,17 @@ export function simulationRecords(history, readKey, now = Date.now()) {
 
 function practicalStudy(history,readKey,now) {
   const dates = history.filter(r => fullSheet(r,now)).map(r => r.date);
-  if (!dates.length) return null;
   const items = examItems({ type:'eoppep-practical' });
   let ticks;
   try { ticks = JSON.parse(readKey('ekab.study.practical.v1')); } catch { ticks = null; }
   const count = items.filter(item => ticks?.[item.id] === true).length;
-  return { type:'eoppep-practice', label:'ΕΟΠΠΕΠ · Μελέτη πρακτικού μέρους',
+  const practice = { type:'eoppep-practice', label:'ΕΟΠΠΕΠ · Μελέτη πρακτικού μέρους' };
+  if (!dates.length) {
+    if (!items.length || count !== items.length) return null;
+    return { ...practice, count, total:items.length, earned:false, href:'exam-sim.html?type=practical',
+      todo:'Ολοκλήρωσες τη μελέτη. Απομένει πλήρες φύλλο αυτοαξιολόγησης σε ένα σενάριο.' };
+  }
+  return { ...practice,
     count, total:items.length, earned:items.length > 0 && count === items.length,
     date:new Date(Math.min(...dates)).toLocaleDateString('el-GR',{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Athens'}),
     href:'study-plan.html', todo:'Σημείωσες '+count+' από '+items.length+' θέματα. Συνέχισε στο πλάνο μελέτης' };
@@ -212,6 +218,10 @@ function issueButton(section, startPrint) {
 }
 
 export async function mountCertificates(root, dataUrl) {
+  document.addEventListener('click', event => {
+    const button = event.target.closest?.('#accountDialog [data-google-login], #accountDialog [data-telegram-login]');
+    if (button && !button.disabled) rememberCertificate(button.hasAttribute('data-google-login') ? 'google' : 'telegram');
+  },true);
   const data = await fetch(dataUrl).then(r => r.ok ? r.json() : null).catch(() => null);
   const levels = Array.isArray(data?.levels) ? data.levels : [];
   if (!levels.length) root.append(el('p','ct-note','Δεν φορτώθηκε το Διεθνές πρότυπο. Ανανέωσε τη σελίδα για να δεις και αυτές τις βεβαιώσεις.'));
@@ -267,7 +277,7 @@ export async function mountCertificates(root, dataUrl) {
         document.body.dataset.printing = k;
         stage.dataset.only = k;
         sec.dataset.print = 'yes';
-        try { window.print(); } finally { resetPrint(); }
+        try { window.print(); } catch (error) { resetPrint(); throw error; }
       });
       sec.append(el('h2', '', heading), cert, ...actions);
       stage.append(sec);

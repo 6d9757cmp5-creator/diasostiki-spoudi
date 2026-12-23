@@ -21,6 +21,8 @@ export function projectReport(input,knownQuestions=new Set(),now=new Date(),sour
  if(!Object.hasOwn(REPORT_CATEGORIES,input.category))return null;
  const page=reportPage(input.page);
  if(!page&&source!=='telegram')return null;
+ if(typeof input.question==='string'&&input.question.startsWith('S1-')&&
+    (page!=='seminar-prep.html'||!knownQuestions.has(input.question)))return null;
  const parts=['**Κατηγορία:** '+REPORT_CATEGORIES[input.category]];
  if(page)parts.push('**Σελίδα:** `'+page+'`');
  if(page&&/^saek-course-\d\d\.html$/.test(page)){

@@ -21,8 +21,10 @@ import { verifyTelegramLogin, appwriteUserId, displayName } from '../telegram-lo
 import { registrationService, verifiedRegistrationStatus } from '../registration-service.mjs';
 import { termQuery, termReply, feedQuery, feedReply, FEED_URL, inlineResults, INLINE_CACHE_SECONDS, GROUP_ANONYMOUS_BOT_ID, privately } from '../telegram-bot.mjs';
 import { reportQuery, REPORT_REPLIES } from '../telegram-bot.mjs';
+import { seminarPoints } from './seminar-points.mjs';
 import { projectReport, telegramReportInput } from '../../../services/report/report-fields.mjs';
 const knownReportQuestions=new Set([...eoppepRubrics,...saekRubrics.items,...EXTRA_GRADING_REFERENCES].map(q=>q.id).filter(id=>typeof id==='string'));
+for(const point of seminarPoints())knownReportQuestions.add(point);
 
 const gradingSamples = {
   saek: { section:'saek', questionId:saekRubrics.items[0]?.id },

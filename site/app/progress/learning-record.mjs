@@ -38,7 +38,12 @@ export function activeTime(storage) {
 
 export function timeSummary({study, exam, seconds}) {
   if (!seconds) return 'Δεν έχει καταγραφεί ακόμα ενεργός χρόνος στην εφαρμογή.';
-  return 'Ενεργός χρόνος ' + duration(seconds) + ' · Μελέτη ' + duration(study) + ' · Εξάσκηση ' + duration(exam);
+  const exact = s => {
+    const rest = s % 60;
+    if (!rest) return duration(s);
+    return (s >= 60 ? duration(s) + ' ' : '') + rest + ' δευτ.';
+  };
+  return 'Ενεργός χρόνος ' + exact(seconds) + ' · Μελέτη ' + exact(study) + ' · Εξάσκηση ' + exact(exam);
 }
 
 export function learningRecord(storage, courses) {

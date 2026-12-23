@@ -1,3 +1,4 @@
+import { chapterReview, scheduleReviews } from './review.mjs';
 import { storeAttempt, saveProgress } from './history.mjs?v=4';
 /* Exam simulation page (exam-sim.html?type=eoppep|saek). Real exam format: all topics at once,
    move freely between them, change answers until «Παράδοση» or until time runs out.
@@ -119,6 +120,7 @@ async function requestAssessment(items){
     if(hasMark(response)||response?.ok&&response.verdict==='uncertain')reviewed[item.questionId]=response;
     if(response?.code==='all_ai_limits')s.error='busy';
    }
+   scheduleReviews(s,reviewed);
    s.results=reviewed;
    if(s.error)break;
   }
@@ -152,8 +154,18 @@ function result(){
   <p class="sim-lbl">Η απάντησή σου${none?' · <b>Χωρίς απάντηση · Λάθος</b>':r?.ok?' · <b>'+LABEL[r.verdict]+'</b>':''}</p>${none?'':`<p class="sim-ans">${esc(s.answers[i])}</p>`}
   ${r?.ok?`<div class="sim-ai" data-ai="${i}"></div>`:''}
   <details class="sim-ref"><summary>Σωστή απάντηση</summary><p>${esc(t.answer)}</p></details></li>`}).join('')}</ol>`;
- root.querySelectorAll('.sim-review > li').forEach((li,i)=>li.append(reportButton(s.topics[i].id,i)));
- s.topics.forEach((t,i)=>{const box=root.querySelector(`[data-ai="${i}"]`);if(box&&window.EkabAIGrade?.render)try{window.EkabAIGrade.render(box,res[t.id])}catch{}});
+ root.querySelectorAll('.sim-review > li').forEach((li,i)=>{
+  const topic=s.topics[i],review=chapterReview(topic);
+  if(review){
+   const link=document.createElement('a');
+   link.className='sim-link sim-study';
+   link.href=review.href;
+   link.textContent=review.label;
+   li.append(link);
+  }
+  li.append(reportButton(topic.id,i));
+ });
+ s.topics.forEach((t,i)=>{const box=root.querySelector(`[data-ai="${i}"]`);if(box&&window.EkabAIGrade?.render)try{window.EkabAIGrade.render(box,chapterReview(t)?{...res[t.id],studySource:null}:res[t.id])}catch{}});
  if(complete)shareButton($('#simShare'),`Πήρα ${g.grade}/20 στην προσομοίωση εξέτασης ${type==='saek'?'ΣΑΕΚ':'ΕΟΠΠΕΠ'} στο Διασωστική Σπουδή.`);
  $('#simDebrief')?.addEventListener('click',()=>{
   const lines=[`Διασωστική Σπουδή — Αναφορά εξέτασης`,`Τύπος: ${type==='saek'?'ΣΑΕΚ':'ΕΟΠΠΕΠ'}`,`Ημερομηνία: ${new Date(s.endedAt||Date.now()).toLocaleString('el-GR')}`,`Βαθμός: ${g.grade}/20 · ${g.passed?'Επιτυχία':'Χρειάζεται επανάληψη'}`,'','Ανασκόπηση ανά θέμα:'];

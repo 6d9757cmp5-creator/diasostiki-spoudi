@@ -307,7 +307,7 @@ export function shell(current,opts={}){
  const close=()=>{res.hidden=true;q.setAttribute('aria-expanded','false');sel=-1};
  const ready=()=>new Promise(ok=>{const t0=Date.now();const w=()=>window.EkabGlobalSearch||Date.now()-t0>8000?ok(window.EkabGlobalSearch):setTimeout(w,100);w()});
  const target=href=>at(href||'index.html');
- const kinds={lexicon:'Λεξικό',saek:'ΣΑΕΚ',eoppep:'ΕΟΠΠΕΠ',seminar:'Σεμινάριο',practical:'Πρακτικό',practice:'Εξάσκηση',page:'Σελίδα'};
+ const kinds={check:'Αυτοέλεγχος ΣΑΕΚ',lexicon:'Λεξικό',saek:'ΣΑΕΚ',eoppep:'ΕΟΠΠΕΠ',seminar:'Σεμινάριο',practical:'Πρακτικό',practice:'Εξάσκηση',page:'Σελίδα'};
  const run=async()=>{
   const v=q.value.trim();if(v.length<2){close();return}
   res.innerHTML='<li class="empty">Αναζήτηση…</li>';res.hidden=false;q.setAttribute('aria-expanded','true');
@@ -345,7 +345,7 @@ function features(){
  const add=(src,module)=>{if(document.querySelector(`script[src^="${src.split('?')[0]}"],script[data-src="${src}"]`))return;const n=document.createElement('script');n.src=src;n.dataset.src=src;if(module)n.type='module';else n.defer=true;document.body.append(n)};
  const css=href=>{if(document.querySelector(`link[href^="${href.split('?')[0]}"]`))return;const l=document.createElement('link');l.rel='stylesheet';l.href=href;document.head.append(l)};
  css('styles/global-tools.css?v=27.1.129');
- add('global-tools.js?v=20261223-2');      // app-wide search index, medical lexicon, notifications
+ add('global-tools.js?v=20261223-3');      // app-wide search index, medical lexicon, notifications
  add('services/learning-model/model.js?v=4');      // memory model that sets the review dates
  add('app/study/study-scheduler.js');              // dated retrieval practice used by reminders and the plan
  add('app/study/study-resume.js?v=27.1.109');      // "continue where you left off" history

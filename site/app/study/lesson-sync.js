@@ -133,7 +133,7 @@ function build(lesson){
    state.near=true;
   }else if(state.near&&r.top>innerHeight*.65){
    state.near=false;
-   if(state.aside.classList.contains('ls-aside-on'))showAside(body,items.images?'images':'video');
+   if(state.selected!=='exercise'&&state.aside.classList.contains('ls-aside-on'))showAside(body,items.images?'images':'video');
   }};
   state.update=update;
  }
@@ -279,7 +279,12 @@ function openReviewPoint(){
  target.tabIndex=-1;
  target.focus({preventScroll:true});
  const controller=new AbortController();
- const stop=()=>controller.abort();
+ // Consent can be dismissed while the lesson images are still loading.
+ // Only intentional navigation or interaction with the page ends alignment.
+ const stop=event=>{
+  if(event?.target?.closest?.('#consentBar'))return;
+  controller.abort();
+ };
  for(const event of ['pointerdown','wheel','touchstart','keydown','hashchange','pagehide']){
   addEventListener(event,stop,{capture:true,passive:true,signal:controller.signal});
  }
@@ -290,7 +295,7 @@ function openReviewPoint(){
  };
  align();
  // Layout changes while the reading grid and original images load.
- for(const ms of [300,900,1800,3000])setTimeout(()=>{align();if(ms===3000)stop()},ms);
+ for(const ms of [80,300,900,1800,3000])setTimeout(()=>{align();if(ms===3000)stop()},ms);
 }
 function openDiagram(svg,caption,button){
  const dialog=el('dialog','ls-diagram-view');

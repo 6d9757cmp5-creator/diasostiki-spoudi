@@ -14,6 +14,7 @@ permalink: /progress-v6.html
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="styles/shell.css?v=76"><link rel="stylesheet" href="styles/overall-result.css?v=1">
 <link rel="stylesheet" href="styles/learning-record.css?v=1">
+<link rel="stylesheet" href="styles/news-settings.css?v=1">
 </head>
 <body>
 <main class="b-main" id="main">
@@ -115,6 +116,21 @@ permalink: /progress-v6.html
    <div class="b-frow"><label for="textDys">Κείμενο για δυσλεξία</label><select id="textDys" data-seg><option value="0" data-s="Όχι">Όχι</option><option value="1" data-s="Ναι">Ναι</option></select><p class="b-opt-help">Πιο ευανάγνωστη γραμματοσειρά (Verdana) με μεγαλύτερα κενά ανάμεσα σε γράμματα, λέξεις και γραμμές. Ισχύει σε όλη την εφαρμογή, σε αυτή τη συσκευή.</p></div>
    <div class="b-frow" id="remRow"><label for="remHour">Υπενθύμιση μελέτης</label><select id="remHour" disabled aria-describedby="remHelp"><option value="unknown" disabled selected>Άγνωστη</option><option value="">Όχι</option><option value="8">08:00</option><option value="10">10:00</option><option value="12">12:00</option><option value="14">14:00</option><option value="16">16:00</option><option value="18">18:00</option><option value="19">19:00</option><option value="20">20:00</option><option value="21">21:00</option><option value="22">22:00</option></select><p class="b-opt-help" id="remHelp" role="status">Μία ειδοποίηση την ημέρα, την ώρα που διαλέγεις (ώρα Ελλάδας), για τις κάρτες που περιμένουν επανάληψη. Χωρίς λογαριασμό· κλείνει από εδώ ή από τις ρυθμίσεις της συσκευής. Στο iPhone χρειάζεται πρώτα «Προσθήκη στην οθόνη Αφετηρίας».</p></div>
   </div></form>
+  <details id="newsSettings" class="b-fcard">
+   <summary>Ειδοποιήσεις Ενημέρωσης</summary>
+   <p>Διάλεξε τι θέλεις να λαμβάνεις σε αυτή τη συσκευή. Η υπηρεσία κρατά τη διεύθυνση ειδοποιήσεων και τις επιλογές σου για έως 200 ημέρες ή μέχρι να πατήσεις «Διακοπή». Η υπενθύμιση μελέτης παραμένει ανεξάρτητη.</p>
+   <p>Έλεγχος ανά ώρα. Για ενημερωτικούς σκοπούς μόνο. Η παράδοση μπορεί να καθυστερήσει.</p>
+   <fieldset disabled>
+    <legend>Οι επιλογές μου</legend>
+    <label><input id="newsUrgent" type="checkbox"> Έκτακτες ανακοινώσεις όλων των θεμάτων</label>
+    <div id="newsTopics"></div>
+    <div class="news-actions">
+     <button id="newsSave" type="button">Αποθήκευση</button>
+     <button id="newsStop" type="button">Διακοπή</button>
+    </div>
+   </fieldset>
+   <p id="newsStatus" role="status">Έλεγχος συνδρομής…</p>
+  </details>
   </section>
   </div>
  </div>
@@ -136,9 +152,16 @@ document.getElementById('open-learning-record').addEventListener('click',()=>ope
 document.querySelector('[data-account-open]').addEventListener('click',e=>e.preventDefault());
 // Δωρεά: the row appears only when services/monetization holds the donation link.
 import('./services/monetization/monetization.mjs?v=4').then(({linkDonate})=>linkDonate());
+document.querySelector('#newsSettings').addEventListener('toggle',function openSettings(){
+ if(!this.open)return;
+ this.removeEventListener('toggle',openSettings);
+ import('./services/community/news-settings.mjs?v=1').then(m=>m.setupNews(this)).catch(()=>{
+  document.querySelector('#newsStatus').textContent='Δεν φορτώθηκαν οι επιλογές. Άνοιξε ξανά τη σελίδα.';
+ });
+});
 // Daily study reminder by Web Push (services/community).
 {const sel=document.getElementById('remHour'),help=document.getElementById('remHelp'),text=help.textContent;
- import('./services/community/community.mjs?v=4').then(async({reminderSetting,setReminder,pushSupported})=>{
+ import('./services/community/community.mjs?v=5').then(async({reminderSetting,setReminder,pushSupported})=>{
   if(!pushSupported()){help.textContent='Οι ειδοποιήσεις δεν υποστηρίζονται εδώ. Στο iPhone, πρόσθεσε πρώτα την εφαρμογή στην οθόνη Αφετηρίας.';return}
   let confirmed=await reminderSetting().catch(()=>'unknown');
   if(!Array.from(sel.options).some(option=>option.value===confirmed))confirmed='unknown';

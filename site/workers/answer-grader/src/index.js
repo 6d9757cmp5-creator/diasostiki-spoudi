@@ -42,6 +42,7 @@ const gradingSamples = {
 
 const checkGradeSections = (env, force) => checkGradingHealth(env, gradingSamples, findReference,
   (reference, answer, bindings, health) => gradeAnswer(reference, answer, bindings, 1, health), force);
+import { newsSubscription, sendNews } from './news-push.js';
 import { submitScore, leaveBoard, topScores, subscribePush, unsubscribePush, sendReminders, topFew } from './community.js';
 import { keyPoints, decideVerdict, judgedEveryPoint, cacheKey, clampLevel, missingKeyPoints } from '../../../functions/answer-grader/consistent-grading.mjs';
 const verdicts=new Set(['correct','partial','incorrect','uncertain']);
@@ -434,6 +435,7 @@ function routePath(url) {
 
 export default {
 async scheduled(event,env,ctx){ctx.waitUntil(sendReminders(env).catch(()=>0));
+ ctx.waitUntil(sendNews(env).catch(()=>0));
  ctx.waitUntil(telegramBoard(env).catch(()=>0));
  ctx.waitUntil(checkGradeSections(env).catch(() => null));},
 async fetch(request,env){
@@ -633,6 +635,7 @@ async fetch(request,env){
   try{
    let out;
    if(path==='/push/subscribe')out=await subscribePush(body,kv);
+   else if(path.startsWith('/push/news-'))out=await newsSubscription(path.slice(11),body,env);
    else if(path==='/push/unsubscribe')out=await unsubscribePush(body,kv);
    else{
     let who;try{who=await authenticate(jwt,env)}catch{who=null}

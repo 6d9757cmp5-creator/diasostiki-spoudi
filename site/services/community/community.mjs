@@ -77,8 +77,12 @@ async function pushCall(action, data) {
  try {
   const result = await call('push/' + action, data, false, controller.signal);
   if (result?.ok !== true) throw new Error('Η υπηρεσία δεν επιβεβαίωσε την αλλαγή. Δοκίμασε ξανά.');
+  return result;
  } finally { clearTimeout(timer); }
 }
+
+export { bounded, pushCall };
+export const pushOptions = () => ({ userVisibleOnly: true, applicationServerKey: key(VAPID_PUBLIC_KEY) });
 
 async function subscription() {
  const reg = await bounded(navigator.serviceWorker.ready);
@@ -123,7 +127,7 @@ export async function setReminder(hour) {
  if (!Number.isInteger(hour) || hour < 0 || hour > 23) throw new Error('Διάλεξε ώρα από τη λίστα.');
  if (await Notification.requestPermission() !== 'granted') throw new Error('Χρειάζεται άδεια ειδοποιήσεων στις ρυθμίσεις της συσκευής.');
  const { manager, sub } = await subscription();
- const active = sub || await bounded(manager.subscribe({ userVisibleOnly: true, applicationServerKey: key(VAPID_PUBLIC_KEY) }));
+ const active = sub || await bounded(manager.subscribe(pushOptions()));
  await pushCall('subscribe', { endpoint: active.endpoint, hour });
  return remember(hour);
 }

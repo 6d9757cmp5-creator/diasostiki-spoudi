@@ -186,19 +186,15 @@
 }
 
 /* Οι τύποι μέσα στην κάρτα του κόμβου. */
-.a3-math { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin: 6px 0 0; }
-.a3-math figure { margin: 0; padding: 10px 12px; background: rgba(118, 118, 128, .12); border-radius: 12px; }
-.a3-math figcaption { font-size: 13px; color: #6e6e73; margin-bottom: 6px; }
-.a3-math p { margin: 0 0 6px; font-size: 15px; line-height: 1.5; color: #1d1d1f; }
-.a3-math code { font: 400 14px ui-monospace, SFMono-Regular, Menlo, monospace; }
-.a3-math .a3-mnote { margin: 0; font-size: 13px; line-height: 1.45; color: #6e6e73; }
-:root[data-theme="dark"] .a3-math figure { background: rgba(118, 118, 128, .24); }
-:root[data-theme="dark"] .a3-math p { color: #f5f5f7; }
-:root[data-theme="dark"] .a3-math figcaption,
-:root[data-theme="dark"] .a3-math .a3-mnote { color: #98989d; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .a3-math figure { background: rgba(118, 118, 128, .24); }
-  :root:not([data-theme="light"]) .a3-math p { color: #f5f5f7; }
-  :root:not([data-theme="light"]) .a3-math figcaption,
-  :root:not([data-theme="light"]) .a3-math .a3-mnote { color: #98989d; }
 }
+
+.arch-guide { margin: 1rem 0; line-height: 1.6; overflow-wrap: anywhere; }
+.arch-guide summary { cursor: pointer; font-weight: 600; padding: .7rem .25rem; min-height: 44px; }
+.arch-guide > summary { border-block: 1px solid rgba(128,128,128,.35); }
+.arch-guide details { margin-inline-start: .7rem; border-inline-start: 2px solid rgba(128,128,128,.25); padding-inline-start: .55rem; }
+.arch-guide details details summary { font-weight: 500; }
+.arch-guide p, .arch-guide ul { max-width: 62ch; margin-block: .4rem 1rem; }
+.arch-guide ul { padding-inline-start: 1.3rem; }
+
+.a3-fail .a3-stage, .a3-fail .a3-bar { display: none; }

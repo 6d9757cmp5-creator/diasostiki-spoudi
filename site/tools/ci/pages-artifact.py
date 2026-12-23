@@ -1,4 +1,4 @@
-import os, sys, json, fnmatch, shutil
+import os, sys, json, fnmatch, shutil, html, re
 from pathlib import Path
 src=Path(sys.argv[1]).resolve();out=Path(sys.argv[2]).resolve()
 assert src.is_dir() and (src/'index.html').is_file() and (src/'_config.yml').is_file()
@@ -34,7 +34,13 @@ routes = sorted('/' + path.relative_to(out).as_posix() for path in out.rglob('*.
 catalog = out / 'architecture-routes.json'
 catalog_existed = catalog.is_file()
 size -= catalog.stat().st_size if catalog_existed else 0
-catalog.write_text(json.dumps({'routes': routes}, ensure_ascii=False) + '\n', encoding='utf-8')
+titles = {}
+for route in routes:
+    source = (out / route[1:]).read_text(encoding="utf-8", errors="replace")
+    title = re.search(r"<title>([^<]{1,200})</title>", source, re.I)
+    if title:
+        titles[route] = html.unescape(title.group(1)).strip()
+catalog.write_text(json.dumps({'routes': routes, 'titles': titles}, ensure_ascii=False) + '\n', encoding='utf-8')
 size += catalog.stat().st_size
 files += int(not catalog_existed)
 (out/'.nojekyll').touch()

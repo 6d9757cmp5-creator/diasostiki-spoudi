@@ -10,7 +10,7 @@ const checks = [
   ['tools', 'Εργαλεία', 'tools.html'],
   ['local', 'Σελίδα προόδου', 'progress-v6.html'],
   ['pages', 'Αρχιτεκτονική', 'arxitektoniki.html'],
-  ['sw', 'Αρχείο service worker', 'sw.js', 'script'],
+  ['sw', 'Λειτουργία χωρίς σύνδεση', 'sw.js', 'script'],
 ];
 
 
@@ -20,7 +20,7 @@ function networkURL(url) {
   return probe;
 }
 
-export function discoveredRoutes(base, routes) {
+export function discoveredRoutes(base, routes, titles = {}) {
   if (!Array.isArray(routes) || !routes.length) throw new Error('Empty or invalid public routes');
   const root = new URL('.', base);
   const known = new Set(checks.map(([, , path]) => new URL(path, root).href));
@@ -35,7 +35,10 @@ export function discoveredRoutes(base, routes) {
     known.add(url.href);
     const relative = url.pathname.slice(root.pathname.length);
     const node = /^saek-course-/.test(relative) ? 'saek' : 'core';
-    discovered.push([node, relative, relative]);
+    const course = /^saek-course-(\d+)\.html$/.exec(relative);
+    const label = course ? 'Μάθημα ΣΑΕΚ ' + Number(course[1]) : 'Σελίδα ' + (discovered.length + 1);
+    const title = titles?.['/' + relative];
+    discovered.push([node, typeof title === 'string' && title.trim() ? title.trim() : label, relative]);
   }
   return discovered;
 }
@@ -51,7 +54,8 @@ export async function checkArchitecture(base, { request = fetch, timeout = 8000 
       cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(timeout),
     });
     if (response.ok && response.url === query.href) {
-      routes = discoveredRoutes(base, (await response.json()).routes);
+      const catalogData = await response.json();
+      routes = discoveredRoutes(base, catalogData.routes, catalogData.titles);
       inventory = { ...inventory, state: 'ok', discovered: routes.length };
     } else {
       await response.body?.cancel().catch(() => {});
@@ -112,7 +116,7 @@ const labels = {
 };
 
 export function describeCheck(result) {
-  return [labels[result.state], result.status && 'HTTP ' + result.status,
+  return [labels[result.state], result.status === 404 && 'η σελίδα δεν βρέθηκε',
     result.reason === 'timeout' && 'λήξη χρονικού ορίου'].filter(Boolean).join(' · ');
 }
 
@@ -152,7 +156,7 @@ export function nodeHealth(report, gradingRows) {
   }
   const out = {};
   for (const [id, n] of Object.entries(nodes)) {
-    out[id] = n.error ? { state: 'error', text: (n.total - n.ok) + ' από ' + n.total + ' σελίδες δεν ανοίγουν' }
+    out[id] = n.error ? { state: 'error', text: n.error + ' από ' + n.total + (n.error === 1 ? ' σελίδες δεν ανοίγει' : ' σελίδες δεν ανοίγουν') }
       : n.ok === n.total ? { state: 'ok', text: n.total === 1 ? 'Η σελίδα ανοίγει' : 'Ανοίγουν και οι ' + n.total + ' σελίδες' }
       : { state: 'unknown', text: (n.total - n.ok) + ' από ' + n.total + ' σελίδες χωρίς επιβεβαίωση' };
   }
@@ -211,10 +215,10 @@ export function liveFacts(snapshot) {
   const set = (id, metric, sub) => { if (metric) nodes[id] = { metric, ...(sub ? { sub } : {}) }; };
   set('appdirs', n(c.appGroups));
   set('tools', n(c.tools));
-  set('services', n(c.services), n(c.registry) && 'μητρώο ' + n(c.registry) + ' εγγραφών');
+  set('services', n(c.services), n(c.registry) && 'κατάλογος ' + n(c.registry) + ' εγγραφών');
   set('registry-check', n(c.registry));
-  set('browser-tests', n(c.tests), 'σύνολα test · 4xx = 0');
-  set('site-checks', n(c.pages), 'σελίδες · σύνδεσμοι · W3C');
+  set('browser-tests', n(c.tests), 'ομάδες δοκιμών');
+  set('site-checks', n(c.pages), 'σελίδες και σύνδεσμοι');
   set('src-books', n(c.books));
   set('eoppep', n(c.eoppepQuestions));
   set('sos', n(c.eoppepQuestions));
@@ -271,7 +275,7 @@ export function mountArchitectureHealth(section) {
     gradingRows = rows;
     const count = rows.filter(row => row.state === 'Λειτουργεί').length;
     gradingSummary.textContent = rows.every(row => row.state === 'Δεν επιβεβαιώθηκε')
-      ? 'Δεν υπάρχει πρόσφατη συνθετική δοκιμή.'
+      ? 'Δεν υπάρχει πρόσφατη δοκιμή βαθμολόγησης.'
       : count + '/' + rows.length + ' ενότητες πέρασαν τη δοκιμή · ' +
         new Date(grading.checkedAt).toLocaleString('el-GR');
     gradingList.replaceChildren(...rows.map(row => {
@@ -303,14 +307,14 @@ export function mountArchitectureHealth(section) {
   async function run() {
     if (running) return;
     running = true;
-    status.textContent = 'Έλεγχος δημόσιων διαδρομών…';
+    status.textContent = 'Έλεγχος σελίδων…';
     try {
       report = await checkArchitecture(new URL('.', location.href));
       const ok = report.results.filter(item => item.state === 'ok');
       const issues = report.results.filter(item => item.state !== 'ok');
       const coverage = report.inventory.state === 'ok'
-        ? ' · ' + report.inventory.discovered + ' από αυτόματη ανακάλυψη'
-        : ' · Ο κατάλογος διαδρομών δεν επιβεβαιώθηκε';
+        ? ' · ' + report.inventory.discovered + ' πρόσθετες σελίδες'
+        : ' · Ο κατάλογος σελίδων δεν επιβεβαιώθηκε';
       status.textContent = ok.length + '/' + report.results.length + ' διαθέσιμες · ' +
         new Date(report.checkedAt).toLocaleTimeString('el-GR') + coverage + (issues.length
           ? ' · ' + issues.length + ' θέλουν έλεγχο: ' + issues.slice(0, 8).map(item => item.label).join(', ') + (issues.length > 8 ? '…' : '')

@@ -13,7 +13,7 @@ permalink: /arxitektoniki.html
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="styles/shell.css?v=75">
-<link rel="stylesheet" href="styles/architecture-3d.css?v=3">
+<link rel="stylesheet" href="styles/architecture-3d.css?v=4">
 <style id="arch-style">
 .kt-lead { max-width: 62ch; font-size: 15px; line-height: 1.55; }
 .arch-health { margin-block: 1rem; }
@@ -35,12 +35,12 @@ permalink: /arxitektoniki.html
 <main class="b-main" id="main">
 <h1>Αρχιτεκτονική</h1>
 
-<p class="kt-lead">Η διαδρομή κάθε θέματος, από την πηγή μέχρι την οθόνη του χρήστη, σε ζωντανό τρισδιάστατο μοντέλο: επτά επίπεδα, οι πραγματικές συνδέσεις και η κατάσταση κάθε υποσυστήματος.</p>
+<p class="kt-lead">Πώς φτάνει ένα θέμα από την πηγή στην οθόνη σου; Δες τα επτά στάδια στο μοντέλο ή διάβασέ τα στη λίστα.</p>
 <div class="a3" id="arch3d"><p class="a3-hint">Φορτώνει το τρισδιάστατο μοντέλο.</p></div>
 <div class="arch-health" id="architecture-health">
 <button type="button" aria-haspopup="dialog">Έλεγχος τώρα</button>
 <dialog class="arch-health-report" aria-labelledby="architecture-health-title">
-<h2 id="architecture-health-title">Ανάλυση διαδρομών</h2>
+<h2 id="architecture-health-title">Έλεγχος σελίδων</h2>
 <p role="status"></p>
 <h3>Βαθμολόγηση</h3>
 <p data-grading-summary>Αναμονή δοκιμής βαθμολόγησης…</p>
@@ -61,7 +61,7 @@ permalink: /arxitektoniki.html
 <script type="module">
 import {shell} from './shell.js?v=20261222-9';
 shell();
-import('./app/ui/architecture-3d.mjs?v=20261209-book-evidence')
+import('./app/ui/architecture-3d.mjs?v=20261223-plain')
  .then(m => m.start(document.getElementById('arch3d')))
  .catch(() => {
   const host = document.getElementById('arch3d');
@@ -69,7 +69,7 @@ import('./app/ui/architecture-3d.mjs?v=20261209-book-evidence')
  });
 </script>
 <script type="module">
-import { mountArchitectureHealth } from './app/ui/architecture-health.mjs?v=20261209-book-evidence';
+import { mountArchitectureHealth } from './app/ui/architecture-health.mjs?v=20261223-plain';
 mountArchitectureHealth(document.getElementById('architecture-health'));
 </script>
 </body>

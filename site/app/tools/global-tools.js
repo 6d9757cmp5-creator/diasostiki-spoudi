@@ -365,8 +365,12 @@ function installGlossary(){
  const results=el('div','medical-glossary-results');
  const more=el('button','medical-glossary-more','Περισσότεροι όροι');more.type='button';more.hidden=true;
  inner.append(head,help,search,choice,count,results,more);dialog.append(inner);document.body.append(dialog);
- let terms=[],openId=null,limit=40,returnFocus=null;
+ let terms=[],openId=null,limit=40,returnFocus=null,loading=false;
+ const retry=el('button','medical-glossary-more','Δοκίμασε ξανά');
+ retry.type='button';
+ retry.addEventListener('click',()=>{search.focus();refreshGlossary()});
  function render(){
+  if(loading||!terms.length)return;
   const matched=findGlossary(search.value,terms,choice.value);results.replaceChildren();
   count.textContent=matched.length+' αποτελέσματα · '+terms.length+' λήμματα';
   if(!matched.length){results.append(el('p','medical-no-results','Δεν βρέθηκε όρος. Δοκίμασε συνώνυμο, αγγλική ονομασία ή σύμβολο.'));more.hidden=true;return}
@@ -407,14 +411,28 @@ function installGlossary(){
   returnFocus=document.activeElement;
   if(typeof dialog.showModal==='function'){if(!dialog.open)dialog.showModal()}else dialog.setAttribute('open','');
   if(value)search.value=value;
-  results.replaceChildren(el('p',null,'Φόρτωση ιατρικών όρων…'));
+  refreshGlossary();
+  search.focus();
+ }
+ function refreshGlossary(){
+  if(loading)return;
+  loading=true;
+  choice.disabled=true;
+  more.hidden=true;
+  count.textContent='Φόρτωση ιατρικών όρων…';
+  results.replaceChildren();
   loadGlossary().then(items=>{
+   if(!items.length){glossaryCache=null;throw Error('Empty glossary')}
    terms=items;
    choice.replaceChildren();const all=el('option',null,'Όλες οι ειδικότητες');all.value='';choice.append(all);
    for(const cat of [...new Set(items.map(x=>x.category||'Γενική ιατρική'))].sort((a,b)=>a.localeCompare(b,'el'))){const opt=el('option',null,cat);opt.value=cat;choice.append(opt)}
+   loading=false;choice.disabled=false;
    limit=40;openId=null;render();
-  }).catch(()=>results.replaceChildren(el('p',null,'Το λεξικό δεν φορτώθηκε. Δοκίμασε ενημέρωση της εφαρμογής.')));
-  search.focus();
+  }).catch(()=>{
+   loading=false;terms=[];
+   count.textContent='Το λεξικό δεν φορτώθηκε.';
+   results.replaceChildren(retry);
+  });
  }
  window.EkabOpenMedicalGlossary=open;
  document.getElementById('homeGlossaryOpen')?.addEventListener('click',()=>open());

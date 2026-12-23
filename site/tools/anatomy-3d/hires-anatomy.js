@@ -471,7 +471,7 @@ let completed=0;let cursor=0;const stillCurrent=()=>current===token;await Promis
 async function openIllustrations(lite){
  loadingUI(false);
  try{
-  const fallback=await import('./fallback-2d.mjs?v=2');
+  const fallback=await import('./fallback-2d.mjs?v=3');
   fallback.showFallback(document.getElementById('base-anatomy')||document.body,lite);
  }catch{
   $('errorBox').hidden=false;

@@ -3,3 +3,9 @@
 .sv-box{margin-top:14px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--raise)}
 .sv-box h2{margin:0 0 8px;font-size:18px}.sv-box ul{margin:0 0 12px;padding-left:20px;line-height:1.6}
 .sv-link{display:inline-flex;align-items:center;min-height:48px;padding:0 4px;color:var(--ink);text-decoration:underline;font-weight:600}
+
+.sv-box p{line-height:1.55;max-width:65ch;margin:6px 0 12px}
+.sv-box summary{cursor:pointer;min-height:44px;padding:12px 0;font-weight:600;box-sizing:border-box}
+.sv-stages{padding:0 0 0 1.4rem;margin:16px 0 4px;line-height:1.45}
+.sv-stages li::marker{font-weight:700}
+@media(min-width:1000px){.sv-stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.5rem}}

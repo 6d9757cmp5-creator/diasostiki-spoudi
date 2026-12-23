@@ -12,7 +12,7 @@ permalink: /progress-v6.html
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="styles/shell.css?v=76"><link rel="stylesheet" href="styles/overall-result.css?v=1">
+<link rel="stylesheet" href="styles/shell.css?v=76"><link rel="stylesheet" href="styles/overall-result.css?v=2">
 <link rel="stylesheet" href="styles/learning-record.css?v=1">
 <link rel="stylesheet" href="styles/news-settings.css?v=1">
 </head>
@@ -191,7 +191,7 @@ document.querySelector('#newsSettings').addEventListener('toggle',function openS
  tabs.addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(b)show(b.id.slice(5))});
  tabs.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const i=PARTS.indexOf(document.activeElement.id.slice(5));if(i<0)return;const n=PARTS[(i+(e.key==='ArrowRight'?1:-1)+PARTS.length)%PARTS.length];show(n);document.getElementById('ytab-'+n).focus()})}
 </script>
-<script type="module" src="app/progress/progress-v6.mjs?v=20261223-6"></script>
+<script type="module" src="app/progress/progress-v6.mjs?v=20261223-7"></script>
 <script type="module" src="app/progress/my-notes.mjs?v=3"></script>
 </body>
 </html>

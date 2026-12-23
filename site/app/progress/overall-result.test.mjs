@@ -60,3 +60,20 @@ test('coverage reserves 100% for completion and decimal noise does not fail a pa
   const grades = { a: 70, b: 70, c: 69.99999999999996, 'exam-1': 80, 'exam-2': 80, 'exam-final': 85 };
   assert.equal(computeResult(data,grades).passing,true);
 });
+
+test('unscored passes stay separate from percentages and do not invent marks', async () => {
+ const {unscoredPasses} = await import('./overall-result.mjs');
+ const log={'done.a':{ev:[[1,1]]},'done.b':{ev:[[2,0]]},'done.c':{ev:[[3,1]]},
+  'done.exam-1':{ev:[[4,1]]},'done.exam-final':{ev:[[5,1]]},'done.unknown':{ev:[[6,1]]}};
+ const scores={c:0,'exam-1':87};
+ const snapshot=JSON.stringify([scores,log]);
+ const missing=unscoredPasses(data,scores,log);
+ assert.deepEqual(missing.map(x=>x.id),['a','c','exam-final']);
+ assert.equal(missing[0].href,'global-standard.html#a');
+ assert.equal(missing[2].href,'global-standard.html?view=exam&set=final');
+ assert.deepEqual(unscoredPasses(data,{},null,2).map(x=>x.href),['global-standard.html?view=exam&set=2']);
+ for(const v of [-1,1.5,6,NaN]) assert.deepEqual(unscoredPasses(data,{},null,v),[]);
+ assert.deepEqual(unscoredPasses(data,{'exam-2':70},null,2),[]);
+ assert.equal(computeResult(data,scores).total,null);
+ assert.equal(JSON.stringify([scores,log]),snapshot);
+});

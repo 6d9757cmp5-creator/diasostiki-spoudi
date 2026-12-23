@@ -466,8 +466,11 @@ function renderExamPicker(){
   grid.append(a);
  });
  root.append(grid);
+ root.append(examNotice());
+}
+function examNotice(){
  const note=document.createElement('p');note.className='gs-note';note.textContent='Τα διεθνή σενάρια περιλαμβάνουν πράξεις εκτός αρμοδιοτήτων Έλληνα διασώστη. Η εφαρμογή στην πράξη γίνεται μόνο σύμφωνα με τα ισχύοντα επίσημα πρωτόκολλα και τα όρια αρμοδιότητας του ΕΚΑΒ.';
- root.append(note);
+ return note;
 }
 function startExam(ex){
  const root=$('exam');root.innerHTML='';
@@ -475,7 +478,7 @@ function startExam(ex){
  back.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span>Σετ ερωτήσεων</span>';
  back.addEventListener('click',e=>{e.preventDefault();renderExamPicker();});
  const qroot=document.createElement('div');
- root.append(back,qroot);
+ root.append(back,examNotice(),qroot);
  const lvl=/^[0-9]+$/.test(ex.key)?+ex.key:null;
  runQuiz(qroot,ex.questions,{group:ex.label,onComplete:(ok,pct)=>{
   gsScore('exam-'+ex.key,pct);
@@ -500,8 +503,12 @@ fetch('./global-standard/global-standard.json').then(r=>r.json()).then(d=>{
   lesson.sourceUrls?.forEach((url,i)=>{if(url.startsWith('https://'))links.set(lesson.sources[i],url)});
  }
  window.EkabSourcesFold?.([...new Set(srcs)].sort((a,b)=>a.localeCompare(b,'el')).map(s=>({label:s,href:links.get(s)})),'Πηγές μαθημάτων και ερωτήσεων');
- const asked=new URLSearchParams(location.search).get('view');
+ const params=new URLSearchParams(location.search),asked=params.get('view');
  showTab(TABS.includes(asked)?asked:'learn');
+ if(asked==='exam' && params.has('set')){
+  const selected=DATA.exams.find(ex=>String(ex.key)===params.get('set'));
+  if(selected)startExam(selected);
+ }
  if((!asked||asked==='learn')&&location.hash.slice(1))routeLearn();
 }).catch(()=>{$('learn').innerHTML='<p class="gs-note">Το υλικό δεν φορτώθηκε. Έλεγξε τη σύνδεση και δοκίμασε ξανά.</p>';});
 

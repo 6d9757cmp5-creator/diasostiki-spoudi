@@ -5,7 +5,7 @@
 (()=>{'use strict';
 if(window.EkabActivityTimer)return;
 const PREFIX='ekab.activity.v1.',DEVICE='ekab.sync.device.v1';
-const allowed=/^(saek|eoppep|bls|pbls|ils|phtls|als|pharma|gs)$/;
+const allowed=/^(saek|eoppep|bls|pbls|ils|phtls|als|pharma|gs|labs)$/;
 const MAX=315360000,IDLE_MS=120000,PERIOD=5000;
 let device,activity=Date.now(),last=performance.now(),lastPersist=Date.now();
 const pending=new Map();
@@ -105,6 +105,32 @@ function standardScope(){
  }
  return ['gs','study'];
 }
+const practicePage=/^mentor-(airway|equipment|auscultation|handover|ecg|vitals)\.html$/.test(page);
+let exercise=null,priorVerdict=null;
+const verdict='.sl-verdict,.hl-verdict';
+function trackExercise(event){
+ const target=event.target;
+ if(!target.closest||target.closest('.lab-report,dialog'))return;
+ const root=target.closest('.sl-ex,#hl-exercise,#vs-choices,#ecg-practice-choices');
+ if(target.closest('#ecg-practice-next'))exercise=document.getElementById('ecg-practice-choices');
+ else if(target.closest('#vs-next-question'))exercise=document.getElementById('vs-choices');
+ else exercise=root;
+ if(!exercise){priorVerdict=null;return}
+ // A reattempt starts with an edit, not by reading the previous feedback.
+ if(event.type==='input'||target.closest('.hl-move,.sl-move'))priorVerdict=exercise.querySelector(verdict);
+}
+if(practicePage){
+ for(const type of ['focusin','pointerdown','input'])document.addEventListener(type,trackExercise,true);
+}
+function exerciseScope(){
+ if(!exercise?.isConnected||document.querySelector('dialog[open],.ekab-image-viewer:not([hidden]),.ekab-term-pop:not([hidden])'))return null;
+ const rect=exercise.getBoundingClientRect();
+ if(!rect.width||rect.bottom<=0||rect.top>=window.innerHeight)return null;
+ const result=exercise.querySelector(verdict);
+ if(result&&result!==priorVerdict)return null;
+ if(!exercise.querySelector('button:enabled:not(.lab-report),input:enabled,select:enabled,textarea:enabled'))return null;
+ return ['labs','exam'];
+}
 function locationScope(){
  const radio=document.getElementById('channelHub');
  if(radio&&!radio.hidden)return null;
@@ -133,6 +159,7 @@ function locationScope(){
   return ['eoppep','exam'];
  }
  if(page==='eoppep.html')return null;
+ if(practicePage)return exerciseScope();
  if(page==='global-standard.html')return standardScope();
  if(page==='farmaka.html')return pharmaScope();
  if(page==='seminar-prep.html')return seminarScope();

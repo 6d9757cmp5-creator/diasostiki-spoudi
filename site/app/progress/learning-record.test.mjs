@@ -73,3 +73,14 @@ test('only known semesters appear in print and EOPPEP stays separate',()=>{
  const result=learningRecord(storage({'ekab.examsim.history.v1':JSON.stringify(rows)}),courses);
  assert.deepEqual(result.grades.map(row=>row[1]),['ΕΟΠΠΕΠ','ΣΑΕΚ · Χωρίς καταγραφή εξαμήνου','ΣΑΕΚ · Όλα τα εξάμηνα','ΣΑΕΚ · Α΄ εξάμηνο']);
 });
+
+test('tool exercises only count as local practice',()=>{
+ const id='a'.repeat(32);
+ const result=learningRecord(storage({'ekab.sync.device.v1':id,
+  ['ekab.activity.v1.'+id+'.labs.study']:'60',
+  ['ekab.activity.v1.'+id+'.labs.exam']:'120',
+  ['ekab.activity.v1.'+'b'.repeat(32)+'.labs.exam']:'100'
+ }),courses);
+ assert.equal(result.totals.seconds,120);
+ assert.equal(result.hours[0][0],'Ασκήσεις εργαλείων (τοπικά)');
+});

@@ -228,6 +228,10 @@ export function shell(current,opts={}){
  mountRadio();
  window.addEventListener('ekab-radio-ready',mountRadio,{once:true});
  if(!opts.legacy)features();
+ // Some standalone practice pages use theme-apply without the shared updates loader.
+ if(/\/mentor-(ecg|vitals|airway|equipment|auscultation|handover)\.html$/.test(location.pathname)&&!window.EkabActivityTimer){
+  import('./app/progress/activity-time.js?v=20261223-7').catch(()=>{});
+ }
 
  // Phone drawer
  const menu=top.querySelector('.b-menu'),phone=matchMedia('(max-width:720px)');

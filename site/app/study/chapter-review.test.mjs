@@ -3,7 +3,15 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { readPageRoutes } from '../../tools/ci/page-layout.mjs';
 import assert from 'node:assert/strict';
-import { newsLabel, reviewStatus } from './chapter-review.mjs';
+import { newsLabel, reviewStatus, reviews } from './chapter-review.mjs';
+
+test('the 10/7 source record stays distinct from a clinical review', () => {
+  const record = reviews['10:7'];
+  assert.equal(record.bibliographyOnly, true);
+  const next = reviewStatus(record, new Date('2026-12-23T12:00:00Z')).next;
+  assert.equal(next.toISOString().slice(0, 10), '2027-12-23');
+  assert.ok(reviewStatus(record, next).due);
+});
 
 const now = new Date('2026-03-01T10:00:00Z');
 const checked = { checkedAt: '2025-08-31' };

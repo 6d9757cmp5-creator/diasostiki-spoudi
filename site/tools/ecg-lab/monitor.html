@@ -153,15 +153,16 @@ const leadGroups = [
   ['III', 'aVF', 'V3', 'V6']
 ];
 
+class RecordingError extends Error {}
 function validateRecording(recording) {
   const { sampleRate, samples } = recording ?? {};
   if (!Number.isInteger(sampleRate) || sampleRate < 1 || sampleRate > 2000 ||
       !Array.isArray(samples) || samples.length !== sampleRate * 10) {
-    throw new Error('Απαιτείται καταγραφή 10 δευτερολέπτων με ακέραιο ρυθμό έως 2000 Hz.');
+    throw new RecordingError('Απαιτείται καταγραφή 10 δευτερολέπτων με ακέραιο ρυθμό έως 2000 Hz.');
   }
   for (const sample of samples) {
     if (!sample || leadNames.some(lead => !Number.isFinite(sample[lead]))) {
-      throw new Error('Κάθε δείγμα πρέπει να περιέχει και τις 12 απαγωγές σε mV.');
+      throw new RecordingError('Κάθε δείγμα πρέπει να περιέχει και τις 12 απαγωγές σε mV.');
     }
   }
   return recording;
@@ -170,7 +171,7 @@ function validateRecording(recording) {
 function paperLayout(recording, { speed, gain, rhythmLead }) {
   const { samples, sampleRate } = validateRecording(recording);
   if (![25, 50].includes(speed) || ![5, 10, 20].includes(gain) || !leadNames.includes(rhythmLead)) {
-    throw new Error('Μη υποστηριζόμενη ρύθμιση προβολής ΗΚΓ.');
+    throw new RecordingError('Μη υποστηριζόμενη ρύθμιση προβολής ΗΚΓ.');
   }
   const left = 15;
   const rowHeight = 50;
@@ -270,7 +271,7 @@ examples.addEventListener('change', () => {
     status.textContent = 'ΣΥΝΘΕΤΙΚΟ ΕΚΠΑΙΔΕΥΤΙΚΟ · ' + demo.label + ' · ' + recording.sampleRate + ' Hz · 10 s';
     exampleNote.textContent = demo.description + ' Οποιαδήποτε ερμηνεία πραγματικού ασθενούς απαιτεί κλινικά επικυρωμένο ΗΚΓ.';
   } catch (error) {
-    status.textContent = 'Αποτυχία φόρτωσης παραδείγματος. ' + error.message;
+    status.textContent = 'Δεν άνοιξε το παράδειγμα. Δοκίμασε ξανά.';
   }
 });
 file.addEventListener('change', async () => {
@@ -284,7 +285,7 @@ file.addEventListener('change', async () => {
   paper.replaceChildren();
   status.textContent = 'Φόρτωση…';
   try {
-    if (selected.size > 15_000_000) throw new Error('Το αρχείο ξεπερνά τα 15 MB.');
+    if (selected.size > 15_000_000) throw new RecordingError('Το αρχείο ξεπερνά τα 15 MB.');
     const parsed = JSON.parse(await selected.text());
     if (attempt !== loadNumber) return;
     recording = validateRecording(parsed);
@@ -292,7 +293,7 @@ file.addEventListener('change', async () => {
     status.textContent = `${selected.name} · ${recording.sampleRate} Hz · 10 s`;
   } catch (error) {
     if (attempt !== loadNumber) return;
-    status.textContent = `Αδυναμία φόρτωσης. ${error.message}`;
+    status.textContent = error instanceof RecordingError ? error.message : 'Δεν άνοιξε η καταγραφή. Έλεγξε τη μορφή του αρχείου.';
   }
 });
 

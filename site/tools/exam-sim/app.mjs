@@ -82,7 +82,9 @@ function result(){
  const verdicts=s.topics.map(t=>res[t.id]?.ok?res[t.id].verdict:'incorrect');
  const graded=s.topics.filter(t=>res[t.id]?.ok).length,answered=s.answers.filter(a=>a.trim().length>=3).length;
  const complete=answered>0&&graded===answered,g=grade(verdicts,s.topics.length);
- if(complete&&!s.saved){s.saved=storeAttempt({type:s.type,date:s.endedAt,grade:g.grade});save(s);
+ const shouldReport=!s.saved;
+ if(complete&&!s.saved){s.saved=storeAttempt({type:s.type,date:s.endedAt,grade:g.grade});save(s);}
+ if(complete&&s.saved&&!s.reported&&shouldReport){s.reported=true;save(s);
   (window.__ekabLearnQ||=[]).push({e:'exam_finish',p:{exam_type:s.type,grade:g.grade,passed:g.passed?1:0}});
   s.topics.forEach((t,i)=>(window.__ekabLearnQ||=[]).push({e:'question_result',p:{q_id:String(t.id),verdict:(s.answers[i]||'').trim()?verdicts[i]:'unanswered',source:'exam_sim'}}))}
  const why=s.error==='login'?'Συνδέσου στον λογαριασμό σου για να βαθμολογηθούν οι απαντήσεις. Είναι αποθηκευμένες.'
@@ -101,7 +103,9 @@ function result(){
   s.topics.forEach((t,i)=>{const r=res[t.id];lines.push(`${i+1}. ${t.question}`,`Απάντηση: ${s.answers[i]||'Χωρίς απάντηση'}`,`Αξιολόγηση: ${r?.ok?LABEL[r.verdict]:'Δεν αξιολογήθηκε'}`,...(r?.missingPoints?.length?[`Ελλείψεις: ${r.missingPoints.join(' · ')}`]:[]),...(r?.takeaway?[`Να θυμάμαι: ${r.takeaway}`]:[]),'');});
   const blob=new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ekab-debrief-'+type+'-'+new Date().toISOString().slice(0,10)+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
  });
- $('#simNew').onclick=()=>{state=null;try{localStorage.removeItem(KEY)}catch{}setup()};
+ $('#simNew').onclick=()=>{
+  if(!s.saved&&!confirm('Το αποτέλεσμα δεν αποθηκεύτηκε στο ιστορικό. Αν ξεκινήσεις νέα εξέταση, θα χαθεί η τρέχουσα προσπάθεια. Συνέχεια;'))return;
+  state=null;try{localStorage.removeItem(KEY)}catch{}setup()};
  $('#simRetry')?.addEventListener('click',()=>{delete s.error;void finish()});
 }
 // The practical exam has its own flow (practical.mjs).

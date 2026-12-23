@@ -72,7 +72,9 @@ function sheet(){
 }
 function result(){
  const s=state,steps=s.scenario.steps,v=verdict(s.checked.length,steps.length);
- if(!s.saved){s.saved=storeAttempt({type:'practical',date:s.endedAt,passed:v.passed,covered:v.covered,total:v.total});save(s);(window.__ekabLearnQ||=[]).push({e:'practical_finish',p:{scenario:String(s.scenario.id||s.scenario.title||'').slice(0,90),covered:v.covered,total:v.total,passed:v.passed?1:0}})}
+ const shouldReport=!s.saved;
+ if(!s.saved){s.saved=storeAttempt({type:'practical',date:s.endedAt,passed:v.passed,covered:v.covered,total:v.total});save(s);}
+ if(s.saved&&!s.reported&&shouldReport){s.reported=true;save(s);(window.__ekabLearnQ||=[]).push({e:'practical_finish',p:{scenario:String(s.scenario.id||s.scenario.title||'').slice(0,90),covered:v.covered,total:v.total,passed:v.passed?1:0}})}
  const missed=steps.filter((_,i)=>!s.checked.includes(i));
  root.innerHTML=`${!s.saved?'<p role="status">Το αποτέλεσμα δεν αποθηκεύτηκε στο ιστορικό αυτής της συσκευής.</p>':''}<div class="sim-card sim-score"><b class="sim-grade">${v.covered}<small>/${v.total}</small></b><span>${v.passed?'Επιτυχών':'Αποτυχών'} · κάλυψες ${v.covered} από τα ${v.total} βήματα</span></div>
  <div class="sim-actions"><button type="button" class="sim-2" id="simRegrade">Διόρθωση φύλλου</button><button type="button" class="sim-2" id="simShare">Κοινοποίηση</button><button type="button" class="sim-1" id="simNew">Νέα εξέταση</button></div>
@@ -80,8 +82,10 @@ function result(){
  <a class="sim-link" href="${esc(s.scenario.href)}">Δες το σενάριο με βίντεο</a></div>`:''}
  <div class="sim-card sim-q"><p class="sim-lbl">Η απάντησή σου</p><p class="sim-ans">${esc(s.answer||'Χωρίς απάντηση')}</p></div>`;
  shareButton($('#simShare'),`Κάλυψα ${v.covered} από τα ${v.total} βήματα στην προσομοίωση πρακτικής ΕΟΠΠΕΠ στο Διασωστική Σπουδή.`);
- $('#simNew').onclick=()=>{state=null;try{localStorage.removeItem(KEY)}catch{}setup()};
- $('#simRegrade').onclick=()=>{s.graded=false;s.saved=false;save(s);sheet()};
+ $('#simNew').onclick=()=>{
+  if(!s.saved&&!confirm('Το αποτέλεσμα δεν αποθηκεύτηκε στο ιστορικό. Αν ξεκινήσεις νέα εξέταση, θα χαθεί η τρέχουσα προσπάθεια. Συνέχεια;'))return;
+  state=null;try{localStorage.removeItem(KEY)}catch{}setup()};
+ $('#simRegrade').onclick=()=>{s.graded=false;s.reported=Boolean(s.reported||s.saved);s.saved=false;save(s);sheet()};
 }
 export function start(){
  $('#simTitle').textContent='Προσομοίωση πρακτικής εξέτασης ΕΟΠΠΕΠ';

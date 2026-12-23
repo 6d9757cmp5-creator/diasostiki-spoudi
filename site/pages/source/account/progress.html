@@ -113,12 +113,13 @@ permalink: /progress-v6.html
   <form class="b-form" id="youText" onsubmit="return false"><div class="b-fcard">
    <div class="b-frow"><label for="textSize">Μέγεθος κειμένου</label><select id="textSize" data-seg><option value="m" data-s="Κανονικό">Κανονικό μέγεθος</option><option value="l" data-s="Μεγάλο">Μεγάλο μέγεθος</option><option value="xl" data-s="Πολύ μεγάλο">Πολύ μεγάλο μέγεθος</option></select></div>
    <div class="b-frow"><label for="textDys">Κείμενο για δυσλεξία</label><select id="textDys" data-seg><option value="0" data-s="Όχι">Όχι</option><option value="1" data-s="Ναι">Ναι</option></select><p class="b-opt-help">Πιο ευανάγνωστη γραμματοσειρά (Verdana) με μεγαλύτερα κενά ανάμεσα σε γράμματα, λέξεις και γραμμές. Ισχύει σε όλη την εφαρμογή, σε αυτή τη συσκευή.</p></div>
-   <div class="b-frow" id="remRow"><label for="remHour">Υπενθύμιση μελέτης</label><select id="remHour"><option value="">Όχι</option><option value="8">08:00</option><option value="10">10:00</option><option value="12">12:00</option><option value="14">14:00</option><option value="16">16:00</option><option value="18">18:00</option><option value="19">19:00</option><option value="20">20:00</option><option value="21">21:00</option><option value="22">22:00</option></select><p class="b-opt-help" id="remHelp">Μία ειδοποίηση την ημέρα, την ώρα που διαλέγεις, για τις κάρτες που περιμένουν επανάληψη. Χωρίς λογαριασμό· κλείνει από εδώ ή από τις ρυθμίσεις της συσκευής. Στο iPhone χρειάζεται πρώτα «Προσθήκη στην οθόνη Αφετηρίας».</p></div>
+   <div class="b-frow" id="remRow"><label for="remHour">Υπενθύμιση μελέτης</label><select id="remHour" disabled aria-describedby="remHelp"><option value="unknown" disabled selected>Άγνωστη</option><option value="">Όχι</option><option value="8">08:00</option><option value="10">10:00</option><option value="12">12:00</option><option value="14">14:00</option><option value="16">16:00</option><option value="18">18:00</option><option value="19">19:00</option><option value="20">20:00</option><option value="21">21:00</option><option value="22">22:00</option></select><p class="b-opt-help" id="remHelp" role="status">Μία ειδοποίηση την ημέρα, την ώρα που διαλέγεις (ώρα Ελλάδας), για τις κάρτες που περιμένουν επανάληψη. Χωρίς λογαριασμό· κλείνει από εδώ ή από τις ρυθμίσεις της συσκευής. Στο iPhone χρειάζεται πρώτα «Προσθήκη στην οθόνη Αφετηρίας».</p></div>
   </div></form>
   </section>
   </div>
  </div>
 </main>
+<script src="app/grading/ai-grading-config.js?v=27.1.82" defer></script>
 <script src="app/ui/settings-form.js?v=3" defer></script>
 <script src="app/study/study-scheduler.js"></script>
 <script src="services/learning-model/model.js?v=4"></script>
@@ -137,12 +138,27 @@ document.querySelector('[data-account-open]').addEventListener('click',e=>e.prev
 import('./services/monetization/monetization.mjs?v=4').then(({linkDonate})=>linkDonate());
 // Daily study reminder by Web Push (services/community).
 {const sel=document.getElementById('remHour'),help=document.getElementById('remHelp'),text=help.textContent;
- import('./services/community/community.mjs?v=3').then(({reminder,setReminder,pushSupported})=>{
-  if(!pushSupported()){sel.disabled=true;help.textContent='Οι ειδοποιήσεις δεν υποστηρίζονται εδώ. Στο iPhone, πρόσθεσε πρώτα την εφαρμογή στην οθόνη Αφετηρίας.';return}
-  const r=reminder();sel.value=r?String(r.hour):'';
-  sel.addEventListener('change',async()=>{const before=reminder();sel.disabled=true;help.textContent=text;
-   try{await setReminder(sel.value===''?null:Number(sel.value))}catch(e){help.textContent=e.message;sel.value=before?String(before.hour):''}
-   sel.disabled=false})})}
+ import('./services/community/community.mjs?v=4').then(async({reminderSetting,setReminder,pushSupported})=>{
+  if(!pushSupported()){help.textContent='Οι ειδοποιήσεις δεν υποστηρίζονται εδώ. Στο iPhone, πρόσθεσε πρώτα την εφαρμογή στην οθόνη Αφετηρίας.';return}
+  let confirmed=await reminderSetting().catch(()=>'unknown');
+  if(!Array.from(sel.options).some(option=>option.value===confirmed))confirmed='unknown';
+  sel.value=confirmed;
+  if(confirmed==='unknown')help.textContent='Δεν επιβεβαιώθηκε η ώρα. Διάλεξε ώρα ή «Όχι» για διακοπή.';
+  sel.addEventListener('change',async()=>{
+   sel.disabled=true;
+   help.textContent='Αποθήκευση…';
+   try{
+    const message=await setReminder(sel.value===''?null:Number(sel.value));
+    confirmed=sel.value;
+    help.textContent=message||text;
+   }catch(e){
+    sel.value=confirmed;
+    help.textContent='Δεν επιβεβαιώθηκε η αλλαγή. '+(e.name==='Error'?e.message:'Έλεγξε τις ρυθμίσεις της συσκευής και δοκίμασε ξανά.');
+   }finally{sel.disabled=false}
+  });
+  sel.dataset.ready='1';
+  sel.disabled=false;
+ }).catch(()=>{help.textContent='Δεν φορτώθηκαν οι ρυθμίσεις ειδοποιήσεων. Άνοιξε ξανά τη σελίδα.'})}
 </script>
 <script type="module">
 // R4-51: «Εσύ» σε τρία μέρη. Σε μεγάλη οθόνη φαίνονται και τα τρία δίπλα-δίπλα, στο κινητό μία καρτέλα τη φορά.
@@ -152,7 +168,7 @@ import('./services/monetization/monetization.mjs?v=4').then(({linkDonate})=>link
  tabs.addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(b)show(b.id.slice(5))});
  tabs.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const i=PARTS.indexOf(document.activeElement.id.slice(5));if(i<0)return;const n=PARTS[(i+(e.key==='ArrowRight'?1:-1)+PARTS.length)%PARTS.length];show(n);document.getElementById('ytab-'+n).focus()})}
 </script>
-<script type="module" src="app/progress/progress-v6.mjs?v=20261223-5"></script>
+<script type="module" src="app/progress/progress-v6.mjs?v=20261223-6"></script>
 <script type="module" src="app/progress/my-notes.mjs?v=3"></script>
 </body>
 </html>

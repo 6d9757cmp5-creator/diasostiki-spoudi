@@ -34,7 +34,19 @@ function streak(days) {
   return n;
 }
 
+function canReadProgress() {
+  try {
+    localStorage.getItem('ekab.study.days.v1');
+    return true;
+  } catch {
+    $('nextTitle').textContent = 'Η πρόοδος δεν είναι διαθέσιμη';
+    $('nextDescription').textContent = 'Η συσκευή εμποδίζει την ανάγνωση των αποθηκευμένων στοιχείων.';
+    $('youActiveTime').textContent = 'Ο ενεργός χρόνος δεν είναι διαθέσιμος.';
+    return false;
+  }
+}
 function render() {
+  if (!canReadProgress()) return;
   try {
     $('youActiveTime').textContent = timeSummary(activeTime(localStorage).totals);
   } catch {
@@ -201,7 +213,7 @@ function spark(svg, days) {
 }
 
 async function renderModel() {
-  if (!M) return;
+  if (!M || !canReadProgress()) return;
   for (const b of document.querySelectorAll('[data-pass]')) b.setAttribute('aria-checked', String(Number(b.dataset.pass) === passRatio()));
   if (!saekBank) { try { saekBank = (await (await fetch(new URL('saek-exams-bank.json',PROGRESS_BASE).href)).json()).items || []; } catch { saekBank = []; } }
   const saekStore = json('ekab.saek.exams.v1', {}) || {}, eopStore = json('ekab-eoppep-official-v15', {}) || {};

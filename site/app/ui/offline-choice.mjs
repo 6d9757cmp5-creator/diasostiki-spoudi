@@ -7,7 +7,7 @@
 import { isWeakDevice } from './lite-mode.mjs';
 
 // Size of the whole material, rounded. Keep it near the real size of the offline list in the service worker.
-export const OFFLINE_MB = 75;
+export const OFFLINE_MB = 90;
 const KEY = 'ekab.offline.v1';
 const VISITS = 'ekab.offline.visits.v1';
 const get = (k) => { try { return localStorage.getItem(k); } catch { return null; } };

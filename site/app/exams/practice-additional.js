@@ -13,6 +13,7 @@
     const report = node('button', 'Λάθος εδώ;');
     report.type = 'button';
     report.id = 'additionalReport';
+    report.title = 'Αναφορά λάθους';
     report.className = 'pill-button';
     report.style.minHeight = '44px';
     report.setAttribute('aria-label', 'Αναφορά λάθους για την ερώτηση ' + question.id);
@@ -20,9 +21,10 @@
       try {
         const { openReport } = await import('../../services/report/report.mjs?v=8');
         if (report.isConnected && !panel.hidden && !study.classList.contains('hidden')) {
+          delete report.dataset.reportRetry;
           openReport('Συμπληρωματική άσκηση', { question: question.id });
         }
-      } catch { report.textContent = 'Δοκίμασε ξανά'; }
+      } catch { report.dataset.reportRetry = '1'; report.textContent = 'Δοκίμασε ξανά'; }
     });
     title.after(report);
     const options = node('div'); options.className = 'supplementary-mixed-options';

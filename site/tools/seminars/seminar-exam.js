@@ -256,12 +256,14 @@ function reportButton(id,kind,index){
  const point='S1-'+id+'-'+kind+String(index+1).padStart(2,'0');
  const button=make('button','btn compact ghost seminar-report','Λάθος εδώ;');
  button.type='button';
+ button.title='Αναφορά λάθους';
  button.setAttribute('aria-label','Λάθος εδώ; Αναφορά για '+point);
  button.onclick=async()=>{
   try{
    const {openReport}=await import('../../services/report/report.mjs?v=6');
+   delete button.dataset.reportRetry;
    if(button.isConnected&&button.getClientRects().length)openReport('',{question:point});
-  }catch{button.textContent='Δεν φορτώθηκε. Δοκίμασε ξανά.'}
+  }catch{button.dataset.reportRetry='1';button.textContent='Δεν φορτώθηκε. Δοκίμασε ξανά.'}
  };
  return button;
 }

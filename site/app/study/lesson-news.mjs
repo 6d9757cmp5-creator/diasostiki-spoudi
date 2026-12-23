@@ -20,7 +20,7 @@ function information(body, record, point) {
     link.href = point.source;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
-    link.textContent = 'ERC 2025 · σελ. 2–4 (PDF)';
+    link.textContent = point.label || 'ERC 2025 · σελ. 2–4 (PDF)';
     label.after(line);
     note.append(link);
   }

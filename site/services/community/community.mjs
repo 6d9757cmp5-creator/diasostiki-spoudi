@@ -28,11 +28,11 @@ async function jwt() {
  } catch (_) { const e = new Error('Συνδέσου στον λογαριασμό σου.'); e.signin = true; throw e; }
 }
 
-async function call(path, body = {}, auth = true) {
+async function call(path, body = {}, auth = true, signal) {
  if (navigator.onLine === false) throw new Error('Χρειάζεται σύνδεση στο διαδίκτυο.');
  const headers = { 'Content-Type': 'application/json' };
  if (auth) headers['X-Appwrite-JWT'] = await jwt();
- let r; try { r = await fetch(endpoint(path), { method: 'POST', headers, body: JSON.stringify(body), cache: 'no-store' }); }
+ let r; try { r = await fetch(endpoint(path), { method: 'POST', headers, body: JSON.stringify(body), cache: 'no-store', signal }); }
  catch (_) { throw new Error('Δεν απάντησε η υπηρεσία. Δοκίμασε ξανά σε λίγο.'); }
  const out = await r.json().catch(() => ({}));
  if (r.status === 401) { const e = new Error('Συνδέσου στον λογαριασμό σου.'); e.signin = true; throw e; }
@@ -62,22 +62,71 @@ export const reminder = () => json(REMINDER, null);
 export const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 const key = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
 
-/** hour 0–23 (Greek time) turns the reminder on; null turns it off. */
-export async function setReminder(hour) {
- if (!pushSupported()) throw new Error('Αυτή η συσκευή δεν δέχεται ειδοποιήσεις. Στο iPhone, πρόσθεσε πρώτα την εφαρμογή στην αρχική οθόνη.');
- const reg = await navigator.serviceWorker.ready;
- let sub = await reg.pushManager.getSubscription();
- if (hour == null) {
-  if (sub) { await call('push/unsubscribe', { endpoint: sub.endpoint }, false).catch(() => {}); await sub.unsubscribe().catch(() => {}); }
-  try { localStorage.removeItem(REMINDER); } catch (_) {}
-  return;
- }
- if (await Notification.requestPermission() !== 'granted') throw new Error('Οι ειδοποιήσεις είναι κλειστές για την εφαρμογή στις ρυθμίσεις της συσκευής.');
- sub ||= await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key(VAPID_PUBLIC_KEY) });
- await call('push/subscribe', { endpoint: sub.endpoint, hour }, false);
- save(REMINDER, { hour });
+async function bounded(operation) {
+ let timer;
+ try {
+  return await Promise.race([operation, new Promise((_, reject) => {
+   timer = setTimeout(() => reject(new Error('Δεν απάντησε η συσκευή. Δοκίμασε ξανά.')), 8000);
+  })]);
+ } finally { clearTimeout(timer); }
 }
 
+async function pushCall(action, data) {
+ const controller = new AbortController();
+ const timer = setTimeout(() => controller.abort(), 10000);
+ try {
+  const result = await call('push/' + action, data, false, controller.signal);
+  if (result?.ok !== true) throw new Error('Η υπηρεσία δεν επιβεβαίωσε την αλλαγή. Δοκίμασε ξανά.');
+ } finally { clearTimeout(timer); }
+}
+
+async function subscription() {
+ const reg = await bounded(navigator.serviceWorker.ready);
+ return { manager: reg.pushManager, sub: await bounded(reg.pushManager.getSubscription()) };
+}
+
+function remember(hour) {
+ try {
+  if (hour == null) localStorage.removeItem(REMINDER);
+  else localStorage.setItem(REMINDER, JSON.stringify({ hour }));
+  return '';
+ } catch {
+  return 'Η αλλαγή έγινε, αλλά η συσκευή δεν μπόρεσε να αποθηκεύσει την επιλογή.';
+ }
+}
+
+async function stopReminder(sub) {
+ if (!sub) return remember(null);
+ const [remote, local] = await Promise.allSettled([
+  pushCall('unsubscribe', { endpoint: sub.endpoint }),
+  bounded(Promise.resolve().then(() => sub.unsubscribe()))
+ ]);
+ if (remote.status === 'rejected' && !local.value) throw remote.reason;
+ const warning = remember(null);
+ if (remote.status === 'rejected') return 'Η συσκευή σταμάτησε τις ειδοποιήσεις. Η υπηρεσία δεν επιβεβαίωσε τη διαγραφή της εγγραφής.';
+ if (!local.value) return 'Η υπηρεσία σταμάτησε την υπενθύμιση. Η συνδρομή στη συσκευή δεν διαγράφηκε.';
+ return warning;
+}
+
+export async function reminderSetting() {
+ if (Notification.permission !== 'granted') return '';
+ const { sub } = await subscription();
+ if (!sub) return '';
+ const saved = reminder();
+ return Number.isInteger(saved?.hour) ? String(saved.hour) : 'unknown';
+}
+
+/** hour 0–23 (Greek time) turns the reminder on; null turns it off. */
+export async function setReminder(hour) {
+ if (!pushSupported()) throw new Error('Αυτή η συσκευή δεν δέχεται ειδοποιήσεις.');
+ if (hour == null) return stopReminder((await subscription()).sub);
+ if (!Number.isInteger(hour) || hour < 0 || hour > 23) throw new Error('Διάλεξε ώρα από τη λίστα.');
+ if (await Notification.requestPermission() !== 'granted') throw new Error('Χρειάζεται άδεια ειδοποιήσεων στις ρυθμίσεις της συσκευής.');
+ const { manager, sub } = await subscription();
+ const active = sub || await bounded(manager.subscribe({ userVisibleOnly: true, applicationServerKey: key(VAPID_PUBLIC_KEY) }));
+ await pushCall('subscribe', { endpoint: active.endpoint, hour });
+ return remember(hour);
+}
 /* The Telegram channel «Διασωστική Σπουδή»: release notes, the tip of the week and the question of the day.
    Its public link lives in telegram-link.mjs as the one place to write it. While it is empty the row stays hidden, the same way the
    statistics stay silent until a measurement id exists. */

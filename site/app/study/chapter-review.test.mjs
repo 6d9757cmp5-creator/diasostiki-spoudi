@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { readPageRoutes } from '../../tools/ci/page-layout.mjs';
 import assert from 'node:assert/strict';
-import { newsLabel, reviewStatus, reviews } from './chapter-review.mjs';
+import { changes, newsLabel, reviewStatus, reviews } from './chapter-review.mjs';
 
 test('the 10/7 source record stays distinct from a clinical review', () => {
   const record = reviews['10:7'];
@@ -20,6 +20,20 @@ test('the 10/7 source record stays distinct from a clinical review', () => {
   const next = reviewStatus(record, new Date('2026-12-23T12:00:00Z')).next;
   assert.equal(next.toISOString().slice(0, 10), '2027-12-23');
   assert.ok(reviewStatus(record, next).due);
+});
+
+test('a change to an individual BLS point does not complete a chapter review', () => {
+  const evidence = readFileSync(new URL('../../docs/saek-source-review.md', import.meta.url), 'utf8');
+  for (const key of ['16:7', '17:2', '17:8', '17:9']) {
+    const point = changes[key];
+    assert.ok(evidence.includes('## ' + key.replace(':','/') + ' ·'));
+    assert.ok(point.change && evidence.includes(point.source));
+    assert.equal(reviews[key], undefined);
+    const before = new Date('2027-06-22T23:59:59Z');
+    assert.equal(reviewStatus(point, before).due, false);
+    assert.equal(reviewStatus(point, new Date('2027-06-23')).due, true);
+    assert.equal(reviewStatus(point, before, '2027-01-02').newer, true);
+  }
 });
 
 const now = new Date('2026-03-01T10:00:00Z');
@@ -67,4 +81,51 @@ test('each news item leads back to an existing chapter and guidance has a public
       assert.equal(reviewStatus(undefined, now, item.effectiveAt), null);
     }
   }
+});
+
+for (const [course, semester, count] of [
+  ['13','c',11], ['14','c',14], ['15','c',13], ['16','c',13],
+  ['17','d',13], ['18','d',13], ['19','d',13], ['20','d',13]
+]) {
+  test('SAEK ' + course + ' has distinct examples and tasks mirrored in search', () => {
+    const root = new URL('../../', import.meta.url);
+    const page = readFileSync(new URL('pages/source/saek/saek-course-' + course + '.html', root), 'utf8');
+    const index = JSON.parse(readFileSync(new URL('content/search/saek-semester-' + semester + '-index.json', root), 'utf8'));
+    assert.doesNotMatch(page, /το σημείο εφαρμογής είναι|Σενάριο κεφαλαίου:/);
+    assert.equal(page.split('class="specific-study-case"').length - 1, count);
+    const samples = new Set(), tasks = new Set();
+    for (let i=1; i<=count; i++) {
+      const lesson = page.split('id="lesson-' + i + '"')[1].split('id="lesson-')[0];
+      const entry = index.items.find(item => item.courseId === course && item.chapter === i);
+      const example = lesson.split('<p class="specific-study-case">')[1].split('</p>')[0];
+      const task = lesson.split('<strong>Στην πράξη</strong><br> ')[1].split('</p>')[0].replaceAll(/<[^>]+>/g,'');
+      assert.ok(entry.searchText.includes(example) && entry.searchText.includes(task), String(i));
+      assert.equal(lesson.split('class="ls-check"').length-1, 6);
+      samples.add(example);
+      assert.ok(task.includes('Πρόκειται για εκπαιδευτική άσκηση'));
+      tasks.add(task.split('Τι να προσέξεις')[0].trim());
+    }
+    assert.equal(samples.size, count);
+    assert.equal(tasks.size, count);
+  });
+}
+
+test('Semester B takeaways are unique and searchable in the corresponding chapter', () => {
+  const root = new URL('../../', import.meta.url);
+  const index = JSON.parse(readFileSync(new URL('content/search/saek-semester-b-index.json', root), 'utf8'));
+  const seen = new Set();
+  for (const [course,count] of [['08',11],['09',11],['10',17],['11',11],['12',12]]) {
+    const page = readFileSync(new URL('pages/source/saek/saek-course-' + course + '.html', root), 'utf8');
+    assert.doesNotMatch(page, /Η σωστή απάντηση απαιτεί να εξηγήσεις/);
+    const chapters = page.split(/id="lesson-\d+"/).slice(1);
+    assert.equal(chapters.length,count);
+    for (const [i,chapter] of chapters.entries()) {
+      if (course === '10' && i === 6) continue;
+      const text = chapter.split('<h3>Εκπαιδευτικό συμπέρασμα</h3><p>')[1].split('</p>')[0].replaceAll(/<[^>]+>/g,'');
+      const entry = index.items.find(item => item.courseId === course && item.chapter === i + 1);
+      assert.ok(text && entry.searchText.includes(text), course + '/' + (i + 1));
+      seen.add(text);
+    }
+  }
+  assert.equal(seen.size,61);
 });

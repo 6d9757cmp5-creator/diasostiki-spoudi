@@ -90,3 +90,35 @@ for (const [page,question,other] of [
     assert.equal(nextCorrection(fixes).point, question);
   });
 }
+
+test('published adult BLS changes apply only to previous receipts from the same point', t => {
+  storage(t);
+  const fields={category:'content',page:'saek-course-17.html',lesson:9};
+  for(const payload of [{...fields,paragraph:1},{...fields,paragraph:6},{...fields,paragraph:105},
+    {category:'answer',page:'saek-exams.html',question:'saek-17-9'}]){
+    rememberPoint(payload,new Map());
+    const current=nextCorrection();
+    assert.match(current.text,/17\/9/);
+    dismissCorrection(current);
+    assert.equal(nextCorrection(),undefined);
+    rememberPoint(payload);
+    assert.equal(nextCorrection(),undefined);
+  }
+  for(const paragraph of [2,5,7,104,106])rememberPoint({...fields,paragraph},new Map());
+  assert.equal(nextCorrection(),undefined);
+});
+
+test('17/2 links earlier written and bank reports only to the corrected answer', t => {
+  storage(t);
+  const fields={category:'content',page:'saek-course-17.html',lesson:2};
+  for (const payload of [{...fields,paragraph:6},{category:'answer',page:'saek-exams.html',question:'saek-17-2'}]) {
+    rememberPoint(payload,new Map());
+    const current=nextCorrection();
+    assert.match(current.text,/17\/2/);
+    dismissCorrection(current);
+    rememberPoint(payload);
+    assert.equal(nextCorrection(),undefined);
+  }
+  for(const paragraph of [1,5,7,104])rememberPoint({...fields,paragraph},new Map());
+  assert.equal(nextCorrection(),undefined);
+});

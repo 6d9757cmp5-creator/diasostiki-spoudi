@@ -6,6 +6,23 @@ export const reviews = {
   '10:7': { checkedAt: '2026-12-23', topic: 'general', bibliographyOnly: true }
 };
 
+// These checks cover one point only and never set the chapter review date.
+const adultBls = {
+  checkedAt: '2026-12-23', topic: 'resuscitation',
+  source: 'https://www.erc.edu/media/wrhj5sye/gl2025-04-bls-e.pdf#page=2'
+};
+export const changes = {
+  '16:7': { ...adultBls, change: 'Διευκρινίστηκε πότε καλούμε βοήθεια στο παράδειγμα με ενήλικο.' },
+  '17:2': { ...adultBls, change: 'Η απάντηση εξηγεί τι ελέγχουμε όσο περιμένουμε να απαντήσουν στην κλήση.' },
+  '17:8': {
+    checkedAt: '2026-12-23', topic: 'resuscitation',
+    source: 'https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/first-aid-guidelines',
+    label: 'RCUK 2025 · Πνιγμονή ενηλίκου',
+    change: 'Η σύνοψη ξεχωρίζει τον αποτελεσματικό βήχα από τον αναποτελεσματικό.'
+  },
+  '17:9': { ...adultBls, change: 'Διευκρινίστηκαν η σειρά ενεργειών και ο ρόλος της ομάδας μέχρι να φτάσει ο απινιδωτής.' }
+};
+
 function day(value) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
   const date = new Date(value + 'T00:00:00Z');

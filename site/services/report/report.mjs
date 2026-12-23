@@ -4,9 +4,17 @@ import { isSupplementary } from './supplementary-points.mjs';
 const WORKER=()=>(window.EkabAIConfig?.workerUrl||'https://ekab-spoudi-answer-grader.6d9757cmp5.workers.dev/').replace(/\/$/,'')+'/report';
 /** POST to the worker's /report; kind 'feedback' is the weekly question. Throws with the worker's message. */
 export async function postReport(body){
- const r=await fetch(WORKER(),{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify(body)});
- const data=await r.json().catch(()=>({}));
- if(!r.ok)throw new Error(data.error||'');
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),15000);
+ let response,data;
+ try{
+  response=await fetch(WORKER(),{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify(body),signal:controller.signal});
+  data=await response.json();
+ }catch{
+  throw new Error('Δεν επιβεβαιώθηκε η αποστολή. Η αναφορά μπορεί να έχει φτάσει.');
+ }finally{clearTimeout(timeout)}
+ if(!response.ok)throw new Error(data?.error||'Δεν στάλθηκε. Δοκίμασε ξανά σε λίγο.');
+ if(data?.ok!==true)throw new Error('Δεν επιβεβαιώθηκε η αποστολή.');
  if (body.kind !== 'feedback') {
   // A slow or offline receipt module must never delay submission confirmation.
   void import('./corrections.mjs?v=5').then(m => m.rememberPoint(body)).catch(() => {});
@@ -41,16 +49,29 @@ export function openReport(where='',point={}){
   d.querySelector('form').addEventListener('submit',async e=>{
    e.preventDefault();
    const category=d.querySelector('#reportCategory').value,msg=d.querySelector('[data-msg]'),send=d.querySelector('.b-report-send');
+   if(send.disabled)return;
+   const visit=d.reportVisit;
+   const active=()=>d.open&&visit===d.reportVisit;
    if(!category){msg.textContent='Επίλεξε κατηγορία.';return}
-   send.disabled=true;msg.textContent='Αποστολή…';
+   send.disabled=true;d.querySelector('#reportCategory').disabled=true;msg.textContent='Αποστολή…';
    try{
     await postReport({category,page:location.pathname,lesson:Number(d.dataset.lesson)||undefined,paragraph:Number(d.dataset.paragraph)||undefined,question:d.dataset.question});
+    if(!active())return;
     msg.textContent='Ευχαριστούμε. Η αναφορά στάλθηκε.';d.querySelector('#reportCategory').value='';
-    setTimeout(()=>d.close(),1400);
-   }catch(err){msg.textContent=err.message||'Δεν στάλθηκε. Δοκίμασε ξανά σε λίγο.'}
-   finally{send.disabled=false}
+    d.reportClose=setTimeout(()=>{if(active())d.close()},1400);
+   }catch(err){
+    if(!active())return;
+    msg.textContent=err.message||'Δεν στάλθηκε. Δοκίμασε ξανά σε λίγο.';
+    send.disabled=false;
+    d.querySelector('#reportCategory').disabled=false;
+   }
   });
  }
+ // A page may load more than one versioned entry point. Keep the guard on the shared dialog.
+ clearTimeout(d.reportClose);
+ d.reportVisit={};
+ d.querySelector('#reportCategory').disabled=false;
+ d.querySelector('.b-report-send').disabled=false;
  const id=point.question||questionInView();
  const q=isLabPoint(id,location.pathname.split('/').pop())||isSupplementary(id)||/^(?:eoppep-practical-[1-6]|EOP-[AB]-[0-9]{3}|saek-[0-9]{2}-[0-9]{1,3}|S1-(?:bls|pbls|ils|phtls|als)-[MWCP][0-9]{2})$/.test(id)?id:'';
  d.dataset.question=q;

@@ -25,3 +25,19 @@ test('Telegram accepts only category and optional known route',()=>{
  assert.ok(projectReport(telegramReportInput('technical'),new Set(),new Date(),'telegram'));
  assert.ok(projectReport(telegramReportInput('content saek-course-10.html'),new Set(),new Date(),'telegram'));
 });
+
+test('public page aliases and practical scenarios have a bounded report identity',()=>{
+ for(const page of ['progress-v6.html','practical_exam.html','study_map.html','written_exam.html','chapter.html',
+  'supplementary_practice.html','index-v6.html','mentor-live.html','exam_focus.html']){
+  assert.equal(reportPage('/diasostiki-spoudi/'+page),page);
+ }
+ const known=new Set(Array.from({length:6},(_,i)=>'eoppep-practical-'+(i+1)));
+ const input={category:'answer',page:'exam-sim.html'};
+ for(const question of known){
+  const report=projectReport({...input,question},known);
+  assert.ok(report.body.includes(question));
+  assert.equal(projectReport({...input,question,page:'index.html'},known),null);
+  assert.equal(projectReport({...input,question,answer:'private'},known),null);
+ }
+ assert.equal(projectReport({...input,question:'eoppep-practical-7'},known),null);
+});

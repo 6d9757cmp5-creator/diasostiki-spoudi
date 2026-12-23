@@ -58,3 +58,14 @@ test('seminar notices belong to the exact bank item and wait for a later fix',t=
  fixes.set(question,{revision:1,text:'test'});
  assert.equal(nextCorrection(fixes).point,question);
 });
+
+test('a later correction belongs only to the same practical scenario', t => {
+  storage(t);
+  const question = 'eoppep-practical-6';
+  const fixes = new Map();
+  rememberPoint({category:'answer',page:'exam-sim.html',question}, fixes);
+  fixes.set('eoppep-practical-5',{revision:1,text:'Different'});
+  assert.equal(nextCorrection(fixes), undefined);
+  fixes.set(question,{revision:1,text:'Same'});
+  assert.equal(nextCorrection(fixes)?.point,question);
+});

@@ -23,7 +23,7 @@ import { termQuery, termReply, feedQuery, feedReply, FEED_URL, inlineResults, IN
 import { reportQuery, REPORT_REPLIES } from '../telegram-bot.mjs';
 import { seminarPoints } from './seminar-points.mjs';
 import { projectReport, telegramReportInput } from '../../../services/report/report-fields.mjs';
-const knownReportQuestions=new Set([...eoppepRubrics,...saekRubrics.items,...EXTRA_GRADING_REFERENCES].map(q=>q.id).filter(id=>typeof id==='string'));
+const knownReportQuestions=new Set([...eoppepRubrics,...saekRubrics.items,...EXTRA_GRADING_REFERENCES,...practicalScenarios].map(q=>q.id).filter(id=>typeof id==='string'));
 for(const point of seminarPoints())knownReportQuestions.add(point);
 
 const gradingSamples = {

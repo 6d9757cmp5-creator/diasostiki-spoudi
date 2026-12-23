@@ -297,10 +297,11 @@ function resumeChecks(lesson,saved,reopen){
 function openReviewPoint(){
  const url=new URL(location.href);
  const review=url.searchParams.get('review');
- if(!/^(answer|check-[1-6])$/.test(review)||!/^#lesson-\d+$/.test(url.hash))return;
+ if(!/^(answer|example|check-[1-6])$/.test(review)||!/^#lesson-\d+$/.test(url.hash))return;
  const lesson=document.getElementById(url.hash.slice(1));
  const fromSearch=review!=='answer';
- const reference=fromSearch
+ const example=review==='example';
+ const reference=example?lesson?.querySelector('.lesson-more [data-study-example]'):fromSearch
   ?lesson?.querySelectorAll('.knowledge-check .ls-acs-quiz .ls-check > summary')[Number(review.slice(-1))-1]
   :lesson?.querySelector('.knowledge-check .check-answer');
  if(!reference)return;
@@ -311,16 +312,16 @@ function openReviewPoint(){
  history.replaceState(history.state,'',url);
  lesson.open=true;
  sync();
- exercise.open=true;
+ if(exercise)exercise.open=true;
  reference.closest('details').open=true;
  const state=wideState.get(body);
- if(state?.exercise===exercise){
+ if(exercise&&state?.exercise===exercise){
   state.selected='exercise';
   showAside(body,'exercise');
  }
- const question=exercise.querySelector('.check-question');
+ const question=exercise?.querySelector('.check-question');
  const target=fromSearch?reference:question||reference;
- if(!fromSearch)target.tabIndex=-1;
+ if(example||!fromSearch)target.tabIndex=-1;
  target.focus({preventScroll:true});
  const controller=new AbortController();
  // Consent can be dismissed while the lesson images are still loading.

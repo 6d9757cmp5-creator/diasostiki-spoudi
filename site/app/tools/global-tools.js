@@ -57,6 +57,11 @@ function entries(parts){
    results.push({kind:'saek',title:ch.chapterTitle,subtitle:'ΣΑΕΚ · '+ch.semester+'΄ εξάμηνο · '+ch.course,preview:ch.preview||'',href:ch.href,searchText:ch.searchText||'',keywords:ch.course+' '+ch.chapter+' '+ch.semester});
    if(Array.isArray(ch.checks)&&/^saek-course-\d{2}\.html#lesson-\d+$/.test(ch.href)){
     const [page,lesson]=ch.href.split('#');
+    if(Array.isArray(ch.example)&&ch.example.length===3&&ch.example.every(x=>typeof x==='string'&&x.trim())){
+     const [title,first,second]=ch.example;
+     results.push({kind:'saek',title,subtitle:'Εμβάθυνση · '+ch.chapterTitle,preview:first,
+      href:page+'?review=example#'+lesson,searchText:second,keywords:ch.course+' '+ch.chapter});
+    }
     ch.checks.slice(0,6).forEach((title,i)=>{
      if(typeof title!=='string'||!title.trim())return;
      results.push({kind:'check',title,subtitle:ch.chapterTitle+' · '+(i+1)+'/6',

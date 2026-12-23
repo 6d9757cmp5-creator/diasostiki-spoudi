@@ -37,7 +37,7 @@ test('published entry loads the same assets under the Pages subdirectory', () =>
     base + 'global-tools.js?v=20261223-1',
     base + 'notes-panel.js?v=27.1.129',
     base + 'app/progress/activity-time.js?v=20261223-4',
-    base + 'app/progress/progress.js?v=27.1.83',
+    base + 'app/progress/progress.js?v=20261223-1',
     base + 'app/ui/install-controls.js?v=1',
     base + 'app/ui/mobile-experience.js?v=2',
     base + 'app/home/ekab-first-run.js',

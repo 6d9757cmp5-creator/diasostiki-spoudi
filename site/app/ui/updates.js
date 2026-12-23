@@ -22,7 +22,7 @@ const EKAB_UPDATE_ASSETS=Object.freeze({
  notesStyle:'styles/notes-panel.css?v=27.1.177',
  notes:'notes-panel.js?v=27.1.129',
  activity:'app/progress/activity-time.js?v=20261223-4',
- progress:'app/progress/progress.js?v=27.1.83',
+ progress:'app/progress/progress.js?v=20261223-1',
  cloud:'appwrite-client.js?app=27.1.73',
  account:'account-ui.js?app=reset-all-27.1.325',
  firstRun:'app/home/ekab-first-run.js',

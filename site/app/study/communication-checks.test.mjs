@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { existsSync, readFileSync } from 'node:fs';
 
-for (const [course, count] of [['06', 10], ['07', 11], ['08', 11], ['11', 11]]) {
+for (const [course, count] of [['06', 10], ['07', 11], ['08', 11], ['11', 11], ['13', 11]]) {
   const page = 'saek-course-' + course + '.html';
   const file = new URL('../../pages/source/saek/' + page, import.meta.url);
   const source = readFileSync(existsSync(file) ? file : new URL('../../' + page, import.meta.url), 'utf8');
@@ -11,7 +11,7 @@ for (const [course, count] of [['06', 10], ['07', 11], ['08', 11], ['11', 11]]) 
     assert.equal(chapters.length, count);
     const names = new Set();
     for (const chapter of chapters) {
-      if (['07', '08'].includes(course)) {
+      if (['07', '08', '13'].includes(course)) {
         assert.equal(chapter.match(/<figure class="ls-concept">/g)?.length, 1);
         assert.match(chapter, /<svg [^>]+role="img"[^>]+aria-labelledby="[^"]+"[^>]*>[\s\S]*?<desc /);
       } else {
@@ -23,7 +23,7 @@ for (const [course, count] of [['06', 10], ['07', 11], ['08', 11], ['11', 11]]) 
       assert.match(chapter, /class="check-question"[\s\S]*class="check-answer"[\s\S]*class="ls-acs-quiz"/);
       const groups = chapter.split('class="ls-acs-quiz">')[1].split('</div>')[0].split('<h3>').slice(1);
       assert.deepEqual(groups.slice(0, 3).map(g => g.split('</h3>')[0]), ['Θυμάμαι', 'Εξηγώ', 'Εφαρμόζω']);
-      if (['07', '08'].includes(course)) assert.match(groups[3], /href="https:\/\//);
+      if (['07', '08', '13'].includes(course)) assert.match(groups[3], /href="https:\/\//);
       for (const group of groups.slice(0, 3)) {
         const checks = group.split('<details class="ls-check">').slice(1);
         assert.equal(checks.length, 2);

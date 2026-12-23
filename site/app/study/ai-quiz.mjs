@@ -11,14 +11,46 @@ function close(){
  dialog.remove();
  dialog = null;
 }
-function showQuiz(panel,data){
+function addQuestionReport(section, index, page){
+ const box=document.createElement('details');
+ box.className='quiz-issue';
+ const title=document.createElement('summary');
+ title.textContent='Αναφορά λάθους';
+ title.setAttribute('aria-label','Αναφορά λάθους στην ερώτηση '+(index+1));
+ const hint=document.createElement('p');
+ hint.textContent='Η ερώτηση δημιουργήθηκε για αυτή τη δοκιμή. Μπορείς να την παραλείψεις. Η αναφορά περιλαμβάνει μόνο τη σελίδα και την κατηγορία «Ερώτηση τεχνητής νοημοσύνης». Δεν στέλνει κείμενο, αρχείο ή απάντηση.';
+ const send=document.createElement('button');
+ send.type='button';
+ send.textContent='Αποστολή γενικής αναφοράς';
+ const status=document.createElement('p');
+ status.setAttribute('role','status');
+ send.addEventListener('click',async()=>{
+  send.disabled=true;
+  status.textContent='Αποστολή…';
+  try{
+   const {postReport}=await import('../../services/report/report.mjs?v=9');
+   if (!box.isConnected) return;
+   await postReport({page,category:'generated'});
+   status.textContent='Η γενική αναφορά στάλθηκε.';
+  }catch(error){
+   status.textContent=error.message||'Δεν επιβεβαιώθηκε η αποστολή.';
+   send.disabled=false;
+  }
+ });
+ box.append(title,hint,send,status);
+ section.append(box);
+}
+
+function showQuiz(panel,data,sourceType){
  const body=panel.querySelector('[data-quiz-body]');body.replaceChildren();
  data.questions.forEach((q,index)=>{
   const section=document.createElement('section');section.className='ekab-ai-q';
   const h=document.createElement('h3');h.textContent=`${index+1}. ${q.question}`;section.append(h);
   const answers=document.createElement('div');answers.className='ekab-ai-options';
-  q.options.forEach((option,i)=>{const b=document.createElement('button');b.type='button';b.textContent=option;b.addEventListener('click',()=>{answers.querySelectorAll('button').forEach(x=>x.disabled=true);b.dataset.correct=String(i===q.correctIndex);b.textContent=(i===q.correctIndex?'✓ ':'✕ ')+option;const note=document.createElement('p');note.className='ekab-ai-answer';note.textContent=(i===q.correctIndex?'Σωστό. ':'Όχι αυτή τη φορά. ')+q.explanation;section.append(note);});answers.append(b);});
-  section.append(answers);body.append(section);
+  q.options.forEach((option,i)=>{const b=document.createElement('button');b.type='button';b.textContent=option;b.addEventListener('click',()=>{answers.querySelectorAll('button').forEach(x=>x.disabled=true);b.dataset.correct=String(i===q.correctIndex);b.textContent=(i===q.correctIndex?'✓ ':'✕ ')+option;const note=document.createElement('p');note.className='ekab-ai-answer';note.textContent=(i===q.correctIndex?'Σωστό. ':'Όχι αυτή τη φορά. ')+q.explanation;answers.after(note);});answers.append(b);});
+  section.append(answers);
+  addQuestionReport(section,index,sourceType==='pdf'?'pdf-library.html':'protocols.html');
+  body.append(section);
  });
 }
 function reviewExcerpt(panel,text,start) {
@@ -83,7 +115,7 @@ async function generate(panel,input,signal){
   const data=await response.json();
   if(!panel.open)return;
   if(!Array.isArray(data?.questions)||!data.questions.length)throw Error('empty');
-  showQuiz(panel,data);
+  showQuiz(panel,data,input.sourceType);
   status.textContent='';
  }catch(error){
   if(panel.open)status.textContent=quizError(error);

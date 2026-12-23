@@ -35,6 +35,11 @@ function rememberOnLeave() {
     const tool = new URL(a.href).pathname.split('/').pop();
     const box = a.closest('[data-return-paragraph]');
     const paragraph = box ? Number(box.dataset.returnParagraph) : 0;
+    // Chapter controls can switch the visible lesson without changing the address.
+    // Normalize this history entry so browser Back and the explicit return agree.
+    if (location.hash !== '#' + lesson.id && /^lesson-\d+$/.test(lesson.id)) {
+      try { history.replaceState(history.state, '', '#' + lesson.id); } catch { /* The explicit return link still works. */ }
+    }
     write({ page: file(), paragraph, lesson: lesson.id, tool, y: Math.round(scrollY), title: name.slice(0, 60), at: Date.now() });
   }, true);
 }

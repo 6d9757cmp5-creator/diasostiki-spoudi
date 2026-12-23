@@ -393,7 +393,7 @@ async function loadDataset(){
  button.textContent='Προβολή 3D';
  select.disabled=true;
  $('source-count').textContent='Φόρτωση μοντέλων…';
- assets=[];allAssets=[];button.disabled=true;select.replaceChildren();
+ assets=[];allAssets=[];button.disabled=true;select.replaceChildren(new Option('Φόρτωση…',''));
  $('source-license').textContent='';$('source-details').replaceChildren();
  $('source-details').hidden=true;dispose();
  status('Μπορείς να αναζητήσεις μια δομή όσο περιμένεις.');
@@ -433,6 +433,7 @@ async function loadDataset(){
  }catch{
   if(request!==loadVersion)return;
   catalogState='failed';
+  select.replaceChildren(new Option('Η λίστα δεν είναι διαθέσιμη',''));
   $('source-count').textContent='';
   button.textContent='Δοκίμασε ξανά';
   button.disabled=false;

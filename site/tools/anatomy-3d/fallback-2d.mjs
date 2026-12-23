@@ -4,6 +4,41 @@
  * Educational summary of common anatomy; the 3D lab and the SAEK anatomy chapters are the main source.
  */
 const IMG='../../assets/education/';
+// The plate can cover several study links, so keep its search aliases with the illustration.
+const studyPlates=Object.entries({
+ bones:['Οστά κορμού και άκρων','Bones','Σκελετικό',
+  'Σύγκρινε τις ελληνικές και τις αγγλικές ονομασίες στο ίδιο σχήμα.',
+  'bilingual-bone-landmarks-el.svg','Οστά του κορμού και των άκρων σε πρόσθια όψη με δίγλωσσες ετικέτες.','humeri humerus limbs pelvis ribs skull thorax skeletal βραχιόνιο πύελος θώρακας κρανίο πλευρές άκρα σκελετός'],
+ spine:['Σπονδυλική στήλη','Spine','Σκελετικό',
+  'Εντόπισε τις περιοχές της σπονδυλικής στήλης στον σκελετό.',
+  'commons-human-skeleton-front-el.svg','Πρόσθια όψη του σκελετού με αυχενικούς, θωρακικούς και οσφυϊκούς σπονδύλους.','σπόνδυλοι'],
+ muscular:['Μυς και άρθρωση','Muscle','Μυϊκό',
+  'Ξεχώρισε στο σχήμα το οστό, την άρθρωση και τον μυ.',
+  'semester-a-01-09-concept-el.svg','Τρία σχηματικά παραδείγματα για το οστό, την άρθρωση και τον μυ.','μύες'],
+ airways:['Αεραγωγός και τραχεία','Airway','Αναπνευστικό',
+  'Βρες τον λάρυγγα, την τραχεία και τους βρόγχους δίπλα στους αγγλικούς όρους.',
+  'bilingual-airway-circulation-el.svg','Δίγλωσσο σχήμα του αναπνευστικού και της κυκλοφορίας.','trachea αεραγωγοί βρόγχοι'],
+ circulation:['Αρτηρίες και φλέβες','Circulation','Κυκλοφορικό',
+  'Εντόπισε τις ενδείξεις Artery και Vein στο σχήμα της κυκλοφορίας.',
+  'bilingual-airway-circulation-el.svg','Η καρδιά, μια αρτηρία και μια φλέβα με δίγλωσσες ετικέτες.','arteries artery vein αρτηρία φλέβα κυκλοφορία'],
+ aorta:['Αορτή','Aorta','Κυκλοφορικό',
+  'Βρες την ετικέτα «Αορτή» και ξεχώρισέ τη από την «Αορτική βαλβίδα».',
+  'heart-chambers-and-valves-el.svg','Σχήμα καρδιάς με ξεχωριστές ενδείξεις για αορτή και αορτική βαλβίδα.','αορτής'],
+ nervous:['Εγκέφαλος και νωτιαίος μυελός','Brain and spinal cord','Νευρικό',
+  'Σύγκρινε τον εγκέφαλο, τον νωτιαίο μυελό και το περιφερικό νεύρο.',
+  'semester-a-01-05-concept-el.svg','Τρία σχήματα με βέλη για εγκέφαλο, νωτιαίο μυελό και περιφερικό νεύρο.','brain cord νεύρο'],
+ abdomen:['Όργανα κοιλιάς','Abdomen','Πεπτικό',
+  'Αναζήτησε το πάγκρεας και το στομάχι στις ετικέτες της πρόσθιας όψης.',
+  'abdominal-organs-el.svg','Ελληνικές ετικέτες για το πάγκρεας και τα γειτονικά όργανα.','pancreas πάγκρεας κοιλία'],
+ digestive:['Πεπτικό σύστημα','Digestive system','Πεπτικό',
+  'Ακολούθησε τα βέλη στο διάγραμμα της πορείας της τροφής.',
+  'digestive-passage-el.svg','Διάγραμμα της πορείας του περιεχομένου στον πεπτικό σωλήνα.','πέψη'],
+ uterus:['Μήτρα','Uterus','Αναπαραγωγικό',
+  'Εντόπισε στο σχήμα τη μήτρα, τις σάλπιγγες και τις ωοθήκες.',
+  'female-reproductive-system-el.svg','Σχηματική πρόσθια όψη με μήτρα, σάλπιγγες, ωοθήκες και τράχηλο.','μήτρας'],
+}).map(([id,[name,latin,system,where,img,alt,keywords]])=>({
+ id,name,latin,system,where,img,alt,sides:false,aliases:keywords.split(' ')
+}));
 export const ENTRIES=Object.freeze([
  {id:'heart',name:'Καρδιά',latin:'Heart',system:'Κυκλοφορικό',sides:false,
   where:'Στο μεσοθωράκιο, πίσω από το στέρνο· η κορυφή της δείχνει προς τα αριστερά και κάτω.',
@@ -16,7 +51,7 @@ export const ENTRIES=Object.freeze([
   img:'commons-human-skeleton-front-el.svg',alt:'Ανθρώπινος σκελετός από μπροστά, με ελληνικές ετικέτες· οι ωμοπλάτες βρίσκονται στο πάνω μέρος της ράχης, δίπλα στους ώμους.'},
  {id:'kidney',name:'Νεφρός',latin:'Kidney',system:'Ουροποιητικό',sides:true,
   where:'Δύο νεφροί, πίσω από το περιτόναιο, εκατέρωθεν της σπονδυλικής στήλης· ο δεξιός βρίσκεται λίγο χαμηλότερα από τον αριστερό.',
-  img:'abdominal-organs-el.svg',alt:'Όργανα της κοιλιάς με ελληνικές ετικέτες.'},
+  img:'urinary-system-el.svg',alt:'Ουροποιητικό σύστημα με τους δύο νεφρούς και τους ουρητήρες.'},
  {id:'liver',name:'Ήπαρ (συκώτι)',latin:'Liver',system:'Πεπτικό',sides:false,
   where:'Στο δεξιό πάνω μέρος της κοιλιάς, κάτω από το διάφραγμα.',
   img:'abdominal-organs-el.svg',alt:'Όργανα της κοιλιάς με ελληνικές ετικέτες.'},
@@ -26,20 +61,25 @@ export const ENTRIES=Object.freeze([
  {id:'stomach',name:'Στομάχι',latin:'Stomach',system:'Πεπτικό',sides:false,
   where:'Στο πάνω αριστερό μέρος της κοιλιάς, κάτω από το διάφραγμα.',
   img:'abdominal-organs-el.svg',alt:'Όργανα της κοιλιάς με ελληνικές ετικέτες.'},
+ ...studyPlates,
  {id:'lungs',name:'Πνεύμονες',latin:'Lungs',system:'Αναπνευστικό',sides:true,
   where:'Μέσα στον θώρακα, εκατέρωθεν της καρδιάς· ο δεξιός έχει τρεις λοβούς και ο αριστερός δύο.',
   img:'lower-respiratory-anatomy-el.svg',alt:'Κατώτερο αναπνευστικό με ελληνικές ετικέτες.'}
 ]);
 export const SIDE_NOTE='Αριστερά και δεξιά αναφέρονται στο σώμα του ασθενούς. Όταν τον βλέπεις από μπροστά, η αριστερή πλευρά του είναι στα δεξιά σου.';
 const forms={
- heart:['καρδιάς'],femur:['μηριαία','μηριαίου'],scapula:['ωμοπλάτες','ωμοπλάτης'],
+ heart:['καρδιάς'],femur:['femora','μηριαία','μηριαίου'],scapula:['ωμοπλάτες','ωμοπλάτης'],
  kidney:['νεφρά','νεφροί','νεφρού','νεφρών','νεφρό','kidneys'],liver:['ήπατος','συκωτιού'],
  spleen:['σπλήνα'],stomach:['στομάχου'],lungs:['πνεύμονας','πνεύμονα','πνευμόνων','πνευμόνι','πνευμόνια','lung']
 };
+const aliasesFor=entry=>entry.aliases||forms[entry.id]||[];
 const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLocaleLowerCase('el').replace(/ς/g,'σ');
+export function focusEntry(key){
+ return key&&ENTRIES.find(e=>e.id===key||aliasesFor(e).includes(key));
+}
 export function search(query,list=ENTRIES){
  const q=norm(query).trim();
- return q?list.filter(e=>[e.name,e.latin,e.system,...(forms[e.id]||[])].some(label=>norm(label).includes(q))):list.slice();
+ return q?list.filter(e=>[e.name,e.latin,e.system,...aliasesFor(e)].some(label=>norm(label).includes(q))):list.slice();
 }
 export const resultCount=n=>n===1?'1 αποτέλεσμα':n?n+' αποτελέσματα':'Δεν βρέθηκε αποτέλεσμα. Δοκίμασε άλλη λέξη.';
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
@@ -79,8 +119,10 @@ export function showFallback(host,lite=false){
  const input=el('input');input.id=label.htmlFor;input.type='search';input.placeholder='π.χ. καρδιά, νεφρά';input.autocomplete='off';
  const count=el('p','atlas-count');count.setAttribute('role','status');
  const list=el('ul','atlas-results');
- const key=new URLSearchParams(location.search).get('focus');
- const focus=key&&ENTRIES.find(e=>e.id===key||(forms[e.id]||[]).includes(key));
+ const params=new URLSearchParams(location.search);
+ const system=params.get('system');
+ const key=params.get('focus')||(['skeletal','muscular'].includes(system)?system:'');
+ const focus=focusEntry(key);
  if(focus)input.value=focus.name;
  const paint=()=>{
   const found=search(input.value);list.replaceChildren();

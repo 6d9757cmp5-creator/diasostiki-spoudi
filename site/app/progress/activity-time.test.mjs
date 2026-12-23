@@ -132,3 +132,20 @@ test('each seminar separates study, written practice and scenarios and ignores t
     assert.equal(c.value(id + '.case'), 5);
   }
 });
+
+test('placement and daily review count only active questions in their own route', () => {
+  for (const [page,subject,kind] of [['pentalepto','saek','study'],['placement','saek','exam'],['placement','eoppep','exam']]) {
+    const c = clock(page+'.html');
+    c.advance(5000);
+    const panel = { hidden:false, getClientRects:()=>[{}], dataset:{subject} };
+    c.elements['pl-question'] = panel;
+    c.advance(5000);
+    panel.hidden = true;
+    c.advance(5000);
+    panel.hidden = false;
+    panel.getClientRects = ()=>[];
+    c.advance(5000);
+    assert.equal(c.value(subject+'.'+kind), 5);
+    assert.equal(c.value(subject+'.review'), page==='pentalepto'?5:0);
+  }
+});

@@ -167,6 +167,10 @@
     {id:'ph-11',q:'Οι δόσεις των φαρμάκων στα παιδιά:',a:['Είναι ίδιες με των ενηλίκων','Προσαρμόζονται σε βάρος/ηλικία/συγκεκριμένο πρωτόκολλο','Υπολογίζονται πάντα διαιρώντας τη δόση ενηλίκου διά δύο'],correct:1,why:'Παιδιατρική επείγουσα φροντίδα απαιτεί ελεγμένο παιδιατρικό δοσολόγιο, μέγιστες δόσεις και επιβεβαίωση μονάδων.'},
     {id:'ph-12',q:'Η παρουσία διεθνούς οδηγίας για ένα φάρμακο:',a:['Δίνει αυτόματα άδεια στον Έλληνα διασώστη να το χορηγεί','Δεν υποκαθιστά επαγγελματική εξουσιοδότηση και εγκεκριμένο τοπικό πρωτόκολλο','Καταργεί την ανάγκη κλινικού ελέγχου'],correct:1,why:'Επαγγελματικά δικαιώματα, εκπαίδευση και πρωτόκολλα ελληνικής υπηρεσίας καθορίζουν την πράξη.'}
   ];
+  // Put the linked question first while keeping every original question and report ID.
+  var requested = location.hash === '#quiz' && new URLSearchParams(location.search).get('question');
+  var startAt = quiz.findIndex(function (item) { return item.id === requested; });
+  if (startAt > 0) quiz.unshift(quiz.splice(startAt, 1)[0]);
   var pos = 0, score = 0, answered = false;
   function showQuestion(move) {
     answered = false;
@@ -222,5 +226,5 @@
     new ResizeObserver(measure).observe(quick);
     measure();
   }
-  showQuestion();
+  showQuestion(startAt >= 0);
 })();

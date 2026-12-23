@@ -463,6 +463,7 @@ function installTermPopup(open){
  pop.append(title,en,def,more);document.body.append(pop);
  let timer,shown='';
  const hide=()=>{pop.hidden=true;shown=''};
+ pop.addEventListener('ekab:dismiss',hide);
  const lookup=(text,terms)=>{
   const exact=findGlossary(text,terms,'').filter(x=>x.score>=110);
   if(exact.length)return exact.find(x=>x.term.definition)||exact[0];

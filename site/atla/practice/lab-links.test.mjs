@@ -38,7 +38,7 @@ test('transport and emergency department links use the matching tools',()=>{
  }
 });
 
-test('new lesson links match actual reading passages and cover five labs, emergency topics and the existing case',()=>{
+test('new lesson links match actual reading passages and cover five labs, pharmacology, emergency topics and the existing case',()=>{
  const tools=new Set();
  for(const [key,[link]] of Object.entries(SAEK_LABS)){
   const [page,id]=key.split('#');
@@ -47,7 +47,7 @@ test('new lesson links match actual reading passages and cover five labs, emerge
   const paragraphs=Array.from(section.matchAll(/<p[^>]*reader-paragraph[^>]*>(.*?)<\/p>/gs),m=>m[1].replace(/<[^>]+>/g,' '));
   assert.ok(paragraphs.some(text=>link.topic.test(text)),key);
  }
- assert.equal(tools.size,7);
+ assert.deepEqual([...tools].sort(),['cases.html','farmaka.html','mentor-airway.html','mentor-auscultation.html','mentor-equipment.html','mentor-handover.html','mentor-vitals.html','protocols.html']);
 });
 
 test('the park case is available only in the three relevant chapters and keeps the airway lab',()=>{
@@ -58,4 +58,15 @@ test('the park case is available only in the three relevant chapters and keeps t
  const links=SAEK_LABS['saek-course-17.html#lesson-2'];
  assert.deepEqual(links.map(l=>l.href),['mentor-airway.html','cases.html']);
  assert.equal(sources.get('cases.html').includes('content/cases/cases.json'),true);
+});
+
+test('pharmacology deep links select existing stable quiz identifiers',()=>{
+ const source=fs.readFileSync(new URL('../../tools/pharmacology/farmaka-ui.js',import.meta.url),'utf8');
+ const links=Object.values(SAEK_LABS).flat().filter(l=>l.href.startsWith('farmaka.html'));
+ assert.equal(links.length,10);
+ for(const link of links){
+  const url=new URL(link.href,'https://study.invalid/');
+  assert.equal(url.hash,'#quiz');
+  assert.ok(source.includes("id:'"+url.searchParams.get('question')+"'"),link.href);
+ }
 });

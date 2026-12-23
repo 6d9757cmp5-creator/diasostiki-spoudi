@@ -8,6 +8,9 @@ const LAYERS = [
   { open: () => 'showPopover' in HTMLElement.prototype && document.querySelector('.ls-touch-actions:popover-open'), close: (p) => p.hidePopover() },
   // The lesson exercise already pushes its own entry. Only track the layers above it.
   { open: () => [...document.querySelectorAll('dialog[open]:not(.ls-exercise-dialog)')].pop(), close: (d) => d.close() },
+  { open: () => document.querySelector('.ekab-term-pop:not([hidden])'), close: p => p.dispatchEvent(new Event('ekab:dismiss')) },
+  { open: () => document.querySelector('.ekab-image-viewer:not([hidden])'), close: click('.ekab-image-toolbar button[data-close-image]') },
+  { open: () => document.querySelector('#atlas-recall-window:not([hidden])'), close: click('#atlas-recall-window .atlas-recall-close') },
   // Back acts like Escape. Minimise without ending a live receiving session.
   { open: () => document.querySelector('#channelHub:not([hidden])'), close: click('#channelHubMinimize') },
   // The full news route already has its own #enimerosi history entry. Pushing a
@@ -81,6 +84,6 @@ export function watchLayers() {
   document.addEventListener('toggle', e => {
     if (e.target.matches?.('.ls-touch-actions')) schedule();
   }, true);
-  new MutationObserver(schedule).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['open', 'class', 'aria-expanded', 'data-open'] });
+  new MutationObserver(schedule).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['open', 'class', 'aria-expanded', 'data-open', 'hidden'] });
   schedule();
 }

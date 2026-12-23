@@ -145,7 +145,7 @@ function skipNavigation(){
 }
 export function shell(current,opts={}){
  applyBranding();
- import('./app/ui/back-layers.mjs?v=4').then(m=>m.watchLayers()).catch(()=>{});
+ import('./app/ui/back-layers.mjs?v=5').then(m=>m.watchLayers()).catch(()=>{});
  const returningToParagraph=watchReturn();
  {const l=document.createElement('link');l.rel='stylesheet';l.href=at('styles/lite-mode.css?v=2');document.head.append(l);watchLite();}
  {const l=document.createElement('link');l.rel='stylesheet';l.href=at('styles/offline-choice.css?v=2');document.head.append(l);import('./app/ui/offline-choice.mjs').then(m=>m.watchOffline()).catch(()=>{});}
@@ -228,6 +228,10 @@ export function shell(current,opts={}){
  mountRadio();
  window.addEventListener('ekab-radio-ready',mountRadio,{once:true});
  if(!opts.legacy)features();
+ // Some standalone practice pages use theme-apply without the shared updates loader.
+ if(/\/mentor-(ecg|vitals|airway|equipment|auscultation|handover)\.html$/.test(location.pathname)&&!window.EkabActivityTimer){
+  import('./app/progress/activity-time.js?v=20261223-7').catch(()=>{});
+ }
 
  // Phone drawer
  const menu=top.querySelector('.b-menu'),phone=matchMedia('(max-width:720px)');
@@ -341,7 +345,7 @@ function features(){
  const add=(src,module)=>{if(document.querySelector(`script[src^="${src.split('?')[0]}"],script[data-src="${src}"]`))return;const n=document.createElement('script');n.src=src;n.dataset.src=src;if(module)n.type='module';else n.defer=true;document.body.append(n)};
  const css=href=>{if(document.querySelector(`link[href^="${href.split('?')[0]}"]`))return;const l=document.createElement('link');l.rel='stylesheet';l.href=href;document.head.append(l)};
  css('styles/global-tools.css?v=27.1.129');
- add('global-tools.js?v=20261223-1');      // app-wide search index, medical lexicon, notifications
+ add('global-tools.js?v=20261223-2');      // app-wide search index, medical lexicon, notifications
  add('services/learning-model/model.js?v=4');      // memory model that sets the review dates
  add('app/study/study-scheduler.js');              // dated retrieval practice used by reminders and the plan
  add('app/study/study-resume.js?v=27.1.109');      // "continue where you left off" history

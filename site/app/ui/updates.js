@@ -18,10 +18,10 @@ const EKAB_UPDATES_BASE=(()=>{
 })();
 const EKAB_UPDATE_ASSETS=Object.freeze({
  globalStyle:'styles/global-tools.css?v=27.1.130',
- globalTools:'global-tools.js?v=20261223-1',
+ globalTools:'global-tools.js?v=20261223-2',
  notesStyle:'styles/notes-panel.css?v=27.1.177',
  notes:'notes-panel.js?v=27.1.129',
- activity:'app/progress/activity-time.js?v=20261223-6',
+ activity:'app/progress/activity-time.js?v=20261223-7',
  progress:'app/progress/progress.js?v=20261223-1',
  cloud:'appwrite-client.js?app=27.1.73',
  account:'account-ui.js?app=resume-27.1.490',
@@ -31,7 +31,7 @@ const EKAB_UPDATE_ASSETS=Object.freeze({
  coursePlayer:'app/exams/saek-course-series.js?v=27.1.90',
  navigationStyle:'styles/navigation.css?v=4',
  navigation:'navigation.js?v=20261208-2',
- classroomImages:'app/media/classroom-images.js?v=2'
+ classroomImages:'app/media/classroom-images.js?v=3'
  ,installControls:'app/ui/install-controls.js?v=1'
  ,mobileExperience:'app/ui/mobile-experience.js?v=2'
 });

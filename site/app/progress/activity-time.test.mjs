@@ -240,3 +240,27 @@ test('standard ignores menus and feedback and never counts a lesson and an exam 
  assert.equal(c.value('gs.exam'),10);
  assert.equal(c.value('gs.study'),5);
 });
+
+test('tool exercise time needs a visible active task and stops at feedback',()=>{
+ for (const name of ['vitals','ecg','airway','equipment','auscultation','handover']){
+  const c=clock('mentor-'+name+'.html');
+  c.advance(5000);
+  assert.equal(c.seconds(),0);
+  let verdict=null;
+  const exercise={isConnected:true,getBoundingClientRect:()=>({width:200,top:10,bottom:400}),
+    querySelectorAll:()=>verdict?[verdict]:[],querySelector:()=>({})};
+  const target={closest:sel=>sel.startsWith('.sl-ex')?exercise:null};
+  c.events.focusin({target,type:'focusin'});
+  c.advance(5000);
+  assert.equal(c.value('labs.exam'),5);
+  verdict={}; c.advance(5000);
+  assert.equal(c.seconds(),5);
+  c.events.input({target,type:'input'});c.advance(5000);
+  assert.equal(c.seconds(),10);
+  exercise.querySelectorAll=()=>[verdict,{}];
+  c.advance(5000);
+  assert.equal(c.seconds(),10);
+  exercise.isConnected=false;c.advance(5000);
+  assert.equal(c.seconds(),10);
+ }
+});

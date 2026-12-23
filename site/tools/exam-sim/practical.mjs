@@ -1,4 +1,4 @@
-import { storeAttempt, saveProgress } from './history.mjs?v=2';
+import { storeAttempt, saveProgress } from './history.mjs?v=3';
 /* Practical exam of EOPPEP (exam-sim.html?type=practical). Real format: the candidate describes in
    writing the sequence of actions for a scenario, about 2 hours, judged ΕΠΙΤΥΧΩΝ / ΑΠΟΤΥΧΩΝ by examiners.
    Here: one of the 6 official scenarios is drawn, the student writes the actions, then checks the answer

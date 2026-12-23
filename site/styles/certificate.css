@@ -32,6 +32,16 @@
 @media print{
  body:not([data-printing]) .ct-list{display:none!important}
  @page{size:A4 landscape;margin:0}
+ html:has(body[data-printing]),body[data-printing],body[data-printing] #main,body[data-printing] #main .b-wrap,
+ body[data-printing] #certRoot,body[data-printing] .ct-list,body[data-printing] .ct-item[data-print]{
+  display:block!important;box-sizing:border-box!important;width:100%!important;max-width:none!important;
+  min-height:0!important;height:auto!important;margin:0!important;padding:0!important;border:none!important
+ }
+ body[data-printing] .ct-cert{margin:0 auto!important;width:296mm!important;height:208mm!important;gap:2.5mm;padding:12mm}
+ body[data-printing] .ct-date{margin-top:0;font-size:13pt}
+ body[data-printing] .ct-cert-sub{font-size:13pt}
+ body[data-printing] .ct-cert .ct-line{font-size:15pt;line-height:1.28}
+ body[data-printing] .ct-cert .ct-who{font-size:26pt}
  body[data-printing] .b-top,body[data-printing] .b-side,body[data-printing] .b-tabs,body[data-printing] nav,body[data-printing] h1,body[data-printing] .b-lead,body[data-printing] .ct-name,body[data-printing] .ct-progress,body[data-printing] .ct-note,body[data-printing] .ct-item h2,body[data-printing] .ct-item .b-btn,body[data-printing] .ekab-radio,body[data-printing] #consentBar{display:none!important}
  body[data-printing]>*:not(main):not(script):not(style){display:none!important}
  html body[data-printing] main>*:not(.b-wrap):not(#_a):not(#_b){display:none!important}

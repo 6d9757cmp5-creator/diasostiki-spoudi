@@ -58,7 +58,8 @@ test('practical study needs 18 explicit ticks and a complete self-assessment',()
  const tasks=Object.fromEntries(Array.from({length:18},(_,i)=>['P'+String(i+1).padStart(2,'0'),true]));
  const records=rows=>simulationRecords(rows,()=>JSON.stringify(tasks),now);
  for (const bad of [{total:5,covered:5},{covered:5},{passed:false},{date:now+1},{total:'6'}]) {
-  assert.deepEqual(records([{...pass,...bad}]),[]);
+  assert.equal(records([{...pass,...bad}])[0].earned,false);
+  assert.equal(records([{...pass,...bad}])[0].href,'exam-sim.html?type=practical');
  }
  assert.equal(records([pass])[0].earned,true);
  tasks.P18='false';

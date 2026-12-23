@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { readPageRoutes } from '../../tools/ci/page-layout.mjs';
 import assert from 'node:assert/strict';
-import { newsLabel, reviewStatus, reviews } from './chapter-review.mjs';
+import { changes, newsLabel, reviewStatus, reviews } from './chapter-review.mjs';
 
 test('the 10/7 source record stays distinct from a clinical review', () => {
   const record = reviews['10:7'];
@@ -20,6 +20,20 @@ test('the 10/7 source record stays distinct from a clinical review', () => {
   const next = reviewStatus(record, new Date('2026-12-23T12:00:00Z')).next;
   assert.equal(next.toISOString().slice(0, 10), '2027-12-23');
   assert.ok(reviewStatus(record, next).due);
+});
+
+test('a change to an individual BLS point does not complete a chapter review', () => {
+  const evidence = readFileSync(new URL('../../docs/saek-source-review.md', import.meta.url), 'utf8');
+  for (const key of ['16:7', '17:2', '17:9']) {
+    const point = changes[key];
+    assert.ok(evidence.includes('## ' + key.replace(':','/') + ' ·'));
+    assert.ok(point.change && evidence.includes(point.source));
+    assert.equal(reviews[key], undefined);
+    const before = new Date('2027-06-22T23:59:59Z');
+    assert.equal(reviewStatus(point, before).due, false);
+    assert.equal(reviewStatus(point, new Date('2027-06-23')).due, true);
+    assert.equal(reviewStatus(point, before, '2027-01-02').newer, true);
+  }
 });
 
 const now = new Date('2026-03-01T10:00:00Z');

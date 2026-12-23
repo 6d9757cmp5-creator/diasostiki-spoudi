@@ -34,3 +34,15 @@ test('transport and emergency department links use the matching tools',()=>{
   assert.equal(SAEK_LABS['saek-course-'+course+'.html#lesson-'+id][0].href.split('#')[0],'mentor-'+tool+'.html');
  }
 });
+
+test('new lesson links match actual reading passages and cover the five lab destinations',()=>{
+ const tools=new Set();
+ for(const [key,[link]] of Object.entries(SAEK_LABS)){
+  const [page,id]=key.split('#');
+  tools.add(link.href.split('#')[0]);
+  const section=sources.get(page).split('id="'+id+'"')[1].split('id="lesson-')[0];
+  const paragraphs=Array.from(section.matchAll(/<p[^>]*reader-paragraph[^>]*>(.*?)<\/p>/gs),m=>m[1].replace(/<[^>]+>/g,' '));
+  assert.ok(paragraphs.some(text=>link.topic.test(text)),key);
+ }
+ assert.equal(tools.size,5);
+});

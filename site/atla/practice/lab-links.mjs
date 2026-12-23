@@ -1,15 +1,45 @@
 import { insertPractice } from './lesson-practice.mjs';
 /**
- * Shared entry from SAEK chapters into the practice labs: vital signs and handover. (Pharmacology already has its own «Φάρμακα στο κεφάλαιο» box in shell.js.)
+ * Shared entry from SAEK chapters into the practice labs: vital signs, handover, airway, auscultation and equipment. (Pharmacology already has its own «Φάρμακα στο κεφάλαιο» box in shell.js.)
  * (The ECG lab has its own curated list in ecg-links.mjs.) One table, one panel, one rule:
  * a link only opens the lab. It writes no progress, score or note; results stay where each lab keeps them.
  * Curated against the chapter titles (2026-12-19); only places whose subject the lab really teaches.
  */
-const VITALS={lab:'Εργαστήριο ζωτικών σημείων',href:'mentor-vitals.html#vs-topics-heading',title:'Εξάσκηση στα ζωτικά σημεία',
- note:'Μέτρηση και ερμηνεία πάνω σε εκπαιδευτικό monitor με συνθετικά δεδομένα.'};
-const HANDOVER={lab:'Εργαστήριο παράδοσης ασθενή',href:'mentor-handover.html',title:'Εξάσκηση στην παράδοση ασθενή',
- note:'Συνθετικό περιστατικό και σωστή καταγραφή και παράδοση.'};
+const VITALS={topic:/ζωτικ|παρακολούθησ|respiratory rate|αναπνευστική συχνότητα|πιεσομέτρ/iu,lab:'Εργαστήριο ζωτικών σημείων',href:'mentor-vitals.html#vs-topics-heading',title:'Εξάσκηση στα ζωτικά σημεία',
+ note:'Δες τις μετρήσεις στην οθόνη και εξήγησε τι παρατηρείς.'};
+const HANDOVER={topic:/παράδοσ|αναφορά|μεταβίβασ|handover|επικοινωνία|δελτίο διακομιδής/iu,lab:'Εργαστήριο παράδοσης ασθενή',href:'mentor-handover.html',title:'Εξάσκηση στην παράδοση ασθενή',
+ note:'Οργάνωσε την αναφορά σου για την ομάδα που παραλαμβάνει τον ασθενή.'};
+const AIRWAY={topic:/αεραγωγ|φάρυγγ|απόφραξ|ασκό|οξυγόν/iu,lab:'Αεραγωγός',href:'mentor-airway.html',title:'Αναγνώρισε τον αεραγωγό',
+ note:'Δες τις εικόνες και ξεχώρισε τις ανατομικές δομές και τα βοηθήματα.'};
+const SOUNDS={topic:/αναπν|πνευμ|αερισ|δύσπν/iu,lab:'Ακρόαση',href:'mentor-auscultation.html',title:'Άκου τους ήχους της αναπνοής',
+ note:'Σύγκρινε αυτό που ακούς με την κυματομορφή της ηχογράφησης.'};
+const EQUIPMENT={topic:/εξοπλ|φορεί|μετακίν|συσκευ|βοηθήμα|φρένων/iu,lab:'Εξοπλισμός',href:'mentor-equipment.html',title:'Αναγνώρισε τον εξοπλισμό',
+ note:'Δες τις φωτογραφίες και ταίριαξε κάθε μέσο με τη χρήση του.'};
 export const SAEK_LABS=Object.freeze({
+ 'saek-course-01.html#lesson-11':[AIRWAY],
+ 'saek-course-05.html#lesson-8':[AIRWAY],
+ 'saek-course-11.html#lesson-6':[AIRWAY],
+ 'saek-course-12.html#lesson-10':[AIRWAY],
+ 'saek-course-17.html#lesson-2':[AIRWAY],
+ 'saek-course-17.html#lesson-8':[AIRWAY],
+ 'saek-course-17.html#lesson-10':[AIRWAY],
+ 'saek-course-06.html#lesson-6':[AIRWAY],
+ 'saek-course-01.html#lesson-3':[SOUNDS],
+ 'saek-course-02.html#lesson-2':[SOUNDS],
+ 'saek-course-02.html#lesson-9':[SOUNDS],
+ 'saek-course-10.html#lesson-3':[SOUNDS],
+ 'saek-course-16.html#lesson-8':[SOUNDS],
+ 'saek-course-03.html#lesson-7':[EQUIPMENT],
+ 'saek-course-09.html#lesson-1':[EQUIPMENT],
+ 'saek-course-09.html#lesson-8':[EQUIPMENT],
+ 'saek-course-11.html#lesson-11':[EQUIPMENT],
+ 'saek-course-18.html#lesson-3':[EQUIPMENT],
+ 'saek-course-19.html#lesson-7':[EQUIPMENT],
+ 'saek-course-20.html#lesson-8':[EQUIPMENT],
+ 'saek-course-11.html#lesson-3':[HANDOVER],
+ 'saek-course-11.html#lesson-8':[HANDOVER],
+ 'saek-course-11.html#lesson-5':[VITALS],
+
  'saek-course-05.html#lesson-3':[VITALS],'saek-course-05.html#lesson-11':[VITALS],
  'saek-course-06.html#lesson-1':[VITALS],'saek-course-17.html#lesson-7':[VITALS],
  'saek-course-03.html#lesson-9':[HANDOVER],'saek-course-06.html#lesson-10':[HANDOVER],
@@ -44,8 +74,7 @@ export function installSaekLabLinks(doc=document,base=new URL('../../',import.me
  for(const [key,links] of Object.entries(SAEK_LABS)){
   const [page,id]=key.split('#');if(page!==file)continue;
   const chapter=doc.getElementById(id);if(!chapter||chapter.querySelector('.lab-lesson-links'))continue;
-  const topic=links.includes(VITALS)?/ζωτικ|παρακολούθησ/iu:/παράδοσ|αναφορά|μεταβίβασ/iu;
-  insertPractice(chapter,panel(doc,links,base),topic);n++;
+  insertPractice(chapter,panel(doc,links,base),links[0].topic);n++;
  }
  if(n)style(doc);
  return n;

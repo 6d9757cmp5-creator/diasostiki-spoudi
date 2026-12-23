@@ -5,7 +5,7 @@
 .sim-row:first-child{border-top:0}
 .sim-row b{font-weight:600;text-align:right}
 .sim-seg{display:flex;gap:2px;padding:2px;border-radius:10px;background:rgba(118,118,128,.12)}
-.sim-seg button{min-width:44px;min-height:40px;border:0;border-radius:8px;background:none;font:inherit;font-size:14px;color:#1d1d1f;cursor:pointer}
+.sim-seg button{min-width:44px;min-height:44px;border:0;border-radius:8px;background:none;font:inherit;font-size:14px;color:#1d1d1f;cursor:pointer}
 .sim-seg button[aria-checked="true"]{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .sim-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin:4px 0 16px}
 .sim-actions button{min-height:44px;padding:0 20px;border:0;border-radius:999px;font:inherit;font-size:15px;cursor:pointer;transition:transform .1s}
@@ -107,3 +107,13 @@ html[data-page-family] .sim-actions button.sim-2{background:rgba(118,118,128,.12
 .sim-miss{border-left:4px solid #ff3b30!important}
 :root[data-theme="dark"] .sim-miss{border-left-color:#ff453a!important}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sim-miss{border-left-color:#ff453a!important}}
+
+@media(max-width:520px){
+ .sim-row:has(.sim-seg){flex-direction:column;align-items:stretch;gap:6px;padding-block:10px}
+ .sim-row .sim-seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:2px}
+ .sim-row .sim-seg button{padding-inline:0}
+}
+@media(max-width:360px){
+ .sim-main .sim-page{padding-inline:4px}
+ .sim-page .sim-card{padding-inline:8px}
+}

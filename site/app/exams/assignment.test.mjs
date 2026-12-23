@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { suggest, makeCode, subject, mailtoLink, TO, readDraft, readyForEmail, printSections } from './assignment.mjs';
+import { topicChoices, selectTopic, suggest, makeCode, subject, mailtoLink, TO, readDraft, readyForEmail, printSections } from './assignment.mjs';
 
 const data = JSON.parse(fs.readFileSync(new URL('../../content/assignments/topics.json', import.meta.url), 'utf8'));
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -54,4 +54,31 @@ test('each current check is required, including when a student wrote the paper e
 test('print includes authored content and no checklist or submission state', () => {
   const d = { ...readDraft(null), text: 'Ελληνικά', refs: 'Α', sources: 'Β', question: 'Γ' };
   assert.deepEqual(printSections(d).map(pair => pair[1]), ['Γ','Ελληνικά','Β','Α']);
+});
+
+test('rotate through all 18 tasks without assigning or replacing the draft', () => {
+  const d = readDraft(null);
+  const choices = topicChoices(data, d, () => 0);
+  const ids = new Set();
+  for (let i = 0; i < 6; i++) {
+    for (const task of choices(i > 0)) ids.add(task.id);
+  }
+  assert.equal(ids.size, data.tasks.length);
+  assert.deepEqual(d.given, []);
+});
+
+test('restore selection, cancel without edits, reset dispatch only after approval', () => {
+  const d = readDraft(null);
+  const [first, next] = data.tasks;
+  selectTopic(d, first, () => assert.fail('empty draft'));
+  Object.assign(d, { question: 'Προσωπικό ερώτημα', text: 'Δοκιμή', code: 'Α', checks: { 0: true }, confirmed: true });
+  const raw = JSON.stringify(d);
+  assert.ok(topicChoices(data, readDraft(raw))().includes(first));
+  assert.equal(selectTopic(d, next, () => false), false);
+  assert.equal(JSON.stringify(d), raw);
+  assert.ok(selectTopic(d, next, () => true));
+  assert.equal(d.text, 'Δοκιμή');
+  assert.equal(d.code, '');
+  assert.equal(d.confirmed, false);
+  assert.deepEqual(d.checks, {});
 });

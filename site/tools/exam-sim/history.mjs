@@ -2,6 +2,13 @@ import { FORMATS } from './core.mjs';
 
 const key = 'ekab.examsim.history.v1';
 
+// The six practical sheets have six or seven steps. Never infer a pass from the flag alone.
+export function fullSheet(row, now = Date.now()) {
+  return row?.type === 'practical' && row.passed === true && [6,7].includes(row.total) &&
+    row.covered === row.total && Number.isSafeInteger(row.date) &&
+    row.date >= Date.UTC(2000,0,1) && row.date <= now;
+}
+
 // The original storage key is shared with progress and certificates. Bound
 // each type independently and preserve the first passing written attempt.
 export function recordAttempt(rows, entry, now = Date.now()) {
@@ -13,7 +20,10 @@ export function recordAttempt(rows, entry, now = Date.now()) {
   kept.splice(next < 0 ? kept.length : next, 0, entry);
   const attempts = kept.filter(same).sort((a,b) => b.date - a.date);
   const recent = new Set(attempts.slice(0, 50));
-  if (entry.type !== 'practical') {
+  if (entry.type === 'practical') {
+    const first = attempts.reverse().find(r => fullSheet(r,now));
+    if (first) recent.add(first);
+  } else {
     const preserved = new Set();
     for (const row of attempts.reverse()) {
       if (!Number.isInteger(row.grade) || row.grade < FORMATS[entry.type].pass || row.grade > 20 ||

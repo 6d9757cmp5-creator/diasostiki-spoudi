@@ -1,4 +1,4 @@
-import { storeAttempt, saveProgress } from './history.mjs?v=3';
+import { storeAttempt, saveProgress } from './history.mjs?v=4';
 /* Exam simulation page (exam-sim.html?type=eoppep|saek). Real exam format: all topics at once,
    move freely between them, change answers until «Παράδοση» or until time runs out.
    Answers, grade and AI feedback appear only at the end. Answers are kept on this device. */
@@ -156,7 +156,7 @@ function result(){
  });
 }
 // The practical exam has its own flow (practical.mjs).
-if(new URLSearchParams(location.search).get('type')==='practical')void import('./practical.mjs?v=9').then(m=>m.start());
+if(new URLSearchParams(location.search).get('type')==='practical')void import('./practical.mjs?v=10').then(m=>m.start());
 else{
  document.querySelector('#simTitle').textContent='Προσομοίωση εξέτασης '+F.label;
  document.title='Προσομοίωση εξέτασης '+F.label+' — Διασωστική Σπουδή';

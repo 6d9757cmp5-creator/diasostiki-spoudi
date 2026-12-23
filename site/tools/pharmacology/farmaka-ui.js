@@ -172,6 +172,17 @@
   var startAt = quiz.findIndex(function (item) { return item.id === requested; });
   if (startAt > 0) quiz.unshift(quiz.splice(startAt, 1)[0]);
   var pos = 0, score = 0, answered = false;
+  var rounds = window.EkabPharmaRound;
+  var savedQuiz = rounds?.restore('quiz',quiz);
+  var choices = savedQuiz?.answers || [];
+  if (savedQuiz) { pos = savedQuiz.index; score = savedQuiz.score; }
+  function saveQuiz() { rounds?.save('quiz',quiz,pos,choices); }
+  function restartQuiz() {
+    pos = 0; score = 0; choices = [];
+    rounds?.discard('quiz');
+    window.dispatchEvent(new CustomEvent('ekab:lab-progress',{detail:{tool:'farmaka.html',correct:0,total:0}}));
+    showQuestion(true);
+  }
   function showQuestion(move) {
     answered = false;
     byId('quizFeedback').hidden = true;
@@ -191,32 +202,39 @@
       if (quiz[pos] === item) module.labButton(heading, item.id, 'Φαρμακολογία · Ερώτηση ' + (pos + 1));
     }).catch(function () { /* Keep the quiz usable offline on older versions. */ });
     byId('quizOptions').replaceChildren();
+    function explain(i) {
+      answered = true;
+      Array.from(byId('quizOptions').children).forEach(function (b, j) {
+        b.disabled = true;
+        if (j === item.correct) b.classList.add('correct');
+        else if (j === i) b.classList.add('wrong');
+      });
+      byId('quizFeedback').textContent = (i === item.correct ? 'Σωστά! ' : 'Χρειάζεται επανάληψη. ') + item.why;
+      byId('quizFeedback').hidden = false;
+      byId('quizProgress').textContent = 'Ερώτηση ' + (pos + 1) + ' / ' + quiz.length + ' · Σωστές ' + score;
+      if (pos === quiz.length - 1) {
+        byId('quizRestart').hidden = false;
+        byId('quizFeedback').textContent += ' Τελικό σκορ: ' + score + ' / ' + quiz.length + '.';
+      } else byId('quizNext').hidden = false;
+    }
     item.a.forEach(function (answer, i) {
       var button = el('button', '', 'ΑΒΓΔΕΖ'.charAt(i) + '. ' + answer);
       button.type = 'button';
       button.addEventListener('click', function () {
         if (answered) return;
-        answered = true;
+        choices.push(i);
         if (i === item.correct) score++;
+        saveQuiz();
+        explain(i);
         window.dispatchEvent(new CustomEvent('ekab:lab-progress',{detail:{tool:'farmaka.html',correct:score,total:pos+1}}));
-        Array.from(byId('quizOptions').children).forEach(function (b, j) {
-          b.disabled = true;
-          if (j === item.correct) b.classList.add('correct');
-          else if (j === i) b.classList.add('wrong');
-        });
-        byId('quizFeedback').textContent = (i === item.correct ? 'Σωστά! ' : 'Χρειάζεται επανάληψη. ') + item.why;
-        byId('quizFeedback').hidden = false;
-        byId('quizProgress').textContent = 'Ερώτηση ' + (pos + 1) + ' / ' + quiz.length + ' · Σωστές ' + score;
-        if (pos === quiz.length - 1) {
-          byId('quizRestart').hidden = false;
-          byId('quizFeedback').textContent += ' Τελικό σκορ: ' + score + ' / ' + quiz.length + '.';
-        } else byId('quizNext').hidden = false;
       });
       byId('quizOptions').append(button);
     });
+    if (choices.length > pos) explain(choices[pos]);
   }
-  byId('quizNext').addEventListener('click', function () { if (answered && pos < quiz.length - 1) { pos++; showQuestion(true); } });
-  byId('quizRestart').addEventListener('click', function () { pos = 0; score = 0; window.dispatchEvent(new CustomEvent('ekab:lab-progress',{detail:{tool:'farmaka.html',correct:0,total:0}})); showQuestion(true); });
+  byId('quizNext').addEventListener('click', function () { if (answered && pos < quiz.length - 1) { pos++; saveQuiz(); showQuestion(true); } });
+  byId('quizRestart').addEventListener('click',restartQuiz);
+  window.addEventListener('ekab:pharma-reset',function(){pos=0;score=0;choices=[];showQuestion(false);});
   var quick = document.querySelector('.ph-quick-search');
   if (quick && window.ResizeObserver) {
     var measure = function () {

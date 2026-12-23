@@ -33,7 +33,7 @@ function record(history,item,success){
  if(success&&typeof model?.stabilityFromEvents==='function'){const {S}=model.stabilityFromEvents(ev.map(([t,g])=>({t,g})));if(S>0)gap=Math.max(1,Math.round(S))*DAY}
  history[item.id]={attempts:p.attempts+1,correct:p.correct+(success?1:0),streak,ev,topic:item.topic,
   lastAt:now,dueAt:success?now+gap:0};
- try{localStorage.setItem(KEY,JSON.stringify(history))}catch{}
+ try{localStorage.setItem(KEY,JSON.stringify(history));return true}catch{return false}
 }
 function selectFive(history,mode,previous){
  const all=bank.all.filter(c=>mode==='all'||c.kind===mode),seen=new Set(previous);
@@ -93,9 +93,19 @@ function init(){
   total.textContent='Τράπεζα '+selected.length+' · Μελετημένα '+done.length+
    ' · Ακρίβεια '+(n?Math.round(100*correct/n)+'%':'—');
  }
+ const rounds=window.EkabPharmaRound;
+ const details=document.getElementById('clinicalThinking');
+ let answers=[],unsaved=false;
+ const notice=$('p','ph-small');
+ notice.setAttribute('role','status');notice.hidden=true;toolbar.after(notice);
+ function save(){
+  if(!details.open&&!answers.length&&index===0){rounds?.discard('cases');return}
+  rounds?.save('cases',session,index,answers,mode,details.open);
+ }
  function start(){
+  answers=[];unsaved=false;notice.hidden=true;
   history=load();session=selectFive(history,mode,previous);
-  previous=session.map(c=>c.id);index=0;score=0;stats();draw();
+  previous=session.map(c=>c.id);index=0;score=0;stats();draw();save();
  }
  function focusCase(){
   const target=stage.querySelector('.ph-case-question,.ph-case-summary-title');
@@ -111,7 +121,7 @@ function init(){
    'Πολύ καλά! Στο επόμενο σετ θα εμφανιστούν νέες και σταδιακά δυσκολότερες περιπτώσεις.':
    'Τα λάθη σου θα επανέλθουν για εξάσκηση, ενώ η τράπεζα θα συνεχίσει να εμπλουτίζει τις γνώσεις σου.'));
   stage.append($('p','ph-case-intro','Έχεις δει '+Object.keys(history).length+
-   ' από τα 152 περιστατικά. Οι απαντήσεις αποθηκεύονται μόνο σε αυτή τη συσκευή.'));
+   ' από τα 152 περιστατικά.'+(unsaved?'':' Οι απαντήσεις αποθηκεύονται μόνο σε αυτή τη συσκευή.')));
   const next=$('button','ph-button','Επόμενη πεντάδα');next.type='button';
   next.addEventListener('click',()=>{start();focusCase()});stage.append(next);stats();
  }
@@ -127,21 +137,19 @@ function init(){
   import('../../services/report/lab-button.mjs?v=2').then(({exerciseButton})=>{
    if(heading.isConnected)exerciseButton(heading,'P-'+item.id,'Κλινική σκέψη · Ερώτηση '+(index+1));
   }).catch(()=>{ /* The case stays usable on an older offline copy. */ });
-  if(old?.attempts)stage.append($('p','ph-case-return','Επανάληψη · Παλαιότερες προσπάθειες '+old.attempts));
+  const past=(old?.attempts||0)-(answers.length>index?1:0);
+  if(past>0)stage.append($('p','ph-case-return','Επανάληψη · Παλαιότερες προσπάθειες '+past));
   const options=$('div','ph-case-options'),feedback=$('div','ph-case-feedback');
   options.setAttribute('role','group');options.setAttribute('aria-label','Επιλογές περιστατικού');
   feedback.hidden=true;feedback.setAttribute('role','status');feedback.setAttribute('aria-live','polite');
   const action=$('div','ph-case-actions'),next=$('button','ph-button',
    index===session.length-1?'Αποτελέσματα πεντάδας':'Επόμενη ερώτηση');
   next.type='button';next.hidden=true;
-  next.addEventListener('click',()=>{if(answered){index++;draw();focusCase()}});
-  item.options.forEach((answer,i)=>{
-   const button=$('button','ph-case-option',(i+1)+'. '+answer);button.type='button';
-   button.addEventListener('click',()=>{
-    if(answered)return;answered=true;
-    const ok=i===item.correct;if(ok)score++;
+  next.addEventListener('click',()=>{if(answered){index++;save();draw();focusCase()}});
+  function explain(i){
+    answered=true;
+    const ok=i===item.correct;
     progress.textContent='Ερώτηση '+(index+1)+' / '+session.length+' · Σωστές '+score;
-    record(history,item,ok);
     [...options.children].forEach((b,j)=>{
      b.disabled=true;if(j===item.correct)b.classList.add('correct');
      else if(j===i)b.classList.add('wrong');
@@ -154,13 +162,39 @@ function init(){
      'Ο συνδυασμός δεν είναι καθολικά ασφαλής· απαιτεί συγκεκριμένη ένδειξη, έλεγχο αντενδείξεων και αρμοδιότητα.':
      'Η εκπαιδευτική αναγνώριση δεν αποτελεί οδηγία ή εξουσιοδότηση χορήγησης.'));
     feedback.hidden=false;next.hidden=false;stats();
+
+  }
+  item.options.forEach((answer,i)=>{
+   const button=$('button','ph-case-option',(i+1)+'. '+answer);button.type='button';
+   button.addEventListener('click',()=>{
+    if(answered)return;
+    const ok=i===item.correct;
+    answers.push(i);if(ok)score++;
+    save();
+    if(!unsaved)history=load();
+    if(!record(history,item,ok)){
+     unsaved=true;notice.hidden=false;
+     notice.textContent='Δεν αποθηκεύτηκε η πρόοδος στη συσκευή. Μπορείς να συνεχίσεις την άσκηση.';
+    }
+    explain(i);
    });
    options.append(button);
   });
   action.append(next);stage.append(options,feedback,action);
+  if(answers.length>index)explain(answers[index]);
  }
  selector.addEventListener('change',()=>{mode=selector.value;previous=[];start()});
- start();
+ const saved=rounds?.restore('cases',bank.all);
+ if(saved){
+  selector.value=mode=saved.mode;session=saved.order;previous=session.map(c=>c.id);
+  index=saved.index;answers=saved.answers;score=saved.score;
+  details.open=saved.open;
+  stats();draw();
+ }else start();
+ details.addEventListener('toggle',save);
+ window.addEventListener('ekab:pharma-reset',()=>{
+  details.open=false;selector.value=mode='all';previous=[];start();
+ });
 }
 if(typeof document==='undefined')return;
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});

@@ -439,6 +439,13 @@ function installGlossary(){
  btn.addEventListener('click',()=>open());
  closeBtn.addEventListener('click',()=>{if(typeof dialog.close==='function')dialog.close();else dialog.removeAttribute('open');if(returnFocus&&document.contains(returnFocus))returnFocus.focus()});
  dialog.addEventListener('click',e=>{if(e.target===dialog&&dialog.close)dialog.close()});
+ // Native search inputs otherwise consume the first Escape to clear the query.
+ search.addEventListener('keydown',event=>{
+  if(event.key!=='Escape'||event.isComposing)return;
+  event.preventDefault();
+  event.stopPropagation();
+  closeBtn.click();
+ });
  search.addEventListener('input',()=>{openId=null;limit=40;render()});
  choice.addEventListener('change',()=>{openId=null;limit=40;render()});
  more.addEventListener('click',()=>{limit+=40;render()});

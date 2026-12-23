@@ -1,5 +1,10 @@
 /* R4-08: Βιβλιοθήκη — search, chips and one row per material page. */
-.lib-search{display:block;margin:6px 0 12px}
+.lib-search{display:block;margin:6px 0 12px;position:sticky;top:calc(var(--top,56px) + 6px);z-index:25;background:var(--bg,#fff);padding-block:4px 8px;box-shadow:0 1px 0 var(--line,#d2d2d7)}
+.lib-list>a,.lib-filters button{scroll-margin-top:calc(var(--top,56px) + 110px)}
+@media(max-height:480px){
+ .lib-search span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .lib-list>a,.lib-filters button{scroll-margin-top:calc(var(--top,56px) + 76px)}
+}
 .lib-search span{display:block;margin:0 0 6px;font-size:14px;color:var(--muted)}
 .lib-search input{width:100%;min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--raise);color:var(--ink);font:inherit;font-size:16px}
 .lib-filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}

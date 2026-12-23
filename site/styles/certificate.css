@@ -25,7 +25,12 @@
  .ct-who{font-size:clamp(24px,7vw,34px);max-width:100%}
  .ct-line{font-size:16px;line-height:1.45;max-width:36ch}
 }
+.ct-item button[hidden],.ct-item .ct-note:empty{display:none!important}
+@media screen{
+ .ct-cert::before{content:'Προεπισκόπηση';font:600 14px/1.3 system-ui;letter-spacing:.03em}
+}
 @media print{
+ body:not([data-printing]) .ct-list{display:none!important}
  @page{size:A4 landscape;margin:0}
  body[data-printing] .b-top,body[data-printing] .b-side,body[data-printing] .b-tabs,body[data-printing] nav,body[data-printing] h1,body[data-printing] .b-lead,body[data-printing] .ct-name,body[data-printing] .ct-progress,body[data-printing] .ct-note,body[data-printing] .ct-item h2,body[data-printing] .ct-item .b-btn,body[data-printing] .ekab-radio,body[data-printing] #consentBar{display:none!important}
  body[data-printing]>*:not(main):not(script):not(style){display:none!important}

@@ -363,7 +363,14 @@ function lessonReader(){
  const start=(/^#lesson-\d+$/.test(location.hash)&&document.getElementById(location.hash.slice(1)))||folds.find(f=>f.open)||folds[0];
  start.open=true;show(start);
  // A #lesson-N link must not open the page half-way down: the chapter is already the only thing shown.
- const top=()=>scrollTo(0,0);requestAnimationFrame(top);addEventListener('load',()=>setTimeout(top,0),{once:true});
+ const firstView=new AbortController();
+ const cancel=()=>firstView.abort();
+ for(const event of ['pointerdown','wheel','touchstart','keydown'])addEventListener(event,cancel,{capture:true,passive:true,signal:firstView.signal});
+ const top=()=>{if(!firstView.signal.aborted)scrollTo(0,0)};
+ requestAnimationFrame(top);
+ const finish=()=>setTimeout(()=>{top();cancel()},0);
+ if(document.readyState==='complete')finish();
+ else addEventListener('load',finish,{once:true});
  // Tapping a chapter image opens it enlarged (same as its "Μεγέθυνση εικόνας" button).
  document.querySelector('.reader-chapters')?.addEventListener('click',e=>{const img=e.target.closest('.saek-source-image');if(!img)return;e.preventDefault();e.stopPropagation();const figs=[...img.closest('details.reader-fold').querySelectorAll('.saek-source-figure')];photoViewer(figs.map(f=>({src:f.querySelector('img').currentSrc||f.querySelector('img').src,title:f.querySelector('.saek-source-title')?.textContent.trim()||'',caption:f.querySelector('.saek-source-caption')?.textContent.trim()||'',alt:f.querySelector('img').alt||''})),figs.indexOf(img.closest('figure')))},true);
  // app/exams/saek-videos.js may load after this runs: add the video once the list is there.

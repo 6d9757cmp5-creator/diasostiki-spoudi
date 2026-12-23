@@ -12,7 +12,7 @@ html[data-page-family][data-text="xl"] body main.reader-main .reader-fold .reade
  html[data-page-family] body main.reader-main .reader-fold[open]>.body.ls-grid>*{grid-column:2;min-width:0;order:0}
  .ls-grid :is(.reader-paragraph,.lesson-sos,.reader-actions,.ecg-lesson-links,.lab-lesson-links,.b-group,.b-drugs,.chapter-source-note,.lesson-more,.knowledge-check,.atlas-chapter-practice,.atlas-chapter-practice-inner,.saek-anatomy-jump,.reader-fold-extra){grid-column:2!important}
  .ls-grid>.ls-bar{grid-column:2/4!important;display:flex;gap:10px;justify-content:flex-end;margin:0 0 14px}
- .ls-grid>.ls-outline{grid-column:1!important;grid-row:2/span 30;position:sticky;top:84px;align-self:start}
+ .ls-grid>.ls-outline{max-height:calc(100dvh - 112px);overflow-y:auto;scrollbar-width:thin;grid-column:1!important;grid-row:2/span 30;position:sticky;top:84px;align-self:start}
  .ls-outline ul{list-style:none;margin:0;padding:0 0 0 14px;border-left:1px solid var(--line)}
  .ls-outline button{display:block;width:100%;text-align:left;min-height:44px;padding:8px 10px;border:0;background:none;color:var(--muted);font:inherit;cursor:pointer;border-radius:8px}
  .ls-outline button[aria-current=true]{color:var(--ink);font-weight:700}
@@ -236,3 +236,8 @@ html body .ls-diagram-controls button:last-child{margin-inline-start:auto;paddin
 .ls-diagram-pane svg{color:#15283c;background:#fff;border-radius:10px;display:block;flex:none;width:var(--diagram-size,100%);max-width:none;max-height:none;height:auto;margin:auto}
 .ls-diagram-caption{margin:0 auto;max-width:64ch;max-height:18vh;overflow:auto;text-align:center;font-size:15px;line-height:1.45}
 @media print{html body main figure.ls-concept button.ls-zoom{display:none!important}}
+
+@media(min-width:1200px){
+ .ls-grid :is(.reader-paragraph,.ls-concept,.ls-acs-case,.lesson-more h3,.ls-exercise-trigger,.atlas-chapter-practice>summary,.atlas-chapter-practice h3){scroll-margin-top:96px}
+ .ls-grid>.ls-outline button{overflow-wrap:anywhere}
+}

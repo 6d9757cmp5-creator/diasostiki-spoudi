@@ -41,9 +41,9 @@ function rememberOnLeave() {
 
 function restore(fromHistory = false) {
   const r = read();
-  if (!r) return;
+  if (!r) return false;
   write(null);
-  if (r.page !== file() || !(r.back || fromHistory) || location.hash !== '#' + r.lesson) return;
+  if (r.page !== file() || !(r.back || fromHistory) || location.hash !== '#' + r.lesson) return false;
   // The panel records the index of its reading passage before navigating.
   const go = () => {
     const l = r.lesson && document.getElementById(r.lesson);
@@ -72,6 +72,7 @@ function restore(fromHistory = false) {
     }, ms);
   };
   if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
+  return true;
 }
 
 function showChip() {
@@ -111,8 +112,9 @@ function showChip() {
 }
 
 export function watchReturn() {
-  if (!isCourse()) { showChip(); return; }
+  if (!isCourse()) { showChip(); return false; }
   rememberOnLeave();
-  restore(performance.getEntriesByType('navigation')[0]?.type === 'back_forward');
+  const returning = restore(performance.getEntriesByType('navigation')[0]?.type === 'back_forward');
   addEventListener('pageshow', event => { if (event.persisted) restore(true); });
+  return returning;
 }

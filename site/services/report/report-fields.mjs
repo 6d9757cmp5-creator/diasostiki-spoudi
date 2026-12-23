@@ -25,6 +25,8 @@ export function projectReport(input,knownQuestions=new Set(),now=new Date(),sour
     (page!=='seminar-prep.html'||!knownQuestions.has(input.question)))return null;
  if(typeof input.question==='string'&&input.question.startsWith('eoppep-practical-')&&
     (page!=='exam-sim.html'||!knownQuestions.has(input.question)))return null;
+ if(typeof input.question==='string'&&/^(?:ekab25|erc25|gcs-edu|officialpilot|study)-/.test(input.question)&&
+    (page!=='theory.html'||!knownQuestions.has(input.question)))return null;
  const parts=['**Κατηγορία:** '+REPORT_CATEGORIES[input.category]];
  if(page)parts.push('**Σελίδα:** `'+page+'`');
  if(page&&/^saek-course-\d\d\.html$/.test(page)){

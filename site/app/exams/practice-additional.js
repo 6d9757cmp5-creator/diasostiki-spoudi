@@ -8,6 +8,23 @@
     if (!panel) { panel = node('div'); panel.id = 'supplementaryPanel'; study.append(panel); }
     panel.hidden = false; panel.replaceChildren(node('p', 'Συμπληρωματική άσκηση · εκτός των 314 επίσημων · ' + position + '/' + total),
       node('h2', question.question));
+    const title = panel.querySelector('h2');
+    title.dataset.reportQuestion = question.id;
+    const report = node('button', 'Λάθος εδώ;');
+    report.type = 'button';
+    report.id = 'additionalReport';
+    report.className = 'pill-button';
+    report.style.minHeight = '44px';
+    report.setAttribute('aria-label', 'Αναφορά λάθους για την ερώτηση ' + question.id);
+    report.addEventListener('click', async () => {
+      try {
+        const { openReport } = await import('../../services/report/report.mjs?v=8');
+        if (report.isConnected && !panel.hidden && !study.classList.contains('hidden')) {
+          openReport('Συμπληρωματική άσκηση', { question: question.id });
+        }
+      } catch { report.textContent = 'Δοκίμασε ξανά'; }
+    });
+    title.after(report);
     const options = node('div'); options.className = 'supplementary-mixed-options';
     const feedback = node('div'); feedback.setAttribute('aria-live', 'polite');
     let answered = false;

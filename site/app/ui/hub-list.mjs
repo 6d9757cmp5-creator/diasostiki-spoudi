@@ -32,7 +32,7 @@ export function mountHub(root, { label, placeholder, kinds, items, loadDetails, 
   const chip = (text, value) => {
     const b = el('button', { type: 'button', textContent: text });
     b.dataset.kind = value; b.setAttribute('aria-pressed', String(value === kind));
-    b.addEventListener('click', () => { kind = value; for (const x of chips.children) x.setAttribute('aria-pressed', String(x.dataset.kind === kind)); refresh(); });
+    b.addEventListener('click', () => { kind = value; for (const x of chips.children) x.setAttribute('aria-pressed', String(x.dataset.kind === kind)); void refresh(); });
     return b;
   };
   chips.append(chip('Όλα', ''), ...kinds.map((k) => chip(k, k)));

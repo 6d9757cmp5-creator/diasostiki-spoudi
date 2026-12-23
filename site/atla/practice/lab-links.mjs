@@ -21,7 +21,21 @@ function emergency(id,topic,title){
  return [{topic,lab:'Επείγοντα',href:'protocols.html?topic='+id,title,
   note:'Άνοιξε το θέμα στα Επείγοντα. Αν θέλεις, δοκίμασε το κουίζ με τεχνητή νοημοσύνη.'}];
 }
+function pharmacology(id,topic,title){
+ return [{topic,lab:'Φαρμακολογία',href:'farmaka.html?question=ph-'+id+'#quiz',title,
+  note:'Το τεστ ξεκινά με αυτή την ερώτηση. Δες την εξήγηση και γύρισε στο μάθημα ή συνέχισε το τεστ.'}];
+}
 export const SAEK_LABS=Object.freeze({
+ 'saek-course-10.html#lesson-9':pharmacology('10',/συριγμ/iu,'Άσθμα και επιδείνωση'),
+ 'saek-course-10.html#lesson-11':pharmacology('04',/υπογλυκαιμ/iu,'Υπογλυκαιμία και γλυκόζη'),
+ 'saek-course-10.html#lesson-12':pharmacology('01',/αναφυλαξ/iu,'Αναφυλαξία ενηλίκου'),
+ 'saek-course-12.html#lesson-1':pharmacology('04',/ένδειξη/iu,'Ένδειξη και αντένδειξη στην υπογλυκαιμία'),
+ 'saek-course-12.html#lesson-2':pharmacology('02',/οδοί χορήγησης/iu,'Οδός χορήγησης και αδρεναλίνη'),
+ 'saek-course-12.html#lesson-3':pharmacology('12',/αδρεναλίνη/iu,'Όρια αρμοδιότητας'),
+ 'saek-course-12.html#lesson-4':pharmacology('09',/φαρμακευτική παρέμβαση/iu,'Συνδυασμός φαρμάκων και παρακολούθηση'),
+ 'saek-course-12.html#lesson-8':pharmacology('01',/αλλεργική/iu,'Αναφυλαξία ενηλίκου'),
+ 'saek-course-12.html#lesson-11':pharmacology('07',/επείγουσα φροντίδα/iu,'Φάρμακα στην ανακοπή'),
+ 'saek-course-16.html#lesson-9':pharmacology('01',/αναφυλαξ/iu,'Αναφυλαξία ενηλίκου'),
  'saek-course-05.html#lesson-10':emergency('consciousness',/συνείδη|συνειδη/iu,'Επίπεδο συνείδησης'),
  'saek-course-05.html#lesson-14':emergency('transport',/διακομιδ|μεταφορ/iu,'Ασφάλεια διακομιδής'),
  'saek-course-10.html#lesson-1':emergency('chest',/θωρακ|στήθος/iu,'Οξύ θωρακικό άλγος'),

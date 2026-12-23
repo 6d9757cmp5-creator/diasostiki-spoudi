@@ -120,6 +120,12 @@ export async function mountAssignment(root, dataUrl) {
   root.append(notice, backup);
   const warn = msg => { notice.textContent = msg; backup.hidden = !msg; };
   warn('');
+  const options = el('details', 'as-help');
+  const remove = el('button', 'b-btn ghost', 'Διαγραφή προχείρου');
+  remove.type = 'button';
+  remove.dataset.eraseDraft = '';
+  const statusText = el('p','as-help');
+  statusText.setAttribute('role','status');
   let d, previous;
   try { previous = localStorage.getItem(KEY); d = readDraft(previous); }
   catch {
@@ -142,6 +148,8 @@ export async function mountAssignment(root, dataUrl) {
       const raw = JSON.stringify(d);
       localStorage.setItem(KEY, raw);
       previous = raw;
+      options.hidden = false;
+      statusText.textContent = '';
       window.removeEventListener('beforeunload', pendingEdit);
       warn('');
     } catch { warn('Οι αλλαγές δεν αποθηκεύτηκαν στη συσκευή. Κράτησε αντίγραφο σε PDF πριν φύγεις.'); }
@@ -157,7 +165,34 @@ export async function mountAssignment(root, dataUrl) {
     return b;
   };
   const nav = el('ol', 'as-steps'); const stage = el('div', 'as-stage'); const bar = el('div', 'as-bar');
-  root.append(nav, stage, bar);
+  options.append(el('summary', '', 'Το πρόχειρό μου'),
+    el('p', '', 'Η διαγραφή αφαιρεί την εργασία και το ιστορικό επιλογής θεμάτων από αυτόν τον φυλλομετρητή. Τα αρχεία PDF και τα email μένουν.'), pdfButton(), remove);
+  options.hidden = !previous;
+  root.append(nav, stage, bar, options, statusText);
+  remove.addEventListener('click', () => {
+    if (!previous || !window.confirm('Να διαγραφεί οριστικά το πρόχειρο μαζί με το ιστορικό θεμάτων στη συσκευή;')) return;
+    try {
+      if (localStorage.getItem(KEY) !== previous) {
+        warn('Το πρόχειρο άλλαξε αλλού. Η διαγραφή ακυρώθηκε. Κράτησε αντίγραφο πριν ανανεώσεις τη σελίδα.');
+        return;
+      }
+      localStorage.removeItem(KEY);
+    } catch {
+      warn('Η διαγραφή απέτυχε. Το πρόχειρο παραμένει ανοιχτό.');
+      return;
+    }
+    previous = null;
+    undoDraft = null;
+    d = readDraft(null);
+    choices = topicChoices(data, d);
+    options.open = false;
+    options.hidden = true;
+    window.removeEventListener('beforeunload', pendingEdit);
+    warn('');
+    render();
+    statusText.textContent = 'Το πρόχειρο διαγράφηκε από τη συσκευή.';
+    stage.querySelector('select')?.focus();
+  });
   let choices = topicChoices(data, d);
   const undoButton = () => {
     const button = el('button', 'b-btn ghost', 'Αναίρεση αλλαγής θέματος');
@@ -213,6 +248,9 @@ export async function mountAssignment(root, dataUrl) {
     () => {
       if (!d.code) { d.code = makeCode(); save(); }
       const ready = readyForEmail(d, data.checklist);
+      const privacy = el('a', 'as-help', 'Πώς διαγράφω την εργασία μου;');
+      privacy.href = 'legal.html#assignments';
+      stage.append(privacy);
       stage.append(el('p', 'as-help', 'Αποθήκευσε την εργασία σου ως PDF ή χρησιμοποίησε το δικό σου αρχείο Word ή PDF. Επισύναψε το αρχείο στο email και στείλε το από την εφαρμογή αλληλογραφίας σου.'), el('p', 'as-subject', subject(d)));
       if (d.text.trim()) stage.append(pdfButton());
       const a = el('a', 'b-btn', 'Άνοιγμα email');

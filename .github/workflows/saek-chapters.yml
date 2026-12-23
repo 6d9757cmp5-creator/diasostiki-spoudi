@@ -1,0 +1,60 @@
+name: SAEK chapter checks
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/ci/saek-chapters.mjs'
+      - '.github/workflows/saek-chapters.yml'
+
+permissions: {}
+concurrency:
+  group: saek-chapters-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  chapters:
+    name: Chapters · ${{ matrix.mode }} · ${{ matrix.width }}
+    timeout-minutes: 22
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        include:
+          - {mode: read, width: 390}
+          - {mode: read, width: 1366}
+          - {mode: outline, width: 1200}
+          - {mode: outline, width: 1366}
+          - {mode: compare, width: 390}
+          - {mode: compare, width: 1366}
+          - {mode: zoom, width: 320}
+          - {mode: zoom, width: 1366}
+          - {mode: anatomy, width: 390}
+          - {mode: anatomy, width: 1366}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Prepare local pages and locked dependencies
+        run: |
+          node site/tools/ci/prepare-site.mjs "$RUNNER_TEMP/preview/site"
+          cd .github/ci
+          npm ci --include=dev --ignore-scripts --no-audit --no-fund
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Check chapters without external page requests
+        env:
+          CHECK_MODE: ${{ matrix.mode }}
+          CHECK_WIDTH: ${{ matrix.width }}
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8799 --bind 127.0.0.1 --directory "$RUNNER_TEMP/preview" >/dev/null 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true; wait "$server" || true' EXIT
+          curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8799/site/index.html >/dev/null
+          node .github/ci/saek-chapters.mjs

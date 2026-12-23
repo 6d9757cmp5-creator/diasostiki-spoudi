@@ -107,7 +107,7 @@ function noteButton(p, info, unavailable, b) {
     ...info, snippet: p.textContent, onChange: paint, highlight, selection, whole: selection?.whole || (highlight && !selection)
   })).catch(unavailable);
   n.addEventListener('click', e => {
-    edit(false, (e.detail && pending) || selectedPhrase(p));
+    void edit(false, (e.detail && pending) || selectedPhrase(p));
     pending = null;
   });
   if (b) onHold(p, [

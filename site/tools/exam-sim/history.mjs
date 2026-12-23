@@ -32,3 +32,19 @@ export function storeAttempt(entry, storage) {
     return false;
   }
 }
+
+// The current answers and the completed-attempt history are separate records.
+export function saveProgress(name, value, doc = document) {
+  const prior = doc.getElementById('simStorageWarning');
+  try {
+    localStorage.setItem(name, JSON.stringify(value));
+    prior?.remove();
+  } catch {
+    if (prior) return;
+    const warning = doc.createElement('p');
+    warning.id = 'simStorageWarning';
+    warning.setAttribute('role', 'alert');
+    warning.textContent = 'Οι τελευταίες αλλαγές δεν αποθηκεύτηκαν. Κράτησε αντίγραφο των απαντήσεων πριν φύγεις από τη σελίδα.';
+    doc.getElementById('sim')?.before(warning);
+  }
+}

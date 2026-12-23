@@ -1,4 +1,4 @@
-import { storeAttempt } from './history.mjs?v=1';
+import { storeAttempt, saveProgress } from './history.mjs?v=2';
 /* Exam simulation page (exam-sim.html?type=eoppep|saek). Real exam format: all topics at once,
    move freely between them, change answers until «Παράδοση» or until time runs out.
    Answers, grade and AI feedback appear only at the end. Answers are kept on this device. */
@@ -8,7 +8,7 @@ const $=s=>document.querySelector(s);
 const type=new URLSearchParams(location.search).get('type')==='saek'?'saek':'eoppep';
 const F=FORMATS[type],KEY='ekab.examsim.'+type+'.v1';
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch{return null}};
-const save=s=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}};
+const save=s=>saveProgress(KEY,s);
 const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let state=load(),timer=null,semester='';
 const root=$('#sim');
@@ -45,6 +45,7 @@ function setup(){
 }
 function exam(){
  const s=state;
+ if(expire())return;
  root.innerHTML=`<div class="sim-top"><span id="simCount"></span><span class="sim-time" id="simTime" role="timer" aria-live="off"></span></div>
  <div class="sim-card sim-q"><p class="sim-qt" id="simQ"></p>
  <label class="sim-sr" for="simA">Απάντηση</label><textarea id="simA" rows="9" placeholder="Γράψε την απάντησή σου"></textarea></div>
@@ -57,15 +58,30 @@ function exam(){
   $('#simNums').innerHTML=s.topics.map((_,i)=>`<button type="button" data-i="${i}" aria-label="Θέμα ${i+1}${s.answers[i].trim()?', απαντημένο':''}"${i===s.at?' aria-current="true"':''} class="${s.answers[i].trim()?'done':''}">${i+1}</button>`).join('');
   $('#simPrev').disabled=s.at===0;$('#simNext').disabled=s.at===s.topics.length-1;
  };
- area.addEventListener('input',()=>{s.answers[s.at]=area.value;save(s);$('#simNums').children[s.at]?.classList.toggle('done',!!area.value.trim())});
+ area.addEventListener('input',()=>{if(expire())return;s.answers[s.at]=area.value;save(s);$('#simNums').children[s.at]?.classList.toggle('done',!!area.value.trim())});
  $('#simNums').addEventListener('click',e=>{const b=e.target.closest('button');if(b){s.at=+b.dataset.i;save(s);show();area.focus()}});
  $('#simPrev').onclick=()=>{s.at--;save(s);show()};$('#simNext').onclick=()=>{s.at++;save(s);show()};
  $('#simEnd').onclick=()=>{const empty=s.answers.filter(a=>!a.trim()).length;if(empty&&!confirm('Έχεις '+empty+' θέματα χωρίς απάντηση. Παράδοση;'))return;void finish()};
- const tick=()=>{const left=remaining(s.startedAt,F.minutes);$('#simTime').textContent=clock(left);if(!left)void finish()};
- clearInterval(timer);timer=setInterval(tick,1000);tick();show();
+ const tick=()=>{const left=remaining(s.startedAt,F.minutes);$('#simTime').textContent=clock(left);if(!left)expire()};
+ clearInterval(timer);timer=setInterval(tick,1000);show();tick();
 }
-async function finish(){
- clearInterval(timer);const s=state;s.done=true;s.endedAt=s.endedAt||Date.now();save(s);
+function expire(){
+ if(!state||state.done||remaining(state.startedAt,F.minutes)>0)return false;
+ finish();
+ return true;
+}
+window.addEventListener('pageshow',expire);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)expire();});
+function finish(){
+ if(!state||state.done)return;
+ clearInterval(timer);
+ state.done=true;
+ state.endedAt=Math.min(Date.now(),state.startedAt+F.minutes*60000);
+ save(state);
+ result();
+}
+async function requestAssessment(){
+ const s=state;
  root.innerHTML='<div class="sim-card"><p class="sim-wait" role="status">Αξιολόγηση απαντήσεων…</p></div>';
  const items=s.topics.map((t,i)=>({section:t.section,questionId:t.id,answer:(s.answers[i]||'').trim()})).filter(x=>x.answer.length>=3);
  const results=[];
@@ -77,21 +93,29 @@ async function finish(){
  }catch(err){s.error=err.message||'failed'}
  save(s);result();
 }
+function assessmentMessage(s,answered,tooShort){
+ if(tooShort)return 'Υπάρχουν απαντήσεις με λιγότερους από 3 χαρακτήρες. Μπορείς να τις συγκρίνεις με τις λύσεις παρακάτω. Δεν καταχωρίστηκε βαθμός.';
+ if(!answered)return 'Δεν απάντησες σε κανένα θέμα.';
+ if(s.error==='login')return 'Συνδέσου στον λογαριασμό σου για να βαθμολογηθούν οι απαντήσεις.';
+ if(s.error==='subscription')return 'Οι δωρεάν αξιολογήσεις AI για σήμερα εξαντλήθηκαν.';
+ if(s.error||s.results)return 'Η αξιολόγηση είναι ελλιπής. Δεν καταχωρίστηκε βαθμός. Μπορείς να ξαναδοκιμάσεις.';
+ return 'Η εξέταση έκλεισε. Σύγκρινε τις απαντήσεις σου με τις λύσεις ή επίλεξε βαθμολόγηση με AI.';
+}
 function result(){
  const s=state,res=s.results||{};
- const verdicts=s.topics.map(t=>res[t.id]?.ok?res[t.id].verdict:'incorrect');
- const graded=s.topics.filter(t=>res[t.id]?.ok).length,answered=s.answers.filter(a=>a.trim().length>=3).length;
- const complete=answered>0&&graded===answered,g=grade(verdicts,s.topics.length);
+ const assessed=t=>res[t.id]?.ok&&['correct','partial','incorrect'].includes(res[t.id].verdict);
+ const verdicts=s.topics.map(t=>assessed(t)?res[t.id].verdict:'incorrect');
+ const graded=s.topics.filter(assessed).length,answered=s.answers.filter(a=>a.trim().length>=3).length;
+ const tooShort=s.answers.some(a=>a.trim().length>0&&a.trim().length<3);
+ const complete=!tooShort&&answered>0&&graded===answered,g=grade(verdicts,s.topics.length);
  const shouldReport=!s.saved;
  if(complete&&!s.saved){s.saved=storeAttempt({type:s.type,date:s.endedAt,grade:g.grade});save(s);}
  if(complete&&s.saved&&!s.reported&&shouldReport){s.reported=true;save(s);
   (window.__ekabLearnQ||=[]).push({e:'exam_finish',p:{exam_type:s.type,grade:g.grade,passed:g.passed?1:0}});
   s.topics.forEach((t,i)=>(window.__ekabLearnQ||=[]).push({e:'question_result',p:{q_id:String(t.id),verdict:(s.answers[i]||'').trim()?verdicts[i]:'unanswered',source:'exam_sim'}}))}
- const why=s.error==='login'?'Συνδέσου στον λογαριασμό σου για να βαθμολογηθούν οι απαντήσεις. Είναι αποθηκευμένες.'
-  :s.error==='subscription'?'Τελείωσαν οι δωρεάν αξιολογήσεις AI για σήμερα. Οι απαντήσεις είναι αποθηκευμένες.'
-  :s.error?'Η αξιολόγηση δεν ολοκληρώθηκε. Οι απαντήσεις είναι αποθηκευμένες· πάτα «Βαθμολόγηση ξανά».':'';
+ const why=assessmentMessage(s,answered,tooShort);
  root.innerHTML=`${complete&&!s.saved?'<p role="status">Το αποτέλεσμα δεν αποθηκεύτηκε στο ιστορικό αυτής της συσκευής.</p>':''}<div class="sim-card sim-score">${complete?`<b class="sim-grade">${g.grade}<small>/20</small></b><span>${g.passed?'Πέρασες':'Δεν πέρασες'} · βάση ${F.pass}</span>`:`<span>${why||'Δεν απάντησες σε κανένα θέμα.'}</span>`}</div>
- <div class="sim-actions">${!complete&&answered?'<button type="button" class="sim-2" id="simRetry">Βαθμολόγηση ξανά</button>':''}${complete?'<button type="button" class="sim-2" id="simShare">Κοινοποίηση</button><button type="button" class="sim-2" id="simDebrief">Λήψη debrief</button>':''}<button type="button" class="sim-1" id="simNew">Νέα εξέταση</button></div>
+ <div class="sim-actions">${!complete&&answered&&graded<answered?'<button type="button" class="sim-2" id="simRetry">Αποστολή για βαθμολόγηση AI</button>':''}${complete?'<button type="button" class="sim-2" id="simShare">Κοινοποίηση</button><button type="button" class="sim-2" id="simDebrief">Λήψη debrief</button>':''}<button type="button" class="sim-1" id="simNew">Νέα εξέταση</button></div>
  <ol class="sim-review">${s.topics.map((t,i)=>{const r=res[t.id],none=!(s.answers[i]||'').trim(),v=none?'none':r?.ok&&r.verdict!=='uncertain'?r.verdict:'';return `<li class="sim-card"${v?` data-v="${v}"`:''}><p class="sim-qt">${i+1}. ${esc(t.question)}</p>
   <p class="sim-lbl">Η απάντησή σου${none?' · <b>Χωρίς απάντηση · Λάθος</b>':r?.ok?' · <b>'+LABEL[r.verdict]+'</b>':''}</p>${none?'':`<p class="sim-ans">${esc(s.answers[i])}</p>`}
   ${r?.ok?`<div class="sim-ai" data-ai="${i}"></div>`:''}
@@ -106,13 +130,17 @@ function result(){
  $('#simNew').onclick=()=>{
   if(!s.saved&&!confirm('Το αποτέλεσμα δεν αποθηκεύτηκε στο ιστορικό. Αν ξεκινήσεις νέα εξέταση, θα χαθεί η τρέχουσα προσπάθεια. Συνέχεια;'))return;
   state=null;try{localStorage.removeItem(KEY)}catch{}setup()};
- $('#simRetry')?.addEventListener('click',()=>{delete s.error;void finish()});
+ $('#simRetry')?.addEventListener('click',()=>{
+  if(!confirm('Θα σταλούν για αξιολόγηση AI οι απαντήσεις σου, οι κωδικοί ερωτήσεων και το επίπεδο σπουδών. Μη στέλνεις στοιχεία ασθενών. Να συνεχίσω;'))return;
+  delete s.error;
+  void requestAssessment();
+ });
 }
 // The practical exam has its own flow (practical.mjs).
-if(new URLSearchParams(location.search).get('type')==='practical')void import('./practical.mjs?v=6').then(m=>m.start());
+if(new URLSearchParams(location.search).get('type')==='practical')void import('./practical.mjs?v=7').then(m=>m.start());
 else{
  document.querySelector('#simTitle').textContent='Προσομοίωση εξέτασης '+F.label;
  document.title='Προσομοίωση εξέτασης '+F.label+' — Διασωστική Σπουδή';
  // A finished exam opens on its results; an exam in progress continues (its time keeps running).
- if(state?.done)result();else if(state&&remaining(state.startedAt,F.minutes)===0)void finish();else setup();
+ if(state?.done)result();else if(!expire()){if(state&&performance.getEntriesByType('navigation')[0]?.type==='reload')exam();else setup();}
 }

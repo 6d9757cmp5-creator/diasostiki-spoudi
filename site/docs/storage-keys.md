@@ -65,6 +65,7 @@
 | `ekab.pentalepto.live.v1` | `pages/source/study/pentalepto.html` | `pages/source/study/pentalepto.html` | `pages/source/study/pentalepto.html` | `pages/source/study/pentalepto.html` |
 | `ekab.pentalepto.v1` | `app/exams/saek-exams.js` | `app/exams/saek-exams.js` | — | `app/exams/saek-exams.js` |
 | `ekab.personal-notes.v1` | `services/notes/notes-store.js` | `app/progress/progress.js`, `services/notes/notes-store.js` | `services/notes/notes-store.js` | `services/notes/notes-store.js` |
+| `ekab.pharma.round.v1.quiz`, `ekab.pharma.round.v1.cases` | `tools/pharmacology/farmaka-round.js` | ίδια καρτέλα, έως 12 ώρες, κωδικοί ερωτήσεων και αριθμοί επιλογών | — | νέα επίσκεψη ή αλλαγή λογαριασμού |
 | `ekab.pharma.adaptive.v1` | `tools/pharmacology/farmaka-cases.js` | `tools/pharmacology/farmaka-cases.js` | — | `tools/pharmacology/farmaka-cases.js` |
 | `ekab.place.v1` | `app/ui/resume-place.mjs` | `app/ui/resume-place.mjs` | — | `app/ui/resume-place.mjs` |
 | `ekab.placement.v1` | `pages/source/study/placement.html` | `pages/source/home/index.html` | — | `pages/source/study/placement.html` |

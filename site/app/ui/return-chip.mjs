@@ -89,7 +89,7 @@ function showChip() {
   a.setAttribute('aria-label', 'Πίσω στο μάθημα: ' + r.title);
   a.title = r.title;
   // Only keep the two counts from this visit. No text, patient data or grades.
-  let score;
+  let score=lessonResult(r.tool,r.score)?r.score:undefined;
   const save = back => {
     const origin = read();
     if (origin?.at === r.at && origin.tool === file() && !origin.back) {

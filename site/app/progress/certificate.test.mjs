@@ -34,7 +34,7 @@ test('level and final need the matching lessons, specialist follows the final', 
 
 test('each written route requires both complete study and a passing simulation',()=>{
   const date=Date.UTC(2025,11,1);
-  const history=['eoppep','saek'].map(type=>({type,date,grade:10}));
+  const history=['eoppep','saek'].map(type=>({type,date,grade:10,semester:'all'}));
   const theory={};
   for(const [group,count] of [['A',105],['B',209]]){
     for(let i=1;i<=count;i++)theory['EOP-'+group+'-'+String(i).padStart(3,'0')]={readCompletedAt:new Date(date).toISOString()};
@@ -93,4 +93,17 @@ test('the overall seminar record uses the last of the first qualifying passes',a
   delete history.ils;
   assert.equal(seminarRecords(progress,history,checkDate+4*864e5).filter(r=>r.earned).length,4);
  }finally{delete globalThis.window}
+});
+
+test('SAEK semester, all and legacy are distinct even after reading 247 chapters',()=>{
+  const results = ['Α','Β','Γ','Δ','all',undefined].map(semester=>({type:'saek',semester,date:Date.UTC(2025,1,1),grade:10}));
+  const read = ()=>'1';
+  const records = simulationRecords(results,read);
+  assert.deepEqual(records.map(r=>r.type),['saek-Α','saek-Β','saek-Γ','saek-Δ','saek','saek-legacy']);
+  assert.equal(records.slice(0,4).reduce((n,r)=>n+r.total,0),247);
+  assert.equal(records[0].total,71);
+  assert.equal(simulationRecords([results[0]],read).some(r=>r.type==='saek'),false);
+  assert.equal(simulationRecords([results[5]],read).some(r=>r.type==='saek'),false);
+  const partial=simulationRecords(results,k=>k.endsWith('.01.1')?null:'1');
+  assert.deepEqual(partial.map(r=>r.earned),[false,true,true,true,false,false]);
 });

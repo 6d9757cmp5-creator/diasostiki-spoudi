@@ -3,6 +3,7 @@
    Middle: progress in four equal squares. Lower: details (four weeks of study, last SAEK test, what to repeat).
    Read-only: nothing here writes grades, notes or progress. Updates live when data changes in another tab,
    after a cloud sync, and when the page comes back into view. */
+import { activeTime, timeSummary } from './learning-record.mjs?v=4';
 import { canonicalLearnerProfile } from '../../atla/student/profile.mjs';
 const PROGRESS_BASE=new URL('../../',import.meta.url);
 import { parseExams, nextExam, daysUntil, EXAM_TYPES } from '../../services/study-plan/plan.mjs';
@@ -34,6 +35,11 @@ function streak(days) {
 }
 
 function render() {
+  try {
+    $('youActiveTime').textContent = timeSummary(activeTime(localStorage).totals);
+  } catch {
+    $('youActiveTime').textContent = 'Ο ενεργός χρόνος δεν είναι διαθέσιμος.';
+  }
   const profile = canonicalLearnerProfile(localStorage, { scheduler: window.EkabStudyScheduler || null });
   const s = profile.stats;
   const days = Array.isArray(json('ekab.study.days.v1', [])) ? json('ekab.study.days.v1', []) : [];
@@ -257,13 +263,13 @@ async function renderModel() {
   /* self-check of the model: each EOPPEP answer predicted only from earlier ones */
   const timeline = M.eoppepTimeline(eopStore), bt = M.backtest(timeline);
   if (bt.n >= 25 && bt.brier !== null) {
-    const sk = Math.round(bt.skill * 100);
-    $('youAccPct').textContent = sk > 0 ? '+' + sk + '%' : sk < 0 ? '−' + Math.abs(sk) + '%' : '0%';
-    $('youAccSub').textContent = (sk >= 3 ? 'πιο ακριβείς προβλέψεις από έναν απλό μέσο όρο' : sk > -3 ? 'ίσες με έναν απλό μέσο όρο — οι απαντήσεις σου δεν δείχνουν ακόμη μοτίβο' : 'λιγότερο ακριβείς από έναν απλό μέσο όρο — οι εκτιμήσεις να διαβάζονται με επιφύλαξη') + ` · Brier ${bt.brier.toFixed(3)} σε ${bt.n} απαντήσεις`;
-    $('youAccuracy').classList.toggle('good', sk >= 3);
+    const score = bt.calibration.reduce((sum,c) => sum + c.actual*c.n, 0) / bt.n;
+    const estimate = bt.calibration.reduce((sum,c) => sum + c.pred*c.n, 0) / bt.n;
+    $('youAccPct').textContent = pctTxt(score);
+    $('youAccSub').textContent = `Μέση επίδοση σε ${bt.n} απαντήσεις ΕΟΠΠΕΠ. Η εφαρμογή είχε προβλέψει ${pctTxt(estimate)} κατά μέσο όρο. Οι πρώτες 5 απαντήσεις βοήθησαν στην αρχική εκτίμηση.`;
     $('youAccBins').innerHTML = bt.calibration.map(c => `<span title="πρόβλεψη ${pctTxt(c.pred)} · έγινε ${pctTxt(c.actual)} (${c.n})"><i class="p" style="--h:${(c.pred * 100).toFixed(0)}%"></i><i class="a" style="--h:${(c.actual * 100).toFixed(0)}%"></i></span>`).join('');
-    $('youAccLegend').textContent = 'γκρι: πρόβλεψη · μπλε: τι έγινε';
-  } else { $('youAccPct').textContent = '—'; $('youAccSub').textContent = `Ο έλεγχος ακρίβειας ξεκινά μετά από 30 απαντήσεις ΕΟΠΠΕΠ (τώρα ${timeline.length})`; $('youAccBins').innerHTML = ''; $('youAccLegend').textContent = ''; }
+    $('youAccLegend').textContent = 'Με γκρι η πρόβλεψη και με μπλε η επίδοσή σου.';
+  } else { $('youAccPct').textContent = '—'; $('youAccSub').textContent = `Η σύγκριση ξεκινά μετά από 30 απαντήσεις ΕΟΠΠΕΠ (τώρα ${timeline.length})`; $('youAccBins').innerHTML = ''; $('youAccLegend').textContent = ''; }
 
   renderSections(saekStore, eopStore);
 

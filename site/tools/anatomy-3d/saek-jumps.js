@@ -100,24 +100,52 @@ function link(item,chapter){const [label,mode,system,focus,sex]=item;
  a.addEventListener('click',ev=>{if(ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.button)return;ev.preventDefault();openAtlas(a.href,label);});
  return a
 }
+function prepareFrame(frame,dialog){
+ const doc=frame.contentDocument;
+ if(!doc?.head)return;
+ // Keep the full tool navigation only when the atlas is opened in its own tab.
+ const style=doc.createElement('style');
+ style.textContent=`
+ html body :is(.b-top,.b-side,.b-tabbar,.b-backdrop,.v6-global-sidebar,.v6-global-topbar,.sidebar,.topbar,.style-preview-nav,[data-ekab-quick-access],.v6-shell-mobile-nav,.mobile-nav,#chapterReturn){display:none!important}
+ html[data-page-family] body{padding:0!important}
+ .v6-global-main,.maincol,.v6-page-shell{margin-left:0!important;padding-left:0!important;grid-template-columns:1fr!important}`;
+ doc.head.append(style);
+ doc.addEventListener('click',event=>{
+  const link=event.target.closest?.('a[href]');
+  if(!link||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  const url=new URL(link.href,doc.baseURI);
+  if(url.origin!==location.origin||!(/\/saek-course-\d{2}\.html$/).test(url.pathname))return;
+  event.preventDefault();
+  dialog.close();
+ },true);
+ doc.addEventListener('keydown',event=>{
+  if(event.key!=='Escape'||event.defaultPrevented||doc.fullscreenElement||doc.querySelector('dialog[open]'))return;
+  event.preventDefault();
+  dialog.close();
+ });
+}
 function openAtlas(href,label){
  let d=document.getElementById('saek-anatomy-dialog');
  if(!d){
   d=document.createElement('dialog');d.id='saek-anatomy-dialog';d.className='saek-anatomy-dialog';d.setAttribute('aria-label','3D ανατομία');
   const bar=document.createElement('div');bar.className='saek-anatomy-dialog-bar';
-  const t=document.createElement('strong');const close=document.createElement('button');close.type='button';close.textContent='Επιστροφή στο κεφάλαιο ✕';
+  const t=document.createElement('strong');const close=document.createElement('button');close.type='button';close.textContent='Επιστροφή';
+  close.setAttribute('aria-label','Επιστροφή στο κεφάλαιο');
   const ext=document.createElement('a');ext.target='_blank';ext.rel='noopener';ext.textContent='Νέα καρτέλα ↗';
-  bar.append(t,ext,close);const f=document.createElement('iframe');f.title='3D ανατομία';f.allow='fullscreen';
-  d.append(bar,f);document.body.append(d);
-  close.addEventListener('click',()=>d.close());d.addEventListener('close',()=>{f.src='about:blank';});
-  // Μέσα στο παράθυρο κρύβεται το κέλυφος της εφαρμογής· «Επιστροφή στο μάθημα» κλείνει το παράθυρο.
-  f.addEventListener('load',()=>{try{const doc=f.contentDocument;if(!doc||!doc.head)return;
-   const st=doc.createElement('style');st.textContent='.v6-global-sidebar,.v6-global-topbar,.sidebar,.topbar,.style-preview-nav,[data-ekab-quick-access],.v6-shell-mobile-nav,.mobile-nav{display:none!important}.v6-global-main,.maincol,.v6-page-shell{margin-left:0!important;padding-left:0!important;grid-template-columns:1fr!important}body{padding-top:0!important}';
-   doc.head.append(st);
-   doc.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a');if(a&&/saek-course-\d\d\.html/.test(a.getAttribute('href')||'')){e.preventDefault();d.close();}},true);
-  }catch(e){}});
+  bar.append(t,ext,close);d.append(bar);document.body.append(d);
+  close.addEventListener('click',()=>d.close());
+  d.addEventListener('close',()=>{if(!d.open)d.querySelector('iframe')?.remove()});
  }
- d.querySelector('strong').textContent='🧬 '+label;d.querySelector('a').href=href;d.querySelector('iframe').src=href;d.showModal();
+ // Give each visit a fresh frame. Navigating a reused frame adds a second Back step.
+ d.querySelector('iframe')?.remove();
+ const frame=document.createElement('iframe');
+ frame.title='3D ανατομία · '+label;frame.allow='fullscreen';
+ frame.addEventListener('load',()=>prepareFrame(frame,d));
+ frame.src=href;
+ d.querySelector('strong').textContent=label;
+ d.querySelector('a').href=href;
+ d.append(frame);
+ d.showModal();
 }
 for(const [chapterNumber,items] of Object.entries(rows)){
  const chapter=document.getElementById('lesson-'+chapterNumber);

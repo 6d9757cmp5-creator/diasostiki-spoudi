@@ -138,7 +138,7 @@ import('./services/monetization/monetization.mjs?v=4').then(({linkDonate})=>link
 // Daily study reminder by Web Push (services/community).
 {const sel=document.getElementById('remHour'),help=document.getElementById('remHelp'),text=help.textContent;
  import('./services/community/community.mjs?v=3').then(({reminder,setReminder,pushSupported})=>{
-  if(!pushSupported()){sel.disabled=true;help.textContent='Αυτός ο browser δεν δέχεται ειδοποιήσεις. Στο iPhone, πρόσθεσε πρώτα την εφαρμογή στην οθόνη Αφετηρίας.';return}
+  if(!pushSupported()){sel.disabled=true;help.textContent='Οι ειδοποιήσεις δεν υποστηρίζονται εδώ. Στο iPhone, πρόσθεσε πρώτα την εφαρμογή στην οθόνη Αφετηρίας.';return}
   const r=reminder();sel.value=r?String(r.hour):'';
   sel.addEventListener('change',async()=>{const before=reminder();sel.disabled=true;help.textContent=text;
    try{await setReminder(sel.value===''?null:Number(sel.value))}catch(e){help.textContent=e.message;sel.value=before?String(before.hour):''}

@@ -16,14 +16,14 @@
     style.dataset.ekabRadioChannelsStyle = '1';
     document.head.append(style);
   }
-  fetch(new URL("radio-widget.html?v=20261222-4", base), { cache: "force-cache" })
+  fetch(new URL("radio-widget.html?v=20261223-12", base), { cache: "force-cache" })
     .then((response) => {
       if (!response.ok) throw new Error("radio widget unavailable");
       return response.text();
     })
     .then((markup) => {
       document.body.insertAdjacentHTML("beforeend", (/<body[^>]*>([\s\S]*)<\/body>/i.exec(markup) || [0, markup])[1]);
-      return ["app/radio/radio.js?v=20261222-4", "app/radio/radio-channels.js?v=20261208-2"].reduce(
+      return ["app/radio/radio.js?v=20261223-12", "app/radio/radio-channels.js?v=20261223-1"].reduce(
         (chain, file) => chain.then(() => new Promise((resolve, reject) => {
           const node = document.createElement("script");
           node.src = new URL(file, base).href;

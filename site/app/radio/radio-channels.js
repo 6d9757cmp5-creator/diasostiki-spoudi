@@ -523,7 +523,7 @@
     try {
       await navigator.clipboard.writeText(url.toString());
       status(joined === "private" ? "Αντιγράφηκε πρόσκληση που απαιτεί κωδικό." : "Αντιγράφηκε η πρόσκληση του δωματίου.");
-    } catch { status("Δεν επιτράπηκε η αντιγραφή από τον browser."); }
+    } catch { status("Η αντιγραφή δεν επιτράπηκε."); }
   });
   $("channelChatForm").addEventListener("submit", async (event) => {
     event.preventDefault();

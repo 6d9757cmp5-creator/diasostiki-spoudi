@@ -187,7 +187,7 @@ function renderQuestion(host,q,onResolved){
   const btn=document.createElement('button');btn.type='button';btn.className='b-btn';btn.textContent='Έλεγξε';
   inp.addEventListener('input',()=>{err.hidden=true;err.textContent='';inp.removeAttribute('aria-invalid');});
   btn.addEventListener('click',()=>{
-   const raw=inp.value.trim().replace(',','.'),val=/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(raw)?Number(raw):NaN;
+   const raw=inp.value.trim().replace(',','.'),val=/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(raw)?Number(raw):Number.NaN;
    if(raw===''||!Number.isFinite(val)){err.hidden=false;err.innerHTML='<span role="img" aria-label="Σφάλμα">⚠</span> Γράψε μόνο τον αριθμό, π.χ. 2,5.';inp.setAttribute('aria-invalid','true');inp.focus();return;}
    inp.disabled=true;btn.disabled=true;
    const tol=q.tol!=null?q.tol:(q.tolPct!=null?Math.abs(q.answer)*q.tolPct/100:Math.max(Math.abs(q.answer)*0.01,1e-9));

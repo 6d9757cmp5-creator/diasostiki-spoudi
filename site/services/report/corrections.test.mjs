@@ -70,27 +70,21 @@ test('a later correction belongs only to the same practical scenario', t => {
   assert.equal(nextCorrection(fixes)?.point,question);
 });
 
-test('a lab correction belongs only to its own page and exercise', t => {
-  const data = storage(t);
-  const question = 'L-breath-structure';
-  const payload = {category:'answer',page:'/diasostiki-spoudi/mentor-handover.html', question};
-  const fixes = new Map();
-  rememberPoint({...payload,page:'index.html'}, fixes);
-  assert.equal(data.size, 0);
-  rememberPoint(payload, fixes);
-  fixes.set('L-fall-structure',{revision:1,text:'A'});
-  assert.equal(nextCorrection(fixes), undefined);
-  fixes.set(question,{revision:1,text:'B'});
-  assert.equal(nextCorrection(fixes).point, question);
-});
-
-test('long public adaptive codes survive storage and never notify for another variant', t => {
-  storage(t);
-  const question = 'P-combo-anaphylaxis-bronchospasm-2';
-  const fixes = new Map();
-  rememberPoint({category:'answer', page:'farmaka.html', question}, fixes);
-  fixes.set('P-combo-anaphylaxis-bronchospasm-1',{revision:1,text:'A'});
-  assert.equal(nextCorrection(fixes), undefined);
-  fixes.set(question,{revision:1,text:'B'});
-  assert.equal(nextCorrection(fixes).point,question);
-});
+for (const [page,question,other] of [
+  ['mentor-handover.html','L-breath-structure','L-fall-structure'],
+  ['farmaka.html','P-combo-anaphylaxis-bronchospasm-2','P-combo-anaphylaxis-bronchospasm-1'],
+  ['global-standard.html','G-L5-02-CALC1','G-L5-03-CALC1']
+]) {
+  test('only the original page and exercise receive the correction for ' + question, t => {
+    const data = storage(t);
+    const payload = {category:'answer',page:'/diasostiki-spoudi/' + page,question};
+    const fixes = new Map();
+    rememberPoint({...payload,page:'index.html'}, fixes);
+    assert.equal(data.size, 0);
+    rememberPoint(payload, fixes);
+    fixes.set(other,{revision:1,text:'Different'});
+    assert.equal(nextCorrection(fixes), undefined);
+    fixes.set(question,{revision:1,text:'Same'});
+    assert.equal(nextCorrection(fixes).point, question);
+  });
+}

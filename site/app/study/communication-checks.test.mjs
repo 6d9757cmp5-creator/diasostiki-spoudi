@@ -96,3 +96,23 @@ test('every SAEK exam link has a unique source question with a revealable answer
   }
   assert.ok(links.size >= 247);
 });
+
+test('English lessons explain vocabulary before optional details and include it in search', () => {
+  const root = new URL('../../', import.meta.url);
+  for (const [course, semester] of [['06', 'a'], ['11', 'b']]) {
+    const source = readFileSync(new URL('pages/source/saek/saek-course-' + course + '.html', root), 'utf8');
+    const index = JSON.parse(readFileSync(new URL('content/search/saek-semester-' + semester + '-index.json', root), 'utf8'));
+    for (const [i,chapter] of source.split(/id="lesson-\d+"/).slice(1).entries()) {
+      if (course === '06' && i === 5) continue;
+      const core = chapter.split('class="ls-acs-core"')[1].split('<dl class="study-terms"')[0];
+      const text = core.split('<p class="study-language">')[1].split('</p>')[0];
+      assert.match(text, /<span lang="en">/);
+      const entry = index.items.find(item => item.courseId === course && item.chapter === i + 1);
+      const plain = text.replaceAll(/<[^>]+>/g,' ').replaceAll(/\s+/g,' ').trim();
+      assert.ok(entry.searchText.includes(plain), course + '/' + (i + 1));
+      if (course === '11' && i === 7) {
+        for (const part of ['situation', 'background', 'assessment', 'recommendation']) assert.ok(plain.includes(part));
+      }
+    }
+  }
+});

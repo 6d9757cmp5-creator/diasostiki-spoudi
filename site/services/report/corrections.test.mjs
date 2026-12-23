@@ -83,3 +83,14 @@ test('a lab correction belongs only to its own page and exercise', t => {
   fixes.set(question,{revision:1,text:'B'});
   assert.equal(nextCorrection(fixes).point, question);
 });
+
+test('long public adaptive codes survive storage and never notify for another variant', t => {
+  storage(t);
+  const question = 'P-combo-anaphylaxis-bronchospasm-2';
+  const fixes = new Map();
+  rememberPoint({category:'answer', page:'farmaka.html', question}, fixes);
+  fixes.set('P-combo-anaphylaxis-bronchospasm-1',{revision:1,text:'A'});
+  assert.equal(nextCorrection(fixes), undefined);
+  fixes.set(question,{revision:1,text:'B'});
+  assert.equal(nextCorrection(fixes).point,question);
+});

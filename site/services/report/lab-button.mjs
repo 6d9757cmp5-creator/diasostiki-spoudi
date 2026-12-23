@@ -1,10 +1,13 @@
-import { isLabPoint } from './lab-points.mjs';
+import { isExercisePoint } from './lab-points.mjs';
 
 // Each render replaces the previous button. A late import cannot report a different task.
 export function labButton(anchor, code, label) {
-  const question = 'L-' + code;
+  exerciseButton(anchor, 'L-' + code, label);
+}
+
+export function exerciseButton(anchor, question, label) {
   if (anchor.nextElementSibling?.classList.contains('lab-report')) anchor.nextElementSibling.remove();
-  if (!isLabPoint(question, location.pathname.split('/').pop())) return;
+  if (!isExercisePoint(question, location.pathname.split('/').pop())) return;
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'lab-report';

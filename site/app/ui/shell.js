@@ -198,6 +198,12 @@ export function shell(current,opts={}){
   const back=document.createElement('a');back.className='b-back';back.href=at(parent[0]);
   back.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span>${parent[1]}</span>`;
   back.setAttribute('aria-label','Πίσω: '+parent[1]);
+  const lessonLink=document.getElementById('return-chip');
+  if(lessonLink){
+   back.href=lessonLink.href;
+   back.querySelector('span').textContent='Μάθημα';
+   back.setAttribute('aria-label',lessonLink.getAttribute('aria-label'));
+  }
   // Return to the exact place when the previous page was in the app; otherwise open the parent page.
   back.addEventListener('click',e=>{
    const chip=document.getElementById('return-chip');

@@ -39,11 +39,11 @@ function rememberOnLeave() {
   }, true);
 }
 
-function restore() {
+function restore(fromHistory = false) {
   const r = read();
   if (!r) return;
   write(null);
-  if (r.page !== file() || !r.back || location.hash !== '#' + r.lesson) return;
+  if (r.page !== file() || !(r.back || fromHistory) || location.hash !== '#' + r.lesson) return;
   // The panel records the index of its reading passage before navigating.
   const go = () => {
     const l = r.lesson && document.getElementById(r.lesson);
@@ -51,13 +51,13 @@ function restore() {
     const paragraphs = l?.querySelectorAll('.reader-paragraph');
     const target = paragraphs?.[r.paragraph] || paragraphs?.[0];
     if (!target) { scrollTo(0, r.y); return; }
+    l.querySelector('.lesson-lab-result')?.remove();
     const message = lessonResult(r.tool, r.score);
     if (message) {
       const result = document.createElement('p');
       result.className = 'b-stat-s lesson-lab-result';
       result.setAttribute('role', 'status');
       result.textContent = message;
-      l.querySelector('.lesson-lab-result')?.remove();
       target.after(result);
     }
     // Late figures can move the text. Stop adjusting as soon as the reader takes over.
@@ -89,18 +89,20 @@ function showChip() {
   a.title = r.title;
   // Only keep the two counts from this visit. No text, patient data or grades.
   let score;
+  const save = back => {
+    const origin = read();
+    if (origin?.at === r.at && origin.tool === file() && !origin.back) {
+      write({ ...r, score, back });
+    }
+  };
   addEventListener('ekab:lab-progress', event => {
     const data = event.detail;
     if (data?.tool !== r.tool) return;
     const counts = [data.correct, data.total];
     score = lessonResult(r.tool, counts) ? counts : undefined;
+    save(false);
   });
-  a.addEventListener('click', () => {
-    const origin = read();
-    if (origin?.at === r.at && origin.tool === file() && !origin.back) {
-      write({ ...r, score, back: true, at: Date.now() });
-    }
-  });
+  a.addEventListener('click', () => save(true));
   const css = document.createElement('link'); css.rel = 'stylesheet';
   css.href = new URL('../../styles/return-chip.css?v=3', import.meta.url).href;
   document.head.append(css);
@@ -109,5 +111,8 @@ function showChip() {
 }
 
 export function watchReturn() {
-  if (isCourse()) { rememberOnLeave(); restore(); } else showChip();
+  if (!isCourse()) { showChip(); return; }
+  rememberOnLeave();
+  restore(performance.getEntriesByType('navigation')[0]?.type === 'back_forward');
+  addEventListener('pageshow', event => { if (event.persisted) restore(true); });
 }

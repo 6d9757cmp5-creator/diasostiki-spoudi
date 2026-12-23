@@ -3,7 +3,7 @@ applyLite();
 import {COMMUNITY_URL} from './services/community/telegram-link.mjs?v=1';
 import './app/ui/telegram-miniapp.js';
 import {BRAND, applyBranding} from './brand.mjs';
-import {watchReturn} from './app/ui/return-chip.mjs?v=2';
+import {watchReturn} from './app/ui/return-chip.mjs?v=4';
 /* Shared shell for the beta pages: top bar with search, side navigation (drawer on phones), theme.
    Reading progress uses the same keys as the course pages, so both views show the same chapters as read. */
 export const COURSES=[
@@ -126,15 +126,32 @@ const ROOT=new URL('./',import.meta.url);
 const at=h=>/^(https?:|#|mailto:|tel:|data:)/.test(h)?h:new URL(String(h).replace(/^\.\//,''),ROOT).href;
 const relPath=()=>location.pathname.startsWith(ROOT.pathname)?location.pathname.slice(ROOT.pathname.length)||'index.html':location.pathname.split('/').pop()||'index.html';
 
+// Keyboard shortcut past the fixed navigation. Leave lesson and dialog hashes intact.
+function skipNavigation(){
+ const main=document.querySelector('main');
+ if(!main||document.querySelector('.b-skip-content'))return;
+ const skip=document.createElement('button');
+ skip.type='button';
+ skip.className='b-skip-content';
+ skip.textContent='Μετάβαση στο περιεχόμενο';
+ skip.addEventListener('click',()=>{
+  const target=document.querySelector('main');
+  if(!target)return;
+  if(!target.hasAttribute('tabindex'))target.tabIndex=-1;
+  target.focus({preventScroll:true});
+  if(target.getBoundingClientRect().top>innerHeight)target.scrollIntoView({block:'start'});
+ });
+ document.body.prepend(skip);
+}
 export function shell(current,opts={}){
  applyBranding();
- import('./app/ui/back-layers.mjs?v=3').then(m=>m.watchLayers()).catch(()=>{});
- watchReturn();
+ import('./app/ui/back-layers.mjs?v=4').then(m=>m.watchLayers()).catch(()=>{});
+ const returningToParagraph=watchReturn();
  {const l=document.createElement('link');l.rel='stylesheet';l.href=at('styles/lite-mode.css?v=2');document.head.append(l);watchLite();}
  {const l=document.createElement('link');l.rel='stylesheet';l.href=at('styles/offline-choice.css?v=2');document.head.append(l);import('./app/ui/offline-choice.mjs').then(m=>m.watchOffline()).catch(()=>{});}
- import('./app/ui/resume-place.mjs?v=2').then(m=>m.watchPlace()).catch(()=>{});
+ import('./app/ui/resume-place.mjs?v=3').then(m=>m.watchPlace(returningToParagraph)).catch(()=>{});
  if(/^(study|practice)\.html$/.test(location.pathname.split('/').pop()||''))import('./app/ui/section-start.mjs').then(m=>m.sectionStart(location.pathname.split('/').pop())).catch(()=>{});
- {const l=document.createElement('link');l.rel='stylesheet';l.href=at('styles/news-dot.css?v=2');document.head.append(l);import('./app/ui/news-dot.mjs?v=1').then(m=>m.watchNewsDot(at(''))).catch(()=>{});}
+ {const l=document.createElement('link');l.rel='stylesheet';l.href=at('styles/news-dot.css?v=2');document.head.append(l);import('./app/ui/news-dot.mjs?v=2').then(m=>m.watchNewsDot(at(''))).catch(()=>{});}
  applyTheme(store.get('ekab.theme.v1'));
  const here=relPath();
  const top=document.createElement('header');top.className='b-top';
@@ -181,11 +198,23 @@ export function shell(current,opts={}){
   const back=document.createElement('a');back.className='b-back';back.href=at(parent[0]);
   back.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span>${parent[1]}</span>`;
   back.setAttribute('aria-label','Πίσω: '+parent[1]);
+  const lessonLink=document.getElementById('return-chip');
+  if(lessonLink){
+   back.href=lessonLink.href;
+   back.querySelector('span').textContent='Μάθημα';
+   back.setAttribute('aria-label',lessonLink.getAttribute('aria-label'));
+  }
   // Return to the exact place when the previous page was in the app; otherwise open the parent page.
-  back.addEventListener('click',e=>{try{if(history.length>1&&document.referrer&&new URL(document.referrer).origin===location.origin){e.preventDefault();history.back()}}catch(_){}});
+  back.addEventListener('click',e=>{
+   const chip=document.getElementById('return-chip');
+   if(chip&&!e.defaultPrevented&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){
+    e.preventDefault();chip.click();return;
+   }
+   try{if(history.length>1&&document.referrer&&new URL(document.referrer).origin===location.origin){e.preventDefault();history.back()}}catch(_){}});
   top.querySelector('.b-brand').after(back);document.documentElement.classList.add('b-has-back');
  }
  document.body.prepend(top,side,backdrop);document.body.append(tabs);
+ skipNavigation();
  // The shell and radio load independently. Move the original control with its PTT listeners.
  const mountRadio=()=>{
   const radio=document.getElementById('radioLaunch');
@@ -202,13 +231,36 @@ export function shell(current,opts={}){
 
  // Phone drawer
  const menu=top.querySelector('.b-menu'),phone=matchMedia('(max-width:720px)');
- const setOpen=open=>{document.documentElement.classList.toggle('b-open',open);menu.setAttribute('aria-expanded',String(open));menu.innerHTML=svg(open?'close':'menu');menu.setAttribute('aria-label',open?'Κλείσιμο μενού':'Άνοιγμα μενού');side.inert=phone.matches&&!open;if(open)side.querySelector('a')?.focus()};
- menu.addEventListener('click',()=>setOpen(!document.documentElement.classList.contains('b-open')));
+ const tablet=matchMedia('(720px < width < 1200px)');
+ const html=document.documentElement;
+ const setOpen=open=>{
+  html.classList.toggle('b-open',phone.matches&&open);
+  html.classList.toggle('b-side-hidden',tablet.matches&&!open);
+  menu.setAttribute('aria-expanded',String(open));
+  menu.innerHTML=svg(open&&phone.matches?'close':'menu');
+  const label=tablet.matches?(open?'Απόκρυψη πλαϊνού μενού':'Εμφάνιση πλαϊνού μενού'):(open?'Κλείσιμο μενού':'Άνοιγμα μενού');
+  menu.setAttribute('aria-label',label);
+  menu.title=label;
+  side.inert=(phone.matches||tablet.matches)&&!open;
+  if(phone.matches&&open)side.querySelector('a')?.focus();
+ };
+ const hiddenKey='ekab.tablet.side.hidden';
+ menu.addEventListener('click',()=>{
+  const open=menu.getAttribute('aria-expanded')!=='true';
+  setOpen(open);
+  if(tablet.matches)try{sessionStorage.setItem(hiddenKey,open?'0':'1')}catch(_){}
+ });
  backdrop.addEventListener('click',()=>{setOpen(false);menu.focus()});
- side.addEventListener('click',e=>{if(e.target.closest('a'))setOpen(false)});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.documentElement.classList.contains('b-open')){setOpen(false);menu.focus()}});
- const sync=()=>{if(!phone.matches)setOpen(false);side.inert=phone.matches&&!document.documentElement.classList.contains('b-open')};
- phone.addEventListener('change',sync);sync();
+ side.addEventListener('click',e=>{if(phone.matches&&e.target.closest('a'))setOpen(false)});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&html.classList.contains('b-open')){setOpen(false);menu.focus()}});
+ const sync=()=>{
+  let hidden=false;
+  try{hidden=sessionStorage.getItem(hiddenKey)==='1'}catch(_){}
+  setOpen(tablet.matches&&!hidden);
+ };
+ phone.addEventListener('change',sync);
+ tablet.addEventListener('change',sync);
+ sync();
 
  // Theme
  const tbtn=top.querySelector('[data-theme-toggle]');
@@ -231,8 +283,10 @@ export function shell(current,opts={}){
  const panel=document.createElement('div');panel.className='b-aa-panel';panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Μέγεθος κειμένου και εμφάνιση');
  const readText=()=>{try{return JSON.parse(store.get('ekab.text.v1')||'{}')||{}}catch{return {}}};
  const group=(title,key,opts)=>`<div class="b-aa-group" role="group" aria-label="${title}"><span>${title}</span>${opts.map(([v,l])=>`<button type="button" data-aa="${key}" data-v="${v}" aria-pressed="false">${l}</button>`).join('')}</div>`;
- panel.innerHTML=group('Κείμενο','size',[['m','Κανονικό'],['l','Μεγάλο'],['xl','Πολύ μεγάλο']])+group('Εμφάνιση','theme',[['auto','Αυτόματα'],['light','Φωτεινή'],['dark','Σκούρα']])+group('Κίνηση','motion',[['auto','Αυτόματα'],['lite','Ελαφριά'],['full','Πλήρης']]);
- const paintAa=()=>{const t=readText(),th=store.get('ekab.theme.v1'),mo=store.get('ekab.motion.v1');panel.querySelectorAll('[data-aa]').forEach(b=>{const on=b.dataset.aa==='motion'?(b.dataset.v==='auto'?mo!=='lite'&&mo!=='full':mo===b.dataset.v):b.dataset.aa==='size'?(b.dataset.v==='m'?!(t.size==='l'||t.size==='xl'):t.size===b.dataset.v):(b.dataset.v==='auto'?th!=='light'&&th!=='dark':th===b.dataset.v);b.setAttribute('aria-pressed',String(on))})};
+ const reading=/^saek-course-\d\d\.html$/.test(relPath());
+ const sizes=reading?[['m','16 px'],['l','17 px'],['xl','20 px']]:[['m','Κανονικό'],['l','Μεγάλο'],['xl','Πολύ μεγάλο']];
+ panel.innerHTML=group('Κείμενο','size',sizes)+group('Εμφάνιση','theme',[['auto','Αυτόματα'],['light','Φωτεινή'],['dark','Σκούρα']])+group('Κίνηση','motion',[['auto','Αυτόματα'],['lite','Ελαφριά'],['full','Πλήρης']]);
+ const paintAa=()=>{const t=readText(),th=store.get('ekab.theme.v1'),mo=store.get('ekab.motion.v1');panel.querySelectorAll('[data-aa]').forEach(b=>{const on=b.dataset.aa==='motion'?(b.dataset.v==='auto'?mo!=='lite'&&mo!=='full':mo===b.dataset.v):b.dataset.aa==='size'?(b.dataset.v===(['m','l','xl'].includes(t.size)?t.size:(reading?'l':'m'))):(b.dataset.v==='auto'?th!=='light'&&th!=='dark':th===b.dataset.v);b.setAttribute('aria-pressed',String(on))})};
  panel.addEventListener('click',e=>{const b=e.target.closest('[data-aa]');if(!b)return;
   if(b.dataset.aa==='size'){const t=readText();t.size=b.dataset.v;store.set('ekab.text.v1',JSON.stringify(t));applyText(t)}
   else if(b.dataset.aa==='motion'){setMotion(b.dataset.v);paintAa()}
@@ -287,7 +341,7 @@ function features(){
  const add=(src,module)=>{if(document.querySelector(`script[src^="${src.split('?')[0]}"],script[data-src="${src}"]`))return;const n=document.createElement('script');n.src=src;n.dataset.src=src;if(module)n.type='module';else n.defer=true;document.body.append(n)};
  const css=href=>{if(document.querySelector(`link[href^="${href.split('?')[0]}"]`))return;const l=document.createElement('link');l.rel='stylesheet';l.href=href;document.head.append(l)};
  css('styles/global-tools.css?v=27.1.129');
- add('global-tools.js?v=20261222-1');      // app-wide search index, medical lexicon, notifications
+ add('global-tools.js?v=20261223-1');      // app-wide search index, medical lexicon, notifications
  add('services/learning-model/model.js?v=4');      // memory model that sets the review dates
  add('app/study/study-scheduler.js');              // dated retrieval practice used by reminders and the plan
  add('app/study/study-resume.js?v=27.1.109');      // "continue where you left off" history
@@ -345,7 +399,14 @@ function lessonReader(){
  const start=(/^#lesson-\d+$/.test(location.hash)&&document.getElementById(location.hash.slice(1)))||folds.find(f=>f.open)||folds[0];
  start.open=true;show(start);
  // A #lesson-N link must not open the page half-way down: the chapter is already the only thing shown.
- const top=()=>scrollTo(0,0);requestAnimationFrame(top);addEventListener('load',()=>setTimeout(top,0),{once:true});
+ const firstView=new AbortController();
+ const cancel=()=>firstView.abort();
+ for(const event of ['pointerdown','wheel','touchstart','keydown'])addEventListener(event,cancel,{capture:true,passive:true,signal:firstView.signal});
+ const top=()=>{if(!firstView.signal.aborted)scrollTo(0,0)};
+ requestAnimationFrame(top);
+ const finish=()=>setTimeout(()=>{top();cancel()},0);
+ if(document.readyState==='complete')finish();
+ else addEventListener('load',finish,{once:true});
  // Tapping a chapter image opens it enlarged (same as its "Μεγέθυνση εικόνας" button).
  document.querySelector('.reader-chapters')?.addEventListener('click',e=>{const img=e.target.closest('.saek-source-image');if(!img)return;e.preventDefault();e.stopPropagation();const figs=[...img.closest('details.reader-fold').querySelectorAll('.saek-source-figure')];photoViewer(figs.map(f=>({src:f.querySelector('img').currentSrc||f.querySelector('img').src,title:f.querySelector('.saek-source-title')?.textContent.trim()||'',caption:f.querySelector('.saek-source-caption')?.textContent.trim()||'',alt:f.querySelector('img').alt||''})),figs.indexOf(img.closest('figure')))},true);
  // app/exams/saek-videos.js may load after this runs: add the video once the list is there.
@@ -540,6 +601,12 @@ function drugLinks(f,body,g){
   if(!seen.size)return;
   const box=document.createElement('aside');box.className='b-drugs';
   box.innerHTML='<p class="b-drugs-title">Φάρμακα στο κεφάλαιο</p><div>'+[...seen.values()].slice(0,6).map(([id,label])=>`<a href="${at('farmaka.html')}#drug-${id}">${label}</a>`).join('')+'</div>';
+  const paragraphs=[...body.querySelectorAll('.reader-paragraph')];
+  for(const a of box.querySelectorAll('a')){
+   const root=stemOf(plain(a.textContent.split(' · ')[0]));
+   const index=paragraphs.findIndex(p=>plain(p.textContent).includes(root));
+   a.dataset.returnParagraph=String(Math.max(index,0));
+  }
   body.insertBefore(box,g&&g.parentNode===body?g:null);
  });
 }
@@ -697,8 +764,10 @@ async function drainAIQueue(){
  for(const job of ai.queue.all()){
   try{
    if(job.section==='saek'&&location.pathname.endsWith('/saek-exams.html'))continue;
+   const route=new URLSearchParams(location.search);
+   if(job.section==='eoppep'&&location.pathname.endsWith('/theory.html')&&route.get('mode')==='exam'&&route.get('section')==='practice')continue;
    let results;
-   if(job.section==='saek'){
+   if(job.section==='saek'||job.section==='eoppep'){
     const {evaluateSaek,splitBatch}=await import('./app/grading/saek-batch.mjs');
     const batch=splitBatch(job,await evaluateSaek(ai,job.items));
     if(!batch.items.length||!ai.queue.all().some(x=>x.id===job.id))continue;

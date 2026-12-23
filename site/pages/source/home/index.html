@@ -39,7 +39,7 @@ if(location.hash&&!/^#\/?(home)?$/.test(location.hash)&&!/(^|[&?])tgWebApp/.test
 import("./telegram-miniapp.mjs?v=2").then(m=>m.setUpMiniApp()).catch(()=>{});</script>
 <link rel="stylesheet" href="./styles/radio.css?v=20261122-1">
 <link rel="stylesheet" href="./styles/radio-channels.css?v=20261122-1">
-<link rel="stylesheet" href="styles/shell.css?v=75">
+<link rel="stylesheet" href="styles/shell.css?v=76">
 <link rel="stylesheet" href="styles/shell-radio.css?v=1">
 <link rel="stylesheet" href="styles/home-enimerosi.css?v=16">
 <link rel="stylesheet" href="styles/enimerosi-reader.css?v=2">
@@ -93,7 +93,7 @@ import("./telegram-miniapp.mjs?v=2").then(m=>m.setUpMiniApp()).catch(()=>{});</s
   </aside>
   <div class="b-home-right">
    <section class="b-section b-widgets-sec" aria-labelledby="w-h">
-    <div class="b-row"><h2 id="w-h">Τα widget μου</h2><button class="b-btn ghost b-edit" type="button" data-widgets-edit>Επεξεργασία</button></div>
+    <div class="b-row"><h2 id="w-h">Οι κάρτες μου</h2><button class="b-btn ghost b-edit" type="button" data-widgets-edit>Επεξεργασία</button></div>
     <div class="b-tiles"></div>
    </section>
    <section class="b-peek" data-enimerosi-peek aria-labelledby="peek-h" hidden>
@@ -102,7 +102,7 @@ import("./telegram-miniapp.mjs?v=2").then(m=>m.setUpMiniApp()).catch(()=>{});</s
    </section>
   </div>
   <dialog class="b-sheet" id="widgets-sheet" aria-labelledby="ws-h">
-   <div class="ws-head"><h2 id="ws-h">Widget αρχικής</h2><button class="b-btn" type="button" data-close>Τέλος</button></div>
+   <div class="ws-head"><h2 id="ws-h">Κάρτες αρχικής</h2><button class="b-btn" type="button" data-close>Τέλος</button></div>
    <h3>Στην αρχική</h3>
    <ul class="ws-list ws-on"></ul>
    <h3>Πρόσθεσε</h3>
@@ -120,7 +120,7 @@ import("./telegram-miniapp.mjs?v=2").then(m=>m.setUpMiniApp()).catch(()=>{});</s
  </div>
 </main>
 <script type="module">
-import {COURSES,shell,readCount,isRead,store} from './shell.js?v=20261222-9';
+import {COURSES,shell,readCount,isRead,store} from './shell.js?v=20261223-14';
 import {chooseFocus} from './services/study-navigation/home-focus.mjs?v=1';
 import {parseExams,nextExam,daysUntil,EXAM_TYPES,STORAGE_KEY} from './services/study-plan/plan.mjs';
 shell();
@@ -184,14 +184,14 @@ paint();
 addEventListener('storage',paint);addEventListener('pageshow',paint);
 
 </script>
-<script type="module" src="app/home/home-widgets.js?v=20261223-1"></script>
+<script type="module" src="app/home/home-widgets.js?v=20261223-3"></script>
 <script type="module" src="app/home/home-tools.mjs?v=1"></script>
-<script type="module" src="app/home/enimerosi.mjs?v=11"></script>
+<script type="module" src="app/home/enimerosi.mjs?v=12"></script>
 <script type="module" src="services/report/weekly.mjs?v=1"></script>
-<script type="module">import {showCorrection} from './services/report/corrections.mjs?v=1'; showCorrection();</script>
+<script type="module">import {showCorrection} from './services/report/corrections.mjs?v=5'; showCorrection();</script>
 <script type="module" src="app/home/site-rating.mjs?v=20261208-2"></script>
 <script src="./app/radio/shift-presence.js?v=20261204-1" defer></script>
 <script src="./app/radio/radio-config.js?v=20261122-1" defer></script>
-<script src="./radio-widget-loader.js?v=20261222-4" defer></script>
+<script src="./radio-widget-loader.js?v=20261223-12" defer></script>
 <script src="services/learning-model/model.js?v=4"></script><script type="module" src="services/learning-model/next-best.mjs?v=2"></script></body>
 </html>

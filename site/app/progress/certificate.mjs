@@ -46,21 +46,67 @@ export function finishedLevels(levels, log) {
 export function simulationRecords(history, readKey, now = Date.now()) {
   if (!Array.isArray(history)) return [];
   const records = [];
-  for (const type of ['eoppep','saek']) {
+  for (const scope of ['eoppep','Α','Β','Γ','Δ','all','legacy']) {
+    const saek = scope !== 'eoppep';
+    const type = saek ? 'saek' : 'eoppep';
     const format = FORMATS[type];
-    const successes = history.filter(r => r?.type === type && Number.isInteger(r.grade) &&
-      r.grade >= format.pass && r.grade <= 20 && Number.isSafeInteger(r.date) &&
+    const successes = history.filter(r => r?.type === type && (!saek || (r.semester ?? 'legacy') === scope) &&
+      Number.isInteger(r.grade) && r.grade >= format.pass && r.grade <= 20 && Number.isSafeInteger(r.date) &&
       r.date >= Date.UTC(2000,0,1) && r.date <= now);
     if (!successes.length) continue;
-    const items = type === 'saek'
-      ? examItems({ type, courses: SAEK_COURSES.map(c => c.id) })
+    const single = saek && scope !== 'legacy' && scope !== 'all';
+    const courses = SAEK_COURSES.filter(c => !single || c.semester === scope);
+    const items = saek
+      ? examItems({ type, courses: courses.map(c => c.id) })
       : ['A','B'].flatMap(group => Array.from({length:group==='A'?105:209}, (_,i) =>
         ({ id:'EOP-'+group+'-'+String(i+1).padStart(3,'0') })));
-    const studied = completed(type==='saek'?type:'eoppep-theory',items,readKey,new Date(now));
+    const studied = completed(saek?type:'eoppep-theory',items,readKey,new Date(now));
     const at = Math.min(...successes.map(r=>r.date));
     const date = new Date(at).toLocaleDateString('el-GR',{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Athens'});
-    records.push({type, date, label:type==='saek'?'ΣΑΕΚ · Μελέτη κεφαλαίων':'ΕΟΠΠΕΠ · Θεωρία',
+    const label = { eoppep:'ΕΟΠΠΕΠ · Θεωρία', all:'ΣΑΕΚ · Όλα τα εξάμηνα', legacy:'ΣΑΕΚ · Παλαιότερη προσομοίωση' };
+    records.push({type:saek && scope !== 'all' ? 'saek-'+scope : type, date, label:label[scope] || 'ΣΑΕΚ · '+scope+'΄ εξάμηνο',
       count: studied.size, total:items.length, earned:items.length>0 && studied.size===items.length});
+  }
+  return records;
+}
+
+// These are local study records. No provider qualifications or clinical skills are certified.
+const courses = {bls:8,pbls:7,ils:7,phtls:8,als:8};
+function firstPass(rows,total,scenario,now) {
+  if (!Array.isArray(rows)) return null;
+  let earliest = null;
+  for (const row of rows) {
+    if (row?.total !== total || !Number.isInteger(row.score) || row.score > total) continue;
+    if (!Number.isSafeInteger(row.at) || row.at < Date.UTC(2000,0,1) || row.at > now) continue;
+    if (scenario ? row.critical !== 0 || row.score !== total : row.score < 16) continue;
+    earliest = Math.min(earliest ?? row.at, row.at);
+  }
+  return earliest;
+}
+function seminarDate(at) {
+  return new Date(at).toLocaleDateString('el-GR',{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Athens'});
+}
+export function seminarRecords(progress,history,now=Date.now()) {
+  const records = [];
+  for (const [id,steps] of Object.entries(courses)) {
+    const units = progress?.[id]?.studied;
+    const known = Array.isArray(units) ? units.filter(n=>Number.isInteger(n) && n>=0 && n<12) : [];
+    const count = new Set(known).size;
+    const written = firstPass(history?.[id]?.written,20,false,now);
+    const scenario = firstPass(history?.[id]?.scenario,steps,true,now);
+    if (!count && !written && !scenario) continue;
+    const at = written && scenario ? Math.max(written,scenario) : null;
+    const todo = [];
+    if (count < 12) todo.push('Μελέτη '+count+'/12');
+    if (!written) todo.push('Γραπτό με τουλάχιστον 16/20');
+    if (!scenario) todo.push('Σενάριο με όλα τα βήματα σωστά');
+    const page = count < 12 ? 'seminar-prep.html?section=study#' : 'seminar-prep.html?section=practice&mode=exam#';
+    records.push({type:'seminar-'+id, label:'Προετοιμασία '+id.toUpperCase(), at,
+      earned:todo.length===0,date:at?seminarDate(at):'',todo:todo.join(' · '),href:page+id});
+  }
+  if (records.filter(r=>r.earned).length===Object.keys(courses).length) {
+    const date=seminarDate(Math.max(...records.map(r=>r.at)));
+    records.push({type:'seminar-all',label:'Προετοιμασία πέντε σεμιναρίων',earned:true,date});
   }
   return records;
 }
@@ -75,50 +121,74 @@ export function certificateText({ kind, title, name }) {
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const read = (k, fb) => { try { return JSON.parse(localStorage.getItem(k)) ?? fb; } catch { return fb; } };
 
+function displayRecord(k,title,name,simulation,log,sample) {
+  const t = certificateText({ kind: k === 'final' ? 'final' : 'level', title, name });
+  if (simulation) {
+    t.head = 'Βεβαίωση μελέτης';
+    t.line = 'ολοκλήρωσε τη μελέτη στην ενότητα «'+simulation.label+'» και πέρασε τη γραπτή προσομοίωση της εφαρμογής. Η βεβαίωση αφορά μόνο την εξάσκηση στη Διασωστική Σπουδή.';
+  }
+  if (k === 'saek-legacy') {
+    t.head = 'Βεβαίωση μελέτης';
+    t.line = 'μελέτησε τα κεφάλαια ΣΑΕΚ και πέτυχε σε γραπτή προσομοίωση της Διασωστικής Σπουδής. Δεν καταγράφηκε το εξάμηνο. Η καταγραφή δεν τεκμηριώνει εξέταση σε όλη την ύλη.';
+  }
+  const seminar = k.startsWith('seminar-');
+  if (seminar) {
+    const scope = k==='seminar-all' ? 'των πέντε σεμιναρίων' : 'της ενότητας «'+simulation.label+'»';
+    t.line = 'ολοκλήρωσε τη μελέτη '+scope+' και πέτυχε τους στόχους στο γραπτό και στο σενάριο της εφαρμογής. Αφορά μόνο την εξάσκηση στη Διασωστική Σπουδή. Δεν αποτελεί πιστοποίηση σεμιναρίου ή πρακτικής επάρκειας.';
+  }
+  const passedOn = simulation?.date || completionDate(log,k);
+  let eventLabel = simulation ? 'Επιτυχία στην προσομοίωση' : 'Επιτυχία στην εξέταση';
+  if (seminar) eventLabel = 'Επίτευξη στόχων εξάσκησης';
+  const date = sample ? 'Δείγμα' : passedOn ? eventLabel+' · '+passedOn : '';
+  return {t,date};
+}
+
 export async function mountCertificates(root, dataUrl) {
-  const data = await fetch(dataUrl).then((r) => r.json());
-  const keys = [...data.levels.map((l) => String(l.key)), 'final'];
+  const data = await fetch(dataUrl).then(r => r.ok ? r.json() : null).catch(() => null);
+  const levels = Array.isArray(data?.levels) ? data.levels : [];
+  if (!levels.length) root.append(el('p','ct-note','Δεν φορτώθηκε το Διεθνές πρότυπο. Ανανέωσε τη σελίδα για να δεις και αυτές τις βεβαιώσεις.'));
+  const keys = [...levels.map((l) => String(l.key)), 'final'];
   const log = read(LOG_KEY, {});
   const simulations = simulationRecords(read('ekab.examsim.history.v1',[]), key => {
     try { return localStorage.getItem(key); } catch { return null; }
   });
-  const passed = [...finishedLevels(data.levels,log), ...simulations.filter(r=>r.earned).map(r=>r.type)];
-  const title = (k) => (k === 'final' ? 'Τελική εξέταση' : data.levels.find((l) => String(l.key) === k)?.title || '');
+  simulations.push(...seminarRecords(read('ekab.seminar-prep.local.v1',{}),read('ekab.seminar-exam.v1',{})));
+  const passed = [...finishedLevels(levels,log), ...simulations.filter(r=>r.earned).map(r=>r.type)];
+  const title = (k) => (k === 'final' ? 'Τελική εξέταση' : levels.find((l) => String(l.key) === k)?.title || '');
 
   const nameRow = el('div', 'ct-name');
   const label = el('label', '', 'Όνομα που θα γράφει η βεβαίωση'); label.htmlFor = 'ctName';
   const input = el('input'); input.id = 'ctName'; input.type = 'text'; input.autocomplete = 'name'; input.maxLength = 60;
-  input.value = String(localStorage.getItem(NAME_KEY) || '');
+  try { input.value = String(localStorage.getItem(NAME_KEY) || ''); } catch { input.value = ''; }
   nameRow.append(label, input, el('p', 'ct-note', 'Το όνομα μένει μόνο σε αυτή τη συσκευή.'));
   root.append(nameRow);
 
   const unfinished = passedKeys(log,keys).filter(k=>!passed.includes(k));
-  if(unfinished.length)root.append(el('p','ct-note','Η επιτυχία έχει καταγραφεί. Για τη βεβαίωση ολοκλήρωσε και τα μαθήματα στο Διεθνές πρότυπο.'));
+  if(levels.length && unfinished.length)root.append(el('p','ct-note','Η επιτυχία έχει καταγραφεί. Για τη βεβαίωση ολοκλήρωσε και τα μαθήματα στο Διεθνές πρότυπο.'));
   for(const item of simulations.filter(r=>!r.earned)){
     const info=el('a','ct-progress',item.label+' · Ολοκλήρωσες '+item.count+' από '+item.total+'. Συνέχισε τη μελέτη');
-    info.href=item.type==='saek'?'saek.html':'theory.html';
+    info.href=item.type.startsWith('saek')?'saek.html':'theory.html';
+    if (item.href) {
+      info.textContent = item.label+' · '+item.todo;
+      info.href = item.href;
+    }
     root.append(info);
   }
   const sample = !passed.length;
+  if (sample && !levels.length) return;
   if (sample) {
     root.append(el('p', 'ct-empty', 'Δεν έχεις ακόμη βεβαίωση. Παρακάτω βλέπεις ένα δείγμα.'));
     const a = el('a', 'b-btn', 'Πήγαινε στο Διεθνές πρότυπο'); a.href = 'global-standard.html'; root.append(a);
   }
   const shown = sample ? ['1'] : passed;
   const stage = el('div', 'ct-list'); root.append(stage);
+  const resetPrint = () => { delete document.body.dataset.printing; delete stage.dataset.only; for(const item of stage.children) delete item.dataset.print; };
   const paint = () => {
     stage.replaceChildren();
     for (const k of shown) {
-      const t = certificateText({ kind: k === 'final' ? 'final' : 'level', title: title(k), name: input.value });
       const simulation = simulations.find(r=>r.type===k);
-      if (simulation) {
-        t.head = 'Βεβαίωση μελέτης';
-        t.line = 'ολοκλήρωσε τη μελέτη στην ενότητα «'+simulation.label+'» και πέρασε τη γραπτή προσομοίωση της εφαρμογής. Η βεβαίωση αφορά μόνο την εξάσκηση στη Διασωστική Σπουδή.';
-      }
-      const passedOn = simulation?.date || completionDate(log,k);
-      const eventLabel = simulation ? 'Επιτυχία στην προσομοίωση' : 'Επιτυχία στην εξέταση';
-      const date = sample ? 'Δείγμα' : passedOn ? eventLabel+' · '+passedOn : '';
-      const sec = el('section', 'ct-item' + (k === 'final' ? ' is-final' : '')); sec.dataset.k = k;
+      const {t,date} = displayRecord(k,title(k),input.value,simulation,log,sample);
+      const sec = el('section', 'ct-item' + (k === 'final' || k === 'saek' || k === 'seminar-all' ? ' is-final' : '')); sec.dataset.k = k;
       const cert = el('div', 'ct-cert'); cert.setAttribute('role', 'img'); cert.setAttribute('aria-label', [t.head,t.who,t.line,date].join(' · '));
       const img = el('img'); img.src = 'media/icon.svg'; img.alt = ''; img.className = 'ct-emblem';
       cert.append(img, el('div', 'ct-brand', 'Διασωστική Σπουδή'), el('div', 'ct-head', t.head), el('div', 'ct-cert-sub', 'Βεβαιώνεται ότι'),
@@ -126,12 +196,12 @@ export async function mountCertificates(root, dataUrl) {
       const heading = simulation?.label || (sample ? 'Δείγμα · ' : '') + (k === 'final' ? 'Τελική εξέταση' : 'Επίπεδο ' + (/^\d+$/.test(k) ? k : '· ' + title(k)));
       if (sample) { sec.append(el('h2', '', heading), cert); stage.append(sec); continue; }
       const btn = el('button', 'b-btn', 'Αποθήκευση ως PDF'); btn.type = 'button';
-      btn.addEventListener('click', () => { document.body.dataset.printing = k; stage.dataset.only = k; window.print(); });
+      btn.addEventListener('click', () => { document.body.dataset.printing = k; stage.dataset.only = k; sec.dataset.print = 'yes'; try { window.print(); } catch (error) { resetPrint(); throw error; } });
       sec.append(el('h2', '', heading), cert, btn);
       stage.append(sec);
     }
   };
   input.addEventListener('input', () => { try { localStorage.setItem(NAME_KEY, input.value.slice(0, 60)); } catch { /* optional */ } paint(); });
-  addEventListener('afterprint', () => { delete document.body.dataset.printing; delete stage.dataset.only; });
+  addEventListener('afterprint', resetPrint);
   paint();
 }

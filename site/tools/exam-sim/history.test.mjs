@@ -44,3 +44,11 @@ test('unavailable storage and malformed history never report success', () => {
   assert.equal(storeAttempt({ type:'saek', date:start, grade:12 }, { getItem() { throw Error('blocked'); } }), false);
   assert.throws(() => recordAttempt({}, { type:'saek', date:start, grade:12 }));
 });
+
+test('SAEK retains the first success for each semester and the full simulation',()=>{
+  const first=['Α','Β','Γ','Δ','all',undefined].map((semester,i)=>({type:'saek',semester,date:start+i,grade:10}));
+  let rows=first;
+  for(let i=1;i<=55;i++)rows=recordAttempt(rows,{type:'saek',semester:'Β',date:start+i*day,grade:14},now);
+  assert.ok(first.every(row=>rows.includes(row)));
+  assert.equal(rows.length,56);
+});

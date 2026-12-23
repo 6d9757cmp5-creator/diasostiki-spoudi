@@ -21,10 +21,14 @@ import { verifyTelegramLogin, appwriteUserId, displayName } from '../telegram-lo
 import { registrationService, verifiedRegistrationStatus } from '../registration-service.mjs';
 import { termQuery, termReply, feedQuery, feedReply, FEED_URL, inlineResults, INLINE_CACHE_SECONDS, GROUP_ANONYMOUS_BOT_ID, privately } from '../telegram-bot.mjs';
 import { reportQuery, REPORT_REPLIES } from '../telegram-bot.mjs';
+import { atlasPoints } from '../../../services/report/atlas-points.mjs';
+import { globalPoints } from '../../../services/report/global-points.mjs';
+import { labPoints, pharmaPoints, casePoints } from '../../../services/report/lab-points.mjs';
+import { supplementaryPoints } from '../../../services/report/supplementary-points.mjs';
 import { seminarPoints } from './seminar-points.mjs';
 import { projectReport, telegramReportInput } from '../../../services/report/report-fields.mjs';
-const knownReportQuestions=new Set([...eoppepRubrics,...saekRubrics.items,...EXTRA_GRADING_REFERENCES].map(q=>q.id).filter(id=>typeof id==='string'));
-for(const point of seminarPoints())knownReportQuestions.add(point);
+const knownReportQuestions=new Set([...eoppepRubrics,...saekRubrics.items,...EXTRA_GRADING_REFERENCES,...practicalScenarios].map(q=>q.id).filter(id=>typeof id==='string'));
+for(const point of [...seminarPoints(),...supplementaryPoints(),...labPoints(),...casePoints(),...globalPoints(),...pharmaPoints(),...atlasPoints()])knownReportQuestions.add(point);
 
 const gradingSamples = {
   saek: { section:'saek', questionId:saekRubrics.items[0]?.id },
@@ -38,6 +42,7 @@ const gradingSamples = {
 
 const checkGradeSections = (env, force) => checkGradingHealth(env, gradingSamples, findReference,
   (reference, answer, bindings, health) => gradeAnswer(reference, answer, bindings, 1, health), force);
+import { newsSubscription, sendNews } from './news-push.js';
 import { submitScore, leaveBoard, topScores, subscribePush, unsubscribePush, sendReminders, topFew } from './community.js';
 import { keyPoints, decideVerdict, judgedEveryPoint, cacheKey, clampLevel, missingKeyPoints } from '../../../functions/answer-grader/consistent-grading.mjs';
 const verdicts=new Set(['correct','partial','incorrect','uncertain']);
@@ -430,6 +435,7 @@ function routePath(url) {
 
 export default {
 async scheduled(event,env,ctx){ctx.waitUntil(sendReminders(env).catch(()=>0));
+ ctx.waitUntil(sendNews(env).catch(()=>0));
  ctx.waitUntil(telegramBoard(env).catch(()=>0));
  ctx.waitUntil(checkGradeSections(env).catch(() => null));},
 async fetch(request,env){
@@ -629,6 +635,7 @@ async fetch(request,env){
   try{
    let out;
    if(path==='/push/subscribe')out=await subscribePush(body,kv);
+   else if(path.startsWith('/push/news-'))out=await newsSubscription(path.slice(11),body,env);
    else if(path==='/push/unsubscribe')out=await unsubscribePush(body,kv);
    else{
     let who;try{who=await authenticate(jwt,env)}catch{who=null}

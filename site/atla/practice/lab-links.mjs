@@ -15,12 +15,16 @@ const SOUNDS={topic:/αναπν|πνευμ|αερισ|δύσπν/iu,lab:'Ακρ�
  note:'Σύγκρινε αυτό που ακούς με την κυματομορφή της ηχογράφησης.'};
 const EQUIPMENT={topic:/εξοπλ|φορεί|μετακίν|συσκευ|βοηθήμα|φρένων/iu,lab:'Εξοπλισμός',href:'mentor-equipment.html',title:'Αναγνώρισε τον εξοπλισμό',
  note:'Δες τις φωτογραφίες και ταίριαξε κάθε μέσο με τη χρήση του.'};
+const PARK={topic:/ανταπόκριση|αναζωογόνηση|υποστήριξη αναπνοής/iu,lab:'Περιστατικό στο πάρκο',href:'cases.html',
+ title:'Περιστατικό στο πάρκο',note:'Ένας άνδρας έχει πέσει δίπλα σε ένα παγκάκι. Τι κάνεις πρώτα;'};
 export const SAEK_LABS=Object.freeze({
+ 'saek-course-16.html#lesson-7':[PARK],
+ 'saek-course-17.html#lesson-9':[PARK],
  'saek-course-01.html#lesson-11':[AIRWAY],
  'saek-course-05.html#lesson-8':[AIRWAY],
  'saek-course-11.html#lesson-6':[AIRWAY],
  'saek-course-12.html#lesson-10':[AIRWAY],
- 'saek-course-17.html#lesson-2':[AIRWAY],
+ 'saek-course-17.html#lesson-2':[AIRWAY,PARK],
  'saek-course-17.html#lesson-8':[AIRWAY],
  'saek-course-17.html#lesson-10':[AIRWAY],
  'saek-course-06.html#lesson-6':[AIRWAY],

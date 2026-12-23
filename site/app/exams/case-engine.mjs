@@ -5,6 +5,8 @@
  * contain no patient data and are not an official protocol. The current tab retains an unfinished decision path. Only counts of tries and safe endings persist on
  * this device (key ekab.cases.v1).
  */
+import { casePoint } from '../../services/report/lab-points.mjs';
+import { exerciseButton } from '../../services/report/lab-button.mjs?v=3';
 const KEY = 'ekab.cases.v1';
 
 export const startState = (kase) => ({ node: kase.start, steps: 0, slips: 0, end: null, why: '', feedback: '' });
@@ -80,12 +82,17 @@ export async function mountCases(root, dataUrl) {
     root.replaceChildren();
     root.append(el('h2', { tabIndex: -1 }, kase.title));
     root.dataset.subject = kase.subject || '';
+    const point = casePoint(kase.id, state.node);
+    const flag = () => {
+      if (point) exerciseButton(root.lastElementChild, point, kase.title);
+    };
     if (!state.end) {
       if (state.steps === 0 && !state.feedback) root.append(el('p', { className: 'cs-intro' }, kase.intro));
       const node = kase.nodes[state.node];
       root.append(el('p', { className: 'cs-step', role: 'status' }, `Βήμα ${state.steps + 1}`));
       root.append(el('p', { className: 'cs-text' }, node.text));
       if (state.feedback) root.append(el('p', { className: 'cs-feedback', role: 'alert' }, state.feedback));
+      flag();
       const list = el('div', { className: 'cs-choices' });
       node.choices.forEach((c, i) => {
         const b = el('button', { type: 'button', textContent: c.label });
@@ -105,6 +112,7 @@ export async function mountCases(root, dataUrl) {
     const safe = state.end === 'safe';
     root.append(el('p', { className: `cs-end ${safe ? 'safe' : 'critical'}`, role: 'status' }, safe ? 'Ασφαλές τέλος' : 'Κρίσιμο λάθος'));
     root.append(el('p', {}, state.why));
+    flag();
     if (state.slips) root.append(el('p', { className: 'cs-slips' }, `Διόρθωσες ${state.slips} ${state.slips === 1 ? 'επιλογή' : 'επιλογές'} στη διαδρομή.`));
     const deb = el('div', { className: 'cs-debrief' }, el('h3', {}, 'Απολογισμός: τα βήματα της οδηγίας'));
     deb.append(el('ul', {}, ...kase.debrief.map((t) => el('li', {}, t))));

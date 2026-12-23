@@ -8,6 +8,8 @@ const LAYERS = [
   { open: () => 'showPopover' in HTMLElement.prototype && document.querySelector('.ls-touch-actions:popover-open'), close: (p) => p.hidePopover() },
   // The lesson exercise already pushes its own entry. Only track the layers above it.
   { open: () => [...document.querySelectorAll('dialog[open]:not(.ls-exercise-dialog)')].pop(), close: (d) => d.close() },
+  // Back acts like Escape. Minimise without ending a live receiving session.
+  { open: () => document.querySelector('#channelHub:not([hidden])'), close: click('#channelHubMinimize') },
   // The full news route already has its own #enimerosi history entry. Pushing a
   // second one makes Close/Back return to the same hash and reopen the feed.
   { open: () => document.querySelector('.b-aa[aria-expanded="true"]'), close: click('.b-aa[aria-expanded="true"]') },
@@ -32,6 +34,22 @@ function sync() {
 }
 const schedule = () => { if (!queued) { queued = true; requestAnimationFrame(sync); } };
 
+// History traversal to a chapter fragment can clear the focus set by
+// minimise(). Restore it after traversal unless the user has moved on.
+function keepLauncherFocus() {
+  const button = document.getElementById('radioLaunch');
+  if (!button || document.activeElement !== button) return;
+  const top = window.scrollY;
+  requestAnimationFrame(() => {
+    if (button.getAttribute('aria-expanded') !== 'false') return;
+    if (document.activeElement === document.body) {
+      button.focus({ preventScroll: true });
+    }
+    if (document.activeElement === button && window.scrollY !== top) {
+      window.scrollTo({ top, behavior: 'instant' });
+    }
+  });
+}
 let started = false;
 export function watchLayers() {
   if (started) return;
@@ -39,10 +57,11 @@ export function watchLayers() {
   if (history.state?.ekabLayer) history.replaceState(null, '');
   addEventListener('pageshow', (e) => { if (e.persisted && history.state?.ekabLayer) history.replaceState(null, ''); });
   addEventListener('popstate', () => {
-    if (ignore) { ignore--; if (pendingHref && !ignore) { const h = pendingHref; pendingHref = ''; location.assign(h); } else if (!ignore) schedule(); return; }
+    if (ignore) { keepLauncherFocus(); ignore--; if (pendingHref && !ignore) { const h = pendingHref; pendingHref = ''; location.assign(h); } else if (!ignore) schedule(); return; }
     if (pushed) {
       pushed = false;
       closeTop();
+      keepLauncherFocus();
       // If more than one layer was open, keep going: the next one gets its own entry.
       if (anyOpen()) { history.pushState({ ekabLayer: 1 }, ''); pushed = true; }
     }

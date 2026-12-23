@@ -1,3 +1,4 @@
+import {labButton} from '../../services/report/lab-button.mjs';
 /** Interactive first-release vital signs skill drills. Synthetic records only.
  * No personal data, diagnostic thresholds, external calls, or progress persistence.
  */
@@ -19,6 +20,7 @@ const fmtDelta=n=>(n>0?'+':'')+n;
 function updateScore(){
  const answered=[...answers.values()];
  const correct=[...answers.entries()].filter(([id,index])=>{const q=QUESTIONS.find(item=>item.id===id);return q&&q.correct===index;}).length;
+ window.dispatchEvent(new CustomEvent('ekab:lab-progress',{detail:{tool:'mentor-vitals.html',correct:correct,total:answered.length}}));
  $('vs-score').textContent='Ορθές: '+correct+' / '+answered.length+' απαντημένες · '+12+' διαθέσιμες';
 }
 
@@ -297,6 +299,7 @@ function renderQuestion(){
  const topic=TOPICS[topicIndex],items=topicQuestions(topic.id);
  const offset=questionIndex.get(topic.id)||0,q=items[offset%items.length];
  $('vs-question').textContent=q.question;
+ labButton($('vs-question'),q.id,topic.name+' · Ερώτηση '+(offset%items.length+1));
  const choices=$('vs-choices'),feedback=$('vs-feedback');clear(choices);clear(feedback);
  const existing=answers.get(q.id);
  q.choices.forEach((label,i)=>{

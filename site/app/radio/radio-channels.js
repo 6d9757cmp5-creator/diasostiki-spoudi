@@ -10,7 +10,7 @@
   const panel = $("radioPanel");
   const launch = $("radioLaunch");
   const badge = $("radioBadge");
-  const frame = $("voxalFrame");
+  let frame = $("voxalFrame");
   const VOXAL = "https://web.voxal.app";
   const apiBase = typeof window.EKAB_RADIO_CONFIG?.apiBase === "string"
     ? window.EKAB_RADIO_CONFIG.apiBase.replace(/\/$/, "") : "";
@@ -52,7 +52,7 @@
   };
   const participantId = randomId();
   const aliases = ["Άρης", "Μαρία", "Νίκη", "Ίριδα", "Λέων", "Ελένη", "Αλέξης", "Σοφία", "Μάριος", "Δανάη", "Πέτρος", "Αθηνά"];
-  const seed = parseInt(participantId.replace(/[^a-f0-9]/gi, "").slice(0, 7), 16) || Math.floor(Math.random() * 1000000);
+  const seed = Number.parseInt(participantId.replace(/[^a-f0-9]/gi, "").slice(0, 7), 16) || 0;
   const pseudonym = aliases[seed % aliases.length] + " · " + String(100 + seed % 900);
   $("channelChatName").value = pseudonym;
   $("channelSelfName").textContent = "Εσύ: " + pseudonym;
@@ -214,6 +214,15 @@
     if (channel === selected) $("channelCurrentCount").textContent = audioPaused ? "Εκτός σύνδεσης" :
       value === null ? "Πληρότητα άγνωστη" : value + " μέσα";
   };
+  // Navigating a mounted iframe adds a history entry to the parent page.
+  // Mount a fresh frame so Back only has to dismiss the radio once.
+  const replaceVoiceFrame = (src) => {
+    const next = frame.cloneNode(false);
+    if (src) next.src = src;
+    else next.removeAttribute("src");
+    frame.replaceWith(next);
+    frame = next;
+  };
   const ensureFrame = () => {
     if (frame.getAttribute("src") && frame.getAttribute("src") !== "about:blank") return;
     const url = new URL(VOXAL);
@@ -223,7 +232,7 @@
     url.searchParams.set("parentOrigin", location.origin);
     // Voxal accepts ?name= during bootstrap; voice and our chat share one alias.
     url.searchParams.set("name", pseudonym);
-    frame.src = url.toString();
+    replaceVoiceFrame(url.toString());
     status("Φόρτωση της σύνδεσης ήχου…");
   };
   const send = (message) => {
@@ -288,17 +297,17 @@
   };
   const startPolling = (channel, code) => {
     stopPolling();
-    heartbeat(channel, code);
-    refreshChat(channel);
+    void heartbeat(channel, code);
+    void refreshChat(channel);
     refreshInterval = setInterval(() => {
       if (document.hidden || joined !== channel) return;
-      refreshChat(channel);
+      void refreshChat(channel);
       api(channel, "state").then((state) => {
         if (joined === channel) refreshCount(channel, Math.max(state.participants, actualPeers || 0));
       }).catch(() => {});
     }, 6000);
     heartbeatInterval = setInterval(() => {
-      if (joined === channel) heartbeat(channel, code);
+      if (joined === channel) void heartbeat(channel, code);
     }, 50000);
   };
   const leaveRoom = (switchTo = null) => {
@@ -328,7 +337,7 @@
       switching = switchTo;
       send({ type: "leave" });
     } else if (switchTo) {
-      connect(switchTo);
+      void connect(switchTo);
     }
   };
   // Voxal's iframe bridge has no receiver-mute command. Unloading its frame
@@ -340,7 +349,7 @@
     switching = null;
     frameReady = false;
     pending = null;
-    frame.src = "about:blank";
+    if (frame.hasAttribute("src")) replaceVoiceFrame(null);
     $("channelVoiceSetup").open = false;
   };
   const select = (channel) => {
@@ -377,9 +386,9 @@
       if (target) setTimeout(() => {
         if (switching !== target || selected !== target) return;
         switching = null;
-        connect(target);
+        void connect(target);
       }, 1200);
-    } else if (channel !== "private" && !audioPaused) connect(channel);
+    } else if (channel !== "private" && !audioPaused) void connect(channel);
   };
   const connect = async (channel, override = null) => {
     if (!pick(channel) || audioPaused || (channel === "private" && !privateApproved)) return;
@@ -471,7 +480,7 @@
     } else {
       audioPaused = false;
       status("Επανασύνδεση ήχου…");
-      if (selected) connect(selected);
+      if (selected) void connect(selected);
     }
     updatePauseButton();
   });
@@ -502,7 +511,7 @@
       $("channelPrivateStatus").textContent = "";
       select("private");
       status("Η έγκριση ολοκληρώθηκε. Σύνδεση στο ιδιωτικό δωμάτιο…");
-      connect("private");
+      void connect("private");
     } catch (error) {
       $("channelPrivateStatus").textContent = error.message;
       if (error.status === 503) $("channelPrivateStatus").textContent =
@@ -523,7 +532,7 @@
     try {
       await navigator.clipboard.writeText(url.toString());
       status(joined === "private" ? "Αντιγράφηκε πρόσκληση που απαιτεί κωδικό." : "Αντιγράφηκε η πρόσκληση του δωματίου.");
-    } catch { status("Δεν επιτράπηκε η αντιγραφή από τον browser."); }
+    } catch { status("Η αντιγραφή δεν επιτράπηκε."); }
   });
   $("channelChatForm").addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -534,14 +543,14 @@
       await post(joined, "messages", { participantId, name: pseudonym, text });
       $("channelChatText").value = "";
       chatStatus("");
-      refreshChat(joined);
+      void refreshChat(joined);
     } catch (error) { chatStatus(error.message); }
     finally { $("channelChatSend").disabled = false; }
   });
 
   window.addEventListener("message", async (event) => {
     if (event.origin !== VOXAL || event.source !== frame.contentWindow || event.data?.source !== "voxal") return;
-    if (audioPaused || frame.getAttribute("src") === "about:blank") return;
+    if (audioPaused || !frame.hasAttribute("src") || frame.getAttribute("src") === "about:blank") return;
     const data = event.data;
     switch (data.type) {
       case "ready":
@@ -587,7 +596,7 @@
       case "host-changed":
         if (joined && validRoom(data.roomCode)) {
           roomCode = data.roomCode;
-          register(joined, roomCode, "migrate");
+          void register(joined, roomCode, "migrate");
           startPolling(joined, roomCode);
           status("Η φιλοξενία του δωματίου μεταφέρθηκε αυτόματα.");
         }
@@ -601,8 +610,8 @@
         if (switching) {
           const target = switching;
           switching = null;
-          if (typeof target === "string") connect(target);
-          else connect(target.channel, target.room);
+          if (typeof target === "string") void connect(target);
+          else void connect(target.channel, target.room);
         } else if (joining) {
           clearJoinTimer();
           joining = null;
@@ -640,10 +649,10 @@
   if (deepChannel) {
     show();
     select(deepChannel);
-    if (deepChannel !== "private") connect(deepChannel, deepRoom);
+    if (deepChannel !== "private") void connect(deepChannel, deepRoom);
   } else if (pick(remembered()) && remembered() !== "private") {
     const channel = remembered();
     select(channel);
-    connect(channel);
+    void connect(channel);
   }
 })();

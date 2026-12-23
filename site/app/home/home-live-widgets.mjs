@@ -128,7 +128,7 @@ function initLocation() {
       : 'Το πρώτο στίγμα άργησε· συνεχίζω την αναζήτηση GPS.';
     signalTimer = setTimeout(() => {
       if (locationActive && attempt === locationAttempt && !latest) {
-        status.textContent = 'Δεν ήρθε στίγμα. Έλεγξε ότι η Τοποθεσία και η ακριβής θέση είναι ενεργές στο κινητό και στον browser. Αν είσαι σε ενσωματωμένο browser εφαρμογής, άνοιξε τη σελίδα σε Safari ή Chrome.';
+        status.textContent = 'Δεν βρέθηκε η θέση σου. Έλεγξε αν επιτρέπεται η ακριβής τοποθεσία στο κινητό και στη σελίδα. Αν άνοιξες τον σύνδεσμο μέσα από άλλη εφαρμογή, δοκίμασε το Safari ή το Chrome.';
       }
     }, 20_000);
     try {
@@ -139,7 +139,7 @@ function initLocation() {
           clearTimeout(permissionTimer);
           permissionTimer = null;
           if (reason.code === 1) {
-            stopLocation('Δεν δόθηκε άδεια. Επίτρεψε την Τοποθεσία για αυτόν τον ιστότοπο στις ρυθμίσεις του browser.');
+            stopLocation('Δεν δόθηκε άδεια. Επίτρεψε την Τοποθεσία για αυτόν τον ιστότοπο στις ρυθμίσεις του προγράμματος περιήγησης.');
           } else if (reason.code === 2 || reason.code === 3) {
             if (!latest) status.textContent = 'Ακόμη δεν υπάρχει στίγμα. Έλεγξε την Τοποθεσία και την ακριβή θέση στις ρυθμίσεις κινητού. Αν είσαι μέσα σε εφαρμογή, άνοιξε τη σελίδα σε Safari ή Chrome.';
             else status.textContent = 'Κρατώ το τελευταίο στίγμα και συνεχίζω για ακριβέστερο GPS.';
@@ -150,29 +150,29 @@ function initLocation() {
         { enableHighAccuracy: true, maximumAge: 10_000, timeout: 30_000 }
       );
     } catch {
-      stopLocation('Δεν ξεκίνησε η λήψη GPS. Έλεγξε την άδεια τοποθεσίας του browser.');
+      stopLocation('Δεν ξεκίνησε η λήψη GPS. Έλεγξε την άδεια τοποθεσίας του προγράμματος περιήγησης.');
     }
   }
 
   startButton.addEventListener('click', () => {
     if (!window.isSecureContext || !navigator.geolocation) {
-      status.textContent = 'Ο browser δεν υποστηρίζει ασφαλή εντοπισμό. Άνοιξε τη σελίδα μέσω HTTPS.';
+      status.textContent = 'Ο εντοπισμός χρειάζεται ασφαλή σύνδεση. Άνοιξε τη σελίδα από τον επίσημο σύνδεσμο της εφαρμογής.';
       return;
     }
     if (locationActive) return;
     latest = null;
     locationActive = true;
     const attempt = ++locationAttempt;
-    coords.textContent = 'Ζητώ άδεια browser· μετά θα εμφανιστούν εδώ οι συντεταγμένες.';
+    coords.textContent = 'Αν επιτρέψεις την πρόσβαση στην τοποθεσία, εδώ θα δεις τις συντεταγμένες σου.';
     copyButton.hidden = true;
     shareButton.hidden = true;
     mapLink.hidden = true;
     startButton.hidden = true;
     stopButton.hidden = false;
-    status.textContent = 'Ζητώ άδεια τοποθεσίας από τον browser…';
+    status.textContent = 'Αναμονή για άδεια τοποθεσίας…';
     permissionTimer = setTimeout(() => {
       if (locationActive && attempt === locationAttempt && !latest) {
-        status.textContent = 'Αν εμφανίστηκε αίτημα τοποθεσίας, πάτησε «Να επιτρέπεται». Αν όχι, επίτρεψε την Τοποθεσία στις ρυθμίσεις του browser. Αν είσαι μέσα σε εφαρμογή, άνοιξε τη σελίδα σε Safari ή Chrome.';
+        status.textContent = 'Αν εμφανίστηκε αίτημα τοποθεσίας, πάτησε «Να επιτρέπεται». Αν όχι, επίτρεψε την Τοποθεσία στις ρυθμίσεις του προγράμματος περιήγησης. Αν είσαι μέσα σε εφαρμογή, άνοιξε τη σελίδα σε Safari ή Chrome.';
       }
     }, 10_000);
     try {
@@ -184,7 +184,7 @@ function initLocation() {
         reason => {
           if (!locationActive || attempt !== locationAttempt) return;
           if (reason.code === 1) {
-            stopLocation('Δεν δόθηκε άδεια. Επίτρεψε την Τοποθεσία για αυτόν τον ιστότοπο στις ρυθμίσεις του browser και πάτησε ξανά.');
+            stopLocation('Δεν δόθηκε άδεια. Επίτρεψε την Τοποθεσία για αυτόν τον ιστότοπο στις ρυθμίσεις του προγράμματος περιήγησης και πάτησε ξανά.');
           } else {
             status.textContent = 'Το αρχικό στίγμα άργησε· συνεχίζω με ακριβή αναζήτηση GPS.';
             startHighAccuracyWatch(attempt);
@@ -193,7 +193,7 @@ function initLocation() {
         { enableHighAccuracy: false, maximumAge: 30_000, timeout: 15_000 }
       );
     } catch {
-      stopLocation('Δεν ξεκίνησε η λήψη τοποθεσίας. Έλεγξε την άδεια του browser.');
+      stopLocation('Δεν ξεκίνησε η λήψη τοποθεσίας. Έλεγξε την άδεια του προγράμματος περιήγησης.');
     }
   });
 

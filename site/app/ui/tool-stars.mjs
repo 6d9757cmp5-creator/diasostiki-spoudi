@@ -3,8 +3,23 @@
  * The choice is stored on the device only (`ekab.tools.starred.v1`, a list of tool addresses).
  */
 export const STAR_KEY = 'ekab.tools.starred.v1';
-export const readStars = () => { try { const v = JSON.parse(localStorage.getItem(STAR_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
-const writeStars = (list) => { try { localStorage.setItem(STAR_KEY, JSON.stringify(list)); } catch { /* optional */ } dispatchEvent(new Event('ekab:tools-starred')); };
+function storedTools() {
+  const keys = JSON.parse(localStorage.getItem(STAR_KEY) ?? '[]');
+  if (!Array.isArray(keys) || keys.some(k => typeof k !== 'string')) throw new TypeError('Invalid tools list');
+  return keys;
+}
+export function readStars() {
+  try { return storedTools(); } catch { return []; }
+}
+function toggleTool(key) {
+  try {
+    const list = storedTools();
+    const next = list.includes(key) ? list.filter(x => x !== key) : [...list, key];
+    localStorage.setItem(STAR_KEY, JSON.stringify(next));
+  } catch { return false; }
+  dispatchEvent(new Event('ekab:tools-starred'));
+  return true;
+}
 
 // Match only a tool already offered by this page. Stored text is never used as a URL.
 function toolStart(root) {
@@ -55,12 +70,22 @@ function toolStart(root) {
 
 export function starTools(root = document) {
   toolStart(root);
+  const status = document.createElement('p');
+  status.setAttribute('role', 'alert');
+  const paints = [];
   const css = document.createElement('link');
   css.rel = 'stylesheet'; css.href = new URL('../../styles/tools-list.css?v=4', import.meta.url).href;
   document.head.append(css);
   for (const a of root.querySelectorAll('.b-toolpage .b-glist>a')) {
     const key = a.getAttribute('href');
     const name = a.querySelector('b')?.textContent.trim() || key;
+    if (a.getAttribute('role') === 'button') {
+      a.addEventListener('keydown', event => {
+        if (event.key !== ' ') return;
+        event.preventDefault();
+        if (!event.repeat) a.click();
+      });
+    }
     const star = document.createElement('button');
     star.type = 'button'; star.className = 'b-tool-star';
     const paint = () => {
@@ -70,11 +95,19 @@ export function starTools(root = document) {
       star.setAttribute('aria-label', (on ? 'Αφαίρεση από την Αρχική: ' : 'Εμφάνιση στην Αρχική: ') + name);
     };
     star.addEventListener('click', () => {
-      const list = readStars();
-      writeStars(list.includes(key) ? list.filter((x) => x !== key) : [...list, key]);
+      const ok = toggleTool(key);
+      status.textContent = ok ? '' : 'Δεν αποθηκεύτηκε η αλλαγή για το εργαλείο «' + name + '».';
+      if (ok) status.remove();
+      else star.closest('section')?.prepend(status);
       paint();
     });
     a.after(star);
+    paints.push(paint);
     paint();
   }
+  const repaint = () => paints.forEach(paint => paint());
+  addEventListener('storage', event => {
+    if (!event.key || event.key === STAR_KEY) repaint();
+  });
+  addEventListener('pageshow', repaint);
 }

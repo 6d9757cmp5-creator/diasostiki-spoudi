@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readChapterIds, pickFive, record, reviewQuestion, optionFeedback } from './pentalepto.mjs';
+import { validRound, readChapterIds, pickFive, record, reviewQuestion, optionFeedback } from './pentalepto.mjs';
 
 import { existsSync, readFileSync } from 'node:fs';
 import { buildOptions } from './placement.mjs';
@@ -89,4 +89,26 @@ test('each alternate prompt has feedback bound to all four actual choices in any
       }
     }
   }
+});
+
+test('another round excludes the previous prompts and never brings a fresh mistake forward',()=>{
+ const ids=new Set(bank.map(q=>q.id));
+ const history=record({},bank[7].id,false,1000);
+ const exclude=new Set(pickFive(bank,ids,history,{now:2000}).map(q=>q.id));
+ assert.deepEqual(pickFive(bank,ids,history,{now:2000,exclude}),bank.slice(5,7));
+ assert.deepEqual(pickFive(bank.slice(0,5),ids,history,{exclude}),[]);
+});
+test('due mistakes outrank even a decades-old success',()=>{
+ const ids=new Set(bank.map(q=>q.id));
+ const history=record(record({},bank[0].id,true,1),bank[1].id,false,2);
+ assert.deepEqual(pickFive(bank,ids,history,{now:3e12,count:2}),bank.slice(1,3));
+});
+test('resume only a recent, coherent round including the current answer',()=>{
+ const s={at:100,ids:['a','b'],seed:'1',index:0,right:0};
+ assert.ok(validRound(s,100));
+ assert.ok(validRound({...s,right:1,answer:{choice:2}},101));
+ assert.ok(validRound({...s,answer:{revealed:true}},101));
+ for(const patch of [{at:undefined},{at:102},{ids:['a','a']},{ids:[]},{right:1},{index:0.5},{index:2},{answer:{choice:-1}},{retries:[true]}])
+  assert.equal(validRound({...s,...patch},101),false);
+ assert.equal(validRound(s,100+12*36e5+1),false);
 });

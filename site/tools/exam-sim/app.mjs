@@ -1,4 +1,4 @@
-import { storeAttempt, saveProgress } from './history.mjs?v=2';
+import { storeAttempt, saveProgress } from './history.mjs?v=3';
 /* Exam simulation page (exam-sim.html?type=eoppep|saek). Real exam format: all topics at once,
    move freely between them, change answers until «Παράδοση» or until time runs out.
    Answers, grade and AI feedback appear only at the end. Answers are kept on this device. */
@@ -38,9 +38,10 @@ function setup(){
  $('#simResume')?.addEventListener('click',exam);
  $('#simStart').onclick=async()=>{
   if(state&&!state.done&&!confirm('Να ξεκινήσει νέα εξέταση; Η τρέχουσα θα χαθεί.'))return;
+  const selected=semester;
   const b=await bank();
-  const topics=type==='eoppep'?drawEoppep(b):drawSaek(b,semester);
-  state={type,startedAt:Date.now(),topics,answers:topics.map(()=>''),at:0,done:false};save(state);exam();
+  const topics=type==='eoppep'?drawEoppep(b):drawSaek(b,selected);
+  state={type,semester:type==='saek'?(selected||'all'):undefined,startedAt:Date.now(),topics,answers:topics.map(()=>''),at:0,done:false};save(state);exam();
  };
 }
 function reportButton(question,index){
@@ -126,7 +127,7 @@ function result(){
  const tooShort=s.answers.some(a=>a.trim().length>0&&a.trim().length<3);
  const complete=!tooShort&&answered>0&&graded===answered,g=grade(verdicts,s.topics.length);
  const shouldReport=!s.saved;
- if(complete&&!s.saved){s.saved=storeAttempt({type:s.type,date:s.endedAt,grade:g.grade});save(s);}
+ if(complete&&!s.saved){s.saved=storeAttempt({type:s.type,semester:s.semester,date:s.endedAt,grade:g.grade});save(s);}
  if(complete&&s.saved&&!s.reported&&shouldReport){s.reported=true;save(s);
   (window.__ekabLearnQ||=[]).push({e:'exam_finish',p:{exam_type:s.type,grade:g.grade,passed:g.passed?1:0}});
   s.topics.forEach((t,i)=>(window.__ekabLearnQ||=[]).push({e:'question_result',p:{q_id:String(t.id),verdict:(s.answers[i]||'').trim()?verdicts[i]:'unanswered',source:'exam_sim'}}))}
@@ -155,7 +156,7 @@ function result(){
  });
 }
 // The practical exam has its own flow (practical.mjs).
-if(new URLSearchParams(location.search).get('type')==='practical')void import('./practical.mjs?v=7').then(m=>m.start());
+if(new URLSearchParams(location.search).get('type')==='practical')void import('./practical.mjs?v=9').then(m=>m.start());
 else{
  document.querySelector('#simTitle').textContent='Προσομοίωση εξέτασης '+F.label;
  document.title='Προσομοίωση εξέτασης '+F.label+' — Διασωστική Σπουδή';

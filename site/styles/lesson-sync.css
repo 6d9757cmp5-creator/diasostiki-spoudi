@@ -10,9 +10,9 @@ html[data-page-family][data-text="xl"] body main.reader-main .reader-fold .reade
  html[data-page-family] body main.reader-main .reader-chapters.ls-wide-in{max-width:none!important}
  html[data-page-family] body main.reader-main .reader-fold[open]>.body.ls-grid{display:grid!important;grid-template-columns:170px minmax(0,580px) minmax(280px,1fr);column-gap:28px;row-gap:0;align-items:start;max-width:none}
  html[data-page-family] body main.reader-main .reader-fold[open]>.body.ls-grid>*{grid-column:2;min-width:0;order:0}
- .ls-grid :is(.reader-paragraph,.lesson-sos,.reader-actions,.ecg-lesson-links,.lab-lesson-links,.b-group,.b-drugs,.chapter-source-note,.lesson-more,.knowledge-check,.atlas-chapter-practice,.atlas-chapter-practice-inner,.saek-anatomy-jump,.reader-fold-extra){grid-column:2!important}
+ .ls-grid :is(.lesson-lab-result,.reader-paragraph,.lesson-sos,.reader-actions,.ecg-lesson-links,.lab-lesson-links,.b-group,.b-drugs,.chapter-source-note,.lesson-more,.knowledge-check,.atlas-chapter-practice,.atlas-chapter-practice-inner,.saek-anatomy-jump,.reader-fold-extra){grid-column:2!important}
  .ls-grid>.ls-bar{grid-column:2/4!important;display:flex;gap:10px;justify-content:flex-end;margin:0 0 14px}
- .ls-grid>.ls-outline{grid-column:1!important;grid-row:2/span 30;position:sticky;top:84px;align-self:start}
+ .ls-grid>.ls-outline{max-height:calc(100dvh - 112px);overflow-y:auto;scrollbar-width:thin;grid-column:1!important;grid-row:2/span 30;position:sticky;top:84px;align-self:start}
  .ls-outline ul{list-style:none;margin:0;padding:0 0 0 14px;border-left:1px solid var(--line)}
  .ls-outline button{display:block;width:100%;text-align:left;min-height:44px;padding:8px 10px;border:0;background:none;color:var(--muted);font:inherit;cursor:pointer;border-radius:8px}
  .ls-outline button[aria-current=true]{color:var(--ink);font-weight:700}
@@ -34,7 +34,7 @@ html[data-page-family][data-text="xl"] body main.reader-main .reader-fold .reade
  .ls-grid.ls-text-only :is(figure.b-lesson-video,aside.saek-study-images){display:none!important}
  .ls-grid.ls-collapsed>.ls-exercise-aside,.ls-grid.ls-text-only>.ls-exercise-aside{display:block!important;grid-column:1!important;grid-row:auto;order:100!important;position:static;max-height:none;overflow:visible}
  .ls-grid.ls-collapsed .ls-exercise-trigger,.ls-grid.ls-text-only .ls-exercise-trigger{display:none!important}
- .ls-grid.ls-collapsed :is(.reader-paragraph,.lesson-sos,.reader-actions,.ecg-lesson-links,.lab-lesson-links,.b-group,.b-drugs,.chapter-source-note,.lesson-more,.knowledge-check,.atlas-chapter-practice,.atlas-chapter-practice-inner,.saek-anatomy-jump),.ls-grid.ls-text-only :is(.reader-paragraph,.lesson-sos,.reader-actions,.ecg-lesson-links,.lab-lesson-links,.b-group,.b-drugs,.chapter-source-note,.lesson-more,.knowledge-check,.atlas-chapter-practice,.atlas-chapter-practice-inner,.saek-anatomy-jump){grid-column:1!important}
+ .ls-grid.ls-collapsed :is(.lesson-lab-result,.reader-paragraph,.lesson-sos,.reader-actions,.ecg-lesson-links,.lab-lesson-links,.b-group,.b-drugs,.chapter-source-note,.lesson-more,.knowledge-check,.atlas-chapter-practice,.atlas-chapter-practice-inner,.saek-anatomy-jump),.ls-grid.ls-text-only :is(.lesson-lab-result,.reader-paragraph,.lesson-sos,.reader-actions,.ecg-lesson-links,.lab-lesson-links,.b-group,.b-drugs,.chapter-source-note,.lesson-more,.knowledge-check,.atlas-chapter-practice,.atlas-chapter-practice-inner,.saek-anatomy-jump){grid-column:1!important}
  .ls-grid.ls-collapsed>*,.ls-grid.ls-text-only>*{grid-column:1!important}
  .ls-grid.ls-collapsed>.ls-bar,.ls-grid.ls-text-only>.ls-bar{grid-column:1!important}
  /* inside a wide lesson the menu shows icons only (66px), so the text gets the room */
@@ -87,7 +87,8 @@ html[data-page-family] main.reader-main .atlas-practice-disclaimer{color:var(--m
 }
 
 /* Reading rhythm only. Keep the chosen text size and the existing lesson controls. */
-html[data-page-family] body main.reader-main .reader-fold .reader-paragraph{line-height:1.68!important;text-wrap:pretty}
+html[data-page-family] body main.reader-main .reader-fold .reader-paragraph{line-height:1.75!important;text-wrap:pretty}
+.reader-fold .lesson-lab-result{order:1;border-inline-start:3px solid var(--accent);padding-inline-start:12px;color:var(--ink)}
 .reader-fold .reader-paragraph>.ls-passage{display:block}
 .reader-fold .reader-paragraph>.ls-passage+.ls-passage{margin-block-start:.8em}
 html[data-page-family] main.reader-main .reader-fold .chapter-heading{line-height:1.26;letter-spacing:-.01em;text-wrap:balance}
@@ -209,3 +210,37 @@ html[data-page-family] :is(.reader-fold,.ls-exercise-dialog) mark.ls-phrase {
   color: #242115 !important;
 }
 button.exam-note { min-height: 44px; margin-block: 4px; }
+
+/* All diagrams keep their accessible title and description in the enlarged view. */
+.reader-fold .ls-concept:has(.ls-zoom)>svg{cursor:zoom-in}
+.reader-fold .ls-concept figcaption:has(.ls-zoom){position:relative;padding-inline-end:46px;min-height:44px}
+html body main figure.ls-concept button.ls-zoom{
+ position:absolute;right:0;top:0;width:44px;height:44px;min-width:44px;padding:0;
+ background:transparent!important;color:var(--link)!important;border:0;cursor:zoom-in;
+ display:grid;place-items:center
+}
+.ls-zoom::before{content:"";width:14px;height:14px;border:2px solid currentColor;border-radius:50%;transform:translate(-2px,-2px)}
+.ls-zoom::after{content:"";position:absolute;width:9px;height:2px;background:currentColor;transform:translate(7px,7px) rotate(45deg)}
+html:has(dialog.ls-diagram-view[open]){overflow:hidden;overscroll-behavior:none}
+html body dialog.ls-diagram-view[open]{
+ width:min(960px,100%);height:min(830px,100vh);height:min(830px,100dvh);max-width:100%;max-height:100%;
+ padding:10px;box-sizing:border-box;border:0;border-radius:16px;margin:auto;background:var(--raise);color:var(--ink);
+ display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;overflow:hidden
+}
+.ls-diagram-view::backdrop{background:rgb(0 0 0/.66)}
+.ls-diagram-controls{display:flex;align-items:center;gap:6px}
+.ls-diagram-controls output{font-variant-numeric:tabular-nums;min-width:48px;text-align:center}
+html body .ls-diagram-controls button{font:600 22px/1 system-ui;min-width:44px;min-height:44px;border:0;background:var(--accent-soft);color:var(--link);border-radius:12px;cursor:pointer}
+html body .ls-diagram-controls button:last-child{margin-inline-start:auto;padding:0 12px;font-size:15px}
+.ls-diagram-controls button:disabled{opacity:.5;cursor:default}
+.ls-diagram-pane{min-width:0;overflow:auto;overscroll-behavior:contain;display:flex;border-radius:10px}
+.ls-diagram-pane svg{color:#15283c;background:#fff;border-radius:10px;display:block;flex:none;width:var(--diagram-size,100%);max-width:none;max-height:none;height:auto;margin:auto}
+.ls-diagram-caption{margin:0 auto;max-width:64ch;max-height:18vh;overflow:auto;text-align:center;font-size:15px;line-height:1.45}
+@media print{html body main figure.ls-concept button.ls-zoom{display:none!important}}
+
+@media(min-width:1200px){
+ .ls-grid :is(.reader-paragraph,.ls-concept,.ls-acs-case,.lesson-more h3,.ls-exercise-trigger,.atlas-chapter-practice>summary,.atlas-chapter-practice h3){scroll-margin-top:96px}
+ .ls-grid>.ls-outline button{overflow-wrap:anywhere}
+}
+
+html[data-page-family]:not([data-text]) body main.reader-main .reader-fold .reader-paragraph{font-size:17px!important}

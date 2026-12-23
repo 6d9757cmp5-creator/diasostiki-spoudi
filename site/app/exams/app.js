@@ -171,10 +171,32 @@ function sourceModal(q){
 }
 function showHome(){if(pool[index]&&$('#draft'))st(pool[index]).draft=$('#draft').value;save();if(new URLSearchParams(location.search).get('section')==='practice'||new URLSearchParams(location.search).get('mode')==='exam'){showExam();return;}$('#homeView').classList.remove('hidden');$('#examView').classList.add('hidden');updateMetrics();window.scrollTo({top:0,behavior:'smooth'})}
 function showExam(){offerSession();lockedThisRun.clear();gradedFeedback.clear();$('#homeView').classList.add('hidden');$('#examView').classList.remove('hidden');$('#setup').classList.remove('hidden');$('#study').classList.add('hidden');updateMatches();window.scrollTo({top:0,behavior:'smooth'})}
+function offerTopicChange(container){
+ if(new URLSearchParams(location.search).get('quick')!=='1')return;
+ const button=$('#quickTopic')||document.createElement('button');
+ button.id='quickTopic';button.type='button';button.className='btn secondary';
+ button.textContent='Αλλαγή θέματος';
+ button.onclick=()=>{
+  if(gradingPending)return;
+  offerSession();
+  $('#study').classList.add('hidden');
+  $('#setup').classList.remove('hidden');
+  $('#topic').focus({preventScroll:true});
+  $('#setup').scrollIntoView({block:'start'});
+ };
+ container.prepend(button);
+}
 function present(){
  if(!pool.length){$('#study').classList.add('hidden');$('#setup').classList.remove('hidden');return}
  const q=pool[index];
- if(q.supplementary){window.EkabAdditionalQuestion(q,index+1,pool.length,advance);return;}
+ if(q.supplementary){
+  rememberSession();
+  window.EkabAdditionalQuestion(q,index+1,pool.length,advance);
+  offerTopicChange($('#supplementaryPanel'));
+  $('#study').scrollIntoView({block:'start'});
+  return;
+ }
+ offerTopicChange($('#study'));
  delete $('#study').dataset.supplementary;const extraPanel=$('#supplementaryPanel');if(extraPanel)extraPanel.hidden=true;
  const s=st(q);s.seen=(s.seen||0)+1;save();updateMetrics();shownAnswer=false;
  $('#eoppepAIResult').hidden=true;$('#eoppepGradeAI').disabled=false;$('#eoppepGradeAI').hidden=false;$('#showAnswer').hidden=false;$('#showAnswer').disabled=false;$('#eoppepGradeAI').textContent='Υποβολή αξιολόγησης';
@@ -444,7 +466,7 @@ if(allQuestionsPanel&&allQuestionsToggle){
  syncCatalogLayout();
 }
 $('#openExam').onclick=showExam;$('#goHome').onclick=showHome;
-$('#begin').onclick=()=>{pool=makePool();if(!pool.length)return updateMatches();index=0;$('#setup').classList.add('hidden');$('#study').classList.remove('hidden');present()};
+$('#begin').onclick=()=>{clearEstimate();pool=makePool();if(!pool.length)return updateMatches();index=0;$('#setup').classList.add('hidden');$('#study').classList.remove('hidden');present()};
 $('#end').onclick=()=>{try{localStorage.removeItem(SESSION_KEY)}catch{/* optional */}$('#resumeTheory')?.remove();$('#study').classList.add('hidden');$('#setup').classList.remove('hidden');updateMatches()};
 $('#resetFilters').onclick=()=>{$('#group').value='all';$('#statusFilter').value='all';$('#topic').value='all';$('#order').value='smart';$('#search').value='';updateMatches()};
 for(const el of ['#group','#topic','#order','#statusFilter','#search'])$(el).addEventListener('input',updateMatches);
@@ -518,6 +540,11 @@ async function init(){state=saved();try{const response=await fetch(BANK_URL);if(
   const group=['A','B'].includes(route.get('group'))?route.get('group'):'all';
   if(route.get('mode')==='exam'){
    showExam();$('#group').value=group;updateMatches();
+   if(route.get('section')==='practice'&&route.get('quick')==='1'){
+    const active=savedSession();
+    if(active)resumeSession(active);
+    else $('#begin').click();
+   }
   }else if(route.get('view')==='catalog'){
    $('#catalogGroupFilter').value=group;
    const button=$('#allQuestionsToggle');
@@ -526,7 +553,7 @@ async function init(){state=saved();try{const response=await fetch(BANK_URL);if(
   }
  }
 }
-void init(); // Service worker registration is managed by updates.js on every page.
+const bankReady=init(); // Service worker registration is managed by updates.js on every page.
 
 // Cloud changes refresh the existing in-memory study state without restarting a question.
 window.addEventListener('ekab:cloud-applied',()=>{state=saved();updateMetrics();if(catalogSelectedId){const q=bank.find(item=>item.id===catalogSelectedId);if(q)renderCatalogReader(q)}if(pool[index])$('#draft').value=state[pool[index].id]?.draft||'';});
@@ -541,6 +568,11 @@ window.addEventListener('ekab:cloud-applied',()=>{state=saved();updateMetrics();
   const upd=()=>{p.textContent=H[id][s.value]||(id==='topic'?'Μόνο ερωτήσεις αυτής της θεματικής.':'')};s.addEventListener('change',()=>{upd();if(typeof updateMatches==='function')updateMatches()});upd()}
 })();
 
+function clearEstimate(){
+ $('#eoppepMockResult')?.remove();
+ const note=$('#eoppepFinishNote');
+ if(note)note.textContent='';
+}
 // Practice test (section=practice): written answers are graded together at the end ("Ολοκλήρωση και αξιολόγηση"),
 // one request for the whole run; if every free AI is busy or the student is not signed in, they wait in the
 // device queue and are graded automatically later. The per-question AI button is not shown in this mode.
@@ -549,42 +581,176 @@ window.addEventListener('ekab:cloud-applied',()=>{state=saved();updateMetrics();
  const finish=$('#eoppepFinish'),note=$('#eoppepFinishNote'),ai=window.EkabAIGrade;
  if(!finish)return;finish.hidden=false;const single=$('#eoppepGradeAI');if(single)single.hidden=true;
  const style=document.createElement('style');style.textContent='#eoppepGradeAI{display:none!important}';document.head.append(style);
- const apply=(id,verdict)=>{const q=bank.find(x=>x.id===id);if(!q)return;const s=st(q);scheduler.record(s,verdict==='correct'?'correct':verdict==='partial'?'assisted':'incorrect');lockedThisRun.add(id)};
- const pending=()=>bank.filter(q=>!q.supplementary&&q.answerStatus==='reviewed_educational'&&!lockedThisRun.has(q.id)&&typeof st(q).draft==='string'&&st(q).draft.trim().length>=3&&pool.includes(q));
- async function grade(items){
-  const out=[];for(let i=0;i<items.length;i+=12)out.push(...await ai.evaluateBatch(items.slice(i,i+12)));return out;
- }
- finish.onclick=async()=>{
-  if(!ai?.evaluateBatch||gradingPending)return;
-  const todo=pending();
-  if(!todo.length){note.textContent='Δεν υπάρχουν γραπτές απαντήσεις για αξιολόγηση σε αυτή την εξάσκηση.';return}
-  const items=todo.map(q=>({section:'eoppep',questionId:q.id,answer:st(q).draft.trim()}));
-  gradingPending=true;finish.disabled=true;finish.textContent='Αξιολόγηση '+items.length+' απαντήσεων…';
-  try{
-   const results=await grade(items);let ok=0,correct=0;const busy=[];
-   results.forEach((r,i)=>{if(r&&r.ok&&['correct','partial','incorrect'].includes(r.verdict)){apply(items[i].questionId,r.verdict);gradedFeedback.set(items[i].questionId,r);ok++;if(r.verdict==='correct')correct++}else if(r&&r.code==='all_ai_limits')busy.push(items[i])});
-   save();updateMetrics();
-   const scoredTotal=bank.filter(q=>!q.supplementary&&q.answerStatus==='reviewed_educational'&&pool.includes(q)).length;let cc=0,pp=0;gradedFeedback.forEach((r,id)=>{if(pool.some(q=>q.id===id)){if(r.verdict==='correct')cc++;else if(r.verdict==='partial')pp++}});
-   import('./encouragement.mjs').then(m=>{const r=m.eoppepMock(cc,pp,scoredTotal);let box=document.getElementById('eoppepMockResult');if(!box){box=document.createElement('p');box.id='eoppepMockResult';box.className='b-opt-help';note.after(box)}box.textContent=r.text}).catch(()=>{});
-   if(busy.length)ai.queue.add({id:'eoppep-'+Date.now(),section:'eoppep',items:busy});
-   note.textContent='Αξιολογήθηκαν '+ok+' απαντήσεις · σωστές '+correct+'.'+(busy.length?' Οι '+busy.length+' περιμένουν: θα αξιολογηθούν αυτόματα μόλις ελευθερωθεί η υπηρεσία.':'')+' Η αξιολόγηση κάθε ερώτησης φαίνεται όταν την ξανανοίξεις.';
-  }catch(err){
-   ai.queue.add({id:'eoppep-'+Date.now(),section:'eoppep',items});
-   note.textContent=(err.message==='login'?'Συνδέσου στον λογαριασμό σου: ':'')+'Οι '+items.length+' απαντήσεις περιμένουν και θα αξιολογηθούν αυτόματα αργότερα.';
-  }finally{gradingPending=false;finish.disabled=false;finish.textContent='Ολοκλήρωση και αξιολόγηση'}
- };
- async function drain(){
-  if(!ai?.queue)return;
-  for(const job of ai.queue.all().filter(j=>j.section==='eoppep')){
-   try{const results=await ai.evaluateBatch(job.items);let all=true;
-    results.forEach((r,i)=>{if(r&&r.ok&&['correct','partial','incorrect'].includes(r.verdict))apply(job.items[i].questionId,r.verdict);else all=false});
-    save();updateMetrics();if(all)ai.queue.remove(job.id);
-   }catch{break}
+ const eligible=q=>!q.supplementary&&q.answerStatus==='reviewed_educational';
+ const matches=item=>typeof state[item.questionId]?.draft==='string'&&state[item.questionId].draft.trim()===item.answer;
+ const queued=()=>ai.queue.all().filter(j=>j.section==='eoppep');
+ function apply(item,result){
+  const q=bank.find(x=>x.id===item.questionId);
+  if(!q||!eligible(q)||!matches(item)||lockedThisRun.has(q.id))return;
+  const verdict=result.verdict;
+  if(verdict!=='uncertain')scheduler.record(st(q),verdict==='correct'?'correct':verdict==='partial'?'assisted':'incorrect');
+  lockedThisRun.add(q.id);
+  gradedFeedback.set(q.id,result);
+  if(pool[index]===q){
+   showAnswer();lockExamAnswer();
+   ai.render($('#eoppepAIResult'),result);
   }
  }
- // results graded from another page (bell) are applied here
- try{const done=JSON.parse(localStorage.getItem('ekab.ai.done.v1')||'{}')||{};let ch=false;
-  for(const [id,job] of Object.entries(done)){if(job.section!=='eoppep')continue;job.results.forEach((r,i)=>{if(r?.ok){apply(job.items[i].questionId,r.verdict);gradedFeedback.set(job.items[i].questionId,r)}});delete done[id];ch=true}
-  if(ch){localStorage.setItem('ekab.ai.done.v1',JSON.stringify(done));save();updateMetrics()}}catch{}
- setTimeout(drain,2500);addEventListener('online',drain);
+ function waitingIds(){
+  return new Set(queued().flatMap(job=>job.items.filter(matches).map(item=>item.questionId)));
+ }
+ function pending(){
+  const waiting=waitingIds();
+  return pool.filter(q=>eligible(q)&&!lockedThisRun.has(q.id)&&!waiting.has(q.id)&&st(q).draft?.trim().length>=3);
+ }
+ async function summary(){
+  const active=pool;
+  const {eoppepMock}=await import('./encouragement.mjs');
+  if(active!==pool||$('#study').classList.contains('hidden'))return;
+  clearEstimate();
+  const questions=pool.filter(eligible);
+  const waiting=waitingIds();
+  const results=questions.map(q=>gradedFeedback.get(q.id)?.verdict);
+  const count=v=>results.filter(x=>x===v).length;
+  const correct=count('correct'),partial=count('partial'),answered=correct+partial+count('incorrect');
+  const left=questions.filter(q=>waiting.has(q.id)).length;
+  note.textContent='Αξιολογήθηκαν '+answered+' από '+questions.length+' γραπτές απαντήσεις. Σωστές '+correct+', μερικώς σωστές '+partial+'.';
+  if(left)note.textContent+=' Σε αναμονή '+left+'. Η αξιολόγηση θα συνεχιστεί όταν είναι διαθέσιμη η υπηρεσία και έχεις συνδεθεί.';
+  if(count('uncertain'))note.textContent+=' Χωρίς ασφαλή βαθμό '+count('uncertain')+'.';
+  if(left||count('uncertain')||!answered||pending().length)return;
+  const box=document.createElement('p');
+  box.id='eoppepMockResult';box.className='b-opt-help';
+  box.textContent=eoppepMock(correct,partial,questions.length).text;
+  if(answered<questions.length)box.textContent+=' Οι αναπάντητες ερωτήσεις μετρούν ως μηδέν.';
+  note.after(box);
+ }
+ function commit(batch){
+  batch.items.forEach((item,i)=>apply(item,batch.results[i]));
+  save();updateMetrics();
+ }
+ async function evaluate(job){
+  const {evaluateSaek,splitBatch}=await import('../grading/saek-batch.mjs');
+  return splitBatch(job,await evaluateSaek(ai,job.items));
+ }
+ function retain(job,batch){
+  if(!batch.pending.length){ai.queue.remove(job.id);return true}
+  const jobs=ai.queue.all();
+  if(jobs.length>=20&&!jobs.some(j=>j.id===job.id))return false;
+  ai.queue.add({...job,items:batch.pending});
+  return queued().some(j=>j.id===job.id&&j.items.length===batch.pending.length);
+ }
+ let draining=false;
+ finish.onclick=async()=>{
+  if(gradingPending||draining)return;
+  if(!ai?.evaluateBatch){note.textContent='Δεν φορτώθηκε η υπηρεσία αξιολόγησης. Ανανέωσε τη σελίδα.';return}
+  const todo=pending();
+  if(!todo.length){
+   const waiting=waitingIds();
+   if(pool.some(q=>waiting.has(q.id))){await drain();await summary()}
+   else if(!$('#eoppepMockResult'))note.textContent='Δεν υπάρχουν νέες γραπτές απαντήσεις για αξιολόγηση.';
+   return;
+  }
+  const items=todo.map(q=>({section:'eoppep',questionId:q.id,answer:st(q).draft.trim()}));
+  const job={id:'eoppep-'+Date.now(),section:'eoppep',items};
+  gradingPending=true;finish.disabled=true;finish.textContent='Αξιολόγηση '+items.length+' απαντήσεων…';
+  clearEstimate();
+  try{
+   const batch=await evaluate(job);
+   commit(batch);
+   if(batch.pending.length&&!retain(job,batch)){
+    note.textContent='Η αναμονή δεν αποθηκεύτηκε. Δοκίμασε ξανά πριν φύγεις.';return;
+   }
+   await summary();
+  }catch{note.textContent='Δεν ολοκληρώθηκε η αξιολόγηση. Δοκίμασε ξανά.'}
+  finally{gradingPending=false;finish.disabled=false;finish.textContent='Ολοκλήρωση και αξιολόγηση'}
+ };
+ async function drain(){
+  if(!ai?.queue||draining||gradingPending||document.hidden||navigator.onLine===false)return;
+  draining=true;
+  try{
+   for(const job of queued()){
+    const batch=await evaluate(job);
+    if(!batch.items.length||!queued().some(j=>j.id===job.id))continue;
+    const done=readDone();
+    const previous=done[job.id];
+    done[job.id]={section:'eoppep',items:[...(previous?.items||[]),...batch.items],results:[...(previous?.results||[]),...batch.results]};
+    localStorage.setItem(doneKey,JSON.stringify(done));
+    retain(job,batch);
+    showDone();
+    if(batch.items.some(item=>pool.some(q=>q.id===item.questionId)))await summary();
+   }
+  }catch{/* Retry when connectivity returns. */}
+  finally{draining=false}
+ }
+ const doneKey='ekab.ai.done.v1';
+ const readDone=()=>JSON.parse(localStorage.getItem(doneKey)||'{}');
+ function dismiss(id,job,details){
+  try{
+   const done=readDone();
+   if(JSON.stringify(done[id])!==JSON.stringify(job))return showDone();
+   delete done[id];
+   localStorage.setItem(doneKey,JSON.stringify(done));
+   details.remove();
+  }catch{note.textContent='Δεν αποθηκεύτηκε η αλλαγή.'}
+ }
+ function reviewItem(details,item,result){
+  const q=bank.find(x=>x.id===item.questionId);
+  const title=document.createElement('h3');
+  title.textContent=q?.question||item.questionId;
+  const panel=document.createElement('div');
+  ai.render(panel,{...result,studentAnswer:item.answer});
+  details.append(title,panel);
+ }
+ function applyReady(id,item,result){
+  const q=bank.find(x=>x.id===item.questionId);
+  if(!q||!matches(item)||lockedThisRun.has(q.id))return false;
+  if(st(q).lastBatch===id){
+   lockedThisRun.add(q.id);gradedFeedback.set(q.id,result);
+   if(pool[index]===q){showAnswer();lockExamAnswer();ai.render($('#eoppepAIResult'),result)}
+   return false;
+  }
+  apply(item,result);
+  st(q).lastBatch=id;
+  return true;
+ }
+ function showDone(){
+  let list=$('#eoppepReady');
+  if(!list){
+   list=document.createElement('div');list.id='eoppepReady';
+   $('#setup').before(list);
+  }
+  list.replaceChildren();
+  let changed=false;
+  for(const [id,job] of Object.entries(readDone())){
+   if(job.section!=='eoppep'||!Array.isArray(job.items)||!Array.isArray(job.results))continue;
+   const details=document.createElement('details'),label=document.createElement('summary');
+   label.textContent='Αξιολόγηση ΕΟΠΠΕΠ · '+job.results.length+' απαντήσεις';
+   details.append(label);
+   job.items.forEach((item,i)=>{
+    const result=job.results[i];
+    if(!result?.ok)return;
+    if(applyReady(id,item,result))changed=true;
+    reviewItem(details,item,result);
+   });
+   const button=document.createElement('button');
+   button.type='button';button.className='btn secondary';
+   button.textContent='Το διάβασα · αφαίρεση από τη λίστα';
+   button.onclick=()=>dismiss(id,job,details);
+   details.append(button);list.append(details);
+  }
+  if(changed){save();updateMetrics()}
+ }
+ async function restore(){
+  await bankReady;
+  if(!bank.length||!ai?.queue)return;
+  try{
+   showDone();
+   if(pool.some(q=>gradedFeedback.has(q.id)))await summary();
+  }catch{/* Leave unread results on this device. */}
+  setTimeout(drain,2500);
+  addEventListener('online',drain);
+  addEventListener('storage',event=>{if(event.key===doneKey){state=saved();showDone()}});
+  setInterval(()=>{if(!document.hidden&&queued().length)void drain()},120000);
+ }
+ void restore();
 })();

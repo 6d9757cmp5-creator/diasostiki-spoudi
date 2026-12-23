@@ -58,3 +58,35 @@ test('seminar notices belong to the exact bank item and wait for a later fix',t=
  fixes.set(question,{revision:1,text:'test'});
  assert.equal(nextCorrection(fixes).point,question);
 });
+
+test('a later correction belongs only to the same practical scenario', t => {
+  storage(t);
+  const question = 'eoppep-practical-6';
+  const fixes = new Map();
+  rememberPoint({category:'answer',page:'exam-sim.html',question}, fixes);
+  fixes.set('eoppep-practical-5',{revision:1,text:'Different'});
+  assert.equal(nextCorrection(fixes), undefined);
+  fixes.set(question,{revision:1,text:'Same'});
+  assert.equal(nextCorrection(fixes)?.point,question);
+});
+
+for (const [page,question,other] of [
+  ['cases.html','L-park-01','L-park-06'],
+  ['ui-tools/anatomy-3d/index.html','A-m-01','A-f-04'],
+  ['mentor-handover.html','L-breath-structure','L-fall-structure'],
+  ['farmaka.html','P-combo-anaphylaxis-bronchospasm-2','P-combo-anaphylaxis-bronchospasm-1'],
+  ['global-standard.html','G-L5-02-CALC1','G-L5-03-CALC1']
+]) {
+  test('only the original page and exercise receive the correction for ' + question, t => {
+    const data = storage(t);
+    const payload = {category:'answer',page:'/diasostiki-spoudi/' + page,question};
+    const fixes = new Map();
+    rememberPoint({...payload,page:'index.html'}, fixes);
+    assert.equal(data.size, 0);
+    rememberPoint(payload, fixes);
+    fixes.set(other,{revision:1,text:'Different'});
+    assert.equal(nextCorrection(fixes), undefined);
+    fixes.set(question,{revision:1,text:'Same'});
+    assert.equal(nextCorrection(fixes).point, question);
+  });
+}

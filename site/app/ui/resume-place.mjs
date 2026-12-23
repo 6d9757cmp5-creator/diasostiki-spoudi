@@ -43,7 +43,7 @@ function remember() {
   }
 }
 
-function restore(saved) {
+function restore(saved, returningToParagraph) {
   const controller = new AbortController();
   restoring = true;
   const stop = () => {
@@ -71,7 +71,8 @@ function restore(saved) {
       const anchor = Number.isInteger(saved.index) && lesson.querySelectorAll(blocks)[saved.index];
       if (anchor && anchor.offsetHeight && Number.isFinite(saved.top)) y = scrollY + anchor.getBoundingClientRect().top - saved.top;
     }
-    scrollTo({ top: y, behavior: 'instant' });
+    // A tool return restores the reading passage. Its link may be several screens below it.
+    if (!returningToParagraph) scrollTo({ top: y, behavior: 'instant' });
     restoring = false;
   };
   for (const ms of [300, 900, 2000, 3200]) setTimeout(() => {
@@ -80,13 +81,13 @@ function restore(saved) {
   }, ms);
 }
 
-export function watchPlace() {
+export function watchPlace(returningToParagraph = false) {
   const navType = performance.getEntriesByType?.('navigation')?.[0]?.type;
   const saved = read('sessionStorage')[page] || read('localStorage')[page];
   // The return chip and explicit links are new navigations and own their target.
   const resume = (navType === 'reload' || navType === 'back_forward') &&
     (!location.hash || (saved?.lesson && location.hash === '#' + saved.lesson));
-  if (resume && Number.isFinite(saved?.y) && Date.now() - saved.at < MAX_AGE) restore(saved);
+  if (resume && Number.isFinite(saved?.y) && Date.now() - saved.at < MAX_AGE) restore(saved, returningToParagraph);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') remember(); });
   addEventListener('pagehide', remember);
 }

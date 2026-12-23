@@ -2,6 +2,8 @@
    Genuine anatomical meshes. Adult male: πλήρης άτλας; female: πηγή οργάνων +
    anatomically fitted/transformed male-derived bones and other systems (not native female scans).
    Data CC BY 4.0, code original. No reads/writes to student progress or accounts. */
+import { atlasPoint } from '../../services/report/atlas-points.mjs';
+import { exerciseButton } from '../../services/report/lab-button.mjs?v=3';
 import { anatomicalGreek, anatomyName, eligibleQuizName } from './greek-names.js';
 import {FOCUS_GROUPS,FOCUS_FLAGS,focusMasks,focusMembers,matchesFocusGroup} from './focus-groups.mjs';
 import {orbitFrame,magnify} from './orbit-frame.mjs?v=1';
@@ -244,7 +246,7 @@ function setSystem(system){
  setControls();describeSelected();list();updateScene();
 }
 function setTab(which){if(which==='explore'&&ui.quiz)resetQuiz();ui.tab=which;const isQuiz=which==='quiz';$('explorePanel').hidden=isQuiz;$('quizPanel').hidden=!isQuiz;$('exploreTab').setAttribute('aria-selected',String(!isQuiz));$('quizTab').setAttribute('aria-selected',String(isQuiz));list()}
-function choose(id){const p=partsById.get(id);if(!validPart(p))return;if(ui.quiz&&!ui.answered){answer(id);return}ui.groupFocus=null;ui.selected=id;selectedPartIndex=p._index;describeSelected();list();updateScene();flyTo(p)}
+function choose(id){const p=partsById.get(id);if(!validPart(p))return;if(ui.quiz){if(!ui.answered)answer(id);return}ui.groupFocus=null;ui.selected=id;selectedPartIndex=p._index;describeSelected();list();updateScene();flyTo(p)}
 function chooseSex(sex){if(ui.sex===sex)return;ui.groupFocus=null;ui.sex=sex;ui.system='all';ui.selected=null;ui.isolate=false;ui.quiz=false;ui.answered=false;resetQuiz();setControls();describeSelected();void loadModel()}
 // The selection is always emphasized; surrounding structures are never isolated or hidden.
 function updateScene(){
@@ -258,12 +260,16 @@ function updateScene(){
   if(m.transparent!==transparent){m.transparent=transparent;m.needsUpdate=true}
   m.opacity=isSkin?ui.opacity:(ui.mode==='both'&&item.userData.system==='skeletal'?.62:1);
   m.depthWrite=!transparent;
-  const focusOn=!!(part||ui.groupFocus);if(focusOn&&!m.transparent){m.transparent=true;m.needsUpdate=true}if(!focusOn&&!transparent&&m.transparent){m.transparent=false;m.needsUpdate=true}m.depthWrite=!transparent&&!focusOn;
+  const focusOn=!!(part||ui.groupFocus||ui.quiz);if(focusOn&&!m.transparent){m.transparent=true;m.needsUpdate=true}if(!focusOn&&!transparent&&m.transparent){m.transparent=false;m.needsUpdate=true}m.depthWrite=!transparent&&!focusOn;
   if(m.userData.uniforms){m.userData.uniforms.focus.value=focusOn?1:0;const flags=FOCUS_FLAGS[ui.groupFocus]||{lo:0,hi:0};m.userData.uniforms.selected.value=selectedPartIndex;m.userData.uniforms.groupLow.value=flags.lo;m.userData.uniforms.groupHigh.value=flags.hi;}
  }
  updateHotspot();requestPaint();
 }
+function clearQuizReport(){
+ $('quizPanel').querySelector('.lab-report')?.remove();
+}
 function resetQuiz(){
+ clearQuizReport();
  ui.quiz=false;ui.answered=false;ui.target=null;ui.score=0;ui.attempts=0;ui.prev=null;
  selectedPartIndex=-1;ui.selected=null;ui.groupFocus=null;ui.isolate=false;describeSelected();
  $('quizScore').textContent='0';$('quizAttempts').textContent='0';
@@ -271,7 +277,7 @@ function resetQuiz(){
  $('quizOptions').replaceChildren();$('quizOptions').hidden=true;$('quizSee3D').hidden=true;$('quizBackToAnswers').hidden=true;
  $('quizFeedback').textContent='';$('quizFeedback').className='quiz-feedback';
  $('quizQuestion').textContent='Αναγνώρισε ένα σημείο στο 3D';
- $('quizInstruction').textContent='Απάντησε σε τέσσερις επιλογές με ελληνικές ονομασίες.';
+ $('quizInstruction').textContent='Διάλεξε μία από τις τέσσερις ελληνικές ονομασίες.';
  updateScene();
 }
 function quizPool(){
@@ -285,6 +291,7 @@ function quizPool(){
 }
 function shuffled(items){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function nextQuiz(){
+ clearQuizReport();
  const pool=quizPool();
  if(pool.length<4){
   ui.quiz=false;
@@ -297,14 +304,18 @@ function nextQuiz(){
  const p=available[Math.floor(Math.random()*available.length)]||pool[0];
  const alternatives=shuffled(pool.filter(x=>x.id!==p.id)).slice(0,3);
  const choices=shuffled([p,...alternatives]);
+ // Late model chunks must not restore an earlier lesson focus during the quiz.
+ requestedFocus=null;ui.groupFocus=null;
  ui.quiz=true;ui.target=p.id;ui.prev=p.id;ui.answered=false;ui.selected=null;
  selectedPartIndex=p._index;
- $('quizQuestion').textContent='Ποια δομή φωτίζεται με πράσινο στο 3D;';
+ $('quizQuestion').textContent='Ποια δομή ξεχωρίζει με πορτοκαλί χρώμα στο 3D;';
  $('quizInstruction').textContent='Δες το φωτισμένο σημείο και διάλεξε τη σωστή ελληνική ονομασία.';
  $('quizFeedback').textContent='';$('quizFeedback').className='quiz-feedback';
  $('quizStart').hidden=true;$('quizStop').hidden=false;$('quizNext').hidden=true;
  $('quizSee3D').hidden=false;$('quizBackToAnswers').hidden=false;
  const box=$('quizOptions');box.replaceChildren();box.hidden=false;
+ const point=atlasPoint(ui.sex,p.id);
+ if(point)exerciseButton($('quizInstruction'),point,'Αυτοέλεγχος ανατομίας 3D');
  for(const choice of choices){
   const button=document.createElement('button');button.type='button';
   button.className='quiz-choice';button.textContent=anatomicalGreek(choice.name);
@@ -314,7 +325,7 @@ function nextQuiz(){
  describeSelected();updateScene();focusPart(p);
 }
 function answer(id){
- if(!ui.quiz||ui.answered)return;
+ if(!ui.quiz||ui.answered||!partsById.has(ui.target))return;
  ui.answered=true;ui.attempts++;
  const ok=id===ui.target;if(ok)ui.score++;
  $('quizAttempts').textContent=ui.attempts;$('quizScore').textContent=ui.score;
@@ -449,6 +460,7 @@ function partialModelNotice(){
  document.querySelector('#base-anatomy .viewer-column')?.prepend(notice);
 }
 async function loadModel(){
+ if(ui.quiz)resetQuiz();
  $('atlas-partial')?.remove();
  $('loading').classList.remove('is-background');
  let background=false;
@@ -471,7 +483,7 @@ let completed=0;let cursor=0;const stillCurrent=()=>current===token;await Promis
 async function openIllustrations(lite){
  loadingUI(false);
  try{
-  const fallback=await import('./fallback-2d.mjs?v=2');
+  const fallback=await import('./fallback-2d.mjs?v=3');
   fallback.showFallback(document.getElementById('base-anatomy')||document.body,lite);
  }catch{
   $('errorBox').hidden=false;

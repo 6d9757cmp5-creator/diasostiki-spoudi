@@ -1,9 +1,11 @@
+import {labButton} from '../../../services/report/lab-button.mjs';
 /* Guided QRS-counting exercise on the synthetic ECG strip. Local, own storage namespace, no network, no AI. */
 import {toSvgPoints} from '../core/ecg-synthetic.mjs';
 import {ITEMS,SECONDS,expectedCount,stripFor,qrsTimes,answer,debrief,load,save,clear} from '../core/ecg-practice.mjs';
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 let state=load(localStorage),answered=false;
+let visitStart=state.answers.length;
 function announce(label){
  // The floating MENTOR shows only which step is open (never the answer).
  window.dispatchEvent(new CustomEvent('mentor:context',{detail:{kind:'study-mode',id:'ecg-practice',label}}));
@@ -22,6 +24,8 @@ function mark(bpm){
 }
 function render(){
  const done=state.completed;
+ const step=$('ecg-practice-step');
+ labButton(step,ITEMS[state.answers.length]?.id,'Μέτρηση QRS · Λωρίδα '+(state.answers.length+1));
  $('ecg-practice-debrief').hidden=!done;
  $('ecg-practice-next').hidden=true;
  $('ecg-practice-choices').replaceChildren();
@@ -51,6 +55,8 @@ function choose(count){
  answered=true;
  const item=ITEMS[state.answers.length];
  state=answer(state,count);
+ const visit=state.answers.slice(visitStart);
+ window.dispatchEvent(new CustomEvent('ekab:lab-progress',{detail:{tool:'mentor-ecg.html',correct:visit.filter(a=>a.correct).length,total:visit.length}}));
  const saved=save(localStorage,state);
  const entry=state.answers.at(-1);
  mark(item.bpm);
@@ -63,7 +69,7 @@ function choose(count){
 $('ecg-practice-next').addEventListener('click',render);
 $('ecg-practice-reset').addEventListener('click',()=>{
  if(state.answers.length&&!confirm('Να ξεκινήσει νέα προσπάθεια; Θα σβηστεί μόνο η πρόοδος αυτής της άσκησης.'))return;
- clear(localStorage);state=load(localStorage);$('ecg-practice-storage').textContent='';render();
+ clear(localStorage);state=load(localStorage);visitStart=0;window.dispatchEvent(new CustomEvent('ekab:lab-progress',{detail:{tool:'mentor-ecg.html',correct:0,total:0}}));$('ecg-practice-storage').textContent='';render();
 });
 window.addEventListener('load',()=>{if(state.completed)announce('ΕΚΓ — ανασκόπηση άσκησης μέτρησης ρυθμού');else announce('ΕΚΓ — άσκηση μέτρησης ρυθμού, λωρίδα '+(state.answers.length+1)+' από '+ITEMS.length);});
 render();

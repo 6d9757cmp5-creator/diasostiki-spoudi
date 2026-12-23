@@ -6,6 +6,20 @@
  */
 const KEY = 'ekab.return-to-lesson.v1';
 const MAX_AGE = 2 * 60 * 60 * 1000;
+const activities = new Map([
+  ['mentor-vitals.html', 'Ζωτικά σημεία'],
+  ['mentor-handover.html', 'Παράδοση ασθενή'],
+  ['mentor-ecg.html', 'Μέτρηση QRS'],
+  ['mentor-airway.html','Αεραγωγός'], ['mentor-auscultation.html','Ακρόαση'], ['mentor-equipment.html','Εξοπλισμός'], ['farmaka.html', 'Τεστ φαρμακολογίας']
+]);
+export function lessonResult(tool, score) {
+  const name = activities.get(tool);
+  if (!name || !Array.isArray(score) || score.length !== 2) return '';
+  const [correct, total] = score;
+  if (!Number.isSafeInteger(correct) || !Number.isSafeInteger(total) || total < 1 ||
+      correct < 0 || correct > total || total > 10000) return '';
+  return name + ' · ' + correct + ' από ' + total + ' σωστά στην εξάσκηση';
+}
 const file = () => location.pathname.split('/').pop();
 const isCourse = () => /^saek-course-\d\d\.html$/.test(file());
 const read = () => { try { const v = JSON.parse(sessionStorage.getItem(KEY) || 'null'); return v && Date.now() - v.at < MAX_AGE ? v : null; } catch { return null; } };
@@ -13,22 +27,23 @@ const write = (v) => { try { v ? sessionStorage.setItem(KEY, JSON.stringify(v)) 
 
 function rememberOnLeave() {
   document.addEventListener('click', (e) => {
-    const a = e.target.closest?.('.lab-lesson-links a, .ecg-lesson-links a');
+    const a = e.target.closest?.('.lab-lesson-links a, .ecg-lesson-links a, .b-drugs a');
     if (!a) return;
     const lesson = a.closest('details[id^="lesson-"]');
     if (!lesson || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
     const name = lesson.querySelector('.chapter-heading')?.firstChild?.textContent?.trim() || 'μάθημα';
     const tool = new URL(a.href).pathname.split('/').pop();
-    const paragraph = Number(a.closest('[data-return-paragraph]')?.dataset.returnParagraph);
+    const box = a.closest('[data-return-paragraph]');
+    const paragraph = box ? Number(box.dataset.returnParagraph) : 0;
     write({ page: file(), paragraph, lesson: lesson.id, tool, y: Math.round(scrollY), title: name.slice(0, 60), at: Date.now() });
   }, true);
 }
 
-function restore() {
+function restore(fromHistory = false) {
   const r = read();
-  if (!r) return;
+  if (!r) return false;
   write(null);
-  if (r.page !== file() || !r.back || location.hash !== '#' + r.lesson) return;
+  if (r.page !== file() || !(r.back || fromHistory) || location.hash !== '#' + r.lesson) return false;
   // The panel records the index of its reading passage before navigating.
   const go = () => {
     const l = r.lesson && document.getElementById(r.lesson);
@@ -36,6 +51,15 @@ function restore() {
     const paragraphs = l?.querySelectorAll('.reader-paragraph');
     const target = paragraphs?.[r.paragraph] || paragraphs?.[0];
     if (!target) { scrollTo(0, r.y); return; }
+    l.querySelector('.lesson-lab-result')?.remove();
+    const message = lessonResult(r.tool, r.score);
+    if (message) {
+      const result = document.createElement('p');
+      result.className = 'b-stat-s lesson-lab-result';
+      result.setAttribute('role', 'status');
+      result.textContent = message;
+      target.after(result);
+    }
     // Late figures can move the text. Stop adjusting as soon as the reader takes over.
     const controller = new AbortController();
     const stop = () => controller.abort();
@@ -48,6 +72,7 @@ function restore() {
     }, ms);
   };
   if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
+  return true;
 }
 
 function showChip() {
@@ -63,7 +88,22 @@ function showChip() {
   a.textContent = '← Πίσω στο μάθημα';
   a.setAttribute('aria-label', 'Πίσω στο μάθημα: ' + r.title);
   a.title = r.title;
-  a.addEventListener('click', () => write({ ...r, back: true, at: Date.now() }));
+  // Only keep the two counts from this visit. No text, patient data or grades.
+  let score;
+  const save = back => {
+    const origin = read();
+    if (origin?.at === r.at && origin.tool === file() && !origin.back) {
+      write({ ...r, score, back });
+    }
+  };
+  addEventListener('ekab:lab-progress', event => {
+    const data = event.detail;
+    if (data?.tool !== r.tool) return;
+    const counts = [data.correct, data.total];
+    score = lessonResult(r.tool, counts) ? counts : undefined;
+    save(false);
+  });
+  a.addEventListener('click', () => save(true));
   const css = document.createElement('link'); css.rel = 'stylesheet';
   css.href = new URL('../../styles/return-chip.css?v=3', import.meta.url).href;
   document.head.append(css);
@@ -72,5 +112,9 @@ function showChip() {
 }
 
 export function watchReturn() {
-  if (isCourse()) { rememberOnLeave(); restore(); } else showChip();
+  if (!isCourse()) { showChip(); return false; }
+  rememberOnLeave();
+  const returning = restore(performance.getEntriesByType('navigation')[0]?.type === 'back_forward');
+  addEventListener('pageshow', event => { if (event.persisted) restore(true); });
+  return returning;
 }

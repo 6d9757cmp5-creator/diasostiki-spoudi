@@ -26,6 +26,8 @@ function intro() {
   const head = el('div', 'b-labintro-head'); head.append(el('h2', '', 'Τι κάνεις εδώ'));
   const toggle = el('button', 'b-labintro-toggle', 'Απόκρυψη'); toggle.type = 'button'; head.append(toggle);
   const body = el('div', 'b-labintro-body');
+  body.id = 'labGuideSteps';
+  toggle.setAttribute('aria-controls', body.id);
   body.append(el('p', 'b-labintro-goal', cfg.goal));
   const ol = el('ol', 'b-labintro-steps'); cfg.steps.forEach(s => ol.append(el('li', '', s))); body.append(ol);
   const go = el('button', 'b-btn b-labintro-go', 'Ξεκίνα'); go.type = 'button'; body.append(go);
@@ -33,14 +35,23 @@ function intro() {
   (title.closest('header') || title).after(card);
   // Closed until the student asks for it («Πώς δουλεύει»); «Απόκρυψη» closes it again and the choice is remembered.
   let collapsed = true; try { collapsed = localStorage.getItem(INTRO_KEY) !== 'shown'; } catch {}
-  const set = c => { card.classList.toggle('collapsed', c); toggle.textContent = c ? 'Πώς δουλεύει' : 'Απόκρυψη'; try { localStorage.setItem(INTRO_KEY, c ? 'hidden' : 'shown'); } catch {} };
+  const set = c => {
+    card.classList.toggle('collapsed', c);
+    toggle.setAttribute('aria-expanded', String(!c));
+    toggle.textContent = c ? 'Πώς δουλεύει' : 'Απόκρυψη';
+    try { localStorage.setItem(INTRO_KEY, c ? 'hidden' : 'shown'); } catch { /* Optional preference. */ }
+  };
   set(collapsed);
   toggle.addEventListener('click', () => set(!card.classList.contains('collapsed')));
   go.addEventListener('click', () => {
     set(true);
     const target = (cfg.start && document.querySelector(cfg.start)) || document.querySelector('.b-labnow') || document.querySelector('#sl-exercise,#hl-exercise,#vs-workspace,.vs-content');
     target?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-    const f = target?.querySelector?.('select,input,button:not(.b-labstep)') || target; f?.focus?.({ preventScroll: true });
+    if (!target) { toggle.focus(); return; }
+    const controls = target.querySelectorAll('select,input,button:not(.b-labstep):not(.lab-report),textarea,a[href]');
+    const first = Array.from(controls).find(e => !e.disabled && e.getClientRects().length && getComputedStyle(e).visibility === 'visible');
+    if (!first && target.tabIndex < 0 && !target.hasAttribute('tabindex')) target.tabIndex = -1;
+    (first || target).focus({ preventScroll: true });
   });
 }
 

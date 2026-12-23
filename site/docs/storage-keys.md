@@ -27,7 +27,7 @@
 | `ekab.certname.v1` | `app/progress/certificate.mjs` | `app/progress/certificate.mjs` | — | `app/progress/certificate.mjs` |
 | `ekab.enimerosi.device.v1` | `app/home/enimerosi.mjs` | `app/home/enimerosi.mjs` | — | `app/home/enimerosi.mjs` |
 | `ekab.enimerosi.liked.v1` | `app/home/enimerosi.mjs` | `app/home/enimerosi.mjs` | — | `app/home/enimerosi.mjs` |
-| `ekab.enimerosi.seen.v1` | `app/ui/news-dot.mjs` | `app/ui/news-dot.mjs` | — | `app/ui/news-dot.mjs` |
+| `ekab.enimerosi.seen.v2` | `app/ui/news-dot.mjs` | `app/ui/news-dot.mjs` | — | `app/ui/news-dot.mjs` |
 | `ekab.eoppep.session.v1` | `app/exams/app.js` | `app/exams/app.js` | `app/exams/app.js` | `app/exams/app.js` |
 | `ekab.examsim.` | — | `tools/exam-sim/app.mjs` | — | `tools/exam-sim/app.mjs` |
 | `ekab.examsim.history.v1` | `tools/exam-sim/history.mjs` | `tools/exam-sim/history.mjs` | — | `tools/exam-sim/history.mjs` |

@@ -1,25 +1,24 @@
-/**
- * R4-47 (dot part): a small dot on «Ενημέρωση» in the side menu and the tab bar while there is a news post the user
- * has not opened the feed for yet. Stores only the date of the newest post seen (`ekab.enimerosi.seen.v1`).
- * Device notifications are not part of this file.
- */
-const KEY = 'ekab.enimerosi.seen.v1';
+// R4-47. Record a snapshot only once the full feed has opened and rendered.
+const KEY = 'ekab.enimerosi.seen.v2';
 const get = () => { try { return localStorage.getItem(KEY) || ''; } catch { return ''; } };
 const put = (v) => { try { localStorage.setItem(KEY, v); } catch { /* optional */ } };
 
+export function hasUnread(ids, stored) {
+  let known;
+  try { known = JSON.parse(stored); } catch { known = []; }
+  const seen = new Set(Array.isArray(known) ? known : []);
+  return ids.some(id => !seen.has(id));
+}
+
 export async function watchNewsDot(base = '') {
-  let latest = '';
-  try {
-    const r = await fetch(base + 'content/enimerosi/posts.json', { headers: { accept: 'application/json' } });
-    const d = await r.json();
-    latest = (d.posts || []).map((p) => String(p.publishedAt || '').slice(0, 10)).sort().pop() || '';
-  } catch { return; }
-  if (!latest) return;
+  let ids = [];
+  let session = '';
+  const feed = document.querySelector('[data-enimerosi]');
   const links = () => [...document.querySelectorAll('#b-side a, .b-tabbar a')].filter((a) => /#enimerosi$/.test(a.getAttribute('href') || ''));
   const bell = () => [...document.querySelectorAll('.b-top .b-bell')];
   const homeHeading = () => [...document.querySelectorAll('.b-peek h2')];
   const paint = () => {
-    const unread = latest > get();
+    const unread = hasUnread(ids, session || get());
     for (const a of [...links(), ...bell(), ...homeHeading()]) {
       let dot = a.querySelector('.b-news-dot');
       if (unread && !dot) {
@@ -29,11 +28,33 @@ export async function watchNewsDot(base = '') {
       } else if (!unread && dot) dot.remove();
     }
   };
-  const seen = () => { put(latest); paint(); };
-  paint();
+
+  const sync = () => {
+    // The homepage owns the validated feed. Never acknowledge a failed request.
+    if (!feed?.newsIds?.length) return;
+    ids = feed.newsIds;
+    if (feed.dataset.open && document.visibilityState === 'visible') {
+      session = JSON.stringify(ids);
+      if (session !== get()) put(session);
+    }
+    paint();
+  };
   addEventListener('ekab:bell-ready', paint);
-  if (location.hash === '#enimerosi') seen();
-  addEventListener('hashchange', () => { if (location.hash === '#enimerosi') seen(); });
-  new MutationObserver(() => { if (document.querySelector('.enimerosi[data-open]')) seen(); })
-    .observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['data-open'] });
+  addEventListener('storage', e => {
+    if (e.key === KEY || e.key === null) { session = ''; paint(); }
+  });
+  if (feed) {
+    feed.addEventListener('ekab:feed-ready', sync);
+    document.addEventListener('visibilitychange', sync);
+    new MutationObserver(sync).observe(feed, { attributes: true, attributeFilter: ['data-open'] });
+    sync();
+    return;
+  }
+  try {
+    const response = await fetch(base + 'content/enimerosi/posts.json', { headers: { accept: 'application/json' } });
+    if (!response.ok) return;
+    const data = await response.json();
+    ids = data.posts.map(post => post.id).filter(Boolean);
+    paint();
+  } catch { /* optional outside the homepage */ }
 }

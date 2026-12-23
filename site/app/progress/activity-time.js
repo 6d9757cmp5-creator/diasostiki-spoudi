@@ -30,6 +30,7 @@ function seminarScope(){
   if(!run)return null;
   return run.querySelector('#seminarExamClock')?[id,'exam']:[id,'exam','case'];
  }
+ if(tab==='quiz'&&document.getElementById('seminarTopicReview')?.hidden===false)return [id,'study','review'];
  if(tab==='quiz'&&document.querySelector('#seminarQuiz:not([hidden]) #seminarMixedQuestion:not([hidden])'))return [id,'exam'];
  if(tab==='oral'&&document.querySelector('#seminarOral:not([hidden]) #seminarOralQuestion:not([hidden])'))return [id,'exam','case'];
  return null;
@@ -41,7 +42,61 @@ function simulationScope(){
  if(type==='practical')return ['eoppep','exam','case'];
  return [type==='saek'?'saek':'eoppep','exam'];
 }
+function assessmentScope(){
+ const panel=document.getElementById('pl-question');
+ if(!panel||panel.hidden||!panel.getClientRects().length)return null;
+ if(page==='pentalepto.html')return ['saek','study','review'];
+ const subject=panel.dataset.subject;
+ return subject==='saek'||subject==='eoppep'?[subject,'exam']:null;
+}
+function courseScope(){
+ // A phone opens the exercise in a modal. On desktop an expanded
+ // self-check may remain below the reading position for a long time.
+ const dialog=document.querySelector('dialog.ls-exercise-dialog[open]');
+ if(dialog)return ['saek','study','review'];
+ const check=document.activeElement?.closest?.('details.knowledge-check[open],details.atlas-chapter-practice[open]');
+ if(check&&check.getClientRects().length){
+  const box=check.getBoundingClientRect();
+  if(box.bottom>0&&box.top<window.innerHeight)return ['saek','study','review'];
+ }
+ return ['saek','study'];
+}
+let pharmaTask=location.hash==='#quiz'?'quiz':null;
+if(page==='farmaka.html'){
+ // Capture before the next question replaces the clicked control.
+ document.addEventListener('click',event=>{
+  const node=event.target;
+  if(node.closest?.('dialog,.lab-report'))return;
+  pharmaTask=node.closest?.('#clinicalThinking,a[href="#phCaseStage"]')?'cases':
+   node.closest?.('#quiz,a[href="#quiz"]')?'quiz':null;
+ },true);
+ document.addEventListener('focusin',event=>{
+  const root=event.target.closest?.('#clinicalThinking,#quiz');
+  if(root)pharmaTask=root.id==='quiz'?'quiz':'cases';
+ });
+}
+function pharmaScope(){
+ if(document.querySelector('dialog[open]'))return null;
+ const top=Math.max(0,document.querySelector('.ph-quick-search')?.getBoundingClientRect().bottom||0);
+ const visible=el=>{
+  if(!el?.getClientRects().length)return false;
+  const rect=el.getBoundingClientRect();
+  return rect.bottom>top&&rect.top<window.innerHeight;
+ };
+ // Both quizzes render early, even when the student is reading the catalogue.
+ const active=(root,prompt,options)=>root?.querySelector(options+':enabled')&&
+  (visible(root.querySelector(prompt))||visible(root.querySelector(options)?.parentElement));
+ const cases=document.getElementById('clinicalThinking');
+ if(pharmaTask==='cases'&&cases?.open&&active(cases,'.ph-case-question','.ph-case-option'))return ['pharma','exam','case'];
+ if(pharmaTask==='quiz'&&active(document.getElementById('quiz'),'#quizQuestion','#quizOptions button'))return ['pharma','exam'];
+ return ['pharma','study'];
+}
 function locationScope(){
+ const radio=document.getElementById('channelHub');
+ if(radio&&!radio.hidden)return null;
+ // Reporting is not study, even when a lesson or an exam stays open underneath.
+ if(document.getElementById('reportSheet')?.open)return null;
+ if(page==='pentalepto.html'||page==='placement.html')return assessmentScope();
  const review=document.getElementById('atlas-recall-window');
  if(!review || review.hidden)reviewing=false;
  if(reviewing)return ['saek','study','review'];
@@ -50,7 +105,7 @@ function locationScope(){
   if(root?.querySelector('.cs-choices'))return [root.dataset.subject,'exam','case'];
   return null;
  }
- if(/^saek-course-(0[1-9]|1\d|20)\.html$/.test(page))return ['saek','study'];
+ if(/^saek-course-(0[1-9]|1\d|20)\.html$/.test(page))return courseScope();
  if(page==='saek-exams.html'){
   const live=document.getElementById('examLive');
   return live&&!live.hidden?['saek','exam']:null;
@@ -64,7 +119,7 @@ function locationScope(){
   return ['eoppep','exam'];
  }
  if(page==='eoppep.html')return null;
- if(page==='farmaka.html')return ['pharma','study'];
+ if(page==='farmaka.html')return pharmaScope();
  if(page==='seminar-prep.html')return seminarScope();
  if(page==='exam-sim.html')return simulationScope();
  return null;

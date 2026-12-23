@@ -1,5 +1,5 @@
 import {CATEGORIES,TOPICS} from './protocols-data.mjs';
-import {openAiQuiz} from './ai-quiz.mjs?v=2';
+import {openAiQuiz} from './ai-quiz.mjs?v=4';
 const $=id=>document.getElementById(id);
 const safeText=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('el');
 let current='all';

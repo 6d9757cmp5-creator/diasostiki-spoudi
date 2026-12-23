@@ -1,0 +1,13 @@
+#newsSettings{padding:0 16px 12px;max-width:760px;margin:12px auto;overflow-wrap:anywhere}
+#newsSettings summary{cursor:pointer;padding:14px 0;font-weight:600;line-height:1.45}
+#newsSettings p{font-size:15px;line-height:1.55;margin:6px 0 12px}
+#newsSettings fieldset{margin:0;border:0;padding:0;min-width:0}
+#newsSettings legend{font-weight:600;padding:6px 0}
+#newsSettings label{display:flex;align-items:center;gap:12px;min-height:44px;padding:4px 0;cursor:pointer}
+#newsSettings input{width:21px;height:21px;flex:none;margin:0;accent-color:#1267bc}
+#newsSettings details{border-top:1px solid color-mix(in srgb,currentColor 16%,transparent)}
+#newsSettings .news-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#newsSettings button{border:1px solid currentColor;border-radius:12px;color:inherit;background:transparent;padding:10px 14px;min-height:46px;font:inherit;cursor:pointer}
+#newsSettings #newsSave{background:#125fa6;color:white;border-color:transparent}
+#newsSettings :disabled{opacity:.65}
+#newsStatus{font-weight:600}

@@ -34,7 +34,19 @@ function streak(days) {
   return n;
 }
 
+function canReadProgress() {
+  try {
+    localStorage.getItem('ekab.study.days.v1');
+    return true;
+  } catch {
+    $('nextTitle').textContent = 'Η πρόοδος δεν είναι διαθέσιμη';
+    $('nextDescription').textContent = 'Η συσκευή εμποδίζει την ανάγνωση των αποθηκευμένων στοιχείων.';
+    $('youActiveTime').textContent = 'Ο ενεργός χρόνος δεν είναι διαθέσιμος.';
+    return false;
+  }
+}
 function render() {
+  if (!canReadProgress()) return;
   try {
     $('youActiveTime').textContent = timeSummary(activeTime(localStorage).totals);
   } catch {
@@ -201,7 +213,7 @@ function spark(svg, days) {
 }
 
 async function renderModel() {
-  if (!M) return;
+  if (!M || !canReadProgress()) return;
   for (const b of document.querySelectorAll('[data-pass]')) b.setAttribute('aria-checked', String(Number(b.dataset.pass) === passRatio()));
   if (!saekBank) { try { saekBank = (await (await fetch(new URL('saek-exams-bank.json',PROGRESS_BASE).href)).json()).items || []; } catch { saekBank = []; } }
   const saekStore = json('ekab.saek.exams.v1', {}) || {}, eopStore = json('ekab-eoppep-official-v15', {}) || {};
@@ -271,6 +283,7 @@ async function renderModel() {
     $('youAccLegend').textContent = 'Με γκρι η πρόβλεψη και με μπλε η επίδοσή σου.';
   } else { $('youAccPct').textContent = '—'; $('youAccSub').textContent = `Η σύγκριση ξεκινά μετά από 30 απαντήσεις ΕΟΠΠΕΠ (τώρα ${timeline.length})`; $('youAccBins').innerHTML = ''; $('youAccLegend').textContent = ''; }
 
+  showComparison(saekStore.runs);
   renderSections(saekStore, eopStore);
 
   /* courses: expected success now per SAEK course, weakest first */
@@ -287,6 +300,16 @@ async function renderModel() {
   }
 }
 /* Per section: what you know and where (services/learning-model/sections.mjs), weakest first; untouched sections last. */
+function showComparison(runs) {
+  const comparison = SEC.lastComparison(runs);
+  const el = $('youSaekComparison');
+  el.hidden = !comparison;
+  if (!comparison) { el.textContent = ''; return; }
+  const {score,expected,difference,count} = comparison;
+  const gap = difference === 0 ? 'Ίδια ποσοστά.' : 'Διαφορά '+difference+(difference === 1 ? ' μονάδα.' : ' μονάδες.');
+  el.textContent = 'ΣΑΕΚ · Στο τελευταίο συγκρίσιμο τεστ ('+count+' ερωτήσεις) πέτυχες '+score+'%. Η μέση εκτίμηση πριν από κάθε απάντηση ήταν '+expected+'%. '+gap;
+}
+
 function renderSections(saekStore, eopStore) {
   const list = $('youSectionBars'); if (!list) return;
   const now = Date.now();

@@ -11,8 +11,8 @@ function clock(page, options = {}) {
   const elements = {};
   const storage = new Map([['ekab.sync.device.v1', 'a'.repeat(32)]]);
   const addEventListener = (name, fn) => { events[name] = fn; };
-  const window = { addEventListener, dispatchEvent() {} };
-  const document = { addEventListener, visibilityState: 'visible', hasFocus: () => true,
+  const window = { innerHeight: 844, addEventListener, dispatchEvent() {} };
+  const document = { querySelector: () => null, addEventListener, visibilityState: 'visible', hasFocus: () => true,
     getElementById: id => elements[id] };
   runInNewContext(source, {
     window, document, Event, location: { pathname: page, ...options }, URLSearchParams,
@@ -131,4 +131,99 @@ test('each seminar separates study, written practice and scenarios and ignores t
     assert.equal(c.value(id + '.exam'), 10);
     assert.equal(c.value(id + '.case'), 5);
   }
+});
+
+test('placement and daily review count only active questions in their own route', () => {
+  for (const [page,subject,kind] of [['pentalepto','saek','study'],['placement','saek','exam'],['placement','eoppep','exam']]) {
+    const c = clock(page+'.html');
+    c.advance(5000);
+    const panel = { hidden:false, getClientRects:()=>[{}], dataset:{subject} };
+    c.elements['pl-question'] = panel;
+    c.advance(5000);
+    panel.hidden = true;
+    c.advance(5000);
+    panel.hidden = false;
+    panel.getClientRects = ()=>[];
+    c.advance(5000);
+    assert.equal(c.value(subject+'.'+kind), 5);
+    assert.equal(c.value(subject+'.review'), page==='pentalepto'?5:0);
+  }
+});
+
+test('radio pauses activity, then a phone self-check adds review time only once', () => {
+  const c = clock('saek-course-10.html');
+  c.advance(5000);
+  c.elements.channelHub = { hidden: false };
+  c.advance(5000);
+  c.elements.channelHub.hidden = true;
+  c.document.querySelector = selector => selector.includes('.ls-exercise-dialog') ? {} : null;
+  c.advance(5000);
+  assert.equal(c.value('saek.study'), 10);
+  assert.equal(c.value('saek.review'), 5);
+  assert.equal(c.value('saek.exam'), 0);
+});
+
+test('a desktop self-check below the viewport does not turn reading into review', () => {
+  const c = clock('saek-course-10.html');
+  let top = 1200;
+  c.document.activeElement = { closest: () => ({
+    getClientRects: () => [1], getBoundingClientRect: () => ({ top, bottom: top + 300 })
+  }) };
+  c.advance(5000);
+  top = 200;
+  c.advance(5000);
+  assert.equal(c.value('saek.study'), 10);
+  assert.equal(c.value('saek.review'), 5);
+});
+
+test('pharmacology separates visible exercises from reading and counts cases once', () => {
+  const c = clock('farmaka.html');
+  let top = 1200, enabled = true, modal = false;
+  const area = { getClientRects: () => [1], getBoundingClientRect: () => ({ top, bottom: top + 60 }) };
+  const button = { parentElement: area };
+  const panel = { open: false, querySelector: q => {
+    if (q.endsWith(':enabled')) return enabled ? button : null;
+    return q === '#quizQuestion' || q === '.ph-case-question' ? area : button;
+  }};
+  c.document.querySelector = q => q === 'dialog[open]' ? modal : { getBoundingClientRect: () => ({ bottom: 160 }) };
+  c.elements.quiz = panel;
+  c.elements.clinicalThinking = panel;
+  c.advance(5000);
+  top = 180;
+  c.advance(5000);
+  c.events.click({target:{closest: q => q.startsWith('#quiz')}});
+  top = 20;
+  c.advance(5000);
+  top = 180;
+  c.advance(5000);
+  assert.equal(c.value('pharma.study'), 15);
+  assert.equal(c.value('pharma.exam'), 5);
+  assert.equal(c.value('pharma.case'), 0);
+  panel.open = true;
+  c.events.click({target:{closest: q => q.startsWith('#clinicalThinking')}});
+  c.events.scroll({target:{}});
+  c.advance(5000);
+  enabled = false;
+  c.advance(5000);
+  modal = true;
+  c.advance(5000);
+  assert.equal(c.value('pharma.study'), 20);
+  assert.equal(c.value('pharma.exam'), 10);
+  assert.equal(c.value('pharma.case'), 5);
+});
+
+test('reporting pauses both a live exam and a lesson until the sheet closes', () => {
+ for (const [page, metric] of [['saek-course-10.html','study'], ['saek-exams.html','exam']]) {
+  const c = clock(page);
+  c.elements.examLive = {hidden:false};
+  c.elements.reportSheet = {open:false};
+  c.advance(5000);
+  c.elements.reportSheet.open = true;
+  c.advance(5000);
+  c.advance(5000);
+  assert.equal(c.value('saek.'+metric),5);
+  c.elements.reportSheet.open = false;
+  c.advance(5000);
+  assert.equal(c.value('saek.'+metric),10);
+ }
 });

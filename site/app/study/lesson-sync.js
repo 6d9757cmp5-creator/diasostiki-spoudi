@@ -305,7 +305,7 @@ function installDiagramZoom(){
   button.type='button';button.title='Μεγέθυνση σχήματος';
   button.setAttribute('aria-label',button.title);
   button.setAttribute('aria-haspopup','dialog');
-  button.onclick=()=>openDiagram(svg,caption,button);
+  button.onclick=()=>{if(figure.contains(svg))openDiagram(svg,caption,button)};
   svg.addEventListener('click',()=>button.click());
   caption.append(button);
  }

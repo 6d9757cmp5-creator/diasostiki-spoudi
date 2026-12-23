@@ -30,6 +30,7 @@ function seminarScope(){
   if(!run)return null;
   return run.querySelector('#seminarExamClock')?[id,'exam']:[id,'exam','case'];
  }
+ if(tab==='quiz'&&document.getElementById('seminarTopicReview')?.hidden===false)return [id,'study','review'];
  if(tab==='quiz'&&document.querySelector('#seminarQuiz:not([hidden]) #seminarMixedQuestion:not([hidden])'))return [id,'exam'];
  if(tab==='oral'&&document.querySelector('#seminarOral:not([hidden]) #seminarOralQuestion:not([hidden])'))return [id,'exam','case'];
  return null;

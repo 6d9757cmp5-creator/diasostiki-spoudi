@@ -97,7 +97,7 @@ function link(item,chapter){const [label,mode,system,focus,sex]=item;
  a.className='saek-anatomy-link';a.textContent=label+' ↗';
  a.setAttribute('aria-label','Άνοιγμα 3D Ανατομίας: '+label);
  // Ανοίγει σε παράθυρο πάνω από το κεφάλαιο — ο χρήστης δεν φεύγει από το μάθημα.
- a.addEventListener('click',ev=>{if(ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.button)return;ev.preventDefault();openAtlas(a.href,label);});
+ a.addEventListener('click',ev=>{if(ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.button)return;ev.preventDefault();openAtlas(a,label);});
  return a
 }
 function prepareFrame(frame,dialog){
@@ -110,6 +110,7 @@ function prepareFrame(frame,dialog){
  html[data-page-family] body{padding:0!important}
  .v6-global-main,.maincol,.v6-page-shell{margin-left:0!important;padding-left:0!important;grid-template-columns:1fr!important}`;
  doc.head.append(style);
+ frame.dataset.ready='true';
  doc.addEventListener('click',event=>{
   const link=event.target.closest?.('a[href]');
   if(!link||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
@@ -124,7 +125,24 @@ function prepareFrame(frame,dialog){
   dialog.close();
  });
 }
-function openAtlas(href,label){
+function resumeLink(link,dialog){
+ const controller=new AbortController();
+ const stop=()=>controller.abort();
+ for(const event of ['pointerdown','wheel','touchstart','keydown','hashchange','pagehide']){
+  addEventListener(event,stop,{capture:true,passive:true,signal:controller.signal});
+ }
+ // A Back traversal to the chapter hash may follow the native dialog close.
+ const restore=()=>{
+  if(controller.signal.aborted||dialog.open||!link.isConnected||!link.getClientRects().length)return;
+  link.focus({preventScroll:true});
+  const rect=link.getBoundingClientRect();
+  if(rect.top<75||rect.bottom>innerHeight-90)link.scrollIntoView({block:'center',behavior:'instant'});
+ };
+ requestAnimationFrame(restore);
+ setTimeout(()=>{restore();stop()},200);
+}
+function openAtlas(link,label){
+ const href=link.href;
  let d=document.getElementById('saek-anatomy-dialog');
  if(!d){
   d=document.createElement('dialog');d.id='saek-anatomy-dialog';d.className='saek-anatomy-dialog';d.setAttribute('aria-label','3D ανατομία');
@@ -134,7 +152,7 @@ function openAtlas(href,label){
   const ext=document.createElement('a');ext.target='_blank';ext.rel='noopener';ext.textContent='Νέα καρτέλα ↗';
   bar.append(t,ext,close);d.append(bar);document.body.append(d);
   close.addEventListener('click',()=>d.close());
-  d.addEventListener('close',()=>{if(!d.open)d.querySelector('iframe')?.remove()});
+
  }
  // Give each visit a fresh frame. Navigating a reused frame adds a second Back step.
  d.querySelector('iframe')?.remove();
@@ -142,6 +160,10 @@ function openAtlas(href,label){
  frame.title='3D ανατομία · '+label;frame.allow='fullscreen';
  frame.addEventListener('load',()=>prepareFrame(frame,d));
  frame.src=href;
+ d.addEventListener('close',()=>{
+  frame.remove();
+  if(!d.open)resumeLink(link,d);
+ },{once:true});
  d.querySelector('strong').textContent=label;
  d.querySelector('a').href=href;
  d.append(frame);

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readChapterIds, pickFive, record, reviewQuestion, optionFeedback } from './pentalepto.mjs';
 
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { buildOptions } from './placement.mjs';
 
 const bank = Array.from({ length: 8 }, (_, i) => ({ id: `saek-01-${i + 1}` }));
@@ -47,7 +47,8 @@ test('a graded mistake becomes due without requiring a separate read flag', () =
 });
 
 const load = name => JSON.parse(readFileSync(new URL('../../content/saek/' + name + '.json', import.meta.url), 'utf8'));
-const questions = load('exam-bank').items;
+const publicBank = new URL('../../saek-exams-bank.json', import.meta.url);
+const questions = (existsSync(publicBank) ? JSON.parse(readFileSync(publicBank,'utf8')) : load('exam-bank')).items;
 const reviews = load('review-questions');
 const choices = load('exam-mcq');
 
@@ -71,7 +72,7 @@ test('due mistakes rotate prompts, including misses on the second prompt, and re
 });
 
 test('each alternate prompt has feedback bound to all four actual choices in any shuffled order', () => {
-  const covered = questions.filter(q => ['01','03','07','08','13'].includes(q.courseId));
+  const covered = questions.filter(q => ['01','03','06','07','08','11','13'].includes(q.courseId));
   for (const q of covered) assert.ok(reviews[q.id], q.id);
   for (const [id, review] of Object.entries(reviews)) {
     const q = questions.find(row => row.id === id);

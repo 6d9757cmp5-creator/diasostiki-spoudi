@@ -168,7 +168,7 @@
     {id:'ph-12',q:'Η παρουσία διεθνούς οδηγίας για ένα φάρμακο:',a:['Δίνει αυτόματα άδεια στον Έλληνα διασώστη να το χορηγεί','Δεν υποκαθιστά επαγγελματική εξουσιοδότηση και εγκεκριμένο τοπικό πρωτόκολλο','Καταργεί την ανάγκη κλινικού ελέγχου'],correct:1,why:'Επαγγελματικά δικαιώματα, εκπαίδευση και πρωτόκολλα ελληνικής υπηρεσίας καθορίζουν την πράξη.'}
   ];
   var pos = 0, score = 0, answered = false;
-  function showQuestion() {
+  function showQuestion(move) {
     answered = false;
     byId('quizFeedback').hidden = true;
     byId('quizNext').hidden = true;
@@ -177,6 +177,11 @@
     byId('quizProgress').textContent = 'Ερώτηση ' + (pos + 1) + ' / ' + quiz.length + ' · Σωστές ' + score;
     var heading = byId('quizQuestion');
     heading.textContent = item.q;
+    if (move) {
+      heading.tabIndex = -1;
+      heading.focus({preventScroll:true});
+      heading.scrollIntoView({block:'start',behavior:'instant'});
+    }
     if (heading.nextElementSibling?.classList.contains('lab-report')) heading.nextElementSibling.remove();
     import('../../services/report/lab-button.mjs').then(function (module) {
       if (quiz[pos] === item) module.labButton(heading, item.id, 'Φαρμακολογία · Ερώτηση ' + (pos + 1));
@@ -206,7 +211,16 @@
       byId('quizOptions').append(button);
     });
   }
-  byId('quizNext').addEventListener('click', function () { if (answered && pos < quiz.length - 1) { pos++; showQuestion(); } });
-  byId('quizRestart').addEventListener('click', function () { pos = 0; score = 0; window.dispatchEvent(new CustomEvent('ekab:lab-progress',{detail:{tool:'farmaka.html',correct:0,total:0}})); showQuestion(); });
+  byId('quizNext').addEventListener('click', function () { if (answered && pos < quiz.length - 1) { pos++; showQuestion(true); } });
+  byId('quizRestart').addEventListener('click', function () { pos = 0; score = 0; window.dispatchEvent(new CustomEvent('ekab:lab-progress',{detail:{tool:'farmaka.html',correct:0,total:0}})); showQuestion(true); });
+  var quick = document.querySelector('.ph-quick-search');
+  if (quick && window.ResizeObserver) {
+    var measure = function () {
+      var limit = quick.getBoundingClientRect().height + (parseFloat(getComputedStyle(quick).top) || 0) + 12;
+      document.querySelector('.ph-main').style.setProperty('--ph-offset', Math.ceil(limit) + 'px');
+    };
+    new ResizeObserver(measure).observe(quick);
+    measure();
+  }
   showQuestion();
 })();

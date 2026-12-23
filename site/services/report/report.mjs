@@ -1,4 +1,4 @@
-import { isLabPoint } from './lab-points.mjs';
+import { isExercisePoint } from './lab-points.mjs';
 import { isSupplementary } from './supplementary-points.mjs';
 /* Structured report; detailed descriptions are sent separately through support. */
 const WORKER=()=>(window.EkabAIConfig?.workerUrl||'https://ekab-spoudi-answer-grader.6d9757cmp5.workers.dev/').replace(/\/$/,'')+'/report';
@@ -73,7 +73,7 @@ export function openReport(where='',point={}){
  d.querySelector('#reportCategory').disabled=false;
  d.querySelector('.b-report-send').disabled=false;
  const id=point.question||questionInView();
- const q=isLabPoint(id,location.pathname.split('/').pop())||isSupplementary(id)||/^(?:eoppep-practical-[1-6]|EOP-[AB]-[0-9]{3}|saek-[0-9]{2}-[0-9]{1,3}|S1-(?:bls|pbls|ils|phtls|als)-[MWCP][0-9]{2})$/.test(id)?id:'';
+ const q=isExercisePoint(id,location.pathname.split('/').pop())||isSupplementary(id)||/^(?:eoppep-practical-[1-6]|EOP-[AB]-[0-9]{3}|saek-[0-9]{2}-[0-9]{1,3}|S1-(?:bls|pbls|ils|phtls|als)-[MWCP][0-9]{2})$/.test(id)?id:'';
  d.dataset.question=q;
  d.querySelector('#reportCategory').value=point.question&&q?'answer':'';
  d.dataset.where=where;

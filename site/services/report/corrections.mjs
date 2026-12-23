@@ -1,4 +1,4 @@
-import { isLabPoint } from './lab-points.mjs';
+import { isExercisePoint, isPharmaPoint } from './lab-points.mjs';
 import { isSupplementary } from './supplementary-points.mjs';
 // Only published corrections belong here. Increase revision for each new fix at the same point.
 // The key is the bank question ID or course/lesson/point. Never store report text or account data.
@@ -7,7 +7,7 @@ const key = 'ekab.report.points.v1';
 const max = 50;
 function exactPoint({category, page, lesson, paragraph, question}) {
   if (!['content', 'answer'].includes(category)) return '';
-  if (isLabPoint(question, page?.split('/').pop()) || isSupplementary(question) || /^(?:eoppep-practical-[1-6]|EOP-[AB]-[0-9]{3}|saek-[0-9]{2}-[0-9]{1,3}|S1-(?:bls|pbls|ils|phtls|als)-[MWCP][0-9]{2})$/.test(question)) return question;
+  if (isExercisePoint(question, page?.split('/').pop()) || isSupplementary(question) || /^(?:eoppep-practical-[1-6]|EOP-[AB]-[0-9]{3}|saek-[0-9]{2}-[0-9]{1,3}|S1-(?:bls|pbls|ils|phtls|als)-[MWCP][0-9]{2})$/.test(question)) return question;
   const course = /(?:^|\/)saek-course-(0[1-9]|1\d|20)\.html$/.exec(page)?.[1];
   if (!course || !Number.isInteger(lesson) || lesson < 1 || lesson > 100 ||
       !Number.isInteger(paragraph) || paragraph < 1 || paragraph > 200) return '';
@@ -17,7 +17,7 @@ function points() {
   try {
     const rows = JSON.parse(localStorage.getItem(key) || '[]');
     return new Map(rows.slice(-max).filter(row => Array.isArray(row) && typeof row[0] === 'string' &&
-      row[0].length <= 18 && Number.isSafeInteger(row[1]) && row[1] >= 0));
+      (row[0].length <= 18 || isPharmaPoint(row[0])) && Number.isSafeInteger(row[1]) && row[1] >= 0));
   } catch { return new Map(); }
 }
 function save(rows) {

@@ -97,6 +97,13 @@ function init(){
   history=load();session=selectFive(history,mode,previous);
   previous=session.map(c=>c.id);index=0;score=0;stats();draw();
  }
+ function focusCase(){
+  const target=stage.querySelector('.ph-case-question,.ph-case-summary-title');
+  if(!target)return;
+  target.tabIndex=-1;
+  target.focus({preventScroll:true});
+  target.scrollIntoView({block:'start',behavior:'instant'});
+ }
  function ending(){
   stage.replaceChildren();
   stage.append($('h3','ph-case-summary-title','Αποτέλεσμα πεντάδας: '+score+' / '+session.length));
@@ -106,7 +113,7 @@ function init(){
   stage.append($('p','ph-case-intro','Έχεις δει '+Object.keys(history).length+
    ' από τα 152 περιστατικά. Οι απαντήσεις αποθηκεύονται μόνο σε αυτή τη συσκευή.'));
   const next=$('button','ph-button','Επόμενη πεντάδα');next.type='button';
-  next.addEventListener('click',start);stage.append(next);stats();
+  next.addEventListener('click',()=>{start();focusCase()});stage.append(next);stats();
  }
  function draw(){
   stage.replaceChildren();answered=false;
@@ -115,7 +122,11 @@ function init(){
   const progress=$('p','ph-case-progress','Ερώτηση '+(index+1)+' / '+session.length+' · Σωστές '+score);
   stage.append(progress);
   stage.append($('p','ph-case-topic',item.topic+' · '+(item.kind==='combo'?'Συνδυασμός':'Μεμονωμένη καρτέλα')));
-  stage.append($('h3','ph-case-question',item.question));
+  const heading=$('h3','ph-case-question',item.question);
+  stage.append(heading);
+  import('../../services/report/lab-button.mjs?v=2').then(({exerciseButton})=>{
+   if(heading.isConnected)exerciseButton(heading,'P-'+item.id,'Κλινική σκέψη · Ερώτηση '+(index+1));
+  }).catch(()=>{ /* The case stays usable on an older offline copy. */ });
   if(old?.attempts)stage.append($('p','ph-case-return','Επανάληψη · Παλαιότερες προσπάθειες '+old.attempts));
   const options=$('div','ph-case-options'),feedback=$('div','ph-case-feedback');
   options.setAttribute('role','group');options.setAttribute('aria-label','Επιλογές περιστατικού');
@@ -123,7 +134,7 @@ function init(){
   const action=$('div','ph-case-actions'),next=$('button','ph-button',
    index===session.length-1?'Αποτελέσματα πεντάδας':'Επόμενη ερώτηση');
   next.type='button';next.hidden=true;
-  next.addEventListener('click',()=>{if(answered){index++;draw()}});
+  next.addEventListener('click',()=>{if(answered){index++;draw();focusCase()}});
   item.options.forEach((answer,i)=>{
    const button=$('button','ph-case-option',(i+1)+'. '+answer);button.type='button';
    button.addEventListener('click',()=>{

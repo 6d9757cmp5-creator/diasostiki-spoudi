@@ -58,7 +58,7 @@ async function renderPdf(){
   if(queued){queued=false;queueRender()}
  }
 }
-function queueRender(){if(rendering)queued=true;else renderPdf()}
+function queueRender(){if(rendering)queued=true;else void renderPdf()}
 let extractingQuiz=false;
 async function aiQuizPdf(x){
  if(extractingQuiz)return;

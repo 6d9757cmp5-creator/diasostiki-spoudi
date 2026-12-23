@@ -35,7 +35,7 @@ test('published entry loads the same assets under the Pages subdirectory', () =>
   const { elements } = loadAssets(base + 'index.html', base + 'updates.js?v=3');
   assert.deepEqual(elements.filter(e => e.tag === 'script').map(e => e.src), [
     base + 'global-tools.js?v=20261222-1',
-    base + 'notes-panel.js?v=27.1.128',
+    base + 'notes-panel.js?v=27.1.129',
     base + 'app/progress/activity-time.js?v=27.1.107',
     base + 'app/progress/progress.js?v=27.1.83',
     base + 'app/ui/install-controls.js?v=1',

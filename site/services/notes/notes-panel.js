@@ -75,7 +75,7 @@ function loadSos(){
     const idx=item.searchText.indexOf('SOS ·');
     if(idx<0)continue;
     let body=item.searchText.slice(idx+5);
-    const stop=body.search(/\s(?:Περισσότερη εξήγηση|Ερώτηση αυτοελέγχου|Αναλυτική κατανόηση|Συμπληρωματική σημείωση)/);
+    const stop=body.search(/\s(?:Εμβάθυνση|Περισσότερη εξήγηση|Σε βάθος — επεξήγηση|Ερώτηση αυτοελέγχου|Αναλυτική κατανόηση|Συμπληρωματική σημείωση)/);
     body=(stop>=0?body.slice(0,stop):body.slice(0,450)).trim().slice(0,550);
     if(!body)continue;
     result.push({id:'saek-sos:'+item.courseId+':'+item.chapter,kind:'sos',

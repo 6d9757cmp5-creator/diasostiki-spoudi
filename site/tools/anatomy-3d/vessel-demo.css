@@ -1,0 +1,11 @@
+.reader-fold .vessel-demo[hidden],.vessel-demo [hidden]{display:none!important}
+.reader-fold .vessel-demo{display:block;width:100%;margin:12px auto 0;color:inherit;text-align:left;background:transparent}
+.reader-fold .vessel-demo>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:650;border:1px solid currentColor;border-radius:12px;color:inherit;list-style:none;padding:6px 12px}
+.reader-fold .vessel-demo>summary::after{content:"＋"}
+.reader-fold .vessel-demo[open]>summary::after{content:"−"}
+.reader-fold .vessel-demo canvas{display:block;width:100%;aspect-ratio:3/2;touch-action:none;cursor:grab;border-radius:14px;outline-offset:3px}
+.reader-fold .vessel-demo canvas:active{cursor:grabbing}
+.reader-fold .vessel-demo p{margin:10px 0;line-height:1.55;font-size:15px}
+.reader-fold .vessel-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+.reader-fold .vessel-tools button{cursor:pointer;display:grid;place-items:center;min-height:44px;padding:0 2px;color:inherit;background:transparent;border:1px solid currentColor;font:600 19px/1.2 system-ui;border-radius:10px}
+.reader-fold .vessel-tools button:last-child{grid-column:span 2;font-size:15px}

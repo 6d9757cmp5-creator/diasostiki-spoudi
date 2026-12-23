@@ -7,7 +7,7 @@ html.embedded-ecg,html.embedded-ecg body{background:var(--bg)!important}
 html.embedded-ecg a{color:var(--link)!important}
 html.embedded-ecg #status,html.embedded-ecg #example-note,html.embedded-ecg .ecg-training-note{color:var(--ink)!important}
 *{text-transform:none!important;letter-spacing:normal}
-.brand,#score{color:var(--accent)!important}
+.brand,#score{color:var(--link)!important}
 #status,#example-note,.ecg-training-note{color:var(--muted)!important}
 html .trainer,html .example-select,html.embedded-ecg .example-select{background:var(--lg-bg)!important;-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:1px solid var(--lg-line)!important;border-radius:18px!important;box-shadow:inset 0 1px 0 var(--lg-edge),0 8px 28px rgba(0,0,0,.06)!important;padding:16px!important;color:var(--ink)!important}
 html.embedded-ecg .trainer{padding:0!important;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}

@@ -175,3 +175,39 @@ test('a desktop self-check below the viewport does not turn reading into review'
   assert.equal(c.value('saek.study'), 10);
   assert.equal(c.value('saek.review'), 5);
 });
+
+test('pharmacology separates visible exercises from reading and counts cases once', () => {
+  const c = clock('farmaka.html');
+  let top = 1200, enabled = true, modal = false;
+  const area = { getClientRects: () => [1], getBoundingClientRect: () => ({ top, bottom: top + 60 }) };
+  const button = { parentElement: area };
+  const panel = { open: false, querySelector: q => {
+    if (q.endsWith(':enabled')) return enabled ? button : null;
+    return q === '#quizQuestion' || q === '.ph-case-question' ? area : button;
+  }};
+  c.document.querySelector = q => q === 'dialog[open]' ? modal : { getBoundingClientRect: () => ({ bottom: 160 }) };
+  c.elements.quiz = panel;
+  c.elements.clinicalThinking = panel;
+  c.advance(5000);
+  top = 180;
+  c.advance(5000);
+  c.events.click({target:{closest: q => q.startsWith('#quiz')}});
+  top = 20;
+  c.advance(5000);
+  top = 180;
+  c.advance(5000);
+  assert.equal(c.value('pharma.study'), 15);
+  assert.equal(c.value('pharma.exam'), 5);
+  assert.equal(c.value('pharma.case'), 0);
+  panel.open = true;
+  c.events.click({target:{closest: q => q.startsWith('#clinicalThinking')}});
+  c.events.scroll({target:{}});
+  c.advance(5000);
+  enabled = false;
+  c.advance(5000);
+  modal = true;
+  c.advance(5000);
+  assert.equal(c.value('pharma.study'), 20);
+  assert.equal(c.value('pharma.exam'), 10);
+  assert.equal(c.value('pharma.case'), 5);
+});

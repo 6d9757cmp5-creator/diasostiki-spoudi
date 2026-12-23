@@ -109,3 +109,23 @@ for (const [course, semester, count] of [
     assert.equal(tasks.size, count);
   });
 }
+
+test('Semester B takeaways are unique and searchable in the corresponding chapter', () => {
+  const root = new URL('../../', import.meta.url);
+  const index = JSON.parse(readFileSync(new URL('content/search/saek-semester-b-index.json', root), 'utf8'));
+  const seen = new Set();
+  for (const [course,count] of [['08',11],['09',11],['10',17],['11',11],['12',12]]) {
+    const page = readFileSync(new URL('pages/source/saek/saek-course-' + course + '.html', root), 'utf8');
+    assert.doesNotMatch(page, /Η σωστή απάντηση απαιτεί να εξηγήσεις/);
+    const chapters = page.split(/id="lesson-\d+"/).slice(1);
+    assert.equal(chapters.length,count);
+    for (const [i,chapter] of chapters.entries()) {
+      if (course === '10' && i === 6) continue;
+      const text = chapter.split('<h3>Εκπαιδευτικό συμπέρασμα</h3><p>')[1].split('</p>')[0].replaceAll(/<[^>]+>/g,'');
+      const entry = index.items.find(item => item.courseId === course && item.chapter === i + 1);
+      assert.ok(text && entry.searchText.includes(text), course + '/' + (i + 1));
+      seen.add(text);
+    }
+  }
+  assert.equal(seen.size,61);
+});

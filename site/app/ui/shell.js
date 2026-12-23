@@ -3,7 +3,7 @@ applyLite();
 import {COMMUNITY_URL} from './services/community/telegram-link.mjs?v=1';
 import './app/ui/telegram-miniapp.js';
 import {BRAND, applyBranding} from './brand.mjs';
-import {watchReturn} from './app/ui/return-chip.mjs?v=2';
+import {watchReturn} from './app/ui/return-chip.mjs?v=3';
 /* Shared shell for the beta pages: top bar with search, side navigation (drawer on phones), theme.
    Reading progress uses the same keys as the course pages, so both views show the same chapters as read. */
 export const COURSES=[
@@ -565,6 +565,12 @@ function drugLinks(f,body,g){
   if(!seen.size)return;
   const box=document.createElement('aside');box.className='b-drugs';
   box.innerHTML='<p class="b-drugs-title">Φάρμακα στο κεφάλαιο</p><div>'+[...seen.values()].slice(0,6).map(([id,label])=>`<a href="${at('farmaka.html')}#drug-${id}">${label}</a>`).join('')+'</div>';
+  const paragraphs=[...body.querySelectorAll('.reader-paragraph')];
+  for(const a of box.querySelectorAll('a')){
+   const root=stemOf(plain(a.textContent.split(' · ')[0]));
+   const index=paragraphs.findIndex(p=>plain(p.textContent).includes(root));
+   a.dataset.returnParagraph=String(Math.max(index,0));
+  }
   body.insertBefore(box,g&&g.parentNode===body?g:null);
  });
 }

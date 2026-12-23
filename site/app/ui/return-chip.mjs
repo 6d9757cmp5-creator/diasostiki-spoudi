@@ -6,6 +6,20 @@
  */
 const KEY = 'ekab.return-to-lesson.v1';
 const MAX_AGE = 2 * 60 * 60 * 1000;
+const activities = new Map([
+  ['mentor-vitals.html', 'Ζωτικά σημεία'],
+  ['mentor-handover.html', 'Παράδοση ασθενή'],
+  ['mentor-ecg.html', 'Μέτρηση QRS'],
+  ['farmaka.html', 'Τεστ φαρμακολογίας']
+]);
+export function lessonResult(tool, score) {
+  const name = activities.get(tool);
+  if (!name || !Array.isArray(score) || score.length !== 2) return '';
+  const [correct, total] = score;
+  if (!Number.isSafeInteger(correct) || !Number.isSafeInteger(total) || total < 1 ||
+      correct < 0 || correct > total || total > 10000) return '';
+  return name + ' · ' + correct + ' από ' + total + ' σωστά στην εξάσκηση';
+}
 const file = () => location.pathname.split('/').pop();
 const isCourse = () => /^saek-course-\d\d\.html$/.test(file());
 const read = () => { try { const v = JSON.parse(sessionStorage.getItem(KEY) || 'null'); return v && Date.now() - v.at < MAX_AGE ? v : null; } catch { return null; } };
@@ -13,13 +27,14 @@ const write = (v) => { try { v ? sessionStorage.setItem(KEY, JSON.stringify(v)) 
 
 function rememberOnLeave() {
   document.addEventListener('click', (e) => {
-    const a = e.target.closest?.('.lab-lesson-links a, .ecg-lesson-links a');
+    const a = e.target.closest?.('.lab-lesson-links a, .ecg-lesson-links a, .b-drugs a');
     if (!a) return;
     const lesson = a.closest('details[id^="lesson-"]');
     if (!lesson || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
     const name = lesson.querySelector('.chapter-heading')?.firstChild?.textContent?.trim() || 'μάθημα';
     const tool = new URL(a.href).pathname.split('/').pop();
-    const paragraph = Number(a.closest('[data-return-paragraph]')?.dataset.returnParagraph);
+    const box = a.closest('[data-return-paragraph]');
+    const paragraph = box ? Number(box.dataset.returnParagraph) : 0;
     write({ page: file(), paragraph, lesson: lesson.id, tool, y: Math.round(scrollY), title: name.slice(0, 60), at: Date.now() });
   }, true);
 }
@@ -36,6 +51,14 @@ function restore() {
     const paragraphs = l?.querySelectorAll('.reader-paragraph');
     const target = paragraphs?.[r.paragraph] || paragraphs?.[0];
     if (!target) { scrollTo(0, r.y); return; }
+    const message = lessonResult(r.tool, r.score);
+    if (message) {
+      const result = document.createElement('p');
+      result.className = 'b-stat-s lesson-lab-result';
+      result.setAttribute('role', 'status');
+      result.textContent = message;
+      target.after(result);
+    }
     // Late figures can move the text. Stop adjusting as soon as the reader takes over.
     const controller = new AbortController();
     const stop = () => controller.abort();
@@ -63,7 +86,20 @@ function showChip() {
   a.textContent = '← Πίσω στο μάθημα';
   a.setAttribute('aria-label', 'Πίσω στο μάθημα: ' + r.title);
   a.title = r.title;
-  a.addEventListener('click', () => write({ ...r, back: true, at: Date.now() }));
+  // Only keep the two counts from this visit. No text, patient data or grades.
+  let score;
+  addEventListener('ekab:lab-progress', event => {
+    const data = event.detail;
+    if (data?.tool !== r.tool) return;
+    const counts = [data.correct, data.total];
+    score = lessonResult(r.tool, counts) ? counts : undefined;
+  });
+  a.addEventListener('click', () => {
+    const origin = read();
+    if (origin?.at === r.at && origin.tool === file() && !origin.back) {
+      write({ ...r, score, back: true, at: Date.now() });
+    }
+  });
   const css = document.createElement('link'); css.rel = 'stylesheet';
   css.href = new URL('../../styles/return-chip.css?v=3', import.meta.url).href;
   document.head.append(css);

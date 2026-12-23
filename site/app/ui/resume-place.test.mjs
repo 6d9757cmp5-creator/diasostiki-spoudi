@@ -33,3 +33,19 @@ test('regular back and reload restore the saved position only for the same chapt
  }
  assert.deepEqual(navigate('navigate',false).positions,[]);
 });
+
+test('expanded reading follows the visible paragraph across widths without storing text',()=>{
+ const api=runInNewContext(source+'\n({rememberPassage,passageOffset})',{location:{pathname:page},scrollY:80,innerHeight:844});
+ const nodes=[-100,105,410].map(top=>({offsetHeight:180,textContent:'private',getBoundingClientRect(){return {top,height:180,bottom:top+180}}}));
+ const more={open:true,querySelectorAll:()=>nodes};
+ const saved={};
+ api.rememberPassage(saved,more);
+ assert.deepEqual(saved,{passage:1,passageTop:105,passageCount:3});
+ nodes[1].getBoundingClientRect=()=>({top:625,height:330});
+ assert.equal(api.passageOffset(saved,more),600);
+ more.open=false;
+ assert.equal(api.passageOffset(saved,more),null);
+ more.open=true;
+ nodes.pop();
+ assert.equal(api.passageOffset(saved,more),null);
+});

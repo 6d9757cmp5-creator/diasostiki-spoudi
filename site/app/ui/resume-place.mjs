@@ -16,6 +16,36 @@ function read(storage) {
 const areas = ['sessionStorage', 'localStorage'];
 const blocks = '.reader-paragraph,.ls-acs-core,.ls-acs-case,.ls-concept,.lesson-sos,.lesson-more,.reader-actions';
 
+// An expanded explanation can be several screens taller after a rotation.
+// Keep the original block as fallback for old records and changed lessons.
+const passages = 'h3,p,li';
+function rememberPassage(place, more) {
+  const nodes = [...more.querySelectorAll(passages)];
+  let nearest = Infinity;
+  for (const [index, node] of nodes.entries()) {
+    const rect = node.getBoundingClientRect();
+    if (!rect.height || rect.bottom <= 80 || rect.top >= innerHeight - 60) continue;
+    const distance = Math.abs(rect.top - 100);
+    if (distance >= nearest) continue;
+    nearest = distance;
+    place.passage = index;
+    place.passageTop = Math.round(rect.top);
+    place.passageCount = nodes.length;
+  }
+}
+
+function passageOffset(saved, more) {
+  if (!more?.open || !Number.isInteger(saved.passage) || saved.passage < 0 ||
+      !Number.isFinite(saved.passageTop)) return null;
+  const nodes = more.querySelectorAll(passages);
+  const node = nodes[saved.passage];
+  if (nodes.length !== saved.passageCount || !node?.offsetHeight) return null;
+  const rect = node.getBoundingClientRect();
+  const top = saved.passageTop;
+  const visible = top < innerHeight - 60 && top + rect.height > 80;
+  return scrollY + rect.top - (visible ? top : 100);
+}
+
 let restoring = false;
 function remember() {
   if (restoring) return;
@@ -24,7 +54,9 @@ function remember() {
   const place = { y: Math.round(scrollY), lesson: open?.id || '', at: Date.now() };
   if (open) {
     place.mode = open.querySelector('.ls-layout')?.value;
-    place.more = !!open.querySelector('.lesson-more[open]');
+    const more = open.querySelector('.lesson-more[open]');
+    place.more = !!more;
+    if (more) rememberPassage(place, more);
     const nodes = [...open.querySelectorAll(blocks)];
     const index = nodes.findIndex(node => {
       const box = node.getBoundingClientRect();
@@ -70,6 +102,7 @@ function restore(saved, returningToParagraph) {
       if (more && saved.more === true) more.open = true;
       const anchor = Number.isInteger(saved.index) && lesson.querySelectorAll(blocks)[saved.index];
       if (anchor && anchor.offsetHeight && Number.isFinite(saved.top)) y = scrollY + anchor.getBoundingClientRect().top - saved.top;
+      if (saved.more === true) y = passageOffset(saved, more) ?? y;
     }
     // A tool return restores the reading passage. Its link may be several screens below it.
     if (!returningToParagraph) scrollTo({ top: y, behavior: 'instant' });

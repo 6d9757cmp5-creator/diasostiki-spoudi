@@ -243,8 +243,9 @@ function installMobileExercise(){
   if(savedRestoration===null)savedRestoration=history.scrollRestoration;
   history.scrollRestoration='manual';
   const dialog=el('dialog','ls-exercise-dialog');
-  const head=el('header','ls-exercise-head');const back=el('button','ls-exercise-back','‹ Πίσω στο μάθημα');back.type='button';
-  const heading=el('h2','',summary.textContent.trim()||'Αυτοέλεγχος');heading.id='ls-exercise-title';dialog.setAttribute('aria-labelledby',heading.id);head.append(back,heading);
+  const head=el('header','ls-exercise-head');const back=el('button','ls-exercise-back','‹ Πίσω');back.type='button';
+  back.setAttribute('aria-label','Πίσω στο μάθημα');
+  const heading=el('h2','',exercise.matches('.knowledge-check')?'Αυτοέλεγχος':summary.textContent.trim());heading.id='ls-exercise-title';dialog.setAttribute('aria-labelledby',heading.id);head.append(back,heading);
   dialog.append(head,exercise);chapter.append(dialog);
   exercise.classList.add('ls-modal-exercise');exercise.open=true;
   active={dialog,exercise,marker,wasOpen,scroll,summary,token};
@@ -408,7 +409,7 @@ function installDiagramZoom(){
  }
 }
 if(isCourse){
- const css=el('link');css.rel='stylesheet';css.href=new URL('../../styles/lesson-sync.css?v=26',import.meta.url).href;document.head.append(css);
+ const css=el('link');css.rel='stylesheet';css.href=new URL('../../styles/lesson-sync.css?v=27',import.meta.url).href;document.head.append(css);
  const run=()=>{spaceLessonText();sync();const reopen=installMobileExercise();installDiagramZoom();
   watchQuiz(file,(lesson,saved)=>resumeChecks(lesson,saved,reopen));
   if(document.readyState==='complete')requestAnimationFrame(openReviewPoint);

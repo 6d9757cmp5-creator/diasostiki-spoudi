@@ -3,7 +3,7 @@
   'use strict';
   if(typeof document==='undefined')return;
   const current=document.currentScript;
-  const src=new URL('tools/pdf-library/app/pdf-library.js?v=6',current?.src||document.baseURI);
+  const src=new URL('tools/pdf-library/app/pdf-library.js?v=7',current?.src||document.baseURI);
   if(document.querySelector('script[src="'+src.href+'"]'))return;
   const el=document.createElement('script');
   el.src=src.href;el.async=false;document.head.append(el);

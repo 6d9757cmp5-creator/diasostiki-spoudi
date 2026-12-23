@@ -139,7 +139,7 @@ export function initAccountUI() {
       window.dispatchEvent(new Event('ekab:recall-settings-changed'));
       paintRecallSettings();
     }catch{
-      recallStatus.textContent='Η ρύθμιση δεν αποθηκεύτηκε στη συσκευή. Έλεγξε την αποθήκευση του browser.';
+      recallStatus.textContent='Η ρύθμιση δεν αποθηκεύτηκε στη συσκευή. Έλεγξε την αποθήκευση του προγράμματος περιήγησης.';
     }
   });
 
@@ -203,7 +203,7 @@ export function initAccountUI() {
       if(!emailLabel.hidden&&contactEmail.value&&!contactEmail.checkValidity())throw Error('invalid_email');
       if(!contactState?.hasEmail&&!contactEmail.value)throw Error('invalid_email');
       await sendContactEmail(account,emailLabel.hidden?'':contactEmail.value.trim(),contactState.hasEmail);
-      contactEmail.value='';contactStatus.textContent='Άνοιξε τον σύνδεσμο επιβεβαίωσης που στάλθηκε στο email σου, στον ίδιο λογαριασμό και browser.';
+      contactEmail.value='';contactStatus.textContent='Άνοιξε τον σύνδεσμο επιβεβαίωσης που στάλθηκε στο email σου, στο ίδιο πρόγραμμα περιήγησης με τον ίδιο λογαριασμό.';
     }catch(error){contactStatus.textContent=error?.message==='contact_in_use'?'Το email χρησιμοποιείται ήδη. Συνδέσου στον αρχικό λογαριασμό σου.':'Η αποστολή δεν ολοκληρώθηκε. Έλεγξε το email ή δοκίμασε ξανά αργότερα.';}
     finally{contactSend.disabled=false;}
   });

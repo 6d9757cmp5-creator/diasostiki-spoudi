@@ -188,7 +188,7 @@
       const screenLabel = hardware.querySelector(".radio-screen-top>span");
       if (screenLabel && channelIndex >= 0) screenLabel.textContent =
         "CH " + String(channelIndex + 1).padStart(2, "0") + " / ΣΠΟΥΔΑΣΤΕΣ";
-      updateStatus(connected ? "Voxal P2P · " + (direction === "tx" ? "εκπέμπεις" : direction === "rx" ? "λήψη φωνής" : "έτοιμο για PTT") : "Εκτός σύνδεσης. Δεν εκπέμπεται ήχος.", connected ? "connected" : "idle");
+      updateStatus(connected ? "Voxal · " + (direction === "tx" ? "εκπέμπεις" : direction === "rx" ? "λήψη φωνής" : "έτοιμο για ομιλία") : "Εκτός σύνδεσης. Δεν εκπέμπεται ήχος.", connected ? "connected" : "idle");
     },
     openHardware: () => {
       window.EKAB_CHANNEL_HUB?.close?.();
@@ -213,7 +213,7 @@
     ptt.classList.add("is-pressed");
     ptt.setAttribute("aria-pressed", "true");
     setVisualState("tx", mode === "demo" ? "TX · ΔΟΚΙΜΗ" : "TX · ΕΚΠΟΜΠΗ");
-    updateStatus(mode === "demo" ? "Το PTT ανταποκρίνεται. Δεν μεταδίδεται φωνή." : "Εκπέμπεις ζωντανά όσο κρατάς πατημένο.", mode === "demo" ? "demo" : "connected");
+    updateStatus(mode === "demo" ? "Το κουμπί λειτουργεί. Στη δοκιμή δεν ακούγεσαι." : "Εκπέμπεις ζωντανά όσο κρατάς πατημένο.", mode === "demo" ? "demo" : "connected");
     playRadioTone(true);
     stopTimer();
     txStarted = Date.now();
@@ -300,7 +300,7 @@
       if (activeFloorId === id) { releaseFloor(id); activeFloorId = null; }
       if (mode === "online") {
         desiredTx = false;
-        setVisualState("rx", "ΣΦΑΛΜΑ PTT");
+        setVisualState("rx", "ΣΦΑΛΜΑ ΟΜΙΛΙΑΣ");
         updateStatus("Δεν δόθηκε δικαίωμα εκπομπής. Έλεγξε το δίκτυο/μικρόφωνο.", "error");
       }
     }
@@ -417,13 +417,13 @@
         window.EKAB_CHANNEL_HUB.show();
         return;
       }
-      updateStatus("Ο LiveKit PTT server δεν έχει ενεργοποιηθεί ακόμη. Δοκίμασε τον χειρισμό χωρίς μετάδοση.", "error");
+      updateStatus("Η ζωντανή μετάδοση δεν είναι ακόμη διαθέσιμη. Μπορείς να κάνεις δοκιμή χωρίς να ακουστείς.", "error");
       return;
     }
     mode = "connecting";
     join.disabled = true;
     setVisualState("offline", "Σύνδεση…");
-    updateStatus("Σύνδεση στον εξυπηρετητή PTT…");
+    updateStatus("Σύνδεση στο κανάλι…");
     try {
       const LiveKit = await loadSdk();
       const tokenResponse = await fetch(tokenEndpoint, {
@@ -462,7 +462,7 @@
       updateCount();
       showReceiveReady();
     } catch {
-      await reset("Δεν ολοκληρώθηκε η ζωντανή σύνδεση. Έλεγξε τον PTT server.");
+      await reset("Η σύνδεση με το κανάλι απέτυχε. Δοκίμασε ξανά σε λίγο.");
       status.dataset.state = "error";
     } finally {
       join.disabled = false;

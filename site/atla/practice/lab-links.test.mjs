@@ -70,3 +70,16 @@ test('pharmacology deep links select existing stable quiz identifiers',()=>{
   assert.ok(source.includes("id:'"+url.searchParams.get('question')+"'"),link.href);
  }
 });
+
+test('each emergency link opens a unique topic for the chapter, including obstetric practice',()=>{
+ const links=Object.entries(SAEK_LABS).filter(([,items])=>items.some(item=>item.href.startsWith('protocols.html?topic=')));
+ const targets=new Set();
+ for(const [key,items] of links){
+  const paths=items.filter(item=>item.href.startsWith('protocols.html?topic='));
+  assert.equal(paths.length,1,key);
+  const target=paths[0].href.split('topic=')[1];
+  targets.add(target);
+  if(target==='obstetric')assert.ok(['saek-course-10.html#lesson-5','saek-course-17.html#lesson-13'].includes(key));
+ }
+ assert.ok(links.length>=24 && targets.size>=10 && targets.has('obstetric'));
+});

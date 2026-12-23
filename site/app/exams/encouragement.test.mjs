@@ -17,3 +17,15 @@ test('ΕΟΠΠΕΠ mock estimate uses the 1–20 scale with pass from 10', () =>
   assert.equal(eoppepMock(20, 0, 20).mark, 20);
   assert.equal(eoppepMock(0, 0, 0).mark, 1);
 });
+
+test('rounding cannot turn a below-target or incomplete attempt into a pass or perfect result', () => {
+  for (const [yes,part,total] of [[9,1,20],[156,1,314],[0,0,0]]) {
+    const r=eoppepMock(yes,part,total);
+    assert.equal(r.pass,false);
+    assert.ok(r.mark<10 && r.pct<50);
+  }
+  assert.equal(eoppepMock(9,1,20).mark,9.5);
+  const r=eoppepMock(313,1,314);
+  assert.ok(r.pass && r.pct<100 && r.mark<20);
+  assert.doesNotMatch(r.text,/πραγματική εξέταση/);
+});

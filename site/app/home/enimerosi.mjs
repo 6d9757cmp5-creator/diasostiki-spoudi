@@ -115,18 +115,7 @@ export function createNewsFigure(post, doc = globalThis.document) {
   img.alt = post.image.alt;
   img.loading = 'lazy'; img.decoding = 'async'; img.width = 1120; img.height = 760;
   caption.textContent = post.image.caption;
-  img.addEventListener('error', () => {
-    const visual = doc.createElement('div');
-    visual.className = 'enimerosi-editorial-visual';
-    visual.setAttribute('aria-hidden', 'true');
-    const symbol = doc.createElement('span');
-    symbol.innerHTML = icon(ICONS[iconForPost(post)] || ICONS.news);
-    const category = doc.createElement('span');
-    category.textContent = post.topic;
-    visual.append(symbol, category);
-    caption.textContent = 'Γραφικό Ενημέρωσης · Η φωτογραφία πηγής δεν φορτώθηκε.';
-    figure.replaceChildren(visual, caption);
-  }, { once: true });
+  img.addEventListener('error', () => figure.remove(), { once: true });
   figure.append(img, caption);
   img.src = post.image.url;
   return figure;
@@ -211,7 +200,7 @@ function card(post, { liked }) {
   summary.textContent = 'Σύνοψη';
   summary.setAttribute('aria-label', `Σύνοψη: ${post.title}`);
   summary.addEventListener('click', () => {
-    import('./enimerosi-reader.mjs?v=2').then((m) => {
+    import('./enimerosi-reader.mjs?v=3').then((m) => {
       if (location.hash !== '#enimerosi') return;
       // The likes response may have replaced the opener while the reader was open.
       m.openReader(post, { focus: () => document.querySelector(

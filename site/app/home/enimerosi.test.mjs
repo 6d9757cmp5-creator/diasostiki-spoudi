@@ -237,13 +237,13 @@ test('a direct #enimerosi link closes to Home without leaving the page', async (
   assert.equal(location.hash, '');
 });
 
-test('unavailable source photo becomes a labeled graphic, not a broken image', async () => {
+test('R4-43: an unavailable source image leaves only the text of the card', async () => {
   const { createNewsFigure } = await import('./enimerosi.mjs');
   const doc = { createElement(tag) {
     return { tag, children: [], events: {},
       setAttribute(key, value) { this[key] = value; },
       append(...children) { this.children.push(...children); },
-      replaceChildren(...children) { this.children = children; },
+      remove() { this.removed = true; },
       addEventListener(type, fn) { this.events[type] = fn; }
     };
   } };
@@ -257,9 +257,14 @@ test('unavailable source photo becomes a labeled graphic, not a broken image', a
   assert.equal(img.src, 'https://www.ekab.gr/img.jpg');
   assert.equal(caption.textContent, 'Φωτογραφία ΕΚΑΒ');
   img.events.error();
-  assert.equal(figure.children[0].className, 'enimerosi-editorial-visual');
-  assert.match(caption.textContent, /Γραφικό Ενημέρωσης.*δεν φορτώθηκε/);
-  assert.ok(!figure.children.some(child => child.tag === 'img'));
+  assert.equal(figure.removed, true);
+});
+
+test('R4-45: only a short editorial note can describe the effect on rescuers', async () => {
+  const { impactFor } = await import('./enimerosi-reader.mjs');
+  for (const impact of [null, 12, {}, '   ', 'x'.repeat(241)]) assert.equal(impactFor({ impact }), '');
+  assert.equal(impactFor({ impact: '  Σύντομη διευκρίνιση. ' }), 'Σύντομη διευκρίνιση.');
+  assert.equal(impactFor(post()), '');
 });
 
 test('R4-41: the home preview hides hiring and pay news but the feed itself keeps them', () => {

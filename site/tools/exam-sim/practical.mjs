@@ -31,6 +31,20 @@ function setup(){
   state={type:'practical',startedAt:Date.now(),scenario:sc,answer:'',done:false,checked:[]};save(state);exam();
  };
 }
+function addScenarioReport(scenario){
+ const button=document.createElement('button');
+ button.type='button';
+ button.className='sim-link btn compact ghost sim-report';
+ button.textContent='Λάθος εδώ;';
+ button.setAttribute('aria-label','Αναφορά λάθους για το σενάριο');
+ button.onclick=async()=>{
+  try{
+   const {openReport}=await import('../../services/report/report.mjs?v=7');
+   if(button.isConnected)openReport('Πρακτική ΕΟΠΠΕΠ',{question:scenario.id});
+  }catch{button.textContent='Δεν φορτώθηκε. Δοκίμασε ξανά.'}
+ };
+ root.querySelector('.sim-q').append(button);
+}
 function exam(){
  const s=state;
  try{history.replaceState({...history.state,examStart:s.startedAt},'');}catch{/* Storage may be disabled. */}
@@ -39,6 +53,7 @@ function exam(){
  <p class="sim-lbl">Περιέγραψε με τη σειρά τι κάνεις, από την άφιξη ως την παράδοση του ασθενή.</p>
  <label class="sim-sr" for="simA">Απάντηση</label><textarea id="simA" rows="12" placeholder="1. …"></textarea></div>
  <div class="sim-actions"><button type="button" class="sim-1" id="simEnd">Παράδοση</button></div>`;
+ addScenarioReport(s.scenario);
  const area=$('#simA');area.value=s.answer||'';
  area.addEventListener('input',()=>{if(expire())return;s.answer=area.value;save(s)});
  $('#simEnd').onclick=()=>{if(!area.value.trim()&&!confirm('Δεν έγραψες τίποτα. Παράδοση;'))return;finish()};
@@ -63,13 +78,23 @@ function sheet(){
  <div class="sim-card"><ul class="sim-sheet">${steps.map((t,i)=>`<li><label><input type="checkbox" data-i="${i}"${s.checked.includes(i)?' checked':''}><span>${esc(t)}</span></label></li>`).join('')}</ul></div>
  <p class="sim-wait" id="simAiMsg" role="status" aria-live="polite"></p>
  <div class="sim-actions">${window.EkabAIGrade?.available()&&(s.answer||'').trim().length>=3?'<button type="button" class="sim-2" id="simAi">Έλεγχος με AI</button>':''}<button type="button" class="sim-1" id="simGrade">Αποτέλεσμα</button></div>`;
- root.querySelector('.sim-sheet').addEventListener('change',e=>{const i=+e.target.dataset.i;s.checked=e.target.checked?[...new Set([...s.checked,i])]:s.checked.filter(x=>x!==i);save(s)});
+ addScenarioReport(s.scenario);
+ let revision=0;
+ root.querySelector('.sim-sheet').addEventListener('change',e=>{revision++;const i=+e.target.dataset.i;s.checked=e.target.checked?[...new Set([...s.checked,i])]:s.checked.filter(x=>x!==i);save(s)});
  $('#simGrade').onclick=()=>{s.graded=true;save(s);result()};
  // AI check: marks the steps the answer covers (one point per step of the sheet); the student can still change any box.
  $('#simAi')?.addEventListener('click',async e=>{
+  if(!confirm('Θα σταλούν η απάντησή σου και ο κωδικός του σεναρίου για αξιολόγηση με AI. Μην στείλεις προσωπικά δεδομένα ή στοιχεία ασθενών. Συνέχεια;'))return;
+  const before=revision;
   const btn=e.currentTarget,msg=$('#simAiMsg');btn.disabled=true;msg.textContent='Έλεγχος…';
   try{
    const r=await window.EkabAIGrade.evaluate({section:'eoppep_practical',questionId:s.scenario.id,answer:(s.answer||'').slice(0,3500)});
+   if(!btn.isConnected||s!==state||s.graded)return;
+   if(before!==revision){
+    msg.textContent='Κράτησα τις επιλογές που άλλαξες όσο περίμενες.';
+    btn.disabled=false;
+    return;
+   }
    if(!Array.isArray(r.steps)||r.steps.length!==steps.length)throw new Error('Η AI δεν έδωσε αποτέλεσμα ανά βήμα. Σημείωσε τα βήματα μόνος σου.');
    s.checked=r.steps.map((v,i)=>v==='present'?i:-1).filter(i=>i>=0);s.ai=r.steps;save(s);
    for(const box of root.querySelectorAll('.sim-sheet input'))box.checked=s.checked.includes(+box.dataset.i);
@@ -89,6 +114,7 @@ function result(){
  ${missed.length?`<div class="sim-card sim-q sim-miss"><p class="sim-qt">Τι έλειπε</p><ul class="sim-missed">${missed.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
  <a class="sim-link" href="${esc(s.scenario.href)}">Δες το σενάριο με βίντεο</a></div>`:''}
  <div class="sim-card sim-q"><p class="sim-lbl">Η απάντησή σου</p><p class="sim-ans">${esc(s.answer||'Χωρίς απάντηση')}</p></div>`;
+ addScenarioReport(s.scenario);
  shareButton($('#simShare'),`Κάλυψα ${v.covered} από τα ${v.total} βήματα στην προσομοίωση πρακτικής ΕΟΠΠΕΠ στο Διασωστική Σπουδή.`);
  $('#simNew').onclick=()=>{
   if(!s.saved&&!confirm('Το αποτέλεσμα δεν αποθηκεύτηκε στο ιστορικό. Αν ξεκινήσεις νέα εξέταση, θα χαθεί η τρέχουσα προσπάθεια. Συνέχεια;'))return;

@@ -240,7 +240,7 @@ function openReviewPoint(){
  for(const ms of [300,900,1800,3000])setTimeout(()=>{align();if(ms===3000)stop()},ms);
 }
 if(isCourse){
- const css=el('link');css.rel='stylesheet';css.href=new URL('../../styles/lesson-sync.css?v=22',import.meta.url).href;document.head.append(css);
+ const css=el('link');css.rel='stylesheet';css.href=new URL('../../styles/lesson-sync.css?v=23',import.meta.url).href;document.head.append(css);
  const run=()=>{spaceLessonText();sync();installMobileExercise();
   if(document.readyState==='complete')requestAnimationFrame(openReviewPoint);
   else addEventListener('load',()=>requestAnimationFrame(openReviewPoint),{once:true});

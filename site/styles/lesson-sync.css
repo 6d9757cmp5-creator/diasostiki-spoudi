@@ -194,3 +194,18 @@ html[data-page-family] .ls-exercise-dialog p.ls-marked{background-color:rgba(255
 }
 .ls-touch-actions button:is(:active,:focus-visible){background:#438ada26}
 .ls-touch-actions button:last-child{font-weight:400;border-top:1px solid #8796aa59;border-radius:0}
+
+html[data-page-family] :is(.reader-fold,.ls-exercise-dialog) mark.ls-phrase {
+  background: #ffe294 !important;
+  color: #242115 !important;
+  border-radius: .16em;
+}
+#lsNoteSheet [data-quote] { overflow-wrap: anywhere; }
+#lsNoteSheet [data-quote][hidden] { display: none; }
+
+:is(#catalogReaderQuestion,#catalogReaderAnswer).ls-marked,
+:is(#catalogReaderQuestion,#catalogReaderAnswer) mark.ls-phrase {
+  background: #ffe294 !important;
+  color: #242115 !important;
+}
+button.exam-note { min-height: 44px; margin-block: 4px; }

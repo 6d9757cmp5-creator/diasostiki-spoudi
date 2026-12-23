@@ -41,3 +41,21 @@ test('public page aliases and practical scenarios have a bounded report identity
  }
  assert.equal(projectReport({...input,question:'eoppep-practical-7'},known),null);
 });
+
+test('all 121 additional practice questions match the public bank and only the practice page',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const {supplementaryPoints}=await import('./supplementary-points.mjs');
+ const bank=JSON.parse(readFileSync(new URL('../../content/saek/supplementary-exercises.json',import.meta.url),'utf8'));
+ const known=new Set(supplementaryPoints());
+ assert.equal(known.size,121);
+ assert.deepEqual(known,new Set(bank.map(q=>q.id)));
+ const payload={category:'answer',page:'theory.html'};
+ for(const question of known){
+  const report=projectReport({...payload,question},known);
+  assert.ok(report.body.includes(question));
+  assert.equal(projectReport({...payload,question,page:'index.html'},known),null);
+ }
+ for(const question of ['officialpilot-007','officialpilot-009','study-028','erc25-09','gcs-edu-11','ekab25-045']){
+  assert.equal(projectReport({...payload,question},known),null);
+ }
+});

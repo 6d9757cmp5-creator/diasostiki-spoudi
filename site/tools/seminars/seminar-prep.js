@@ -182,6 +182,7 @@ function openCourse(id,updateHash=true){
  const course=COURSES.find(c=>c.id===id);if(!course)return;
  if(selected?.id!==course.id)window.EkabSeminarExamUI?.close();
  selected=course;unit=0;
+ prepareTopics();
  // Opening a course is a fresh visit: prior editable drafts require explicit restoration.
  for(let i=0;i<12;i++)visibleOralDrafts.delete(oralDraftKey(id,i));
  // Resume at the first unassessed case; reviewing assessed cases keeps their answer read-only.
@@ -248,6 +249,43 @@ function showReport(anchor,kind,index){
  if(title.nextElementSibling?.classList.contains('seminar-report'))title.nextElementSibling.remove();
  const button=window.EkabSeminarExamUI?.reportButton?.(selected.id,kind,index);
  if(button)title.after(button);
+}
+// Standalone topic review leaves the graded mixed run and its written draft intact.
+function prepareTopics(){
+ const picker=$('seminarTopic');
+ picker.replaceChildren(new Option('Μεικτό τεστ',''));
+ selected.units.forEach(([title],i)=>picker.add(new Option((i+1)+'. '+title,String(i))));
+ showTopic();
+}
+function showTopic(){
+ const value=$('seminarTopic').value;
+ const review=$('seminarTopicReview');
+ review.hidden=value==='';
+ $('seminarMixedRun').hidden=!review.hidden;
+ if(review.hidden)return;
+ const index=Number(value);
+ const q=MCQ[selected.id][index];
+ $('seminarTopicTitle').textContent=q[0];
+ showReport('seminarTopicTitle','M',index);
+ const feedback=$('seminarTopicFeedback');
+ feedback.textContent='';
+ const host=$('seminarTopicChoices');
+ host.replaceChildren();
+ shuffle([0,1,2,3]).forEach((original,j)=>{
+  const label=make('label','seminar-mcq-option');
+  const input=make('input');
+  input.type='radio';input.name='seminarTopicAnswer';input.value=String(original);
+  label.append(input,make('span','seminar-mcq-label',String.fromCharCode(913+j)+'. '+q[original+1]));
+  input.addEventListener('change',()=>{
+   for(const option of host.querySelectorAll('input')){
+    option.disabled=true;
+    if(option.value==='0')option.parentElement.classList.add('is-correct');
+    else if(option.checked)option.parentElement.classList.add('is-incorrect');
+   }
+   feedback.textContent=(original===0?'Σωστό. ':'Σωστή απάντηση · '+q[1]+'. ')+q[5];
+  });
+  host.append(label);
+ });
 }
 function renderMixed(){
  const run=current()?.mixedRun;if(!run)return;
@@ -547,6 +585,12 @@ async function submitOralBatch(){
  }
 }
 function bind(){
+ $('seminarTopic').addEventListener('change',showTopic);
+ $('seminarTopicReturn').addEventListener('click',()=>{
+  $('seminarTopic').value='';
+  showTopic();
+  $('seminarTopic').focus();
+ });
  $('seminarBack').addEventListener('click',()=>{if(scenarioSubmitting)return;history.replaceState(null,'',location.pathname+location.search);showHome();});
  document.querySelectorAll('[data-seminar-tab]').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.seminarTab)));
  $('seminarRestartQuiz').addEventListener('click',repeatMixed);

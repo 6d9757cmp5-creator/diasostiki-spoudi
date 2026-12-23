@@ -10,6 +10,14 @@ void import(new URL('tools/anatomy-library/nih3d-learning-surface.mjs',location.
 // [label, mode, system, focus, optional sex]. Focus is a curated anatomical keyword.
 // No clinical protocol/condition is encoded by the link.
 const R={
+'06':{
+ 5:[['Femur · μηριαίο','skeleton','skeletal','femora'],['Humerus · βραχιόνιο','skeleton','skeletal','humeri']],
+ 6:[['Trachea · τραχεία','organs','respiratory','trachea'],['Lungs · πνεύμονες','organs','respiratory','lungs']],
+ 7:[['Heart · καρδιά','organs','cardiac','heart'],['Aorta · αορτή','organs','all','aorta']]
+},
+'11':{
+ 6:[['Airway · αεραγωγός','organs','respiratory','airways']]
+},
 '10':{
  1:[['Καρδιά','organs','cardiac','heart']],
  2:[['Εγκεφαλικές δομές','organs','nervous','brain']],
@@ -52,7 +60,7 @@ const R={
  3:[['Πνεύμονες','organs','respiratory','lungs'],['Θωρακικός κλωβός','skeleton','skeletal','thorax']],
  4:[['Ηπατικές δομές','organs','digestive','liver'],['Στομάχι','organs','digestive','stomach']],
  5:[['Εγκεφαλικές δομές','organs','nervous','brain'],['Καρδιά','organs','cardiac','heart']],
- 7:[['Σπονδυλική στήλη','skeleton','skeletal','spine'],['Νωτιαίος μυελός','organs','nervous','cord']],
+ 7:[['Σπονδυλική στήλη','skeleton','skeletal','spine'],['Νωτιαίος μυελός','organs','nervous','cord','female']],
  8:[['Οστά κρανίου','skeleton','skeletal','skull'],['Εγκεφαλικές δομές','organs','nervous','brain']],
  9:[['Μυϊκό σύστημα','both','muscular'],['Σκελετός — ανατομική αναφορά','skeleton','skeletal']],
  10:[['Καρδιά','organs','cardiac','heart'],['Αορτή','organs','all','aorta']],
@@ -65,7 +73,7 @@ const R={
  2:[['Πνεύμονες','organs','respiratory','lungs']],
  3:[['Καρδιά','organs','cardiac','heart'],['Αορτή','organs','all','aorta']],
  4:[['Νευρικό σύστημα','organs','nervous','nervous']],
- 6:[['Νωτιαίος μυελός','organs','nervous','cord']],
+ 6:[['Νωτιαίος μυελός','organs','nervous','cord','female']],
  7:[['Καρδιά','organs','cardiac','heart']],
  8:[['Αρτηρίες','organs','all','arteries']],
  9:[['Πνεύμονες','organs','respiratory','lungs']],

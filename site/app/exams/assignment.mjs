@@ -111,7 +111,42 @@ function printPaper(d) {
   try { window.print(); } finally { document.title = title; paper.remove(); }
 }
 
+import { accountButton, checkSession, rememberStudyPage } from '../account/study-access.mjs';
+
+function prepareEmail(stage,d) {
+  const request = el('button','b-btn','Προετοιμασία email');
+  request.type = 'button';
+  const status = el('p','as-state','Για την υποβολή χρειάζεται σύνδεση. Το πρόχειρό σου μένει στη συσκευή.');
+  status.setAttribute('role','status');
+  const login = el('button','b-btn','Σύνδεση για υποβολή');
+  login.type = 'button';
+  accountButton(login,status);
+  request.addEventListener('click',async()=>{
+    login.remove();
+    request.disabled = true;
+    status.textContent = 'Έλεγχος σύνδεσης…';
+    try {
+      const signedIn = await checkSession();
+      if (!request.isConnected) return;
+      if (!signedIn) {
+        status.textContent = 'Συνδέσου και πάτησε ξανά «Προετοιμασία email».';
+        status.after(login);
+        return;
+      }
+      const link = el('a','b-btn','Άνοιγμα email');
+      link.href = mailtoLink(d);
+      request.replaceWith(link);
+      status.textContent = 'Το email είναι έτοιμο. Επισύναψε το αρχείο πριν από την αποστολή.';
+      link.focus();
+    } catch {
+      status.textContent = 'Δεν επιβεβαιώθηκε η σύνδεση. Έλεγξε το διαδίκτυο και δοκίμασε ξανά.';
+    } finally { request.disabled = false; }
+  });
+  stage.append(request,status);
+}
+
 export async function mountAssignment(root, dataUrl) {
+  rememberStudyPage('assignment');
   const data = await fetch(dataUrl).then((r) => r.json());
   const notice = el('p', 'as-warning');
   notice.setAttribute('role', 'alert');
@@ -253,9 +288,7 @@ export async function mountAssignment(root, dataUrl) {
       stage.append(privacy);
       stage.append(el('p', 'as-help', 'Αποθήκευσε την εργασία σου ως PDF ή χρησιμοποίησε το δικό σου αρχείο Word ή PDF. Επισύναψε το αρχείο στο email και στείλε το από την εφαρμογή αλληλογραφίας σου.'), el('p', 'as-subject', subject(d)));
       if (d.text.trim()) stage.append(pdfButton());
-      const a = el('a', 'b-btn', 'Άνοιγμα email');
-      if (ready) a.href = mailtoLink(d);
-      else a.setAttribute('aria-disabled', 'true');
+      if (ready) prepareEmail(stage,d);
       const copy = el('button', 'b-btn ghost', 'Αντιγραφή θέματος');
       copy.type = 'button';
       const feedback = el('span', 'as-state');
@@ -264,7 +297,7 @@ export async function mountAssignment(root, dataUrl) {
         try { await navigator.clipboard.writeText(subject(d)); feedback.textContent = 'Το θέμα αντιγράφηκε.'; }
         catch { feedback.textContent = 'Επίλεξε και αντέγραψε το θέμα από το πλαίσιο.'; }
       });
-      stage.append(a, copy, feedback);
+      stage.append(copy, feedback);
       if (!ready) {
         stage.append(el('p', 'as-help', 'Συμπλήρωσε θέμα και ερώτημα και ολοκλήρωσε τον έλεγχο για να ανοίξεις το email.'));
         return;

@@ -8,20 +8,20 @@ permalink: /certificate.html
 <title>Βεβαιώσεις — Διασωστική Σπουδή</title>
 <meta name="description" content="Βεβαίωση ολοκλήρωσης για κάθε επίπεδο που ολοκλήρωσες και για την τελική εξέταση.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="./media/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles/shell.css?v=76"><link rel="stylesheet" href="styles/certificate.css?v=3">
+<link rel="stylesheet" href="styles/shell.css?v=76"><link rel="stylesheet" href="styles/certificate.css?v=4">
 </head>
 <body>
 <main class="b-main" id="main">
  <div class="b-wrap">
   <h1>Βεβαιώσεις</h1>
-  <p class="b-lead">Βεβαιώσεις μελέτης στην εφαρμογή. Για τα σεμινάρια μετρά η πρόοδος σε αυτή τη συσκευή.</p>
+  <p class="b-lead">Δες τις βεβαιώσεις μελέτης σου. Για αποθήκευση PDF χρειάζεται σύνδεση.</p>
   <div id="certRoot" class="ct-root"></div>
  </div>
 </main>
 <script type="module">
 import {shell} from './shell.js?v=20261223-14';
 shell();
-import('./app/progress/certificate.mjs?v=5').then(m=>m.mountCertificates(document.getElementById('certRoot'),'global-standard/global-standard.json')).catch(()=>{document.getElementById('certRoot').textContent='Δεν φορτώθηκαν οι βεβαιώσεις. Ανανέωσε τη σελίδα για να δοκιμάσεις ξανά.';});
+import('./app/progress/certificate.mjs?v=7').then(m=>m.mountCertificates(document.getElementById('certRoot'),'global-standard/global-standard.json')).catch(()=>{document.getElementById('certRoot').textContent='Δεν φορτώθηκαν οι βεβαιώσεις. Ανανέωσε τη σελίδα για να δοκιμάσεις ξανά.';});
 </script>
 <script src="./app/radio/radio-config.js?v=20261122-1" defer></script><script src="./radio-widget-loader.js?v=20261223-12" defer></script>
 </body></html>

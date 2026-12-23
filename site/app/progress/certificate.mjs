@@ -1,5 +1,7 @@
 import { completed } from '../../services/study-plan/agenda.mjs';
 import { examItems, SAEK_COURSES } from '../../services/study-plan/plan.mjs';
+import { accountButton, checkSession, rememberStudyPage } from '../account/study-access.mjs';
+import { fullSheet } from '../../tools/exam-sim/history.mjs?v=4';
 import { FORMATS } from '../../tools/exam-sim/core.mjs';
 /**
  * R4-39 / R4-40: certificate of completion. One small certificate per level whose exam was passed (base 70%),
@@ -67,7 +69,27 @@ export function simulationRecords(history, readKey, now = Date.now()) {
     records.push({type:saek && scope !== 'all' ? 'saek-'+scope : type, date, label:label[scope] || 'ΣΑΕΚ · '+scope+'΄ εξάμηνο',
       count: studied.size, total:items.length, earned:items.length>0 && studied.size===items.length});
   }
+  const practice = practicalStudy(history,readKey,now);
+  if (practice) records.push(practice);
   return records;
+}
+
+function practicalStudy(history,readKey,now) {
+  const dates = history.filter(r => fullSheet(r,now)).map(r => r.date);
+  const items = examItems({ type:'eoppep-practical' });
+  let ticks;
+  try { ticks = JSON.parse(readKey('ekab.study.practical.v1')); } catch { ticks = null; }
+  const count = items.filter(item => ticks?.[item.id] === true).length;
+  const practice = { type:'eoppep-practice', label:'ΕΟΠΠΕΠ · Μελέτη πρακτικού μέρους' };
+  if (!dates.length) {
+    if (!items.length || count !== items.length) return null;
+    return { ...practice, count, total:items.length, earned:false, href:'exam-sim.html?type=practical',
+      todo:'Ολοκλήρωσες τη μελέτη. Απομένει πλήρες φύλλο αυτοαξιολόγησης σε ένα σενάριο.' };
+  }
+  return { ...practice,
+    count, total:items.length, earned:items.length > 0 && count === items.length,
+    date:new Date(Math.min(...dates)).toLocaleDateString('el-GR',{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Athens'}),
+    href:'study-plan.html', todo:'Σημείωσες '+count+' από '+items.length+' θέματα. Συνέχισε στο πλάνο μελέτης' };
 }
 
 // These are local study records. No provider qualifications or clinical skills are certified.
@@ -138,12 +160,47 @@ function displayRecord(k,title,name,simulation,log,sample) {
   }
   const passedOn = simulation?.date || completionDate(log,k);
   let eventLabel = simulation ? 'Επιτυχία στην προσομοίωση' : 'Επιτυχία στην εξέταση';
+  if (k === 'eoppep-practice') {
+    t.line = 'δήλωσε ότι μελέτησε τα 18 θέματα του πρακτικού μέρους ΕΟΠΠΕΠ και κάλυψε όλα τα βήματα ενός σεναρίου στην αυτοαξιολόγηση της εφαρμογής. Η βεβαίωση μελέτης δεν πιστοποιεί πρακτική επάρκεια.';
+    eventLabel = 'Αυτοαξιολόγηση';
+  }
   if (seminar) eventLabel = 'Επίτευξη στόχων εξάσκησης';
   const date = sample ? 'Δείγμα' : passedOn ? eventLabel+' · '+passedOn : '';
   return {t,date};
 }
 
+function issueButton(section, startPrint) {
+  const btn = el('button', 'b-btn', 'Αποθήκευση ως PDF');
+  btn.type = 'button';
+  const status = el('p','ct-note','');
+  status.setAttribute('role','status');
+  const login = el('button','b-btn','Σύνδεση για έκδοση');
+  login.type = 'button';
+  login.hidden = true;
+  accountButton(login,status);
+  btn.addEventListener('click',async () => {
+    btn.disabled = true;
+    login.hidden = true;
+    status.textContent = 'Έλεγχος σύνδεσης…';
+    try {
+      const signedIn = await checkSession();
+      if (!section.isConnected) return;
+      if (!signedIn) {
+        status.textContent = 'Για να εκδώσεις τη βεβαίωση, συνδέσου και πάτησε ξανά «Αποθήκευση ως PDF».';
+        login.hidden = false;
+        return;
+      }
+      status.textContent = '';
+      startPrint();
+    } catch {
+      status.textContent = 'Δεν έγινε η έκδοση. Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.';
+    } finally { btn.disabled = false; }
+  });
+  return [btn,status,login];
+}
+
 export async function mountCertificates(root, dataUrl) {
+  rememberStudyPage('certificate');
   const data = await fetch(dataUrl).then(r => r.ok ? r.json() : null).catch(() => null);
   const levels = Array.isArray(data?.levels) ? data.levels : [];
   if (!levels.length) root.append(el('p','ct-note','Δεν φορτώθηκε το Διεθνές πρότυπο. Ανανέωσε τη σελίδα για να δεις και αυτές τις βεβαιώσεις.'));
@@ -153,6 +210,7 @@ export async function mountCertificates(root, dataUrl) {
     try { return localStorage.getItem(key); } catch { return null; }
   });
   simulations.push(...seminarRecords(read('ekab.seminar-prep.local.v1',{}),read('ekab.seminar-exam.v1',{})));
+  if (simulations.some(r => r.type.startsWith("seminar-") || r.type === "eoppep-practice")) root.append(el("p","ct-note","Για τα σεμινάρια και την αυτοαξιολόγηση πρακτικού μέρους μετρά η πρόοδος σε αυτή τη συσκευή."));
   const passed = [...finishedLevels(levels,log), ...simulations.filter(r=>r.earned).map(r=>r.type)];
   const title = (k) => (k === 'final' ? 'Τελική εξέταση' : levels.find((l) => String(l.key) === k)?.title || '');
 
@@ -195,9 +253,13 @@ export async function mountCertificates(root, dataUrl) {
         el('div', 'ct-who', t.who), el('div', 'ct-line', t.line), el('div', 'ct-date', date));
       const heading = simulation?.label || (sample ? 'Δείγμα · ' : '') + (k === 'final' ? 'Τελική εξέταση' : 'Επίπεδο ' + (/^\d+$/.test(k) ? k : '· ' + title(k)));
       if (sample) { sec.append(el('h2', '', heading), cert); stage.append(sec); continue; }
-      const btn = el('button', 'b-btn', 'Αποθήκευση ως PDF'); btn.type = 'button';
-      btn.addEventListener('click', () => { document.body.dataset.printing = k; stage.dataset.only = k; sec.dataset.print = 'yes'; try { window.print(); } catch (error) { resetPrint(); throw error; } });
-      sec.append(el('h2', '', heading), cert, btn);
+      const actions = issueButton(sec, () => {
+        document.body.dataset.printing = k;
+        stage.dataset.only = k;
+        sec.dataset.print = 'yes';
+        try { window.print(); } catch (error) { resetPrint(); throw error; }
+      });
+      sec.append(el('h2', '', heading), cert, ...actions);
       stage.append(sec);
     }
   };

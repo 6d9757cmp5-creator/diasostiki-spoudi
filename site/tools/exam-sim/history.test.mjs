@@ -52,3 +52,22 @@ test('SAEK retains the first success for each semester and the full simulation',
   assert.ok(first.every(row=>rows.includes(row)));
   assert.equal(rows.length,56);
 });
+
+test('practical study needs 18 explicit ticks and a complete self-assessment',()=>{
+ const pass={type:'practical',date:start,passed:true,covered:6,total:6};
+ const tasks=Object.fromEntries(Array.from({length:18},(_,i)=>['P'+String(i+1).padStart(2,'0'),true]));
+ const records=rows=>simulationRecords(rows,()=>JSON.stringify(tasks),now);
+ for (const bad of [{total:5,covered:5},{covered:5},{passed:false},{date:now+1},{total:'6'}]) {
+  assert.equal(records([{...pass,...bad}])[0].earned,false);
+  assert.equal(records([{...pass,...bad}])[0].href,'exam-sim.html?type=practical');
+ }
+ assert.equal(records([pass])[0].earned,true);
+ tasks.P18='false';
+ assert.equal(records([pass])[0].earned,false);
+ let rows=[pass];
+ for(let n=1;n<80;n++)rows=recordAttempt(rows,{...pass,date:start+n,passed:false,covered:4},now);
+ assert.equal(rows.length,51);
+ assert.equal(rows[0].date,start);
+ rows=recordAttempt(rows,{...pass,passed:false,covered:3},now);
+ assert.deepEqual(records(rows),[]);
+});

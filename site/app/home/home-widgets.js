@@ -278,7 +278,7 @@ function gps() {
   const place = $('[data-gps-place]', bar), coords = $('[data-gps-coords]', bar), map = $('[data-gps-map]', bar), copy = $('[data-gps-copy]', bar), refresh = $('[data-gps-refresh]', bar);
   let last = null;
   const locate = () => {
-    if (!navigator.geolocation) { coords.textContent = 'Ο browser δεν δίνει θέση.'; refresh.hidden = true; return; }
+    if (!navigator.geolocation) { coords.textContent = 'Δεν είναι διαθέσιμη η τοποθεσία.'; refresh.hidden = true; return; }
     refresh.classList.add('spin'); refresh.disabled = true; coords.textContent = 'Αναζήτηση θέσης…';
     navigator.geolocation.getCurrentPosition(p => {
       refresh.classList.remove('spin'); refresh.disabled = false;

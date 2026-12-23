@@ -157,6 +157,7 @@ html[data-theme=dark] .seminar-exam-verdict.is-pass{background:#173b26;color:#c9
 
 .seminar-topic-picker{display:grid;gap:6px;max-width:100%;margin-bottom:16px;font-weight:650}
 .seminar-topic-picker select{box-sizing:border-box;min-width:0;width:100%;min-height:48px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--light);color:var(--ink);font:inherit;font-size:max(16px,1rem)}
-:is(.seminar-mcq-choices,.seminar-exam-choices) .seminar-mcq-option{box-sizing:border-box;min-height:52px;font-size:max(16px,1rem);overflow-wrap:anywhere}
+#seminarCourse :is(.seminar-mcq-choices,.seminar-exam-choices) .seminar-mcq-option{box-sizing:border-box;min-height:52px;font-size:max(16px,1rem)!important;overflow-wrap:anywhere}
+#seminarCourse .seminar-mcq-label{font-size:inherit!important;line-height:1.45}
 .seminar-mcq-label{min-width:0}
 #seminarTopicReview[hidden],#seminarMixedRun[hidden]{display:none}

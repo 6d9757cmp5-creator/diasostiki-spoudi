@@ -51,6 +51,7 @@
     const next = node('button', 'Επόμενη ερώτηση'); next.type = 'button'; next.className = 'btn'; next.addEventListener('click', () => advance(1));
     const exit = node('button', 'Ρυθμίσεις εξάσκησης'); exit.type = 'button'; exit.className = 'btn secondary';
     exit.addEventListener('click', () => { study.classList.add('hidden'); document.getElementById('setup').classList.remove('hidden'); });
-    panel.append(options, feedback, next, exit);
+    panel.append(options, feedback, next);
+    if (new URLSearchParams(location.search).get('quick') !== '1') panel.append(exit);
   };
 })();

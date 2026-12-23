@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { suggest, makeCode, subject, mailtoLink, TO } from './assignment.mjs';
+import { suggest, makeCode, subject, mailtoLink, TO, readDraft, readyForEmail, printSections } from './assignment.mjs';
 
 const data = JSON.parse(fs.readFileSync(new URL('../../content/assignments/topics.json', import.meta.url), 'utf8'));
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -27,4 +27,31 @@ test('subject and mail link follow the agreed form', () => {
   const link = mailtoLink(d);
   assert.ok(link.startsWith('mailto:' + TO + '?subject='));
   assert.ok(decodeURIComponent(link).includes('επισύναψε το αρχείο'));
+});
+
+test('old mailto clicks do not confirm dispatch and reading a draft preserves text', () => {
+  const d = readDraft(JSON.stringify({ sent: true, text: 'Δοκιμή', step: 91, checks: null }));
+  assert.equal(d.confirmed, false);
+  assert.equal(d.text, 'Δοκιμή');
+  assert.equal(d.step, 0);
+  assert.deepEqual(d.checks, {});
+  assert.throws(() => readDraft('{'));
+  assert.equal(readDraft('{"confirmed":true}').confirmed, true);
+});
+
+test('each current check is required, including when a student wrote the paper externally', () => {
+  const d = readDraft(null);
+  d.checks = { 0: true, 2: true };
+  d.topic = 'Επικοινωνία';
+  d.question = 'Πώς ακούμε;';
+  assert.equal(readyForEmail(d, ['a', 'b']), false);
+  d.checks[1] = true;
+  assert.equal(readyForEmail(d, ['a', 'b']), true);
+  d.question = '  ';
+  assert.equal(readyForEmail(d, ['a', 'b']), false);
+});
+
+test('print includes authored content and no checklist or submission state', () => {
+  const d = { ...readDraft(null), text: 'Ελληνικά', refs: 'Α', sources: 'Β', question: 'Γ' };
+  assert.deepEqual(printSections(d).map(pair => pair[1]), ['Γ','Ελληνικά','Β','Α']);
 });

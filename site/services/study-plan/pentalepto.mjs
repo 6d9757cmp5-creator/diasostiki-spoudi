@@ -23,15 +23,16 @@ export function readChapterIds(entries) {
  * Up to `count` questions. history[id] = {at: ms, ok: boolean}.
  * Order: wrong last time (at least RETRY_AFTER_DAYS ago; a fresher wrong answer waits) → never asked → asked longest ago. Ties keep the book order, so the result is stable.
  */
-export function pickFive(bank, readIds, history = {}, { count = COUNT, now = Date.now() } = {}) {
+export function pickFive(bank, readIds, history = {}, { count = COUNT, now = Date.now(), exclude = new Set() } = {}) {
   const rank = (q) => {
     const h = history[q.id];
     if (!h || !Number.isFinite(h.at)) return 1;
     if (h.ok === false) return now - h.at >= RETRY_AFTER_DAYS * 864e5 ? 0 : 3;
-    return 2 + (now - h.at) / -1e12;
+    return 2;
   };
   return bank
     .filter((q) => {
+      if (exclude.has(q.id)) return false;
       const entry = history[q.id];
       if (entry?.ok === false && Number.isFinite(entry.at)) return rank(q) === 0;
       return readIds.has(q.id);
@@ -63,4 +64,22 @@ export function optionFeedback(q, reviews, option) {
   const reason = reviews?.[q.id]?.reasons?.[option.text];
   if (!reason) return option.right ? 'Σωστό.' : 'Σωστή απάντηση: ' + q.answer;
   return (option.right ? 'Σωστά. ' : 'Σκέψου ξανά. ') + reason;
+}
+
+// A completed answer is already counted in the score at the time of saving.
+function answerCount(answer) {
+  if (answer==null) return 0;
+  if (Number.isInteger(answer.choice) && answer.choice>=0 && answer.choice<4) return 1;
+  if (answer.revealed!==true) return -1;
+  if (answer.ok===undefined) return 0;
+  return typeof answer.ok==='boolean' ? 1 : -1;
+}
+export function validRound(snapshot, now=Date.now()) {
+  if (!Number.isSafeInteger(snapshot?.at) || snapshot.at>now || now-snapshot.at>12*36e5) return false;
+  const {ids,index,right,seed,answer,retries}=snapshot;
+  if (!Array.isArray(ids) || !ids.length || ids.length>COUNT || new Set(ids).size!==ids.length) return false;
+  if (!Number.isInteger(index) || index<0 || index>=ids.length || typeof seed!=='string') return false;
+  if (retries!=null && (!Array.isArray(retries) || retries.length!==ids.length || retries.some(x=>typeof x!=='boolean'))) return false;
+  const answered=answerCount(answer);
+  return answered>=0 && Number.isInteger(right) && right>=0 && right<=index+answered;
 }

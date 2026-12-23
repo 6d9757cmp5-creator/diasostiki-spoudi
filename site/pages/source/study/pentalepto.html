@@ -17,6 +17,7 @@ permalink: /pentalepto.html
 <link rel="stylesheet" href="styles/placement-pentalepto.css?v=1">
 <style>
 .pl-why{margin:0 0 12px}
+#pl-next[hidden],#pl-again[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -41,32 +42,51 @@ permalink: /pentalepto.html
    <p id="pl-level"></p>
    <div class="pl-row"><a class="b-btn" href="index.html">Τέλος</a><button type="button" class="b-btn ghost" id="pl-again">Άλλες πέντε</button></div>
   </section>
+  <p id="pl-save" role="status" hidden>Δεν αποθηκεύτηκαν όλες οι αλλαγές στη συσκευή. Αν φύγεις, μπορεί να χαθεί η θέση σου ή η τελευταία απάντηση.</p>
   <p id="pl-error" role="alert" hidden>Οι ερωτήσεις δεν φορτώθηκαν. Δοκίμασε ξανά με σύνδεση.</p>
  </div>
 </main>
 <script type="module">
 import {shell} from './shell.js?v=20261222-9';
 import {buildOptions} from './services/study-plan/placement.mjs?v=1';
-import {HISTORY_KEY,readChapterIds,pickFive,record,reviewQuestion,optionFeedback} from './services/study-plan/pentalepto.mjs?v=2';
+import {validRound,HISTORY_KEY,readChapterIds,pickFive,record,reviewQuestion,optionFeedback} from './services/study-plan/pentalepto.mjs?v=3';
 shell();
 const $=id=>document.getElementById(id);
 const show=id=>{for(const n of ['pl-empty','pl-question','pl-result'])$(n).hidden=n!==id};
-const readHistory=()=>{try{const h=JSON.parse(localStorage.getItem(HISTORY_KEY)||'{}');return h&&typeof h==='object'?h:{}}catch{return {}}};
-const writeHistory=h=>{try{localStorage.setItem(HISTORY_KEY,JSON.stringify(h))}catch{}};
+const warn=()=>{$('pl-save').hidden=false};
+let unsaved={},historyReadable=true;
+function readHistory(){
+ try{
+  const h=JSON.parse(localStorage.getItem(HISTORY_KEY)??'{}');
+  if(h&&typeof h==='object'&&!Array.isArray(h))return {...h,...unsaved};
+ }catch{/* Keep a session copy when storage is unavailable. */}
+ historyReadable=false;warn();return unsaved;
+}
+function remember(q,ok){
+ const updates=record(readHistory(),q.id,ok,Date.now(),q.retry);
+ unsaved[q.id]=updates[q.id];
+ if(!historyReadable)return;
+ try{localStorage.setItem(HISTORY_KEY,JSON.stringify(updates));unsaved={}}catch{warn()}
+}
 let bank=[],mcq={},reviews={},list=[],index=0,right=0,seed='';
-const storage=()=>{const out=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);out.push([k,localStorage.getItem(k)])}}catch{}return out};
+const storage=()=>{const out=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k?.startsWith('ekab.saek.read.v1.'))out.push([k,localStorage.getItem(k)])}}catch{warn()}return out};
 // R4-66: a round in progress survives a call or an app switch (12 hours): it comes back at the same question.
 const LIVE='ekab.pentalepto.live.v1';
 let restored=null;
-const saveLive=(at,answer=null)=>{try{localStorage.setItem(LIVE,JSON.stringify({ids:list.map(q=>q.id),retries:list.map(q=>q.retry===true),index:at,right,seed,answer,at:Date.now()}))}catch{}};
-const clearLive=()=>{try{localStorage.removeItem(LIVE)}catch{}};
-function restore(){try{const s=JSON.parse(localStorage.getItem(LIVE)||'null');if(!s||Date.now()-s.at>12*36e5)return false;
+const saveLive=(at,answer=null)=>{try{localStorage.setItem(LIVE,JSON.stringify({ids:list.map(q=>q.id),retries:list.map(q=>q.retry===true),index:at,right,seed,answer,at:Date.now()}))}catch{warn()}};
+const clearLive=()=>{try{localStorage.removeItem(LIVE)}catch{warn()}};
+function restore(){try{const s=JSON.parse(localStorage.getItem(LIVE)||'null');if(!validRound(s))return false;
  const l=s.ids.map(id=>bank.find(b=>b.id===id)).filter(Boolean);
- if(l.length!==s.ids.length||!(s.index>=0&&s.index<l.length))return false;
+ if(l.length!==s.ids.length)return false;
  if(l.some((q,i)=>s.retries?.[i]===true&&!reviews?.[q.id]?.question)){
   $('pl-error').hidden=false;return null;
  }
  list=l.map((q,i)=>reviewQuestion(q,reviews,{},s.retries?.[i]===true));index=s.index;right=s.right|0;seed=String(s.seed);restored=s.answer;return true}catch{return false}}
+function nextRound(){
+ const history=readHistory();
+ const exclude=new Set(list.map(q=>q.id));
+ return pickFive(bank,readChapterIds(storage()),history,{exclude}).map(q=>reviewQuestion(q,reviews,history));
+}
 function begin(fresh){
  if(!fresh){
   const resumed=restore();
@@ -74,8 +94,7 @@ function begin(fresh){
   if(resumed){ask(restored);return}
  }
  seed=String(Date.now());
- const history=readHistory();
- list=pickFive(bank,readChapterIds(storage()),history).map(q=>reviewQuestion(q,reviews,history));
+ list=nextRound();
  index=0;right=0;
  if(!list.length){show('pl-empty');return}
  ask();
@@ -95,7 +114,7 @@ function ask(saved=null){
  const done=(ok,text,answer,replaying)=>{
   if(!replaying){
    if(ok)right++;
-   writeHistory(record(readHistory(),q.id,ok,Date.now(),q.retry));
+   remember(q,ok);
    saveLive(index,answer);
   }
   $('pl-feedback').textContent=text;
@@ -146,7 +165,19 @@ function ask(saved=null){
   }
  }
 }
-$('pl-next').addEventListener('click',()=>{index++;if(index<list.length)ask();else{clearLive();show('pl-result');$('pl-score').textContent=right+' από '+list.length+' σωστά';$('pl-level').textContent=right===list.length?'Τα θυμάσαι όλα.':'Όσα έχασες θα ξαναρωτηθούν σύντομα.'}});
+$('pl-next').addEventListener('click',()=>{
+ if($('pl-next').hidden||$('pl-question').hidden)return;
+ index++;
+ if(index<list.length){ask();return}
+ clearLive();show('pl-result');
+ $('pl-score').textContent=right+' από '+list.length+' σωστά';
+ const hint=$('pl-save').hidden?'Τα λάθη σου θα επιστρέψουν σε δύο ημέρες.':'Δες ξανά τα σημεία που σε δυσκόλεψαν.';
+ $('pl-level').textContent=right===list.length?'Ολοκλήρωσες τον γύρο χωρίς λάθος.':hint;
+ const count=nextRound().length;
+ $('pl-again').hidden=!count;
+ $('pl-again').textContent=count===1?'Άλλη μία ερώτηση':'Άλλες '+count+' ερωτήσεις';
+ $('pl-result').querySelector('a').focus();
+});
 $('pl-again').addEventListener('click',()=>begin(true));
 Promise.all([
  fetch('saek-exams-bank.json').then(r=>r.json()).then(d=>d.items||[]),

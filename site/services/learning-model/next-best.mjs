@@ -2,12 +2,16 @@
  * For each course, the model is asked "what if this course's chapters were read and its fading answers refreshed?"
  * (unseen questions: not-opened → read shift; seen ones: memory back to ≥ 0.9). The gain in pass probability of a
  * 20-question SAEK exam is the benefit. Shown only after a few answers; read-only. */
+import { homeBank } from './home-range.mjs?v=1';
 const M = window.EkabLearningModel;
 const box = document.getElementById('next-best');
-async function run() {
+let revision = 0;
+async function run(request) {
   if (!M || !box) return;
   let hist = {}; try { hist = JSON.parse(localStorage.getItem('ekab.saek.exams.v1') || '{}').history || {}; } catch {}
-  const bank = (await (await fetch('saek-exams-bank.json')).json()).items || [];
+  if (Object.keys(hist).length === 0) { box.hidden = true; return; }
+  const bank = await homeBank();
+  if (request !== revision) return;
   const read = new Set(); try { for (let i = 0; i < localStorage.length; i++) { const m = /^ekab\.saek\.read\.v1\.(\d\d)\.(\d+)$/.exec(localStorage.key(i) || ''); if (m && localStorage.getItem(localStorage.key(i)) === '1') read.add(m[1] + '.' + m[2]); } } catch {}
   const items = M.saekItems(bank, hist, read);
   if (items.reduce((a, i) => a + i.n, 0) < 6) { box.hidden = true; return; }
@@ -30,4 +34,18 @@ async function run() {
   box.querySelector('#nb-gain').textContent = '+' + Math.max(1, Math.round(best.gain * 100)) + '%';
   box.href = `saek-course-${best.c}.html#lesson-${next}`;
 }
-run().catch(() => { if (box) box.hidden = true; });
+let timer;
+function refresh() {
+  const request = ++revision;
+  clearTimeout(timer);
+  timer = setTimeout(() => {
+    run(request).catch(() => { if (box && request === revision) box.hidden = true; });
+  }, 100);
+}
+refresh();
+addEventListener('ekab:cloud-applied', refresh);
+addEventListener('ekab:progress-changed', refresh);
+addEventListener('pageshow', event => { if (event.persisted) refresh(); });
+addEventListener('storage', event => {
+  if (!event.key || event.key === 'ekab.saek.exams.v1' || event.key.startsWith('ekab.saek.read.v1.')) refresh();
+});

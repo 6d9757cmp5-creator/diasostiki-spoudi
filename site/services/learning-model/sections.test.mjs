@@ -69,3 +69,14 @@ test('global standard total matches the questions in the data file', async () =>
   const data = JSON.parse(readFileSync(new URL('../../global-standard/global-standard.json', import.meta.url), 'utf8'));
   assert.equal(S.globalStandardCatalog(data).length, S.GS_TOTAL);
 });
+
+test('SAEK compares the original estimates only with fully graded tests', () => {
+  const valid = {count:10,answered:10,correct:6,partial:2,incorrect:2,expected:0.62};
+  const runs = [valid,{...valid,expected:0.44,pending:1},{...valid,answered:9},{...valid,expected:undefined}];
+  assert.deepEqual(S.lastComparison(runs),{score:70,expected:62,difference:8,count:10});
+  assert.equal(S.lastComparison(runs.slice(1)),null);
+  assert.equal(runs[0],valid);
+  for (const expected of [null,'0.5',NaN,-1,1.1]) assert.equal(S.lastComparison([{...valid,expected}]),null);
+  assert.equal(S.lastComparison([{...valid,correct:7}]),null);
+  assert.equal(S.lastComparison([{...valid,expected:0}]).expected,0);
+});

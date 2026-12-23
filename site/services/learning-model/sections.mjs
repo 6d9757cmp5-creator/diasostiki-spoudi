@@ -108,3 +108,22 @@ export function examSimSummary(history) {
   const last = runs[runs.length - 1] || null;
   return { runs: runs.length, passed, avgGrade: graded.length ? graded.reduce((a, h) => a + h.grade, 0) / graded.length : null, last };
 }
+
+// Compare only complete tests with a prediction made before each question.
+// Never infer old predictions from the learner's present-day history.
+function comparable(r) {
+  if (!r || r.pending || r.answered !== r.count || !Number.isInteger(r.count) || r.count < 1 || r.count > 30) return false;
+  if (!Number.isFinite(r.expected) || r.expected < 0 || r.expected > 1) return false;
+  const counts = [r.correct,r.partial,r.incorrect];
+  return counts.every(n => Number.isInteger(n) && n >= 0) && r.correct+r.partial+r.incorrect === r.count;
+}
+export function lastComparison(runs) {
+  if (!Array.isArray(runs)) return null;
+  for (const r of runs.slice(-30).reverse()) {
+    if (!comparable(r)) continue;
+    const score = Math.round(100*(r.correct+0.5*r.partial)/r.count);
+    const expected = Math.round(100*r.expected);
+    return {score, expected, difference:Math.abs(score-expected), count:r.count};
+  }
+  return null;
+}

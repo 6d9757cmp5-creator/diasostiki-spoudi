@@ -43,6 +43,9 @@ function makeStep(){
  const form=type==='mcq'?'mcq':type==='written'?'written':(a.pattern[n]||'mcq');
  const useMcq=form==='mcq'&&hasMcq(q);
  const step={id:q.id,draft:'',grade:null,method:null,revealed:false,feedback:null,levelAtSelection:target,form:useMcq?'mcq':'written'};
+ // Freeze the estimate before the learner answers. A review must not use the new grade.
+ const chance=E.chance?.(q,state.history,qs);
+ if(Number.isFinite(chance)&&chance>=0&&chance<=1)step.predicted=chance;
  if(useMcq)step.options=mcqOptions(q);
  a.steps.push(step);
  return true;
@@ -117,7 +120,7 @@ function renderQuestion(){
  $('examProgressText').textContent='Ερώτηση '+(a.index+1)+' από '+a.total+' · '+graded+' αξιολογημένες';
  $('examProgressBar').style.width=(100*(a.index+1)/a.total)+'%';
  $('examScopeLabel').textContent=q.semester+'΄ εξάμηνο · '+q.course;
- {const pc=E.chance?E.chance(q,state.history,scope(a.semester,a.courseId)):null;$('examDifficultyLabel').textContent='Επίπεδο ερώτησης: '+E.levels[q.difficulty]+(pc===null?'':' · εκτίμηση σωστής απάντησης '+Math.round(pc*100)+'%');}
+ {const pc=Number.isFinite(step.predicted)?step.predicted:null;$('examDifficultyLabel').textContent='Επίπεδο ερώτησης: '+E.levels[q.difficulty]+(pc===null?'':' · εκτίμηση σωστής απάντησης '+Math.round(pc*100)+'%');}
  $('examQuestion').textContent=q.question;
  $('examReport').replaceChildren(reportButton(q));
  const mcq=step.form==='mcq'&&Array.isArray(step.options)&&typeof step.options[0]==='object';
@@ -336,6 +339,9 @@ async function finalize(){
  const a=state.active,done=a.steps.filter(s=>s.grade);
  if(done.length+(graded.queued||0)<a.total&&!confirm('Έχεις αξιολογήσει '+done.length+' από '+a.total+' ερωτήσεις. Θέλεις να ολοκληρώσεις τώρα;'))return;
  const run={examId:a.id,pending:graded.queued||0,date:Date.now(),semester:a.semester,courseId:a.courseId,count:a.total,answered:done.length,correct:done.filter(s=>s.grade==='correct').length,partial:done.filter(s=>s.grade==='partial').length,incorrect:done.filter(s=>s.grade==='incorrect').length,items:a.steps.filter(s=>s.grade==='partial'||s.grade==='incorrect').map(s=>s.id).slice(0,30)};
+ if(a.steps.length===a.total&&a.steps.every(s=>Number.isFinite(s.predicted)&&s.predicted>=0&&s.predicted<=1)){
+  run.expected=a.steps.reduce((sum,s)=>sum+s.predicted,0)/a.total;
+ }
  state.runs.push(run);state.runs=state.runs.slice(-30);
  state.active=null;save();window.dispatchEvent(new Event('ekab:progress-changed'));
  $('examResultsStats').replaceChildren();

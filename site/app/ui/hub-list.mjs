@@ -44,6 +44,13 @@ export function mountHub(root, { label, placeholder, kinds, items, loadDetails, 
     return a;
   };
   let details = [], loading = false, partial = false;
+  let missing = [];
+  const retry = el('button', { type:'button', className:'b-btn ghost', textContent:'Δοκίμασε ξανά' });
+  retry.addEventListener('click',async()=>{
+    if(loading)return;
+    requested=false;
+    await refresh(shown);
+  });
   const more = el('button', { type:'button', className:'b-btn', textContent:'Περισσότερα αποτελέσματα' });
 
   // Put the requested title before a description that happens to contain it.
@@ -72,9 +79,19 @@ export function mountHub(root, { label, placeholder, kinds, items, loadDetails, 
       list.children[limit]?.focus();
     };
     const status = hits.length ? `${hits.length} ${hits.length===1?'αποτέλεσμα':'αποτελέσματα'}` : emptyText;
-    count.textContent = (needle || kind) && loading ? 'Αναζήτηση στο υλικό…' : status +
-      ((needle || kind) && partial ? ' Δεν φορτώθηκε όλο το υλικό. Δοκίμασε ανανέωση.' : '');
-
+    const incomplete = (needle || kind) && partial && (!kind || !missing.length || missing.includes(kind));
+    const retryFocused = document.activeElement===retry;
+    if(incomplete){
+      const what=kind || missing.join(', ');
+      const warning=what ? 'Δεν φορτώθηκε όλο το υλικό για «'+what+'».' : 'Δεν φορτώθηκε όλο το υλικό.';
+      count.textContent=loading?'Νέα αναζήτηση στο υλικό…':(hits.length?status+'. ':'')+warning;
+      retry.setAttribute('aria-disabled',String(loading));
+      if(!retry.isConnected)count.after(retry);
+    }else{
+      count.textContent=(needle || kind) && loading ? 'Αναζήτηση στο υλικό…' : status;
+      retry.remove();
+      if(retryFocused)(list.firstElementChild||input).focus();
+    }
   }
   let requested=false;
   async function refresh(limit=20) {
@@ -86,6 +103,7 @@ export function mountHub(root, { label, placeholder, kinds, items, loadDetails, 
       const result=await loadDetails();
       details=result.items;
       partial=result.partial;
+      missing=result.missing||[];
     } catch { partial=true; }
     finally { loading=false; paint(shown); }
   }

@@ -222,7 +222,14 @@ export function shell(current,opts={}){
   top.querySelector('.b-search-btn').after(radio);
   radio.setAttribute('aria-label','Ασύρματος');
   radio.setAttribute('aria-controls','channelHub');
-  radio.setAttribute('aria-describedby','radioBadge');
+  let hint=document.getElementById('radioLaunchHint');
+  if(!hint){
+   hint=document.createElement('span');
+   hint.id='radioLaunchHint';hint.hidden=true;
+   hint.textContent='Πάτησε για τα κανάλια. Όταν συνδεθείς, κράτησε πατημένο το κουμπί ή το πλήκτρο διαστήματος για ομιλία.';
+   document.body.append(hint);
+  }
+  radio.setAttribute('aria-describedby','radioBadge radioLaunchHint');
   document.getElementById('radioResetPosition')?.remove();
  };
  mountRadio();

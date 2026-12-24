@@ -4,7 +4,7 @@
  * Small screens keep the existing single column (figure under the paragraph). The ungraded self-check can resume in the current tab.
  * Applies to every chapter of every SAEK course page, after the first page (course 02, chapter 7) was checked against the sample.
  */
-import {watchQuiz} from './lesson-quiz.mjs?v=3';
+import {watchQuiz} from './lesson-quiz.mjs?v=4';
 import {SAEK_ECG} from '../../atla/practice/ecg-links.mjs';
 const WIDE=matchMedia('(min-width:1200px)');
 const PHONE=matchMedia('(max-width:720px)');

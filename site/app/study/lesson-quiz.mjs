@@ -76,7 +76,7 @@ function groupQuestions(){
  });
 }
 
-// The daily review has one scenario per chapter. A second miss must
+// Each self-check has its own due date. A second miss must
 // not postpone an existing review or replace the exam's retry state.
 export function queueChapter(history,id,now){
  if(!history||typeof history!=='object'||Array.isArray(history))return null;
@@ -117,7 +117,9 @@ function installReview(file,context){
    try{
     if(localStorage.getItem(epoch)!==context)return;
     const key='ekab.pentalepto.v1';
-    const updated=queueChapter(JSON.parse(localStorage.getItem(key)||'{}'),id,Date.now());
+    const number=[...quiz.querySelectorAll('.ls-check')].indexOf(input.closest('.ls-check'))+1;
+    if(number<1||number>6)return;
+    const updated=queueChapter(JSON.parse(localStorage.getItem(key)||'{}'),id+'-check-'+number,Date.now());
     if(updated)localStorage.setItem(key,JSON.stringify(updated));
    }catch{ /* The explanation and link also work without storage. */ }
   });

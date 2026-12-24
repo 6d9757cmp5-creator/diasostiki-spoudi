@@ -112,3 +112,23 @@ test('resume only a recent, coherent round including the current answer',()=>{
   assert.equal(validRound({...s,...patch},101),false);
  assert.equal(validRound(s,100+12*36e5+1),false);
 });
+
+import {withSelfChecks} from './pentalepto.mjs';
+test('two misses in the same chapter have independent schedules and do not replace the graded question',()=>{
+ const chapter={id:'saek-10-7',href:'saek-course-10.html#lesson-7'};
+ const a=chapter.id+'-check-1',b=chapter.id+'-check-6';
+ const day=86400000;
+ const h={[a]:{at:0,ok:false},[b]:{at:day,ok:false},[chapter.id]:{at:2*day,ok:false},
+  'saek-10-7-check-7':{},'saek-99-9-check-2':{},'../check-1':{}};
+ const questions=withSelfChecks([chapter],h);
+ assert.equal(questions.length,3);
+ assert.deepEqual(questions.slice(1).map(q=>q.check),[1,6]);
+ assert.ok(questions.every(q=>q.href===chapter.href));
+ const ids=(history,now)=>pickFive(questions,new Set(),history,{now}).map(q=>q.id);
+ assert.deepEqual(ids(h,2*day-1),[]);
+ assert.deepEqual(ids(h,2*day),[a]);
+ assert.deepEqual(ids(h,3*day),[a,b]);
+ const updated=record(h,a,true,3*day,true);
+ assert.deepEqual(ids(updated,4*day),[b,chapter.id]);
+ assert.ok(withSelfChecks([chapter],updated).some(q=>q.id===a));
+});

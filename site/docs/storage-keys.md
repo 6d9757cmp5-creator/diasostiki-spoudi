@@ -63,7 +63,7 @@
 | `ekab.onboarding.seen.v1` | `app/home/ekab-first-run.js`, `app/ui/ui-guide.js` | `app/home/ekab-first-run.js`, `app/ui/ui-guide.js` | — | `app/home/ekab-first-run.js` |
 | `ekab.pdf.page.` | `services/sync/sync-local.js`, `tools/pdf-library/app/pdf-library.js` | `tools/pdf-library/app/pdf-library.js`, `services/sync/sync-local.js` | `services/sync/sync-local.js` | `tools/pdf-library/app/pdf-library.js` |
 | `ekab.pentalepto.live.v1` | `pages/source/study/pentalepto.html` | `pages/source/study/pentalepto.html` | `pages/source/study/pentalepto.html` | `pages/source/study/pentalepto.html` |
-| `ekab.pentalepto.v1` | `app/exams/saek-exams.js`, `app/study/lesson-quiz.mjs` | `app/exams/saek-exams.js`, `app/study/lesson-quiz.mjs` | — | `app/exams/saek-exams.js` |
+| `ekab.pentalepto.v1` | `app/exams/saek-exams.js`, `app/study/lesson-quiz.mjs`, `pages/source/study/pentalepto.html` | `app/exams/saek-exams.js`, `app/study/lesson-quiz.mjs`, `pages/source/study/pentalepto.html` | — | `app/exams/saek-exams.js` |
 | `ekab.personal-notes.v1` | `services/notes/notes-store.js` | `app/progress/progress.js`, `services/notes/notes-store.js` | `services/notes/notes-store.js` | `services/notes/notes-store.js` |
 | `ekab.pharma.round.v1.quiz`, `ekab.pharma.round.v1.cases` | `tools/pharmacology/farmaka-round.js` | ίδια καρτέλα, έως 12 ώρες, κωδικοί ερωτήσεων και αριθμοί επιλογών | — | νέα επίσκεψη ή αλλαγή λογαριασμού |
 | `ekab.pharma.adaptive.v1` | `tools/pharmacology/farmaka-cases.js` | `tools/pharmacology/farmaka-cases.js` | — | `tools/pharmacology/farmaka-cases.js` |
@@ -140,3 +140,5 @@
 `ekab-ai-queue` είναι Background Sync tag· `ekab-all-progress-v22` είναι σχήμα αρχείου αντιγράφου· `ekab-is-dragging` και `ekab-notice-center-ready` είναι CSS classes· `ekab:cloud-applied`, `ekab:home-ready` και `ekab:labs` είναι συμβάντα· `ekabNotesEditStatus` είναι DOM ID· `spoudi-tests` είναι όνομα έργου Hetzner. Αυτά δεν είναι κλειδιά browser storage.
 
 Η σάρωση είναι στατική και δεν εκτελεί όλες τις οθόνες. Οι λειτουργικές ροές και η απουσία απώλειας προόδου επαληθεύονται στα επόμενα βήματα με τον δοκιμαστικό χρήστη.
+
+Στο `ekab.pentalepto.v1` το αναγνωριστικό `saek-10-7-check-1` αντιστοιχεί στην πρώτη ερώτηση αυτοελέγχου του 10/7. Η εγγραφή κεφαλαίου `saek-10-7` παραμένει χωριστή. Οι εγγραφές δεν περιέχουν κείμενο ερωτήσεων ή απαντήσεων.

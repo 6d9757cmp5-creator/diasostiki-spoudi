@@ -83,3 +83,34 @@ export function validRound(snapshot, now=Date.now()) {
   const answered=answerCount(answer);
   return answered>=0 && Number.isInteger(right) && right>=0 && right<=index+answered;
 }
+
+// Only known course chapters can supply a lesson question. Never fetch a URL
+// constructed from storage. Include completed items for a saved round replay.
+export function withSelfChecks(bank,history){
+ const chapters=new Map(bank.map(q=>[q.id,q]));
+ const out=bank.slice();
+ for(const id of Object.keys(history)){
+  const match=/^(saek-\d{2}-\d+)-check-([1-6])$/.exec(id);
+  const chapter=match&&chapters.get(match[1]);
+  if(chapter)out.push({id,href:chapter.href,check:Number(match[2]),retry:true});
+ }
+ return out;
+}
+
+// Parse only inert markup, then use text and flags. No lesson script, image
+// or HTML fragment is inserted in the daily review.
+export function selfCheckContent(html,entry){
+ const template=document.createElement('template');
+ template.innerHTML=html;
+ const lesson=template.content.getElementById(entry.href.split('#')[1]);
+ const check=lesson?.querySelectorAll('.ls-acs-quiz .ls-check')[entry.check-1];
+ const question=check?.querySelector('summary')?.textContent.trim().replace(/^\d+\.\s*/,'');
+ if(!question)throw new Error('Missing self-check');
+ const options=[...check.querySelectorAll('fieldset label')].map(label=>{
+  const reason=label.nextElementSibling;
+  if(!reason?.matches('.ls-reason'))throw new Error('Missing option explanation');
+  return {text:label.textContent.trim(),right:!reason.hasAttribute('data-retry'),feedback:reason.textContent.trim()};
+ });
+ if(options.length<2||options.length>4||options.filter(o=>o.right).length!==1)throw new Error('Invalid self-check');
+ return {question,options};
+}

@@ -220,17 +220,38 @@ function sync(){
 }
 function installMobileExercise(){
  const chapters=document.querySelector('.reader-chapters');if(!chapters)return;
- let active=null,pendingScroll=null,savedRestoration=null;
+ let active=null,returnFrame=null,cancelReturn=null,savedRestoration=null;
+ // Give history time to restore its scroll, but never override the next
+ // gesture, keyboard action, navigation or newly opened exercise.
+ function returnToExercise(summary,scroll){
+  const controller=new AbortController();
+  const {signal}=controller;
+  const finish=()=>{
+   if(signal.aborted)return;
+   controller.abort();
+   clearTimeout(timer);
+   returnFrame=null;cancelReturn=null;
+   history.scrollRestoration=savedRestoration??'auto';savedRestoration=null;
+  };
+  const reset=()=>{if(!signal.aborted)scrollTo({top:scroll,behavior:'instant'})};
+  const timer=setTimeout(()=>{reset();finish()},500);
+  cancelReturn=finish;
+  returnFrame=()=>requestAnimationFrame(reset);
+  for(const event of ['pointerdown','wheel','touchstart','keydown','hashchange','pagehide','ekab:study-context']){
+   addEventListener(event,finish,{capture:true,passive:true,signal});
+  }
+  requestAnimationFrame(()=>{
+   if(signal.aborted)return;
+   reset();summary.focus({preventScroll:true});
+  });
+ }
  const restore=()=>{
   if(!active)return;
   const {dialog,exercise,marker,wasOpen,scroll,summary}=active;active=null;
   if(dialog.open)dialog.close();exercise.classList.remove('ls-modal-exercise');exercise.open=wasOpen;
   marker.replaceWith(exercise);dialog.remove();
   exercise.closest('.b-group')?.removeAttribute('hidden');
-  pendingScroll=scroll;
-  requestAnimationFrame(()=>{scrollTo(0,scroll);summary.focus({preventScroll:true})});
-  // Browser history can restore its own scroll after the dialog closes.
-  setTimeout(()=>{if(active)return;scrollTo(0,scroll);pendingScroll=null;history.scrollRestoration=savedRestoration??'auto';savedRestoration=null},500);
+  returnToExercise(summary,scroll);
  };
  const goBack=()=>{if(!active)return;const token=active.token;restore();setTimeout(()=>{if(history.state?.__lessonExercise===token)history.back()},0)};
  chapters.addEventListener('click',event=>{
@@ -241,6 +262,7 @@ function installMobileExercise(){
  },true);
  function openExercise(summary,previous){
   const exercise=summary?.parentElement,chapter=exercise?.closest('details.reader-fold');if(!chapter||active)return;
+  cancelReturn?.();
   const marker=document.createComment('exercise-return');exercise.before(marker);
   const wasOpen=exercise.open,scroll=previous?.y??scrollY,token=previous?history.state.__lessonExercise:crypto.randomUUID();
   if(savedRestoration===null)savedRestoration=history.scrollRestoration;
@@ -259,7 +281,10 @@ function installMobileExercise(){
   dialog.showModal();if(!previous)history.pushState({...((history.state&&typeof history.state==='object')?history.state:{}),__lessonExercise:token},'',location.href);
   back.focus();
  }
- addEventListener('popstate',()=>{if(active&&history.state?.__lessonExercise!==active.token)restore();if(pendingScroll!==null){const y=pendingScroll;pendingScroll=null;requestAnimationFrame(()=>scrollTo(0,y))}});
+ addEventListener('popstate',()=>{
+  if(active&&history.state?.__lessonExercise!==active.token)restore();
+  returnFrame?.();
+ });
  return openExercise;
 }
 function resumeChecks(lesson,saved,reopen){

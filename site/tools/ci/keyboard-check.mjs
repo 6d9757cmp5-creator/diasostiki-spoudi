@@ -10,7 +10,7 @@ import {readdirSync} from 'node:fs';
 import {chromium} from 'playwright';
 const base=(process.argv[2]||'http://127.0.0.1:8799').replace(/\/$/,'');
 const skip=/^(pr6-images-preview|oauth-callback|radio-widget)\.html$/;
-const pages=process.env.ONLY?process.env.ONLY.split(','):readdirSync('.').filter(f=>f.endsWith('.html')&&!skip.test(f));
+const pages=process.env.ONLY?process.env.ONLY.split(','):[...readdirSync('.').filter(f=>f.endsWith('.html')&&!skip.test(f)),'ui-tools/anatomy-3d/exploded/index.html'];
 const limit=Math.max(1,Number(process.env.KEYBOARD_CONCURRENCY)||4);
 const browser=await chromium.launch();
 const out=new Array(pages.length);

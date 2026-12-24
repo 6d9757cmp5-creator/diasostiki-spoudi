@@ -20,7 +20,7 @@ if (published.length < 93 || active.length < 68 || SPECIAL.size !== [...SPECIAL]
 }
 const variants = ['study.html?type=eoppep', 'practice.html?type=skills', 'theory.html?view=catalog',
   'theory.html?mode=exam&section=practice', 'seminar-prep.html?section=study'];
-const PAGES = process.env.ONLY ? process.env.ONLY.split(',') : [...active, 'ui-tools/anatomy-3d/index.html', ...variants];
+const PAGES = process.env.ONLY ? process.env.ONLY.split(',') : [...active, 'ui-tools/anatomy-3d/index.html', 'ui-tools/anatomy-3d/exploded/index.html', ...variants];
 const RULES = {
   A1: 'Πάνω μπάρα ημιδιάφανη με θόλωμα, χωρίς σκιά', A2: 'Αναζήτηση ως εικονίδιο, χωρίς ετικέτα έκδοσης δίπλα στο λογότυπο', B1: 'Πλαϊνό μενού στο φόντο της σελίδας, χωρίς θόλωμα',
   B3: 'Τρέχουσα ενότητα: απαλό μπλε, ίδια παντού', G1: 'Κάτω μπάρα κινητού με θόλωμα', G2: 'Πέντε ίσες καρτέλες κινητού χωρίς κενό',

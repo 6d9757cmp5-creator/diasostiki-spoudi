@@ -11,7 +11,7 @@ import {readdirSync} from 'node:fs';
 import {chromium} from 'playwright';
 const base=(process.argv[2]||'http://127.0.0.1:8799').replace(/\/$/,'');
 const skip=/^(pr6-images-preview|oauth-callback)\.html$/;
-const pages=[...readdirSync('.').filter(f=>f.endsWith('.html')&&!skip.test(f)),'ui-tools/anatomy-3d/index.html'];
+const pages=[...readdirSync('.').filter(f=>f.endsWith('.html')&&!skip.test(f)),'ui-tools/anatomy-3d/index.html','ui-tools/anatomy-3d/exploded/index.html'];
 const viewports=[{width:390,height:844},{width:1280,height:800}];
 const jobs=pages.flatMap(page=>viewports.map(viewport=>({page,viewport})));
 const limit=Math.max(1,Number(process.env.PAGE_SMOKE_CONCURRENCY)||6);

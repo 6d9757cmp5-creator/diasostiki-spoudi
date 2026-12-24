@@ -590,19 +590,39 @@ function showSearchPage(){
  // Keep expansion and the selected hit on this history entry only.
  const saved=history.state?.searchReturn;
  const expanded=new Set(Array.isArray(saved?.groups)?saved.groups:[]);
- let returning=performance.getEntriesByType('navigation')[0]?.type==='back_forward'?saved?.hit:null;
- function remember(hit){
+ const navigation=performance.getEntriesByType('navigation')[0]?.type;
+ let returning=['back_forward','reload'].includes(navigation)?saved?.hit:null;
+ let captured=false;
+ function remember(link){
+  const section=link?.closest('.global-search-category');
+  const hit=section?{group:section.dataset.group,index:Array.from(section.querySelectorAll('a')).indexOf(link),href:link.getAttribute('href')}:null;
   try{history.replaceState({...history.state,searchReturn:{groups:[...expanded],hit}},'')}catch{/* History may be unavailable. */}
  }
  function reveal(link){
   link.focus({preventScroll:true});
   link.scrollIntoView({block:'center',behavior:'instant'});
  }
+ function capturePlace(){
+  if(captured||!results.querySelector('.global-search-category'))return;
+  const box=results.getBoundingClientRect();
+  const x=Math.max(0,Math.min(innerWidth-1,box.left+box.width/2));
+  for(const fraction of [.5,.4,.6,.3,.7]){
+   const link=document.elementFromPoint(x,innerHeight*fraction)?.closest('a.saek-result-item');
+   if(link&&results.contains(link)){remember(link);captured=true;return}
+  }
+  remember(null);
+  captured=true;
+ }
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)capturePlace();else captured=false;
+ });
+ window.addEventListener('pagehide',capturePlace);
+ window.addEventListener('pageshow',()=>{captured=false});
  results.addEventListener('click',event=>{
   const link=event.target.closest('a.saek-result-item');
   if(!link||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
-  const section=link.closest('.global-search-category');
-  remember({group:section.dataset.group,index:Array.from(section.querySelectorAll('a')).indexOf(link),href:link.getAttribute('href')});
+  remember(link);
+  captured=true;
  });
  function showGroup(group,title,matches){
   const section=el('section','global-search-category');

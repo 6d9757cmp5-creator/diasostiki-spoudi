@@ -144,7 +144,7 @@ function lead(first){
   setTimeout(()=>{el.textContent=all[LEAD.i];el.style.opacity='1'},350);
  },4000);
 }
-import('./services/study-plan/pentalepto.mjs?v=8').then(({reviewStatus,HISTORY_KEY,LIVE_KEY,CONTEXT_KEY})=>{
+import('./services/study-plan/pentalepto.mjs?v=9').then(({reviewStatus,HISTORY_KEY,LIVE_KEY,CONTEXT_KEY})=>{
 const fiveChapters=COURSES.flatMap(c=>Array.from({length:c.chapters},(_,i)=>({id:'saek-'+c.id+'-'+(i+1),course:c.id,n:i+1})));
 let fiveTimer;
 function paintFive(){

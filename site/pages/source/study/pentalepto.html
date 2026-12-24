@@ -17,6 +17,7 @@ permalink: /pentalepto.html
 <link rel="stylesheet" href="styles/placement-pentalepto.css?v=1">
 <style>
 .pl-why{margin:0 0 12px}
+#main .pl-row [hidden],#pl-recover[hidden]{display:none!important}
 #pl-next[hidden],#pl-again[hidden]{display:none!important}
 </style>
 </head>
@@ -43,7 +44,16 @@ permalink: /pentalepto.html
    <div class="pl-row"><a class="b-btn" href="index.html">Τέλος</a><button type="button" class="b-btn ghost" id="pl-again">Άλλες πέντε</button></div>
   </section>
   <p id="pl-save" role="status" hidden>Δεν αποθηκεύτηκαν όλες οι αλλαγές στη συσκευή. Αν φύγεις, μπορεί να χαθεί η θέση σου ή η τελευταία απάντηση.</p>
-  <p id="pl-loading" role="status" hidden>Φόρτωση αυτοελέγχου…</p>
+  <p id="pl-loading" role="status" hidden>Φόρτωση ερωτήσεων…</p>
+  <section id="pl-recover" class="b-section" aria-labelledby="pl-unavailable" hidden>
+   <h2 id="pl-unavailable" tabindex="-1">Δεν φορτώθηκε η ερώτηση</h2>
+   <p id="pl-recovery-note"></p>
+   <div class="pl-row">
+    <button class="b-btn" id="pl-retry" type="button">Δοκίμασε ξανά</button>
+    <button class="b-btn ghost" id="pl-defer" type="button">Συνέχισε</button>
+    <a id="pl-study" href="study.html">Πίσω στη Μελέτη</a>
+   </div>
+  </section>
   <p id="pl-error" role="alert" hidden>Οι ερωτήσεις δεν φορτώθηκαν. Δοκίμασε ξανά με σύνδεση. <a href="pentalepto.html">Νέα προσπάθεια</a></p>
  </div>
 </main>
@@ -79,13 +89,19 @@ const clearLive=()=>{try{localStorage.removeItem(LIVE)}catch{warn()}};
 function restore(){try{const s=JSON.parse(localStorage.getItem(LIVE)||'null');if(!validRound(s))return false;
  const l=s.ids.map(id=>bank.find(b=>b.id===id)).filter(Boolean);
  if(l.length!==s.ids.length)return false;
+ // Never turn a saved multiple-choice answer into a second, self-graded attempt.
+ const current=l[s.index];
+ if(Number.isInteger(s.answer?.choice)&&!current.check&&!buildOptions(current,mcq,s.seed)){
+  $('pl-error').hidden=false;return null;
+ }
  if(l.some((q,i)=>s.retries?.[i]===true&&!q.check&&!reviews?.[q.id]?.question)){
   $('pl-error').hidden=false;return null;
  }
  list=l.map((q,i)=>reviewQuestion(q,reviews,{},s.retries?.[i]===true));index=s.index;right=s.right|0;seed=String(s.seed);restored=s.answer;return true}catch{return false}}
+const deferred=new Set();
 function nextRound(){
  const history=readHistory();
- const exclude=new Set(list.map(q=>q.id));
+ const exclude=new Set([...deferred,...list.map(q=>q.id)]);
  return pickFive(bank,readChapterIds(storage()),history,{exclude}).map(q=>reviewQuestion(q,reviews,history));
 }
 function begin(fresh){
@@ -111,13 +127,44 @@ $('pl-report').addEventListener('click',async()=>{
  }catch{$('pl-report').textContent='Δεν φορτώθηκε. Δοκίμασε ξανά.'}
 });
 const courses=new Map();
+async function fetchResource(file,format){
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),12000);
+ try{
+  const response=await fetch(file,{signal:controller.signal});
+  if(!response.ok)throw new Error('Review resource unavailable');
+  return await (format==='json'?response.json():response.text());
+ }finally{clearTimeout(timer)}
+}
+function offerRecovery(saved){
+ const answered=Number.isInteger(saved?.choice);
+ const last=index===list.length-1;
+ const only=last&&index===0&&!answered;
+ $('pl-recovery-note').textContent=answered?'Η απάντησή σου μετρά ήδη στο αποτέλεσμα.':
+  'Η ερώτηση μένει για επανάληψη. Δεν μετρά ως λάθος.';
+ $('pl-study').hidden=!only;
+ $('pl-defer').hidden=only;
+ $('pl-defer').textContent=last?'Δες το αποτέλεσμα':'Συνέχισε στην επόμενη';
+ $('pl-recover').hidden=false;
+ $('pl-unavailable').focus();
+ $('pl-retry').onclick=()=>{
+  $('pl-recover').hidden=true;
+  ask(saved);
+ };
+ $('pl-defer').onclick=()=>{
+  if(only||$('pl-recover').hidden)return;
+  $('pl-recover').hidden=true;
+  if(answered)index++;
+  else{deferred.add(list[index].id);list.splice(index,1)}
+  if(index<list.length)ask();
+  else finishRound();
+ };
+}
 async function loadCheck(q){
  const file=q.href.split('#')[0];
  if(!courses.has(file)){
-  const response=await fetch(file);
-  if(!response.ok)throw new Error('Course unavailable');
   courses.clear();
-  courses.set(file,await response.text());
+  courses.set(file,await fetchResource(file));
  }
  const {question,options}=selfCheckContent(courses.get(file),q);
  const random=rng(seed+':'+q.id);
@@ -133,7 +180,8 @@ async function ask(saved=null){
  if(q.check){
   show('');$('pl-next').hidden=true;$('pl-loading').hidden=false;
   try{await loadCheck(q)}catch{
-   $('pl-error').hidden=false;
+   courses.clear();
+   offerRecovery(saved);
    return;
   }finally{$('pl-loading').hidden=true}
  }
@@ -151,7 +199,7 @@ async function ask(saved=null){
   if(!ok){$('pl-lesson').href=q.href.replace('#lesson-','?review='+(q.check?'check-'+q.check:'answer')+'#lesson-');$('pl-why').hidden=false}
   $('pl-next').hidden=false;$('pl-next').textContent=index+1<list.length?'Επόμενη':'Δες το αποτέλεσμα';$('pl-next').focus();
  };
- const opts=q.options||buildOptions(q,mcq,seed);
+ const opts=saved?.revealed?null:q.options||buildOptions(q,mcq,seed);
  if(opts){
   function choose(i,replaying=false){
    if(box.dataset.done)return;
@@ -199,6 +247,9 @@ $('pl-next').addEventListener('click',()=>{
  if($('pl-next').hidden||$('pl-question').hidden)return;
  index++;
  if(index<list.length){ask();return}
+ finishRound();
+});
+function finishRound(){
  clearLive();show('pl-result');
  $('pl-score').textContent=right+' από '+list.length+' σωστά';
  const hint=$('pl-save').hidden?'Τα λάθη σου θα επιστρέψουν σε δύο ημέρες.':'Δες ξανά τα σημεία που σε δυσκόλεψαν.';
@@ -207,13 +258,14 @@ $('pl-next').addEventListener('click',()=>{
  $('pl-again').hidden=!count;
  $('pl-again').textContent=count===1?'Άλλη μία ερώτηση':'Άλλες '+count+' ερωτήσεις';
  $('pl-result').querySelector('a').focus();
-});
+}
 $('pl-again').addEventListener('click',()=>begin(true));
+$('pl-loading').hidden=false;
 Promise.all([
- fetch('saek-exams-bank.json').then(r=>r.json()).then(d=>d.items||[]),
- fetch('content/saek/exam-mcq.json').then(r=>r.json()).catch(()=>({})),
- fetch('content/saek/review-questions.json').then(r=>r.json()).catch(()=>({}))
-]).then(([b,m,r])=>{bank=withSelfChecks(b,readHistory());mcq=m;reviews=r;begin()}).catch(()=>{$('pl-error').hidden=false});
+ fetchResource('saek-exams-bank.json','json').then(d=>d.items||[]),
+ fetchResource('content/saek/exam-mcq.json','json').catch(()=>({})),
+ fetchResource('content/saek/review-questions.json','json').catch(()=>({}))
+]).then(([b,m,r])=>{$('pl-loading').hidden=true;bank=withSelfChecks(b,readHistory());mcq=m;reviews=r;begin()}).catch(()=>{$('pl-loading').hidden=true;$('pl-error').hidden=false});
 </script>
 </body>
 </html>

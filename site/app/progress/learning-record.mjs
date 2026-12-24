@@ -7,11 +7,18 @@ const dateText = value => {
   const d = new Date(value);
   return value && Number.isFinite(d.getTime()) ? d.toLocaleDateString('el-GR') : '—';
 };
-const duration = s => s > 0 && s < 60 ? '< 1 λ' : hoursText(Math.floor(s/60));
+function exact(seconds) {
+  const rest = seconds % 60;
+  const minutes = hoursText(Math.floor(seconds / 60));
+  if (!rest) return minutes;
+  return (seconds >= 60 ? minutes + ' ' : '') + rest + ' δευτ.';
+}
+const validSeconds = value => Number.isSafeInteger(value) && value > 0 && value <= 315360000;
 
 export function activeTime(storage) {
   const time = new Map();
   const local = storage.getItem('ekab.sync.device.v1');
+  let incomplete = false;
   const breakdown = { review: 0, case: 0 };
   for (let i=0;i<storage.length;i++) {
     const key = storage.key(i);
@@ -20,31 +27,32 @@ export function activeTime(storage) {
     if (match[1] === 'labs' && match[2] !== 'exam') continue;
     if (['gs','labs'].includes(match[1]) && (!local || !key.startsWith('ekab.activity.v1.'+local+'.') || !['study','exam'].includes(match[2]))) continue;
     const seconds = Number(storage.getItem(key));
-    if (!Number.isSafeInteger(seconds) || seconds<=0 || seconds>315360000) continue;
+    if (!validSeconds(seconds)) continue;
     if (match[2] === 'review' || match[2] === 'case') {
-      if (local && key.startsWith('ekab.activity.v1.' + local + '.')) breakdown[match[2]] += seconds;
+      if (!local || !key.startsWith('ekab.activity.v1.' + local + '.')) continue;
+      // A local subtotal must fit its own parent counter, not a synced
+      // total from another device or another subject.
+      const parent = match[2] === 'review' ? 'study' : 'exam';
+      const total = Number(storage.getItem(key.slice(0,key.lastIndexOf('.')+1)+parent));
+      if (validSeconds(total) && seconds <= total) breakdown[match[2]] += seconds;
+      else incomplete = true;
       continue;
     }
     const row = time.get(match[1]) || {study:0,exam:0};
     row[match[2]] += seconds;
     time.set(match[1],row);
   }
-  const hours = [...time].map(([key,row]) => [subjects.get(key),duration(row.study),duration(row.exam)]);
+  const hours = [...time].map(([key,row]) => [subjects.get(key),exact(row.study),exact(row.exam)]);
   let study = 0, exam = 0;
   for (const row of time.values()) {
     study += row.study;
     exam += row.exam;
   }
-  return {hours, breakdown, totals:{study, exam, seconds:study+exam}};
+  return {hours, breakdown, incomplete, totals:{study, exam, seconds:study+exam}};
 }
 
 export function timeSummary({study, exam, seconds}) {
   if (!seconds) return 'Δεν έχει καταγραφεί ακόμα ενεργός χρόνος στην εφαρμογή.';
-  const exact = s => {
-    const rest = s % 60;
-    if (!rest) return duration(s);
-    return (s >= 60 ? duration(s) + ' ' : '') + rest + ' δευτ.';
-  };
   return 'Ενεργός χρόνος ' + exact(seconds) + ' · Μελέτη ' + exact(study) + ' · Εξάσκηση ' + exact(exam);
 }
 
@@ -60,7 +68,7 @@ export function learningRecord(storage, courses) {
     for (let i=1;i<=count;i++) if (storage.getItem(`ekab.saek.read.v1.${id}.${i}`)==='1') read++;
     return [term+'΄',title,read+' / '+count];
   });
-  const {hours, breakdown, totals} = activeTime(storage);
+  const {hours, breakdown, incomplete, totals} = activeTime(storage);
   let history;
   try { history = JSON.parse(storage.getItem('ekab.examsim.history.v1') || '[]'); }
   catch { history = []; }
@@ -69,7 +77,7 @@ export function learningRecord(storage, courses) {
       [dateText(r.date),examName(r),r.grade.toLocaleString('el-GR')+' / 20']);
   const log = readLog(storage).filter(r=>Number.isSafeInteger(Number(r.minutes)) && Number(r.minutes)<=1440)
     .sort((a,b)=>b.date.localeCompare(a.date)).map(r=>[r.date.split('-').reverse().join('/'),r.skill,hoursText(Number(r.minutes))]);
-  return {lessons,hours,grades,log,breakdown,totals};
+  return {lessons,hours,grades,log,breakdown,incomplete,totals};
 }
 
 function node(tag,text) {
@@ -147,13 +155,16 @@ export function openRecord(courses) {
       void addStandard(standard,print);
     }
     section(dialog,'Βαθμοί προσομοίωσης',['Ημερομηνία','Εξέταση','Βαθμός'],data.grades,'Δεν υπάρχουν βαθμολογημένες προσομοιώσεις.');
-    section(dialog,'Ενεργός χρόνος στην εφαρμογή',['Ενότητα','Μελέτη','Εξάσκηση'],data.hours,'Δεν έχει καταγραφεί ενεργός χρόνος.');
-    if(data.totals.seconds) dialog.append(node('p',timeSummary(data.totals)));
-    if(data.breakdown.review || data.breakdown.case) {
-      dialog.append(node('p','Στους παραπάνω χρόνους περιλαμβάνονται οι δραστηριότητες αυτής της συσκευής. ' +
-        'Επανάληψη στη μελέτη · ' + duration(data.breakdown.review) +
-        ' — Περιστατικά στην εξάσκηση · ' + duration(data.breakdown.case)));
-    }
+    const time=node('section');
+    time.className='record-time';
+    dialog.append(time);
+    section(time,'Ενεργός χρόνος στην εφαρμογή',['Ενότητα','Μελέτη','Εξάσκηση'],data.hours,'Δεν έχει καταγραφεί ενεργός χρόνος.');
+    if(data.totals.seconds) time.append(node('p',timeSummary(data.totals)));
+    const details=[];
+    if(data.breakdown.review) details.push('Επανάληψη στη μελέτη · '+exact(data.breakdown.review));
+    if(data.breakdown.case) details.push('Περιστατικά στην εξάσκηση · '+exact(data.breakdown.case));
+    if(details.length) time.append(node('p','Οι παρακάτω χρόνοι αφορούν αυτή τη συσκευή και περιλαμβάνονται ήδη στο σύνολο. '+details.join(' — ')));
+    if(data.incomplete) time.append(node('p','Η ανάλυση της συσκευής είναι ελλιπής. Εμφανίζονται μόνο οι επιμέρους χρόνοι που συμφωνούν με τα σύνολα της αντίστοιχης ενότητας.'));
     section(dialog,'Πρακτική · δικές μου καταγραφές',['Ημερομηνία','Δεξιότητα','Διάρκεια'],data.log,'Δεν υπάρχουν εγγραφές στο ημερολόγιο πρακτικής.');
     if(data.log.length)dialog.append(node('p','Οι προσωπικές σημειώσεις δεν περιλαμβάνονται.'));
   }catch{

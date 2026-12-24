@@ -18,6 +18,6 @@
  .learning-record::backdrop{display:none;background:transparent}
  .learning-record table{font-size:10pt}
  .learning-record h3,.learning-record thead{break-after:avoid}
- .learning-record tr{break-inside:avoid}
+ .learning-record tr,.learning-record .record-time{break-inside:avoid}
  .learning-record td,.learning-record th{padding:5px;border-bottom:1px solid #bbb;background:white;color:black}
 }

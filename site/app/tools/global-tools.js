@@ -587,6 +587,54 @@ function showSearchPage(){
  if(heading)heading.textContent=query?'Αποτελέσματα για: '+query:'Αναζήτηση στην Διασωστική Σπουδή';
  if(field){field.value=query;if(!query)field.focus()}
  if(!query){results.replaceChildren(el('p',null,'Γράψε έναν όρο και πάτησε «Αναζήτηση».'));return}
+ // Keep expansion and the selected hit on this history entry only.
+ const saved=history.state?.searchReturn;
+ const expanded=new Set(Array.isArray(saved?.groups)?saved.groups:[]);
+ let returning=performance.getEntriesByType('navigation')[0]?.type==='back_forward'?saved?.hit:null;
+ function remember(hit){
+  try{history.replaceState({...history.state,searchReturn:{groups:[...expanded],hit}},'')}catch{/* History may be unavailable. */}
+ }
+ function reveal(link){
+  link.focus({preventScroll:true});
+  link.scrollIntoView({block:'center',behavior:'instant'});
+ }
+ results.addEventListener('click',event=>{
+  const link=event.target.closest('a.saek-result-item');
+  if(!link||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  const section=link.closest('.global-search-category');
+  remember({group:section.dataset.group,index:Array.from(section.querySelectorAll('a')).indexOf(link),href:link.getAttribute('href')});
+ });
+ function showGroup(group,title,matches){
+  const section=el('section','global-search-category');
+  section.dataset.group=group;
+  section.append(el('h2',null,title+' ('+matches.length+')'));
+  const visible=expanded.has(group)?matches:matches.slice(0,30);
+  for(const item of visible)section.append(resultLink(item));
+  if(visible.length<matches.length){
+   const more=el('button','btn compact secondary','Εμφάνιση υπολοίπων ('+(matches.length-visible.length)+')');
+   more.type='button';
+   more.addEventListener('click',()=>{
+    expanded.add(group);
+    remember(null);
+    const rest=matches.slice(visible.length).map(resultLink);
+    more.replaceWith(...rest);
+    reveal(rest[0]);
+   });
+   section.append(more);
+  }
+  results.append(section);
+  if(returning?.group!==group)return;
+  const links=Array.from(section.querySelectorAll('a'));
+  const target=links[returning.index];
+  const hit=target?.getAttribute('href')===returning.href?target:links.find(link=>link.getAttribute('href')===returning.href);
+  if(!hit)return;
+  returning=null;
+  const restore=()=>requestAnimationFrame(()=>{
+   if(hit.isConnected&&document.activeElement===document.body)reveal(hit);
+  });
+  if(document.readyState==='complete')restore();
+  else window.addEventListener('pageshow',restore,{once:true});
+ }
  function renderResults(){
  loadSearch().then(data=>{
   const found=find(query,kind==='all'?data:data.filter(item=>item.kind===kind));results.replaceChildren();
@@ -606,12 +654,7 @@ function showSearchPage(){
   const kinds=[['eoppep','Ερωτήσεις ΕΟΠΠΕΠ'],['saek','Κατάρτιση ΣΑΕΚ'],['check','Αυτοέλεγχος ΣΑΕΚ'],['seminar','Σεμινάρια'],['practical','Πρακτικό ΕΟΠΠΕΠ'],['practice','Συμπληρωματικές ασκήσεις'],['page','Ενότητες και σελίδες'],['news','Ενημέρωση']];
   for(const [kind,title] of kinds){
    const matches=found.filter(x=>x.kind===kind);if(!matches.length)continue;
-   const section=el('section','global-search-category'),h=el('h2',null,title+' ('+matches.length+')');
-   section.append(h);
-   for(const item of matches.slice(0,30))section.append(resultLink(item));
-   if(matches.length>30){const more=el('button','btn compact secondary','Εμφάνιση υπολοίπων ('+(matches.length-30)+')');more.type='button';
-    more.addEventListener('click',()=>{for(const x of matches.slice(30))section.insertBefore(resultLink(x),more);more.remove()});section.append(more)}
-   results.append(section);
+   showGroup(kind,title,matches);
   }
  }).catch(()=>results.replaceChildren(el('p','saek-result-empty','Δεν φορτώθηκε η αναζήτηση. Έλεγξε τη σύνδεσή σου.')));
  }

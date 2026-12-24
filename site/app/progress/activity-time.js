@@ -45,6 +45,7 @@ function simulationScope(){
 function assessmentScope(){
  const panel=document.getElementById('pl-question');
  if(!panel||panel.hidden||!panel.getClientRects().length)return null;
+ if(page==='protocols.html'||page==='pdf-library.html')return generatedQuizScope();
  if(page==='pentalepto.html')return ['saek','study','review'];
  const subject=panel.dataset.subject;
  return subject==='saek'||subject==='eoppep'?[subject,'exam']:null;
@@ -159,6 +160,12 @@ function practicalScope(){
  const lists=document.querySelectorAll('.practical-verified[open] .practical-verified-list');
  return [...lists].some(inReadingArea)?['eoppep','study']:null;
 }
+function generatedQuizScope(){
+ const current=document.querySelector('dialog.ekab-ai-quiz[open] .ekab-ai-q:not([hidden])');
+ if(!current||current.querySelector('.quiz-issue[open]'))return null;
+ const choices=current.querySelector('.ekab-ai-options');
+ return choices?.querySelector('button:enabled')&&inReadingArea(current)?['labs','exam']:null;
+}
 function locationScope(){
  // The docked sidebar leaves the lesson usable. The mobile drawer covers it.
  const root=document.documentElement;
@@ -170,6 +177,7 @@ function locationScope(){
  if(radio&&!radio.hidden)return null;
  // Reporting is not study, even when a lesson or an exam stays open underneath.
  if(document.getElementById('reportSheet')?.open)return null;
+ if(page==='protocols.html'||page==='pdf-library.html')return generatedQuizScope();
  if(page==='pentalepto.html'||page==='placement.html')return assessmentScope();
  const review=document.getElementById('atlas-recall-window');
  if(!review || review.hidden)reviewing=false;

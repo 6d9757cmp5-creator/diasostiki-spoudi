@@ -322,3 +322,22 @@ test('the practical page viewer records just the two original pages',()=>{
  }
  assert.equal(c.value('eoppep.study'),10);
 });
+
+for(const page of ['protocols.html','pdf-library.html']){
+ test(page+' counts only an unanswered visible quiz outside reporting',()=>{
+  const c=clock(page);
+  let current=null,report=false,enabled=true,visible=true;
+  c.document.querySelector=selector=>selector.includes('ekab-ai-quiz')?current:null;
+  c.advance(5000);
+  current={
+   querySelector:q=>q.includes('quiz-issue')?report:{querySelector:()=>enabled},
+   getClientRects:()=>visible?[{}]:[],
+   getBoundingClientRect:()=>({top:100,bottom:400})
+  };
+  c.advance(5000);
+  report=true;c.advance(5000);
+  report=false;visible=false;c.advance(5000);
+  visible=true;enabled=false;c.advance(5000);
+  assert.equal(c.value('labs.exam'),5);
+ });
+}

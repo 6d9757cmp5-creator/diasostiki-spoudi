@@ -142,7 +142,112 @@
   byId('drugSearch').addEventListener('input', render);
   byId('categoryFilter').addEventListener('change', render);
   byId('scopeFilter').addEventListener('change', render);
+  // The catalogue is independent of the scored round. Keep typed terms in this tab only.
+  const readerKey = 'ekab.pharma.reader.v1';
+  const catalog = byId('drugResults');
+  const controls = ['drugSearch', 'categoryFilter', 'scopeFilter'].map(byId);
+  const entry = history.state?.pharmaEntry || Date.now().toString(36);
+  const points = 'summary, p';
+  function readerContext() {
+    try { return localStorage.getItem('ekab.gs.context.v1'); } catch { return null; }
+  }
+  let owner = readerContext();
+  function saveReader() {
+    if (location.hash && location.hash !== '#catalog') return;
+    if (owner !== readerContext()) return;
+    if (!catalog.querySelector('.ph-card')) {
+      try { sessionStorage.removeItem(readerKey); } catch { /* Optional storage. */ }
+      return;
+    }
+    try {
+      if (history.state?.pharmaEntry !== entry) history.replaceState({...history.state, pharmaEntry:entry}, '');
+      const open = Array.from(catalog.querySelectorAll('.ph-card[open]'), card => ({
+        id:card.id, nested:Array.from(card.querySelectorAll('details'), d => d.open)
+      }));
+      const anchor = visiblePoint();
+      sessionStorage.setItem(readerKey, JSON.stringify({
+        at:Date.now(), entry, owner, filters:controls.map(c => c.value), open, anchor
+      }));
+    } catch { /* Reading also works without storage. */ }
+  }
+  function visiblePoint() {
+    const center = innerHeight / 2;
+    let nearest = null, distance = Infinity;
+    for (const card of catalog.querySelectorAll('.ph-card[open]')) {
+      const box = card.getBoundingClientRect();
+      if (box.bottom < 0 || box.top > innerHeight) continue;
+      card.querySelectorAll(points).forEach((point,index) => {
+        const rect = point.getBoundingClientRect();
+        if (!rect.height || rect.bottom < 0 || rect.top > innerHeight) return;
+        const delta = Math.max(0, rect.top-center, center-rect.bottom);
+        if (delta < distance) { nearest = {id:card.id,index}; distance = delta; }
+      });
+    }
+    return nearest;
+  }
+  function readReader() {
+    if (location.hash && location.hash !== '#catalog') return null;
+    if (!['reload','back_forward'].includes(performance.getEntriesByType('navigation')[0]?.type)) return null;
+    try {
+      const state = JSON.parse(sessionStorage.getItem(readerKey));
+      const age = Date.now()-state.at;
+      if (!(age>=0 && age<43200000) || state.entry!==entry || state.owner!==owner) return null;
+      if (!Array.isArray(state.open) || !Array.isArray(state.filters) || state.filters.length!==3) return null;
+      if (!controls.every((c,i) => typeof state.filters[i]==='string' &&
+        (!c.options || Array.from(c.options).some(o=>o.value===state.filters[i])))) return null;
+      controls.forEach((c,i) => { c.value=state.filters[i]; });
+      return state;
+    } catch { return null; }
+  }
+  function restoreReader(state) {
+    for (const item of state.open) {
+      const card = byId(item?.id);
+      if (!card || !catalog.contains(card) || !card.matches('.ph-card') || !Array.isArray(item.nested)) continue;
+      card.open = true;
+      card.querySelectorAll('details').forEach((d,i)=>{ d.open=item.nested[i]===true; });
+    }
+    const card = byId(state.anchor?.id);
+    if (!card || !catalog.contains(card) || !card.matches('.ph-card[open]')) return;
+    const point = card.querySelectorAll(points)[state.anchor.index];
+    if (!point?.getClientRects().length) return;
+    catalog.dataset.restoredPoint='true';
+    const stop = new AbortController();
+    for (const name of ['pointerdown','wheel','keydown','touchstart','hashchange']) {
+      window.addEventListener(name,()=>stop.abort(),{signal:stop.signal,once:true});
+    }
+    window.addEventListener('pageshow',()=>requestAnimationFrame(()=>{
+      if (!stop.signal.aborted && point.isConnected) point.scrollIntoView({block:'center',behavior:'instant'});
+      stop.abort();
+    }),{once:true});
+  }
+  const previous = readReader();
   render();
+  if (previous) restoreReader(previous);
+  let readerTimer;
+  function scheduleReader() {
+    clearTimeout(readerTimer);
+    readerTimer=setTimeout(flushReader,150);
+  }
+  window.addEventListener('scroll',scheduleReader,{passive:true});
+  catalog.addEventListener('toggle',scheduleReader,true);
+  controls.forEach(c=>c.addEventListener(c.type==='search'?'input':'change',scheduleReader));
+  byId('clearDrugFilters').addEventListener('click',saveReader);
+  function flushReader() {
+    if (!readerTimer) return;
+    clearTimeout(readerTimer);
+    readerTimer=null;
+    saveReader();
+  }
+  window.addEventListener('pagehide',flushReader);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)flushReader();});
+  window.addEventListener('ekab:pharma-reset',()=>{
+    clearTimeout(readerTimer);
+    readerTimer=null;
+    try { sessionStorage.removeItem(readerKey); } catch { /* Optional storage. */ }
+    owner=readerContext();
+    controls.forEach(c=>{c.value=c.options?'all':'';});
+    render();
+  });
   // A link from the app-wide search (farmaka.html#drug-N) opens that card.
   function openFromHash() {
     var m = /^#drug-(\d+)$/.exec(location.hash);

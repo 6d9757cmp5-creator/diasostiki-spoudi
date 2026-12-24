@@ -242,12 +242,42 @@ export function bindFeedRoute(root, { document = globalThis.document, window = g
   const openButton = root.querySelector('[data-enimerosi-open]');
   const closeButton = root.querySelector('[data-enimerosi-close]');
   let directOpen = location.hash === '#enimerosi';
+  // The full-screen feed covers the home page. Keep its background out
+  // of keyboard navigation, including controls mounted after the initial load.
+  let returnTo;
+  const background = new Set();
+  const isolate = () => {
+    for (let el = root; el?.parentElement && el !== document.body; el = el.parentElement) {
+      for (const other of el.parentElement.children) {
+        if (other === el || other.inert || other.matches('dialog,script,style,link')) continue;
+        other.inert = true;
+        background.add(other);
+      }
+    }
+  };
+  const observer = new window.MutationObserver(isolate);
   const setOpen = (open) => {
     if (Boolean(root.dataset.open) === open) return;
     if (closeButton) closeButton.hidden = !open;
-    if (open) root.dataset.open = 'true'; else delete root.dataset.open;
     document.body.classList.toggle('enimerosi-lock', open);
-    if (open) closeButton?.focus(); else document.querySelector('#b-side a[href$="#enimerosi"]')?.focus();
+    if (open) {
+      returnTo = document.activeElement;
+      root.dataset.open = 'true';
+      closeButton?.focus();
+      isolate();
+      for (let el = root.parentElement; el; el = el.parentElement) {
+        observer.observe(el, { childList: true });
+        if (el === document.body) break;
+      }
+    } else {
+      observer.disconnect();
+      for (const el of background) el.inert = false;
+      background.clear();
+      delete root.dataset.open;
+      const candidates = [returnTo, ...document.querySelectorAll('a[href$="#enimerosi"], [data-peek-all], .b-continue-sec a')];
+      candidates.find(el => el && el !== document.body && !root.contains(el) &&
+        el.getClientRects().length && !el.closest('[inert]'))?.focus();
+    }
   };
   const syncRoute = () => setOpen(location.hash === '#enimerosi');
   const openFeed = () => {

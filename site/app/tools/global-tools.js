@@ -666,22 +666,35 @@ function showSearchPage(){
   else window.addEventListener('pageshow',restore,{once:true});
  }
  function renderResults(){
- loadSearch().then(data=>{
-  const found=find(query,kind==='all'?data:data.filter(item=>item.kind===kind));results.replaceChildren();
+ const withTerms=kind==='all'||kind==='lexicon';
+ const terms=withTerms?loadGlossary().catch(()=>null):Promise.resolve([]);
+ Promise.all([kind==='lexicon'?[]:loadSearch(),terms]).then(([data,dictionary])=>{
+  const items=data.map(item=>String(item.href||'').startsWith('farmaka.html')?{...item,kind:'drug'}:item);
+  const found=find(query,kind==='all'?items:items.filter(item=>item.kind===kind));
+  if(dictionary?.length){
+   for(const hit of findGlossary(query,dictionary).filter(h=>h.score>=110)){
+    const term=hit.term;
+    found.push({kind:'lexicon',title:term.term,subtitle:term.en&&term.en!==term.term?term.en:'Ιατρικό λεξικό',
+     href:'tools.html?medicalTerm='+encodeURIComponent(term.term)});
+   }
+  }
+  results.replaceChildren();
+  const warning=[kind==='lexicon'?'':notice,withTerms&&!dictionary?.length?'Το Ιατρικό λεξικό δεν φορτώθηκε.':''].filter(Boolean).join(' ');
   const summary=el('p','global-search-summary',found.length+(found.length===1?' αποτέλεσμα':' αποτελέσματα')+' στο δημόσιο εκπαιδευτικό περιεχόμενο της εφαρμογής.');
-  if(notice){
+  if(warning){
    const retry=el('button','btn compact secondary','Δοκίμασε ξανά');
    retry.type='button';
    retry.addEventListener('click',()=>{
     retry.disabled=true;retry.textContent='Αναζήτηση…';
+    if(!dictionary?.length)glossaryCache=null;
     retryMissing();renderResults();
    });
-   results.append(el('p',null,notice),retry);
+   results.append(el('p',null,warning),retry);
   }
-  if(!found.length&&notice)return;
+  if(!found.length&&warning)return;
   results.append(summary);
   if(!found.length){results.append(el('p','saek-result-empty','Δεν βρέθηκε αποτέλεσμα. Δοκίμασε διαφορετική λέξη ή όρο από τα μαθήματα.'));return}
-  const kinds=[['eoppep','Ερωτήσεις ΕΟΠΠΕΠ'],['saek','Κατάρτιση ΣΑΕΚ'],['check','Αυτοέλεγχος ΣΑΕΚ'],['seminar','Σεμινάρια'],['practical','Πρακτικό ΕΟΠΠΕΠ'],['practice','Συμπληρωματικές ασκήσεις'],['page','Ενότητες και σελίδες'],['news','Ενημέρωση']];
+  const kinds=[['eoppep','Ερωτήσεις ΕΟΠΠΕΠ'],['saek','Κατάρτιση ΣΑΕΚ'],['check','Αυτοέλεγχος ΣΑΕΚ'],['seminar','Σεμινάρια'],['practical','Πρακτικό ΕΟΠΠΕΠ'],['practice','Συμπληρωματικές ασκήσεις'],['drug','Φάρμακα'],['lexicon','Ιατρικό λεξικό'],['page','Ενότητες και εργαλεία'],['news','Ενημέρωση']];
   for(const [kind,title] of kinds){
    const matches=found.filter(x=>x.kind===kind);if(!matches.length)continue;
    showGroup(kind,title,matches);

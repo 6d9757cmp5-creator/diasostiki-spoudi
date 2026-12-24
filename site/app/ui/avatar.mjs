@@ -54,8 +54,9 @@ const SECTION_STATE = {
 };
 
 const groupOf = (state) => Object.keys(GROUPS).find((g) => GROUPS[g].includes(state)) || null;
-const reducedMotion = () =>
-  matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.hasAttribute('data-lite');
+// Μόνο ρητή προτίμηση μειωμένης κίνησης κάνει το avatar στατικό· το data-lite
+// (αυτόματο σε αδύναμες συσκευές) δεν κρύβει την κίνηση του διασώστη.
+const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 let root = null; // βάση URL του site, δίνεται από το shell
 let stage = null; // στοιχείο γωνίας με την τρέχουσα κατάσταση ενότητας/γεγονότος
@@ -80,9 +81,14 @@ function mediaEl(state, { header = false } = {}) {
   video.src = `${base}.mp4`;
   video.poster = still;
   video.muted = true;
+  video.defaultMuted = true;
   video.loop = true;
   video.playsInline = true;
-  video.preload = 'metadata';
+  video.autoplay = true;
+  video.preload = 'auto';
+  video.setAttribute('autoplay', '');
+  video.setAttribute('muted', '');
+  video.setAttribute('playsinline', '');
   video.setAttribute('aria-label', ALT[state] || ALT.avatar);
   video.addEventListener('error', () => {
     const img = document.createElement('img');
@@ -96,12 +102,15 @@ function mediaEl(state, { header = false } = {}) {
 
 function playWhenVisible(el) {
   if (!el || el.tagName !== 'VIDEO') return;
+  const tryPlay = () => { if (!document.hidden) el.play().catch(() => {}); };
+  tryPlay();
+  el.addEventListener('canplay', tryPlay);
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) {
-      if (e.isIntersecting && !document.hidden) el.play().catch(() => {});
-      else el.pause();
+      if (e.isIntersecting && !document.hidden) tryPlay();
+      else if (!e.isIntersecting) el.pause();
     }
-  }, { threshold: 0.1 });
+  }, { threshold: 0 });
   io.observe(el);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) el.pause();
@@ -157,7 +166,23 @@ export function mountAvatar({ root: siteRoot, here, section }) {
   stage = document.createElement('div');
   stage.className = 'b-avatar-stage';
   stage.setAttribute('aria-hidden', 'true');
+  // Top layer (popover manual): ορατό και πάνω από overlay πλήρους οθόνης,
+  // π.χ. Ενημέρωση. Χωρίς κλικ (pointer-events:none στο CSS).
+  stage.setAttribute('popover', 'manual');
   document.body.append(stage);
+  const frontStage = () => {
+    try { if (stage.matches(':popover-open')) stage.hidePopover(); stage.showPopover(); } catch { /* παλιός browser: μένει το z-index */ }
+  };
+  frontStage();
+  // Όταν ανοίγει overlay/dialog/popover μετά από εμάς, ξαναφέρνουμε τη γωνία μπροστά.
+  let frontTimer = 0;
+  const frontSoon = () => { clearTimeout(frontTimer); frontTimer = setTimeout(frontStage, 80); };
+  new MutationObserver(frontSoon).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['open', 'hidden', 'class'] });
+  document.addEventListener('toggle', frontSoon, true);
+  addEventListener('hashchange', () => {
+    frontSoon();
+    if (location.hash.toLowerCase().includes('enimerosi')) setAvatarState('news', { holdMs: 0 });
+  });
 
   // Επιστροφή μετά από απουσία (>3 ημέρες) στην Αρχική: καλωσόρισμα, μετά greeting→idle.
   let welcome = false;

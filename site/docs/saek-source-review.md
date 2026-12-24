@@ -180,3 +180,17 @@
 - 20/5 · Προτεραιότητα ανάλογα με το επείγον, [ΠΟΥ, Interagency Integrated Triage Tool](https://www.who.int/tools/triage). Το παράδειγμα δεν ορίζει τοπικές κατηγορίες διαλογής.
 - 20/9 · Επαφή με το περιβάλλον ασθενούς και υγιεινή χεριών μετά την αφαίρεση γαντιών, [CDC](https://www.cdc.gov/clean-hands/hcp/clinical-safety/).
 - 20/10 · Εξήγηση της οδηγίας με τα λόγια του ασθενούς, [AHRQ, Teach-Back](https://www.ahrq.gov/sites/default/files/wysiwyg/professionals/quality-patient-safety/patient-family-engagement/pfeprimarycare/PatientsGuideToTeachBack.pdf#page=1).
+
+## Επεξηγήσεις τραύματος και προσομοίωσης · 13 κεφάλαια
+
+Τα παρακάτω αφορούν τις νέες παραγράφους. Οι διάλογοι είναι υποθετικοί. Οι βρετανικές παραπομπές χρησιμοποιούνται για το κλινικό περιεχόμενο με τον αριθμό 112 της ελληνικής έκδοσης.
+
+- 14/5, 18/5 · Έλεγχος αιμορραγίας και μεταβολή ευρημάτων, [NICE NG39, 1.5 και 1.8](https://www.nice.org.uk/guidance/ng39/resources/major-trauma-assessment-and-initial-management-pdf-1837400761285#page=8).
+- 14/10 · Κινητικά και αισθητικά ευρήματα, [NICE NG41](https://www.nice.org.uk/guidance/ng41/chapter/Recommendations).
+- 14/12, 18/11 · Έκθεση σε καπνό, βάθος και κρίσιμες ανατομικές θέσεις, [American Burn Association](https://www.ameriburn.org/burn-care-team/resources/guidelines-for-burn-patient-referral).
+- 15/8 · Εκτίμηση έκθεσης από τη διοίκηση, [OSHA](https://www.osha.gov/emergency-preparedness/cbrn-matrix). Δεν υιοθετείται συγκεκριμένη χρωματική σήμανση.
+- 16/7, 17/9 · Αγωνιώδης αναπνοή και έναρξη ΚΑΡΠΑ, [RCUK BLS 2025](https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-basic-life-support-guidelines).
+- 17/8, 17/9 · Αποτελεσματικότητα βήχα και ανοικτή ακρόαση, [RCUK First Aid 2025](https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/first-aid-guidelines).
+- 17/10 · Στεγανότητα και αερισμός με δύο εκπαιδευμένους διασώστες, [RCUK ALS 2025](https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines).
+- 17/11 · Περιγραφές θωρακικής δυσφορίας, [American Heart Association](https://www.heart.org/en/health-topics/heart-attack/warning-signs-of-a-heart-attack).
+- 17/13, 18/1 · Διδακτικά παραδείγματα διάκρισης πηγής και άμεσης παρατήρησης κατά τη λήψη ιστορικού και την αρχική εκτίμηση, [WHO/ICRC Basic Emergency Care](https://hlh.who.int/docs/librariesprovider4/clinical-care/who-icrc-basic-emergency-care.pdf#page=23).

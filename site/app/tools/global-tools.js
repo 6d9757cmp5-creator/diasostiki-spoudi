@@ -613,6 +613,16 @@ function showSearchPage(){
   remember(null);
   captured=true;
  }
+ // A reload can snapshot history before pagehide. Record the settled list too.
+ let scrollTimer;
+ window.addEventListener('scroll',()=>{
+  clearTimeout(scrollTimer);
+  scrollTimer=setTimeout(()=>{
+   if(captured||document.hidden||returning)return;
+   capturePlace();
+   captured=false;
+  },150);
+ },{passive:true});
  document.addEventListener('visibilitychange',()=>{
   if(document.hidden)capturePlace();else captured=false;
  });

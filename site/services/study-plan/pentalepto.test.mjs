@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { critique, reviewStatus, validRound, readingDates, readChapterIds, pickFive, record, reviewQuestion, optionFeedback } from './pentalepto.mjs';
+import { retryPrompt, critique, reviewStatus, validRound, readingDates, readChapterIds, pickFive, record, reviewQuestion, optionFeedback } from './pentalepto.mjs';
 
 import { existsSync, readFileSync } from 'node:fs';
 import { buildOptions } from './placement.mjs';
@@ -182,4 +182,21 @@ test('critique keeps a single correct choice and its explanation regardless of p
   assert.match(options[0].feedback,/why A.*B/);
   assert.equal(original[0].text,'A');
  }
+});
+
+test('each 10/7 retry uses a distinct case only for the matching lesson question', () => {
+  const page = readFileSync(new URL('../../pages/source/saek/saek-course-10.html', import.meta.url), 'utf8');
+  const lesson = page.split('id="lesson-7"')[1].split('id="lesson-8"')[0];
+  const checks = lesson.split('class="ls-check"').slice(1);
+  assert.equal(checks.length, 6);
+  const variants = checks.map((check, index) => {
+    const original = check.match(/<summary[^>]*>\d+\.\s*([^<]+)/)[1];
+    const id = 'saek-10-7-check-' + (index + 1);
+    const prompt = retryPrompt(id, original);
+    assert.notEqual(prompt, original);
+    assert.equal(retryPrompt(id, 'changed'), 'changed');
+    assert.equal(retryPrompt('saek-10-8-check-1', original), original);
+    return prompt;
+  });
+  assert.equal(new Set(variants).size, 6);
 });

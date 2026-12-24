@@ -73,5 +73,16 @@ shortcut.addEventListener('click',e=>{
 showAllButton.addEventListener('click',()=>{
  search.value='';showingAll=!showingAll;archive.open=false;run('');
 });
+function openLinkedTopic(){
+ const item=document.getElementById(location.hash.slice(1));
+ if(!oldItems.includes(item))return;
+ search.value='';showingAll=false;run('');
+ archive.open=true;item.open=true;
+ const summary=item.querySelector('summary');
+ summary.focus({preventScroll:true});
+ summary.scrollIntoView({block:'center',behavior:'instant'});
+}
 run('');
+openLinkedTopic();
+window.addEventListener('hashchange',openLinkedTopic);
 })();

@@ -31,7 +31,16 @@ function algorithm(track,step,topic,title){
 }
 const THORAX=algorithm('phtls',6,/θωρακ|θώρακ/iu,'Θωρακικός τραυματισμός');
 const PELVIS=algorithm('phtls',9,/λεκάν|πυελ/iu,'Πυελικός τραυματισμός');
+const PRIVACY={topic:/ιδιωτικότητα|πληροφορίες υγείας|ιατρικές πληροφορίες/iu,lab:'Αρμοδιότητες και νομοθεσία',
+ href:'profession-law.html#law-privacy',title:'Επαγγελματικό απόρρητο και δεοντολογία',
+ note:'Διάβασε την καταχώριση και εντόπισε την πηγή της. Γύρισε στο παράδειγμα του μαθήματος.'};
 export const SAEK_LABS=Object.freeze({
+ 'saek-course-03.html#lesson-1':[{topic:/ο διασώστης/iu,lab:'Αρμοδιότητες και νομοθεσία',
+  href:'profession-law.html#law-workplaces',title:'Πού μπορεί να εργάζεται ο διασώστης',
+  note:'Βρες στον οδηγό δύο διαφορετικούς χώρους εργασίας και σύγκρινε τον ρόλο του διασώστη σε καθέναν.'}],
+ 'saek-course-03.html#lesson-2':[PRIVACY],
+ 'saek-course-03.html#lesson-6':[PRIVACY],
+ 'saek-course-08.html#lesson-3':[PRIVACY],
  'saek-course-14.html#lesson-4':[algorithm('phtls',11,/υποθερμ/iu,'Χρόνος και υποθερμία')],
  'saek-course-14.html#lesson-6':[algorithm('phtls',2,/σύγκρουση|μηχανισμ/iu,'Εκτίμηση μηχανισμού κάκωσης')],
  'saek-course-14.html#lesson-7':[THORAX],

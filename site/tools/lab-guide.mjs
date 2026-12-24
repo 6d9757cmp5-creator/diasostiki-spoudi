@@ -111,10 +111,10 @@ function watchSkills(tries = 0) {
   const box = document.getElementById('sl-exercise');
   if (!box) { if (tries < 60 && document.querySelector('#sl-app,#sl-topic-nav,[id^="sl-"]')) setTimeout(() => watchSkills(tries + 1), 100); else if (tries < 60) setTimeout(() => watchSkills(tries + 1), 100); return; }
   if (box.dataset.guided) return; box.dataset.guided = '1';
-  let last = '';
+  let last = null;
   const sync = () => {
-    const list = exercises(); const sig = list.map(s => s.dataset.exercise).join(',');
-    if (sig && sig !== last) { last = sig; let k = want ? list.findIndex(x => x.dataset.exercise === want) : -1;
+    const list = exercises(); const sig = list[0];
+    if (sig && sig !== last) { last = sig; const requested = box.dataset.resumeExercise || want; want = ''; delete box.dataset.resumeExercise; let k = requested ? list.findIndex(x => x.dataset.exercise === requested) : -1;
       // adaptive start: the first exercise never done, else the one with the weakest last score (below 100%)
       if (k < 0) { const rec = labRecords(); const score = x => { const r = rec[page + '#' + x.dataset.exercise]; return r ? r.last : -1; };
         const order = list.map((x, i) => [i, score(x)]).filter(([, v]) => v < 1).sort((a, b) => a[1] - b[1]); k = order.length ? order[0][0] : 0; }

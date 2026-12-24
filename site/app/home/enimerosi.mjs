@@ -314,11 +314,35 @@ export async function bootEnimerosi() {
     chip.setAttribute('aria-pressed', String(id === group));
     chips.append(chip);
   }
+  // Keep the selected list stable as its cards become visible.
+  let unreadSnapshot = new Set();
+  const unread = document.createElement('button');
+  unread.type = 'button'; unread.dataset.group = 'unread'; unread.hidden = true;
+  unread.setAttribute('aria-pressed', 'false');
+  chips.firstElementChild.after(unread);
+  const markAll = document.createElement('button');
+  markAll.type = 'button'; markAll.dataset.readAll = '1'; markAll.hidden = true;
+  markAll.textContent = 'Όλα διαβασμένα';
+  markAll.setAttribute('aria-label', 'Σήμανση όλων των αναρτήσεων ως διαβασμένων');
+  unread.after(markAll);
+  root.addEventListener('ekab:unread-change', () => {
+    const count = root.unreadIds.length;
+    unread.textContent = count ? 'Αδιάβαστα (' + count + ')' : 'Αδιάβαστα';
+    unread.hidden = !count && group !== 'unread';
+    markAll.hidden = !count;
+  });
+  markAll.addEventListener('click', () => {
+    root.dispatchEvent(new Event('ekab:read-all'));
+    chips.firstElementChild.click();
+    chips.firstElementChild.focus();
+  });
   chips.addEventListener('click', (event) => {
     const chip = event.target.closest('[data-group]');
     if (!chip) return;
     group = chip.dataset.group; shown = 10;
-    for (const item of chips.children) item.setAttribute('aria-pressed', String(item === chip));
+    list.scrollTop = 0;
+    if (group === 'unread') unreadSnapshot = new Set(root.unreadIds);
+    for (const item of chips.querySelectorAll('[data-group]')) item.setAttribute('aria-pressed', String(item === chip));
     render();
   });
   list.before(chips);
@@ -326,12 +350,13 @@ export async function bootEnimerosi() {
     const focusedId = document.activeElement?.closest?.('[data-post]')?.dataset.post;
     const scrollTop = list.scrollTop;
     const ranked = rankPosts(posts, {}, new Date(), { prioritizePins: false });
-    const visible = filterPosts(ranked, { group });
+    const visible = group === 'unread' ? ranked.filter(post => unreadSnapshot.has(post.id)) : filterPosts(ranked, { group });
     if (!visible.length) {
       const empty = document.createElement('p');
       empty.className = 'enimerosi-state';
-      empty.textContent = ranked.length ? 'Δεν υπάρχουν νέα σε αυτή την ομάδα.' : 'Η Ενημέρωση δεν έχει ακόμη αναρτήσεις.';
+      empty.textContent = group === 'unread' ? 'Δεν υπάρχουν αδιάβαστες αναρτήσεις.' : ranked.length ? 'Δεν υπάρχουν νέα σε αυτή την ομάδα.' : 'Η Ενημέρωση δεν έχει ακόμη αναρτήσεις.';
       list.replaceChildren(empty);
+      root.dispatchEvent(new Event('ekab:feed-ready'));
       return;
     }
     // A chapter link should reach its article even beyond the first ten.
@@ -347,6 +372,7 @@ export async function bootEnimerosi() {
     list.replaceChildren(...cards);
     paintPeek(ranked);
     list.scrollTop = scrollTop;
+    root.dispatchEvent(new Event('ekab:feed-ready'));
     if (focusedId) list.querySelector(`[data-post="${CSS.escape(focusedId)}"] [data-like]`)?.focus({ preventScroll: true });
   };
 
@@ -401,9 +427,8 @@ export async function bootEnimerosi() {
       const linked = await (await fetch('content/enimerosi/chapter-links.json', { headers: { accept: 'application/json' } })).json();
       for (const item of linked.links || []) chapterLinks.set(item.post, item);
     } catch { /* optional */ }
-    render();
     root.newsIds = posts.map(post => post.id);
-    root.dispatchEvent(new Event('ekab:feed-ready'));
+    render();
     if (requested && chapterLinks.has(requested) && location.hash === '#enimerosi') {
       list.querySelector(`[data-post="${CSS.escape(requested)}"] .enimerosi-summary`)?.click();
     }

@@ -282,3 +282,15 @@ test('R4-47: a new ID is unread even on the same day. Reordering is harmless', a
   assert.equal(hasUnread(['a'], 'corrupt'), true);
   assert.equal(hasUnread(['a'], '{}'), true);
 });
+
+test('R4-47: cards beyond the first page and outside a topic remain unread', async () => {
+  const { remainingNews } = await import('../ui/news-dot.mjs');
+  const ids = Array.from({length: 115}, (_, i) => String(i));
+  const before = JSON.stringify(['0','1','105','removed']);
+  const remaining = remainingNews(ids, before, ids.slice(0,10));
+  assert.equal(remaining.length,104);
+  assert.equal(remaining[0],'10');
+  assert.equal(remaining.includes('105'),false);
+  assert.deepEqual(remainingNews(ids, before, ids),[]);
+  assert.deepEqual(remainingNews(['a','b'], 'invalid', ['b']),['a']);
+});

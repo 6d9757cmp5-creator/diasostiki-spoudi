@@ -28,8 +28,26 @@ function intro() {
   const body = el('div', 'b-labintro-body');
   body.id = 'labGuideSteps';
   toggle.setAttribute('aria-controls', body.id);
-  body.append(el('p', 'b-labintro-goal', cfg.goal));
-  const ol = el('ol', 'b-labintro-steps'); cfg.steps.forEach(s => ol.append(el('li', '', s))); body.append(ol);
+  const goal = el('p', 'b-labintro-goal', cfg.goal);
+  const ol = el('ol', 'b-labintro-steps');
+  const paintSteps = steps => ol.replaceChildren(...steps.map(s => el('li', '', s)));
+  paintSteps(cfg.steps);
+  body.append(goal, ol);
+  // The atlas can arrive before the guide or later, after WebGL fails.
+  const atlas = () => page === 'anatomy-3d' && document.getElementById('anatomy-fallback');
+  if (page === 'anatomy-3d') {
+    const observer = new MutationObserver(syncAtlas);
+    function syncAtlas() {
+      if (!atlas()) return;
+      observer.disconnect();
+      goal.textContent = 'Μελέτησε το σώμα με τις εικόνες του άτλαντα 2D.';
+      paintSteps(['Γράψε στην αναζήτηση το όνομα μιας δομής ή δες τη λίστα.',
+        'Διάβασε πού βρίσκεται η δομή και πάτησε την εικόνα.',
+        'Πάτησε «Μεγέθυνση» για λεπτομέρειες και «Κλείσιμο» για να επιστρέψεις.']);
+    }
+    observer.observe(document.getElementById('base-anatomy') || document.body, { childList: true });
+    syncAtlas();
+  }
   const go = el('button', 'b-btn b-labintro-go', 'Ξεκίνα'); go.type = 'button'; body.append(go);
   card.append(head, body);
   (title.closest('header') || title).after(card);
@@ -38,14 +56,14 @@ function intro() {
   const set = c => {
     card.classList.toggle('collapsed', c);
     toggle.setAttribute('aria-expanded', String(!c));
-    toggle.textContent = c ? 'Πώς δουλεύει' : 'Απόκρυψη';
+    toggle.textContent = c ? (page === 'anatomy-3d' ? 'Οδηγός σε 3 βήματα' : 'Πώς δουλεύει') : 'Απόκρυψη';
     try { localStorage.setItem(INTRO_KEY, c ? 'hidden' : 'shown'); } catch { /* Optional preference. */ }
   };
   set(collapsed);
   toggle.addEventListener('click', () => set(!card.classList.contains('collapsed')));
   go.addEventListener('click', () => {
     set(true);
-    const target = (cfg.start && document.querySelector(cfg.start)) || document.querySelector('.b-labnow') || document.querySelector('#sl-exercise,#hl-exercise,#vs-workspace,.vs-content');
+    const target = (page === 'anatomy-3d' && document.querySelector('#anatomy-fallback input')) || (cfg.start && document.querySelector(cfg.start)) || document.querySelector('.b-labnow') || document.querySelector('#sl-exercise,#hl-exercise,#vs-workspace,.vs-content');
     target?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     if (!target) { toggle.focus(); return; }
     const controls = target.querySelectorAll('select,input,button:not(.b-labstep):not(.lab-report),textarea,a[href]');

@@ -6,7 +6,10 @@ const keyFor=id=>PREFIX+id;
 
 export function clearAttempts(){
  try{
-  for(const key of Object.keys(sessionStorage))if(key.startsWith('ekab.lesson.quiz.v1.')||key==='ekab.hub.view.v1'||key.startsWith(PREFIX)||key.startsWith('ekab.pharma.round.v1.'))sessionStorage.removeItem(key);
+  const prefixes=[PREFIX,'ekab.lesson.quiz.v1.','ekab.pharma.round.v1.','ekab.skills.draft.v1.','ekab.lab.draft.v1.'];
+  for(const key of Object.keys(sessionStorage)){
+   if(key==='ekab.hub.view.v1'||key==='ekab.pharma.reader.v1'||prefixes.some(prefix=>key.startsWith(prefix)))sessionStorage.removeItem(key);
+  }
  }catch{/* Storage is optional. */}
 }
 export function changeStudyContext(){

@@ -20,7 +20,7 @@ function clock(page, options = {}) {
     performance: { now: () => now }, Date: { now: () => now },
     setInterval(fn) { tick = fn; },
   });
-  return { elements, document, events,
+  return { elements, document, events, storage,
     advance(ms) { now += ms; tick(); },
     value(suffix) {
       events.pagehide();
@@ -341,3 +341,35 @@ for(const page of ['protocols.html','pdf-library.html']){
   assert.equal(c.value('labs.exam'),5);
  });
 }
+
+test('pending seconds and review detail cannot cross a study context change before flush',()=>{
+ for(const key of ['ekab.gs.context.v1','ekab.sync.owner.v1']){
+  const c=clock('pentalepto.html');
+  c.elements['pl-question']={hidden:false,getClientRects:()=>[1]};
+  c.advance(5000);
+  c.storage.set(key,'changed');
+  assert.equal(c.value('saek.study'),0);
+  assert.equal(c.value('saek.review'),0);
+  c.advance(5000);
+  assert.equal(c.seconds(),0);
+  c.events.pointerdown({});
+  c.advance(5000);
+  assert.equal(c.value('saek.study'),5);
+  assert.equal(c.value('saek.review'),5);
+ }
+});
+test('a device reset discards the old batch and cannot recreate deleted counters',()=>{
+ const c=clock('saek-exams.html');
+ c.elements.examLive={hidden:false};
+ c.advance(5000);
+ c.storage.clear();
+ c.events.pagehide();
+ assert.equal(c.storage.size,0);
+ c.storage.set('ekab.sync.device.v1','b'.repeat(32));
+ c.advance(5000);
+ c.events.keydown({});
+ c.advance(5000);
+ c.events.pagehide();
+ assert.equal(c.value('saek.exam'),0);
+ assert.equal(c.storage.get('ekab.activity.v1.'+'b'.repeat(32)+'.saek.exam'),'5');
+});

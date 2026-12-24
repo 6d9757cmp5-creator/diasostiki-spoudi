@@ -230,7 +230,7 @@ export function shell(current,opts={}){
  if(!opts.legacy)features();
  // Some standalone practice pages use theme-apply without the shared updates loader.
  if(/\/mentor-(ecg|vitals|airway|equipment|auscultation|handover)\.html$/.test(location.pathname)&&!window.EkabActivityTimer){
-  import('./app/progress/activity-time.js?v=20261224-2').catch(()=>{});
+  import('./app/progress/activity-time.js?v=20261224-3').catch(()=>{});
  }
 
  // Phone drawer

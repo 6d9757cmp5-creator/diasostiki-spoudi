@@ -17,6 +17,31 @@ try{
   localStorage.setItem(DEVICE,device);
  }
 }catch{return}
+const EPOCH='ekab.gs.context.v1',OWNER='ekab.sync.owner.v1';
+let context,owner,awaitInput=false;
+try{context=localStorage.getItem(EPOCH);owner=localStorage.getItem(OWNER)}catch{return}
+function sameSession(){
+ let nextDevice,nextContext,nextOwner;
+ try{
+  nextDevice=localStorage.getItem(DEVICE);
+  nextContext=localStorage.getItem(EPOCH);
+  nextOwner=localStorage.getItem(OWNER);
+ }catch{pending.clear();awaitInput=true;return false}
+ if(device===nextDevice&&context===nextContext&&owner===nextOwner)return Boolean(device);
+ // Another tab can clear or replace the account before its storage event arrives.
+ pending.clear();
+ reviewing=false;
+ exercise=null;
+ previousResults.clear();
+ pharmaTask=null;
+ last=performance.now();
+ lastPersist=Date.now();
+ awaitInput=true;
+ context=nextContext;
+ owner=nextOwner;
+ device=/^[a-f0-9]{32}$/.test(nextDevice||'')?nextDevice:null;
+ return false;
+}
 const page=location.pathname.split('/').pop()||'index.html';
 function seminarScope(){
  const panel=document.getElementById('seminarCourse');
@@ -210,7 +235,15 @@ function locationScope(){
  if(page==='exam-sim.html')return simulationScope();
  return null;
 }
+window.addEventListener('ekab:study-context',sameSession);
+window.addEventListener('storage',event=>{
+ if([null,DEVICE,EPOCH,OWNER].includes(event.key))sameSession();
+});
 function mark(event){
+ if(event&&event.type!=='scroll'){
+  sameSession();
+  if(awaitInput){last=performance.now();awaitInput=false}
+ }
  if(event)reviewing=Boolean(event.target?.closest?.('#atlas-recall-window'));
  const now=Date.now();
  if(now-activity>IDLE_MS)last=performance.now();
@@ -222,7 +255,7 @@ document.addEventListener('visibilitychange',()=>{last=performance.now();if(docu
 window.addEventListener('blur',()=>{last=performance.now();flush()});
 window.addEventListener('pagehide',flush);
 function flush(){
- if(!pending.size)return;
+ if(!sameSession()||!pending.size)return;
  let changed=false;
  for(const [key,seconds] of pending){
   try{
@@ -235,6 +268,7 @@ function flush(){
  if(changed)window.dispatchEvent(new Event('ekab:progress-changed'));
 }
 function tick(){
+ if(!sameSession()||awaitInput)return;
  const now=performance.now(),elapsed=now-last;last=now;
  if(elapsed>PERIOD+1000)return; // A suspended tab is not study time.
  if(document.visibilityState!=='visible'||!document.hasFocus()||Date.now()-activity>IDLE_MS)return;

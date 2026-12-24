@@ -73,7 +73,7 @@ import("./telegram-miniapp.mjs?v=2").then(m=>m.setUpMiniApp()).catch(()=>{});</s
    <p class="b-lead" id="home-suggestion" hidden><a id="suggestion-go"></a></p>
    <a class="b-continue b-five" href="pentalepto.html">
     <span class="b-five-count" aria-hidden="true">5΄</span>
-    <span class="b-continue-txt"><b>Πεντάλεπτο της ημέρας</b><span>Έως 5 ερωτήσεις</span></span>
+    <span class="b-continue-txt"><b>Πεντάλεπτο της ημέρας</b><span id="five-status">Έως 5 ερωτήσεις</span></span>
    </a>
    <div class="b-today"></div>
    <p class="b-lead" id="place-link" hidden><a href="placement.html">Δες πού βρίσκεσαι · λίγα λεπτά</a></p>
@@ -144,6 +144,27 @@ function lead(first){
   setTimeout(()=>{el.textContent=all[LEAD.i];el.style.opacity='1'},350);
  },4000);
 }
+import('./services/study-plan/pentalepto.mjs?v=6').then(({reviewStatus,HISTORY_KEY,LIVE_KEY})=>{
+const fiveChapters=COURSES.flatMap(c=>Array.from({length:c.chapters},(_,i)=>({id:'saek-'+c.id+'-'+(i+1),course:c.id,n:i+1})));
+let fiveTimer;
+function paintFive(){
+ clearTimeout(fiveTimer);
+ const label=document.getElementById('five-status');
+ const parse=key=>{try{return JSON.parse(store.get(key))}catch{return null}};
+ const history=parse(HISTORY_KEY);
+ const read=new Set(fiveChapters.filter(q=>isRead(q.course,q.n)).map(q=>q.id));
+ const {text,refresh}=reviewStatus(fiveChapters,read,history&&typeof history==='object'&&!Array.isArray(history)?history:{},parse(LIVE_KEY));
+ label.textContent=text;
+ if(refresh)fiveTimer=setTimeout(paintFive,Math.max(1,refresh-Date.now()));
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)paintFive()});
+addEventListener('storage',e=>{
+ if(!e.key||e.key===HISTORY_KEY||e.key===LIVE_KEY||e.key.startsWith('ekab.saek.read.v1.'))paintFive();
+});
+addEventListener('pageshow',paintFive);
+addEventListener('ekab:cloud-applied',paintFive);
+paintFive();
+}).catch(()=>{/* The static link stays available offline. */});
 let traceStop=null,paintVersion=0;
 const paint=()=>{
  const version=++paintVersion;

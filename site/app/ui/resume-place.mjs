@@ -122,6 +122,10 @@ function restore(saved, returningToParagraph) {
   const go = () => {
     if (controller.signal.aborted) return;
     const lesson = saved.lesson && document.getElementById(saved.lesson);
+    if (page==='farmaka.html' && document.querySelector('#drugResults[data-restored-point]')) {
+      restoring=false;
+      return;
+    }
     let y = saved.y;
     if (lesson?.tagName === 'DETAILS' && lesson.matches('.reader-fold')) {
       lesson.open = true;

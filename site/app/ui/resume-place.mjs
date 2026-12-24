@@ -6,6 +6,14 @@
 const KEY = 'ekab.place.v1';
 const MAX_AGE = 12 * 36e5;
 const page = location.pathname.split('/').pop() || 'index.html';
+const course = /^saek-course-\d{2}\.html$/.test(page);
+function context() {
+  try { return window.localStorage.getItem('ekab.gs.context.v1'); } catch { return null; }
+}
+const initialContext = course ? context() : null;
+function chapterKey(hash) {
+  return course && /^#lesson-\d{1,3}$/.test(hash) ? page + hash : '';
+}
 function read(storage) {
   try {
     const data = JSON.parse(window[storage].getItem(KEY) || '{}');
@@ -59,7 +67,7 @@ function passageOffset(saved, more, selector = passages) {
 
 let restoring = false;
 function remember() {
-  if (restoring) return;
+  if (restoring || (course && initialContext !== context())) return;
   const target = document.getElementById(location.hash.slice(1));
   const open = target?.matches('details.reader-fold[open]') ? target : document.querySelector('details[id^="lesson-"][open]');
   const place = { y: Math.round(scrollY), lesson: open?.id || '', at: Date.now() };
@@ -87,9 +95,13 @@ function remember() {
       place.top = Math.round(nodes[index].getBoundingClientRect().top);
     }
   }
+  if (course) place.context = initialContext;
   for (const storage of areas) {
     const all = read(storage);
     all[page] = place;
+    // Keep chapter history in this tab only. The device fallback remains one place per course.
+    const key = chapterKey('#' + place.lesson);
+    if (storage === 'sessionStorage' && key) all[key] = place;
     for (const k of Object.keys(all)) if (!Number.isFinite(all[k]?.at) || Date.now() - all[k].at > MAX_AGE) delete all[k];
     try { window[storage].setItem(KEY, JSON.stringify(all)); } catch { /* optional */ }
   }
@@ -145,11 +157,16 @@ export function watchPlace(returningToParagraph = false) {
   // These lists restore the selected result after their asynchronous search finishes.
   if(page==='library.html'||page==='urgent.html'||page==='protocols.html'||page==='algorithms.html'||page==='practical_exam.html')return;
   const navType = performance.getEntriesByType?.('navigation')?.[0]?.type;
-  const saved = read('sessionStorage')[page] || read('localStorage')[page];
+  const tab = read('sessionStorage');
+  const key = chapterKey(location.hash);
+  const saved = [key && tab[key], tab[page], read('localStorage')[page]].find(place =>
+    Number.isFinite(place?.y) && Number.isFinite(place.at) && place.at <= Date.now() &&
+    Date.now() - place.at < MAX_AGE && (!course || (place.context ?? null) === initialContext) &&
+    (!key || '#' + place.lesson === location.hash));
   // The return chip and explicit links are new navigations and own their target.
   const resume = (navType === 'reload' || navType === 'back_forward') &&
     (!location.hash || (saved?.lesson && location.hash === '#' + saved.lesson));
-  if (resume && Number.isFinite(saved?.y) && Date.now() - saved.at < MAX_AGE) restore(saved, returningToParagraph);
+  if (resume && saved) restore(saved, returningToParagraph);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') remember(); });
   addEventListener('pagehide', remember);
 }

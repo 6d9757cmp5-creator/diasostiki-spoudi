@@ -124,9 +124,10 @@ function eoppep(){
  function watch(id,mode){
   const el=document.getElementById(id);if(!el)return;
   function record(){
-   const match=el.textContent.match(/Ομάδα\s+([AB])\s*·\s*(?:Ερώτηση|Θέμα)\s+(\d+)/u);
+   const match=el.textContent.match(/Ομάδα\s+([ABΑΒ])\s*·\s*(?:Ερώτηση|Θέμα)\s+(\d+)/u);
    if(!match)return;
-   const group=match[1],n=Number(match[2]);
+   // The visible group is Greek Α/Β, while stored question IDs use ASCII A/B.
+   const group=({Α:'A',Β:'B'})[match[1]]||match[1],n=Number(match[2]);
    if(mode==='reader'){
     if(document.getElementById('catalogReaderContent')?.hidden||n<1||n>(group==='A'?105:209))return;
     save({kind:'eoppep',mode:'reader',question:'EOP-'+group+'-'+String(n).padStart(3,'0'),at:Date.now()});

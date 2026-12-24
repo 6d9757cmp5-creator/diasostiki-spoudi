@@ -103,7 +103,7 @@ function noteButton(p, info, unavailable, b) {
   let pending;
   n.addEventListener('pointerdown', () => { pending = selectedPhrase(p); });
   n.addEventListener('pointercancel', () => { pending = null; });
-  const edit = (highlight = false, selection = selectedPhrase(p)) => import('./lesson-notes.mjs?v=4').then((mod) => mod.openNote({
+  const edit = (highlight = false, selection = selectedPhrase(p)) => import('./lesson-notes.mjs?v=5').then((mod) => mod.openNote({
     ...info, snippet: p.textContent, onChange: paint, highlight, selection, whole: selection?.whole || (highlight && !selection)
   })).catch(unavailable);
   n.addEventListener('click', e => {
@@ -135,7 +135,7 @@ export async function examHighlights(id) {
     p.after(n);
     return {n, paint};
   });
-  const {notedParagraphs} = await import('./lesson-notes.mjs?v=4');
+  const {notedParagraphs} = await import('./lesson-notes.mjs?v=5');
   const saved = await notedParagraphs('eoppep', id, nodes.map(p => p.textContent));
   buttons.forEach(({n, paint}, i) => {
     if (n.isConnected && question.dataset.reportQuestion === id) {
@@ -183,17 +183,20 @@ function decorate(lesson) {
     item.append(tools);
   });
   const badges = [];
+  const snippets = paragraphs.map(p => p.textContent);
+  const parts = paragraphs.map(p => p.dataset.examplePart);
+  const layout = parts.some(Boolean) ? {snippets, parts} : null;
   paragraphs.forEach((p, i) => {
     const where = () => `${title} · ${p.classList.contains('check-question') ? 'ερώτηση' : 'παράγραφος'} ${i + 1}: «${clean(p.textContent).slice(0, 60)}»`;
     const {tools, b, unavailable} = reportTools(where, i+1);
     if (m && lessonNo) {
-      const {n, paint} = noteButton(p, {course: m[1], lesson: lessonNo[1], para: i + 1, chapter: title}, unavailable, b);
+      const {n, paint} = noteButton(p, {course: m[1], lesson: lessonNo[1], para: i + 1, chapter: title, layout}, unavailable, b);
       badges.push([i + 1, paint]);
       tools.prepend(n);
     }
     p.after(tools);
   });
-  if (m && lessonNo) import('./lesson-notes.mjs?v=4').then((mod) => mod.notedParagraphs(m[1], lessonNo[1], paragraphs.map(p => p.textContent))).then((set) => badges.forEach(([n, paint]) => paint(set.has(n), set.get(n)?.marked, set.get(n)?.phrase))).catch(() => {});
+  if (m && lessonNo) import('./lesson-notes.mjs?v=5').then((mod) => mod.notedParagraphs(m[1], lessonNo[1], snippets, layout)).then((set) => badges.forEach(([n, paint]) => paint(set.has(n), set.get(n)?.marked, set.get(n)?.phrase))).catch(() => {});
 }
 const lessons = () => document.querySelectorAll('details.reader-fold[id^="lesson-"]');
 document.addEventListener('toggle', (e) => { if (e.target.matches?.('details.reader-fold[id^="lesson-"]') && e.target.open) decorate(e.target); }, true);

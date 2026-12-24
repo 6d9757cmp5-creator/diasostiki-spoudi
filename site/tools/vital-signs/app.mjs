@@ -1,6 +1,7 @@
+import {labDraft,values,fill} from '../lab-draft.mjs?v=1';
 import {labButton} from '../../services/report/lab-button.mjs';
 /** Interactive first-release vital signs skill drills. Synthetic records only.
- * No personal data, diagnostic thresholds, external calls, or progress persistence.
+ * No personal data, diagnostic thresholds, external calls, or remote progress storage.
  */
 import {TOPICS,SOURCES,EXAMPLES,STRIPS,QUESTIONS,AVPU_EXERCISES,gradeAvpu,gradeTrend,annotateTemperature,ratePerMinute,getExample,changesFor,handoverText,topicQuestions,grade} from './core.mjs';
 const $=id=>document.getElementById(id);
@@ -17,10 +18,10 @@ const example=()=>EXAMPLES[exampleIndex];
 const current=()=>example().records[recordIndex];
 const clear=n=>n.replaceChildren();
 const fmtDelta=n=>(n>0?'+':'')+n;
-function updateScore(){
+function updateScore(notify=true){
  const answered=[...answers.values()];
  const correct=[...answers.entries()].filter(([id,index])=>{const q=QUESTIONS.find(item=>item.id===id);return q&&q.correct===index;}).length;
- window.dispatchEvent(new CustomEvent('ekab:lab-progress',{detail:{tool:'mentor-vitals.html',correct:correct,total:answered.length}}));
+ if(notify)window.dispatchEvent(new CustomEvent('ekab:lab-progress',{detail:{tool:'mentor-vitals.html',correct:correct,total:answered.length}}));
  $('vs-score').textContent='Ορθές: '+correct+' / '+answered.length+' απαντημένες · '+12+' διαθέσιμες';
 }
 
@@ -167,7 +168,7 @@ function renderCountTask(topic,root){
  const check=create('button','vs-primary','Έλεγχος υπολογισμού');check.type='button';
  const next=create('button','','Άλλη λωρίδα');next.type='button';
  const status=create('p','vs-task-status');status.setAttribute('role','status');status.hidden=true;
- check.addEventListener('click',()=>{
+ taskAction(check,()=>{
   const expected=ratePerMinute(item.beats,item.seconds);
   const val=Number(inp.value);
   if(!inp.value.trim()||!Number.isInteger(val)||val<0){status.textContent='Γράψε έναν ακέραιο αριθμό συχνότητας ανά λεπτό.';}
@@ -196,7 +197,7 @@ function renderBPTask(root){
  }
  const button=create('button','vs-primary','Έλεγχος επιλογών');const status=create('p','vs-task-status');
  status.hidden=true;status.setAttribute('role','status');button.type='button';
- button.addEventListener('click',()=>{
+ taskAction(button,()=>{
   const wrong=rows.flatMap((r,i)=>r[1]!==checks[i].checked?[i+1]:[]);
   status.textContent=wrong.length?'Χρειάζεται διόρθωση στις επιλογές '+wrong.join(', ')+'. Χρησιμοποίησε τις εξηγήσεις της θεωρίας.':'Σωστά. Η κατάλληλη περιχειρίδα, η θέση, η ακινησία και η πλήρης καταγραφή είναι σημαντικά.';
   status.hidden=false;
@@ -210,7 +211,7 @@ function renderSpo2Task(root){
  const good=create('button','','Αξιόπιστο σήμα στο παράδειγμα'),bad=create('button','','Αμφίβολο σήμα · απαιτεί έλεγχο');
  const status=create('p','vs-task-status');status.hidden=true;status.setAttribute('role','status');
  for(const [button,pick] of [[good,true],[bad,false]]){
-  button.type='button';button.addEventListener('click',()=>{
+  button.type='button';taskAction(button,()=>{
    status.textContent=r.spo2Reliable===pick?'Σωστά. Αναφέρουμε πάντα την ποιότητα και τους περιορισμούς της μέτρησης.':'Η περιγραφή του φύλλου αναφέρει '+(r.spo2Reliable?'κατάλληλο':'αμφίβολο')+' σήμα. Επανέλεγξε το πρόβλημα πριν βγάλεις συμπέρασμα.';
    status.hidden=false;
   });
@@ -233,7 +234,7 @@ function renderSimpleTask(topic,root){
   }
   label.append(sel);task.append(label);
   const btn=create('button','','Έλεγξε την καταγραφή');btn.type='button';
-  btn.addEventListener('click',()=>{
+  taskAction(btn,()=>{
    if(!sel.value){status.textContent='Επίλεξε τι θα καταγράψεις.';status.hidden=false;return;}
    const answer=annotateTemperature(example(),sel.value);
    status.textContent=(answer.correct?'Σωστά. ':'Χρειάζεται διόρθωση. ')+answer.text+'. '+answer.explain;
@@ -248,7 +249,7 @@ function renderSimpleTask(topic,root){
   const row=create('div','vs-task-row');
   for(const val of ['A','V','P','U']){
    const btn=create('button','',val);btn.type='button';btn.setAttribute('aria-label','Επιλογή '+val+' κατά AVPU');
-   btn.addEventListener('click',()=>{
+   taskAction(btn,()=>{
     const ans=gradeAvpu(caseItem.id,val);
     status.textContent=(ans.correct?'Σωστά. ':'Χρειάζεται διόρθωση. ')+ans.explain;status.hidden=false;
    });row.append(btn);
@@ -273,7 +274,7 @@ function renderSimpleTask(topic,root){
   qual.append(flag,create('span','','Η δεύτερη τιμή SpO₂ έχει αμφίβολο σήμα.'));
   task.append(qual);
   const btn=create('button','','Έλεγξε τις μεταβολές');btn.type='button';
-  btn.addEventListener('click',()=>{
+  taskAction(btn,()=>{
    if(!pr.value.trim()||!rr.value.trim()||!Number.isInteger(Number(pr.value))||!Number.isInteger(Number(rr.value))){
     status.textContent='Συμπλήρωσε τις δύο αριθμητικές διαφορές.';status.hidden=false;return;
    }
@@ -288,7 +289,38 @@ function renderSimpleTask(topic,root){
  root.append(task);
 }
 
+const actions=new WeakMap();
+let lastAction=null;
+function taskAction(button,handler){
+ actions.set(button,handler);
+ button.addEventListener('click',()=>{lastAction=button;handler()});
+}
+function snapshot(){
+ const root=$('vs-interaction');
+ return {topicIndex,exampleIndex,recordIndex,avpuIndex,step:$('vs-workspace').dataset.step,
+  answers:Object.fromEntries(answers),questions:Object.fromEntries(questionIndex),strips:Object.fromEntries(stripIndex),
+  inputs:values(root),action:Array.from(root.querySelectorAll('button')).indexOf(lastAction)};
+}
+function resetSession(){
+ answers.clear();questionIndex.clear();stripIndex.set('pulse',0);stripIndex.set('resp',0);
+ exampleIndex=recordIndex=avpuIndex=0;
+ renderMonitor();renderTopic();updateScore(false);
+}
+function indexOfItem(i,list){return Number.isInteger(i)&&i>=0&&i<list.length?i:0}
+function restoreSession(d){
+ topicIndex=indexOfItem(d.topicIndex,TOPICS);
+ exampleIndex=indexOfItem(d.exampleIndex,EXAMPLES);
+ recordIndex=indexOfItem(d.recordIndex,example().records);
+ avpuIndex=indexOfItem(d.avpuIndex,AVPU_EXERCISES);
+ for(const q of QUESTIONS){
+  const n=d.answers?.[q.id];
+  if(Number.isInteger(n)&&n>=0&&n<q.choices.length)answers.set(q.id,n);
+ }
+ for(const t of TOPICS)questionIndex.set(t.id,indexOfItem(d.questions?.[t.id],topicQuestions(t.id)));
+ for(const t of ['pulse','resp'])stripIndex.set(t,indexOfItem(d.strips?.[t],STRIPS[t]));
+}
 function renderTask(){
+ lastAction=null;
  const topic=TOPICS[topicIndex],root=$('vs-interaction');clear(root);
  if(topic.id==='pulse'||topic.id==='resp')renderCountTask(topic.id,root);
  else if(topic.id==='bp')renderBPTask(root);
@@ -347,7 +379,7 @@ $('vs-prev-record').addEventListener('click',()=>{recordIndex=Math.max(0,recordI
 $('vs-next-record').addEventListener('click',()=>{recordIndex=Math.min(example().records.length-1,recordIndex+1);renderMonitor();if(['spo2','temp','trend'].includes(TOPICS[topicIndex].id))renderTask()});
 $('vs-compare').addEventListener('click',renderComparison);
 $('vs-next-question').addEventListener('click',()=>{const t=TOPICS[topicIndex].id;questionIndex.set(t,((questionIndex.get(t)||0)+1)%topicQuestions(t).length);renderQuestion()});
-$('vs-reset').addEventListener('click',()=>{answers.clear();questionIndex.clear();stripIndex.set('pulse',0);stripIndex.set('resp',0);updateScore();renderTopic()});
+$('vs-reset').addEventListener('click',()=>{resetSession();updateScore()});
 $('vs-copy').addEventListener('click',async()=>{
  const content=handoverText(example()),status=$('vs-copy-status');
  try{if(!navigator.clipboard?.writeText)throw Error('clipboard unavailable');await navigator.clipboard.writeText(content);status.textContent='Η εκπαιδευτική καταγραφή αντιγράφηκε.';}
@@ -357,4 +389,17 @@ document.querySelectorAll('[data-vs-step]').forEach(btn=>btn.addEventListener('c
 $('vs-animation-toggle').addEventListener('click',()=>setTraceActive(!traceActive));
 $('vs-bp-start').addEventListener('click',runBpDemo);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)setTraceActive(false);});
-renderNavigation();renderMonitor();renderTopic();renderSourceList();updateScore();setTraceActive(traceActive);
+const session=labDraft('vitals',snapshot,resetSession);
+const saved=session.read();
+if(saved)restoreSession(saved);
+renderNavigation();renderMonitor();renderTopic();renderSourceList();updateScore(!saved);setTraceActive(traceActive);
+if(saved){
+ const root=$('vs-interaction');
+ fill(root,saved.inputs);
+ const button=root.querySelectorAll('button')[saved.action];
+ if(actions.has(button)){lastAction=button;actions.get(button)()}
+ setStep(saved.step);
+}
+$('vs-interaction').addEventListener('input',()=>{lastAction=null;session.save()});
+document.addEventListener('click',session.save);
+$('vs-example').addEventListener('change',session.save);

@@ -68,3 +68,16 @@ test('a narrow reload keeps a wide choice for the menu when it returns',()=>{
  assert.equal(navigate('reload',false,'#lesson-9',true).layout,'wide');
  assert.equal(navigate('reload',false,'#lesson-8',true).layout,undefined);
 });
+
+test('main reading tracks a paragraph within the core, independently of expanded theory',()=>{
+ const api=runInNewContext(source+'\n({rememberPassage,passageOffset,mainText})',{location:{pathname:page},scrollY:80,innerHeight:844});
+ const nodes=[-190,105,410].map(top=>({offsetHeight:180,textContent:'private',getBoundingClientRect(){return {top,height:180,bottom:top+180}}}));
+ const lesson={open:true,querySelectorAll:s=>s===api.mainText?nodes:[]};
+ const saved={};
+ api.rememberPassage(saved,lesson,api.mainText);
+ assert.deepEqual(saved,{passage:1,passageTop:105,passageCount:3});
+ nodes[1].getBoundingClientRect=()=>({top:500,height:90});
+ assert.equal(api.passageOffset(saved,lesson,api.mainText),475);
+ nodes.pop();
+ assert.equal(api.passageOffset(saved,lesson,api.mainText),null);
+});

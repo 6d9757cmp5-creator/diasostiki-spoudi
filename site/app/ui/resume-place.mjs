@@ -19,8 +19,9 @@ const blocks = '.reader-paragraph,.ls-acs-core,.ls-acs-case,.ls-concept,.lesson-
 // An expanded explanation can be several screens taller after a rotation.
 // Keep the original block as fallback for old records and changed lessons.
 const passages = 'h3,p,li';
-function rememberPassage(place, more) {
-  const nodes = [...more.querySelectorAll(passages)];
+const mainText = '.ls-acs-core > h3,.ls-acs-core > p,.ls-acs-case > h3,.ls-acs-case > blockquote,.ls-acs-case > p,.ls-acs-case > details p';
+function rememberPassage(place, more, selector = passages) {
+  const nodes = [...more.querySelectorAll(selector)];
   let nearest = Infinity;
   for (const [index, node] of nodes.entries()) {
     const rect = node.getBoundingClientRect();
@@ -34,13 +35,13 @@ function rememberPassage(place, more) {
   }
 }
 
-function passageOffset(saved, more) {
+function passageOffset(saved, more, selector = passages) {
   if (!more?.open || !Number.isInteger(saved.passage) || saved.passage < 0 ||
       !Number.isFinite(saved.passageTop)) return null;
-  let nodes = more.querySelectorAll(passages);
+  let nodes = more.querySelectorAll(selector);
   // A chapter may have gained a single worked example since the last visit.
   // Map the previous index only when that exact insertion explains the change.
-  if (nodes.length === saved.passageCount + 3) {
+  if (selector === passages && nodes.length === saved.passageCount + 3) {
     const start = [...nodes].findIndex(node => node.matches?.('h3[data-study-example]'));
     if (start >= 0 && nodes[start + 1]?.matches?.('p[data-example-part="1"]') &&
         nodes[start + 2]?.matches?.('p[data-example-part="2"]')) {
@@ -67,6 +68,15 @@ function remember() {
     const more = open.querySelector('.lesson-more[open]');
     place.more = !!more;
     if (more) rememberPassage(place, more);
+    const example = open.querySelector('.ls-acs-case > details');
+    if (example?.open) place.caseOpen = true;
+    const main = {};
+    rememberPassage(main, open, mainText);
+    // Keep the text closest to the reading line, even with both sections open.
+    if (Number.isFinite(main.passageTop) && main.passageTop < innerHeight / 2 &&
+        (!Number.isFinite(place.passageTop) || Math.abs(main.passageTop - 100) < Math.abs(place.passageTop - 100))) {
+      place.main = main;
+    }
     const nodes = [...open.querySelectorAll(blocks)];
     const index = nodes.findIndex(node => {
       const box = node.getBoundingClientRect();
@@ -112,9 +122,14 @@ function restore(saved, returningToParagraph) {
       }
       const more = lesson.querySelector('.lesson-more');
       if (more && saved.more === true) more.open = true;
+      if (saved.caseOpen === true) {
+        const example = lesson.querySelector('.ls-acs-case > details');
+        if (example) example.open = true;
+      }
       const anchor = Number.isInteger(saved.index) && lesson.querySelectorAll(blocks)[saved.index];
       if (anchor && anchor.offsetHeight && Number.isFinite(saved.top)) y = scrollY + anchor.getBoundingClientRect().top - saved.top;
       if (saved.more === true) y = passageOffset(saved, more) ?? y;
+      if (saved.main) y = passageOffset(saved.main, lesson, mainText) ?? y;
     }
     // A tool return restores the reading passage. Its link may be several screens below it.
     if (!returningToParagraph) scrollTo({ top: y, behavior: 'instant' });

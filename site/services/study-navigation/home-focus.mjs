@@ -28,7 +28,7 @@ export function otherStudyRoute(item) {
   if (item.mode === 'catalog') return {title:'ΕΟΠΠΕΠ · Θεωρία', href:'theory.html?section=study&view=catalog'};
   if (item.mode === 'exam' && ['A','B','all'].includes(item.group)) {
     const group = item.group === 'all' ? '' : ' · Ομάδα ' + (item.group === 'A' ? 'Α' : 'Β');
-    return {title:'ΕΟΠΠΕΠ · Εξάσκηση' + group, href:'theory.html?section=practice&mode=exam&group=' + item.group};
+    return {title:'ΕΟΠΠΕΠ · Εξάσκηση' + group, href:'theory.html?section=practice&mode=exam&resume=1&group=' + item.group};
   }
   if (item.mode !== 'reader' || typeof item.question !== 'string') return null;
   const match = /^EOP-([AB])-(\d{3})$/.exec(item.question);

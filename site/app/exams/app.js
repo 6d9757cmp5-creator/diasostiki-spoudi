@@ -137,8 +137,8 @@ function updateMetrics(){
 }
 function updateMatches(){$('#matches').textContent=`${scoped().length} ερωτήσεις με αυτές τις επιλογές`}
 function shuffle(list){return list.map(q=>({q,r:Math.random()})).sort((a,b)=>a.r-b.r).map(x=>x.q)}
-function makePool(){
- const all=scoped(),mode=$('#order').value;
+function makePool(all=scoped()){
+ const mode=$('#order').value;
  if(mode==='number')return all;
  // Smart order: the shared learning model (ability θ, Bayes posterior × memory) puts first the questions closest to
  // ~70% chance of a correct answer, the ones being forgotten and new ones, balanced between the two groups.
@@ -245,7 +245,7 @@ function openScheduledQuestion(questionId){
 }
 // R4-66: the practice run (which questions, which one) is kept for 12 hours so a reload after a phone call puts the user back on the same question.
 const SESSION_KEY='ekab.eoppep.session.v1';
-function rememberSession(){try{localStorage.setItem(SESSION_KEY,JSON.stringify({ids:pool.map(q=>q.id),i:index,at:Date.now(),group:$('#group').value,qtype:$('#qtype')?.value}))}catch{/* optional */}}
+function rememberSession(){try{localStorage.setItem(SESSION_KEY,JSON.stringify({ids:pool.map(q=>q.id),i:index,at:Date.now(),group:$('#group').value,qtype:$('#qtype')?.value,topic:$('#topic').value,status:$('#statusFilter').value,order:$('#order').value}))}catch{/* optional */}}
 function savedSession(){
  try{
   const sv=JSON.parse(localStorage.getItem(SESSION_KEY)||'null');
@@ -256,7 +256,9 @@ function savedSession(){
   const groups=new Set(list.filter(q=>!q.supplementary).map(q=>q.group));
   const group=['A','B','all'].includes(sv.group)?sv.group:groups.size===1?[...groups][0]:'all';
   const qtype=['written','mixed','mcq'].includes(sv.qtype)?sv.qtype:!groups.size?'mcq':list.some(q=>q.supplementary)?'mixed':'written';
-  return {list,index:sv.i,at:sv.at,group,qtype};
+  const choice=(id,value,fallback)=>[...$(id).options].some(o=>o.value===value)?value:fallback;
+  return {list,index:sv.i,at:sv.at,group,qtype,
+   topic:choice('#topic',sv.topic,'all'),status:choice('#statusFilter',sv.status,'all'),order:choice('#order',sv.order,'smart')};
  }catch{return null}
 }
 function offerSession(){
@@ -281,11 +283,25 @@ function resumeSession(session){
  }
  if(!session)return false;
  pool=session.list;index=session.index;
- $('#group').value=session.group;
- if($('#qtype'))$('#qtype').value=session.qtype;
+ // Restore only selections from the available options. Free text stays out of storage.
+ $('#search').value='';
+ for(const [id,value] of Object.entries({group:session.group,qtype:session.qtype,topic:session.topic,statusFilter:session.status,order:session.order})){
+  const input=$('#'+id);
+  if(input){input.value=value;input.dispatchEvent(new Event('change'))}
+ }
  showExam();$('#setup').classList.add('hidden');$('#study').classList.remove('hidden');present();return true;
 }
-function advance(n){index+=n;if(index>=pool.length){pool=makePool();index=0}if(index<0)index=0;present()}
+function advance(n){
+ index+=n;
+ if(index>=pool.length){
+  // Reorder only the active set. Rebuilding from the form loses searches after reload.
+  const active=new Set(pool.map(q=>q.id));
+  pool=makePool(bank.filter(q=>active.has(q.id)));
+  index=0;
+ }
+ if(index<0)index=0;
+ present();
+}
 // The 314-question catalog is a READER, not the exam/self-assessment flow.
 // Read-only 314-question catalog. Page results so the bottom is never clipped.
 let allQuestionsRendered=false,catalogVisibleLimit=24;
@@ -475,7 +491,10 @@ $('#openExam').onclick=showExam;$('#goHome').onclick=showHome;
 $('#begin').onclick=()=>{clearEstimate();pool=makePool();if(!pool.length)return updateMatches();index=0;$('#setup').classList.add('hidden');$('#study').classList.remove('hidden');present()};
 $('#end').onclick=()=>{try{localStorage.removeItem(SESSION_KEY)}catch{/* optional */}$('#resumeTheory')?.remove();$('#study').classList.add('hidden');$('#setup').classList.remove('hidden');updateMatches()};
 $('#resetFilters').onclick=()=>{$('#group').value='all';$('#statusFilter').value='all';$('#topic').value='all';$('#order').value='smart';$('#search').value='';updateMatches()};
-for(const el of ['#group','#topic','#order','#statusFilter','#search'])$(el).addEventListener('input',updateMatches);
+for(const el of ['#group','#qtype','#topic','#order','#statusFilter','#search']){
+ $(el)?.addEventListener('input',updateMatches);
+ $(el)?.addEventListener('change',updateMatches);
+}
 $('#draft').oninput=e=>{if(pool[index]){st(pool[index]).draft=e.target.value;save()}};
 $('#qstatus').onclick=()=>{if(pool[index])sourceModal(pool[index])};
 $('#closeDialog').onclick=()=>$('#sourceDialog').close();$('#sourceDialog').onclick=e=>{if(e.target===$('#sourceDialog'))$('#sourceDialog').close()};

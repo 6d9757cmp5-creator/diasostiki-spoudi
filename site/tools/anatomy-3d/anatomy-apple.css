@@ -122,3 +122,6 @@ html[data-theme="dark"] #base-anatomy .whole-body{background:#000;border-color:r
 @media(prefers-color-scheme:dark){html:not([data-theme="light"]) #base-anatomy .whole-body{background:#000;border-color:rgba(255,255,255,.12)}}
 /* μικρός «Οδηγός» εδώ, ώστε να χωράει το σώμα στο κινητό */
 html[data-page-family][data-page-family][data-page-family] body #main .b-labintro{margin:2px 0 8px!important;padding:6px 16px!important}
+@media(max-width:600px){html[data-page-family][data-page-family][data-page-family] body #main{display:flex;flex-direction:column}
+html[data-page-family][data-page-family][data-page-family] body #main>.b-labintro{order:1;margin-top:10px!important}}
+@media(max-width:600px){html[data-page-family][data-page-family][data-page-family] body #main>.one-anatomy-tabs{align-self:flex-start}}

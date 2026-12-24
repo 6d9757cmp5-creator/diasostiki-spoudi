@@ -58,7 +58,7 @@
 | `ekab.mentor.next-v1` | — | `atla/student/practice.mjs` | — | `atla/student/practice.mjs` |
 | `ekab.mentor.preferences.v1` | `mentor/core/study-goals.mjs` | `mentor/core/study-goals.mjs` | — | `mentor/core/study-goals.mjs` |
 | `ekab.mobile.low-data.v1` | — | `app/ui/mobile-experience.js` | — | `app/ui/mobile-experience.js` |
-| `ekab.motion.v1` | `tools/anatomy-3d/hires-anatomy.js`, `app/ui/shell.js` | `app/ui/shell.js` | — | `app/ui/shell.js` |
+| `ekab.motion.v1` | `app/ui/shell.js` | `app/ui/shell.js` | — | `app/ui/shell.js` |
 | `ekab.notes.fab.hidden.v1` | `services/notes/notes-position.js` | `services/notes/notes-position.js` | `services/notes/notes-position.js` | `services/notes/notes-position.js` |
 | `ekab.onboarding.seen.v1` | `app/home/ekab-first-run.js`, `app/ui/ui-guide.js` | `app/home/ekab-first-run.js`, `app/ui/ui-guide.js` | — | `app/home/ekab-first-run.js` |
 | `ekab.pdf.page.` | `services/sync/sync-local.js`, `tools/pdf-library/app/pdf-library.js` | `tools/pdf-library/app/pdf-library.js`, `services/sync/sync-local.js` | `services/sync/sync-local.js` | `tools/pdf-library/app/pdf-library.js` |

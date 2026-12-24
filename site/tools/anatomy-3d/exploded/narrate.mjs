@@ -1,13 +1,15 @@
-/* Records the narration of ui-tools/anatomy-3d/exploded/index.html with ElevenLabs and stores it,
-   with the start time of every word, inside that page. Run it yourself; the key is typed hidden,
+/* Records the narration of ui-tools/anatomy-3d/exploded/index.html with ElevenLabs and stores each
+   sentence in site/media/anatomy-voice/, with the start time of every word inside that page. Run it yourself; the key is typed hidden,
    is sent only to api.elevenlabs.io and is never written anywhere.
      node site/tools/anatomy-3d/exploded/narrate.mjs
    Optional: ELEVENLABS_VOICE_ID picks the voice (default: a premade voice). */
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import readline from 'node:readline';
 import { fileURLToPath } from 'node:url';
 
 const PAGE = fileURLToPath(new URL('../../../ui-tools/anatomy-3d/exploded/index.html', import.meta.url));
+const CLIPS = fileURLToPath(new URL('../../../media/anatomy-voice/', import.meta.url));
 const API = 'https://api.elevenlabs.io/v1';
 
 function askHidden(question) {
@@ -57,11 +59,14 @@ try {
       if (!space && !inWord) starts.push(times[i]);
       inWord = !space;
     });
-    out[id] = { audio: result.audio_base64, starts, text };
+    const data = Buffer.from(result.audio_base64, 'base64');
+    fs.mkdirSync(CLIPS, { recursive: true });
+    fs.writeFileSync(CLIPS + id + '.mp3', data);
+    out[id] = { v: createHash('sha1').update(data).digest('hex').slice(0, 8), starts, text };
     console.log('ηχογραφήθηκε', id);
   }
 } finally {
   const json = JSON.stringify(out);
   fs.writeFileSync(PAGE, fs.readFileSync(PAGE, 'utf8').replace(/(<script type="application\/json" id="voice">)[\s\S]*?(<\/script>)/, (m, a, b) => a + json + b));
 }
-console.log('Έτοιμο:', Object.keys(out).length, 'προτάσεις μέσα στη σελίδα.');
+console.log('Έτοιμο:', Object.keys(out).length, 'προτάσεις.');

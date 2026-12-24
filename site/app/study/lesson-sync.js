@@ -4,7 +4,7 @@
  * Small screens keep the existing single column (figure under the paragraph). The ungraded self-check can resume in the current tab.
  * Applies to every chapter of every SAEK course page, after the first page (course 02, chapter 7) was checked against the sample.
  */
-import {watchQuiz} from './lesson-quiz.mjs?v=5';
+import {watchQuiz} from './lesson-quiz.mjs?v=6';
 import {SAEK_ECG} from '../../atla/practice/ecg-links.mjs';
 const WIDE=matchMedia('(min-width:1200px)');
 const PHONE=matchMedia('(max-width:720px)');
@@ -316,15 +316,23 @@ function resumeChecks(lesson,saved,reopen){
  const align=()=>{
   if(controller.signal.aborted||!lesson.open)return;
   const dialog=exercise.closest('.ls-exercise-dialog[open]');
-  if(dialog){dialog.scrollTop=saved.scroll;return}
-  if(modal)return;
+  if(modal&&!dialog)return;
   const state=wideState.get(body);
-  if(state?.exercise===exercise&&body.querySelector('.ls-layout')?.value==='wide'){
+  const aside=!dialog&&state?.exercise===exercise&&body.querySelector('.ls-layout')?.value==='wide';
+  if(dialog)dialog.scrollTop=saved.scroll;
+  else if(aside){
    state.selected='exercise';
    showAside(body,'exercise');
    state.aside.scrollTop=saved.scroll;
   }else if(saved.panel==='inline'){
    scrollTo({top:saved.y,behavior:'instant'});
+  }
+  // Old pixel offsets refer to the former column or dialog. Only follow a
+  // question that was actually in view when the student left.
+  const panel=dialog?'dialog':aside?'aside':'inline';
+  if(saved.visible===true&&(saved.width!==innerWidth||saved.panel!==panel)){
+   const prompt=exercise.querySelector('.ls-acs-quiz .ls-check[open] > summary');
+   if(prompt?.getClientRects().length)prompt.scrollIntoView({block:'center',behavior:'instant'});
   }
  };
  align();

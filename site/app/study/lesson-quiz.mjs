@@ -35,7 +35,11 @@ function snapshot(lesson,context){
  else if(aside&&layout==='wide'&&aside.classList.contains('ls-aside-on'))panel='aside';
  else if(exercise.open&&exercise.getClientRects().length&&layout!=='wide')panel='inline';
  const scroll=dialog?.scrollTop??aside?.scrollTop??0;
- return {at:Date.now(),context,answers,panel,scroll:Math.max(0,scroll),y:scrollY,lesson:lesson.id,layout};
+ const prompt=checks.find(check=>check.open)?.querySelector('summary')?.getBoundingClientRect();
+ const bounds=(dialog||aside)?.getBoundingClientRect();
+ const visible=!!prompt&&prompt.height>0&&prompt.bottom>Math.max(64,bounds?.top??0)&&
+  prompt.top<Math.min(innerHeight-64,bounds?.bottom??innerHeight);
+ return {at:Date.now(),context,answers,panel,width:innerWidth,visible,scroll:Math.max(0,scroll),y:scrollY,lesson:lesson.id,layout};
 }
 
 function apply(lesson,row,context){

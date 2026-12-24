@@ -25,6 +25,7 @@ permalink: /pentalepto.html
 <main class="b-main" id="main">
  <div class="b-wrap">
   <h1>Πεντάλεπτο της ημέρας</h1>
+  <p id="pl-changed" hidden role="status">Ο γύρος ή ο λογαριασμός άλλαξε. <a href="pentalepto.html">Άνοιξε ξανά το Πεντάλεπτο</a></p>
   <p class="b-lead" id="pl-lead">Έως πέντε ερωτήσεις από τη μελέτη σου και από παλιότερα λάθη.</p>
   <section id="pl-empty" class="b-section" hidden>
    <p>Δεν υπάρχουν ερωτήσεις για επανάληψη τώρα. Σημείωσε ένα κεφάλαιο ως διαβασμένο για να ξεκινήσεις.</p>
@@ -61,7 +62,7 @@ permalink: /pentalepto.html
 <script type="module">
 import {shell} from './shell.js?v=20261224-9';
 import {buildOptions,rng} from './services/study-plan/placement.mjs?v=1';
-import {withSelfChecks,selfCheckContent,validRound,COUNT,HISTORY_KEY,LIVE_KEY,nextRetry,retryTime,readChapterIds,readingDates,pickFive,record,reviewQuestion,optionFeedback} from './services/study-plan/pentalepto.mjs?v=6';
+import {withSelfChecks,selfCheckContent,validRound,COUNT,HISTORY_KEY,LIVE_KEY,CONTEXT_KEY,nextRetry,retryTime,readChapterIds,readingDates,pickFive,record,reviewQuestion,optionFeedback} from './services/study-plan/pentalepto.mjs?v=7';
 shell();
 const $=id=>document.getElementById(id);
 const show=id=>{for(const n of ['pl-empty','pl-question','pl-result'])$(n).hidden=n!==id};
@@ -84,11 +85,41 @@ let bank=[],mcq={},reviews={},list=[],index=0,right=0,seed='';
 const storage=()=>{const out=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k?.startsWith('ekab.saek.read.v1.')||k?.startsWith('ekab.review.readAt.v1.'))out.push([k,localStorage.getItem(k)])}}catch{warn()}return out};
 // R4-66: a round in progress survives a call or an app switch (12 hours): it comes back at the same question.
 const LIVE=LIVE_KEY;
+let context=null,previous=null,changed=false;
+try{
+ context=localStorage.getItem(CONTEXT_KEY);
+ previous=localStorage.getItem(LIVE);
+}catch{warn()}
+function stopRound(){
+ if(changed)return;
+ changed=true;
+ show('');
+ for(const id of ['pl-loading','pl-save','pl-recover','pl-error','pl-lead'])$(id).hidden=true;
+ $('pl-opts').replaceChildren();
+ $('pl-changed').hidden=false;
+}
+function currentRound(){
+ try{
+  if(context!==localStorage.getItem(CONTEXT_KEY)||previous!==localStorage.getItem(LIVE))stopRound();
+ }catch{/* Allow practice without storage. */}
+ return !changed;
+}
+addEventListener('ekab:study-context',stopRound);
+addEventListener('storage',e=>{if(!e.key||e.key===CONTEXT_KEY||e.key===LIVE)currentRound()});
+addEventListener('pageshow',currentRound);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)currentRound()});
 let restored=null;
 const excluded=new Set();
-const saveLive=(at,answer=null)=>{try{localStorage.setItem(LIVE,JSON.stringify({excluded:[...excluded],ids:list.map(q=>q.id),retries:list.map(q=>q.retry===true),index:at,right,seed,answer,at:Date.now()}))}catch{warn()}};
-const clearLive=()=>{try{localStorage.removeItem(LIVE)}catch{warn()}};
-function restore(){try{const s=JSON.parse(localStorage.getItem(LIVE)||'null');if(!validRound(s))return false;
+const saveLive=(at,answer=null)=>{
+ if(!currentRound())return;
+ try{
+  const value=JSON.stringify({context,excluded:[...excluded],ids:list.map(q=>q.id),retries:list.map(q=>q.retry===true),index:at,right,seed,answer,at:Date.now()});
+  localStorage.setItem(LIVE,value);
+  previous=value;
+ }catch{warn()}
+};
+const clearLive=()=>{try{localStorage.removeItem(LIVE);previous=null}catch{warn()}};
+function restore(){try{const s=JSON.parse(localStorage.getItem(LIVE)||'null');if(!validRound(s,Date.now(),context))return false;
  const l=s.ids.map(id=>bank.find(b=>b.id===id)).filter(Boolean);
  if(l.length!==s.ids.length)return false;
  // Never turn a saved multiple-choice answer into a second, self-graded attempt.
@@ -113,10 +144,11 @@ function nextRound(count=COUNT){
  return pickFive(bank,readChapterIds(entries),history,{count,exclude:excluded,dates}).map(q=>reviewQuestion(q,reviews,history));
 }
 function begin(fresh){
+ if(!currentRound())return;
  if(!fresh){
   const resumed=restore();
   if(resumed===null)return;
-  if(resumed){ask(restored);return}
+  if(resumed){ask(restored,true);return}
  }
  seed=String(Date.now());
  list=nextRound();
@@ -186,22 +218,25 @@ async function loadCheck(q){
  }
  q.question=question;q.options=options;
 }
-async function ask(saved=null){
+async function ask(saved=null,resuming=false){
+ if(!currentRound())return;
  const q=list[index];
- saveLive(index,saved);
+ if(!resuming)saveLive(index,saved);
  if(q.check){
   show('');$('pl-next').hidden=true;$('pl-loading').hidden=false;
   try{await loadCheck(q)}catch{
    courses.clear();
-   offerRecovery(saved);
+   if(currentRound())offerRecovery(saved);
    return;
   }finally{$('pl-loading').hidden=true}
  }
+ if(!currentRound())return;
  show('pl-question');
  $('pl-count').textContent='Ερώτηση '+(index+1)+' από '+list.length+(q.retry?' · Επανάληψη':'')+(q.check?' · ΣΑΕΚ '+q.id.split('-').slice(1,3).join('/'):'');
  $('pl-q').textContent=q.question;$('pl-feedback').textContent='';$('pl-why').hidden=true;$('pl-next').hidden=true;
  const box=$('pl-opts');box.replaceChildren();delete box.dataset.done;
  const done=(ok,text,answer,replaying)=>{
+  if(!currentRound())return;
   if(!replaying){
    if(ok)right++;
    remember(q,ok);
@@ -262,6 +297,7 @@ $('pl-next').addEventListener('click',()=>{
  finishRound();
 });
 function finishRound(){
+ if(!currentRound())return;
  for(const q of list)excluded.add(q.id);
  clearLive();show('pl-result');
  $('pl-score').textContent=right+' από '+list.length+' σωστά';

@@ -161,3 +161,12 @@ test('home and review agree at the exact retry boundary, including self-checks',
  assert.equal(status(due+100).text,'2 ερωτήσεις');
  assert.equal(status(due+100).refresh,null);
 });
+
+test('a live review and its home label require the current study context',()=>{
+ const live={at:100,ids:['saek-01-1'],index:0,right:0,seed:'a',context:'first'};
+ assert.equal(validRound(live,101,'first'),true);
+ assert.equal(validRound(live,101,'second'),false);
+ assert.equal(validRound(live,101),false);
+ assert.equal(reviewStatus(bank,new Set(),{},live,101,'second').text,'Μετά τη μελέτη');
+ assert.equal(reviewStatus(bank,new Set(),{},live,101,'first').text,'Συνέχισε · 1 από 1');
+});

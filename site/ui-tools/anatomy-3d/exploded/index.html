@@ -7,7 +7,7 @@
 <title>Ανατομία σε μέρη | ΕΚΑΒ Σπουδή</title>
 <link rel="icon" href="../../../media/icon.svg" type="image/svg+xml">
 <meta name="color-scheme" content="dark light">
-<script>try{const r=document.documentElement,v=localStorage.getItem('ekab.theme.v1')||(document.cookie.match(/(?:^|; )ekab\.theme\.v1=(light|dark)/)||[])[1];r.dataset.theme=v==='light'?'light':'dark';const t=JSON.parse(localStorage.getItem('ekab.text.v1')||'{}');if(['m','l','xl'].includes(t.size))r.dataset.text=t.size;if(t.dys)r.classList.add('ekab-dys')}catch(e){}</script>
+<script>try{const r=document.documentElement,v=localStorage.getItem('ekab.theme.v1')||(document.cookie.match(/(?:^|; )ekab\.theme\.v1=(light|dark)/)||[])[1];r.dataset.theme=v==='light'||v==='dark'?v:matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';const t=JSON.parse(localStorage.getItem('ekab.text.v1')||'{}');if(['m','l','xl'].includes(t.size))r.dataset.text=t.size;if(t.dys)r.classList.add('ekab-dys')}catch(e){}</script>
 <style>
 :root{color-scheme:dark;--bg:#000;--card:#1c1c1e;--ctrl:#2c2c2e;--text:#f5f5f7;--muted:#98989d;--line:rgba(255,255,255,.1);--blue:#0a84ff;--accent:#5ac8fa;--veil:rgba(0,0,0,.72);--shadow:none}
 :root[data-theme="light"]{color-scheme:light;--bg:#f5f5f7;--card:#fff;--ctrl:#e8e8ed;--text:#1d1d1f;--muted:#6e6e73;--line:rgba(0,0,0,.08);--blue:#0071e3;--accent:#0071e3;--veil:rgba(245,245,247,.8);--shadow:0 1px 3px rgba(0,0,0,.08)}
@@ -115,6 +115,9 @@ details[open] summary::after{transform:rotate(90deg)}
 .near{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:.84rem;color:var(--muted)}
 .near button{font-size:.84rem;border-radius:999px}
 #hint{position:fixed;z-index:2;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top));margin:0;width:max-content;max-width:calc(100% - 24px);padding:8px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:.84rem;text-align:center;pointer-events:none}
+#explodeBtn{white-space:normal;line-height:1.2;min-width:0;padding:0 8px}
+#backBtn{padding:0 12px}
+@media(max-width:380px){#dots{display:none}}
 .dock>#resetBtn{position:absolute;right:8px;bottom:100%;width:auto;display:flex;align-items:center;gap:6px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:.86rem}
 :root[data-text="m"]{--tz:1.06}:root[data-text="l"]{--tz:1.12}:root[data-text="xl"]{--tz:1.25}
 .ex-head,.dock>.card,.dock>.main,.sheet,.dlbox,#legend,#hint{zoom:var(--tz,1)}
@@ -154,15 +157,15 @@ html.ekab-dys body,html.ekab-dys button,html.ekab-dys input{font-family:Verdana,
         <circle class="done" cx="60" cy="60" r="53" pathLength="100"/>
         <path class="ecg" pathLength="100" d="M25 63h17l5-9 7 24 10-42 9 36 6-9h16"/>
       </svg><p>Φορτώνει η ανατομία…</p></div></div>
-  <div class="ex-head">
+  <div class="ex-head b-top">
     <a href="../index.html" aria-label="Πίσω στην ανατομία 3D">‹</a>
-    <h1><span id="title">Ανατομία σε μέρη</span><small id="count"></small></h1>
+    <h1 class="b-page-title"><span id="title">Ανατομία σε μέρη</span><small id="count"></small></h1>
     <button type="button" id="infoBtn" aria-expanded="false" aria-controls="info" aria-label="Οδηγίες και πηγές">ⓘ</button>
     <button type="button" id="treeBtn" aria-expanded="false" aria-controls="treeSheet" aria-label="Κατηγορίες">Κατηγορίες</button>
   </div>
   <section class="card sheet" id="treeSheet" hidden aria-label="Κατηγορίες"></section>
   <div class="card sheet" id="info" hidden>
-    <p>Πάτησε ένα μέρος για το όνομα και την εξήγηση. Δύο γρήγορα πατήματα το ανοίγουν σε κομμάτια. Με ένα δάχτυλο γυρίζεις (στις μεγάλες βιτρίνες μετακινείς), με δύο μεγεθύνεις. Από τις «Κατηγορίες» διαλέγεις σύνολο και κομμάτι.</p>
+    <p>Πάτησε ένα μέρος για το όνομα και την εξήγηση. Δύο γρήγορα πατήματα το ανοίγουν σε κομμάτια. Με το «Πίσω» γυρίζεις ένα βήμα. Με ένα δάχτυλο γυρίζεις (στις μεγάλες βιτρίνες μετακινείς), με δύο μεγεθύνεις. Από τις «Κατηγορίες» διαλέγεις σύνολο και κομμάτι.</p>
     <p>Άτλαντας: BodyParts3D © Database Center for Life Science, CC BY 4.0 (προσαρμογή slorksmo/Human-Atlas). Τα κομμάτια κατεβαίνουν όταν τα ανοίγεις.</p>
     <p>Όργανα της πρώτης προβολής και τμήματα πνευμόνων και ήπατος: HuBMAP Human Reference Atlas v1.2, CC BY 4.0, ευθυγραμμισμένα με τον άτλαντα (απόκλιση έως περίπου 3 εκ.). Τα τμήματα είναι το εξωτερικό κέλυφος, όχι συμπαγή. Ανδρικό σώμα.</p>
     <p>Οι γραμμές «Για το ΕΚΑΒ» συνοψίζουν το υλικό των μαθημάτων της ΕΚΑΒ Σπουδής. Δεν αντικαθιστούν πρωτόκολλα.</p>
@@ -183,7 +186,7 @@ html.ekab-dys body,html.ekab-dys button,html.ekab-dys input{font-family:Verdana,
       </div>
     </div>
     <div class="main">
-      <button type="button" id="backBtn" aria-label="Προηγούμενο στάδιο" hidden>‹</button>
+      <button type="button" id="backBtn" hidden>‹ Πίσω</button>
       <button type="button" id="explodeBtn" class="primary"><span id="explodeText">Άνοιγμα: θώρακας</span><span id="dots" aria-hidden="true"></span></button>
       <button type="button" id="viewBtn" aria-label="Προβολή και ονόματα" aria-expanded="false"><svg class="ic"><use href="#i-eye"/></svg></button>
     </div>
@@ -659,7 +662,6 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
   const organ=view.kind==='organs';
   $('explodeText').textContent=organ?NEXT[p]:p?'Ένωση':'Άνοιγμα';
   $('dots').textContent=organ&&p>0&&p<5?'●'.repeat(p)+'○'.repeat(4-p):'';
-  $('backBtn').hidden=!(organ&&p>0);
   $('count').textContent=staged()?'Στάδιο '+p+' από 4 · '+STAGES[p-1]:organ&&p===5&&stage.clientWidth<600?'Πάτα ένα μέρος για το όνομά του':view.total||'';
  }
  const setTarget=t=>setPhase(t?5:0);
@@ -899,7 +901,7 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
    hidden.size&&button('Επαναφορά ('+hidden.size+')',()=>{hidden.clear();paint();showItem(it)}));
   const moreBtn=button(more?'Λιγότερα':'Περισσότερα',()=>{more=!more;tools.hidden=!more;moreBtn.textContent=more?'Λιγότερα':'Περισσότερα';moreBtn.setAttribute('aria-expanded',String(more))},{ariaExpanded:String(more)});
   card(it.name,[it.en&&it.en!==it.name?it.en:'',it.group||SYS[it.system]?.[0]].filter(t=>t&&t!==it.name).join(' · '),sentence,[
-   set&&button('Σε κομμάτια',()=>open(set),{className:'primary'}),
+   set&&button('Σε κομμάτια',()=>go(set),{className:'primary'}),
    lesson&&el('a',{href:'../../../saek-course-01.html#lesson-'+lesson,textContent:'Μάθημα ›'}),
    moreBtn],()=>select(null));
   panel.append(tools);
@@ -911,17 +913,48 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
   if(hidden.size)return card('Κρυμμένα κομμάτια: '+hidden.size,'',null,[button('Επαναφορά',()=>{hidden.clear();paint();idle()},{className:'primary'})]);
   panel.hidden=true;
  }
- function select(it,others=[]){
+ function select(it,others=[],quiet){
   stop();selected=it;userZoom=false;near=others;more=false;
   solo=false;ghost=!!it;
   paint();
-  if(it){showItem(it);const s=view.kind==='organs'?it.say:it.sentence;if(s)speak(s)}else idle();
+  if(it){showItem(it);const s=view.kind==='organs'?it.say:it.sentence;if(s&&!quiet)speak(s)}else idle();
   fit();
  }
  function pick(it,others){
   if(quiz)return answer(it);
   if(tour)return;
   select(it,others);
+ }
+
+ /* από πού ήρθε ο χρήστης, για να γυρίσει ακριβώς εκεί */
+ const trail=[];
+ async function go(id,quiet){
+  const from={id:view.id,phase,key:selected?.key};
+  await open(id,quiet);
+  if(view.id!==id||from.id===id)return;
+  if(id==='organs')trail.length=0;else trail.push(from);
+ }
+ const sheetOpen=()=>SHEETS.some(([,s])=>!$(s).hidden);
+ const deeper=()=>!$('dl').hidden&&!!dlClose||sheetOpen()||!!quiz||!!tour||!!selected||view.id!=='organs'||phase>0;
+ let returning=false;
+ async function restore(from){
+  returning=true;
+  await open(from.id,true);
+  if(view.id===from.id){
+   if(view.kind==='organs'&&from.phase){setPhase(from.phase);paint();front();fit()}
+   const it=from.key!==undefined&&view.items.find(i=>i.key===from.key);
+   if(it)select(it,[],true);
+  }
+  returning=false;
+ }
+ function goBack(){
+  if(!$('dl').hidden&&dlClose){dlClose(false);return true}
+  if(sheetOpen()){sheets(null);return true}
+  if(quiz||tour){endModes();select(null);return true}
+  if(selected){select(null);return true}
+  if(view.id!=='organs'){if(!returning)void restore(trail.pop()||{id:'organs'});return true}
+  if(phase){run(phase-1);return true}
+  return false;
  }
 
  /* άνοιγμα προβολής */
@@ -996,7 +1029,7 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
  const tree=$('treeSheet');
  TREE.forEach(([group,ids],g)=>{
   const grid=el('div',{className:'tree'});
-  for(const id of ids)grid.append(button(id==='organs'?'Όλο το σώμα':SETS[id][0],()=>open(id),{ariaLabel:id==='organs'?'Όλο το σώμα':SETS[id][0],value:id}));
+  for(const id of ids)grid.append(button(id==='organs'?'Όλο το σώμα':SETS[id][0],()=>go(id),{ariaLabel:id==='organs'?'Όλο το σώμα':SETS[id][0],value:id}));
   tree.append(el('details',{open:g<2},el('summary',{textContent:group}),grid));
  });
  const list=el('div',{className:'tree'}),listTitle=el('summary'),listBox=el('details',{},listTitle,list);
@@ -1022,7 +1055,7 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
  }
  async function show(hit){
   sheets(null);if(quiz||tour)endModes();
-  if(view.id!==hit.set)await open(hit.set,true);
+  if(view.id!==hit.set)await go(hit.set,true);
   const it=view.items.find(i=>i.key===hit.key);if(!it)return;
   if(view.kind==='atlas'){setTarget(1);amount=1}
   hidden.delete(it);select(it);
@@ -1150,7 +1183,10 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
  $('quizBtn').onclick=()=>{if(quiz){endModes();select(null)}else quizMenu()};
  const run=p=>{if(selected&&!quiz){select(null)}setPhase(p);userZoom=false;setSpin(false);paint();if(p)front();fit();if(calm){amount=target;place()}};
  $('explodeBtn').onclick=()=>run(view.kind==='organs'?(phase+1)%6:phase?0:5);
- $('backBtn').onclick=()=>run(phase-1);
+ $('backBtn').onclick=()=>goBack();
+ document.querySelector('.ex-head a').onclick=e=>{if(goBack())e.preventDefault()};
+ let guarded=false;
+ addEventListener('popstate',()=>{guarded=false;if(!goBack())history.back()});
  for(const b of document.querySelectorAll('[data-az]'))b.onclick=()=>{setSpin(false);face(+b.dataset.az)};
  addEventListener('keydown',e=>{if(e.key==='Escape'){dlClose?.(false);sheets(null);endModes();select(null)}});
 
@@ -1173,7 +1209,7 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
   const tap=down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<8;down=null;if(!tap)return;
   const now=performance.now(),x=e.clientX,y=e.clientY;
   if(lastTap&&now-lastTap.t<400&&Math.hypot(x-lastTap.x,y-lastTap.y)<30&&!quiz&&!tour){
-   const set=view.kind==='organs'&&DRILL[lastTap.it.key];lastTap=null;if(set){open(set);return}
+   const set=view.kind==='organs'&&DRILL[lastTap.it.key];lastTap=null;if(set){go(set);return}
   }
   const{it,others}=under(e);lastTap=it?{t:now,x,y,it}:null;if(it)pick(it,others);
  });
@@ -1225,6 +1261,9 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
    }
   }
   renderer.render(scene,camera);drawLabels();drawGuides();drawShadows();
+   const inside=deeper(),back=$('backBtn'),show_=!quiz&&!tour&&(!!selected||view.id!=='organs'||phase>0);
+   if(back.hidden===show_)back.hidden=!show_;
+   if(inside&&!guarded){history.pushState({ekab:1},'');guarded=true}
  });
  msg.hidden=true;offerAll();
  try{if(!localStorage.getItem('ekab-anatomy-hint')){

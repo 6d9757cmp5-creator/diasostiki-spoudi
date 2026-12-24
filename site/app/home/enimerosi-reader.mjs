@@ -4,6 +4,10 @@
  * beside the cards. Reads only the post that is already on the card.
  */
 let cleanupActive = null;
+let restoreReader;
+function restoreSummary() {
+  restoreReader?.();
+}
 
 function make(tag, props = {}, ...kids) {
   const el = Object.assign(document.createElement(tag), props);
@@ -19,6 +23,8 @@ export function impactFor(post) {
 
 export function openReader(post, opener) {
   cleanupActive?.(false);
+  restoreReader = () => openReader(post, opener);
+  document.addEventListener('ekab:restore-news', restoreSummary);
   const dlg = make('dialog', { className: 'enimerosi-reader' });
   dlg.setAttribute('aria-labelledby', 'enimerosiReaderTitle');
   const when = new Date(post.publishedAt);

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { validRound, readingDates, readChapterIds, pickFive, record, reviewQuestion, optionFeedback } from './pentalepto.mjs';
+import { reviewStatus, validRound, readingDates, readChapterIds, pickFive, record, reviewQuestion, optionFeedback } from './pentalepto.mjs';
 
 import { existsSync, readFileSync } from 'node:fs';
 import { buildOptions } from './placement.mjs';
@@ -143,4 +143,21 @@ test('reading order is local, skips invalid dates and leaves the retry window in
   const order = history => pickFive(bank, read, history, {dates, now:3*864e5}).map(q=>q.id);
   assert.deepEqual(order({}), ['saek-01-3','saek-01-2','saek-01-1']);
   assert.deepEqual(order({'saek-01-1':{ok:false,at:1},'saek-01-2':{ok:false,at:2*864e5}}), ['saek-01-1','saek-01-3']);
+});
+
+test('home shows a resumable round only when its questions still exist',()=>{
+ const live={at:100,ids:['saek-01-1','saek-01-2'],index:1,right:1,seed:'a'};
+ const status=(row,now=200)=>reviewStatus(bank,new Set(),{},row,now);
+ assert.equal(status(live).text,'Συνέχισε · 2 από 2');
+ assert.equal(status({...live,ids:['saek-01-1','unknown']}).text,'Μετά τη μελέτη');
+ assert.equal(status(live,101+12*36e5).text,'Μετά τη μελέτη');
+});
+test('home and review agree at the exact retry boundary, including self-checks',()=>{
+ const history={'saek-01-1-check-3':{at:100,ok:false},'saek-01-2':{at:200,ok:false}};
+ const due=100+2*864e5;
+ const status=now=>reviewStatus(bank,new Set(),history,null,now);
+ assert.equal(status(due-1).refresh,due);
+ assert.equal(status(due).text,'1 ερώτηση');
+ assert.equal(status(due+100).text,'2 ερωτήσεις');
+ assert.equal(status(due+100).refresh,null);
 });

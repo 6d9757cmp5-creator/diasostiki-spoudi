@@ -5,6 +5,7 @@
  */
 export const HISTORY_KEY = 'ekab.pentalepto.v1';
 export const COUNT = 5;
+export const LIVE_KEY = 'ekab.pentalepto.live.v1';
 /** A wrong answer comes back «after a few days» (R4-14), not on the same day. */
 export const RETRY_AFTER_DAYS = 2;
 const READ = /^ekab\.saek\.read\.v1\.(0[1-9]|1[0-9]|20)\.([1-9]|[1-9]\d)$/;
@@ -129,4 +130,34 @@ export function selfCheckContent(html,entry){
  });
  if(options.length<2||options.length>4||options.filter(o=>o.right).length!==1)throw new Error('Invalid self-check');
  return {question,options};
+}
+
+export function nextRetry(bank, history, now = Date.now()) {
+  let next = Infinity;
+  for (const {id} of bank) {
+    const entry = history[id];
+    if (entry?.ok !== false || !Number.isSafeInteger(entry.at) || entry.at > now) continue;
+    const due = entry.at + RETRY_AFTER_DAYS * 864e5;
+    if (due > now) next = Math.min(next, due);
+  }
+  return Number.isFinite(next) ? next : null;
+}
+
+export function retryTime(at) {
+  return new Date(Math.ceil(at / 60000) * 60000).toLocaleString('el-GR', {
+    day:'numeric', month:'numeric', hour:'2-digit', minute:'2-digit'
+  });
+}
+
+// Use the same rules as the review page without downloading its question bank.
+export function reviewStatus(chapters, readIds, history, live, now = Date.now()) {
+  const bank = withSelfChecks(chapters, history);
+  if (validRound(live, now) && live.ids.every(id => bank.some(q => q.id === id))) {
+    return {text:'Συνέχισε · ' + (live.index + 1) + ' από ' + live.ids.length,
+      refresh:live.at + 12 * 36e5 + 1};
+  }
+  const count = pickFive(bank, readIds, history, {now}).length;
+  const refresh = nextRetry(bank, history, now);
+  if (count) return {text:count === 1 ? '1 ερώτηση' : count + ' ερωτήσεις', refresh};
+  return {text:refresh ? 'Ξανά ' + retryTime(refresh) : 'Μετά τη μελέτη', refresh};
 }

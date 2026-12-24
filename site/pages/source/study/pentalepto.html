@@ -27,7 +27,7 @@ permalink: /pentalepto.html
   <h1>Πεντάλεπτο της ημέρας</h1>
   <p class="b-lead" id="pl-lead">Έως πέντε ερωτήσεις από τη μελέτη σου και από παλιότερα λάθη.</p>
   <section id="pl-empty" class="b-section" hidden>
-   <p>Δεν υπάρχουν ερωτήσεις για επανάληψη τώρα. Σημείωσε ένα κεφάλαιο ως διαβασμένο ή γύρνα σε δύο ημέρες για τα πρόσφατα λάθη.</p>
+   <p>Δεν υπάρχουν ερωτήσεις για επανάληψη τώρα. Σημείωσε ένα κεφάλαιο ως διαβασμένο για να ξεκινήσεις.</p>
    <div class="pl-row"><a class="b-btn" href="study.html">Πήγαινε στη Μελέτη</a></div>
   </section>
   <section id="pl-question" class="b-section" aria-live="polite" hidden>
@@ -61,7 +61,7 @@ permalink: /pentalepto.html
 <script type="module">
 import {shell} from './shell.js?v=20261224-9';
 import {buildOptions,rng} from './services/study-plan/placement.mjs?v=1';
-import {withSelfChecks,selfCheckContent,validRound,COUNT,HISTORY_KEY,readChapterIds,readingDates,pickFive,record,reviewQuestion,optionFeedback} from './services/study-plan/pentalepto.mjs?v=5';
+import {withSelfChecks,selfCheckContent,validRound,COUNT,HISTORY_KEY,LIVE_KEY,nextRetry,retryTime,readChapterIds,readingDates,pickFive,record,reviewQuestion,optionFeedback} from './services/study-plan/pentalepto.mjs?v=6';
 shell();
 const $=id=>document.getElementById(id);
 const show=id=>{for(const n of ['pl-empty','pl-question','pl-result'])$(n).hidden=n!==id};
@@ -83,7 +83,7 @@ function remember(q,ok){
 let bank=[],mcq={},reviews={},list=[],index=0,right=0,seed='';
 const storage=()=>{const out=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k?.startsWith('ekab.saek.read.v1.')||k?.startsWith('ekab.review.readAt.v1.'))out.push([k,localStorage.getItem(k)])}}catch{warn()}return out};
 // R4-66: a round in progress survives a call or an app switch (12 hours): it comes back at the same question.
-const LIVE='ekab.pentalepto.live.v1';
+const LIVE=LIVE_KEY;
 let restored=null;
 const excluded=new Set();
 const saveLive=(at,answer=null)=>{try{localStorage.setItem(LIVE,JSON.stringify({excluded:[...excluded],ids:list.map(q=>q.id),retries:list.map(q=>q.retry===true),index:at,right,seed,answer,at:Date.now()}))}catch{warn()}};
@@ -121,7 +121,11 @@ function begin(fresh){
  seed=String(Date.now());
  list=nextRound();
  index=0;right=0;
- if(!list.length){show('pl-empty');return}
+ if(!list.length){
+  const at=nextRetry(bank,readHistory());
+  if(at)$('pl-empty').querySelector('p').textContent='Η επόμενη επανάληψη ανοίγει στις '+retryTime(at)+'.';
+  show('pl-empty');return;
+ }
  ask();
 }
 $('pl-report').addEventListener('click',async()=>{

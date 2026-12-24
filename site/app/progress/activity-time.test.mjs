@@ -283,3 +283,42 @@ test('navigation and settings pause learning without blocking a docked sidebar',
  options=false;c.advance(5000);
  assert.equal(c.seconds(),10);
 });
+
+test('algorithm reading follows the selected tab and stops off screen or under a dialog',()=>{
+ const c=clock('algorithms.html',{hash:'#bls'});
+ const tab={dataset:{id:'bls'}};
+ let covered=false,top=90;
+ const flow={getClientRects:()=>[1],getBoundingClientRect:()=>({top,bottom:top+600})};
+ c.document.querySelector=s=>s.startsWith('#algSeg')?tab:s==='#alg .alg-flow'?flow:covered;
+ for(const id of ['bls','pbls','ils','phtls','als']){
+  tab.dataset.id=id;c.advance(5000);assert.equal(c.value(id+'.study'),5);
+ }
+ covered=true;c.advance(5000);covered=false;top=830;c.advance(5000);
+ assert.equal(c.value('als.study'),5);
+});
+test('practical EOPPEP counts visible reading and loaded pages, not video containers or missing images',()=>{
+ const c=clock('practical_exam.html');
+ let lists=[];
+ c.document.querySelectorAll=()=>lists;
+ c.advance(5000);assert.equal(c.seconds(),0);
+ const visible={getClientRects:()=>[1],getBoundingClientRect:()=>({top:100,bottom:700})};
+ lists=[visible,visible];c.advance(5000);assert.equal(c.value('eoppep.study'),5);
+ c.elements['practical-image-dialog']={open:true};
+ c.elements['practical-dialog-image']={...visible,naturalWidth:0};
+ c.advance(5000);assert.equal(c.value('eoppep.study'),5);
+ c.elements['practical-dialog-image'].naturalWidth=500;
+ c.advance(5000);assert.equal(c.value('eoppep.study'),10);
+ assert.equal(c.value('eoppep.exam'),0);
+});
+
+test('the practical page viewer records just the two original pages',()=>{
+ const c=clock('practical_exam.html');
+ const image={src:'https://example.org/media/other.webp',naturalWidth:480,getClientRects:()=>[1],
+  getBoundingClientRect:()=>({top:120,bottom:690})};
+ c.document.querySelector=s=>s==='dialog.b-viewer[open] img'?image:null;
+ c.advance(5000);assert.equal(c.seconds(),0);
+ for(const page of [17,18]){
+  image.src='https://example.org/media/eoppep-page-'+page+'.webp';c.advance(5000);
+ }
+ assert.equal(c.value('eoppep.study'),10);
+});

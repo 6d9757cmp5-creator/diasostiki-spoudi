@@ -131,6 +131,34 @@ function exerciseScope(){
  if(!exercise.querySelector('button:enabled:not(.lab-report),input:enabled,select:enabled,textarea:enabled'))return null;
  return ['labs','exam'];
 }
+function inReadingArea(el){
+ if(!el?.getClientRects().length)return false;
+ const rect=el.getBoundingClientRect();
+ return Math.min(rect.bottom,window.innerHeight-64)-Math.max(rect.top,64)>=40;
+}
+function algorithmScope(){
+ if(document.querySelector('dialog[open]'))return null;
+ const tab=document.querySelector('#algSeg [role="tab"][aria-selected="true"]');
+ const id=tab?.dataset.id;
+ if(!['bls','pbls','ils','phtls','als'].includes(id))return null;
+ const flow=document.querySelector('#alg .alg-flow');
+ return inReadingArea(flow)?[id,'study']:null;
+}
+function practicalScope(){
+ const viewer=document.querySelector('dialog.b-viewer[open] img');
+ if(viewer){
+  const original=/\/eoppep-page-1[78]\.webp$/.test(viewer.src);
+  return original&&viewer.naturalWidth&&inReadingArea(viewer)?['eoppep','study']:null;
+ }
+ const image=document.getElementById('practical-dialog-image');
+ if(document.getElementById('practical-image-dialog')?.open){
+  return image?.naturalWidth&&inReadingArea(image)?['eoppep','study']:null;
+ }
+ if(document.querySelector('dialog[open]'))return null;
+ // An open video card alone does not establish that playback has started.
+ const lists=document.querySelectorAll('.practical-verified[open] .practical-verified-list');
+ return [...lists].some(inReadingArea)?['eoppep','study']:null;
+}
 function locationScope(){
  // The docked sidebar leaves the lesson usable. The mobile drawer covers it.
  const root=document.documentElement;
@@ -168,6 +196,8 @@ function locationScope(){
  if(practicePage)return exerciseScope();
  if(page==='global-standard.html')return standardScope();
  if(page==='farmaka.html')return pharmaScope();
+ if(page==='algorithms.html')return algorithmScope();
+ if(page==='practical_exam.html')return practicalScope();
  if(page==='seminar-prep.html')return seminarScope();
  if(page==='exam-sim.html')return simulationScope();
  return null;

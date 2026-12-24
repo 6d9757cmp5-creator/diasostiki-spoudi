@@ -19,7 +19,7 @@ permalink: /cases.html
  </div>
 </main>
 <script type="module">
-import {shell} from './shell.js?v=20261224-2';
+import {shell} from './shell.js?v=20261224-3';
 shell();
 import('./app/exams/case-engine.mjs?v=3').then(m=>m.mountCases(document.getElementById('caseRoot'),'content/cases/cases.json')).catch(()=>{});
 </script>

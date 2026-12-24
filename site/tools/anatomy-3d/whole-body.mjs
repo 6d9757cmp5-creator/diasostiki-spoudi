@@ -49,7 +49,7 @@ async function start() {
   if (lite) return pictures(true);
   if (!document.createElement('canvas').getContext('webgl2')) return pictures(false);
   frame.addEventListener('load', () => { if (frame && !frame.contentWindow.__booted) void pictures(false); });
-  frame.src = 'exploded/index.html' + location.search;
+  frame.src = 'exploded/index.html';
   fit();
 }
 

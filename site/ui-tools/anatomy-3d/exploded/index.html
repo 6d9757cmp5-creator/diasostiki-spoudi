@@ -142,7 +142,7 @@ details[open] summary::after{transform:rotate(90deg)}
 :root[data-text="m"]{--tz:1.06}:root[data-text="l"]{--tz:1.12}:root[data-text="xl"]{--tz:1.25}
 .ex-head,.dock>.card,.dock>.main,.dock>#pager,.sheet,.dlbox,#legend,#hint{zoom:var(--tz,1)}
 .ex-head{zoom:min(var(--tz,1),1.1)}
-#panel{max-height:calc(46svh / var(--tz,1))}\n#panel>#play.x{position:static}
+#panel{max-height:calc(46svh / var(--tz,1))}
 .card .acts button[aria-pressed="true"]{background:var(--ctrl);color:var(--blue);box-shadow:inset 0 0 0 1.5px var(--blue)}
 #play.x[aria-label="Διακοπή"]{color:var(--blue)}
 .lb{zoom:1;font-size:calc(12px*var(--tz,1))}
@@ -249,7 +249,7 @@ html.ekab-dys body,html.ekab-dys button,html.ekab-dys input{font-family:Verdana,
         <path class="done" id="dlDone" d="M113 60a53 53 0 1 1-106 0a53 53 0 1 1 106 0" pathLength="100"/>
         <path class="ecg" pathLength="100" d="M25 63h17l5-9 7 24 10-42 9 36 6-9h16"/>
       </svg>
-      <h2 id="dlTitle"></h2>
+      <h2 id="dlTitle">Λήψη</h2>
       <p id="dlText" aria-live="polite"></p>
       <div class="acts"><button type="button" id="dlGo" class="primary"></button></div>
       <button type="button" id="dlNo" class="x" aria-label="Κλείσιμο"><svg class="ic"><use href="#i-x"/></svg></button>
@@ -272,7 +272,7 @@ const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* μέσα στη σελίδα «3D Ανατομία»: ενημερώνει τη σελίδα, δεν πλοηγεί τίποτα μόνο της */
 window.__booted=true;
 const EMBED=document.documentElement.classList.contains('embed'),toHost=m=>{if(EMBED)parent.postMessage({ekabAnatomy:m},location.origin)};let told='';
-const TZ=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tz'))||1;
+const TZ=Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tz'))||1;
 const TEXTS=json('texts'),VOICE=json('voice');
 
 /* τα βασικά όργανα: [όνομα, χρώμα, θέση στη βιτρίνα x,y,z, έναρξη, τέλος, σύστημα] */
@@ -335,7 +335,7 @@ const SETS={
  skull:['Κρανίο και πρόσωπο',p=>bone(p)&&skullRx.test(p.en)],
  spine:['Σπονδυλική στήλη',p=>bone(p)&&/vertebra|^atlas$|^axis$|sacrum|coccyx|intervertebral/i.test(p.en)],
  thorax:['Θωρακικός κλωβός',p=>bone(p)&&/\brib\b|sternum|manubrium|xiphoid|costal cartilage/i.test(p.en)],
- armbones:['Οστά άνω άκρου',p=>bone(p)&&(region(p)==='arm'||/clavicle|scapula$/i.test(p.en))],
+ armbones:['Οστά άνω άκρου',p=>bone(p)&&(region(p)==='arm'||/(?:clavicle)|(?:scapula$)/i.test(p.en))],
  hand:['Οστά του χεριού',p=>bone(p)&&region(p)==='arm'&&Y(p)<.93],
  legbones:['Οστά λεκάνης και κάτω άκρου',p=>bone(p)&&(/hip bone/i.test(p.en)||(Y(p)<.9&&X(p)<.19))],
  foot:['Οστά του ποδιού',p=>bone(p)&&Y(p)<.11],
@@ -382,13 +382,13 @@ const PHALANGES=[['Εγγύς φάλαγγες',C.green,by(/proximal phalanx/)],
 const SPINE=/vertebra|^atlas$|^axis$|sacrum|coccyx|intervertebral/;
 const SKULL=/frontal bone|parietal|occipital bone|temporal bone|sphenoid|ethmoid|maxilla|mandible|nasal|zygomatic|lacrimal|palatine|vomer/;
 const GROUPS={
- bones:[['Δόντια',C.teal,by(/tooth/)],['Κρανίο',C.yellow,by(SKULL)],['Σπονδυλική στήλη',C.green,by(SPINE)],['Θώρακας',C.blue,by(/\brib\b|sternum|manubrium|xiphoid|costal/)],['Άνω άκρα',C.orange,(n,it)=>/clavicle|scapula$/.test(n)||inArm(it)],['Κάτω άκρα',C.purple,(n,it)=>/hip bone/.test(n)||it.home.y<.9],['Λάρυγγας, υοειδές, μύτη',C.grey,rest]],
+ bones:[['Δόντια',C.teal,by(/tooth/)],['Κρανίο',C.yellow,by(SKULL)],['Σπονδυλική στήλη',C.green,by(SPINE)],['Θώρακας',C.blue,by(/\brib\b|sternum|manubrium|xiphoid|costal/)],['Άνω άκρα',C.orange,(n,it)=>/(?:clavicle)|(?:scapula$)/.test(n)||inArm(it)],['Κάτω άκρα',C.purple,(n,it)=>/hip bone/.test(n)||it.home.y<.9],['Λάρυγγας, υοειδές, μύτη',C.grey,rest]],
  skull:[['Μετωπιαίο',C.red,by(/frontal bone/)],['Βρεγματικά',C.blue,by(/parietal/)],['Κροταφικά',C.green,by(/temporal bone/)],['Ινιακό',C.purple,by(/occipital/)],['Σφηνοειδές, ηθμοειδές',C.teal,by(/sphenoid|ethmoid/)],['Κάτω γνάθος',C.orange,by(/mandible/)],['Οστά προσώπου',C.yellow,rest]],
  spine:[['Μεσοσπονδύλιοι δίσκοι',C.grey,by(/disk|disc/)],['Αυχενικοί',C.red,by(/cervical|^atlas$|^axis$/)],['Θωρακικοί',C.blue,by(/thoracic/)],['Οσφυϊκοί',C.green,by(/lumbar/)],['Ιερό και κόκκυγας',C.purple,by(/sacrum|coccyx/)]],
  thorax:[['Πλευρικοί χόνδροι',C.teal,by(/cartilage/)],['Στέρνο',C.purple,by(/sternum|manubrium|xiphoid/)],['Γνήσιες πλευρές 1–7',C.red,by(/(first|second|third|fourth|fifth|sixth|seventh) rib/)],['Νόθες πλευρές 8–10',C.yellow,by(/(eighth|ninth|tenth) rib/)],['Ασύντακτες 11–12',C.blue,by(/(eleventh|twelfth) rib/)]],
  hand:[['Καρπός',C.red,by(CARPAL)],['Μετακάρπια',C.blue,by(/metacarpal/)],...PHALANGES],
  foot:[['Ταρσός',C.red,by(TARSAL)],['Μετατάρσια',C.blue,by(/metatarsal/)],...PHALANGES,['Σησαμοειδή',C.grey,by(/sesamoid/)]],
- armbones:[['Ωμική ζώνη',C.purple,by(/clavicle|scapula$/)],['Βραχίονας',C.red,by(/humerus/)],['Πήχης',C.orange,by(/^(left |right )?(radius|ulna)$/)],['Καρπός',C.green,by(CARPAL)],['Μετακάρπια',C.blue,by(/metacarpal/)],['Φάλαγγες',C.pink,by(/phalanx|sesamoid/)]],
+ armbones:[['Ωμική ζώνη',C.purple,by(/(?:clavicle)|(?:scapula$)/)],['Βραχίονας',C.red,by(/humerus/)],['Πήχης',C.orange,by(/^(left |right )?(radius|ulna)$/)],['Καρπός',C.green,by(CARPAL)],['Μετακάρπια',C.blue,by(/metacarpal/)],['Φάλαγγες',C.pink,by(/phalanx|sesamoid/)]],
  legbones:[['Λεκάνη',C.purple,by(/hip bone/)],['Μηρός και γόνατο',C.red,by(/femur|patella/)],['Κνήμη και περόνη',C.orange,by(/tibia|fibula/)],['Ταρσός',C.green,by(TARSAL)],['Μετατάρσια',C.blue,by(/metatarsal/)],['Φάλαγγες',C.pink,by(/phalanx|sesamoid/)]],
  teeth:[['Τομείς',C.blue,by(/incisor/)],['Κυνόδοντες',C.red,by(/canine/)],['Προγόμφιοι',C.green,by(/premolar/)],['Γομφίοι',C.yellow,by(/molar/)]],
  brain:[['Άλλες δομές',C.grey,by(/tentorium|insula|white matter/)],['Παρεγκεφαλίδα',C.purple,by(/cerebellum/)],['Εγκεφαλικό στέλεχος',C.orange,by(/medulla oblongata|pons|midbrain|colliculus/)],['Μετωπιαίος λοβός',C.blue,by(/frontal gyrus|precentral|orbital/)],['Βρεγματικός λοβός',C.green,by(/postcentral|parietal|angular|supramarginal/)],['Κροταφικός λοβός',C.yellow,by(/temporal gyrus|fusiform|parahippocampal/)],['Ινιακός λοβός',C.red,by(/occipital/)],['Βαθιές δομές',C.teal,rest]],
@@ -486,7 +486,7 @@ const IMPR=[
  [/penis/,['Περιέχει την ουρήθρα και σηραγγώδη σώματα.','Αίμα στο στόμιο μετά από κάκωση λεκάνης: υποψία ρήξης ουρήθρας.']],
  [/urethr(a|al)/,['Βγάζει τα ούρα από την κύστη.','Περίπου 4 εκ. στη γυναίκα και 20 εκ. στον άνδρα.']],
  [/(?<!gall)bladder|trigone/,'bladder'],
- [/^ureter|ureteral orifice/,'ureters'],
+ [/(?:^ureter)|(?:ureteral orifice)/,'ureters'],
  [/kidney|renal (pyramid|column|papilla|pelvis)|calyx/,'kidneys'],
  /* οστά */
  [/^femur$/,['Το μακρύτερο και πιο γερό οστό.','Σε κάταγμα διάφυσης μπορεί να χαθούν 1–1,5 λίτρα αίμα.','Κάταγμα ισχίου: σκέλος κοντύτερο και στραμμένο προς τα έξω.']],
@@ -1458,7 +1458,7 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
  }
 
  /* εξάσκηση */
- const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.trunc(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
  const pool4=()=>{const seen=new Set();return shuffle(view.items.filter(it=>it!==shell&&(view.kind==='organs'||it.el)&&!seen.has(it.name)&&seen.add(it.name)))};
  function quizMenu(){
   stop();endModes();select(null);
@@ -1501,7 +1501,7 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
  /* σύνδεσμοι από τα μαθήματα: μόνο γνωστές τιμές */
  const FOCUS={abdomen:['digestive'],aorta:['arteries',/aorta/],arteries:['arteries'],circulation:['arteries'],heart:['heart'],digestive:['digestive'],liver:['liver'],pancreas:['organs','pancreas'],stomach:['organs','stomach'],brain:['brain'],cord:['organs','cord'],spinalcord:['organs','cord'],nervous:['nerves'],uterus:['f_genitals',/body of uterus/],airways:['airway'],lungs:['lungs'],lung:['lungs'],trachea:['airway',/^trachea$/],kidneys:['urogenital'],kidney:['urogenital'],femora:['legbones',/femur/],femur:['legbones',/femur/],humeri:['armbones',/humerus/],humerus:['armbones',/humerus/],limbs:['bones'],pelvis:['organs','pelvis'],ribs:['thorax'],rib:['thorax'],thorax:['thorax'],skull:['skull'],spine:['spine'],vertebra:['spine'],thyroid:['glands',/thyroid/]};
  const BY_SYSTEM={skeletal:'bones',muscular:'muscles',nervous:'nerves',respiratory:'airway',circulatory:'arteries',cardiac:'heart',arterial:'arteries',venous:'veins',digestive:'digestive',urinary:'urogenital',reproductive:'genitals',lymphatic:'glands',endocrine:'glands',sensory:'eyes',connective:'ligaments',pregnancy:'f_pregnancy'};
- const query=new URLSearchParams(location.search),asked=(k,r)=>{const v=query.get(k)||'';return r.test(v)?v:''};
+ const query=new URLSearchParams((EMBED?parent:window).location.search),asked=(k,r)=>{const v=query.get(k)||'';return r.test(v)?v:''};
  const deep={mode:asked('mode',/^(skeleton|organs|both)$/),sex:asked('sex',/^(male|female)$/),system:asked('system',/^[a-z]{3,14}$/),focus:asked('focus',/^[a-z]{3,14}$/),from:asked('from',/^(0[1-9]|1\d|20)$/),chapter:asked('chapter',/^([1-9]|1\d|2\d)$/)};
  const lessonHref=deep.from&&deep.chapter?'../../../saek-course-'+deep.from+'.html#lesson-'+deep.chapter:'';
  async function follow(){

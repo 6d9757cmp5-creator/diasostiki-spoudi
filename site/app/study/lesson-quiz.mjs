@@ -126,13 +126,35 @@ function installReview(file,context){
  }
 }
 
+// The old course record is also the fallback for links without a chapter.
+export function readQuiz(storage,key,id,context,now){
+ const read=name=>{
+  try{return JSON.parse(storage.getItem(name))}catch{return null}
+ };
+ const latest=read(key);
+ const recent=row=>row?.context===context&&Number.isSafeInteger(row?.at)&&
+  row.at<=now&&now-row.at<12*36e5&&/^lesson-\d+$/.test(row.lesson);
+ const chapter=/^lesson-\d+$/.test(id)?key+'#'+id:key;
+ const selected=read(chapter);
+ if(recent(latest)&&latest.lesson!==id){
+  const legacy=key+'#'+latest.lesson;
+  if(storage.getItem(legacy)===null){
+   try{storage.setItem(legacy,JSON.stringify(latest))}catch{/* Optional migration. */}
+  }
+ }
+ if(recent(selected)&&(!id||selected.lesson===id))return {source:chapter,saved:selected};
+ return {source:key,saved:recent(latest)&&(!id||latest.lesson===id)?latest:null};
+}
+
 export function watchQuiz(file,resume){
  groupQuestions();
  const key=prefix+file;
  let context,saved;
+ const chapterKey=id=>key+'#'+id;
+ let source=key;
  try{
   context=localStorage.getItem(epoch);
-  saved=JSON.parse(sessionStorage.getItem(key));
+  ({source,saved}=readQuiz(sessionStorage,key,location.hash.slice(1),context,Date.now()));
  }catch{ /* Allow practice without storage. */ }
  installReview(file,context);
  const reset=()=>{
@@ -148,8 +170,14 @@ export function watchQuiz(file,resume){
    const chapter=document.querySelector('details.reader-fold[open] .ls-exercise-dialog[open]')?.closest('.reader-fold')||
     document.querySelector('details.reader-fold[open][id^="lesson-"]');
    const row=chapter&&snapshot(chapter,context);
-   if(row)sessionStorage.setItem(key,JSON.stringify(row));
-   else sessionStorage.removeItem(key);
+   if(row){
+    const value=JSON.stringify(row);
+    sessionStorage.setItem(chapterKey(row.lesson),value);
+    sessionStorage.setItem(key,value);
+   }else{
+    if(chapter)sessionStorage.removeItem(chapterKey(chapter.id));
+    sessionStorage.removeItem(key);
+   }
   }catch{ /* Practice still works without storage. */ }
  }
  addEventListener('pagehide',remember);
@@ -158,6 +186,9 @@ export function watchQuiz(file,resume){
  if(!saved||!['reload','back_forward'].includes(nav)||new URL(location.href).searchParams.has('review'))return;
  if(!/^lesson-\d+$/.test(saved.lesson)||location.hash&&location.hash!=='#'+saved.lesson)return;
  const lesson=document.getElementById(saved.lesson);
- if(!lesson||!apply(lesson,saved,context)){sessionStorage.removeItem(key);return}
+ if(!lesson||!apply(lesson,saved,context)){
+  try{sessionStorage.removeItem(source)}catch{/* Optional tab storage. */}
+  return;
+ }
  if(saved.panel)resume(lesson,saved);
 }

@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {validQuiz,queueChapter} from './lesson-quiz.mjs';
+import {validQuiz,queueChapter,readQuiz} from './lesson-quiz.mjs';
 import {clearAttempts} from './standard-attempt.mjs';
 const groups=[{count:3,rev:20},{count:2,rev:35}];
 const row={at:100,context:'test',panel:'dialog',scroll:800,y:90,answers:[{rev:20,open:true,index:2},{rev:35,open:false,index:-1}]};
@@ -15,10 +15,11 @@ test('ungraded checkpoints expire and reject changed questions or choices',()=>{
  }
 });
 test('account changes clear quiz choices and leave unrelated tab data alone',()=>{
- globalThis.sessionStorage={'ekab.lesson.quiz.v1.saek-course-10.html':'a',keep:'ok',removeItem(k){delete this[k]}};
+ globalThis.sessionStorage={'ekab.lesson.quiz.v1.saek-course-10.html':'a','ekab.lesson.quiz.v1.saek-course-10.html#lesson-7':'b',keep:'ok',removeItem(k){delete this[k]}};
  try{
   clearAttempts();
   assert.equal(sessionStorage['ekab.lesson.quiz.v1.saek-course-10.html'],undefined);
+  assert.equal(sessionStorage['ekab.lesson.quiz.v1.saek-course-10.html#lesson-7'],undefined);
   assert.equal(sessionStorage.keep,'ok');
  }finally{delete globalThis.sessionStorage}
 });
@@ -59,4 +60,24 @@ test('every SAEK self-check marks only wrong options for a chapter with a review
  }
  assert.equal(chapters,247);
  assert.equal(misses,1488);
+});
+
+test('chapter attempts survive another chapter and respect account and expiry',()=>{
+ const key='course';
+ const data=new Map();
+ const storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
+ const get=id=>readQuiz(storage,key,id,'test',200).saved;
+ const seven={...row,lesson:'lesson-7'};
+ const eight={...row,lesson:'lesson-8'};
+ data.set(key,JSON.stringify(seven));
+ assert.equal(get('lesson-8'),null);
+ data.set(key,JSON.stringify(eight));
+ assert.deepEqual(get('lesson-7'),seven);
+ assert.deepEqual(get(''),eight);
+ data.set(key,'invalid');
+ assert.deepEqual(get('lesson-7'),seven);
+ for(const change of [{context:'other'},{at:201},{at:200-12*36e5},{lesson:'lesson-8'}]){
+  data.set(key+'#lesson-7',JSON.stringify({...seven,...change}));
+  assert.equal(get('lesson-7'),null);
+ }
 });

@@ -5,11 +5,11 @@ import { runInNewContext } from 'node:vm';
 
 const source=readFileSync(new URL('./resume-place.mjs',import.meta.url),'utf8').replace('export function watchPlace','function watchPlace');
 const page='saek-course-17.html';
-function navigate(type,returning,hash='#lesson-9'){
+function navigate(type,returning,hash='#lesson-9', narrow=false){
  const positions=[],timers=[];
  const menu={value:'inline',dispatchEvent(){}};
  const more={open:false};
- const lesson={tagName:'DETAILS',matches:()=>true,querySelector:q=>q==='.ls-layout'?menu:more};
+ const lesson={dataset:{},tagName:'DETAILS',matches:()=>true,querySelector:q=>q==='.ls-layout'?(narrow?null:menu):more};
  const saved={at:Date.now(),lesson:'lesson-9',mode:'wide',more:true,y:2200};
  const document={addEventListener(){},getElementById:()=>lesson};
  const window={sessionStorage:{getItem:()=>JSON.stringify({[page]:saved})}};
@@ -19,7 +19,7 @@ function navigate(type,returning,hash='#lesson-9'){
   setTimeout:f=>timers.push(f),scrollTo:opts=>positions.push(opts.top)};
  runInNewContext(source+'\nwatchPlace(returning);',context);
  for(const timer of timers)timer();
- return {positions,layout:menu.value,more:more.open};
+ return {positions,layout:narrow?lesson.dataset.readingLayout:menu.value,more:more.open};
 }
 
 test('returning from practice restores layout without overriding the paragraph',()=>{
@@ -62,4 +62,9 @@ test('an inserted example preserves the older passage index only for the known t
  assert.equal(api.passageOffset({...saved,passageCount:3},more),null);
  nodes[2]=node('p',300);
  assert.equal(api.passageOffset(saved,more),null);
+});
+
+test('a narrow reload keeps a wide choice for the menu when it returns',()=>{
+ assert.equal(navigate('reload',false,'#lesson-9',true).layout,'wide');
+ assert.equal(navigate('reload',false,'#lesson-8',true).layout,undefined);
 });

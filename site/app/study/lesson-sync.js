@@ -13,7 +13,10 @@ const isCourse=/^saek-course-\d\d\.html$/.test(file);
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 const wideState=new WeakMap();
 // A manual choice follows this chapter while the page is open, including after resizing.
-const chapterLayouts=new WeakMap();
+function chosenLayout(lesson){
+ const mode=lesson.dataset.readingLayout;
+ return ['inline','wide','text'].includes(mode)?mode:undefined;
+}
 function recommendedLayout(lesson){
  const compare=file==='saek-course-01.html'||file==='saek-course-02.html'||
   (file==='saek-course-06.html'&&lesson.id==='lesson-4')||Boolean(SAEK_ECG[file+'#'+lesson.id]);
@@ -110,7 +113,7 @@ function build(lesson){
   secs.forEach(s=>s.btn.setAttribute('aria-current',String(s.id===id)));
  };
  layout.addEventListener('change',()=>{
-  chapterLayouts.set(lesson,layout.value);
+  lesson.dataset.readingLayout=layout.value;
   setLayout(body,layout.value);
  });
  const track=()=>{
@@ -148,7 +151,7 @@ function build(lesson){
  // The reviewed figures belong to the chapter's opening paragraph. Choose them when this
  // chapter opens; headings inside optional explanations do not imply a different asset.
  mark(secs[0].id);showAside(body,items.images?'images':'video');
- setLayout(body,chapterLayouts.get(lesson)??recommended);
+ setLayout(body,chosenLayout(lesson)??recommended);
 }
 function setLayout(body,mode){
  const layout=body.querySelector(':scope>.ls-bar>.ls-layout');
@@ -264,9 +267,9 @@ function resumeChecks(lesson,saved,reopen){
  const exercise=lesson.querySelector('.knowledge-check');
  if(!body||!exercise)return;
  lesson.open=true;
- if(['wide','inline','text'].includes(saved.layout))chapterLayouts.set(lesson,saved.layout);
+ if(['wide','inline','text'].includes(saved.layout))lesson.dataset.readingLayout=saved.layout;
  sync();
- const layout=chapterLayouts.get(lesson);
+ const layout=chosenLayout(lesson);
  if(layout)setLayout(body,layout);
  const modal=PHONE.matches&&saved.panel==='dialog'&&history.state?.__lessonExercise;
  if(modal&&reopen)reopen(exercise.querySelector(':scope>summary'),saved);

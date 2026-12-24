@@ -99,6 +99,25 @@ function textWithSource(post) {
 
 // Review only these specific post/image pairs. A replacement from the
 // matching source is eligible for display without changing the post ID.
+// Scope these corrections to the original wording until the feed is revised.
+// Keep cards, deep links and shares consistent, including when offline.
+function reviewedSummary(post) {
+  if (post.id === 'aha-asa-ich-guideline-2026' && post.text.includes('προτιμάται το πλησιέστερο νοσοκομείο')) {
+    return {
+      ...post, image: null,
+      text: 'Η οδηγία της {source} για την αυτόματη ενδοεγκεφαλική αιμορραγία δίνει έμφαση στην άμεση απεικόνιση και στη συντονισμένη νοσοκομειακή φροντίδα. Για τη μεταφορά εκτός πόλης εξετάζει δίκτυα όπου το κοντινό νοσοκομείο μπορεί να οργανώσει γρήγορη διακομιδή σε άλλο κέντρο.',
+      detail: { label: 'Επιλογή προορισμού', value: 'Η απόσταση από μόνη της δεν αρκεί.' }
+    };
+  }
+  if (post.id === 'ilcor-costr-2026' && post.text.includes('ή 10 αναπνοές ανά λεπτό, με όγκο')) {
+    return {
+      ...post, image: null,
+      text: 'Η συναίνεση του {source} για την αναζωογόνηση ενηλίκων διακρίνει δύο περιπτώσεις αερισμού στην ανακοπή. Στους κύκλους των 30 συμπιέσεων αντιστοιχούν 2 εμφυσήσεις. Η πρόταση για 10 αναπνοές ανά λεπτό αφορά τις συνεχείς συμπιέσεις. Στόχος είναι να φαίνεται ο θώρακας να ανυψώνεται.'
+    };
+  }
+  return post;
+}
+
 const unconfirmedImages = new Map([
   ['ekab-era-oloklirosi-2026', 'https://www.ekab.gr/files/2026/11/1.jpg'],
   ['ekab-erasmus-era-2026', 'https://www.ekab.gr/files/2026/11/3.jpg'],
@@ -473,7 +492,7 @@ export async function bootEnimerosi() {
     const feed = await response.json();
     const check = validateFeed(feed);
     if (check.errors.length) throw new Error(check.errors.join('; '));
-    posts = check.posts;
+    posts = check.posts.map(reviewedSummary);
     try {
       const linked = await (await fetch('content/enimerosi/chapter-links.json', { headers: { accept: 'application/json' } })).json();
       for (const item of linked.links || []) chapterLinks.set(item.post, item);

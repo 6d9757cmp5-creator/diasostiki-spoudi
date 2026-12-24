@@ -84,3 +84,26 @@ test('tool exercises only count as local practice',()=>{
  assert.equal(result.totals.seconds,120);
  assert.equal(result.hours[0][0],'Ασκήσεις εργαλείων (τοπικά)');
 });
+
+test('individual rows and totals preserve all recorded seconds',()=>{
+ const device='a'.repeat(32),key='ekab.activity.v1.'+device+'.';
+ const result=learningRecord(storage({'ekab.sync.device.v1':device,
+  [key+'saek.review']:'5',[key+'saek.study']:'65',[key+'saek.exam']:'9'
+ }),courses);
+ assert.deepEqual(result.hours,[['ΣΑΕΚ','1 λ 5 δευτ.','9 δευτ.']]);
+ assert.equal(result.totals.seconds,74);
+ assert.equal(result.breakdown.review,5);
+ assert.equal(result.incomplete,false);
+});
+
+test('partial local detail cannot borrow time from another subject or synced device',()=>{
+ const device='a'.repeat(32),key='ekab.activity.v1.'+device+'.';
+ const result=learningRecord(storage({'ekab.sync.device.v1':device,
+  [key+'saek.review']:'91',[key+'saek.study']:'90',
+  ['ekab.activity.v1.'+'b'.repeat(32)+'.saek.study']:'800',
+  [key+'phtls.case']:'300',[key+'bls.exam']:'600',[key+'bls.case']:'60'
+ }),courses);
+ assert.equal(result.totals.seconds,1490);
+ assert.deepEqual(result.breakdown,{case:60,review:0});
+ assert.equal(result.incomplete,true);
+});

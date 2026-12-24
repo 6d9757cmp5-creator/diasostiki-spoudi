@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { reviewStatus, validRound, readingDates, readChapterIds, pickFive, record, reviewQuestion, optionFeedback } from './pentalepto.mjs';
+import { critique, reviewStatus, validRound, readingDates, readChapterIds, pickFive, record, reviewQuestion, optionFeedback } from './pentalepto.mjs';
 
 import { existsSync, readFileSync } from 'node:fs';
 import { buildOptions } from './placement.mjs';
@@ -169,4 +169,17 @@ test('a live review and its home label require the current study context',()=>{
  assert.equal(validRound(live,101),false);
  assert.equal(reviewStatus(bank,new Set(),{},live,101,'second').text,'Μετά τη μελέτη');
  assert.equal(reviewStatus(bank,new Set(),{},live,101,'first').text,'Συνέχισε · 1 από 1');
+});
+
+test('critique keeps a single correct choice and its explanation regardless of proposal',()=>{
+ const original=[{text:'A',right:false,feedback:'why A'},{text:'B',right:true,feedback:'why B'},{text:'C',right:false,feedback:'why C'}];
+ for(const roll of [0,0.51,0.99]){
+  const {proposal,options}=critique(original,()=>roll);
+  assert.equal(proposal,roll===0?'B':'C');
+  assert.equal(options.filter(o=>o.right).length,1);
+  assert.equal(options[1].feedback,'why B');
+  assert.equal(options[1].text,roll===0?'Κρατώ την απάντηση':'Αλλάζω σε «B»');
+  assert.match(options[0].feedback,/why A.*B/);
+  assert.equal(original[0].text,'A');
+ }
 });

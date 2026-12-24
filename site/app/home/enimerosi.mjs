@@ -191,7 +191,7 @@ function card(post, { liked, priority }) {
   summary.textContent = 'Σύνοψη';
   summary.setAttribute('aria-label', `Σύνοψη: ${post.title}`);
   summary.addEventListener('click', () => {
-    import('./enimerosi-reader.mjs?v=3').then((m) => {
+    import('./enimerosi-reader.mjs?v=4').then((m) => {
       if (location.hash !== '#enimerosi') return;
       m.openReader(post, { focus: () => document.querySelector(
         `[data-post="${CSS.escape(post.id)}"] .enimerosi-summary`

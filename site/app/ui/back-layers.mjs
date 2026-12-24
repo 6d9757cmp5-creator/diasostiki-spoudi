@@ -27,13 +27,19 @@ function closeTop() {
   const l = LAYERS.find((x) => x.open());
   if (l) l.close(l.open());
 }
+function pushLayer() {
+  const state = { ekabLayer: 1 };
+  if (document.querySelector('dialog.enimerosi-reader[open]')) state.newsReader = true;
+  history.pushState(state, '');
+  pushed = true;
+}
 function sync() {
   queued = false;
   // A note or report may finish loading before the previous menu's back()
   // has arrived. Wait for popstate before pushing a new entry.
   if (ignore) return;
   const open = anyOpen();
-  if (open && !pushed) { history.pushState({ ekabLayer: 1 }, ''); pushed = true; }
+  if (open && !pushed) { pushLayer(); }
   else if (!open && pushed) { pushed = false; if (history.state?.ekabLayer) { ignore++; history.back(); } }
 }
 const schedule = () => { if (!queued) { queued = true; requestAnimationFrame(sync); } };
@@ -62,12 +68,20 @@ export function watchLayers() {
   addEventListener('pageshow', (e) => { if (e.persisted && history.state?.ekabLayer) history.replaceState(null, ''); });
   addEventListener('popstate', () => {
     if (ignore) { keepLauncherFocus(); ignore--; if (pendingHref && !ignore) { const h = pendingHref; pendingHref = ''; location.assign(h); } else if (!ignore) schedule(); return; }
+    // Forward can revisit a closed summary at exactly the same hash.
+    // Reuse that history entry so a single Back closes the reader again.
+    if (!pushed && history.state?.newsReader && location.hash === '#enimerosi') {
+      document.dispatchEvent(new Event('ekab:restore-news'));
+      pushed = true;
+      schedule();
+      return;
+    }
     if (pushed) {
       pushed = false;
       closeTop();
       keepLauncherFocus();
       // If more than one layer was open, keep going: the next one gets its own entry.
-      if (anyOpen()) { history.pushState({ ekabLayer: 1 }, ''); pushed = true; }
+      if (anyOpen()) { pushLayer(); }
     }
   });
   // Leaving the page from inside an open layer (a menu link): take the extra entry away first, so Back does not stop twice.

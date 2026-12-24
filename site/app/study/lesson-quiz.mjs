@@ -50,7 +50,34 @@ function apply(lesson,row,context){
  return true;
 }
 
+// Keep the other answers available for review without stacking open questions.
+function groupQuestions(){
+ document.querySelectorAll('.ls-acs-quiz').forEach((quiz,i)=>{
+  const checks=quiz.querySelectorAll('details.ls-check');
+  for(const check of checks){
+   check.setAttribute('name','lesson-question-'+i);
+   check.addEventListener('toggle',()=>{
+    if(!check.open)return;
+    // Older browsers ignore the name attribute on details.
+    for(const other of checks)if(other!==check&&other.open)other.open=false;
+   });
+   const summary=check.querySelector('summary');
+   summary?.addEventListener('click',()=>requestAnimationFrame(()=>{
+    if(!check.open||!summary.isConnected)return;
+    const rect=summary.getBoundingClientRect();
+    const panel=summary.closest('.ls-exercise-dialog,.ls-exercise-aside');
+    const bar=panel?.querySelector('.ls-exercise-head')||document.querySelector('.b-top');
+    const top=Math.max(panel?.getBoundingClientRect().top||0,bar?.getBoundingClientRect().bottom||0);
+    if(rect.top<top+8||rect.bottom>innerHeight-60){
+     summary.scrollIntoView({block:'center',behavior:'instant'});
+    }
+   }));
+  }
+ });
+}
+
 export function watchQuiz(file,resume){
+ groupQuestions();
  const key=prefix+file;
  let context,saved;
  try{

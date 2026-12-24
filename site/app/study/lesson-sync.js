@@ -4,7 +4,7 @@
  * Small screens keep the existing single column (figure under the paragraph). The ungraded self-check can resume in the current tab.
  * Applies to every chapter of every SAEK course page, after the first page (course 02, chapter 7) was checked against the sample.
  */
-import {watchQuiz} from './lesson-quiz.mjs';
+import {watchQuiz} from './lesson-quiz.mjs?v=2';
 import {SAEK_ECG} from '../../atla/practice/ecg-links.mjs';
 const WIDE=matchMedia('(min-width:1200px)');
 const PHONE=matchMedia('(max-width:720px)');
@@ -448,7 +448,7 @@ function installDiagramZoom(){
  }
 }
 if(isCourse){
- const css=el('link');css.rel='stylesheet';css.href=new URL('../../styles/lesson-sync.css?v=27',import.meta.url).href;document.head.append(css);
+ const css=el('link');css.rel='stylesheet';css.href=new URL('../../styles/lesson-sync.css?v=28',import.meta.url).href;document.head.append(css);
  const run=()=>{spaceLessonText();sync();const reopen=installMobileExercise();installDiagramZoom();
   watchQuiz(file,(lesson,saved)=>resumeChecks(lesson,saved,reopen));
   if(document.readyState==='complete')requestAnimationFrame(openReviewPoint);

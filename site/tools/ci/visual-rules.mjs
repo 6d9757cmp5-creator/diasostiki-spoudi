@@ -158,6 +158,17 @@ const runs = await Promise.all(combos.map(async ({ scheme, vp, phone }) => {
             const r = d.getBoundingClientRect(); return r.width >= innerWidth - 1 && r.height >= innerHeight - 1;
           });
           if (!full) (findings.L1 ||= []).push('η άσκηση δεν γέμισε την οθόνη');
+          const questions = page.locator('dialog.ls-exercise-dialog[open] .ls-acs-quiz .ls-check');
+          await questions.first().locator('summary').click({timeout:5000});
+          const choice = questions.first().locator('label').first();
+          await choice.click({timeout:5000});
+          const size = await choice.boundingBox();
+          await questions.nth(1).locator('summary').click({timeout:5000});
+          const grouped = await questions.evaluateAll(items =>
+            items.length === 6 && items[1].open && items.filter(item => item.open).length === 1 &&
+            items[0].querySelector('input').checked);
+          if (!grouped || !size || size.height < 52) (findings.L1 ||= []).push('αυτοέλεγχος: μία ανοιχτή ερώτηση, διατήρηση επιλογής και ύψος απάντησης');
+
           await page.goBack({ waitUntil: 'domcontentloaded' });
           await page.locator('dialog.ls-exercise-dialog[open]').waitFor({ state: 'detached', timeout: 6000 });
           await page.waitForTimeout(550);

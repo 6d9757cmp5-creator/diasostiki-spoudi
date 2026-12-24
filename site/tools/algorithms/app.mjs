@@ -1,3 +1,4 @@
+import {watchReadingFolds} from '../../app/ui/reading-folds.mjs?v=1';
 /* Αλγόριθμοι ERC 2025 (algorithms.html): the seminar steps of tools/seminars/seminar-tracks.js as one vertical
    flow per seminar. Each step shows what to do; «Γιατί» and «Πρόσεξε» open on tap. Educational order of the
    ERC 2025 material, not an ΕΚΑΒ protocol; the sources of each seminar are listed under the flow. */
@@ -25,7 +26,7 @@ function show(id,focus,step=0){
  const item=Number.isSafeInteger(step)&&step>0&&root.querySelectorAll('.alg-step')[step-1];
  if(!item)u.searchParams.delete('step');
  history.replaceState(history.state,'',u);
- if(item)revealStep(item);
+ return item;
 }
 function revealStep(item){
  item.querySelector('details').open=true;
@@ -59,7 +60,14 @@ else{
  let start=location.hash.slice(1);
  const step=tracks.some(t=>t.id===start)?Number(new URL(location.href).searchParams.get('step')):0;
  try{if(!tracks.some(t=>t.id===start))start=localStorage.getItem(KEY)||''}catch{}
- show(start,false,step);
+ const linked=show(start,false,step);
+ if(!watchReadingFolds()&&linked)revealStep(linked);
+ addEventListener('hashchange',()=>{
+  const id=location.hash.slice(1);
+  if(!tracks.some(t=>t.id===id))return;
+  const item=show(id,false,Number(new URL(location.href).searchParams.get('step')));
+  if(item)revealStep(item);
+ });
  // Sources of every algorithm: only in the closing fold of the page.
  window.EkabSourcesFold?.(tracks.flatMap(t=>(t.sources||[]).map(s=>/^https:\/\//.test(s)?{href:s,label:t.name+' · '+new URL(s).hostname}:{label:s})),'Πηγές αλγορίθμων');
 }

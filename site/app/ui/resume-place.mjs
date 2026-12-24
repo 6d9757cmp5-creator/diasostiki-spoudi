@@ -128,7 +128,7 @@ function restore(saved, returningToParagraph) {
 
 export function watchPlace(returningToParagraph = false) {
   // These lists restore the selected result after their asynchronous search finishes.
-  if(page==='library.html'||page==='urgent.html'||page==='protocols.html')return;
+  if(page==='library.html'||page==='urgent.html'||page==='protocols.html'||page==='algorithms.html'||page==='practical_exam.html')return;
   const navType = performance.getEntriesByType?.('navigation')?.[0]?.type;
   const saved = read('sessionStorage')[page] || read('localStorage')[page];
   // The return chip and explicit links are new navigations and own their target.

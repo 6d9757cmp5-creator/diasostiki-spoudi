@@ -97,8 +97,16 @@ function textWithSource(post) {
   return paragraph;
 }
 
+// Review only these specific post/image pairs. A replacement from the
+// matching source is eligible for display without changing the post ID.
+const unconfirmedImages = new Map([
+  ['ekab-era-oloklirosi-2026', 'https://www.ekab.gr/files/2026/11/1.jpg'],
+  ['ekab-erasmus-era-2026', 'https://www.ekab.gr/files/2026/11/3.jpg'],
+  ['ifrc-mali-ekklisi-2026', 'content/enimerosi/images/ifrc-mali-ekklisi-2026.jpg']
+]);
+
 export function createNewsFigure(post, doc = globalThis.document) {
-  if (!post.image) return null;
+  if (!post.image || unconfirmedImages.get(post.id) === post.image.url) return null;
   const figure = doc.createElement('figure');
   figure.className = 'enimerosi-figure';
   const img = doc.createElement('img');

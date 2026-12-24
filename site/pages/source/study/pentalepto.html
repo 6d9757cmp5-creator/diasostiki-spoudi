@@ -34,6 +34,7 @@ permalink: /pentalepto.html
   <section id="pl-question" class="b-section" aria-live="polite" hidden>
    <p class="pl-count" id="pl-count"></p>
    <h2 class="pl-q" id="pl-q"></h2>
+   <div id="pl-review" hidden><p>Προτεινόμενη απάντηση</p><strong id="pl-proposal"></strong><p>Την κρατάς ή τη διορθώνεις;</p></div>
    <div class="pl-opts" id="pl-opts"></div>
    <p class="pl-feedback" id="pl-feedback" role="status"></p>
    <p class="pl-why" id="pl-why" hidden><a id="pl-lesson" href="#">Δες το σημείο στο μάθημα</a></p>
@@ -62,7 +63,7 @@ permalink: /pentalepto.html
 <script type="module">
 import {shell} from './shell.js?v=20261224-9';
 import {buildOptions,rng} from './services/study-plan/placement.mjs?v=1';
-import {withSelfChecks,selfCheckContent,validRound,COUNT,HISTORY_KEY,LIVE_KEY,CONTEXT_KEY,nextRetry,retryTime,readChapterIds,readingDates,pickFive,record,reviewQuestion,optionFeedback} from './services/study-plan/pentalepto.mjs?v=7';
+import {critique,withSelfChecks,selfCheckContent,validRound,COUNT,HISTORY_KEY,LIVE_KEY,CONTEXT_KEY,nextRetry,retryTime,readChapterIds,readingDates,pickFive,record,reviewQuestion,optionFeedback} from './services/study-plan/pentalepto.mjs?v=8';
 shell();
 const $=id=>document.getElementById(id);
 const show=id=>{for(const n of ['pl-empty','pl-question','pl-result'])$(n).hidden=n!==id};
@@ -108,12 +109,12 @@ addEventListener('ekab:study-context',stopRound);
 addEventListener('storage',e=>{if(!e.key||e.key===CONTEXT_KEY||e.key===LIVE)currentRound()});
 addEventListener('pageshow',currentRound);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)currentRound()});
-let restored=null;
+let restored=null,critiqueMode=true;
 const excluded=new Set();
 const saveLive=(at,answer=null)=>{
  if(!currentRound())return;
  try{
-  const value=JSON.stringify({context,excluded:[...excluded],ids:list.map(q=>q.id),retries:list.map(q=>q.retry===true),index:at,right,seed,answer,at:Date.now()});
+  const value=JSON.stringify({context,critiqueMode,excluded:[...excluded],ids:list.map(q=>q.id),retries:list.map(q=>q.retry===true),index:at,right,seed,answer,at:Date.now()});
   localStorage.setItem(LIVE,value);
   previous=value;
  }catch{warn()}
@@ -135,6 +136,7 @@ function restore(){try{const s=JSON.parse(localStorage.getItem(LIVE)||'null');if
   const known=new Set(bank.map(q=>q.id));
   for(const id of s.excluded)if(known.has(id))excluded.add(id);
  }
+ critiqueMode=s.critiqueMode===true;
  list=l.map((q,i)=>reviewQuestion(q,reviews,{},s.retries?.[i]===true));index=s.index;right=s.right|0;seed=String(s.seed);restored=s.answer;return true}catch{return false}}
 function nextRound(count=COUNT){
  const history=readHistory();
@@ -150,6 +152,7 @@ function begin(fresh){
   if(resumed===null)return;
   if(resumed){ask(restored,true);return}
  }
+ critiqueMode=true;
  seed=String(Date.now());
  list=nextRound();
  index=0;right=0;
@@ -216,7 +219,10 @@ async function loadCheck(q){
   const j=Math.floor(random()*(i+1));
   [options[i],options[j]]=[options[j],options[i]];
  }
- q.question=question;q.options=options;
+ q.question=question;
+ const variant=critiqueMode?critique(options,random):null;
+ q.proposal=variant?.proposal;
+ q.options=variant?.options||options;
 }
 async function ask(saved=null,resuming=false){
  if(!currentRound())return;
@@ -233,6 +239,8 @@ async function ask(saved=null,resuming=false){
  if(!currentRound())return;
  show('pl-question');
  $('pl-count').textContent='Ερώτηση '+(index+1)+' από '+list.length+(q.retry?' · Επανάληψη':'')+(q.check?' · ΣΑΕΚ '+q.id.split('-').slice(1,3).join('/'):'');
+ $('pl-review').hidden=!q.proposal;
+ $('pl-proposal').textContent=q.proposal||'';
  $('pl-q').textContent=q.question;$('pl-feedback').textContent='';$('pl-why').hidden=true;$('pl-next').hidden=true;
  const box=$('pl-opts');box.replaceChildren();delete box.dataset.done;
  const done=(ok,text,answer,replaying)=>{

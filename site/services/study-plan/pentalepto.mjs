@@ -134,6 +134,22 @@ export function selfCheckContent(html,entry){
  return {question,options};
 }
 
+// Judge a proposed response, then either keep it or supply the correction.
+// The original explanations and the single correct choice stay paired.
+export function critique(options,random){
+ const correct=options.find(o=>o.right);
+ const others=options.filter(o=>!o.right);
+ const proposal=random()<0.5?correct:others[Math.floor(random()*others.length)];
+ return {
+  proposal:proposal.text,
+  options:options.map(o=>({
+   ...o,
+   text:o===proposal?'Κρατώ την απάντηση':'Αλλάζω σε «'+o.text+'»',
+   feedback:o.right?o.feedback:o.feedback+' Σωστή απάντηση: '+correct.text
+  }))
+ };
+}
+
 export function nextRetry(bank, history, now = Date.now()) {
   let next = Infinity;
   for (const {id} of bank) {

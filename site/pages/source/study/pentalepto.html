@@ -60,7 +60,7 @@ permalink: /pentalepto.html
 <script type="module">
 import {shell} from './shell.js?v=20261224-9';
 import {buildOptions,rng} from './services/study-plan/placement.mjs?v=1';
-import {withSelfChecks,selfCheckContent,validRound,HISTORY_KEY,readChapterIds,pickFive,record,reviewQuestion,optionFeedback} from './services/study-plan/pentalepto.mjs?v=4';
+import {withSelfChecks,selfCheckContent,validRound,HISTORY_KEY,readChapterIds,readingDates,pickFive,record,reviewQuestion,optionFeedback} from './services/study-plan/pentalepto.mjs?v=5';
 shell();
 const $=id=>document.getElementById(id);
 const show=id=>{for(const n of ['pl-empty','pl-question','pl-result'])$(n).hidden=n!==id};
@@ -80,7 +80,7 @@ function remember(q,ok){
  try{localStorage.setItem(HISTORY_KEY,JSON.stringify(updates));unsaved={}}catch{warn()}
 }
 let bank=[],mcq={},reviews={},list=[],index=0,right=0,seed='';
-const storage=()=>{const out=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k?.startsWith('ekab.saek.read.v1.'))out.push([k,localStorage.getItem(k)])}}catch{warn()}return out};
+const storage=()=>{const out=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k?.startsWith('ekab.saek.read.v1.')||k?.startsWith('ekab.review.readAt.v1.'))out.push([k,localStorage.getItem(k)])}}catch{warn()}return out};
 // R4-66: a round in progress survives a call or an app switch (12 hours): it comes back at the same question.
 const LIVE='ekab.pentalepto.live.v1';
 let restored=null;
@@ -102,7 +102,10 @@ const deferred=new Set();
 function nextRound(){
  const history=readHistory();
  const exclude=new Set([...deferred,...list.map(q=>q.id)]);
- return pickFive(bank,readChapterIds(storage()),history,{exclude}).map(q=>reviewQuestion(q,reviews,history));
+ const entries=storage();
+ let dates;
+ try{dates=readingDates(entries,localStorage.getItem('ekab.gs.context.v1'))}catch{/* Optional hint. */}
+ return pickFive(bank,readChapterIds(entries),history,{exclude,dates}).map(q=>reviewQuestion(q,reviews,history));
 }
 function begin(fresh){
  if(!fresh){

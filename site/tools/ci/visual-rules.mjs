@@ -163,6 +163,21 @@ const runs = await Promise.all(combos.map(async ({ scheme, vp, phone }) => {
           await page.waitForTimeout(550);
           const after = await page.evaluate(() => ({ y: scrollY, restored: !!document.querySelector('details.reader-fold[open] .b-group .knowledge-check') }));
           if (!after.restored || Math.abs(after.y - before) > 8) (findings.L1 ||= []).push('το Πίσω δεν επέστρεψε στην ίδια θέση');
+          // A delayed history correction must not undo new reading input.
+          await summary.dispatchEvent('click');
+          await page.locator('.ls-exercise-back').click();
+          await page.waitForFunction(() => !history.state?.__lessonExercise);
+          const chosen = await page.evaluate(() => {
+            const deltaY = scrollY > 200 ? -160 : 160;
+            dispatchEvent(new WheelEvent('wheel', { deltaY }));
+            scrollBy({ top: deltaY, behavior: 'instant' });
+            return scrollY;
+          });
+          await page.waitForTimeout(550);
+          const finalY = await page.evaluate(() => scrollY);
+          if (Math.abs(chosen - after.y) < 80 || Math.abs(finalY - chosen) > 8) {
+            (findings.L1 ||= []).push('η επιστροφή από άσκηση ακύρωσε τη νέα κύλιση');
+          }
         } else {
           const aside = page.locator('details.reader-fold[open] .ls-exercise-aside').first();
           await aside.waitFor({ state: 'attached', timeout: 6000 });

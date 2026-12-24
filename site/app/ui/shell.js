@@ -214,8 +214,8 @@ export function shell(current,opts={}){
   top.querySelector('.b-brand').after(back);document.documentElement.classList.add('b-has-back');
  }
  document.body.prepend(top,side,backdrop);document.body.append(tabs);
- {const l=document.createElement('link');l.rel='stylesheet';l.href=at('styles/avatar.css?v=2');document.head.append(l);
-  import('./app/ui/avatar.mjs?v=2').then(m=>m.mountAvatar({root:ROOT,here,section:sec})).catch(()=>{});}
+ {const l=document.createElement('link');l.rel='stylesheet';l.href=at('styles/avatar.css?v=3');document.head.append(l);
+  import('./app/ui/avatar.mjs?v=3').then(m=>m.mountAvatar({root:ROOT,here,section:sec})).catch(()=>{});}
  skipNavigation();
  // The shell and radio load independently. Move the original control with its PTT listeners.
  const mountRadio=()=>{

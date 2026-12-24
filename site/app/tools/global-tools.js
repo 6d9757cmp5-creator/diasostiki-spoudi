@@ -57,6 +57,11 @@ function entries(parts){
    results.push({kind:'saek',title:ch.chapterTitle,subtitle:'ΣΑΕΚ · '+ch.semester+'΄ εξάμηνο · '+ch.course,preview:ch.preview||'',href:ch.href,searchText:ch.searchText||'',keywords:ch.course+' '+ch.chapter+' '+ch.semester});
    if(Array.isArray(ch.checks)&&/^saek-course-\d{2}\.html#lesson-\d+$/.test(ch.href)){
     const [page,lesson]=ch.href.split('#');
+    if(Array.isArray(ch.example)&&ch.example.length===3&&ch.example.every(x=>typeof x==='string'&&x.trim())){
+     const [title,first,second]=ch.example;
+     results.push({kind:'saek',title,subtitle:'Εμβάθυνση · '+ch.chapterTitle,preview:first,
+      href:page+'?review=example#'+lesson,searchText:second,keywords:ch.course+' '+ch.chapter});
+    }
     ch.checks.slice(0,6).forEach((title,i)=>{
      if(typeof title!=='string'||!title.trim())return;
      results.push({kind:'check',title,subtitle:ch.chapterTitle+' · '+(i+1)+'/6',
@@ -166,6 +171,17 @@ function fieldsFor(item){
  }
  return searchFields.get(item);
 }
+// Keep one result per example. Never modify a shared index record or put a query in a lesson URL.
+function exampleResult(item,needle,words,{t,prev,body}){
+ if(!item.href?.includes('?review=example#')||t.includes(needle))return item;
+ const matches=text=>words.reduce((count,w)=>count+Number(alternatives(w).some(a=>text.includes(a))),0);
+ const first=matches(prev),second=matches(body);
+ if(!first&&!second)return item;
+ const later=body.includes(needle)!==prev.includes(needle)?body.includes(needle):second>first;
+ return {...item,preview:later?item.searchText:item.preview,
+  href:item.href.replace('?review=example#',later?'?review=example-2#':'?review=example-1#')};
+}
+
 function find(query,data){
  const needle=normalize(query);
  if(!needle)return [];
@@ -186,7 +202,7 @@ function find(query,data){
    if(prev.includes(word))score+=10;
    if(body.includes(word))score+=3;
   }
-  scored.push({item,score});
+  scored.push({item:exampleResult(item,needle,words,{t,prev,body}),score});
  }
  if(!scored.length)return fuzzyFind(words,data).slice(0,30);
  scored.sort((a,b)=>b.score-a.score||a.item.title.localeCompare(b.item.title,'el'));

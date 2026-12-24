@@ -1,13 +1,22 @@
-// R4-47. Record a snapshot only once the full feed has opened and rendered.
+// R4-47. Only count cards that entered the open feed viewport or were explicitly acknowledged.
 const KEY = 'ekab.enimerosi.seen.v2';
 const get = () => { try { return localStorage.getItem(KEY) || ''; } catch { return ''; } };
 const put = (v) => { try { localStorage.setItem(KEY, v); } catch { /* optional */ } };
 
-export function hasUnread(ids, stored) {
+function knownIds(stored) {
   let known;
   try { known = JSON.parse(stored); } catch { known = []; }
-  const seen = new Set(Array.isArray(known) ? known : []);
-  return ids.some(id => !seen.has(id));
+  return new Set(Array.isArray(known) ? known : []);
+}
+
+export function remainingNews(ids, stored, visible = []) {
+  const seen = knownIds(stored);
+  for (const id of visible) seen.add(id);
+  return ids.filter(id => !seen.has(id));
+}
+
+export function hasUnread(ids, stored) {
+  return remainingNews(ids, stored).length > 0;
 }
 
 export async function watchNewsDot(base = '') {
@@ -18,7 +27,12 @@ export async function watchNewsDot(base = '') {
   const bell = () => [...document.querySelectorAll('.b-top .b-bell')];
   const homeHeading = () => [...document.querySelectorAll('.b-peek h2')];
   const paint = () => {
-    const unread = hasUnread(ids, session || get());
+    const remaining = remainingNews(ids, session || get());
+    const unread = remaining.length > 0;
+    if (feed) {
+      feed.unreadIds = remaining;
+      feed.dispatchEvent(new Event('ekab:unread-change'));
+    }
     for (const a of [...links(), ...bell(), ...homeHeading()]) {
       let dot = a.querySelector('.b-news-dot');
       if (unread && !dot) {
@@ -29,15 +43,35 @@ export async function watchNewsDot(base = '') {
     }
   };
 
+  const active = () => feed?.dataset.open && document.visibilityState === 'visible';
+  const acknowledge = visible => {
+    if (!active() || !visible.length) return;
+    const stored = get();
+    const seen = knownIds(stored);
+    for (const id of knownIds(session)) seen.add(id);
+    for (const id of visible) seen.add(id);
+    const next = JSON.stringify(ids.filter(id => seen.has(id)));
+    if (next === session && next === stored) return;
+    session = next;
+    if (session !== stored) put(session);
+    paint();
+  };
+  const observer = feed && typeof IntersectionObserver === 'function' ? new IntersectionObserver(entries => {
+    const visible = entries.filter(e => e.isIntersecting && e.intersectionRatio >= 0.1 && feed.contains(e.target));
+    acknowledge(visible.map(e => e.target.dataset.post));
+  }, {threshold: 0.1}) : null;
   const sync = () => {
-    // The homepage owns the validated feed. Never acknowledge a failed request.
+    observer?.disconnect();
     if (!feed?.newsIds?.length) return;
     ids = feed.newsIds;
-    if (feed.dataset.open && document.visibilityState === 'visible') {
-      session = JSON.stringify(ids);
-      if (session !== get()) put(session);
-    }
     paint();
+    if (!active()) return;
+    const cards = feed.querySelectorAll('[data-enimerosi-list] [data-post]');
+    if (observer) cards.forEach(card => observer.observe(card));
+    else acknowledge([...cards].filter(card => {
+      const rect = card.getBoundingClientRect();
+      return rect.height > 0 && rect.bottom > 0 && rect.top < innerHeight;
+    }).map(card => card.dataset.post));
   };
   addEventListener('ekab:bell-ready', paint);
   addEventListener('storage', e => {
@@ -45,6 +79,8 @@ export async function watchNewsDot(base = '') {
   });
   if (feed) {
     feed.addEventListener('ekab:feed-ready', sync);
+    feed.addEventListener('ekab:read-all', () => acknowledge(ids));
+    if (!observer) feed.addEventListener('scroll', sync, {capture:true, passive:true});
     document.addEventListener('visibilitychange', sync);
     new MutationObserver(sync).observe(feed, { attributes: true, attributeFilter: ['data-open'] });
     sync();

@@ -13,7 +13,10 @@ const isCourse=/^saek-course-\d\d\.html$/.test(file);
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 const wideState=new WeakMap();
 // A manual choice follows this chapter while the page is open, including after resizing.
-const chapterLayouts=new WeakMap();
+function chosenLayout(lesson){
+ const mode=lesson.dataset.readingLayout;
+ return ['inline','wide','text'].includes(mode)?mode:undefined;
+}
 function recommendedLayout(lesson){
  const compare=file==='saek-course-01.html'||file==='saek-course-02.html'||
   (file==='saek-course-06.html'&&lesson.id==='lesson-4')||Boolean(SAEK_ECG[file+'#'+lesson.id]);
@@ -110,7 +113,7 @@ function build(lesson){
   secs.forEach(s=>s.btn.setAttribute('aria-current',String(s.id===id)));
  };
  layout.addEventListener('change',()=>{
-  chapterLayouts.set(lesson,layout.value);
+  lesson.dataset.readingLayout=layout.value;
   setLayout(body,layout.value);
  });
  const track=()=>{
@@ -148,7 +151,7 @@ function build(lesson){
  // The reviewed figures belong to the chapter's opening paragraph. Choose them when this
  // chapter opens; headings inside optional explanations do not imply a different asset.
  mark(secs[0].id);showAside(body,items.images?'images':'video');
- setLayout(body,chapterLayouts.get(lesson)??recommended);
+ setLayout(body,chosenLayout(lesson)??recommended);
 }
 function setLayout(body,mode){
  const layout=body.querySelector(':scope>.ls-bar>.ls-layout');
@@ -264,9 +267,9 @@ function resumeChecks(lesson,saved,reopen){
  const exercise=lesson.querySelector('.knowledge-check');
  if(!body||!exercise)return;
  lesson.open=true;
- if(['wide','inline','text'].includes(saved.layout))chapterLayouts.set(lesson,saved.layout);
+ if(['wide','inline','text'].includes(saved.layout))lesson.dataset.readingLayout=saved.layout;
  sync();
- const layout=chapterLayouts.get(lesson);
+ const layout=chosenLayout(lesson);
  if(layout)setLayout(body,layout);
  const modal=PHONE.matches&&saved.panel==='dialog'&&history.state?.__lessonExercise;
  if(modal&&reopen)reopen(exercise.querySelector(':scope>summary'),saved);
@@ -297,10 +300,11 @@ function resumeChecks(lesson,saved,reopen){
 function openReviewPoint(){
  const url=new URL(location.href);
  const review=url.searchParams.get('review');
- if(!/^(answer|check-[1-6])$/.test(review)||!/^#lesson-\d+$/.test(url.hash))return;
+ if(!/^(answer|example(?:-[12])?|check-[1-6])$/.test(review)||!/^#lesson-\d+$/.test(url.hash))return;
  const lesson=document.getElementById(url.hash.slice(1));
  const fromSearch=review!=='answer';
- const reference=fromSearch
+ const example=review.startsWith('example');
+ const reference=example?lesson?.querySelector('.lesson-more [data-study-example]'):fromSearch
   ?lesson?.querySelectorAll('.knowledge-check .ls-acs-quiz .ls-check > summary')[Number(review.slice(-1))-1]
   :lesson?.querySelector('.knowledge-check .check-answer');
  if(!reference)return;
@@ -311,16 +315,18 @@ function openReviewPoint(){
  history.replaceState(history.state,'',url);
  lesson.open=true;
  sync();
- exercise.open=true;
+ if(exercise)exercise.open=true;
  reference.closest('details').open=true;
  const state=wideState.get(body);
- if(state?.exercise===exercise){
+ if(exercise&&state?.exercise===exercise){
   state.selected='exercise';
   showAside(body,'exercise');
  }
- const question=exercise.querySelector('.check-question');
- const target=fromSearch?reference:question||reference;
- if(!fromSearch)target.tabIndex=-1;
+ const question=exercise?.querySelector('.check-question');
+ const paragraph=example&&review!=='example'
+  ?lesson.querySelector('[data-example-part="'+review.slice(-1)+'"]'):null;
+ const target=paragraph?.matches('p')?paragraph:fromSearch?reference:question||reference;
+ if(example||!fromSearch)target.tabIndex=-1;
  target.focus({preventScroll:true});
  const controller=new AbortController();
  // Consent can be dismissed while the lesson images are still loading.
@@ -334,8 +340,12 @@ function openReviewPoint(){
  }
  const align=()=>{
   if(controller.signal.aborted||!lesson.open||!target.isConnected)return;
-  const rect=reference.getBoundingClientRect();
-  if(rect.top<85||rect.bottom>innerHeight-100)reference.scrollIntoView({block:'center',behavior:'instant'});
+  const anchor=example?target:reference;
+  const rect=anchor.getBoundingClientRect();
+  if(rect.top<85||rect.bottom>innerHeight-100){
+   if(example&&rect.height>innerHeight-200)scrollBy({top:rect.top-100,behavior:'instant'});
+   else anchor.scrollIntoView({block:'center',behavior:'instant'});
+  }
  };
  align();
  // Layout changes while the reading grid and original images load.

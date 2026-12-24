@@ -139,3 +139,58 @@
 - 08/3 (2), 08/7 (4, 6) και 08/9 (6) · Εμπιστευτικότητα, έλεγχος πρόσβασης και ελαχιστοποίηση στοιχείων. [ΓΚΠΔ, άρθρα 5 και 32](https://eur-lex.europa.eu/legal-content/EL/TXT/?uri=CELEX:32016R0679) και [παράδειγμα πολιτικής του NHS](https://northeastnorthcumbria.nhs.uk/media/lkqffuog/icbp008-confidentiality-and-data-protection-policy-3.pdf#page=27).
 - 08/6 (4) · Η θέση έχει δική της χρονική σήμανση. [W3C Geolocation](https://www.w3.org/TR/geolocation/#timestamp-attribute).
 - 08/11 (3) · Η διορθωμένη εγγραφή παραμένει ανιχνεύσιμη. [NHS England, Amending records](https://transform.england.nhs.uk/information-governance/guidance/amending-patient-and-service-user-records/).
+
+## Διακομιδή μεταξύ μονάδων · επιμέρους εμβάθυνση
+
+[ΠΟΥ, Interfacility Acute Transfer Checklist](https://cdn.who.int/media/docs/default-source/integrated-health-services-%28ihs%29/csy/prehospital/interfacility-transfer-checklist.pdf). Η αντιπαραβολή αφορά τα τρία νέα κείμενα, όχι το σύνολο του μαθήματος ή τοπικό πρωτόκολλο.
+
+- 19/5 · Στερέωση γραμμών και μετάβαση στη φορητή παρακολούθηση πριν από τη μετακίνηση.
+- 19/6 · Επάρκεια οξυγόνου για καθυστερήσεις και τροφοδοσία κατά τη διαδρομή, ενότητες 4–5.
+- 19/12 · Δομή SBAR και μετάβαση στον εξοπλισμό της ομάδας υποδοχής, ενότητα 6.
+
+## Τραύμα · Έλεγχος των νέων επεξηγήσεων
+
+- 14/2 · Άμεση πίεση και ένδειξη αιμοστατικού ιμάντα σε σοβαρό τραύμα άκρου κατά [NICE NG39, 1.5.1–2](https://www.nice.org.uk/guidance/ng39/resources/major-trauma-assessment-and-initial-management-pdf-1837400761285#page=8).
+- 18/2 · Σύγκριση ευρημάτων στον εκπαιδευτικό σταθμό με βάση τη διάκριση βελτίωσης και επιδείνωσης στην [προνοσοκομειακή καταγραφή NICE NG39, 1.8.1–2](https://www.nice.org.uk/guidance/ng39/resources/major-trauma-assessment-and-initial-management-pdf-1837400761285#page=15). Το πρόπλασμα είναι διδακτικό παράδειγμα.
+- 18/10 · Αιμάτωση, αλλαγές ανταπόκρισης και δέρματος στην [εσωτερική αιμορραγία, American Red Cross](https://production.redcross.org/take-a-class/resources/learn-first-aid/bleeding-life-threatening-internal). Το παράδειγμα δεν προσδιορίζει την ανατομική προέλευση της αιμορραγίας.
+
+## Διακομιδή · Προετοιμασία και συνέχεια παρακολούθησης
+
+Σύνδεση των νέων επεξηγήσεων με τη [λίστα διακομιδής του ΠΟΥ](https://cdn.who.int/media/docs/default-source/integrated-health-services-%28ihs%29/csy/prehospital/interfacility-transfer-checklist.pdf). Τα περιστατικά είναι εκπαιδευτικά παραδείγματα και οι προτάσεις για την καταγραφή εξηγούν τη χρονική σειρά χωρίς να καθορίζουν υποχρεωτικά πεδία δελτίου.
+
+- 19/1 · Επικοινωνία με μονάδα υποδοχής και επιβεβαίωση αποδοχής.
+- 19/2 και 19/8 · Συνεχής παρακολούθηση και αναγνώριση μεταβολών, ενότητα 5. Διάκριση παρατήρησης από εικασία για την αιτία.
+- 19/7 · Στερέωση εξοπλισμού και πρόσβαση σε υλικά έκτακτης ανάγκης, ενότητες 4–5.
+- 19/11 · Κατάλληλη ομάδα νεογνού και πρόβλεψη έκθεσης σε κρύο κατά την προετοιμασία.
+- 19/13 · Ενημέρωση μονάδας υποδοχής, τεκμηρίωση και παράδοση, ενότητες 5–6.
+
+## Προσομοίωση · Επικοινωνία και παρατήρηση
+
+Οι διάλογοι και οι ώρες είναι παραδείγματα εργαστηρίου. Ο έλεγχος αφορά τις νέες επεξηγήσεις.
+
+- 16/13 και 17/3 · [Επανάληψη και επιβεβαίωση](https://www.ahrq.gov/teamstepps-program/curriculum/communication/tools/checkback.html) και [ανασκόπηση ομάδας](https://www.ahrq.gov/teamstepps-program/curriculum/team/tools/debrief.html), AHRQ TeamSTEPPS.
+- 17/5 · Διαχωρισμός πεδίων ιστορικού με βάση το [Basic Emergency Care του ΠΟΥ και της ΔΕΕΣ](https://hlh.who.int/docs/librariesprovider4/clinical-care/who-icrc-basic-emergency-care.pdf#page=23).
+- 17/6 · Χρονική πορεία του πόνου, [Open RN, Comfort, πίνακας 11.3a](https://www.ncbi.nlm.nih.gov/books/NBK610831/).
+- 17/7 · Συνθήκες καθιστής μέτρησης σε εθελοντή, [CDC](https://www.cdc.gov/high-blood-pressure/measure/).
+- 17/12 · Διάκριση τελευταίας γνωστής συνήθους κατάστασης και ανακάλυψης συμπτωμάτων, [American Heart Association](https://www.heart.org/-/media/Files/Professional/Quality-Improvement/Get-With-the-Guidelines/Get-With-The-Guidelines-Stroke/Onboarding-Series-2025/Hospitalization_Tab_Get_With_The_Guidelines_Stroke_updates_1_25.pdf#page=3).
+
+## Τμήμα Επειγόντων Περιστατικών · Τέσσερα παραδείγματα
+
+- 20/1 · Εκκρεμότητες και σύνοψη από τον παραλήπτη, [AHRQ TeamSTEPPS, I-PASS](https://www.ahrq.gov/sites/default/files/wysiwyg/teamstepps-program/teamstepps-pocket-guide.pdf#page=12).
+- 20/5 · Προτεραιότητα ανάλογα με το επείγον, [ΠΟΥ, Interagency Integrated Triage Tool](https://www.who.int/tools/triage). Το παράδειγμα δεν ορίζει τοπικές κατηγορίες διαλογής.
+- 20/9 · Επαφή με το περιβάλλον ασθενούς και υγιεινή χεριών μετά την αφαίρεση γαντιών, [CDC](https://www.cdc.gov/clean-hands/hcp/clinical-safety/).
+- 20/10 · Εξήγηση της οδηγίας με τα λόγια του ασθενούς, [AHRQ, Teach-Back](https://www.ahrq.gov/sites/default/files/wysiwyg/professionals/quality-patient-safety/patient-family-engagement/pfeprimarycare/PatientsGuideToTeachBack.pdf#page=1).
+
+## Επεξηγήσεις τραύματος και προσομοίωσης · 13 κεφάλαια
+
+Τα παρακάτω αφορούν τις νέες παραγράφους. Οι διάλογοι είναι υποθετικοί. Οι βρετανικές παραπομπές χρησιμοποιούνται για το κλινικό περιεχόμενο με τον αριθμό 112 της ελληνικής έκδοσης.
+
+- 14/5, 18/5 · Έλεγχος αιμορραγίας και μεταβολή ευρημάτων, [NICE NG39, 1.5 και 1.8](https://www.nice.org.uk/guidance/ng39/resources/major-trauma-assessment-and-initial-management-pdf-1837400761285#page=8).
+- 14/10 · Κινητικά και αισθητικά ευρήματα, [NICE NG41](https://www.nice.org.uk/guidance/ng41/chapter/Recommendations).
+- 14/12, 18/11 · Έκθεση σε καπνό, βάθος και κρίσιμες ανατομικές θέσεις, [American Burn Association](https://www.ameriburn.org/burn-care-team/resources/guidelines-for-burn-patient-referral).
+- 15/8 · Εκτίμηση έκθεσης από τη διοίκηση, [OSHA](https://www.osha.gov/emergency-preparedness/cbrn-matrix). Δεν υιοθετείται συγκεκριμένη χρωματική σήμανση.
+- 16/7, 17/9 · Αγωνιώδης αναπνοή και έναρξη ΚΑΡΠΑ, [RCUK BLS 2025](https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-basic-life-support-guidelines).
+- 17/8, 17/9 · Αποτελεσματικότητα βήχα και ανοικτή ακρόαση, [RCUK First Aid 2025](https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/first-aid-guidelines).
+- 17/10 · Στεγανότητα και αερισμός με δύο εκπαιδευμένους διασώστες, [RCUK ALS 2025](https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines).
+- 17/11 · Περιγραφές θωρακικής δυσφορίας, [American Heart Association](https://www.heart.org/en/health-topics/heart-attack/warning-signs-of-a-heart-attack).
+- 17/13, 18/1 · Διδακτικά παραδείγματα διάκρισης πηγής και άμεσης παρατήρησης κατά τη λήψη ιστορικού και την αρχική εκτίμηση, [WHO/ICRC Basic Emergency Care](https://hlh.who.int/docs/librariesprovider4/clinical-care/who-icrc-basic-emergency-care.pdf#page=23).

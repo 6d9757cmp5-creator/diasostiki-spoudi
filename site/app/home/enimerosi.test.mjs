@@ -189,24 +189,31 @@ test('main-menu hash, back navigation and close button toggle the news panel', a
   const location = { hash: '', pathname: '/index.html', search: '?x=1' };
   let readerOpen = false;
   let backCalls = 0;
-  const document = { body: { classList: { toggle() {} } }, querySelector(selector) { return selector === 'dialog.enimerosi-reader[open]' && readerOpen ? {} : null; }, addEventListener(type, fn) { handlers[type] = fn; } };
-  const window = { addEventListener(type, fn) { handlers[type] = fn; } };
+  const document = { querySelectorAll: () => [], body: { classList: { toggle() {} } }, querySelector(selector) { return selector === 'dialog.enimerosi-reader[open]' && readerOpen ? {} : null; }, addEventListener(type, fn) { handlers[type] = fn; } };
+  const window = { MutationObserver: class { observe() {} disconnect() {} }, addEventListener(type, fn) { handlers[type] = fn; } };
   const history = { state: null, replaceState(_state, _title, url) {
     assert.equal(url, '/index.html?x=1');
     location.hash = '';
   }, back() { backCalls++; location.hash = ''; handlers.hashchange(); } };
+  const sibling = { inert: false, matches: () => false };
+  const existing = { inert: true };
+  root.parentElement = document.body;
+  document.body.children = [root, sibling, existing];
   bindFeedRoute(root, { document, window, location, history });
   assert.equal(root.dataset.open, undefined);
   location.hash = '#enimerosi';
   handlers.hashchange();
   assert.equal(root.dataset.open, 'true');
   assert.equal(close.hidden, false);
+  assert.equal(sibling.inert, true);
   readerOpen = true;
   handlers.keydown({ key: 'Escape' });
   assert.equal(root.dataset.open, 'true', 'Escape leaves the feed open while its summary panel is open');
   readerOpen = false;
   handlers.keydown({ key: 'Escape' });
   assert.equal(root.dataset.open, undefined);
+  assert.equal(sibling.inert, false);
+  assert.equal(existing.inert, true);
   assert.equal(backCalls, 1);
   location.hash = '#enimerosi';
   handlers.hashchange();
@@ -228,8 +235,8 @@ test('a direct #enimerosi link closes to Home without leaving the page', async (
   const root = { dataset: {}, querySelector: (selector) => selector.endsWith('close]') ? close : null };
   const location = { hash: '#enimerosi', pathname: '/index.html', search: '' };
   const history = { state: null, back() { throw Error('A direct link has no Home history entry'); }, replaceState(_state, _title, url) { assert.equal(url, '/index.html'); location.hash = ''; } };
-  const document = { body: { classList: { toggle() {} } }, querySelector() { return null; }, addEventListener() {} };
-  const window = { addEventListener() {} };
+  const document = { querySelectorAll: () => [], body: { classList: { toggle() {} } }, querySelector() { return null; }, addEventListener() {} };
+  const window = { MutationObserver: class { observe() {} disconnect() {} }, addEventListener() {} };
   bindFeedRoute(root, { document, window, location, history });
   assert.equal(root.dataset.open, 'true');
   handlers.close();
@@ -281,4 +288,32 @@ test('R4-47: a new ID is unread even on the same day. Reordering is harmless', a
   assert.equal(hasUnread(['b', 'c'], stored), true);
   assert.equal(hasUnread(['a'], 'corrupt'), true);
   assert.equal(hasUnread(['a'], '{}'), true);
+});
+
+test('R4-47: cards beyond the first page and outside a topic remain unread', async () => {
+  const { remainingNews } = await import('../ui/news-dot.mjs');
+  const ids = Array.from({length: 115}, (_, i) => String(i));
+  const before = JSON.stringify(['0','1','105','removed']);
+  const remaining = remainingNews(ids, before, ids.slice(0,10));
+  assert.equal(remaining.length,104);
+  assert.equal(remaining[0],'10');
+  assert.equal(remaining.includes('105'),false);
+  assert.deepEqual(remainingNews(ids, before, ids),[]);
+  assert.deepEqual(remainingNews(['a','b'], 'invalid', ['b']),['a']);
+});
+
+test('priority view keeps active SOS, nearest deadlines and then newest, without changing the source', async () => {
+  const {priorityPosts} = await import('./enimerosi-core.mjs');
+  const items = [
+    post({id:'recent',publishedAt:'2026-12-14T09:00:00+02:00'}),
+    post({id:'later',deadline:'2026-12-27',publishedAt:'2026-12-01'}),
+    post({id:'old-sos',pinReason:'sos',publishedAt:'2026-12-07'}),
+    post({id:'today',deadline:'2026-12-14',publishedAt:'2026-12-03'}),
+    post({id:'urgent',pinReason:'sos',publishedAt:'2026-12-13'}),
+    post({id:'past',deadline:'2026-12-13',publishedAt:'2026-12-10'}),
+  ];
+  const order = items.map(p=>p.id);
+  assert.deepEqual(priorityPosts(items,NOW).map(p=>p.id),['urgent','today','later','recent','past','old-sos']);
+  assert.deepEqual(items.map(p=>p.id),order);
+  assert.equal(priorityPosts(items,new Date('2026-12-15T00:01:00+02:00'))[1].id,'later');
 });

@@ -200,6 +200,19 @@ export function deadlineLabel(post, now = new Date()) {
   return left === 0 ? 'Λήγει σήμερα' : left === 1 ? 'Λήγει αύριο' : `Λήγει σε ${left} ημέρες`;
 }
 
+// Public feed only. Editorial pins and notification routing remain independent.
+export function priorityPosts(posts, now = new Date()) {
+  const newest = rankPosts(posts, {}, now, { prioritizePins: false });
+  const urgent = [], deadlines = [], rest = [];
+  for (const post of newest) {
+    if (post.pinReason === 'sos' && isPinned(post, now)) urgent.push(post);
+    else if (deadlineLabel(post, now) && (!post.expiresAt || parseDate(post.expiresAt) >= now)) deadlines.push(post);
+    else rest.push(post);
+  }
+  deadlines.sort((a,b) => parseDate(a.deadline) - parseDate(b.deadline));
+  return [...urgent, ...deadlines, ...rest];
+}
+
 export function relativeTime(value, now = new Date()) {
   const date = parseDate(value);
   if (!date) return '';

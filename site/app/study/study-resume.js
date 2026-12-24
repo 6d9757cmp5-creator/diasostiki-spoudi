@@ -36,8 +36,8 @@ function destination(item){
    compact:'ΕΟΠΠΕΠ '+(id[4]==='A'?'Α':'Β')+' · Ερ. '+Number(id.slice(6))};
  }
  if(item.kind==='eoppep'&&item.mode==='exam'&&['A','B','all'].includes(item.group)){
-  // Existing exam run is not persisted. Resume its setup, not a made-up exam state.
-  return {href:'theory.html?section=practice&mode=exam&group='+encodeURIComponent(item.group),
+  // Resume a valid saved run, otherwise open its setup.
+  return {href:'theory.html?section=practice&mode=exam&resume=1&group='+encodeURIComponent(item.group),
    label:item.group==='all'?'ΕΟΠΠΕΠ · Εξάσκηση':'ΕΟΠΠΕΠ · Εξάσκηση Ομάδας '+item.group,
    compact:item.group==='all'?'ΕΟΠΠΕΠ · Εξάσκηση':'Εξάσκηση · Ομάδα '+(item.group==='A'?'Α':'Β')};
  }
@@ -124,14 +124,16 @@ function eoppep(){
  function watch(id,mode){
   const el=document.getElementById(id);if(!el)return;
   function record(){
-   const match=el.textContent.match(/Ομάδα\s+([AB])\s*·\s*(?:Ερώτηση|Θέμα)\s+(\d+)/u);
+   const match=el.textContent.match(/Ομάδα\s+([ABΑΒ])\s*·\s*(?:Ερώτηση|Θέμα)\s+(\d+)/u);
    if(!match)return;
-   const group=match[1],n=Number(match[2]);
+   // The visible group is Greek Α/Β, while stored question IDs use ASCII A/B.
+   const group=({Α:'A',Β:'B'})[match[1]]||match[1],n=Number(match[2]);
    if(mode==='reader'){
     if(document.getElementById('catalogReaderContent')?.hidden||n<1||n>(group==='A'?105:209))return;
     save({kind:'eoppep',mode:'reader',question:'EOP-'+group+'-'+String(n).padStart(3,'0'),at:Date.now()});
    }else if(!document.getElementById('study')?.classList.contains('hidden')){
-    save({kind:'eoppep',mode:'exam',group:group,at:Date.now()});
+    const filter=document.getElementById('group')?.value;
+    save({kind:'eoppep',mode:'exam',group:['A','B','all'].includes(filter)?filter:group,at:Date.now()});
    }
   }
   new MutationObserver(record).observe(el,{childList:true,characterData:true,subtree:true});
@@ -139,6 +141,17 @@ function eoppep(){
  }
  watch('catalogReaderNumber','reader');
  watch('qmeta','exam');
+ // Supplementary exercises render in their own panel without a qmeta label.
+ const study=document.getElementById('study');
+ if(study?.dataset){
+  const recordExtra=()=>{
+   if(study.dataset.supplementary!=='true'||study.classList.contains('hidden'))return;
+   const group=document.getElementById('group')?.value;
+   if(['A','B','all'].includes(group))save({kind:'eoppep',mode:'exam',group,at:Date.now()});
+  };
+  new MutationObserver(recordExtra).observe(study,{attributes:true,attributeFilter:['data-supplementary']});
+  recordExtra();
+ }
 }
 function init(){
  if(document.getElementById('studyResume')){

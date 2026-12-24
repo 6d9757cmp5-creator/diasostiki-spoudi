@@ -16,6 +16,46 @@ function read(storage) {
 const areas = ['sessionStorage', 'localStorage'];
 const blocks = '.reader-paragraph,.ls-acs-core,.ls-acs-case,.ls-concept,.lesson-sos,.lesson-more,.reader-actions';
 
+// An expanded explanation can be several screens taller after a rotation.
+// Keep the original block as fallback for old records and changed lessons.
+const passages = 'h3,p,li';
+function rememberPassage(place, more) {
+  const nodes = [...more.querySelectorAll(passages)];
+  let nearest = Infinity;
+  for (const [index, node] of nodes.entries()) {
+    const rect = node.getBoundingClientRect();
+    if (!rect.height || rect.bottom <= 80 || rect.top >= innerHeight - 60) continue;
+    const distance = Math.abs(rect.top - 100);
+    if (distance >= nearest) continue;
+    nearest = distance;
+    place.passage = index;
+    place.passageTop = Math.round(rect.top);
+    place.passageCount = nodes.length;
+  }
+}
+
+function passageOffset(saved, more) {
+  if (!more?.open || !Number.isInteger(saved.passage) || saved.passage < 0 ||
+      !Number.isFinite(saved.passageTop)) return null;
+  let nodes = more.querySelectorAll(passages);
+  // A chapter may have gained a single worked example since the last visit.
+  // Map the previous index only when that exact insertion explains the change.
+  if (nodes.length === saved.passageCount + 3) {
+    const start = [...nodes].findIndex(node => node.matches?.('h3[data-study-example]'));
+    if (start >= 0 && nodes[start + 1]?.matches?.('p[data-example-part="1"]') &&
+        nodes[start + 2]?.matches?.('p[data-example-part="2"]')) {
+      nodes = [...nodes];
+      nodes.splice(start, 3);
+    }
+  }
+  const node = nodes[saved.passage];
+  if (nodes.length !== saved.passageCount || !node?.offsetHeight) return null;
+  const rect = node.getBoundingClientRect();
+  const top = saved.passageTop;
+  const visible = top < innerHeight - 60 && top + rect.height > 80;
+  return scrollY + rect.top - (visible ? top : 100);
+}
+
 let restoring = false;
 function remember() {
   if (restoring) return;
@@ -23,8 +63,10 @@ function remember() {
   const open = target?.matches('details.reader-fold[open]') ? target : document.querySelector('details[id^="lesson-"][open]');
   const place = { y: Math.round(scrollY), lesson: open?.id || '', at: Date.now() };
   if (open) {
-    place.mode = open.querySelector('.ls-layout')?.value;
-    place.more = !!open.querySelector('.lesson-more[open]');
+    place.mode = open.querySelector('.ls-layout')?.value ?? open.dataset.readingLayout;
+    const more = open.querySelector('.lesson-more[open]');
+    place.more = !!more;
+    if (more) rememberPassage(place, more);
     const nodes = [...open.querySelectorAll(blocks)];
     const index = nodes.findIndex(node => {
       const box = node.getBoundingClientRect();
@@ -62,6 +104,8 @@ function restore(saved, returningToParagraph) {
     if (lesson?.tagName === 'DETAILS' && lesson.matches('.reader-fold')) {
       lesson.open = true;
       const menu = lesson.querySelector('.ls-layout');
+      // The menu is absent below 1200px and may mount after restoration.
+      if (['inline','wide','text'].includes(saved.mode)) lesson.dataset.readingLayout = saved.mode;
       if (menu && menu.value !== saved.mode && ['inline','wide','text'].includes(saved.mode)) {
         menu.value = saved.mode;
         menu.dispatchEvent(new Event('change'));
@@ -70,6 +114,7 @@ function restore(saved, returningToParagraph) {
       if (more && saved.more === true) more.open = true;
       const anchor = Number.isInteger(saved.index) && lesson.querySelectorAll(blocks)[saved.index];
       if (anchor && anchor.offsetHeight && Number.isFinite(saved.top)) y = scrollY + anchor.getBoundingClientRect().top - saved.top;
+      if (saved.more === true) y = passageOffset(saved, more) ?? y;
     }
     // A tool return restores the reading passage. Its link may be several screens below it.
     if (!returningToParagraph) scrollTo({ top: y, behavior: 'instant' });

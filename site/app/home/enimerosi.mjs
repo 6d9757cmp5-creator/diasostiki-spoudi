@@ -1,4 +1,4 @@
-import { TOPIC_GROUPS, deadlineLabel, filterPosts, forHome, iconForPost, rankPosts, relativeTime, validateFeed } from './enimerosi-core.mjs?v=7';
+import { TOPIC_GROUPS, priorityPosts, isPinned, deadlineLabel, filterPosts, forHome, iconForPost, rankPosts, relativeTime, validateFeed } from './enimerosi-core.mjs?v=8';
 
 /* News cards keep original source links, available visuals, and anonymous reactions. */
 const ICONS = {
@@ -114,7 +114,7 @@ export function createNewsFigure(post, doc = globalThis.document) {
 
 const chapterLinks = new Map();
 
-function card(post, { liked }) {
+function card(post, { liked, priority }) {
   const article = document.createElement('article');
   article.className = 'enimerosi-card';
   article.dataset.post = post.id;
@@ -212,7 +212,8 @@ function card(post, { liked }) {
   time.className = 'enimerosi-time';
   time.dateTime = post.publishedAt;
   const due = deadlineLabel(post);
-  time.textContent = relativeTime(post.publishedAt) + (due ? ' · ' + due : '');
+  const sos = priority && post.pinReason === 'sos' && isPinned(post);
+  time.textContent = (sos ? 'SOS · ' : '') + relativeTime(post.publishedAt) + (due ? ' · ' + due : '');
   const info = document.createElement('button');
   info.type = 'button';
   info.className = 'enimerosi-info';
@@ -241,12 +242,42 @@ export function bindFeedRoute(root, { document = globalThis.document, window = g
   const openButton = root.querySelector('[data-enimerosi-open]');
   const closeButton = root.querySelector('[data-enimerosi-close]');
   let directOpen = location.hash === '#enimerosi';
+  // The full-screen feed covers the home page. Keep its background out
+  // of keyboard navigation, including controls mounted after the initial load.
+  let returnTo;
+  const background = new Set();
+  const isolate = () => {
+    for (let el = root; el?.parentElement && el !== document.body; el = el.parentElement) {
+      for (const other of el.parentElement.children) {
+        if (other === el || other.inert || other.matches('dialog,script,style,link')) continue;
+        other.inert = true;
+        background.add(other);
+      }
+    }
+  };
+  const observer = new window.MutationObserver(isolate);
   const setOpen = (open) => {
     if (Boolean(root.dataset.open) === open) return;
     if (closeButton) closeButton.hidden = !open;
-    if (open) root.dataset.open = 'true'; else delete root.dataset.open;
     document.body.classList.toggle('enimerosi-lock', open);
-    if (open) closeButton?.focus(); else document.querySelector('#b-side a[href$="#enimerosi"]')?.focus();
+    if (open) {
+      returnTo = document.activeElement;
+      root.dataset.open = 'true';
+      closeButton?.focus();
+      isolate();
+      for (let el = root.parentElement; el; el = el.parentElement) {
+        observer.observe(el, { childList: true });
+        if (el === document.body) break;
+      }
+    } else {
+      observer.disconnect();
+      for (const el of background) el.inert = false;
+      background.clear();
+      delete root.dataset.open;
+      const candidates = [returnTo, ...document.querySelectorAll('a[href$="#enimerosi"], [data-peek-all], .b-continue-sec a')];
+      candidates.find(el => el && el !== document.body && !root.contains(el) &&
+        el.getClientRects().length && !el.closest('[inert]'))?.focus();
+    }
   };
   const syncRoute = () => setOpen(location.hash === '#enimerosi');
   const openFeed = () => {
@@ -314,11 +345,45 @@ export async function bootEnimerosi() {
     chip.setAttribute('aria-pressed', String(id === group));
     chips.append(chip);
   }
+  // Keep the selected list stable as its cards become visible.
+  let unreadSnapshot = new Set();
+  const unread = document.createElement('button');
+  unread.type = 'button'; unread.dataset.group = 'unread'; unread.hidden = true;
+  unread.setAttribute('aria-pressed', 'false');
+  chips.firstElementChild.after(unread);
+  const markAll = document.createElement('button');
+  markAll.type = 'button'; markAll.dataset.readAll = '1'; markAll.hidden = true;
+  markAll.textContent = 'Όλα διαβασμένα';
+  markAll.setAttribute('aria-label', 'Σήμανση όλων των αναρτήσεων ως διαβασμένων');
+  const priority = document.createElement('button');
+  priority.type = 'button'; priority.dataset.priority = '1';
+  priority.setAttribute('aria-pressed', 'false');
+  priority.textContent = 'Πρώτα SOS και προθεσμίες';
+  unread.after(priority, markAll);
+  priority.addEventListener('click', () => {
+    priority.setAttribute('aria-pressed', String(priority.getAttribute('aria-pressed') !== 'true'));
+    shown = 10;
+    list.scrollTop = 0;
+    render();
+  });
+  root.addEventListener('ekab:unread-change', () => {
+    const count = root.unreadIds.length;
+    unread.textContent = count ? 'Αδιάβαστα (' + count + ')' : 'Αδιάβαστα';
+    unread.hidden = !count && group !== 'unread';
+    markAll.hidden = !count;
+  });
+  markAll.addEventListener('click', () => {
+    root.dispatchEvent(new Event('ekab:read-all'));
+    chips.firstElementChild.click();
+    chips.firstElementChild.focus();
+  });
   chips.addEventListener('click', (event) => {
     const chip = event.target.closest('[data-group]');
     if (!chip) return;
     group = chip.dataset.group; shown = 10;
-    for (const item of chips.children) item.setAttribute('aria-pressed', String(item === chip));
+    list.scrollTop = 0;
+    if (group === 'unread') unreadSnapshot = new Set(root.unreadIds);
+    for (const item of chips.querySelectorAll('[data-group]')) item.setAttribute('aria-pressed', String(item === chip));
     render();
   });
   list.before(chips);
@@ -326,18 +391,21 @@ export async function bootEnimerosi() {
     const focusedId = document.activeElement?.closest?.('[data-post]')?.dataset.post;
     const scrollTop = list.scrollTop;
     const ranked = rankPosts(posts, {}, new Date(), { prioritizePins: false });
-    const visible = filterPosts(ranked, { group });
+    const prioritized = priority.getAttribute('aria-pressed') === 'true';
+    const ordered = prioritized ? priorityPosts(ranked) : ranked;
+    const visible = group === 'unread' ? ordered.filter(post => unreadSnapshot.has(post.id)) : filterPosts(ordered, { group });
     if (!visible.length) {
       const empty = document.createElement('p');
       empty.className = 'enimerosi-state';
-      empty.textContent = ranked.length ? 'Δεν υπάρχουν νέα σε αυτή την ομάδα.' : 'Η Ενημέρωση δεν έχει ακόμη αναρτήσεις.';
+      empty.textContent = group === 'unread' ? 'Δεν υπάρχουν αδιάβαστες αναρτήσεις.' : ranked.length ? 'Δεν υπάρχουν νέα σε αυτή την ομάδα.' : 'Η Ενημέρωση δεν έχει ακόμη αναρτήσεις.';
       list.replaceChildren(empty);
+      root.dispatchEvent(new Event('ekab:feed-ready'));
       return;
     }
     // A chapter link should reach its article even beyond the first ten.
-    const target = requested && chapterLinks.has(requested) ? visible.findIndex(p => p.id === requested) : -1;
+    const target = !prioritized && requested && chapterLinks.has(requested) ? visible.findIndex(p => p.id === requested) : -1;
     if (target > 0) visible.unshift(...visible.splice(target, 1));
-    const cards = visible.slice(0, shown).map((post) => card(post, { liked: liked.has(post.id) }));
+    const cards = visible.slice(0, shown).map((post) => card(post, { liked: liked.has(post.id), priority: prioritized }));
     if (visible.length > shown) {
       const more = document.createElement('button');
       more.type = 'button'; more.className = 'enimerosi-more'; more.dataset.more = '1';
@@ -347,6 +415,7 @@ export async function bootEnimerosi() {
     list.replaceChildren(...cards);
     paintPeek(ranked);
     list.scrollTop = scrollTop;
+    root.dispatchEvent(new Event('ekab:feed-ready'));
     if (focusedId) list.querySelector(`[data-post="${CSS.escape(focusedId)}"] [data-like]`)?.focus({ preventScroll: true });
   };
 
@@ -401,9 +470,8 @@ export async function bootEnimerosi() {
       const linked = await (await fetch('content/enimerosi/chapter-links.json', { headers: { accept: 'application/json' } })).json();
       for (const item of linked.links || []) chapterLinks.set(item.post, item);
     } catch { /* optional */ }
-    render();
     root.newsIds = posts.map(post => post.id);
-    root.dispatchEvent(new Event('ekab:feed-ready'));
+    render();
     if (requested && chapterLinks.has(requested) && location.hash === '#enimerosi') {
       list.querySelector(`[data-post="${CSS.escape(requested)}"] .enimerosi-summary`)?.click();
     }

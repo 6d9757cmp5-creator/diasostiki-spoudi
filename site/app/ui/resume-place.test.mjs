@@ -49,3 +49,17 @@ test('expanded reading follows the visible paragraph across widths without stori
  nodes.pop();
  assert.equal(api.passageOffset(saved,more),null);
 });
+
+test('an inserted example preserves the older passage index only for the known three elements',()=>{
+ const api=runInNewContext(source+'\n({passageOffset})',{location:{pathname:page},scrollY:80,innerHeight:844});
+ const node=(selector,top)=>({matches:s=>s===selector,offsetHeight:160,getBoundingClientRect:()=>({top,height:160})});
+ const nodes=[node('p',120),node('h3[data-study-example]',200),node('p[data-example-part="1"]',300),node('p[data-example-part="2"]',400),node('p',600)];
+ const more={open:true,querySelectorAll:()=>nodes};
+ const saved={passage:1,passageTop:100,passageCount:2};
+ assert.equal(api.passageOffset(saved,more),580);
+ assert.equal(api.passageOffset({...saved,passage:0},more),100);
+ assert.equal(api.passageOffset({...saved,passageCount:5},more),180);
+ assert.equal(api.passageOffset({...saved,passageCount:3},more),null);
+ nodes[2]=node('p',300);
+ assert.equal(api.passageOffset(saved,more),null);
+});

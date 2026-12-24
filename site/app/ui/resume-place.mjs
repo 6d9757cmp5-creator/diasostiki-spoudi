@@ -37,7 +37,17 @@ function rememberPassage(place, more) {
 function passageOffset(saved, more) {
   if (!more?.open || !Number.isInteger(saved.passage) || saved.passage < 0 ||
       !Number.isFinite(saved.passageTop)) return null;
-  const nodes = more.querySelectorAll(passages);
+  let nodes = more.querySelectorAll(passages);
+  // A chapter may have gained a single worked example since the last visit.
+  // Map the previous index only when that exact insertion explains the change.
+  if (nodes.length === saved.passageCount + 3) {
+    const start = [...nodes].findIndex(node => node.matches?.('h3[data-study-example]'));
+    if (start >= 0 && nodes[start + 1]?.matches?.('p[data-example-part="1"]') &&
+        nodes[start + 2]?.matches?.('p[data-example-part="2"]')) {
+      nodes = [...nodes];
+      nodes.splice(start, 3);
+    }
+  }
   const node = nodes[saved.passage];
   if (nodes.length !== saved.passageCount || !node?.offsetHeight) return null;
   const rect = node.getBoundingClientRect();

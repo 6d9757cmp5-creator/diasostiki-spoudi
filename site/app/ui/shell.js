@@ -230,7 +230,7 @@ export function shell(current,opts={}){
  if(!opts.legacy)features();
  // Some standalone practice pages use theme-apply without the shared updates loader.
  if(/\/mentor-(ecg|vitals|airway|equipment|auscultation|handover)\.html$/.test(location.pathname)&&!window.EkabActivityTimer){
-  import('./app/progress/activity-time.js?v=20261223-8').catch(()=>{});
+  import('./app/progress/activity-time.js?v=20261224-1').catch(()=>{});
  }
 
  // Phone drawer
@@ -355,7 +355,7 @@ function features(){
  add('app/study/study-scheduler.js');              // dated retrieval practice used by reminders and the plan
  add('app/study/study-resume.js?v=27.1.552');      // "continue where you left off" history
  add('services/recall/popup.mjs',true);  // review reminders from chapters already read
- add('updates.js?v=20261223-1');           // offline updates; loads the account and device sync
+ add('updates.js?v=20261224-1');           // offline updates; loads the account and device sync
 }
 
 /* SAEK lesson pages: one chapter at a time with its own video (EKAB_LESSON_VIDEOS) above the text.

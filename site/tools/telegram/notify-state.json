@@ -344,7 +344,8 @@
       "topic": "announcements",
       "sentAt": "2026-12-24T16:32:56.048Z",
       "messageId": 244,
-      "slotKey": "2026-12-24 18:30"
+      "slotKey": "2026-12-24 18:30",
+      "channelMessageId": 38
     }
   ],
   "reservations": [],

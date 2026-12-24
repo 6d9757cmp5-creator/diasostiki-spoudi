@@ -173,3 +173,10 @@
 - 17/6 · Χρονική πορεία του πόνου, [Open RN, Comfort, πίνακας 11.3a](https://www.ncbi.nlm.nih.gov/books/NBK610831/).
 - 17/7 · Συνθήκες καθιστής μέτρησης σε εθελοντή, [CDC](https://www.cdc.gov/high-blood-pressure/measure/).
 - 17/12 · Διάκριση τελευταίας γνωστής συνήθους κατάστασης και ανακάλυψης συμπτωμάτων, [American Heart Association](https://www.heart.org/-/media/Files/Professional/Quality-Improvement/Get-With-the-Guidelines/Get-With-The-Guidelines-Stroke/Onboarding-Series-2025/Hospitalization_Tab_Get_With_The_Guidelines_Stroke_updates_1_25.pdf#page=3).
+
+## Τμήμα Επειγόντων Περιστατικών · Τέσσερα παραδείγματα
+
+- 20/1 · Εκκρεμότητες και σύνοψη από τον παραλήπτη, [AHRQ TeamSTEPPS, I-PASS](https://www.ahrq.gov/sites/default/files/wysiwyg/teamstepps-program/teamstepps-pocket-guide.pdf#page=12).
+- 20/5 · Προτεραιότητα ανάλογα με το επείγον, [ΠΟΥ, Interagency Integrated Triage Tool](https://www.who.int/tools/triage). Το παράδειγμα δεν ορίζει τοπικές κατηγορίες διαλογής.
+- 20/9 · Επαφή με το περιβάλλον ασθενούς και υγιεινή χεριών μετά την αφαίρεση γαντιών, [CDC](https://www.cdc.gov/clean-hands/hcp/clinical-safety/).
+- 20/10 · Εξήγηση της οδηγίας με τα λόγια του ασθενούς, [AHRQ, Teach-Back](https://www.ahrq.gov/sites/default/files/wysiwyg/professionals/quality-patient-safety/patient-family-engagement/pfeprimarycare/PatientsGuideToTeachBack.pdf#page=1).

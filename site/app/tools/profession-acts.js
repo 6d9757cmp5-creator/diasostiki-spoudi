@@ -68,7 +68,7 @@ shortcut.addEventListener('click',e=>{
  const b=e.target.closest('button[data-act]');if(!b)return;
  const term=b.dataset.act;
  search.value=plain(search.value)===plain(term)?'':term;
- showingAll=false;run(search.value);search.focus({preventScroll:true});
+ showingAll=false;run(search.value);b.focus({preventScroll:true});
 });
 showAllButton.addEventListener('click',()=>{
  search.value='';showingAll=!showingAll;archive.open=false;run('');

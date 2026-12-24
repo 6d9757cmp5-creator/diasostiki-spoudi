@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { reviews, changes, reviewStatus } from '../../app/study/chapter-review.mjs';
+import { reviews, changes, latestGuidance, reviewStatus } from '../../app/study/chapter-review.mjs';
 
 function read(path) {
   return JSON.parse(readFileSync(new URL('../../content/' + path, import.meta.url), 'utf8'));
@@ -28,8 +28,7 @@ const now = new Date();
 const rows = chapters.map(chapter => {
   const key = keyOf(chapter);
   const related = links.filter(link => link.course + ':' + link.lesson === key);
-  const official = related.filter(link => link.status === 'guidance' && new Date(link.effectiveAt) <= now);
-  const latest = official.map(link => link.effectiveAt).sort().at(-1);
+  const latest = latestGuidance(related, now);
   const record = reviews[key] || changes[key];
   const status = reviewStatus(record, now, latest);
   const scope = !status ? 'Χωρίς έλεγχο' : !reviews[key] ? 'Μόνο σημείο' :
@@ -37,7 +36,7 @@ const rows = chapters.map(chapter => {
   const action = status?.newer ? 'Νεότερη οδηγία' : status?.due ? 'Επανέλεγχος' :
     !reviews[key] || !status ? 'Έλεγχος κεφαλαίου' : record.bibliographyOnly ? 'Κλινική επιμέλεια' : 'Προγραμματισμένο';
   return { key, title: chapter.chapterTitle, scope, action, checked: status ? record.checkedAt : null,
-    next: status?.next.toISOString().slice(0, 10), urgent: Boolean(status?.due), related };
+    next: status?.next.toISOString().slice(0, 10), urgent: Boolean(status?.due), latestGuidance: latest || null, related };
 });
 const linked = new Set(links.map(link => link.post));
 const unlinked = posts.filter(post => !linked.has(post.id)).map(({ id, title, kind, publishedAt }) =>

@@ -1,4 +1,4 @@
-import { changes, reviews, reviewStatus, newsLabel } from './chapter-review.mjs';
+import { changes, reviews, reviewStatus, newsLabel, latestGuidance } from './chapter-review.mjs?v=2';
 
 const date = new Intl.DateTimeFormat('el-GR', { dateStyle: 'long', timeZone: 'UTC' });
 const base = new URL('../../', import.meta.url);
@@ -24,20 +24,25 @@ function information(body, record, point) {
     label.after(line);
     note.append(link);
   }
-  let latest;
+  const caption = label.textContent;
   function paint(guidance) {
     const status = reviewStatus(record || point, new Date(), guidance);
-    if (latest?.newer && !status?.newer) return status;
-    latest = status;
+    label.textContent = caption;
+    if (status?.newer) {
+      label.textContent += ' · Υπάρχει νεότερη οδηγία';
+    } else if (status?.due) {
+      label.textContent += ' · Χρειάζεται επανέλεγχος';
+    }
+    const reason = status?.newer ? ' Νεότερη οδηγία στις ' + date.format(new Date(guidance)) + '.' : '';
     if (!record && status && pointStatus) {
       text.textContent = 'Ελέγχθηκε μόνο αυτό το σημείο στις ' + date.format(status.checked) +
         ' με τη βοήθεια τεχνητής νοημοσύνης. Εκκρεμεί ο έλεγχος του κεφαλαίου. ' +
-        (status.due ? 'Χρειάζεται επανέλεγχος του σημείου.' : 'Επανέλεγχος του σημείου έως ' + date.format(status.next) + '.');
+        (status.due ? 'Χρειάζεται επανέλεγχος του σημείου.' : 'Επανέλεγχος του σημείου έως ' + date.format(status.next) + '.') + reason;
       return status;
     }
     text.textContent = status
       ? 'Τελευταίος έλεγχος στις ' + date.format(status.checked) + '. ' +
-        (status.due ? 'Χρειάζεται επανέλεγχος.' : 'Επανέλεγχος έως ' + date.format(status.next) + '.')
+        (status.due ? 'Χρειάζεται επανέλεγχος.' : 'Επανέλεγχος έως ' + date.format(status.next) + '.') + reason
       : 'Δεν έχει καταγραφεί ακόμη έλεγχος πηγών για αυτό το κεφάλαιο.';
     if (status && record.bibliographyOnly) {
       text.textContent += ' Έγινε σύγκριση με τις πηγές με τη βοήθεια τεχνητής νοημοσύνης. Εκκρεμεί κλινική επιμέλεια.';
@@ -49,11 +54,11 @@ function information(body, record, point) {
     change.textContent = 'Άλλαξε: ' + record.change;
     note.after(change);
   }
-  return { note, paint };
+  return { note, paint, record: record || point };
 }
 
 function related(info, item, post) {
-  const status = info.paint(item.status === 'guidance' ? item.effectiveAt : '');
+  const status = reviewStatus(info.record, new Date(), item.status === 'guidance' ? item.effectiveAt : '');
   const box = document.createElement('p');
   box.className = 'ls-news';
   const a = document.createElement('a');
@@ -78,8 +83,9 @@ async function setup(course) {
   const matches = links.links.filter(item => item.course === course && chapters.has(item.lesson));
   if (!matches.length) return;
   // The guidance date comes from the curated index even when the feed is unavailable.
-  for (const item of matches) {
-    if (item.status === 'guidance') chapters.get(item.lesson).paint(item.effectiveAt);
+  for (const [id, info] of chapters) {
+    const guidance = latestGuidance(matches.filter(item => item.lesson === id));
+    if (guidance) info.paint(guidance);
   }
   const feed = await (await fetch(new URL('content/enimerosi/posts.json', base))).json();
   for (const item of matches) {

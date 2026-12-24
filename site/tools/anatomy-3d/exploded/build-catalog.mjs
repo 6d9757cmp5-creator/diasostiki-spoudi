@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { anatomyName } from '../greek-names.js';
+import { atlasPoint } from '../../../services/report/atlas-points.mjs';
 
 const PAGE = fileURLToPath(new URL('../../../ui-tools/anatomy-3d/exploded/index.html', import.meta.url));
 const CDN = 'https://cdn.jsdelivr.net/gh/slorksmo/Human-Atlas@5bb5713aab18d7fe9380c3339eb09f173491ea06/public/models/';
@@ -20,8 +21,12 @@ const hers = woman.parts.filter(p => ['reproductive', 'pregnancy', 'urinary'].in
 const needed = [...new Set(hers.map(p => p.chunk))].sort((a, b) => a - b);
 const female = hers.map(p => entry(p, chunks.length + needed.indexOf(p.chunk)));
 chunks.push(...needed.map(i => [FEMALE + file(woman.chunks[i]), woman.chunks[i].bytes, woman.chunks[i].gzipBytes]));
-const json = JSON.stringify({ base: CDN, chunks, parts, female }).replace(/</g, '\\u003c');
+/* «Αναφορά λάθους» στην εξάσκηση: οι ίδιοι κωδικοί σημείων με πριν, ανά θέση κομματιού */
+const points = {};
+atlas.parts.forEach((p, i) => { const code = atlasPoint('male', p.id); if (code) points[i] = code; });
+hers.forEach((p, i) => { const code = atlasPoint('female', p.id); if (code) points[100000 + i] = code; });
+const json = JSON.stringify({ base: CDN, chunks, parts, female, points }).replace(/</g, '\\u003c');
 const page = fs.readFileSync(PAGE, 'utf8');
 fs.writeFileSync(PAGE, page.replace(/(<script type="application\/json" id="atlas">)[\s\S]*?(<\/script>)/, (m, a, b) => a + json + b));
 const named = parts.filter(p => p[1]).length;
-console.log(parts.length, 'parts,', named, 'with a Greek name,', female.length, 'female parts,', chunks.length, 'chunks,', Math.round(json.length / 1024), 'KB');
+console.log(parts.length, 'parts,', named, 'with a Greek name,', female.length, 'female parts,', Object.keys(points).length, 'report points,', chunks.length, 'chunks,', Math.round(json.length / 1024), 'KB');

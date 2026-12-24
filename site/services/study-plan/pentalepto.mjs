@@ -5,6 +5,7 @@
  */
 export const HISTORY_KEY = 'ekab.pentalepto.v1';
 export const COUNT = 5;
+export const CONTEXT_KEY = 'ekab.gs.context.v1';
 export const LIVE_KEY = 'ekab.pentalepto.live.v1';
 /** A wrong answer comes back «after a few days» (R4-14), not on the same day. */
 export const RETRY_AFTER_DAYS = 2;
@@ -91,7 +92,8 @@ function answerCount(answer) {
   if (answer.ok===undefined) return 0;
   return typeof answer.ok==='boolean' ? 1 : -1;
 }
-export function validRound(snapshot, now=Date.now()) {
+export function validRound(snapshot, now=Date.now(), context=null) {
+  if ((snapshot?.context ?? null) !== context) return false;
   if (!Number.isSafeInteger(snapshot?.at) || snapshot.at>now || now-snapshot.at>12*36e5) return false;
   const {ids,index,right,seed,answer,retries}=snapshot;
   if (!Array.isArray(ids) || !ids.length || ids.length>COUNT || new Set(ids).size!==ids.length) return false;
@@ -150,9 +152,9 @@ export function retryTime(at) {
 }
 
 // Use the same rules as the review page without downloading its question bank.
-export function reviewStatus(chapters, readIds, history, live, now = Date.now()) {
+export function reviewStatus(chapters, readIds, history, live, now = Date.now(), context = null) {
   const bank = withSelfChecks(chapters, history);
-  if (validRound(live, now) && live.ids.every(id => bank.some(q => q.id === id))) {
+  if (validRound(live, now, context) && live.ids.every(id => bank.some(q => q.id === id))) {
     return {text:'Συνέχισε · ' + (live.index + 1) + ' από ' + live.ids.length,
       refresh:live.at + 12 * 36e5 + 1};
   }

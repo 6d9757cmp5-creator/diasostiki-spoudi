@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { validRound, readChapterIds, pickFive, record, reviewQuestion, optionFeedback } from './pentalepto.mjs';
+import { validRound, readingDates, readChapterIds, pickFive, record, reviewQuestion, optionFeedback } from './pentalepto.mjs';
 
 import { existsSync, readFileSync } from 'node:fs';
 import { buildOptions } from './placement.mjs';
@@ -131,4 +131,16 @@ test('two misses in the same chapter have independent schedules and do not repla
  const updated=record(h,a,true,3*day,true);
  assert.deepEqual(ids(updated,4*day),[b,chapter.id]);
  assert.ok(withSelfChecks([chapter],updated).some(q=>q.id===a));
+});
+
+test('reading order is local, skips invalid dates and leaves the retry window intact', () => {
+  const entries = [90, 40, 110, -1].map((at,i) =>
+    ['ekab.review.readAt.v1.01.' + (i+1), JSON.stringify({at, context:'current'})]);
+  entries.push(['ekab.review.readAt.v1.01.5','{'],['ekab.review.readAt.v1.01.6','{"at":5,"context":"previous"}']);
+  const dates = readingDates(entries, 'current', 100);
+  assert.deepEqual([...dates], [['saek-01-1',90],['saek-01-2',40]]);
+  const read = new Set(bank.slice(0,3).map(q=>q.id));
+  const order = history => pickFive(bank, read, history, {dates, now:3*864e5}).map(q=>q.id);
+  assert.deepEqual(order({}), ['saek-01-3','saek-01-2','saek-01-1']);
+  assert.deepEqual(order({'saek-01-1':{ok:false,at:1},'saek-01-2':{ok:false,at:2*864e5}}), ['saek-01-1','saek-01-3']);
 });

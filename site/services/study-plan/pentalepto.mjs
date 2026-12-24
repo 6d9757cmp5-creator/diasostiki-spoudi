@@ -19,11 +19,27 @@ export function readChapterIds(entries) {
   return out;
 }
 
+// Ignore malformed and other-account dates, including those from a future clock.
+export function readingDates(entries, context, now = Date.now()) {
+  const dates = new Map();
+  for (const [key, value] of entries) {
+    const m = /^ekab\.review\.readAt\.v1\.(0[1-9]|1[0-9]|20)\.([1-9]\d?)$/.exec(key);
+    if (!m) continue;
+    try {
+      const row = JSON.parse(value);
+      if (row?.context === context && Number.isSafeInteger(row.at) && row.at > 0 && row.at <= now) {
+        dates.set('saek-' + m[1] + '-' + m[2], row.at);
+      }
+    } catch { /* A bad date cannot hide a chapter. */ }
+  }
+  return dates;
+}
+
 /**
  * Up to `count` questions. history[id] = {at: ms, ok: boolean}.
- * Order: wrong last time (at least RETRY_AFTER_DAYS ago; a fresher wrong answer waits) → never asked → asked longest ago. Ties keep the book order, so the result is stable.
+ * Order: wrong last time (at least RETRY_AFTER_DAYS ago; a fresher wrong answer waits) → never asked (undated first, then oldest reading) → asked longest ago. Ties keep the book order, so the result is stable.
  */
-export function pickFive(bank, readIds, history = {}, { count = COUNT, now = Date.now(), exclude = new Set() } = {}) {
+export function pickFive(bank, readIds, history = {}, { count = COUNT, now = Date.now(), exclude = new Set(), dates = new Map() } = {}) {
   const rank = (q) => {
     const h = history[q.id];
     if (!h || !Number.isFinite(h.at)) return 1;
@@ -37,7 +53,7 @@ export function pickFive(bank, readIds, history = {}, { count = COUNT, now = Dat
       if (entry?.ok === false && Number.isFinite(entry.at)) return rank(q) === 0;
       return readIds.has(q.id);
     })
-    .map((q, i) => ({ q, i, r: rank(q), at: history[q.id]?.at ?? 0 }))
+    .map((q, i) => ({ q, i, r: rank(q), at: Number.isFinite(history[q.id]?.at) ? history[q.id].at : dates.get(q.id) ?? 0 }))
     .sort((a, b) => a.r - b.r || a.at - b.at || a.i - b.i)
     .slice(0, count)
     .map((x) => x.q);

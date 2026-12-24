@@ -28,7 +28,7 @@ svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;str
 .lb{position:absolute;width:max-content;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-align:center;pointer-events:auto;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:2px 7px;font-size:12px;line-height:1.25;max-width:170px}
 @media(max-width:600px){.lb{font-size:10.5px;padding:1px 4px;max-width:112px}}
 .lb.on{background:var(--blue)}
-.ex-head{position:fixed;z-index:3;top:0;left:0;right:0;display:flex;align-items:center;gap:2px;padding:calc(6px + env(safe-area-inset-top)) 8px 6px;background:color-mix(in srgb,var(--bg) 72%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);border-bottom:1px solid var(--line)}
+.ex-head{position:fixed;z-index:3;top:0;left:0;right:0;display:flex;align-items:center;gap:2px;padding:calc(6px + env(safe-area-inset-top)) 8px 6px;background:var(--veil);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);border-bottom:1px solid var(--line)}
 .ex-head h1{flex:0 1 auto;min-width:0;margin:0;font-size:1.02rem;text-align:left}
 .ex-head h1 small{display:block;font-size:.72rem;font-weight:400;color:var(--muted)}
 .ex-head a{display:grid;place-items:center;min-width:44px;min-height:44px;color:var(--blue);text-decoration:none;font-size:1.9rem}
@@ -118,6 +118,19 @@ details[open] summary::after{transform:rotate(90deg)}
 #explodeBtn{white-space:normal;line-height:1.2;min-width:0;padding:0 8px}
 #backBtn{padding:0 12px}
 @media(max-width:380px){#dots{display:none}}
+@media(orientation:landscape) and (max-height:500px){
+.dock{left:auto;top:calc(57px + env(safe-area-inset-top));width:min(330px,44%);padding-right:calc(8px + env(safe-area-inset-right));justify-content:flex-end}
+.dock>*{width:100%}
+.dock>.card{max-height:none;min-height:0;flex:0 1 auto}
+#panel{max-height:none}
+#panel.tall{max-height:none}
+.dock>#resetBtn{right:100%;bottom:8px;width:auto}
+#legend{right:min(330px,44%)}
+#hint{left:calc(50% - min(165px,22%))}
+.ex-head{padding-top:calc(4px + env(safe-area-inset-top));padding-bottom:4px}
+}
+#findBtn{background:transparent;color:var(--blue);padding:0}
+@media(max-width:380px){#findBtn{display:none}}
 .dock>#resetBtn{position:absolute;right:8px;bottom:100%;width:auto;display:flex;align-items:center;gap:6px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:.86rem}
 :root[data-text="m"]{--tz:1.06}:root[data-text="l"]{--tz:1.12}:root[data-text="xl"]{--tz:1.25}
 .ex-head,.dock>.card,.dock>.main,.sheet,.dlbox,#legend,#hint{zoom:var(--tz,1)}
@@ -137,6 +150,7 @@ html.ekab-dys body,html.ekab-dys button,html.ekab-dys input{font-family:Verdana,
   <symbol id="i-spin" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 4v4h-4"/></symbol>
   <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></symbol>
+  <symbol id="i-find" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
   <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
   <symbol id="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5"/></symbol>
   <symbol id="i-center" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/></symbol>
@@ -161,18 +175,19 @@ html.ekab-dys body,html.ekab-dys button,html.ekab-dys input{font-family:Verdana,
     <a href="../index.html" aria-label="Πίσω στην ανατομία 3D">‹</a>
     <h1 class="b-page-title"><span id="title">Ανατομία σε μέρη</span><small id="count"></small></h1>
     <button type="button" id="infoBtn" aria-expanded="false" aria-controls="info" aria-label="Οδηγίες και πηγές">ⓘ</button>
+    <button type="button" id="findBtn" class="b-search-btn" aria-label="Αναζήτηση"><svg class="ic"><use href="#i-find"/></svg></button>
     <button type="button" id="treeBtn" aria-expanded="false" aria-controls="treeSheet" aria-label="Κατηγορίες">Κατηγορίες</button>
   </div>
   <section class="card sheet" id="treeSheet" hidden aria-label="Κατηγορίες"></section>
   <div class="card sheet" id="info" hidden>
-    <p>Πάτησε ένα μέρος για το όνομα και την εξήγηση. Δύο γρήγορα πατήματα το ανοίγουν σε κομμάτια. Με το «Πίσω» γυρίζεις ένα βήμα. Με ένα δάχτυλο γυρίζεις (στις μεγάλες βιτρίνες μετακινείς), με δύο μεγεθύνεις. Από τις «Κατηγορίες» διαλέγεις σύνολο και κομμάτι.</p>
+    <p>Πάτησε ένα μέρος για το όνομα και την εξήγηση. Δύο γρήγορα πατήματα το ανοίγουν σε κομμάτια. Με το «Πίσω» γυρίζεις ένα βήμα. Σύρε δεξιά-αριστερά για να γυρίσει το σώμα. Με δύο δάχτυλα κάνεις ζουμ, και τότε το ένα δάχτυλο πάνω-κάτω σε κινεί κατά μήκος του. Στις μεγάλες βιτρίνες το ένα δάχτυλο μετακινεί. Από τις «Κατηγορίες» διαλέγεις σύνολο και κομμάτι.</p>
     <p>Άτλαντας: BodyParts3D © Database Center for Life Science, CC BY 4.0 (προσαρμογή slorksmo/Human-Atlas). Τα κομμάτια κατεβαίνουν όταν τα ανοίγεις.</p>
     <p>Όργανα της πρώτης προβολής και τμήματα πνευμόνων και ήπατος: HuBMAP Human Reference Atlas v1.2, CC BY 4.0, ευθυγραμμισμένα με τον άτλαντα (απόκλιση έως περίπου 3 εκ.). Τα τμήματα είναι το εξωτερικό κέλυφος, όχι συμπαγή. Ανδρικό σώμα.</p>
     <p>Οι γραμμές «Για το ΕΚΑΒ» συνοψίζουν το υλικό των μαθημάτων της ΕΚΑΒ Σπουδής. Δεν αντικαθιστούν πρωτόκολλα.</p>
     <p>Ελληνικές ονομασίες από το λεξικό της ΕΚΑΒ Σπουδής, χωρίς έλεγχο από ανατόμο. Όπου λείπει ελληνική, φαίνεται η διεθνής. Εκπαιδευτική χρήση, όχι διαγνωστική.</p>
     <p>Αφήγηση με συνθετική φωνή από το <a href="https://elevenlabs.io" target="_blank" rel="noopener noreferrer">ElevenLabs</a>.</p>
   </div>
-  <p id="hint" hidden>Γύρνα με ένα δάχτυλο · ζουμ με δύο · πάτα ένα μέρος</p>
+  <p id="hint" hidden>Σύρε για να γυρίσει · δύο δάχτυλα για ζουμ · πάτα ένα μέρος</p>
   <div class="dock">
     <button type="button" id="resetBtn" hidden><svg class="ic"><use href="#i-center"/></svg> Στο κέντρο</button>
     <section class="card" id="panel" aria-live="polite" hidden></section>
@@ -381,7 +396,7 @@ const EMS={skin:['Σε θερμικό έγκαυμα: ψύξη με δροσερ
  liver:bleed,spleen:bleed,pelvis:bleed,smallgut:bleed,largegut:bleed,brain:head,skull:head,spine:back,cord:back};
 const stage=$('stage'),msg=$('msg'),panel=$('panel');
 msg.onclick=()=>{msg.hidden=true};
-let focusGroup=null,view=null,selected=null,phase=0,target=0,amount=0,showLabels=true,spin=!calm,userZoom=false,camGoal=null,spread=1,token=0;
+let focusGroup=null,view=null,selected=null,phase=0,target=0,amount=0,showLabels=true,spin=false,userZoom=false,camGoal=null,spread=1,token=0;
 let solo=false,ghost=false,quiz=null,tour=null;
 const hidden=new Set();
 
@@ -504,14 +519,9 @@ async function main(){
  const rim=new THREE.DirectionalLight(0x9fc0ff,1.1);rim.position.set(-3,1.5,-2.5);scene.add(rim);
  const camera=new THREE.PerspectiveCamera(30,1,.01,80);
  const controls=new OrbitControls(camera,renderer.domElement);
- controls.zoomToCursor=true;controls.minDistance=.08;controls.maxDistance=40;controls.screenSpacePanning=true;
+ controls.zoomToCursor=true;controls.minPolarAngle=controls.maxPolarAngle=Math.PI/2;controls.minDistance=.08;controls.maxDistance=40;controls.screenSpacePanning=true;
  controls.addEventListener('start',()=>{userZoom=true;camGoal=null;setSpin(false)});
 
- const metal=new THREE.MeshStandardMaterial({color:0x8d9096,metalness:1,roughness:.32});
- const base=new THREE.Group();
- const disc=new THREE.Mesh(new THREE.CylinderGeometry(.42,.45,.05,72),metal);disc.position.y=-.03;
- const ring=new THREE.Mesh(new THREE.TorusGeometry(.43,.008,12,96),new THREE.MeshStandardMaterial({color:0xd9dbe0,metalness:1,roughness:.14}));
- ring.rotation.x=Math.PI/2;base.add(disc,ring);scene.add(base);
 
  /* υφή χωρίς εικόνες: θόρυβος πάνω στο ίδιο το σχήμα */
  const BONE=[0xe6dcc0,0xe8ddc0,0xe6d8b4,0xdfd2ac,0xe2d3a8],FIBRE=[0xae5a50,0xa84f48];
@@ -591,15 +601,14 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
  }
  function place(){
   if(view.kind==='atlas')for(const it of view.items)goal(it,amount,it.mesh.position);
-  base.position.y=-.02-smooth(amount)*.24;
   shell.mesh.visible=view.kind==='organs'?!hidden.has(shell)&&(!solo||selected===shell):amount<.5&&!solo;
   glass.opacity=selected===shell?.45:(view.kind==='organs'?.13:.07)*(1-smooth(amount/.4)*.77);
  }
  /* βιτρίνα: σειρές χωρίς επικαλύψεις, από το κεφάλι προς τα πόδια */
- const labelMax=()=>stage.clientWidth<600?24:40;
+ const labelMax=()=>flatQ.matches?8:stage.clientWidth<600?24:40;
  const footprint=it=>Math.max(it.size.x,it.size.z*.6);
  function shelves(items){
-  const r=room(),vw=stage.clientWidth,vh=stage.clientHeight*r,aspect=Math.max(camera.aspect/r,.4);
+  const r=room(),vw=stage.clientWidth-side(),vh=stage.clientHeight*r,aspect=Math.max(camera.aspect*vw/stage.clientWidth/r,.4);
   /* πλευρά όπως τη βλέπει όποιος στέκεται απέναντι: -1 δεξιά του ασθενούς (αριστερά στην οθόνη), 0 μέση, 1 αριστερά του */
   const xs=items.map(it=>it.home.x),lo=Math.min(...xs),hi=Math.max(...xs),axis=lo<-.02&&hi>.02?0:(lo+hi)/2;
   const sideOf=it=>{
@@ -666,9 +675,12 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
  }
  const setTarget=t=>setPhase(t?5:0);
 
+ /* πλαγιαστό κινητό: τα κουμπιά πάνε δεξιά, το μοντέλο μένει στον υπόλοιπο χώρο */
+ const flatQ=matchMedia('(orientation:landscape) and (max-height:500px)'),dockEl=document.querySelector('.dock');
+ const side=()=>flatQ.matches?dockEl.offsetWidth:0,dockH=()=>flatQ.matches?0:dockEl.offsetHeight;
  function room(){
-  const h=stage.clientHeight,top=64*TZ+legendHeight(),bottom=document.querySelector('.dock').offsetHeight+4;
-  camera.setViewOffset(stage.clientWidth,h,0,(bottom-top)/2,stage.clientWidth,h);
+  const h=stage.clientHeight,top=64*TZ+legendHeight(),bottom=dockH()+4;
+  camera.setViewOffset(stage.clientWidth,h,side()/2,(bottom-top)/2,stage.clientWidth,h);
   return Math.max((h-top-bottom)/h,.3);
  }
  const margin=()=>stage.clientWidth<600?88:170;
@@ -676,11 +688,11 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
  const sideSet=()=>view.kind==='atlas'&&stage.clientWidth<600&&(litItems()||view.items).length<=24;
  const named=()=>target>.5&&!selected&&!quiz&&!tour&&showLabels&&(staged()||sideSet());
  const shown=()=>view.items.filter(it=>it.mesh.visible&&it!==shell);
- function frame(a=target){
+ function frame(a=target,whole){
   const box=new THREE.Box3(),b=new THREE.Box3(),p=new THREE.Vector3();
   const lit=litItems();
   const around=!!selected&&ghost&&!solo&&!tour&&!quiz&&view.kind==='organs';
-  const focus=tour?.spot?.size?[...tour.spot]:selected&&(solo||tour||around||quiz===null&&selected.focus)?(tour?view.items.filter(o=>o.say===selected.say):[selected]):lit&&a>.5?lit:null;
+  const focus=whole?null:tour?.spot?.size?[...tour.spot]:selected&&(solo||tour||around||quiz===null&&selected.focus)?(tour?view.items.filter(o=>o.say===selected.say):[selected]):lit&&a>.5?lit:null;
   for(const it of focus||view.items){
    if(!focus&&(hidden.has(it)||it===shell&&(a>.05||view.kind!=='organs')||staged()&&it.stage!==phase))continue;
    box.union(b.setFromCenterAndSize(goal(it,a,p),it.size));
@@ -690,15 +702,26 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
   const c=box.getCenter(new THREE.Vector3()),s=box.getSize(new THREE.Vector3());
   const tan=Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),az=controls.getAzimuthalAngle();
   const wide=Math.abs(Math.cos(az))*s.x+Math.abs(Math.sin(az))*s.z;
-  const tall=s.y/2/tan/room(),broad=wide/2/(tan*camera.aspect*(named()?1-2*margin()/stage.clientWidth:1));
+  const tall=s.y/2/tan/room(),broad=wide/2/(tan*camera.aspect*(1-side()/stage.clientWidth)*(named()?1-2*margin()/stage.clientWidth:1));
   const dist=Math.max(tall,broad)*(focus?(tour?2.2:lit?1.15:1.6):1.13)+s.z/2;
   const full=Math.max(dist,around?2:.12);
-  if(view.scroll&&!focus&&a>.5){const d=broad*1.1,seen=2*d*tan*room();return{c:new THREE.Vector3(0,view.guide.top+seen*.04-seen/2,0),dist:d}}
-  if(quiz?.mode==='name'&&selected){
+  if(view.scroll&&!focus&&a>.5){const d=broad*1.1,seen=2*d*tan*room();return{c:new THREE.Vector3(0,view.guide.top+seen*.04-seen/2,0),dist:d,box}}
+  if(!whole&&quiz?.mode==='name'&&selected){
    const near=Math.max(selected.size.x,selected.size.y,.03)*6/2/tan/Math.min(camera.aspect,1)/room();
    return{c:goal(selected,a,new THREE.Vector3()),dist:Math.min(Math.max(near,.2),full)};
   }
-  return{c,dist:full};
+  return{c,dist:full,box};
+ }
+ /* όσο απομακρύνεσαι, το μοντέλο ξανακεντράρει μόνο του· με ζουμ φτάνεις ως τις άκρες του και όχι πιο πέρα */
+ function keepIn(){
+  const h=frame(target,true),half=h.box.getSize(new THREE.Vector3()).multiplyScalar(.5),mid=h.box.getCenter(new THREE.Vector3()),t=controls.target,off=camera.position.clone().sub(t);
+  /* μέγιστο ζουμ περίπου 7×, ελάχιστο η ολόκληρη εικόνα */
+  off.setLength(THREE.MathUtils.clamp(off.length(),selected?.12:h.dist/7,h.dist));
+  /* η άκρη του μοντέλου δεν περνάει πέρα από το μέσο της μισής οθόνης */
+  const see=off.length()*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*.7,rx=Math.max(0,half.x-see*camera.aspect*(1-side()/stage.clientWidth)),ry=Math.max(0,half.y-see),rz=Math.max(0,half.z-see*camera.aspect);
+  const lim=(v,c,r)=>THREE.MathUtils.clamp(v,c-r,c+r);
+  t.set(lim(t.x,h.c.x,rx),view.scroll&&target>.5?THREE.MathUtils.clamp(t.y,Math.min(mid.y-half.y+see,h.c.y),h.c.y):lim(t.y,h.c.y,ry),lim(t.z,h.c.z,rz));
+  camera.position.copy(t).add(off);
  }
  function fit(snap){
   const{c,dist}=frame(),dir=camera.position.clone().sub(controls.target).normalize();
@@ -733,10 +756,10 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
    if(tour?.ids?.includes(it.say)&&it!==selected)kind='dim';
    if(tour?.spot&&!tour.spot.has(it))kind='faint';
    if(focusGroup&&!selected&&it.group!==focusGroup)kind='dim';
+   if(quiz&&quiz.mode==='name'&&selected&&it!==selected)kind='dim';
    m.material=material(it.color,kind,it.system==='skeletal'?.55:.42,it.system==='skeletal'?'bone':it.system==='muscular'?'muscle':'soft');
    if(it.verdict)m.material=material(it.verdict==='good'?0x2fbf5f:0xd93a30);
   }
-  base.visible=!solo&&view.kind==='organs'&&!staged();
   place();
  }
 
@@ -771,16 +794,6 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
   [[-.62,1],[.62,1],[-.62,-1],[.62,-1]].forEach(([x,d],i)=>{const[px,py]=at(x,QY);qt[i].setAttribute('x',px);qt[i].setAttribute('y',py+(d>0?-6:14))});
  }
 
- /* απαλή σκιά κάτω από κάθε κομμάτι της βιτρίνας */
- const dot=document.createElement('canvas');dot.width=dot.height=64;
- {const g=dot.getContext('2d'),r=g.createRadialGradient(32,32,2,32,32,32);r.addColorStop(0,'rgba(0,0,0,.75)');r.addColorStop(.55,'rgba(120,150,190,.16)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,64,64)}
- const shade=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(dot),transparent:true,depthWrite:false}),plane=new THREE.PlaneGeometry(1,1),shades=[];
- function drawShadows(){
-  const list=amount>.9&&!solo&&!selected&&Math.abs(controls.getAzimuthalAngle())<.3?shown():[],few=list.length<=60?list:[];
-  while(shades.length<few.length){const q=new THREE.Mesh(plane,shade);q.renderOrder=-1;scene.add(q);shades.push(q)}
-  shades.forEach((q,i)=>{const it=few[i];q.visible=!!it;if(!it)return;const p=it.mesh.position,wide=Math.max(it.size.x,.03);q.position.set(p.x,p.y-it.size.y/2-.006,p.z-.05);q.scale.set(wide*1.5,Math.min(wide*.35,.05),1)});
- }
-
  /* ετικέτες */
  const labels=$('labels'),leads=$('leads'),NS='http://www.w3.org/2000/svg',pool=[];
  const v=new THREE.Vector3(),hover={it:null};
@@ -791,13 +804,13 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
   if(tour)return selected?view.items.filter(o=>o.say===selected.say):[];
   const list=shown();
   if(focusGroup){const lit=list.filter(it=>it.group===focusGroup);return showLabels&&lit.length<=labelMax()&&amount>.55?lit:[]}
-  const crowded=view.kind==='organs'&&phase===5&&stage.clientWidth<600;
+  const crowded=view.kind==='organs'&&phase===5&&(stage.clientWidth<600||flatQ.matches);
   const room4all=view.kind==='organs'&&!crowded||list.length<=labelMax()&&(panel.hidden||stage.clientWidth>=600);
   if(showLabels&&room4all&&amount>.55)return list;
   return[...new Set([selected,hover.it].filter(it=>it&&it.mesh.visible))];
  }
  function drawLabels(){
-  const w=stage.clientWidth,h=stage.clientHeight,list=labelled(),done=[],dock=view.scroll?document.querySelector('.dock').offsetHeight:0;
+  const w=stage.clientWidth,h=stage.clientHeight,list=labelled(),done=[],dock=view.scroll?dockH():0;
   while(pool.length<list.length){
    const el=document.createElement('div');el.className='lb';labels.append(el);
    const line=document.createElementNS(NS,'line');leads.append(line);const t={el,line};el.onclick=()=>pick(t.it);pool.push(t);
@@ -818,7 +831,7 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
    t.lx=Math.min(Math.max(t.x-t.w/2,3),w-t.w-3);t.ly=Math.min((1-v.y)/2*h+2,h-t.h-3);t.y0=t.ly;
   });
  if(named()&&list.length){
-   const items=pool.slice(0,list.length).filter(t=>t.it),floor=h-document.querySelector('.dock').offsetHeight-6,sides=[[],[]],middle=[];
+   const items=pool.slice(0,list.length).filter(t=>t.it),floor=h-dockH()-6,sides=[[],[]],middle=[];
    const lo=Math.min(...items.map(t=>t.x-t.half)),hi=Math.max(...items.map(t=>t.x+t.half));
    for(const t of items){const x=t.it.mesh.position.x;(x<-.002?sides[0]:x>.002?sides[1]:middle).push(t)}
    for(const t of middle)sides[sides[0].length<=sides[1].length?0:1].push(t);
@@ -1089,6 +1102,7 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
  for(const[,s]of SHEETS)$(s).prepend(el('div',{className:'head'},el('b',{textContent:SHEET_TITLE[s]}),closeX(()=>sheets(null))));
  function sheets(which){if(which==='treeSheet'&&view)fillList();for(const[b,s]of SHEETS){$(s).hidden=s!==which;$(b).setAttribute('aria-expanded',String(s===which))}}
  for(const[b,s]of SHEETS)$(b).onclick=()=>sheets($(s).hidden?s:null);
+ $('findBtn').onclick=()=>{sheets('treeSheet');search.focus()};
 
  /* ξενάγηση */
  function endModes(){
@@ -1109,7 +1123,7 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
    :Object.entries(INNER).map(([k,[name,stops]])=>tile(name,stops.length,()=>startInner(k)));
   panel.append(seg,el('div',{className:'tiles'},...tiles));
  }
- const tourOn=t=>{tour=t;$('tourBtn').setAttribute('aria-pressed','true');setTarget(0);setSpin(false);step(-1)};
+ const tourOn=t=>{tour=t;$('tourBtn').setAttribute('aria-pressed','true');setTarget(0);setSpin(false);if(!t.inner)face(0);step(-1)};
  async function startTour(k){
   if(view.kind!=='organs')await open('organs');else{stop();endModes()}
   select(null);tourOn({k,ids:TOURS[k][1],i:-1});
@@ -1153,7 +1167,7 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
   const questions=pool4();
   if(questions.length<4)return card('Εξάσκηση','Εδώ δεν υπάρχουν αρκετά κομμάτια με ελληνικό όνομα. Διάλεξε άλλη προβολή.',null,[],idle);
   quiz={mode,all:questions,list:questions.slice(0,10),n:0,score:0};focusGroup=null;legend.hidden=true;$('quizBtn').setAttribute('aria-pressed','true');
-  setTarget(1);userZoom=false;hidden.clear();ask();
+  setTarget(1);setSpin(false);front();userZoom=false;hidden.clear();ask();
  }
  function ask(){
   const q=quiz.list[quiz.n];
@@ -1220,12 +1234,26 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
 
  const reset=$('resetBtn');let from=null;
  controls.addEventListener('start',()=>{from=[camera.position.clone(),controls.target.clone()]});
- controls.addEventListener('end',()=>{if(from&&(camera.position.distanceTo(from[0])>.02||controls.target.distanceTo(from[1])>.02))reset.hidden=false;from=null});
+ controls.addEventListener('end',()=>{if(from&&(camera.position.distanceTo(from[0])>.02||controls.target.distanceTo(from[1])>.02))reset.hidden=false;from=null;
+  if(Math.abs(controls.getAzimuthalAngle())<.05&&camera.position.distanceTo(controls.target)>=frame(target,true).dist*.98)reset.hidden=true});
  reset.onclick=()=>{setSpin(false);face(view.id==='brain'?1.5708:0);reset.hidden=true};
  renderer.domElement.addEventListener('webglcontextlost',e=>{
   e.preventDefault();renderer.setAnimationLoop(null);
   msg.replaceChildren(el('div',{},el('p',{textContent:'Η συσκευή έκλεισε το 3D για να ελευθερώσει μνήμη.'}),button('Άνοιξέ το ξανά',()=>location.reload(),{className:'primary'})));
   msg.style.pointerEvents='auto';msg.hidden=false;
+ });
+ /* με ζουμ, το ένα δάχτυλο πάνω-κάτω κινεί κατά μήκος του σώματος· δεξιά-αριστερά το γυρίζει */
+ let acting=false;const fingers=new Map();
+ controls.addEventListener('start',()=>acting=true);controls.addEventListener('end',()=>acting=false);
+ controls.addEventListener('change',()=>{if(acting)keepIn()});
+ renderer.domElement.addEventListener('pointerdown',e=>fingers.set(e.pointerId,e.clientY));
+ for(const n of['pointerup','pointercancel'])addEventListener(n,e=>fingers.delete(e.pointerId));
+ renderer.domElement.addEventListener('pointermove',e=>{
+  if(!fingers.has(e.pointerId))return;const last=fingers.get(e.pointerId);fingers.set(e.pointerId,e.clientY);
+  if(fingers.size!==1||controls.touches.ONE===THREE.TOUCH.PAN||e.pointerType==='mouse'&&e.buttons!==1)return;
+  const d=camera.position.distanceTo(controls.target);if(d>frame(target,true).dist*.93)return;
+  const dy=(e.clientY-last)*2*d*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))/stage.clientHeight;
+  controls.target.y+=dy;camera.position.y+=dy;keepIn();
  });
  camera.position.set(0,1,5);controls.target.set(0,.9,0);
  await open('organs');
@@ -1260,7 +1288,8 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
     else if(it.key==='diaphragm')it.mesh.scale.y=2-breath;
    }
   }
-  renderer.render(scene,camera);drawLabels();drawGuides();drawShadows();
+  renderer.render(scene,camera);drawLabels();drawGuides();
+   const busyMode=!!(quiz||tour),mainRow=$('explodeBtn').parentElement;if(mainRow.hidden!==busyMode)mainRow.hidden=busyMode;
    const inside=deeper(),back=$('backBtn'),show_=!quiz&&!tour&&(!!selected||view.id!=='organs'||phase>0);
    if(back.hidden===show_)back.hidden=!show_;
    if(inside&&!guarded){history.pushState({ekab:1},'');guarded=true}

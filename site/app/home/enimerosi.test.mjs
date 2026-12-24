@@ -317,3 +317,19 @@ test('priority view keeps active SOS, nearest deadlines and then newest, without
   assert.deepEqual(items.map(p=>p.id),order);
   assert.equal(priorityPosts(items,new Date('2026-12-15T00:01:00+02:00'))[1].id,'later');
 });
+
+test('R4-43: unconfirmed photo pairs are never requested, a different image can render', async () => {
+  const {createNewsFigure} = await import('./enimerosi.mjs');
+  const doc = {createElement: tag => ({tag, append(){}, addEventListener(){}})};
+  for (const [id,url] of [
+    ['ekab-era-oloklirosi-2026', 'https://www.ekab.gr/files/2026/11/1.jpg'],
+    ['ekab-erasmus-era-2026', 'https://www.ekab.gr/files/2026/11/3.jpg'],
+    ['ifrc-mali-ekklisi-2026', 'content/enimerosi/images/ifrc-mali-ekklisi-2026.jpg']
+  ]) {
+    const item = post({id,image:{url,alt:'Εικόνα',caption:'Πηγή'}});
+    assert.equal(createNewsFigure(item,doc),null);
+    assert.equal(item.image.url,url);
+    item.image.url='content/enimerosi/images/replacement.jpg';
+    assert.equal(createNewsFigure(item,doc).tag,'figure');
+  }
+});

@@ -4,7 +4,7 @@
  * Small screens keep the existing single column (figure under the paragraph). The ungraded self-check can resume in the current tab.
  * Applies to every chapter of every SAEK course page, after the first page (course 02, chapter 7) was checked against the sample.
  */
-import {watchQuiz} from './lesson-quiz.mjs?v=2';
+import {watchQuiz} from './lesson-quiz.mjs?v=3';
 import {SAEK_ECG} from '../../atla/practice/ecg-links.mjs';
 const WIDE=matchMedia('(min-width:1200px)');
 const PHONE=matchMedia('(max-width:720px)');
@@ -223,7 +223,7 @@ function installMobileExercise(){
  let active=null,returnFrame=null,cancelReturn=null,savedRestoration=null;
  // Give history time to restore its scroll, but never override the next
  // gesture, keyboard action, navigation or newly opened exercise.
- function returnToExercise(summary,scroll){
+ function returnToExercise(summary,scroll,theory){
   const controller=new AbortController();
   const {signal}=controller;
   const finish=()=>{
@@ -233,7 +233,11 @@ function installMobileExercise(){
    returnFrame=null;cancelReturn=null;
    history.scrollRestoration=savedRestoration??'auto';savedRestoration=null;
   };
-  const reset=()=>{if(!signal.aborted)scrollTo({top:scroll,behavior:'instant'})};
+  const reset=()=>{
+   if(signal.aborted)return;
+   if(theory)theory.scrollIntoView({block:'center',behavior:'instant'});
+   else scrollTo({top:scroll,behavior:'instant'});
+  };
   const timer=setTimeout(()=>{reset();finish()},500);
   cancelReturn=finish;
   returnFrame=()=>requestAnimationFrame(reset);
@@ -242,16 +246,16 @@ function installMobileExercise(){
   }
   requestAnimationFrame(()=>{
    if(signal.aborted)return;
-   reset();summary.focus({preventScroll:true});
+   reset();(theory||summary).focus({preventScroll:true});
   });
  }
  const restore=()=>{
   if(!active)return;
-  const {dialog,exercise,marker,wasOpen,scroll,summary}=active;active=null;
+  const {dialog,exercise,marker,wasOpen,scroll,summary,theory}=active;active=null;
   if(dialog.open)dialog.close();exercise.classList.remove('ls-modal-exercise');exercise.open=wasOpen;
   marker.replaceWith(exercise);dialog.remove();
   exercise.closest('.b-group')?.removeAttribute('hidden');
-  returnToExercise(summary,scroll);
+  returnToExercise(summary,scroll,theory);
  };
  const goBack=()=>{if(!active)return;const token=active.token;restore();setTimeout(()=>{if(history.state?.__lessonExercise===token)history.back()},0)};
  chapters.addEventListener('click',event=>{
@@ -274,6 +278,11 @@ function installMobileExercise(){
   dialog.append(head,exercise);chapter.append(dialog);
   exercise.classList.add('ls-modal-exercise');exercise.open=true;
   active={dialog,exercise,marker,wasOpen,scroll,summary,token};
+  dialog.addEventListener('lesson:theory',event=>{
+   if(active?.dialog!==dialog)return;
+   active.theory=event.detail;
+   goBack();
+  });
   back.addEventListener('click',goBack);
   dialog.addEventListener('cancel',e=>{e.preventDefault();goBack()});
   // Chromium may consume browser Back to close a modal before emitting popstate.
@@ -448,7 +457,7 @@ function installDiagramZoom(){
  }
 }
 if(isCourse){
- const css=el('link');css.rel='stylesheet';css.href=new URL('../../styles/lesson-sync.css?v=28',import.meta.url).href;document.head.append(css);
+ const css=el('link');css.rel='stylesheet';css.href=new URL('../../styles/lesson-sync.css?v=29',import.meta.url).href;document.head.append(css);
  const run=()=>{spaceLessonText();sync();const reopen=installMobileExercise();installDiagramZoom();
   watchQuiz(file,(lesson,saved)=>resumeChecks(lesson,saved,reopen));
   if(document.readyState==='complete')requestAnimationFrame(openReviewPoint);

@@ -246,3 +246,5 @@ html body .ls-diagram-controls button:last-child{margin-inline-start:auto;paddin
 }
 
 html[data-page-family]:not([data-text]) body main.reader-main .reader-fold .reader-paragraph{font-size:17px!important}
+
+.ls-check .ls-theory-link{display:block;min-height:44px;margin:6px 0 0;padding:4px 0;background:none;color:inherit;border:0;text-decoration:underline;text-underline-offset:3px;font:inherit;cursor:pointer}

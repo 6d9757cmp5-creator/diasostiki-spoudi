@@ -3,7 +3,7 @@
  * Both pages stay where they are; this page is the single door with search and filters.
  */
 import { CATEGORIES, TOPICS } from './protocols-data.mjs';
-import { mountHub } from '../ui/hub-list.mjs?v=8';
+import { mountHub } from '../ui/hub-list.mjs?v=9';
 
 const ALGO = 'Αλγόριθμοι ERC 2025';
 const TOPIC = 'Θέματα επειγόντων';

@@ -48,8 +48,8 @@ export function mountHub(root, { label, placeholder, kinds, items, loadDetails, 
   const retry = el('button', { type:'button', className:'b-btn ghost', textContent:'Δοκίμασε ξανά' });
   retry.addEventListener('click',async()=>{
     if(loading)return;
-    requested=false;
-    await refresh(shown);
+    requested=null;
+    await refresh(shown,true);
   });
   const more = el('button', { type:'button', className:'b-btn', textContent:'Περισσότερα αποτελέσματα' });
 
@@ -93,19 +93,28 @@ export function mountHub(root, { label, placeholder, kinds, items, loadDetails, 
       if(retryFocused)(list.firstElementChild||input).focus();
     }
   }
-  let requested=false;
-  async function refresh(limit=20) {
-    if (!loadDetails || requested || !(input.value.trim() || kind)) { paint(limit); return; }
-    requested=true;
-    loading=true;
+  let requested=null;
+  async function refresh(limit=20,retrying=false) {
+    const search=!!input.value.trim();
+    if(!loadDetails){paint(limit);return}
+    const scope=kind+'|'+search;
+    if(requested?.scope===scope){paint(limit);return}
+    const request={scope};
+    requested=request;
+    loading=!!(search||kind);
     paint(limit);
+    if(!loading)return;
     try {
-      const result=await loadDetails();
+      const result=await loadDetails(kind,search,retrying);
+      if(requested!==request)return;
       details=result.items;
       partial=result.partial;
       missing=result.missing||[];
-    } catch { partial=true; }
-    finally { loading=false; paint(shown); }
+    } catch {
+      if(requested===request){partial=true;missing=[]}
+    } finally {
+      if(requested===request){loading=false;paint(shown)}
+    }
   }
   const visit=hubVisit(kinds);
   const searchBottom=()=>input.parentElement.getBoundingClientRect().bottom+6;
@@ -114,6 +123,7 @@ export function mountHub(root, { label, placeholder, kinds, items, loadDetails, 
   let selected=null;
   function reset(){
     stop();
+    requested=null;loading=false;
     kind='';
     input.value='';
     selected=null;

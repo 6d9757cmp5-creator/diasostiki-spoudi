@@ -122,7 +122,7 @@ html[data-page-family] body main.reader-main .reader-fold .ls-text-only figure.l
 .ls-acs-quiz .ls-check{border-block-start:1px solid var(--line);margin:0}
 .ls-acs-quiz .ls-check fieldset{margin:0 0 12px;padding:0;min-width:0;border:0}
 .ls-acs-quiz .ls-check legend{font-size:15px}
-.ls-acs-quiz .ls-check label{display:flex;align-items:flex-start;gap:10px;padding:10px 8px;min-height:44px;box-sizing:border-box;cursor:pointer;line-height:1.5}
+.ls-acs-quiz .ls-check label{display:flex;align-items:flex-start;gap:10px;padding:10px 8px;min-height:52px;box-sizing:border-box;cursor:pointer;line-height:1.5}
 .ls-acs-quiz .ls-check input{flex:0 0 20px;width:20px;height:20px;margin:2px 0 0}
 .ls-acs-quiz .ls-check label:focus-within{outline:2px solid currentColor;outline-offset:-2px;border-radius:8px}
 .ls-acs-quiz .ls-check .ls-reason{padding:10px 12px;border-inline-start:3px solid currentColor;background:var(--surface);color:var(--ink);margin:4px 0 12px;line-height:1.55}

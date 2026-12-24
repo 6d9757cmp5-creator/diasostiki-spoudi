@@ -153,7 +153,7 @@ html.ekab-dys body,html.ekab-dys button,html.ekab-dys input{font-family:Verdana,
 :root.embed #panel{max-height:calc(58svh / var(--tz,1))}
 /* χαμηλό πλαίσιο: με ανοιχτή κάρτα χωρούν τα κουμπιά της */
 @media(max-height:480px){:root.embed .dock>#panel:not([hidden])~.pair{display:none}:root.embed #panel{max-height:calc((100svh - 126px) / var(--tz,1))}}
-.embed .ex-head{padding:4px 8px 4px 14px}
+.embed .ex-head{padding:4px 8px 4px 14px;border:0;background:transparent;box-shadow:none}
 .embed .ex-head h1{flex:1 1 auto}
 .embed.atroot .ex-head h1{visibility:hidden}
 .card .report{display:block;margin:6px 0 0 auto;background:transparent;color:var(--muted);font-size:.84rem;padding:0 6px}
@@ -754,8 +754,8 @@ async function main(){
  renderer.setPixelRatio(Math.min(devicePixelRatio||1,innerWidth<768?1.6:2));
  renderer.toneMapping=THREE.ACESFilmicToneMapping;
  const scene=new THREE.Scene();scene.background=new THREE.Color(document.documentElement.dataset.theme==='light'?0xf5f5f7:0x000000);
- if(EMBED){const theme=()=>{const t=parent.document.documentElement.dataset.theme;if(t!=='light'&&t!=='dark')return;document.documentElement.dataset.theme=t;scene.background.set(t==='light'?0xf5f5f7:0x000000)};
-  theme();const watch=new parent.MutationObserver(theme);watch.observe(parent.document.documentElement,{attributes:true,attributeFilter:['data-theme']});addEventListener('pagehide',()=>watch.disconnect())}
+ if(EMBED){const system=parent.matchMedia('(prefers-color-scheme: light)'),theme=()=>{let t=parent.document.documentElement.dataset.theme;if(t!=='light'&&t!=='dark')t=system.matches?'light':'dark';document.documentElement.dataset.theme=t;scene.background.set(t==='light'?0xf5f5f7:0x000000)};
+  theme();const watch=new parent.MutationObserver(theme);watch.observe(parent.document.documentElement,{attributes:true,attributeFilter:['data-theme']});system.addEventListener('change',theme);addEventListener('pagehide',()=>{watch.disconnect();system.removeEventListener('change',theme)})}
  scene.environment=new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),.04).texture;
  scene.environmentIntensity=.55;
  const key=new THREE.DirectionalLight(0xffffff,1.6);key.position.set(2,3,3);scene.add(key);

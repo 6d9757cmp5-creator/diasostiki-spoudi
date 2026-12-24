@@ -294,3 +294,19 @@ test('R4-47: cards beyond the first page and outside a topic remain unread', asy
   assert.deepEqual(remainingNews(ids, before, ids),[]);
   assert.deepEqual(remainingNews(['a','b'], 'invalid', ['b']),['a']);
 });
+
+test('priority view keeps active SOS, nearest deadlines and then newest, without changing the source', async () => {
+  const {priorityPosts} = await import('./enimerosi-core.mjs');
+  const items = [
+    post({id:'recent',publishedAt:'2026-12-14T09:00:00+02:00'}),
+    post({id:'later',deadline:'2026-12-27',publishedAt:'2026-12-01'}),
+    post({id:'old-sos',pinReason:'sos',publishedAt:'2026-12-07'}),
+    post({id:'today',deadline:'2026-12-14',publishedAt:'2026-12-03'}),
+    post({id:'urgent',pinReason:'sos',publishedAt:'2026-12-13'}),
+    post({id:'past',deadline:'2026-12-13',publishedAt:'2026-12-10'}),
+  ];
+  const order = items.map(p=>p.id);
+  assert.deepEqual(priorityPosts(items,NOW).map(p=>p.id),['urgent','today','later','recent','past','old-sos']);
+  assert.deepEqual(items.map(p=>p.id),order);
+  assert.equal(priorityPosts(items,new Date('2026-12-15T00:01:00+02:00'))[1].id,'later');
+});

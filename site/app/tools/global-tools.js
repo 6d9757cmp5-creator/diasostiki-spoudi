@@ -431,6 +431,12 @@ function installGlossary(){
  const retry=el('button','medical-glossary-more','Δοκίμασε ξανά');
  retry.type='button';
  retry.addEventListener('click',()=>{search.focus();refreshGlossary()});
+ function focusTerm(index){
+  const button=results.querySelectorAll('.medical-glossary-term')[index];
+  if(!button)return;
+  button.focus({preventScroll:true});
+  button.scrollIntoView({block:'nearest',behavior:'instant'});
+ }
  function render(){
   if(loading||!terms.length)return;
   const matched=findGlossary(search.value,terms,choice.value);results.replaceChildren();
@@ -463,7 +469,12 @@ function installGlossary(){
     }
     card.append(detail);
    }
-   toggle.addEventListener('click',()=>{openId=expanded?null:id;render()});
+   const position=results.childElementCount;
+   toggle.addEventListener('click',()=>{
+    openId=expanded?null:id;
+    render();
+    focusTerm(position);
+   });
    results.append(card);
   }
   more.hidden=matched.length<=limit;
@@ -510,7 +521,7 @@ function installGlossary(){
  });
  search.addEventListener('input',()=>{openId=null;limit=40;render()});
  choice.addEventListener('change',()=>{openId=null;limit=40;render()});
- more.addEventListener('click',()=>{limit+=40;render()});
+ more.addEventListener('click',()=>{const firstNew=limit;limit+=40;render();focusTerm(firstNew)});
  const incoming=new URLSearchParams(location.search).get('medicalTerm');if(incoming)open(incoming);
  // Εργαλεία › Ιατρικό λεξικό, and any link marked data-open-glossary.
  document.addEventListener('click',e=>{const a=e.target.closest?.('[data-open-glossary]');if(a){e.preventDefault();open()}});

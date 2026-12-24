@@ -106,6 +106,7 @@
     var q = normalize(byId('drugSearch').value.trim());
     var category = byId('categoryFilter').value;
     var scope = byId('scopeFilter').value;
+    byId('clearDrugFilters').hidden = category === 'all' && scope === 'all';
     var selected = list.filter(function (m) {
       return (category === 'all' || m.category === category) &&
         (scope === 'all' || m.scope === scope) &&
@@ -129,6 +130,15 @@
     }
     byId('resultCount').textContent = 'Εμφανίζονται ' + selected.length + ' από ' + list.length + ' καρτέλες.';
   }
+  byId('clearDrugFilters').addEventListener('click', function () {
+    byId('categoryFilter').value = 'all';
+    byId('scopeFilter').value = 'all';
+    render();
+    var count = byId('resultCount');
+    count.tabIndex = -1;
+    count.focus({preventScroll:true});
+    count.scrollIntoView({block:'center'});
+  });
   byId('drugSearch').addEventListener('input', render);
   byId('categoryFilter').addEventListener('change', render);
   byId('scopeFilter').addEventListener('change', render);

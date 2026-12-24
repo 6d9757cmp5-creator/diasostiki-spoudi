@@ -28,3 +28,30 @@ test('the exact repeated occurrence needs unchanged surrounding words and count'
   assert.equal(phraseOf(note, text + ' ναι'), null);
   assert.throws(() => saved(text, {start: 0, quote: 'άλλο'}), /changed selection/);
 });
+
+import { paragraphSlots } from './lesson-notes.mjs';
+
+const passages = ['intro', 'new example', 'second part', 'previous text', 'question'];
+const parts = [null, '1', '2', null, null];
+const note = context => ({title:'note', context});
+
+test('old notes follow their original text and leave the new examples free', () => {
+  const notes = [note('intro'), note('previous text'), note('question')];
+  assert.deepEqual(paragraphSlots(passages, parts, notes), [1,'example-1','example-2',2,3]);
+  assert.equal(notes[1].context,'previous text');
+});
+
+test('notes written after insertion keep the current numeric keys', () => {
+  assert.deepEqual(paragraphSlots(passages, parts, passages.map(note)), [1,2,3,4,5]);
+});
+
+test('an earlier phrase and a later note on a different example coexist', () => {
+  const old = saved('previous text',{start:0,quote:'previous'});
+  assert.deepEqual(paragraphSlots(passages, parts, [null, old, note('second part')]), [1,'example-1',3,2,'original-3']);
+});
+
+test('ambiguous and missing excerpts stay out of both possible locations', () => {
+  const both = saved('new example',{start:0,quote:'new'});
+  const texts = ['intro','new example','second part','new detail','question'];
+  assert.deepEqual(paragraphSlots(texts,parts,[null,both,note('missing')]),[1,'example-1','example-2','original-2','original-3']);
+});

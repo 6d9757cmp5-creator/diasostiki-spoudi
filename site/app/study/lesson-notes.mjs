@@ -49,6 +49,36 @@ async function noteId(course, lesson, para) {
   const hash = await crypto.subtle.digest('SHA-256', bytes);
   return [...new Uint8Array(hash)].slice(0, 16).map((b) => b.toString(16).padStart(2, '0')).join('');
 }
+// Keep both generations of numeric keys readable without rewriting stored notes.
+// The new examples were inserted among existing paragraphs. Their positions
+// must not capture notes that used to belong to the following text.
+export function paragraphSlots(snippets, parts, saved) {
+  const original = snippets.map((_, i) => i).filter(i => !parts[i]);
+  const slots = new Map();
+  function matches(note, i) {
+    return note.title.startsWith(PHRASE) ? !!phraseOf(note, snippets[i])
+      : note.context === clean(snippets[i]).slice(0, 180);
+  }
+  for (const [i, note] of saved.entries()) {
+    if (!note) continue;
+    const old = original[i];
+    const shifted = old !== undefined && old !== i && matches(note, old);
+    // A short quote may occur in both places. Keep such notes in the personal
+    // list rather than guessing which passage should be highlighted.
+    if (old !== i && shifted === matches(note, i)) continue;
+    const target = shifted ? old : i;
+    if (!slots.has(target)) slots.set(target, i + 1);
+  }
+  return snippets.map((_, i) => slots.get(i) ??
+    (parts[i] ? 'example-' + parts[i] : original.indexOf(i) === i ? i + 1 : 'original-' + (original.indexOf(i) + 1)));
+}
+
+async function keysFor(course, lesson, layout, notes) {
+  const ids = await Promise.all(layout.snippets.map((_, i) => noteId(course, lesson, i + 1)));
+  const slots = paragraphSlots(layout.snippets, layout.parts, ids.map(id => notes?.[id]));
+  return Promise.all(slots.map(slot => typeof slot === 'number' ? ids[slot - 1] : noteId(course, lesson, slot)));
+}
+
 const read = () => { try { return readNotes(); } catch { return null; } };
 
 let sheet;
@@ -77,8 +107,9 @@ export async function openNote(info) {
   const d = ensureSheet();
   const exam = info.course === 'eoppep';
   const locationLabel = exam ? info.chapter : `${info.chapter} · παράγραφος ${info.para}`;
-  const id = await noteId(info.course, info.lesson, info.para);
   const notes = read();
+  const id = info.layout ? (await keysFor(info.course, info.lesson, info.layout, notes))[info.para - 1]
+    : await noteId(info.course, info.lesson, info.para);
   const msg = d.querySelector('[data-msg]'), text = d.querySelector('#lsNoteText');
   const del = d.querySelector('[data-delete]'), mark = d.querySelector('#lsMark');
   const form = d.querySelector('form');
@@ -165,11 +196,12 @@ export async function openNote(info) {
   d.showModal?.(); text.focus();
 }
 
-export async function notedParagraphs(course, lesson, snippets) {
+export async function notedParagraphs(course, lesson, snippets, layout) {
   const notes = read(), out = new Map();
   if (!notes) return out;
+  const ids = layout && await keysFor(course, lesson, layout, notes);
   for (const [i, snippet] of snippets.entries()) {
-    const note = notes[await noteId(course, lesson, i + 1)];
+    const note = notes[ids ? ids[i] : await noteId(course, lesson, i + 1)];
     if (note) {
       const phrase = phraseOf(note, snippet);
       const marked = !!phrase || (note.title.startsWith(MARK) && note.context === clean(snippet).slice(0, 180));

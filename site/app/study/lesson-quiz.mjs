@@ -76,6 +76,54 @@ function groupQuestions(){
  });
 }
 
+// The daily review has one scenario per chapter. A second miss must
+// not postpone an existing review or replace the exam's retry state.
+export function queueChapter(history,id,now){
+ if(!history||typeof history!=='object'||Array.isArray(history))return null;
+ const last=history[id];
+ if(last?.at>now||(last?.ok===false&&Number.isFinite(last.at)))return null;
+ return {...history,[id]:{at:now,ok:false}};
+}
+function installReview(file,context){
+ const course=/^saek-course-(\d{2})\.html$/.exec(file)?.[1];
+ if(!course)return;
+ for(const quiz of document.querySelectorAll('.ls-acs-quiz')){
+  const lesson=quiz.closest('.reader-fold');
+  const chapter=/^lesson-(\d+)$/.exec(lesson?.id)?.[1];
+  if(!chapter)continue;
+  const id='saek-'+course+'-'+chapter;
+  for(const reason of quiz.querySelectorAll('.ls-reason[data-retry]')){
+   const button=document.createElement('button');
+   button.type='button';button.className='ls-theory-link';button.textContent='Δες τη θεωρία';
+   button.addEventListener('click',()=>{
+    const paragraphs=lesson.querySelectorAll('.reader-paragraph');
+    const question=[...quiz.querySelectorAll('.ls-check')].indexOf(reason.closest('.ls-check'))+1;
+    const second=(id==='saek-10-6'&&question===2)||(id==='saek-12-1'&&[1,3].includes(question));
+    const target=paragraphs[second?1:0]||paragraphs[0];
+    if(!target)return;
+    if(!target.hasAttribute('tabindex'))target.tabIndex=-1;
+    const dialog=quiz.closest('.ls-exercise-dialog[open]');
+    if(dialog)dialog.dispatchEvent(new CustomEvent('lesson:theory',{detail:target}));
+    else{
+     target.focus({preventScroll:true});
+     target.scrollIntoView({block:'center',behavior:'instant'});
+    }
+   });
+   reason.append(button);
+  }
+  quiz.addEventListener('change',event=>{
+   const input=event.target;
+   if(!input.matches('input[type=radio]:checked')||!input.closest('label')?.nextElementSibling?.hasAttribute('data-retry'))return;
+   try{
+    if(localStorage.getItem(epoch)!==context)return;
+    const key='ekab.pentalepto.v1';
+    const updated=queueChapter(JSON.parse(localStorage.getItem(key)||'{}'),id,Date.now());
+    if(updated)localStorage.setItem(key,JSON.stringify(updated));
+   }catch{ /* The explanation and link also work without storage. */ }
+  });
+ }
+}
+
 export function watchQuiz(file,resume){
  groupQuestions();
  const key=prefix+file;
@@ -83,7 +131,8 @@ export function watchQuiz(file,resume){
  try{
   context=localStorage.getItem(epoch);
   saved=JSON.parse(sessionStorage.getItem(key));
- }catch{return}
+ }catch{ /* Allow practice without storage. */ }
+ installReview(file,context);
  const reset=()=>{
   for(const check of document.querySelectorAll(fields)){
    check.open=false;

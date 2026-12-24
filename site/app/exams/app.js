@@ -245,7 +245,7 @@ function openScheduledQuestion(questionId){
 }
 // R4-66: the practice run (which questions, which one) is kept for 12 hours so a reload after a phone call puts the user back on the same question.
 const SESSION_KEY='ekab.eoppep.session.v1';
-function rememberSession(){try{localStorage.setItem(SESSION_KEY,JSON.stringify({ids:pool.map(q=>q.id),i:index,at:Date.now()}))}catch{/* optional */}}
+function rememberSession(){try{localStorage.setItem(SESSION_KEY,JSON.stringify({ids:pool.map(q=>q.id),i:index,at:Date.now(),group:$('#group').value,qtype:$('#qtype')?.value}))}catch{/* optional */}}
 function savedSession(){
  try{
   const sv=JSON.parse(localStorage.getItem(SESSION_KEY)||'null');
@@ -253,7 +253,10 @@ function savedSession(){
   if(!Number.isInteger(sv.i)||sv.i<0||sv.i>=sv.ids.length||sv.ids.length>bank.length)return null;
   const byId=new Map(bank.map(q=>[q.id,q])),list=sv.ids.map(id=>byId.get(id));
   if(list.some(q=>!q))return null;
-  return {list,index:sv.i,at:sv.at};
+  const groups=new Set(list.filter(q=>!q.supplementary).map(q=>q.group));
+  const group=['A','B','all'].includes(sv.group)?sv.group:groups.size===1?[...groups][0]:'all';
+  const qtype=['written','mixed','mcq'].includes(sv.qtype)?sv.qtype:!groups.size?'mcq':list.some(q=>q.supplementary)?'mixed':'written';
+  return {list,index:sv.i,at:sv.at,group,qtype};
  }catch{return null}
 }
 function offerSession(){
@@ -277,7 +280,10 @@ function resumeSession(session){
   session=savedSession();
  }
  if(!session)return false;
- pool=session.list;index=session.index;showExam();$('#setup').classList.add('hidden');$('#study').classList.remove('hidden');present();return true;
+ pool=session.list;index=session.index;
+ $('#group').value=session.group;
+ if($('#qtype'))$('#qtype').value=session.qtype;
+ showExam();$('#setup').classList.add('hidden');$('#study').classList.remove('hidden');present();return true;
 }
 function advance(n){index+=n;if(index>=pool.length){pool=makePool();index=0}if(index<0)index=0;present()}
 // The 314-question catalog is a READER, not the exam/self-assessment flow.
@@ -536,7 +542,10 @@ async function init(){state=saved();try{const response=await fetch(BANK_URL);if(
  // Shortcuts from the new EOPPEP hub: select reading or active recall.
  if(!requested){
   const route=new URLSearchParams(location.search);
-  if(!route.get('view')&&resumeSession())return;
+  if(route.get('mode')==='exam'&&route.get('resume')==='1'){
+   const active=savedSession();
+   if(active&&(!route.has('group')||route.get('group')===active.group)&&resumeSession(active))return;
+  }else if(!route.get('view')&&resumeSession())return;
   const group=['A','B'].includes(route.get('group'))?route.get('group'):'all';
   if(route.get('mode')==='exam'){
    showExam();$('#group').value=group;updateMatches();

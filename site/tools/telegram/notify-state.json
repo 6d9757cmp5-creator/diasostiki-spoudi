@@ -1,7 +1,21 @@
 {
   "version": 1,
   "transitionDay": "2026-12-18",
-  "queue": [],
+  "queue": [
+    {
+      "key": "weekly:2026-12-24:announcements:text:62b12c5ad9ec",
+      "topic": "announcements",
+      "kind": "weekly",
+      "day": "2026-12-24",
+      "payload": {
+        "text": "📘 Από το σχολικό βιβλίο\n\nΑνατομία - Φυσιολογία, Β΄ ΕΠΑ.Λ.\nΚυτταρική ομοιοστασία, σελίδες 15–17\n\nΛίγες σελίδες από το επίσημο βιβλίο του Υπουργείου Παιδείας (ebooks.edu.gr), για σταθερή βάση στην ανατομία και τη φυσιολογία.\n\n#οδηγός@ekab_spoudi",
+        "html": false,
+        "button": "Άνοιγμα στη σελίδα 15",
+        "url": "https://ebooks.edu.gr/ebooks/v/pdf/8547/4596/24-0573-02_Anatomia-Fysiologia_B-EPAL_Vivlio-Mathiti/#page=16"
+      },
+      "enqueuedAt": "2026-12-24T15:53:39.445Z"
+    }
+  ],
   "sent": [
     {
       "key": "enimerosi:ekab-be-safe-2026",

@@ -11,6 +11,13 @@
 .record-actions button{min-height:44px}
 .record-actions button:last-child{background:var(--surface);color:var(--ink)}
 .record-print{display:none}
+.learning-record .record-study{break-inside:avoid}
+.learning-record .record-study table tr>:first-child{width:26%}
+.learning-record .record-study table tr>:last-child{width:35%}
+@media screen and (max-width:400px){
+ .learning-record .record-study table{font-size:14px}
+ .learning-record .record-study :is(th,td){padding:8px 2px}
+}
 @media print{
  html:has(article.record-print),body:has(>article.record-print){height:auto!important;overflow:visible!important;margin:0!important;padding:0!important;background:white!important}
  body:has(>.record-print)>:not(.record-print),.learning-record .record-actions{display:none!important}

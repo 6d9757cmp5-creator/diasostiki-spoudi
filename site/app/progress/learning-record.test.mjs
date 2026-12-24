@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { learningRecord, timeSummary } from './learning-record.mjs';
+import { studySummary, learningRecord, timeSummary } from './learning-record.mjs';
 
 const courses = [{id:'10',title:'Δοκιμή',semester:'Β',chapters:7}];
 function storage(data) {
@@ -106,4 +106,21 @@ test('partial local detail cannot borrow time from another subject or synced dev
  assert.equal(result.totals.seconds,1490);
  assert.deepEqual(result.breakdown,{case:60,review:0});
  assert.equal(result.incomplete,true);
+});
+
+test('study summary counts distinct questions and never prints answer text',()=>{
+  const data={
+    'ekab.saek.read.v1.10.7':'1',
+    'ekab.saek.exams.v1':JSON.stringify({history:{'saek-10-7':{correct:4,incorrect:2},'saek-01-1':{partial:1}}}),
+    'ekab-eoppep-official-v15':JSON.stringify({
+      'EOP-A-001':{readCompletedAt:'2026-01-01',selfAttempts:3,answer:'private'},
+      'EOP-B-002':{readCompletedAt:'2026-01-01'},
+      'EOP-B-210':{selfAttempts:2}
+    })
+  };
+  const storage={length:3,key:i=>Object.keys(data)[i],getItem:k=>data[k]??null};
+  assert.deepEqual(studySummary(storage),[
+    ['ΣΑΕΚ','1 / 247 κεφάλαια','2 / 247'],
+    ['ΕΟΠΠΕΠ','2 / 314 ερωτήσεις','1 / 314']
+  ]);
 });

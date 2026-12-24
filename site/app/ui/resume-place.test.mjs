@@ -93,3 +93,18 @@ test('another chapter in the same course cannot displace the tab bookmark',()=>{
   assert.deepEqual(back(),[]);
  }
 });
+
+test('search owns its result anchor without delayed pixel restoration',()=>{
+ for(const type of ['back_forward','reload']){
+  const timers=[];
+  const storage={getItem:()=>JSON.stringify({'search.html':{at:Date.now(),y:6500}})};
+  runInNewContext(source+'\nwatchPlace()',{
+   location:{pathname:'/search.html',hash:''},
+   performance:{getEntriesByType:()=>[{type}]},
+   window:{sessionStorage:storage,localStorage:storage},
+   document:{addEventListener(){}},addEventListener(){},
+   setTimeout:(_,ms)=>timers.push(ms)
+  });
+  assert.deepEqual(timers,[]);
+ }
+});

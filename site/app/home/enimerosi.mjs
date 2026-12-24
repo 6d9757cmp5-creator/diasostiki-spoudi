@@ -1,4 +1,4 @@
-import { TOPIC_GROUPS, deadlineLabel, filterPosts, forHome, iconForPost, rankPosts, relativeTime, validateFeed } from './enimerosi-core.mjs?v=7';
+import { TOPIC_GROUPS, priorityPosts, isPinned, deadlineLabel, filterPosts, forHome, iconForPost, rankPosts, relativeTime, validateFeed } from './enimerosi-core.mjs?v=8';
 
 /* News cards keep original source links, available visuals, and anonymous reactions. */
 const ICONS = {
@@ -114,7 +114,7 @@ export function createNewsFigure(post, doc = globalThis.document) {
 
 const chapterLinks = new Map();
 
-function card(post, { liked }) {
+function card(post, { liked, priority }) {
   const article = document.createElement('article');
   article.className = 'enimerosi-card';
   article.dataset.post = post.id;
@@ -212,7 +212,8 @@ function card(post, { liked }) {
   time.className = 'enimerosi-time';
   time.dateTime = post.publishedAt;
   const due = deadlineLabel(post);
-  time.textContent = relativeTime(post.publishedAt) + (due ? ' · ' + due : '');
+  const sos = priority && post.pinReason === 'sos' && isPinned(post);
+  time.textContent = (sos ? 'SOS · ' : '') + relativeTime(post.publishedAt) + (due ? ' · ' + due : '');
   const info = document.createElement('button');
   info.type = 'button';
   info.className = 'enimerosi-info';
@@ -324,7 +325,17 @@ export async function bootEnimerosi() {
   markAll.type = 'button'; markAll.dataset.readAll = '1'; markAll.hidden = true;
   markAll.textContent = 'Όλα διαβασμένα';
   markAll.setAttribute('aria-label', 'Σήμανση όλων των αναρτήσεων ως διαβασμένων');
-  unread.after(markAll);
+  const priority = document.createElement('button');
+  priority.type = 'button'; priority.dataset.priority = '1';
+  priority.setAttribute('aria-pressed', 'false');
+  priority.textContent = 'Πρώτα SOS και προθεσμίες';
+  unread.after(priority, markAll);
+  priority.addEventListener('click', () => {
+    priority.setAttribute('aria-pressed', String(priority.getAttribute('aria-pressed') !== 'true'));
+    shown = 10;
+    list.scrollTop = 0;
+    render();
+  });
   root.addEventListener('ekab:unread-change', () => {
     const count = root.unreadIds.length;
     unread.textContent = count ? 'Αδιάβαστα (' + count + ')' : 'Αδιάβαστα';
@@ -350,7 +361,9 @@ export async function bootEnimerosi() {
     const focusedId = document.activeElement?.closest?.('[data-post]')?.dataset.post;
     const scrollTop = list.scrollTop;
     const ranked = rankPosts(posts, {}, new Date(), { prioritizePins: false });
-    const visible = group === 'unread' ? ranked.filter(post => unreadSnapshot.has(post.id)) : filterPosts(ranked, { group });
+    const prioritized = priority.getAttribute('aria-pressed') === 'true';
+    const ordered = prioritized ? priorityPosts(ranked) : ranked;
+    const visible = group === 'unread' ? ordered.filter(post => unreadSnapshot.has(post.id)) : filterPosts(ordered, { group });
     if (!visible.length) {
       const empty = document.createElement('p');
       empty.className = 'enimerosi-state';
@@ -360,9 +373,9 @@ export async function bootEnimerosi() {
       return;
     }
     // A chapter link should reach its article even beyond the first ten.
-    const target = requested && chapterLinks.has(requested) ? visible.findIndex(p => p.id === requested) : -1;
+    const target = !prioritized && requested && chapterLinks.has(requested) ? visible.findIndex(p => p.id === requested) : -1;
     if (target > 0) visible.unshift(...visible.splice(target, 1));
-    const cards = visible.slice(0, shown).map((post) => card(post, { liked: liked.has(post.id) }));
+    const cards = visible.slice(0, shown).map((post) => card(post, { liked: liked.has(post.id), priority: prioritized }));
     if (visible.length > shown) {
       const more = document.createElement('button');
       more.type = 'button'; more.className = 'enimerosi-more'; more.dataset.more = '1';

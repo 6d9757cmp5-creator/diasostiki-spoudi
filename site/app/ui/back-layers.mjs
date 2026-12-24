@@ -16,16 +16,23 @@ const LAYERS = [
   { open: () => document.getElementById('ekab-tour'), close: click('#ekab-tour .tour-skip') },
   // The full news route already has its own #enimerosi history entry. Pushing a
   // second one makes Close/Back return to the same hash and reopen the feed.
-  { open: () => document.querySelector('.b-aa[aria-expanded="true"]'), close: click('.b-aa[aria-expanded="true"]') },
-  { open: () => document.querySelector('.b-top.b-searching'), close: click('.b-search-cancel') },
-  { open: () => document.documentElement.classList.contains('b-open') && document.querySelector('.b-menu'), close: click('.b-menu') }
+  { open: () => document.querySelector('.b-aa[aria-expanded="true"]'), close: click('.b-aa[aria-expanded="true"]'), launcher: '.b-aa' },
+  { open: () => document.querySelector('.b-top.b-searching'), close: click('.b-search-cancel'), launcher: '.b-search-btn' },
+  { open: () => document.documentElement.classList.contains('b-open') && document.querySelector('.b-menu'), close: click('.b-menu'), launcher: '.b-menu' }
 ];
 const anyOpen = () => LAYERS.some((l) => l.open());
 let pushed = false, ignore = 0, queued = false, pendingHref = '';
 
 function closeTop() {
   const l = LAYERS.find((x) => x.open());
-  if (l) l.close(l.open());
+  if (!l) return;
+  const top = window.scrollY;
+  l.close(l.open());
+  if (l.launcher) {
+    const button = document.querySelector(l.launcher);
+    button?.focus({ preventScroll: true });
+    keepLauncherFocus(button, top);
+  } else keepLauncherFocus();
 }
 function pushLayer() {
   const state = { ekabLayer: 1 };
@@ -45,13 +52,12 @@ function sync() {
 const schedule = () => { if (!queued) { queued = true; requestAnimationFrame(sync); } };
 
 // History traversal to a chapter fragment can clear the focus set by
-// minimise(). Restore it after traversal unless the user has moved on.
-function keepLauncherFocus() {
-  const button = document.getElementById('radioLaunch');
+// the toolbar. Restore it after traversal unless the user has moved on.
+function keepLauncherFocus(button = document.getElementById('radioLaunch'), top = window.scrollY) {
   if (!button || document.activeElement !== button) return;
-  const top = window.scrollY;
   requestAnimationFrame(() => {
-    if (button.getAttribute('aria-expanded') !== 'false') return;
+    if (!button.isConnected || button.getAttribute('aria-expanded') === 'true' ||
+        button.closest('.b-searching')) return;
     if (document.activeElement === document.body) {
       button.focus({ preventScroll: true });
     }
@@ -79,7 +85,6 @@ export function watchLayers() {
     if (pushed) {
       pushed = false;
       closeTop();
-      keepLauncherFocus();
       // If more than one layer was open, keep going: the next one gets its own entry.
       if (anyOpen()) { pushLayer(); }
     }

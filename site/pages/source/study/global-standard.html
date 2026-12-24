@@ -36,7 +36,7 @@ permalink: /global-standard.html
 <script type="module">
 import {attempt,captureAnswer,restoreAnswer,protectAttemptView} from './app/study/standard-attempt.mjs';
 import {exerciseButton} from './services/report/lab-button.mjs?v=2';
-import {shell} from './shell.js?v=20261224-1';
+import {shell} from './shell.js?v=20261224-2';
 shell();
 protectAttemptView(()=>{
  for(const id of ['learn','exam'])document.getElementById(id)?.replaceChildren();

@@ -63,7 +63,7 @@ function remember() {
   const open = target?.matches('details.reader-fold[open]') ? target : document.querySelector('details[id^="lesson-"][open]');
   const place = { y: Math.round(scrollY), lesson: open?.id || '', at: Date.now() };
   if (open) {
-    place.mode = open.querySelector('.ls-layout')?.value;
+    place.mode = open.querySelector('.ls-layout')?.value ?? open.dataset.readingLayout;
     const more = open.querySelector('.lesson-more[open]');
     place.more = !!more;
     if (more) rememberPassage(place, more);
@@ -104,6 +104,8 @@ function restore(saved, returningToParagraph) {
     if (lesson?.tagName === 'DETAILS' && lesson.matches('.reader-fold')) {
       lesson.open = true;
       const menu = lesson.querySelector('.ls-layout');
+      // The menu is absent below 1200px and may mount after restoration.
+      if (['inline','wide','text'].includes(saved.mode)) lesson.dataset.readingLayout = saved.mode;
       if (menu && menu.value !== saved.mode && ['inline','wide','text'].includes(saved.mode)) {
         menu.value = saved.mode;
         menu.dispatchEvent(new Event('change'));

@@ -353,7 +353,7 @@ function features(){
  add('global-tools.js?v=20261224-2');      // app-wide search index, medical lexicon, notifications
  add('services/learning-model/model.js?v=4');      // memory model that sets the review dates
  add('app/study/study-scheduler.js');              // dated retrieval practice used by reminders and the plan
- add('app/study/study-resume.js?v=27.1.109');      // "continue where you left off" history
+ add('app/study/study-resume.js?v=27.1.551');      // "continue where you left off" history
  add('services/recall/popup.mjs',true);  // review reminders from chapters already read
  add('updates.js?v=20261223-1');           // offline updates; loads the account and device sync
 }

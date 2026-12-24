@@ -49,7 +49,7 @@ function ekabAt(p){return new URL(p,EKAB_BASE).href;}
 /* One tiny read-only resume tracker shared by Home, SAEK and EOPPEP. */
 (function(){
  const script=document.createElement('script');
- script.src=ekabAt('app/study/study-resume.js?v=27.1.109');
+ script.src=ekabAt('app/study/study-resume.js?v=27.1.551');
  script.async=true;
  document.head.appendChild(script);
 })();

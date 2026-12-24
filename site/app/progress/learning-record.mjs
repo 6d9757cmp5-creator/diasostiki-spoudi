@@ -1,3 +1,4 @@
+import { canonicalLearnerProfile } from '../../atla/student/profile.mjs';
 import { readLog, hoursText } from '../exams/practice-log.mjs?v=3';
 
 const subjects = new Map([['saek','ΣΑΕΚ'],['eoppep','ΕΟΠΠΕΠ'],['pharma','Φαρμακολογία'],['gs','Διεθνές πρότυπο (τοπικά)'],['labs','Ασκήσεις εργαλείων (τοπικά)'],
@@ -114,6 +115,15 @@ async function addStandard(root,print){
   }finally{print.disabled=false}
 }
 
+export function studySummary(storage) {
+  const {saek,eoppep}=canonicalLearnerProfile(storage).stats;
+  const ratio=(value,total)=>value+' / '+total;
+  return [
+    ['ΣΑΕΚ',ratio(saek.read,saek.readTotal)+' κεφάλαια',ratio(saek.attempted,saek.readTotal)],
+    ['ΕΟΠΠΕΠ',ratio(eoppep.read,eoppep.readTotal)+' ερωτήσεις',ratio(eoppep.attempted,eoppep.readTotal)]
+  ];
+}
+
 export function openRecord(courses) {
   const dialog=node('dialog'), title=node('h2','Καρτέλα μάθησης');
   title.id='learning-record-title';
@@ -147,6 +157,11 @@ export function openRecord(courses) {
     node('p','Προσωπική σύνοψη από τα δεδομένα αυτής της συσκευής. Δεν αποτελεί επίσημη βεβαίωση.'));
   try{
     const data=learningRecord(localStorage,courses);
+    const summary=node('section');
+    summary.className='record-study';
+    section(summary,'Μελέτη και εξάσκηση',['Ύλη','Διάβασα','Αξιολόγησα'],studySummary(localStorage));
+    summary.append(node('p','Στην εξάσκηση κάθε ερώτηση μετρά μία φορά, όσες φορές κι αν την απάντησα.'));
+    dialog.append(summary);
     section(dialog,'Μαθήματα ΣΑΕΚ',['Εξάμ.','Μάθημα','Κεφάλαια που διάβασα'],data.lessons,'Δεν υπάρχουν μαθήματα.');
     if(['scores.v1','answers.v1','unlocked'].some(k=>localStorage.getItem('ekab.gs.'+k))){
       const standard=node('section');

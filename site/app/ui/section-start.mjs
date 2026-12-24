@@ -5,14 +5,19 @@
 const get = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const json = (k) => { try { return JSON.parse(get(k) || 'null'); } catch { return null; } };
 
-function studyStart() {
+import {otherStudyRoute} from '../../services/study-navigation/home-focus.mjs?v=2';
+
+function studyStart(courses) {
   const r = json('ekab.study.resume.v1');
+  const other = otherStudyRoute(r);
+  if (other) return {label:'Συνέχισε', ...other};
+  const valid = (id, n) => Number.isInteger(n) && n > 0 && courses.some(c => c.id === id && n <= c.chapters);
   let course = '', chapter = 0, title = '';
-  if (r?.kind === 'saek' && /^\d\d$/.test(String(r.course)) && Number(r.chapter) > 0) {
+  if (r?.kind === 'saek' && valid(String(r.course), Number(r.chapter))) {
     course = String(r.course); chapter = Number(r.chapter); title = typeof r.title === 'string' ? r.title.trim().slice(0, 90) : '';
   } else {
     const last = /^(\d{2}):(\d+)$/.exec(get('ekab.beta.last') || '');
-    if (last) { course = last[1]; chapter = Number(last[2]); }
+    if (last && valid(last[1], Number(last[2]))) { course = last[1]; chapter = Number(last[2]); }
   }
   if (!course) return { label: 'Ξεκίνα', title: 'Μάθημα 1 · Κεφάλαιο 1', href: 'saek-course-01.html#lesson-1' };
   return { label: 'Συνέχισε', title: title || `Μάθημα ${Number(course)} · Κεφάλαιο ${chapter}`, href: `saek-course-${course}.html#lesson-${chapter}` };
@@ -58,7 +63,7 @@ export function practiceStart(route) {
   return startLink('Γρήγορη άσκηση ΣΑΕΚ', 'saek-exams.html', active?.steps?.length && recent(active.startedAt, 12));
 }
 
-export function sectionStart(page) {
+export function sectionStart(page, courses = []) {
   // R4-59: the material lists on Μελέτη read as rows with a line of words, not as a grid of equal boxes.
   if (page === 'study.html') document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('../../styles/library-hub.css?v=2', import.meta.url).href }));
   const practice = page === 'practice.html';
@@ -71,14 +76,14 @@ export function sectionStart(page) {
   const big = document.createElement('b');
   function refresh() {
     const route = anchor.querySelector('[aria-selected="true"]')?.getAttribute('aria-controls');
-    const start = practice ? practiceStart(route) : studyStart();
+    const start = practice ? practiceStart(route) : studyStart(courses);
     a.href = start.href;
     small.textContent = start.title;
     big.textContent = start.label;
   }
   refresh();
   if (practice) document.addEventListener('practice-route', refresh);
-  window.addEventListener('pageshow', refresh);
+  for (const event of ['pageshow','storage','ekab:cloud-applied']) window.addEventListener(event, refresh);
   text.append(big, small);
   a.append(text);
   anchor.before(a);

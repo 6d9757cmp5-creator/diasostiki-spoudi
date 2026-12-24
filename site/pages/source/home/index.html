@@ -66,10 +66,11 @@ import("./telegram-miniapp.mjs?v=2").then(m=>m.setUpMiniApp()).catch(()=>{});</s
   </section>
   <section class="b-section b-continue-sec" aria-labelledby="cont-h">
    <a class="b-continue b-hero" id="cont-go" href="saek-course-01.html#lesson-1">
-    <span class="b-continue-txt"><span id="cont-kind">Συνέχισε από εκεί που έμεινες</span><b id="cont-h">Ανατομία · Κεφάλαιο 1</b></span>
+    <span class="b-continue-txt"><span id="cont-kind">Ξεκίνα την ύλη</span><b id="cont-h">Ανατομία · Κεφάλαιο 1</b></span>
     <canvas class="b-trace" id="cont-trace" aria-hidden="true"></canvas>
-    <span class="b-hero-foot"><span class="b-hero-prog" id="cont-prog"></span><span class="b-continue-go" id="cont-go-label">Συνέχεια</span></span>
+    <span class="b-hero-foot"><span class="b-hero-prog" id="cont-prog"></span><span class="b-continue-go" id="cont-go-label">Ξεκίνα</span></span>
    </a>
+   <p class="b-lead" id="home-suggestion" hidden><a id="suggestion-go"></a></p>
    <a class="b-continue b-five" href="pentalepto.html">
     <span class="b-five-count" aria-hidden="true">5΄</span>
     <span class="b-continue-txt"><b>Πεντάλεπτο της ημέρας</b><span>Έως 5 ερωτήσεις</span></span>
@@ -121,7 +122,7 @@ import("./telegram-miniapp.mjs?v=2").then(m=>m.setUpMiniApp()).catch(()=>{});</s
 </main>
 <script type="module">
 import {COURSES,shell,readCount,isRead,store} from './shell.js?v=20261223-16';
-import {chooseFocus} from './services/study-navigation/home-focus.mjs?v=1';
+import {chooseFocus,otherStudyRoute} from './services/study-navigation/home-focus.mjs?v=2';
 import {parseExams,nextExam,daysUntil,EXAM_TYPES,STORAGE_KEY} from './services/study-plan/plan.mjs';
 shell();
 import('./app/ui/tour.mjs').then(m=>m.startTourOnce()).catch(()=>{});
@@ -143,45 +144,54 @@ function lead(first){
   setTimeout(()=>{el.textContent=all[LEAD.i];el.style.opacity='1'},350);
  },4000);
 }
-let traceStop=null;
+let traceStop=null,paintVersion=0;
 const paint=()=>{
+ const version=++paintVersion;
  const done=COURSES.reduce((n,c)=>n+readCount(c),0);
  lead(done?`Έχεις διαβάσει ${done} από ${total} κεφάλαια ΣΑΕΚ.`:`ΣΑΕΚ: ${COURSES.length} μαθήματα, ${total} κεφάλαια.`);
 
  // Last chapter opened here; otherwise the first unread chapter of a started course; otherwise the very first.
  let c=null,ch=1,kind='Συνέχισε από εκεί που έμεινες';
- let last=null;try{const r=JSON.parse(store.get('ekab.study.resume.v1')||'null');if(r?.kind==='saek')last=[null,String(r.course),String(r.chapter)]}catch(_){}
- if(!last)last=/^(\d{2}):(\d+)$/.exec(store.get('ekab.beta.last')||'');
- if(last){c=COURSES.find(x=>x.id===last[1]);ch=+last[2]||1}
+ let other=null,last=null;try{const r=JSON.parse(store.get('ekab.study.resume.v1')||'null');other=otherStudyRoute(r);if(r?.kind==='saek')last=[null,String(r.course),String(r.chapter)]}catch(_){}
+ if(!last||!COURSES.some(x=>x.id===last[1]&&Number.isInteger(+last[2])&&+last[2]>=1&&+last[2]<=x.chapters))last=/^(\d{2}):(\d+)$/.exec(store.get('ekab.beta.last')||'');
+ if(last){c=COURSES.find(x=>x.id===last[1]&&Number.isInteger(+last[2])&&+last[2]>=1&&+last[2]<=x.chapters);if(c)ch=+last[2]}
  if(!c){c=COURSES.find(x=>{const n=readCount(x);return n>0&&n<x.chapters});if(c){ch=1;while(ch<c.chapters&&isRead(c.id,ch))ch++}}
  let place=null;try{place=JSON.parse(store.get('ekab.placement.v1')||'null')?.next||null}catch(_){}
- if(!c&&place){const m=/^saek-course-(\d\d)\.html#lesson-(\d+)$/.exec(place.href||'');const pc=m&&COURSES.find(x=>x.id===m[1]);if(pc){c=pc;ch=+m[2];kind='Ξεκίνα από εδώ'}}
- if(!c){c=COURSES[0];ch=1;kind='Ξεκίνα την ύλη';const pl=document.getElementById('place-link');if(pl&&!place)pl.hidden=false}
- const resume={kind,title:`${c.title} · Κεφάλαιο ${ch}`,href:`saek-course-${c.id}.html#lesson-${ch}`};
- const doneN=readCount(c);document.getElementById('cont-prog').textContent=`${c.title}: ${doneN} από ${c.chapters} κεφάλαια`;
- import('./app/home/home-trace.mjs?v=1').then(m=>{traceStop?.();traceStop=m.mountTrace(document.getElementById('cont-trace'),{done:doneN,all:c.chapters})}).catch(()=>{});
- // The card adapts to what the student is doing: exam soon, cards due, repeated mistakes, else the lesson.
+ const starting=!c&&!other;
+ if(!c&&place){const m=/^saek-course-(\d\d)\.html#lesson-(\d+)$/.exec(place.href||'');const pc=m&&COURSES.find(x=>x.id===m[1]);if(pc&&+m[2]>=1&&+m[2]<=pc.chapters){c=pc;ch=+m[2];kind='Ξεκίνα από εδώ'}}
+ if(!c){c=COURSES[0];ch=1;kind='Ξεκίνα την ύλη';}
+ document.getElementById('place-link').hidden=!starting||!!place;
+ const resume=other?{...other,kind:'Συνέχισε από εκεί που έμεινες'}:{kind,title:`${c.title} · Κεφάλαιο ${ch}`,href:`saek-course-${c.id}.html#lesson-${ch}`};
+ const doneN=readCount(c);document.getElementById('cont-trace').hidden=!!other;document.getElementById('cont-prog').textContent=other?'':doneN?`${c.title}: ${doneN} από ${c.chapters} κεφάλαια`:`${c.chapters} κεφάλαια`;
+ import('./app/home/home-trace.mjs?v=1').then(m=>{if(version!==paintVersion)return;traceStop?.();if(other)return;traceStop=m.mountTrace(document.getElementById('cont-trace'),{done:doneN,all:c.chapters})}).catch(()=>{});
+ // The lesson stays usable even when the optional recommendation loads slowly.
+ const go=document.getElementById('cont-go');
+ go.href=resume.href;
+ document.getElementById('cont-kind').textContent=resume.kind;
+ document.getElementById('cont-h').textContent=resume.title;
+ document.getElementById('cont-go-label').textContent=starting?'Ξεκίνα':'Συνέχισε';
+ const track=reason=>()=>{(window.__ekabLearnQ||=[]).push({e:'home_focus',p:{reason}})};
+ go.onclick=track('resume');
+ const row=document.getElementById('home-suggestion'),link=document.getElementById('suggestion-go');
+ row.hidden=true;
  focusData().then(d=>{
-  const f=chooseFocus({...d,resume}),box=document.querySelector('.b-continue');
-  document.getElementById('cont-kind').textContent=f.kind;
-  document.getElementById('cont-h').textContent=f.title;
-  const go=document.getElementById('cont-go');go.href=f.href;document.getElementById('cont-go-label').textContent=f.button;go.onclick=()=>(window.__ekabLearnQ||=[]).push({e:'home_focus',p:{reason:f.reason}});
-  box.style.visibility='';
+  if(version!==paintVersion)return;
+  const f=chooseFocus({...d,resume});
+  if(f.reason==='resume'||f.href===resume.href)return;
+  link.href=f.href;
+  link.textContent=[f.kind,f.title,f.button].join(' · ');
+  link.onclick=track(f.reason);
+  row.hidden=false;
  });
 };
-let bank=null;
 async function focusData(){
  const out={exam:null,dueCards:0,rec:null};
  try{const e=nextExam(parseExams(store.get(STORAGE_KEY)),Object.keys(EXAM_TYPES));if(e)out.exam={type:e.type,label:EXAM_TYPES[e.type],days:daysUntil(e.date)}}catch(_){}
  try{const {canonicalLearnerProfile}=await import('./atla/student/profile.mjs');out.rec=canonicalLearnerProfile(localStorage,{scheduler:window.EkabStudyScheduler||null}).recommendation||null}catch(_){}
- try{
-  const M=window.EkabLearningModel,hist=JSON.parse(store.get('ekab.saek.exams.v1')||'{}').history||{};
- }catch(_){}
  return out;
 }
-document.querySelector('.b-continue').style.visibility='hidden';
 paint();
-addEventListener('storage',paint);addEventListener('pageshow',paint);
+addEventListener('ekab:cloud-applied',paint);addEventListener('storage',paint);addEventListener('pageshow',paint);
 
 </script>
 <script type="module" src="app/home/home-widgets.js?v=20261223-3"></script>

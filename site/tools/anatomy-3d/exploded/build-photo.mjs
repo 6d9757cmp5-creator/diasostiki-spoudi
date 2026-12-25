@@ -1,6 +1,6 @@
 /* Builds ui-tools/anatomy-3d/exploded/photo/ : the photographic skins of the whole organs in the first view.
    One-off authoring tool, not run by CI. Copy next to node_modules (npm i meshoptimizer), set EKAB_HERE to this folder
-   and EKAB_SRC to a folder with the five source files; needs Python with Pillow for the textures.
+   EKAB_SRC to a folder with the five source files and EKAB_PYTHON to the full path of a Python with Pillow.
    Sources, all CC BY 4.0 (author and licence are written inside each file):
      heart.glb      neshallads        https://sketchfab.com/3d-models/3f8072336ce94d18b3d0d055a1ece089
      kidneys.glb    neshallads        https://sketchfab.com/3d-models/e1476ceb1e3b4412af5418eee9c5ed08
@@ -18,6 +18,9 @@ await MeshoptSimplifier.ready;
 const HERE=process.env.EKAB_HERE?pathToFileURL(path.resolve(process.env.EKAB_HERE)+path.sep):new URL('./',import.meta.url);
 const SRC=path.resolve(process.env.EKAB_SRC||'.');
 const EX=fileURLToPath(new URL('../../../ui-tools/anatomy-3d/exploded',HERE));
+/* πλήρης διαδρομή: το εργαλείο δεν ψάχνει πρόγραμμα στο PATH */
+const PYTHON=process.env.EKAB_PYTHON||'';
+if(!path.isAbsolute(PYTHON))throw Error('EKAB_PYTHON: δώσε την πλήρη διαδρομή του python');
 const WORK=fs.mkdtempSync(path.join(os.tmpdir(),'ekab-photo-'));
 
 const CT={5120:Int8Array,5121:Uint8Array,5122:Int16Array,5123:Uint16Array,5125:Uint32Array,5126:Float32Array},N={SCALAR:1,VEC2:2,VEC3:3,VEC4:4};
@@ -95,7 +98,7 @@ for(const[id,[file,pick,budget]]of Object.entries(PARTS)){
 }
 fs.writeFileSync(EX+'/photo/photo.json',JSON.stringify({parts:out}));
 fs.writeFileSync(EX+'/photo/photo.bin.gz',zlib.gzipSync(Buffer.concat(chunks),{level:9}));
-execFileSync('python',['-I','-c',`import sys
+execFileSync(PYTHON,['-I','-c',`import sys
 from PIL import Image
 for src,out in zip(sys.argv[1::2],sys.argv[2::2]):
     im=Image.open(src).convert('RGB');im.thumbnail((1024,1024));im.save(out,quality=82)`,...[...tex].flatMap(([key,f])=>[f,path.join(EX,'photo',key+'.jpg')])],{stdio:'inherit'});

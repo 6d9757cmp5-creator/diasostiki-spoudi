@@ -237,6 +237,7 @@ body.clean .dock>#resetBtn{right:8px;bottom:100%}
     <p>Άτλαντας: BodyParts3D © Database Center for Life Science, CC BY 4.0 (προσαρμογή slorksmo/Human-Atlas). Τα κομμάτια κατεβαίνουν όταν τα ανοίγεις.</p>
     <p>Όργανα της πρώτης προβολής και τμήματα πνευμόνων και ήπατος: HuBMAP Human Reference Atlas v1.2, CC BY 4.0, ευθυγραμμισμένα με τον άτλαντα (απόκλιση έως περίπου 3 εκ.). Τα τμήματα είναι το εξωτερικό κέλυφος, όχι συμπαγή.</p>
     <p>Σε υπολογιστή η πρώτη προβολή κατεβάζει τα σχήματα σε πλήρη ανάλυση (9 MB). Σε κινητό και τάμπλετ μένουν ελαφρύτερα, για να ανοίγει γρήγορα.</p>
+    <p>Φωτογραφική όψη ολόκληρων οργάνων (μόνο εμφάνιση, προσαρμοσμένη στις διαστάσεις του σώματος), CC BY 4.0: <a href="https://sketchfab.com/3d-models/3f8072336ce94d18b3d0d055a1ece089" target="_blank" rel="noopener">καρδιά</a> και <a href="https://sketchfab.com/3d-models/e1476ceb1e3b4412af5418eee9c5ed08" target="_blank" rel="noopener">νεφρά</a> © neshallads, <a href="https://sketchfab.com/3d-models/ce09f4099a68467880f46e61eb9a3531" target="_blank" rel="noopener">πνεύμονες</a> © neshallads, <a href="https://sketchfab.com/3d-models/735ca31a3b22433281e6fa9606792faa" target="_blank" rel="noopener">εγκέφαλος</a> © maheshshinde777, <a href="https://sketchfab.com/3d-models/8a1ca8e3ca224cdeb9264674416bde38" target="_blank" rel="noopener">έντερα</a> © antonia.sundberg.</p>
     <p>Το σώμα είναι ανδρικό. Στα γεννητικά όργανα, στο ουροποιητικό και στην κύηση υπάρχει γυναικείο: HuBMAP Female v1.5 © Kristen Browne & Heidi Schlehlein, BodyParts3D © DBCLS, προσαρμογές Mahendra Beniwal, CC BY 4.0. Είναι σύνθετο μοντέλο, όχι σάρωση ενός σώματος.</p>
     <p>Τα «Τα σημαντικά» και οι γραμμές «ΕΚΑΒ» είναι σύντομες σημειώσεις μελέτης. Δεν έχουν ελεγχθεί από γιατρό και δεν αντικαθιστούν πρωτόκολλα.</p>
     <p>Ελληνικές ονομασίες από το λεξικό της ΕΚΑΒ Σπουδής, χωρίς έλεγχο από ανατόμο. Όπου λείπει ελληνική, φαίνεται η διεθνής. Εκπαιδευτική χρήση, όχι διαγνωστική.</p>
@@ -701,6 +702,34 @@ async function fullDetail(items){
   m.raycast=function(ray,hits){const shown=this.geometry;this.geometry=light;THREE.Mesh.prototype.raycast.call(this,ray,hits);this.geometry=shown};
  }
 }
+/* φωτογραφική υφή σε ολόκληρα όργανα της πρώτης προβολής. Μόνο εμφάνιση: το πάτημα και το
+   «Σε κομμάτια» μένουν στα δικά μας σχήματα. Μοντέλα CC BY, οι δημιουργοί γράφονται στις πληροφορίες */
+const PHOTO='photo/',HIDDEN=new THREE.MeshBasicMaterial({visible:false});
+async function photoSkins(items){
+ const get=u=>fetch(PHOTO+u).then(r=>{if(!r.ok)throw Error(u+' '+r.status);return r});
+ const[a,b]=await Promise.all([get('photo.json?v=1'),get('photo.bin.gz?v=1')]);
+ const g=await a.json(),buf=await gunzip(new Uint8Array(await b.arrayBuffer())),loader=new THREE.TextureLoader(),seen=new Map();
+ const texture=(file,colour)=>{
+  if(!file)return Promise.resolve(null);
+  if(!seen.has(file))seen.set(file,loader.loadAsync(PHOTO+file+'?v=1').then(t=>{t.flipY=false;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;if(colour)t.colorSpace=THREE.SRGBColorSpace;return t}));
+  return seen.get(file);
+ };
+ await Promise.all(g.parts.map(async p=>{
+  const it=items.find(i=>i.key===p.id);if(!it)return;
+  const[map,normalMap]=await Promise.all([texture(p.map,true),texture(p.normal,false)]);
+  const pos=new Float32Array(buf,p.po,p.v*3).slice(),home=[it.home.x,it.home.y,it.home.z];
+  for(let i=0;i<pos.length;i++)pos[i]-=home[i%3];
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  geo.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(buf,p.no,p.v*3),3,true));
+  geo.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(buf,p.uo,p.v*2),2));
+  geo.setIndex(new THREE.BufferAttribute(p.w?new Uint32Array(buf,p.io,p.n):new Uint16Array(buf,p.io,p.n),1));
+  const skin=new THREE.Mesh(geo,new THREE.MeshPhysicalMaterial({map,normalMap,roughness:.45,clearcoat:.35,clearcoatRoughness:.3,side:THREE.DoubleSide}));
+  skin.raycast=()=>{};skin.visible=false;
+  it.photo||=new THREE.Group();it.photo.add(skin);
+ }));
+ for(const it of items)if(it.photo){it.photo.visible=false;for(const skin of it.photo.children)skin.visible=true;it.mesh.add(it.photo)}
+}
 async function unpackLobes(){
  const g=json('lobes'),buf=await gunzip(Uint8Array.from(atob(g.data),c=>c.charCodeAt(0)));
  return g.parts.map(p=>{
@@ -1080,6 +1109,7 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
    if(quiz&&quiz.mode==='name'&&selected&&it!==selected)kind='dim';
    m.material=material(it.color,kind,it.system==='skeletal'?.55:.42,it.system==='skeletal'?'bone':it.system==='muscular'?'muscle':'soft');
    if(it.verdict)m.material=material(it.verdict==='good'?0x2fbf5f:0xd93a30);
+   if(it.photo&&(it.photo.visible=!it.verdict&&(kind==='n'||kind==='sel')))m.material=HIDDEN;
   }
   place();
  }
@@ -1726,7 +1756,8 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
   $('hint').hidden=false;fit(true);
   addEventListener('pointerdown',()=>{$('hint').hidden=true;setTimeout(()=>{if(!userZoom)fit()},600);localStorage.setItem('ekab-anatomy-hint',DESKTOP?'1':'2')},{once:true,capture:true});
  }}catch{}
- if(DESKTOP)fullDetail(organs).then(()=>{window.__full=true}).catch(e=>console.warn(e));
+ photoSkins(organs).then(()=>{paint();window.__photo=true}).catch(e=>console.warn(e));
+if(DESKTOP)fullDetail(organs).then(()=>{window.__full=true}).catch(e=>console.warn(e));
  window.__ready=true;window.__pick=(x,y)=>under({clientX:x,clientY:y}).it?.key||'';window.__at=key=>{const p=view.items.find(i=>i.key===key).mesh.position.clone().project(camera);return[(p.x+1)/2*stage.clientWidth,(1-p.y)/2*stage.clientHeight]};window.__open=open;window.__page=setPage;window.__view=()=>view;window.__amount=()=>amount;
 }
 try{await main()}catch(e){console.error(e);toHost({failed:true});msg.textContent='Το 3D μοντέλο δεν φορτώθηκε. Χρειάζεται σύνδεση και συσκευή με WebGL. Δοκίμασε να ανανεώσεις τη σελίδα.'}

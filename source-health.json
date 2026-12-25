@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "checked_at": "2026-12-24T08:53:18.699Z",
+  "checked_at": "2026-12-25T09:02:08.085Z",
   "sources": [
     {
       "url": "https://cdn.who.int/media/docs/default-source/integrated-health-services-%28ihs%29/csy/prehospital/bap-syllabus-2025.pdf",
@@ -78,12 +78,12 @@
       "knowledge_ingestion_enabled": false,
       "ok": true,
       "http_status": 200,
-      "etag": "W/\"da3274187400043bbd87e7f514326e1b\"",
+      "etag": "W/\"2867259c1a4cfa71a161b32d863aae5f\"",
       "last_modified": "",
       "final_url": "https://github.com/Z-Anatomy/Models-of-human-anatomy",
       "reason": "",
       "last_successful_probe": true,
-      "last_successful_etag": "W/\"da3274187400043bbd87e7f514326e1b\"",
+      "last_successful_etag": "W/\"2867259c1a4cfa71a161b32d863aae5f\"",
       "last_successful_last_modified": "",
       "signal": "possible-source-update"
     },
@@ -230,13 +230,13 @@
       "ok": true,
       "http_status": 200,
       "etag": "",
-      "last_modified": "Wed, 23 Dec 2026 04:37:36 GMT",
+      "last_modified": "Thu, 24 Dec 2026 13:18:24 GMT",
       "final_url": "https://professional.diabetes.org/standards-of-care",
       "reason": "",
       "last_successful_probe": true,
       "last_successful_etag": "",
-      "last_successful_last_modified": "Wed, 23 Dec 2026 04:37:36 GMT",
-      "signal": "no-confirmed-change"
+      "last_successful_last_modified": "Thu, 24 Dec 2026 13:18:24 GMT",
+      "signal": "possible-source-update"
     },
     {
       "url": "https://shop.elsevier.com/books/guyton-and-hall-textbook-of-medical-physiology/hall/978-0-443-11101-3",
@@ -463,13 +463,13 @@
       "knowledge_ingestion_enabled": false,
       "ok": true,
       "http_status": 200,
-      "etag": "\"1798101353\"",
-      "last_modified": "Thu, 24 Dec 2026 08:35:53 GMT",
+      "etag": "\"1798187635-gzip\"",
+      "last_modified": "Fri, 25 Dec 2026 08:33:55 GMT",
       "final_url": "https://www.ema.europa.eu/en/medicines",
       "reason": "",
       "last_successful_probe": true,
-      "last_successful_etag": "\"1798101353\"",
-      "last_successful_last_modified": "Thu, 24 Dec 2026 08:35:53 GMT",
+      "last_successful_etag": "\"1798187635-gzip\"",
+      "last_successful_last_modified": "Fri, 25 Dec 2026 08:33:55 GMT",
       "signal": "possible-source-update"
     },
     {
@@ -507,12 +507,12 @@
       "ok": true,
       "http_status": 200,
       "etag": "",
-      "last_modified": "Wed, 23 Dec 2026 03:49:48 GMT",
+      "last_modified": "Tue, 22 Dec 2026 18:59:59 GMT",
       "final_url": "https://www.erc.edu/science-research/guidelines/guidelines-2025",
       "reason": "",
       "last_successful_probe": true,
       "last_successful_etag": "",
-      "last_successful_last_modified": "Wed, 23 Dec 2026 03:49:48 GMT",
+      "last_successful_last_modified": "Tue, 22 Dec 2026 18:59:59 GMT",
       "signal": "possible-source-update"
     },
     {
@@ -591,14 +591,14 @@
       "knowledge_ingestion_enabled": false,
       "ok": true,
       "http_status": 200,
-      "etag": "\"16ejefog24q4g\"",
+      "etag": "\"cup71gwfy04q4g\"",
       "last_modified": "",
       "final_url": "https://www.msdmanuals.com/professional",
       "reason": "",
       "last_successful_probe": true,
-      "last_successful_etag": "\"16ejefog24q4g\"",
+      "last_successful_etag": "\"cup71gwfy04q4g\"",
       "last_successful_last_modified": "",
-      "signal": "no-confirmed-change"
+      "signal": "possible-source-update"
     },
     {
       "url": "https://www.msdmanuals.com/professional/health-topics",
@@ -612,12 +612,12 @@
       "knowledge_ingestion_enabled": false,
       "ok": true,
       "http_status": 200,
-      "etag": "\"apmxjij1nv3ng7\"",
+      "etag": "\"10k24flf2p83ng7\"",
       "last_modified": "",
       "final_url": "https://www.msdmanuals.com/professional/health-topics",
       "reason": "",
       "last_successful_probe": true,
-      "last_successful_etag": "\"apmxjij1nv3ng7\"",
+      "last_successful_etag": "\"10k24flf2p83ng7\"",
       "last_successful_last_modified": "",
       "signal": "possible-source-update"
     },
@@ -718,12 +718,12 @@
       "knowledge_ingestion_enabled": false,
       "ok": true,
       "http_status": 200,
-      "etag": "\"qlpu7p9prw2n74\"",
+      "etag": "\"6x84pxlblj2n74\"",
       "last_modified": "",
       "final_url": "https://www.nice.org.uk/guidance/published",
       "reason": "",
       "last_successful_probe": true,
-      "last_successful_etag": "\"qlpu7p9prw2n74\"",
+      "last_successful_etag": "\"6x84pxlblj2n74\"",
       "last_successful_last_modified": "",
       "signal": "possible-source-update"
     },
@@ -785,12 +785,12 @@
       "ok": true,
       "http_status": 200,
       "etag": "",
-      "last_modified": "Wed, 23 Dec 2026 11:39:05 GMT",
+      "last_modified": "Thu, 24 Dec 2026 12:51:03 GMT",
       "final_url": "https://www.who.int/publications/b/82620",
       "reason": "",
       "last_successful_probe": true,
       "last_successful_etag": "",
-      "last_successful_last_modified": "Wed, 23 Dec 2026 11:39:05 GMT",
+      "last_successful_last_modified": "Thu, 24 Dec 2026 12:51:03 GMT",
       "signal": "possible-source-update"
     },
     {
@@ -827,12 +827,12 @@
       "ok": true,
       "http_status": 200,
       "etag": "",
-      "last_modified": "Wed, 23 Dec 2026 17:15:24 GMT",
+      "last_modified": "Thu, 24 Dec 2026 12:32:21 GMT",
       "final_url": "https://www.who.int/publications/who-guidelines",
       "reason": "",
       "last_successful_probe": true,
       "last_successful_etag": "",
-      "last_successful_last_modified": "Wed, 23 Dec 2026 17:15:24 GMT",
+      "last_successful_last_modified": "Thu, 24 Dec 2026 12:32:21 GMT",
       "signal": "possible-source-update"
     },
     {
@@ -848,12 +848,12 @@
       "ok": true,
       "http_status": 200,
       "etag": "",
-      "last_modified": "Wed, 23 Dec 2026 13:54:56 GMT",
+      "last_modified": "Thu, 24 Dec 2026 13:16:28 GMT",
       "final_url": "https://www.who.int/teams/integrated-health-services/clinical-services-and-systems/emergency-and-critical-care/emergency-care-toolkit",
       "reason": "",
       "last_successful_probe": true,
       "last_successful_etag": "",
-      "last_successful_last_modified": "Wed, 23 Dec 2026 13:54:56 GMT",
+      "last_successful_last_modified": "Thu, 24 Dec 2026 13:16:28 GMT",
       "signal": "possible-source-update"
     },
     {
@@ -869,12 +869,12 @@
       "ok": true,
       "http_status": 200,
       "etag": "",
-      "last_modified": "Wed, 23 Dec 2026 14:28:17 GMT",
+      "last_modified": "Thu, 24 Dec 2026 12:39:41 GMT",
       "final_url": "https://www.who.int/teams/integrated-health-services/clinical-services-and-systems/emergency-and-critical-care/prehospital-toolkit",
       "reason": "",
       "last_successful_probe": true,
       "last_successful_etag": "",
-      "last_successful_last_modified": "Wed, 23 Dec 2026 14:28:17 GMT",
+      "last_successful_last_modified": "Thu, 24 Dec 2026 12:39:41 GMT",
       "signal": "possible-source-update"
     },
     {
@@ -890,12 +890,12 @@
       "ok": true,
       "http_status": 200,
       "etag": "",
-      "last_modified": "Wed, 23 Dec 2026 13:59:38 GMT",
+      "last_modified": "Thu, 24 Dec 2026 13:13:10 GMT",
       "final_url": "https://www.who.int/tools/clinical-checklists",
       "reason": "",
       "last_successful_probe": true,
       "last_successful_etag": "",
-      "last_successful_last_modified": "Wed, 23 Dec 2026 13:59:38 GMT",
+      "last_successful_last_modified": "Thu, 24 Dec 2026 13:13:10 GMT",
       "signal": "possible-source-update"
     },
     {
@@ -911,12 +911,12 @@
       "ok": true,
       "http_status": 200,
       "etag": "",
-      "last_modified": "Wed, 23 Dec 2026 17:17:22 GMT",
+      "last_modified": "Thu, 24 Dec 2026 12:44:30 GMT",
       "final_url": "https://www.who.int/tools/triage",
       "reason": "",
       "last_successful_probe": true,
       "last_successful_etag": "",
-      "last_successful_last_modified": "Wed, 23 Dec 2026 17:17:22 GMT",
+      "last_successful_last_modified": "Thu, 24 Dec 2026 12:44:30 GMT",
       "signal": "possible-source-update"
     },
     {

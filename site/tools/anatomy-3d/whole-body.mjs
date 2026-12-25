@@ -19,6 +19,7 @@ let frame = document.getElementById('whole-body');
 async function pictures(lite) {
   frame?.remove();
   frame = null;
+  document.documentElement.classList.remove('anatomy-full');
   try {
     (await import('./fallback-2d.mjs?v=3')).showFallback(base, lite);
   } catch {
@@ -31,7 +32,7 @@ async function pictures(lite) {
 
 /* το πλαίσιο γεμίζει τον χώρο ως την κάτω μπάρα */
 function fit() {
-  if (!frame || base.hidden) return;
+  if (!frame || base.hidden || frame.classList.contains('whole-body-full')) return;
   const bar = document.querySelector('.b-tabbar');
   const under = bar && bar.getClientRects().length ? Math.max(0, innerHeight - bar.getBoundingClientRect().top) : 0;
   const top = frame.getBoundingClientRect().top + scrollY;
@@ -62,6 +63,13 @@ addEventListener('message', event => {
     const name = String(message.name).slice(0, 120);
     document.getElementById('selectedName').textContent = name;
     document.getElementById('selectedBanner').hidden = !name;
+  }
+  if ('full' in message) {
+    // «μόνο το σώμα»: το πλαίσιο καλύπτει την οθόνη της εφαρμογής, χωρίς νέο παράθυρο
+    const full = message.full === true;
+    frame.classList.toggle('whole-body-full', full);
+    document.documentElement.classList.toggle('anatomy-full', full);
+    fit();
   }
   if (message.failed) void pictures(false);
   if (message.report) {

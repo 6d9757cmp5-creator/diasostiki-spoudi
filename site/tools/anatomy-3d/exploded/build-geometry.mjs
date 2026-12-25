@@ -14,6 +14,8 @@ import {ALL_EXTENSIONS} from '@gltf-transform/extensions';
 import draco3d from 'draco3dgltf';
 import {MeshoptDecoder,MeshoptSimplifier} from 'meshoptimizer';
 await MeshoptSimplifier.ready;
+/* EKAB_FULL=1: χωρίς απλοποίηση, σε ξεχωριστά αρχεία που ζητά μόνο ο υπολογιστής */
+const FULL=process.env.EKAB_FULL==='1';
 const HRA=fileURLToPath(new URL('../resources/hra-v1.2',HERE));
 const PAGE=fileURLToPath(new URL('../../../ui-tools/anatomy-3d/exploded/index.html',HERE));
 const WORK=path.join(os.tmpdir(),'ekab-exploded');fs.mkdirSync(WORK,{recursive:true});
@@ -96,7 +98,7 @@ for(const [id,load,budget] of defs){
  let ms=id==='lungR'?lungSide(lungs,true):id==='lungL'?lungSide(lungs,false):await load();
  if(!ms.length){console.log('EMPTY',id);continue}
  let{pos,idx}=weld(ms);const before=idx.length/3;
- if(before>budget){[idx]=MeshoptSimplifier.simplify(idx,pos,3,budget*3,0.012,[]);if(idx.length/3>budget*1.6)[idx]=MeshoptSimplifier.simplifySloppy(idx,pos,3,null,budget*3,0.008)}
+ if(!FULL&&before>budget){[idx]=MeshoptSimplifier.simplify(idx,pos,3,budget*3,0.012,[]);if(idx.length/3>budget*1.6)[idx]=MeshoptSimplifier.simplifySloppy(idx,pos,3,null,budget*3,0.008)}
  const remap=new Map(),P2=[],I2=new Uint32Array(idx.length);for(let i=0;i<idx.length;i++){let v=remap.get(idx[i]);if(v===undefined){v=remap.size;remap.set(idx[i],v);P2.push(pos[idx[i]*3],pos[idx[i]*3+1],pos[idx[i]*3+2])}I2[i]=v}
  const [lo,hi]=bounds([{pos:Float32Array.from(P2)}]);
  const q=new Uint16Array(P2.length);for(let i=0;i<P2.length;i++){const k=i%3;q[i]=Math.round((P2[i]-lo[k])/(hi[k]-lo[k]||1)*65535)}
@@ -108,7 +110,13 @@ for(const [id,load,budget] of defs){
  console.log(id.padEnd(12),'src',ms.length,'tris',before,'->',I2.length/3,'centre',lo.map((v,i)=>((v+hi[i])/2).toFixed(2)).join(','),'size',lo.map((v,i)=>(hi[i]-v).toFixed(2)).join(','));
 }
 const bin=Buffer.concat(bins);const gz=zlib.gzipSync(bin,{level:9});
+if(FULL){
+ const dir=path.dirname(PAGE);
+ fs.writeFileSync(path.join(dir,'geo-full.bin.gz'),gz);
+ fs.writeFileSync(path.join(dir,'geo-full.json'),JSON.stringify({parts:out,bytes:gz.length}));
+}else{
 const json=JSON.stringify({parts:out,data:gz.toString('base64')});
 const page=fs.readFileSync(PAGE,'utf8');
 fs.writeFileSync(PAGE,page.replace(/(<script type="application\/json" id="geo">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+json+b));
+}
 console.log('tris',total,'bin',bin.length,'gz',gz.length);

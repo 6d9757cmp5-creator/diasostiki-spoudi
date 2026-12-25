@@ -123,7 +123,7 @@ const whole = { heart, liver, cord, lungR, lungL };
 
 /* εφαρμογή: νέα όρια και νέα κβάντιση στην ίδια θέση του αρχείου */
 function apply(buf, p, f) {
-  const old = read(buf, p), now = old.map(f), [lo, hi] = bounds(now);
+  const old = read(buf, p), now = old.map(v => f(v)), [lo, hi] = bounds(now);
   if (p.no !== undefined) old.forEach((v, i) => {
     const n = [0, 1, 2].map(k => buf.readInt8(p.no + i * 3 + k) / 127);
     const J = [0, 1, 2].map(k => { const w = v.slice(); w[k] += 5e-4; const g = f(w); return g.map((x, j) => (x - now[i][j]) / 5e-4); }); // στήλες

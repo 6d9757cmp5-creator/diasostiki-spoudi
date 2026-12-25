@@ -1653,8 +1653,8 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
   toHost({full:on});resize();$(on?'showBtn':'cleanBtn').focus({preventScroll:true});
  }
  function cleanName(){
-  const t=clean&&selected&&!panel.hidden&&panel.querySelector('h2,h3')?.textContent||'';$('cleanName').textContent=t;$('cleanBar').hidden=!t;
-  $('cleanOpen').hidden=!(t&&view.kind==='organs'&&DRILL[selected.key]);
+  const t=clean&&selected&&!panel.hidden&&panel.querySelector('h2,h3')?.textContent||'';$('cleanName').textContent=t;$('cleanBar').hidden = !t;
+  $('cleanOpen').hidden = !(t &&view.kind==='organs'&&DRILL[selected.key]);
  }
  $('cleanOpen').onclick=()=>{const set=selected&&view.kind==='organs'&&DRILL[selected.key];if(set)go(set)};
  new MutationObserver(cleanName).observe(panel,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});

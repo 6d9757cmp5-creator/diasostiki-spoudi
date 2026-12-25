@@ -126,16 +126,17 @@ details[open] summary::after{transform:rotate(90deg)}
 #explodeBtn{white-space:normal;line-height:1.2;min-width:0;padding:0 8px}
 #backBtn{padding:0 12px}
 @media(max-width:380px){#dots{display:none}}
-@media(orientation:landscape) and (max-height:500px){
-.dock{left:auto;top:calc(57px + env(safe-area-inset-top));width:min(330px,44%);padding-right:calc(8px + env(safe-area-inset-right));justify-content:flex-end}
+@media(orientation:landscape) and (max-height:500px),(orientation:landscape) and (min-width:760px){
+.dock{left:auto;top:calc(64px + env(safe-area-inset-top));width:min(330px,44%);padding-right:calc(8px + env(safe-area-inset-right));justify-content:flex-end}
 .dock>*{width:100%}
 .dock>.card{max-height:none;min-height:0;flex:0 1 auto}
 #panel{max-height:none}
 #panel.tall{max-height:none}
 .dock>#resetBtn{right:100%;bottom:8px;width:auto}
-#legend{right:min(330px,44%)}
-#hint{left:calc(50% - min(165px,22%))}
-.ex-head{padding-top:calc(4px + env(safe-area-inset-top));padding-bottom:4px}
+#legend{right:min(330px,44%);top:calc(6px + env(safe-area-inset-top))}
+#hint{left:calc(50% - min(165px,22%));top:auto;bottom:8px;max-width:calc(56% - 16px);white-space:normal;text-align:center}
+.ex-head{left:auto;width:min(330px,44%);flex-wrap:wrap;justify-content:flex-end;padding-top:calc(4px + env(safe-area-inset-top));padding-bottom:4px}
+.ex-head h1{flex:1 0 100%!important}.atroot .ex-head h1{display:none}
 }
 #findBtn{background:transparent;color:var(--blue);padding:0}
 @media(max-width:380px){#findBtn{display:none}}
@@ -151,16 +152,29 @@ details[open] summary::after{transform:rotate(90deg)}
 html.ekab-dys body,html.ekab-dys button,html.ekab-dys input{font-family:Verdana,Tahoma,"DejaVu Sans",sans-serif}
 .embed .ex-head>a{display:none}
 :root.embed #panel{max-height:calc(58svh / var(--tz,1))}
+/* όρθια οθόνη: με ανοιχτή κάρτα το σώμα μένει ορατό· η υπόλοιπη κάρτα κυλά */
+@media(orientation:portrait) and (max-width:759px){:root.embed #panel{max-height:calc(36svh / var(--tz,1))}:root.embed .dock>#panel:not([hidden]):not(:has(#offerGo))~.pair{display:none}:root.embed #panel>.acts.go{position:sticky;bottom:-12px;margin:8px -4px -12px;padding:6px 4px 12px;background:var(--card)}}
 /* χαμηλό πλαίσιο: με ανοιχτή κάρτα χωρούν τα κουμπιά της */
-@media(max-height:480px){:root.embed .dock>#panel:not([hidden])~.pair{display:none}:root.embed #panel{max-height:calc((100svh - 126px) / var(--tz,1))}}
+@media(max-height:480px) and (max-width:759px){:root.embed .dock>#panel:not([hidden])~.pair{display:none}:root.embed #panel{max-height:calc((100svh - 126px) / var(--tz,1))}}
 #cleanBtn{background:transparent;color:var(--blue);padding:0 4px;width:auto;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;font-size:.86rem}
 #cleanBtn span{display:none}.atroot #cleanBtn span{display:inline}
 #cleanBtn{color:#0066cc;flex:none}:root:not([data-theme="light"]) #cleanBtn{color:#64b5ff}#cleanBtn svg{width:20px;height:20px;flex:none}#treeBtn{flex:none}
 /* μόνο το σώμα: όλα τα χειριστήρια κρύβονται, μένουν «Εμφάνιση», «Στο κέντρο» και το όνομα όποιου πατηθεί */
-body.clean :is(.ex-head,#legend,#hint,#labels,#leads,.sheet,.dock>:not(#resetBtn)){display:none!important}
+body.clean :is(.ex-head,#legend,#hint,#labels,#leads,.sheet,.dock>:not(#resetBtn,#cleanBar,#pager,.main),.dock>.pair,#viewBtn){display:none!important}
+body.clean .dock{left:0;right:0;top:auto;width:auto;padding-right:8px}
+body.clean .dock>:not(#resetBtn){width:min(440px,100%)}
+body.clean .dock>#resetBtn{right:8px;bottom:100%}
+#cleanBar{display:flex;align-items:center;justify-content:center;gap:8px}
+#cleanBar[hidden],body:not(.clean) #cleanBar{display:none}
+#cleanOpen{width:auto;min-height:44px;padding:0 18px}
 #showBtn{position:fixed;z-index:5;top:calc(8px + env(safe-area-inset-top));right:8px;width:auto;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;background:var(--card);color:var(--text);border:1px solid var(--line)}
-#cleanName{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));max-width:90%;width:max-content;margin:0;padding:8px 16px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:600;text-align:center;pointer-events:none}
-:is(#showBtn,#cleanName)[hidden]{display:none}
+#cleanName{margin:0;min-width:0;padding:10px 16px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:600;text-align:center}
+#showBtn[hidden]{display:none}
+/* η πρόταση λήψης είναι μία γραμμή, για να μένει χώρος στο σώμα */
+#panel:has(#offerGo){display:flex;flex-direction:row-reverse;align-items:center;justify-content:center;gap:8px;padding:6px}
+#panel:has(#offerGo)>h2{display:none}
+#panel:has(#offerGo)>.acts{margin:0;flex:1;justify-content:center}
+#panel:has(#offerGo)>.x{float:none;margin:0;position:static}
 .embed .ex-head{padding:4px 8px 4px 14px;border:0;background:transparent;box-shadow:none}
 .embed .ex-head h1{flex:1 1 auto}
 .embed.atroot .ex-head h1{visibility:hidden}
@@ -172,7 +186,7 @@ body.clean :is(.ex-head,#legend,#hint,#labels,#leads,.sheet,.dock>:not(#resetBtn
 .imp{margin:2px 0 0;padding:0 0 0 17px;line-height:1.35;font-size:.9rem;clear:both}
 .imp li{margin:2px 0}
 .imp-h{display:block;margin:6px 0 0;font-size:.8rem;color:var(--blue);clear:both}
-@media(orientation:landscape) and (max-height:500px){
+@media(orientation:landscape) and (max-height:500px),(orientation:landscape) and (min-width:760px){
  #panel{max-height:none}
  .dock:has(#panel:not([hidden]) .imp) .main.pair{display:none}
  #panel:has(.imp) .acts.go{position:sticky;bottom:-12px;z-index:1;background:var(--card);margin-bottom:0;padding:6px 0 10px}
@@ -228,7 +242,6 @@ body.clean :is(.ex-head,#legend,#hint,#labels,#leads,.sheet,.dock>:not(#resetBtn
     <p>Αφήγηση με συνθετική φωνή από το <a href="https://elevenlabs.io" target="_blank" rel="noopener noreferrer">ElevenLabs</a>.</p>
   </div>
   <button type="button" id="showBtn" hidden><svg class="ic"><use href="#i-x"/></svg> Εμφάνιση</button>
-  <p id="cleanName" role="status" hidden></p>
   <p id="hint" hidden>Σύρε για να γυρίσει · δύο δάχτυλα για ζουμ · πάτα ένα μέρος</p>
   <div class="dock">
     <button type="button" id="resetBtn" hidden><svg class="ic"><use href="#i-center"/></svg> Στο κέντρο</button>
@@ -244,6 +257,7 @@ body.clean :is(.ex-head,#legend,#hint,#labels,#leads,.sheet,.dock>:not(#resetBtn
     </div>
     <div id="sexbar" role="group" aria-label="Σώμα" hidden><button type="button" data-sex="male">Ανδρικό</button><button type="button" data-sex="female">Γυναικείο</button></div>
     <div id="pager" hidden><button type="button" id="prevBtn" aria-label="Προηγούμενη σελίδα">‹</button><span id="pageText" aria-live="polite"></span><button type="button" id="nextBtn" aria-label="Επόμενη σελίδα">›</button></div>
+    <div id="cleanBar" hidden><span id="cleanName" role="status"></span><button type="button" id="cleanOpen" class="primary" hidden>Σε κομμάτια</button></div>
     <div class="main">
       <button type="button" id="backBtn" hidden>‹ Πίσω</button>
       <button type="button" id="explodeBtn" class="primary"><span id="explodeText">Άνοιγμα: θώρακας</span><span id="dots" aria-hidden="true"></span></button>
@@ -964,11 +978,11 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
  const setTarget=t=>setPhase(t?5:0);
 
  /* πλαγιαστό κινητό: τα κουμπιά πάνε δεξιά, το μοντέλο μένει στον υπόλοιπο χώρο */
- const flatQ=matchMedia('(orientation:landscape) and (max-height:500px)'),dockEl=document.querySelector('.dock');
+ const flatQ=matchMedia('(orientation:landscape) and (max-height:500px),(orientation:landscape) and (min-width:760px)'),dockEl=document.querySelector('.dock');
  let clean=false;
- const side=()=>flatQ.matches&&!clean?dockEl.offsetWidth:0,dockH=()=>flatQ.matches||clean?0:dockEl.offsetHeight;
+ const side=()=>flatQ.matches&&!clean?dockEl.offsetWidth:0,dockH=()=>flatQ.matches&&!clean?0:dockEl.offsetHeight;
  function room(){
-  const h=stage.clientHeight,top=clean?8:64*TZ+legendHeight(),bottom=dockH()+(clean?8:4);
+  const h=stage.clientHeight,top=clean?56:flatQ.matches?8+legendHeight():64*TZ+legendHeight(),bottom=dockH()+(clean?8:4)+(flatQ.matches&&!clean&&!$('hint').hidden?$('hint').offsetHeight+10:0);
   camera.setViewOffset(stage.clientWidth,h,side()/2,(bottom-top)/2,stage.clientWidth,h);
   return Math.max((h-top-bottom)/h,.3);
  }
@@ -980,7 +994,7 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
   const box=new THREE.Box3(),b=new THREE.Box3(),p=new THREE.Vector3();
   const lit=litItems();
   const around=!!selected&&ghost&&!solo&&!tour&&!quiz&&view.kind==='organs';
-  const focus=whole?null:tour?.spot?.size?[...tour.spot]:selected&&(solo||tour||around||quiz===null&&selected.focus)?(tour?view.items.filter(o=>o.say===selected.say):[selected]):lit&&a>.5?lit:null;
+  const focus=whole||around?null:tour?.spot?.size?[...tour.spot]:selected&&(solo||tour||quiz===null&&selected.focus)?(tour?view.items.filter(o=>o.say===selected.say):[selected]):lit&&a>.5?lit:null;
   for(const it of focus||view.items){
    if(!focus&&(hidden.has(it)||view.sub&&!view.sub.has(it)||it===shell&&(a>.05||view.kind!=='organs')||staged()&&it.stage!==phase))continue;
    box.union(b.setFromCenterAndSize(goal(it,a,p),it.size));
@@ -992,7 +1006,7 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
   const wide=Math.abs(Math.cos(az))*s.x+Math.abs(Math.sin(az))*s.z;
   const tall=s.y/2/tan/room(),broad=wide/2/(tan*camera.aspect*(1-side()/stage.clientWidth)*(named()?1-2*margin()/stage.clientWidth:1));
   const dist=Math.max(tall,broad)*(focus?(tour?2.2:lit?1.15:1.6):1.13)+s.z/2;
-  const full=Math.max(dist,around?2:.12);
+  const full=Math.max(dist,.12);
    if(!whole&&quiz?.mode==='name'&&selected){
    const near=Math.max(selected.size.x,selected.size.y,.03)*6/2/tan/Math.min(camera.aspect,1)/room();
    return{c:goal(selected,a,new THREE.Vector3()),dist:Math.min(Math.max(near,.2),full)};
@@ -1416,7 +1430,7 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
  tree.prepend(allButton);
  function offerAll(){
   if(everything()){allButton.hidden=true;void keepOffline();return}
-  card('Να κατέβουν όλα τώρα;','Μύες, αγγεία, νεύρα και όλες οι λεπτομέρειες: '+mb(allSize)+'. Μετά ανοίγουν χωρίς αναμονή.',null,[button('Λήψη όλων',downloadAll,{className:'primary',id:'offerGo'})],idle);
+  card('Να κατέβουν όλα τώρα;','',null,[button('Λήψη όλων ('+mb(allSize)+')',downloadAll,{className:'primary',id:'offerGo'})],idle);
  }
  const SHEETS=[['treeBtn','treeSheet'],['infoBtn','info'],['viewBtn','viewSheet']];
  const SHEET_TITLE={treeSheet:'Κατηγορίες',info:'Οδηγίες και πηγές',viewSheet:'Προβολή'};
@@ -1638,7 +1652,11 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
   clean=on;userZoom=false;document.body.classList.toggle('clean',on);$('showBtn').hidden=!on;cleanName();
   toHost({full:on});resize();$(on?'showBtn':'cleanBtn').focus({preventScroll:true});
  }
- function cleanName(){const t=clean&&selected&&!panel.hidden&&panel.querySelector('h2,h3')?.textContent||'';$('cleanName').textContent=t;$('cleanName').hidden=!t}
+ function cleanName(){
+  const t=clean&&selected&&!panel.hidden&&panel.querySelector('h2,h3')?.textContent||'';$('cleanName').textContent=t;$('cleanBar').hidden=!t;
+  $('cleanOpen').hidden=!(t&&view.kind==='organs'&&DRILL[selected.key]);
+ }
+ $('cleanOpen').onclick=()=>{const set=selected&&view.kind==='organs'&&DRILL[selected.key];if(set)go(set)};
  new MutationObserver(cleanName).observe(panel,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
  $('cleanBtn').onclick=()=>setClean(true);$('showBtn').onclick=()=>setClean(false);
  addEventListener('keydown',e=>{if(e.key==='Escape'&&clean){e.stopImmediatePropagation();setClean(false)}},true);

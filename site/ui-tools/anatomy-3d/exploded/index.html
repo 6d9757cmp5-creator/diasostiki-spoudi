@@ -150,10 +150,12 @@ details[open] summary::after{transform:rotate(90deg)}
 .lb{zoom:1;font-size:calc(12px*var(--tz,1))}
 @media(max-width:600px){.lb{font-size:calc(10.5px*var(--tz,1))}}
 html.ekab-dys body,html.ekab-dys button,html.ekab-dys input{font-family:Verdana,Tahoma,"DejaVu Sans",sans-serif}
-.embed .ex-head>a{display:none}
+.embed .ex-head>a,.embed #infoBtn{display:none}
+.embed .ex-head h1{margin-right:auto}
+#treeInfo{margin-left:auto;font-size:.84rem;color:var(--blue);background:transparent}
 :root.embed #panel{max-height:calc(58svh / var(--tz,1))}
 /* όρθια οθόνη: με ανοιχτή κάρτα το σώμα μένει ορατό· η υπόλοιπη κάρτα κυλά */
-@media(orientation:portrait) and (max-width:759px){:root.embed #panel{max-height:calc(36svh / var(--tz,1))}:root.embed .dock>#panel:not([hidden]):not(:has(#offerGo))~.pair{display:none}:root.embed #panel>.acts.go{position:sticky;bottom:-12px;margin:8px -4px -12px;padding:6px 4px 12px;background:var(--card)}}
+@media(orientation:portrait) and (max-width:759px){:root.embed #panel{max-height:calc(36svh / var(--tz,1))}:root.embed .dock>#panel:not([hidden]):not(:has(#offerGo))~.pair{display:none}:root.embed #panel>.acts.go{position:sticky;bottom:-12px;margin:8px -4px -12px;padding:6px 4px 12px;background:var(--card)}:root.embed #panel>.acts.go:not(:empty){border-top:1px solid var(--line)}}
 /* χαμηλό πλαίσιο: με ανοιχτή κάρτα χωρούν τα κουμπιά της */
 @media(max-height:480px) and (max-width:759px){:root.embed .dock>#panel:not([hidden])~.pair{display:none}:root.embed #panel{max-height:calc((100svh - 126px) / var(--tz,1))}}
 #cleanBtn{background:transparent;color:var(--blue);padding:0 4px;width:auto;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;font-size:.86rem}
@@ -1060,6 +1062,11 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
    const near=Math.max(selected.size.x,selected.size.y,.03)*6/2/tan/Math.min(camera.aspect,1)/room();
    return{c:goal(selected,a,new THREE.Vector3()),dist:Math.min(Math.max(near,.2),full)};
   }
+  /* επιλεγμένο κομμάτι: η κάμερα πλησιάζει, αλλά μένει γύρω του αρκετό σώμα για να φαίνεται πού βρίσκεται */
+  if(!whole&&!quiz&&!tour&&selected&&!solo&&!selected.focus&&selected!==shell){
+   const k=(view.kind==='organs'?2.2:4)/2/tan/room(),tall=Math.max(selected.size.y,.04)*k,broad=Math.max(selected.size.x,selected.size.z,.04)*k*room()/(camera.aspect*(1-side()/stage.clientWidth));
+   return{c:goal(selected,a,new THREE.Vector3()),dist:Math.min(Math.max(tall,broad,.25)+selected.size.z/2,full),box};
+  }
   return{c,dist:full,box};
  }
  /* όσο απομακρύνεσαι, το μοντέλο ξανακεντράρει μόνο του· με ζουμ φτάνεις ως τις άκρες του και όχι πιο πέρα */
@@ -1491,6 +1498,7 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
   for(const[b,s]of SHEETS){$(s).hidden=s!==which;$(b).setAttribute('aria-expanded',String(s===which))}
   if(which&&from)$(which).querySelector('button,a[href],input')?.focus();else if(!which&&inside)$(inside[0]).focus()}
  for(const[b,s]of SHEETS)$(b).onclick=()=>sheets($(s).hidden?s:null);
+ if(EMBED)$('treeSheet').querySelector('.head .x').before(button('Οδηγίες και πηγές',()=>sheets('info'),{id:'treeInfo'}));
  $('findBtn').onclick=()=>{sheets('treeSheet');search.focus()};
 
  /* ξενάγηση */
@@ -1756,7 +1764,7 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
  try{const seen=localStorage.getItem('ekab-anatomy-hint');if(DESKTOP?!seen:seen!=='2'){
   if(!DESKTOP)$('hint').append(document.createElement('br'),'Σε αυτή τη συσκευή η ανάλυση είναι χαμηλότερη· σε υπολογιστή φαίνεται πλήρης.');
   $('hint').hidden=false;fit(true);
-  addEventListener('pointerdown',()=>{$('hint').hidden=true;setTimeout(()=>{if(!userZoom)fit()},600);localStorage.setItem('ekab-anatomy-hint',DESKTOP?'1':'2')},{once:true,capture:true});
+  const drop=()=>{if($('hint').hidden)return;$('hint').hidden=true;setTimeout(()=>{if(!userZoom)fit()},600);try{localStorage.setItem('ekab-anatomy-hint',DESKTOP?'1':'2')}catch{}};addEventListener('pointerdown',drop,{once:true,capture:true});setTimeout(drop,8000);
  }}catch{}
  if(!navigator.connection?.saveData)photoSkins(organs).then(()=>{paint();window.__photo=true}).catch(e=>console.warn(e));
 if(DESKTOP)fullDetail(organs).then(()=>{window.__full=true}).catch(e=>console.warn(e));

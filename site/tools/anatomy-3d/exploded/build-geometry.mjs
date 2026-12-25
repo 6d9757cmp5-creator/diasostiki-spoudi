@@ -2,7 +2,8 @@
    One-off authoring tool, not run by CI. From an empty folder:
      npm i @gltf-transform/core @gltf-transform/extensions draco3dgltf meshoptimizer
    then run this file with NODE_PATH-resolvable dependencies (copy it next to node_modules and set EKAB_HERE to this folder).
-   Sources: BodyParts3D via slorksmo/Human-Atlas (CC BY 4.0, pinned commit) and HuBMAP HRA v1.2 (CC BY 4.0). */
+   Sources: BodyParts3D via slorksmo/Human-Atlas (CC BY 4.0, pinned commit) and HuBMAP HRA v1.2 (CC BY 4.0).
+   Μετά τα build-geometry, build-lobes και build-photo τρέχει μία φορά το fit-thorax.mjs. */
 import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';

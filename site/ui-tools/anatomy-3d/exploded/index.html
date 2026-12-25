@@ -704,21 +704,23 @@ async function fullDetail(items){
 }
 /* φωτογραφική υφή σε ολόκληρα όργανα της πρώτης προβολής. Μόνο εμφάνιση: το πάτημα και το
    «Σε κομμάτια» μένουν στα δικά μας σχήματα. Μοντέλα CC BY, οι δημιουργοί γράφονται στις πληροφορίες */
-const PHOTO='photo/',HIDDEN=new THREE.MeshBasicMaterial({visible:false});
+const PHOTO='photo/',PHOTO_V='?v=2',PHOTO_FILES=['photo.json'+PHOTO_V,'photo.bin.gz'+PHOTO_V],HIDDEN=new THREE.MeshBasicMaterial({visible:false});
+const photoList=new Set(PHOTO_FILES);
 async function photoSkins(items){
  const get=u=>fetch(PHOTO+u).then(r=>{if(!r.ok)throw Error(u+' '+r.status);return r});
- const[a,b]=await Promise.all([get('photo.json?v=1'),get('photo.bin.gz?v=1')]);
+ const[a,b]=await Promise.all([get(PHOTO_FILES[0]),get(PHOTO_FILES[1])]);
  const g=await a.json(),buf=await gunzip(new Uint8Array(await b.arrayBuffer())),loader=new THREE.TextureLoader(),seen=new Map();
  const texture=(file,colour)=>{
   if(!file)return Promise.resolve(null);
-  if(!seen.has(file))seen.set(file,loader.loadAsync(PHOTO+file+'?v=1').then(t=>{t.flipY=false;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;if(colour)t.colorSpace=THREE.SRGBColorSpace;return t}));
+  photoList.add(file+PHOTO_V);
+  if(!seen.has(file))seen.set(file,loader.loadAsync(PHOTO+file+PHOTO_V).then(t=>{t.flipY=false;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;if(colour)t.colorSpace=THREE.SRGBColorSpace;return t}));
   return seen.get(file);
  };
  await Promise.all(g.parts.map(async p=>{
   const it=items.find(i=>i.key===p.id);if(!it)return;
   const[map,normalMap]=await Promise.all([texture(p.map,true),texture(p.normal,false)]);
-  const pos=new Float32Array(buf,p.po,p.v*3).slice(),home=[it.home.x,it.home.y,it.home.z];
-  for(let i=0;i<pos.length;i++)pos[i]-=home[i%3];
+  const q=new Uint16Array(buf,p.po,p.v*3),pos=new Float32Array(p.v*3),home=[it.home.x,it.home.y,it.home.z];
+  for(let i=0;i<pos.length;i++){const k=i%3;pos[i]=p.lo[k]+q[i]/65535*(p.hi[k]-p.lo[k])-home[k]}
   const geo=new THREE.BufferGeometry();
   geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
   geo.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(buf,p.no,p.v*3),3,true));
@@ -797,7 +799,7 @@ async function keepOffline(){
   await navigator.serviceWorker.register('../../../sw.js',{updateViaCache:'none'});
   const cache=await caches.open('ekab-anatomy-atlas-v1');
   await cache.add(location.origin+location.pathname);
-  const files=[...(DESKTOP?FULL.map(u=>new URL(u,location.href).href):[]),...Object.keys(VOICE).map(id=>new URL(clipUrl(id),location.href).href),...A.chunks.map(c=>new URL(c[0],A.base).href),...performance.getEntriesByType('resource').map(e=>e.name).filter(u=>u.startsWith('https://cdn.jsdelivr.net/npm/three@'))];
+  const files=[...[...photoList].map(u=>new URL(PHOTO+u,location.href).href),...(DESKTOP?FULL.map(u=>new URL(u,location.href).href):[]),...Object.keys(VOICE).map(id=>new URL(clipUrl(id),location.href).href),...A.chunks.map(c=>new URL(c[0],A.base).href),...performance.getEntriesByType('resource').map(e=>e.name).filter(u=>u.startsWith('https://cdn.jsdelivr.net/npm/three@'))];
   for(const u of files)if(!await cache.match(u))await cache.add(u);
   return true;
  }catch(e){console.warn(e);return false}
@@ -1756,7 +1758,7 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
   $('hint').hidden=false;fit(true);
   addEventListener('pointerdown',()=>{$('hint').hidden=true;setTimeout(()=>{if(!userZoom)fit()},600);localStorage.setItem('ekab-anatomy-hint',DESKTOP?'1':'2')},{once:true,capture:true});
  }}catch{}
- photoSkins(organs).then(()=>{paint();window.__photo=true}).catch(e=>console.warn(e));
+ if(!navigator.connection?.saveData)photoSkins(organs).then(()=>{paint();window.__photo=true}).catch(e=>console.warn(e));
 if(DESKTOP)fullDetail(organs).then(()=>{window.__full=true}).catch(e=>console.warn(e));
  window.__ready=true;window.__pick=(x,y)=>under({clientX:x,clientY:y}).it?.key||'';window.__at=key=>{const p=view.items.find(i=>i.key===key).mesh.position.clone().project(camera);return[(p.x+1)/2*stage.clientWidth,(1-p.y)/2*stage.clientHeight]};window.__open=open;window.__page=setPage;window.__view=()=>view;window.__amount=()=>amount;
 }

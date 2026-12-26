@@ -168,7 +168,7 @@ function begin(fresh){
 $('pl-report').addEventListener('click',async()=>{
  const q=list[index];
  try{
-  const {openReport}=await import('./services/report/report.mjs?v=4');
+  const {openReport}=await import('./services/report/report.mjs?v=6');
   if(q && list[index]===q){
    if(q.check)openReport('Αυτοέλεγχος '+q.check,{question:q.id.split('-check-')[0],lesson:Number(q.href.split('#lesson-')[1]),paragraph:100+q.check});
    else openReport('',{question:q.id});

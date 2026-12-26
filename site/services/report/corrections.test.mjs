@@ -122,3 +122,30 @@ test('17/2 links earlier written and bank reports only to the corrected answer',
   for(const paragraph of [1,5,7,104])rememberPoint({...fields,paragraph},new Map());
   assert.equal(nextCorrection(),undefined);
 });
+
+test('daily self-checks share the lesson slot but never inherit a bank answer correction', t => {
+  storage(t);
+  const fields = {category:'answer',page:'/diasostiki-spoudi/pentalepto.html',question:'saek-17-9'};
+  const fixes = new Map();
+  rememberPoint({...fields,lesson:9,paragraph:105},fixes);
+  fixes.set('saek-17-9',{revision:1,text:'bank answer'});
+  fixes.set('17/9/104',{revision:1,text:'other question'});
+  assert.equal(nextCorrection(fixes), undefined);
+  fixes.set('17/9/105',{revision:1,text:'specific check'});
+  assert.equal(nextCorrection(fixes).point, '17/9/105');
+  dismissCorrection(nextCorrection(fixes));
+  rememberPoint(fields,fixes);
+  fixes.set('saek-17-9',{revision:2,text:'bank update'});
+  assert.equal(nextCorrection(fixes).point, 'saek-17-9');
+});
+
+test('reject inconsistent daily review coordinates', t => {
+  const data = storage(t);
+  const fields = {category:'content',page:'pentalepto.html',question:'saek-01-2',lesson:2,paragraph:101};
+  for (const invalid of [{lesson:3},{paragraph:100},{paragraph:107},{paragraph:'101'},{lesson:undefined},{question:'saek-21-2'}]) {
+    rememberPoint({...fields,...invalid});
+  }
+  assert.equal(data.size,0);
+  rememberPoint(fields);
+  assert.deepEqual(JSON.parse(data.get('ekab.report.points.v1')), [['01/2/101',0]]);
+});

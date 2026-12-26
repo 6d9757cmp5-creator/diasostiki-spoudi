@@ -86,7 +86,7 @@ for (const b of await meshes(f => /bones/.test(f))) {
   for (const t of [.5, 0, 1]) pairs.push([z, o].map(q => [(q.lo[0] + q.hi[0]) / 2, q.lo[1] + (q.hi[1] - q.lo[1]) * t, (q.lo[2] + q.hi[2]) / 2]));
 }
 const fit = [0, 1, 2].map(k => {
-  const x = pairs.map(p => p[0][k]), y = pairs.map(p => p[1][k]), mx = x.reduce((a, b) => a + b) / x.length, my = y.reduce((a, b) => a + b) / y.length;
+  const x = pairs.map(p => p[0][k]), y = pairs.map(p => p[1][k]), mx = x.reduce((a, b) => a + b, 0) / x.length, my = y.reduce((a, b) => a + b, 0) / y.length;
   const s = x.reduce((t, v, i) => t + (v - mx) * (y[i] - my), 0) / x.reduce((t, v) => t + (v - mx) ** 2, 0);
   return [s, my - s * mx];
 });

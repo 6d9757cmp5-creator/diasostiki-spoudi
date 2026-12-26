@@ -102,12 +102,15 @@ const R={
 const rows=R[course];if(!rows)return;
 // «Στο σώμα, μόνο αυτά»: όπου το κεφάλαιο λέει περισσότερα από τους συνδέσμους του (νεύρα, μύες, όλα τα αγγεία κτλ.).
 const ONLY={
- '01':{4:'abdomen',5:'nervous,circulation',7:'spine,spinalnerves',9:'muscular,skeletal,ligaments',13:'urogenital',14:'abdomen'},
- '02':{4:'nervous',6:'nervous',8:'circulation'},
+ '01':{3:'thorax,airways,heart',4:'abdomen',5:'nervous,circulation',7:'spine,spinalnerves',9:'muscular,skeletal,ligaments',12:'digestive',13:'urogenital',14:'abdomen'},
+ '02':{2:'airways',3:'heart,aorta,lungs',4:'nervous',6:'nervous',8:'circulation'},
  '05':{9:'circulation'},
- '10':{16:'abdomen'},
- '14':{8:'pelvis,abdomen',10:'spine,spinalnerves',11:'limbnv'},
- '18':{2:'limbnv',5:'circulation',8:'spine,spinalnerves',10:'pelvis,abdomen'}
+ '06':{5:'skeletal',6:'airways'},
+ '10':{3:'airways,heart,aorta',8:'heart,lungs',9:'airways',10:'lungs,heart,aorta',12:'airways,heart,aorta',16:'abdomen',17:'urinary'},
+ '14':{2:'circulation',3:'thorax,lungs,heart,skull,brain,spine,cord',4:'limbs',8:'pelvis,abdomen',10:'spine,spinalnerves',11:'limbnv'},
+ '16':{7:'heart,lungs,thorax',8:'airways,thorax',9:'airways,heart,aorta'},
+ '17':{2:'airways,heart',8:'airways',9:'heart,lungs,thorax',10:'airways,thorax'},
+ '18':{2:'limbnv',5:'circulation',6:'limbnv',8:'spine,spinalnerves',10:'pelvis,abdomen'}
 };
 function link(item,chapter){const [label,mode,system,focus,sex]=item;
  const url=new URL('ui-tools/anatomy-3d/index.html',location.href);

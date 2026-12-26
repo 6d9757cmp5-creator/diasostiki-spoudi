@@ -1,5 +1,5 @@
 /* Ταιριάζει στον σκελετό του BodyParts3D τα όργανα HuBMAP που η ενιαία ευθυγράμμιση αφήνει σε λάθος θέση:
-   πνεύμονες, καρδιά, ήπαρ, νωτιαίος μυελός, νεφροί, πάγκρεας. Αλλάζει μόνο θέσεις κορυφών, σε όλες τις εκδοχές
+   πνεύμονες, καρδιά, ήπαρ, νωτιαίος μυελός, νεφροί, πάγκρεας, έντερα, βρόγχοι, φωτογραφικός εγκέφαλος. Αλλάζει μόνο θέσεις κορυφών, σε όλες τις εκδοχές
    (ελαφριά, πλήρης, φωτογραφική, κομμάτια). One-off authoring tool, not run by CI; no dependencies.
    Τρέχει ΜΙΑ φορά μετά τα build-geometry / build-lobes / build-photo: node fit-thorax.mjs */
 import fs from 'node:fs';
@@ -122,7 +122,16 @@ const liver = p => within(liverBox(p), .002);
 /* νεφροί και πάγκρεας: στα όρια των ίδιων οργάνων του άτλαντα */
 const organ = (id, rx) => box(bounds(verts(id)), atlasBox(p => rx.test(p[0])));
 const kidneyR = organ('kidneyR', /^Right kidney$/), kidneyL = organ('kidneyL', /^Left kidney$/), pancreas = organ('pancreas', /^Pancreas$/);
-const whole = { heart, liver, cord, lungR, lungL, kidneyR, kidneyL, pancreas };
+/* έντερα: κάθονταν περίπου 3 εκ. ψηλά και σκέπαζαν ήπαρ και στομάχι */
+const smallgut = organ('smallgut', /jejunum|ileum|duodenum/i), largegut = organ('largegut', /colon$|^cecum$|^rectum$|appendix$/i);
+/* βρόγχοι: οι άκρες τους έβγαιναν έξω από τους πνεύμονες· μαζεύονται προς την πύλη κάθε πνεύμονα */
+const airway = p => {
+  const hilum = [p[0] < 0 ? -.022 : .022, 1.332, -.008], d = p.map((v, k) => v - hilum[k]), r = Math.hypot(...d);
+  if (r <= .03 || Math.abs(p[0]) < .012) return p;
+  const k = (.03 + (r - .03) * .72) / r, blend = Math.min(1, (Math.abs(p[0]) - .012) / .015);
+  return p.map((v, i) => v + (hilum[i] + d[i] * k - v) * blend);
+};
+const whole = { heart, liver, cord, lungR, lungL, kidneyR, kidneyL, pancreas, smallgut, largegut, airway };
 
 /* φωτογραφική καρδιά: το κουτί-προς-κουτί την έκανε μπάλα. Πρώτα ξαναπαίρνει τις αναλογίες του αρχικού μοντέλου
    (αντίστροφο του τεντώματος του build-photo), μετά γέρνει η κορυφή αριστερά και μπροστά, με ενιαία κλίμακα */
@@ -137,6 +146,17 @@ const photoHeart = (() => {
   };
   const [e, f] = bounds(vs.map(turn)), m = mid(e, f), k = Math.cbrt(size(c, d).reduce((s, v) => s * v, 1) / size(e, f).reduce((s, v) => s * v, 1));
   return p => turn(p).map((v, i) => to[i] + (v - m[i]) * k);
+})();
+
+/* φωτογραφικός εγκέφαλος: έβγαινε από την κορυφή του κρανίου και το στέλεχος από πίσω */
+const photoBrain = (() => {
+  const vs = read(bin.photo, photo.parts.find(p => p.id === 'brain')), [a] = bounds(vs), stem = vs.filter(v => v[1] < a[1] + .012);
+  const dz = -.035 - stem.reduce((s, v) => s + v[2], 0) / stem.length, mid = [0, 1.625, -.02], top = 1.615;
+  return p => {
+    const q = p.map((v, k) => mid[k] + (v - mid[k]) * .94), t = Math.min(1, Math.max(0, (top - q[1]) / (top - a[1])));
+    q[2] += dz * t * t * (3 - 2 * t);
+    return q;
+  };
 })();
 
 /* εφαρμογή: νέα όρια και νέα κβάντιση στην ίδια θέση του αρχείου */
@@ -155,6 +175,7 @@ function apply(buf, p, f) {
 }
 for (const [set, parts] of [['geo', geo.parts], ['full', full.parts], ['photo', photo.parts]])
   for (const p of parts) if (whole[p.id]) apply(bin[set], p, set === 'photo' && p.id === 'heart' ? photoHeart : whole[p.id]);
+for (const p of photo.parts) if (p.id === 'brain') apply(bin.photo, p, photoBrain);
 for (const p of lobes.parts) apply(bin.lobes, p, p.set === 'liver' ? liver : p.en.startsWith('right') ? lungR : lungL);
 
 const pack = b => zlib.gzipSync(b, { level: 9 });

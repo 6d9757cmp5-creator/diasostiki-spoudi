@@ -181,6 +181,13 @@ for(const [chapterNumber,items] of Object.entries(rows)){
  summary.textContent='3D ανατομία ('+items.length+')';aside.append(summary);
  const buttons=document.createElement('div');buttons.className='saek-anatomy-jump-actions';
  for(const item of items)buttons.append(link(item,Number(chapterNumber)));
+ // Όλα τα μέρη του κεφαλαίου μαζί, στη θέση τους μέσα στο σώμα.
+ const only=[...new Set(items.filter(item=>item[4]!=='female'&&(item[3]||item[2]==='skeletal')).map(item=>item[3]||item[2]))];
+ if(only.length){
+  const all=link(['Στο σώμα, μόνο αυτά','organs','','',undefined],Number(chapterNumber));
+  const url=new URL(all.href);url.searchParams.set('only',only.join(','));all.href=url.pathname+url.search;
+  buttons.append(all);
+ }
  aside.append(buttons);
  // Put next to the chapter explanation, never inside the read-completion controls.
  const firstParagraph=host.querySelector(':scope > .reader-paragraph, :scope > p');

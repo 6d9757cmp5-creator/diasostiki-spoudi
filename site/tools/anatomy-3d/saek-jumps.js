@@ -205,7 +205,8 @@ for(const [chapterNumber,items] of Object.entries(rows)){
  // Όλα τα μέρη του κεφαλαίου μαζί, στη θέση τους μέσα στο σώμα.
  const only=ONLY[course]?.[chapterNumber]?.split(',')||[...new Set(items.filter(item=>item[4]!=='female'&&(item[3]||item[2]==='skeletal')).map(item=>item[3]||item[2]))];
  if(only.length){
-  const all=link(['Στο σώμα, μόνο αυτά','organs','','',undefined],Number(chapterNumber));
+  const sex=only.includes('urogenital')&&items.some(item=>item[3]==='uterus')?'female':undefined;
+  const all=link(['Στο σώμα, μόνο αυτά','organs','','',sex],Number(chapterNumber));
   const url=new URL(all.href);url.searchParams.set('only',only.join(','));all.href=url.pathname+url.search;
   buttons.append(all);
  }

@@ -153,12 +153,12 @@ async function on(en, y, dir, z) {
   const all = await verts(en);
   for (let h = .004; h < .05; h += .004) {
     const near = all.filter(v => Math.abs(v[1] - y) < h && (z === undefined || Math.abs(v[2] - z) < .012));
-    if (near.length) { const d = v => v[0] * dir[0] + v[1] * dir[1] + v[2] * dir[2], v = near.reduce((a, b) => d(b) > d(a) ? b : a); return v.map((c, k) => c + dir[k] * .0025); }
+    if (near.length) { const d = v => v[0] * dir[0] + v[1] * dir[1] + v[2] * dir[2], v = near.reduce((a, b) => d(b) > d(a) ? b : a, near[0]); return v.map((c, k) => c + dir[k] * .0025); }
   }
   throw Error('χωρίς σημείο: ' + en + ' ' + y);
 }
 async function onDiaphragm(x, z) {
-  const near = (await verts('Diaphragm')).filter(v => Math.hypot(v[0] - x, v[2] - z) < .014), v = near.reduce((a, b) => b[1] > a[1] ? b : a);
+  const near = (await verts('Diaphragm')).filter(v => Math.hypot(v[0] - x, v[2] - z) < .014), v = near.reduce((a, b) => b[1] > a[1] ? b : a, near[0]);
   return [v[0], v[1] + .0015, v[2]];
 }
 const L = [1, 0, 0], R = [-1, 0, 0], FRONT = [0, 0, 1];

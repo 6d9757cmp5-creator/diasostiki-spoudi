@@ -16,6 +16,9 @@ if (/^(0[1-9]|1\d|20)$/.test(from) && /^([1-9]|1\d|2\d)$/.test(chapter)) {
 
 let frame = document.getElementById('whole-body');
 
+/* μέσα στο παράθυρο του μαθήματος μένει μόνο το σώμα, όλο στην οθόνη */
+if (window !== window.top && from && chapter) document.documentElement.classList.add('from-lesson');
+
 async function pictures(lite) {
   frame?.remove();
   frame = null;
@@ -36,9 +39,14 @@ function fit() {
   const bar = document.querySelector('.b-tabbar');
   const under = bar && bar.getClientRects().length ? Math.max(0, innerHeight - bar.getBoundingClientRect().top) : 0;
   const top = frame.getBoundingClientRect().top + scrollY;
+  const footer = document.querySelector('.page-footer')?.getBoundingClientRect().height || 0;
+  const lesson = document.documentElement.classList.contains('from-lesson');
   // όρθια οθόνη: ως την μπάρα· χαμηλή (πλαγιαστό κινητό): όλη η οθόνη, με κύλιση της σελίδας
-  const height = Math.round(innerHeight >= 600 ? Math.max(380, innerHeight - top - under - 8) : Math.max(320, innerHeight - 64 - under));
+  const height = Math.round(lesson ? innerHeight : innerHeight >= 600 ? Math.max(380, innerHeight - top - under - footer - 8) : Math.max(320, innerHeight - 64 - under));
   if (Math.abs(height - frame.offsetHeight) > 1) frame.style.height = height + 'px';
+  // ό,τι περισσεύει ακόμη (υποσέλιδο, περιθώρια) αφαιρείται από το σώμα, ώστε να μη χρειάζεται κύλιση
+  const over = document.documentElement.scrollHeight - innerHeight;
+  if (!lesson && innerHeight >= 600 && over > 0) frame.style.height = Math.max(340, frame.offsetHeight - over) + 'px';
 }
 
 let started = false;
@@ -52,7 +60,7 @@ async function start() {
   frame.addEventListener('load', () => { if (frame && !frame.contentWindow.__booted) void pictures(false); });
   frame.src = 'exploded/index.html';
   fit();
-  // από κουμπί μαθήματος: κατευθείαν στο σώμα, χωρίς να περνά πρώτα τις οδηγίες
+  // από κουμπί μαθήματος σε νέα καρτέλα: κατευθείαν στο σώμα
   if (from && chapter) frame.scrollIntoView({ block: 'start', behavior: 'instant' });
 }
 

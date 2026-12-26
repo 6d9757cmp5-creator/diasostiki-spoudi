@@ -1178,7 +1178,7 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
    if(focusGroup&&!selected&&it.group!==focusGroup)kind='dim';
    if(quiz&&quiz.mode==='name'&&selected&&it!==selected)kind='dim';
    /* μάθημα νωτιαίου μυελού: οι σπόνδυλοι αχνοί, για να φαίνεται ο μυελός μέσα τους */
-   if(view.seeThrough&&kind==='n'&&it.system==='skeletal')kind='glass';
+   if(kind==='n'&&(view.seeThrough&&it.system==='skeletal'||lesson&&view.through?.has(it.key)))kind='glass';
    m.material=material(it.color,kind,it.system==='skeletal'?.55:.42,it.system==='skeletal'?'bone':it.system==='muscular'?'muscle':'soft');
    if(it.verdict)m.material=material(it.verdict==='good'?0x2fbf5f:0xd93a30);
    if(it.photo&&(it.photo.visible=!it.verdict&&(kind==='n'||kind==='sel')))m.material=HIDDEN;
@@ -1666,7 +1666,7 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
  const RESP=['airway','lungR','lungL','diaphragm'],CIRC=['heart','vessels'],GUT=['esophagus','stomach','liver','gallbladder','pancreas','smallgut','largegut'],
   CHEST=['ribsR','ribsL','sternum'],ARMS=['girdleR','girdleL','armR','armL'],LEGS=['legR','legL'];
  const ONLY={heart:['heart'],aorta:['vessels'],arteries:CIRC,circulation:CIRC,lungs:['lungR','lungL'],trachea:['airway'],airways:RESP,brain:['brain'],cord:['cord'],nervous:['brain','cord'],
-  digestive:GUT,abdomen:[...GUT,'spleen','kidneyR','kidneyL'],liver:['liver'],stomach:['stomach'],pancreas:['pancreas'],kidneys:['kidneyR','kidneyL'],femora:LEGS,humeri:ARMS,limbs:[...ARMS,...LEGS],pelvis:['pelvis'],ribs:CHEST,thorax:CHEST,spine:['spine'],skull:['skull'],
+  digestive:GUT,abdomen:[...GUT,'spleen','kidneyR','kidneyL'],liver:['liver'],stomach:['stomach'],pancreas:['pancreas'],kidneys:['kidneyR','kidneyL'],urinary:['kidneyR','kidneyL','ureterR','ureterL','bladder'],femora:LEGS,humeri:ARMS,limbs:[...ARMS,...LEGS],pelvis:['pelvis'],ribs:CHEST,thorax:CHEST,spine:['spine'],skull:['skull'],
   skeletal:['skull','spine','pelvis',...CHEST,...ARMS,...LEGS]};
  const query=new URLSearchParams((EMBED?parent:window).location.search),asked=(k,r)=>{const v=query.get(k)||'';return r.test(v)?v:''};
  const deep={mode:asked('mode',/^(skeleton|organs|both)$/),sex:asked('sex',/^(male|female)$/),system:asked('system',/^[a-z]{3,14}$/),focus:asked('focus',/^[a-z]{3,14}$/),from:asked('from',/^(0[1-9]|1\d|20)$/),chapter:asked('chapter',/^([1-9]|1\d|2\d)$/),only:asked('only',/^[a-z]{3,14}(,[a-z]{3,14}){0,11}$/)};
@@ -1709,6 +1709,8 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
   for(const it of view.items)if(it!==shell&&!keep.has(it.key))hidden.add(it);
   lesson=view.items.filter(it=>it!==shell&&!hidden.has(it)).reduce((c,it)=>c.add(it.home),new THREE.Vector3()).divideScalar(view.items.length-1-hidden.size);
   $('explodeText').textContent='Άνοιγμα';$('count').textContent='Μόνο τα μέρη του κεφαλαίου';
+  /* εγκέφαλος και μυελός φαίνονται μέσα από το κρανίο και τη σπονδυλική στήλη */
+  view.through=new Set([keep.has('brain')&&'skull',keep.has('cord')&&'spine'].filter(Boolean));
   paint();idle();fit(true);
  }
  function setSpin(on){spin=on;$('spinBtn').setAttribute('aria-pressed',String(on))}

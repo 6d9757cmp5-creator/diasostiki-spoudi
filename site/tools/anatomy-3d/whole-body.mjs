@@ -52,6 +52,8 @@ async function start() {
   frame.addEventListener('load', () => { if (frame && !frame.contentWindow.__booted) void pictures(false); });
   frame.src = 'exploded/index.html';
   fit();
+  // από κουμπί μαθήματος: κατευθείαν στο σώμα, χωρίς να περνά πρώτα τις οδηγίες
+  if (from && chapter) frame.scrollIntoView({ block: 'start', behavior: 'instant' });
 }
 
 /* από την προβολή: τι έχει επιλεγεί (για τον Μέντορα), αποτυχία 3D, αναφορά λάθους στην εξάσκηση */

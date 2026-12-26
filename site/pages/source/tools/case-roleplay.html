@@ -52,6 +52,13 @@ permalink: /case-roleplay.html
 .tpk .tpk-feed{display:grid;gap:.3rem;max-height:230px;overflow:auto}
 .tpk .tpk-feed p{margin:0;background:var(--surface);border-left:3px solid var(--accent);border-radius:6px;padding:.4rem .6rem;font-variant-numeric:tabular-nums}
 .tpk .tpk-hint{color:var(--muted)}
+
+.tpk .tpk-rrow{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.3rem 0;border-bottom:1px solid var(--line)}
+.tpk .tpk-srow{border:1px solid var(--line);border-radius:var(--radius-in);padding:.5rem;margin:.4rem 0;background:var(--surface)}
+.tpk .tpk-small{padding:.3rem .6rem;font-size:.8rem;min-height:0}
+.tpk .tpk-msg{display:flex;gap:.4rem;margin-top:.4rem}
+.tpk .tpk-msg input{flex:1;min-width:0;font:inherit;padding:.4rem .6rem;border:1px solid var(--line);border-radius:var(--radius-in);background:var(--raise);color:var(--ink)}
+.tpk .tpk-role:disabled{opacity:.5;cursor:not-allowed}
 .tpk .tpk-room p{margin:.2rem 0}
 .tpk .tpk-roomcode{font-size:1.5rem;letter-spacing:.14em;font-weight:700;font-variant-numeric:tabular-nums;margin-left:.3rem}
 .tpk .tpk-qrbox{display:flex;align-items:center;gap:.7rem;margin-top:.7rem;border-top:1px solid var(--line);padding-top:.6rem}
@@ -357,7 +364,7 @@ function sendClock(only){
  if(only)send(only,m);else for(const c of state.conns)send(c,m);
 }
 function countOf(id){let n=0;for(const c of state.conns)if(c.role===id)n++;return n;}
-function rolesMsg(){return{t:'roles',taken:[...state.conns].filter(x=>x.role).map(x=>x.role)};}
+function rolesMsg(){return{t:'roles',open:[...state.openRoles],taken:[...state.conns].filter(x=>x.role).map(x=>x.role)};}
 function sendRoles(){for(const c of state.conns)if(!c.role)send(c,rolesMsg());}
 function onConn(c){
  state.conns.add(c);
@@ -365,7 +372,7 @@ function onConn(c){
  c.on('data',m=>{
   if(!m||m.t!=='join'||!ROLES.some(r=>r.id===m.role))return;
   if(c.role===m.role)return;
-  if([...state.conns].some(x=>x!==c&&x.role===m.role)){send(c,{t:'taken'});send(c,rolesMsg());return;}
+  if(!state.openRoles.has(m.role)||[...state.conns].some(x=>x!==c&&x.role===m.role)){send(c,{t:'taken'});send(c,rolesMsg());return;}
   c.role=m.role;c._key=null;
   syncStudents();sendClock(c);sendRoles();drawMaster();
  });
@@ -426,7 +433,8 @@ function renderCard(c){
 const feedNodes=list=>list&&list.length?list.map(t=>el('p',{text:t})):[el('p',{class:'tpk-hint',text:'Τίποτα ακόμη. Τα απρόοπτα του εκπαιδευτή εμφανίζονται εδώ.'})];
 
 /* ---------- Κατάσταση εκπαιδευτή ---------- */
-const state={sc:SC[0],si:0,open:'medic1',sec:0,run:false,diff:1,room:null,peer:null,conns:new Set(),roomErr:''};
+const state={sc:SC[0],si:0,open:'medic1',sec:0,run:false,diff:1,room:null,peer:null,conns:new Set(),roomErr:'',openRoles:new Set(ROLES.map(r=>r.id))};
+const QUICK=['Πέφτει στο έδαφος','Χειροτερεύει','Αγχώνεται και φωνάζει','Δυσκολεύεται να αναπνεύσει','Παθαίνει ανακοπή — χάνει τις αισθήσεις του','Έρχεται πλήθος κόσμου','Ο συγγενής ζητά να μπει μέσα'];
 const feed={};
 let tick=0;
 const ui={clock:null,play:null};
@@ -435,6 +443,33 @@ const view=document.getElementById('tpk-view');
 function setClock(){if(ui.clock)ui.clock.textContent=mmss(state.sec);}
 function push(role,text){(feed[role]=feed[role]||[]).unshift('['+mmss(state.sec)+'] '+text);drawView();}
 function setStage(i){state.si=i;const ev=state.sc.stages[i].event;if(ev)push('patient','Κατάσταση: '+ev);drawMaster();drawView();}
+
+function setRoleOpen(id,on){if(on)state.openRoles.add(id);else state.openRoles.delete(id);sendRoles();drawMaster();}
+function rolesPanel(){
+ return el('div',{class:'tpk-rpanel'},ROLES.map(r=>{
+  const holder=[...state.conns].some(c=>c.role===r.id), on=state.openRoles.has(r.id);
+  const st=holder?'πιάστηκε':(on?'ανοιχτός για επιλογή':'κλειστός');
+  return el('div',{class:'tpk-rrow'},el('span',{},el('b',{text:r.name}),el('small',{class:'tpk-hint',text:' · '+st})),
+   btn(on?'Κλείσε':'Άνοιξε',()=>setRoleOpen(r.id,!on),'tpk-small'));
+ }));
+}
+function studentsPanel(){
+ const assigned=[...state.conns].filter(c=>c.role);
+ const pend=[...state.conns].filter(c=>!c.role).length;
+ const rows=assigned.map(c=>{
+  const inp=el('input',{type:'text',placeholder:'Γράψε κάτι για τον ρόλο…','aria-label':'Μήνυμα για '+roleName(c.role),maxlength:'160'});
+  const go=()=>{const t=inp.value.trim();if(t){push(c.role,'⚠ '+t);inp.value='';}};
+  inp.onkeydown=e=>{if(e.key==='Enter')go();};
+  return el('div',{class:'tpk-srow'},el('b',{text:roleName(c.role)}),
+   el('div',{class:'tpk-push'},QUICK.map(q=>btn(q,()=>push(c.role,'⚠ '+q),'tpk-small'))),
+   el('div',{class:'tpk-msg'},inp,btn('Στείλε',go,'tpk-small')));
+ });
+ const all=el('div',{class:'tpk-srow'},el('b',{text:'Σε όλους'}),el('div',{class:'tpk-push'},QUICK.map(q=>btn(q,()=>{for(const r of new Set(assigned.map(c=>c.role)))push(r,'⚠ '+q);},'tpk-small'))));
+ return el('div',{},
+  rows.length?rows:el('p',{class:'tpk-hint',text:'Κανένας σπουδαστής δεν έχει διαλέξει ρόλο ακόμη.'}),
+  rows.length?all:null,
+  pend?el('p',{class:'tpk-hint',text:'Συνδεδεμένοι που διαλέγουν ρόλο: '+pend}):null);
+}
 
 function drawMaster(){
  const sel=el('select',{'aria-label':'Περιστατικό'});
@@ -484,7 +519,9 @@ function drawMaster(){
   el('div',{class:'tpk-clockrow'},clock,el('span',{},play,' ',zero)),
   el('h3',{text:'Κατάσταση ασθενούς — ρίξε απρόοπτο'}),stages,
   el('h3',{text:'Ρόλοι — διάλεξε ποιανού κάρτα θα δεις'}),roster,
-  el('h3',{text:'Αίθουσα (κινητά σπουδαστών)'}),roomBox
+  el('h3',{text:'Αίθουσα (κινητά σπουδαστών)'}),roomBox,
+  el('h3',{text:'Ρόλοι — ποιοι ανοίγουν για επιλογή'}),rolesPanel(),
+  el('h3',{text:'Σπουδαστές — απρόοπτα ανά άτομο'}),studentsPanel()
  );
 }
 
@@ -523,13 +560,14 @@ function startStudent(){
  let conn=null,peer=null,closed=false,timer=null,lastKey='',assigned=false;
  const setStatus=t=>{status.textContent=t;};
 
- function pick(taken){
+ function pick(info){
   if(assigned||closed)return;
-  setStatus('Διάλεξε τον ρόλο σου. Οι πιασμένοι ρόλοι είναι απενεργοποιημένοι.');
+  const taken=(info&&info.taken)||[], open=(info&&info.open)||ROLES.map(r=>r.id);
+  setStatus('Διάλεξε τον ρόλο σου. Οι ρόλοι που δεν είναι ενεργοί δεν μπορούν να επιλεγούν.');
   box.replaceChildren(el('div',{class:'tpk-roster'},ROLES.map(r=>{
-   const t=(taken||[]).includes(r.id);
-   const b=el('button',{class:'tpk-role'+(t?' dim':'')},el('b',{text:r.name}),el('small',{text:t?'Ο ρόλος έχει ήδη πιαστεί':r.sub}));
-   b.disabled=t;
+   const t=taken.includes(r.id), o=!open.includes(r.id), off=t||o;
+   const b=el('button',{class:'tpk-role'+(off?' dim':'')},el('b',{text:r.name}),el('small',{text:t?'Ο ρόλος έχει ήδη πιαστεί':o?'Κλειστός από τον εκπαιδευτή':r.sub}));
+   b.disabled=off;
    b.onclick=()=>{role=r.id;if(conn&&conn.open)send(conn,{t:'join',role});};
    return b;})));
  }
@@ -544,8 +582,8 @@ function startStudent(){
  }
  function onMsg(m){
   if(!m)return;
-  if(m.t==='roles'){if(!assigned)pick(m.taken);}
-  else if(m.t==='taken'){role='';setStatus('Ο ρόλος μόλις πιάστηκε από άλλον. Διάλεξε άλλον.');pick(m.taken||[]);}
+  if(m.t==='roles'){if(!assigned)pick(m);}
+  else if(m.t==='taken'){role='';setStatus('Ο ρόλος δεν είναι πια διαθέσιμος. Διάλεξε άλλον.');}
   else if(m.t==='card'){
    assigned=true;
    const key=JSON.stringify(m);

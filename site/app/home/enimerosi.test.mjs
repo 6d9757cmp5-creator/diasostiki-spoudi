@@ -353,3 +353,16 @@ test('R4-43: a bad image cannot take down the reader or bypass publication check
     assert.equal(validateFeed({ posts: [badSource] }, { forDisplay: true }).posts.length, 0);
   }
 });
+
+test('complete two truncated chart descriptions and respect later replacements', async () => {
+  const { diagramDescription } = await import('./enimerosi.mjs');
+  for (const [id, pattern] of [['who-score-2026', /54%.*74%.*2025/], ['ec-talzenna-prostatis-2026', /69%.*47%/]]) {
+    const ending = id === 'who-score-2026' ? 'Καταγραφή 202' : 'Χωρίς εξέλιξη στα 4 έτη ';
+    const item = { id, image: { url: 'content/enimerosi/images/' + id + '.png', alt: ending.padStart(160, '.') } };
+    assert.match(diagramDescription(item), pattern);
+    const revised = { ...item.image, alt: 'Νέα περιγραφή' };
+    assert.equal(diagramDescription({ id, image: revised }), revised.alt);
+    const other = { ...item.image, url: 'content/enimerosi/images/replacement.png' };
+    assert.equal(diagramDescription({ id, image: other }), other.alt);
+  }
+});

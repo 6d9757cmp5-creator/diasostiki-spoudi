@@ -82,10 +82,11 @@ export function readyForEmail(d, checklist) {
 }
 
 export function readDraft(raw) {
-  const d = { step: 0, path: 'ΣΑΕΚ', level: 'Επίπεδο 1', topic: '', taskId: '', question: '', sources: '', text: '', refs: '', checks: {}, code: '', confirmed: false, given: [] };
+  const d = { revision: '', step: 0, path: 'ΣΑΕΚ', level: 'Επίπεδο 1', topic: '', taskId: '', question: '', sources: '', text: '', refs: '', checks: {}, code: '', confirmed: false, given: [] };
   if (!raw) return d;
   const saved = JSON.parse(raw);
   if (!saved || typeof saved !== 'object' || Array.isArray(saved)) throw new Error('Invalid draft');
+  if (fields.some(key => key in saved && typeof saved[key] !== 'string')) throw new Error('Invalid draft field');
   for (const key of Object.keys(d)) {
     if (typeof d[key] === 'string' && typeof saved[key] === 'string') d[key] = saved[key];
   }
@@ -145,9 +146,93 @@ function prepareEmail(stage,d) {
   stage.append(request,status);
 }
 
+const PLACE_KEY = KEY + '.positions';
+const fields = ['topic', 'question', 'sources', 'text', 'refs'];
+
+export function readPositions(raw, draft) {
+  if (!raw || !draft.revision) return {};
+  const positions = {};
+  try {
+    const saved = JSON.parse(raw);
+    if (saved?.revision !== draft.revision) return {};
+    for (const field of fields) {
+      const row = saved.positions?.[field];
+      if (!Array.isArray(row)) continue;
+      const [start, end, direction, top, length] = row;
+      if (length !== draft[field].length || !Number.isInteger(start) || !Number.isInteger(end)
+        || start < 0 || end < start || end > length || !Number.isFinite(top) || top < 0
+        || !['none', 'forward', 'backward'].includes(direction)) continue;
+      positions[field] = [start, end, direction, top, length];
+    }
+  } catch { /* Optional tab state. */ }
+  return positions;
+}
+
+function editingPlaces(draft) {
+  let positions = {};
+  try { positions = readPositions(sessionStorage.getItem(PLACE_KEY), draft); } catch { /* Memory only. */ }
+  function persist() {
+    try {
+      if (draft.revision) sessionStorage.setItem(PLACE_KEY, JSON.stringify({ revision: draft.revision, positions }));
+      else sessionStorage.removeItem(PLACE_KEY);
+    } catch { /* Memory only. */ }
+  }
+  function bind(node, field) {
+    const row = positions[field];
+    if (row && row[4] === node.value.length) {
+      node.setSelectionRange(row[0], row[1], row[2]);
+      node.scrollTop = row[3];
+    }
+    function remember() {
+      if (!node.isConnected) return;
+      positions[field] = [node.selectionStart, node.selectionEnd, node.selectionDirection, node.scrollTop, node.value.length];
+      persist();
+    }
+    for (const type of ['input', 'select', 'selectionchange', 'scroll', 'blur']) node.addEventListener(type, remember);
+  }
+  return { bind, persist, reset() { positions = {}; persist(); } };
+}
+
+async function loadGuide(url) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 6000);
+  try {
+    const response = await fetch(url, { signal: controller.signal });
+    if (!response.ok) return null;
+    const data = await response.json();
+    if (!Array.isArray(data?.tasks) || !data.tasks.length || !data.tasks.every(task =>
+      task && ['id', 'difficulty', 'title', 'brief'].every(key => typeof task[key] === 'string'))
+      || !Array.isArray(data.checklist) || !data.checklist.length
+      || !data.checklist.every(item => typeof item === 'string' && item.trim())) return null;
+    return data;
+  } catch { return null; }
+  finally { clearTimeout(timer); }
+}
+
+function recoveryOptions(root, raw, replace) {
+  const panel = el('div', 'as-stage');
+  const copy = el('button', 'b-btn ghost', 'Λήψη παλιού προχείρου ως αρχείο κειμένου');
+  const start = el('button', 'b-btn ghost', 'Αποθήκευση νέου προχείρου');
+  copy.type = start.type = 'button';
+  copy.addEventListener('click', () => {
+    const link = el('a');
+    link.href = URL.createObjectURL(new Blob([raw], { type: 'text/plain;charset=utf-8' }));
+    link.download = 'ergasia-backup.txt';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+  });
+  start.addEventListener('click', () => {
+    if (window.confirm('Κράτησες το παλιό αρχείο; Η τωρινή εργασία θα αντικαταστήσει οριστικά το παλιό πρόχειρο στη συσκευή. Κανένα κείμενο δεν θα προστεθεί αυτόματα.')) {
+      if (replace()) panel.remove();
+    }
+  });
+  panel.append(el('p', 'as-help', 'Κατέβασε πρώτα το παλιό πρόχειρο και έλεγξε αν περιέχει κείμενο που χρειάζεσαι. Φύλαξε το αρχείο σε ασφαλές σημείο.'), copy, start);
+  root.append(panel);
+}
+
 export async function mountAssignment(root, dataUrl) {
   rememberStudyPage('assignment');
-  const data = await fetch(dataUrl).then((r) => r.json());
+  const guideData = await loadGuide(dataUrl);
   const notice = el('p', 'as-warning');
   notice.setAttribute('role', 'alert');
   const backup = el('button', 'b-btn ghost', 'Αποθήκευση αντιγράφου PDF');
@@ -161,13 +246,15 @@ export async function mountAssignment(root, dataUrl) {
   remove.dataset.eraseDraft = '';
   const statusText = el('p','as-help');
   statusText.setAttribute('role','status');
-  let d, previous;
+  let d, previous, unreadable;
   try { previous = localStorage.getItem(KEY); d = readDraft(previous); }
   catch {
     d = readDraft(null);
+    unreadable = previous;
     previous = undefined;
-    warn('Το πρόχειρο δεν διαβάστηκε. Η αυτόματη αποθήκευση σταμάτησε για να μη χαθεί η παλιά έκδοση.');
+    warn(unreadable === undefined ? 'Η τοπική αποθήκευση δεν είναι διαθέσιμη. Κράτησε αντίγραφο σε PDF.' : 'Το πρόχειρο δεν διαβάστηκε. Η αυτόματη αποθήκευση σταμάτησε για να μη χαθεί η παλιά έκδοση.');
   }
+  let places = editingPlaces(d);
   const pendingEdit = event => {
     event.preventDefault();
     event.returnValue = true;
@@ -180,15 +267,31 @@ export async function mountAssignment(root, dataUrl) {
         warn('Το πρόχειρο άλλαξε αλλού. Κράτησε αντίγραφο σε PDF πριν ανανεώσεις τη σελίδα.');
         return;
       }
-      const raw = JSON.stringify(d);
+      const revision = String(Math.random());
+      const raw = JSON.stringify({ ...d, revision });
       localStorage.setItem(KEY, raw);
       previous = raw;
+      d.revision = revision;
+      places.persist();
       options.hidden = false;
       statusText.textContent = '';
       window.removeEventListener('beforeunload', pendingEdit);
       warn('');
     } catch { warn('Οι αλλαγές δεν αποθηκεύτηκαν στη συσκευή. Κράτησε αντίγραφο σε PDF πριν φύγεις.'); }
   };
+  if (unreadable) recoveryOptions(root, unreadable, () => {
+    previous = unreadable;
+    save();
+    if (previous !== unreadable) return true;
+    previous = undefined;
+    return false;
+  });
+  const data = guideData || { tasks: [], checklist: [] };
+  if (!guideData) {
+    const message = el('p', 'as-help', 'Δεν φορτώθηκαν οι προτάσεις και η λίστα ελέγχου. Μπορείς να γράψεις και να κρατήσεις PDF. Για έλεγχο και υποβολή, ανανέωσε τη σελίδα όταν συνδεθείς.');
+    message.setAttribute('role', 'status');
+    root.append(message);
+  }
   let undoDraft;
   const changed = () => { undoDraft = null; d.confirmed = false; d.checks = {}; save(); };
   const print = () => { if (!d.code) { d.code = makeCode(); save(); } printPaper(d); };
@@ -219,6 +322,8 @@ export async function mountAssignment(root, dataUrl) {
     previous = null;
     undoDraft = null;
     d = readDraft(null);
+    places = editingPlaces(d);
+    places.reset();
     choices = topicChoices(data, d);
     options.open = false;
     options.hidden = true;
@@ -235,6 +340,7 @@ export async function mountAssignment(root, dataUrl) {
     button.dataset.undoTopic = '';
     button.addEventListener('click', () => {
       Object.assign(d, undoDraft);
+      places.reset();
       undoDraft = null;
       choices = topicChoices(data, d);
       save();
@@ -244,15 +350,16 @@ export async function mountAssignment(root, dataUrl) {
     return button;
   };
   const field = (label, node) => { const w = el('label', 'as-field'); w.append(el('span', '', label), node); return w; };
-  const area = (key, rows, ph) => { const t = el('textarea'); t.setAttribute('aria-label', {question:'Ερώτημα', sources:'Πηγές', text:'Κείμενο εργασίας', refs:'Παραπομπές'}[key]); t.rows = rows; t.value = d[key]; t.placeholder = ph || ''; t.addEventListener('input', () => { d[key] = t.value; changed(); const c = stage.querySelector('.as-count'); if (c) c.textContent = wordCount(d[key]) + ' λέξεις'; }); return t; };
+  const area = (key, rows, ph) => { const t = el('textarea'); t.dataset.field = key; t.setAttribute('aria-label', {question:'Ερώτημα', sources:'Πηγές', text:'Κείμενο εργασίας', refs:'Παραπομπές'}[key]); t.rows = rows; t.value = d[key]; t.placeholder = ph || ''; t.addEventListener('input', () => { d[key] = t.value; changed(); const c = stage.querySelector('.as-count'); if (c) c.textContent = wordCount(d[key]) + ' λέξεις'; }); return t; };
   const select = (key, opts) => { const s = el('select'); for (const o of opts) { const op = el('option', '', o); op.value = o; s.append(op); } s.value = d[key]; s.addEventListener('change', () => { d[key] = s.value; changed(); stage.querySelector('[data-undo-topic]')?.remove(); }); return s; };
 
   const views = [
     () => {
-      stage.append(el('p', 'as-help', 'Διάλεξε διαδρομή και επίπεδο, και μία από τις τρεις προτάσεις θέματος. Προηγούνται όσα δεν έχεις επιλέξει σε αυτή τη συσκευή.'));
+      if (guideData) stage.append(el('p', 'as-help', 'Διάλεξε διαδρομή και επίπεδο, και μία από τις τρεις προτάσεις θέματος. Προηγούνται όσα δεν έχεις επιλέξει σε αυτή τη συσκευή.'));
       stage.append(field('Διαδρομή', select('path', ['ΣΑΕΚ', 'ΕΟΠΠΕΠ', 'Διεθνές πρότυπο'])), field('Επίπεδο', select('level', ['Επίπεδο 1', 'Επίπεδο 2', 'Επίπεδο 3', 'Επίπεδο 4', 'Επίπεδο 5'])));
       if (undoDraft) stage.append(undoButton());
       if (d.topic) stage.append(el('p', 'as-help', 'Επιλεγμένο θέμα · ' + d.topic));
+      if (!guideData) return;
       stage.append(el('p', 'as-help', 'Ενδεικτικά θέματα υπό ιατρικό έλεγχο.'));
       const list = el('div', 'as-sugg');
       for (const t of choices()) {
@@ -265,6 +372,7 @@ export async function mountAssignment(root, dataUrl) {
           const before = d.topic || d.question ? { ...d, given: [...d.given] } : null;
           if (!selectTopic(d, t, approve)) return;
           undoDraft = before;
+          places.reset();
           save();
           render();
           stage.querySelector('.as-card.is-on')?.focus({ preventScroll: true });
@@ -315,11 +423,38 @@ export async function mountAssignment(root, dataUrl) {
       stage.append(label, state);
     },
   ];
-  const renderBar = () => { bar.replaceChildren(); const p = el('button', 'b-btn ghost', 'Πίσω'); p.type = 'button'; p.disabled = d.step === 0; p.addEventListener('click', () => { d.step--; save(); render(); }); const n = el('button', 'b-btn', 'Επόμενο'); n.type = 'button'; n.disabled = d.step === STEPS.length - 1; n.addEventListener('click', () => { d.step++; save(); render(); }); bar.append(p, n); };
+  function move(delta) {
+    d.step += delta;
+    save();
+    render();
+    const current = nav.querySelector('[aria-current]');
+    current.tabIndex = -1;
+    current.focus({ preventScroll: true });
+    current.scrollIntoView({ block: 'center', behavior: 'instant' });
+  }
+  function renderBar() {
+    bar.replaceChildren();
+    for (const [label, delta] of [['Πίσω', -1], ['Επόμενο', 1]]) {
+      const button = el('button', delta < 0 ? 'b-btn ghost' : 'b-btn', label);
+      button.type = 'button';
+      button.disabled = !STEPS[d.step + delta];
+      button.addEventListener('click', () => move(delta));
+      bar.append(button);
+    }
+  }
   function render() {
     if (d.step !== 0) undoDraft = null;
     nav.replaceChildren(...STEPS.map((s, i) => { const li = el('li', i === d.step ? 'is-on' : i < d.step ? 'is-done' : '', s); if (i === d.step) li.setAttribute('aria-current', 'step'); return li; }));
-    stage.replaceChildren(); views[d.step](); renderBar();
+    stage.replaceChildren();
+    if (!guideData && d.step >= 5) {
+      stage.append(el('p', 'as-help', 'Για αλλαγές στο κείμενο πάτησε «Πίσω».'), pdfButton());
+    } else {
+      views[d.step]();
+      for (const node of stage.querySelectorAll('textarea, input[type="text"]')) {
+        places.bind(node, node.dataset.field || 'topic');
+      }
+    }
+    renderBar();
   }
   render();
 }

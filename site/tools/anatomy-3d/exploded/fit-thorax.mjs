@@ -1,5 +1,5 @@
 /* Ταιριάζει στον σκελετό του BodyParts3D τα όργανα HuBMAP που η ενιαία ευθυγράμμιση αφήνει σε λάθος θέση:
-   πνεύμονες, καρδιά, ήπαρ, νωτιαίος μυελός. Αλλάζει μόνο θέσεις κορυφών, σε όλες τις εκδοχές
+   πνεύμονες, καρδιά, ήπαρ, νωτιαίος μυελός, νεφροί, πάγκρεας. Αλλάζει μόνο θέσεις κορυφών, σε όλες τις εκδοχές
    (ελαφριά, πλήρης, φωτογραφική, κομμάτια). One-off authoring tool, not run by CI; no dependencies.
    Τρέχει ΜΙΑ φορά μετά τα build-geometry / build-lobes / build-photo: node fit-thorax.mjs */
 import fs from 'node:fs';
@@ -119,7 +119,25 @@ const lungR = lung('lungR'), lungL = lung('lungL');
 const [va, vb] = atlasBox(p => /biliary tree|portal vein|hepatic artery|hepatic vein/i.test(p[0]) && /segment|lobe|lateral|medial|anterior|posterior|hepatic vein/i.test(p[0]));
 const liverBox = box(bounds(verts('liver')), [[va[0] - .012, va[1] - .032, va[2] - .012], [vb[0] + .012, vb[1] + .01, vb[2] + .005]]);
 const liver = p => within(liverBox(p), .002);
-const whole = { heart, liver, cord, lungR, lungL };
+/* νεφροί και πάγκρεας: στα όρια των ίδιων οργάνων του άτλαντα */
+const organ = (id, rx) => box(bounds(verts(id)), atlasBox(p => rx.test(p[0])));
+const kidneyR = organ('kidneyR', /^Right kidney$/), kidneyL = organ('kidneyL', /^Left kidney$/), pancreas = organ('pancreas', /^Pancreas$/);
+const whole = { heart, liver, cord, lungR, lungL, kidneyR, kidneyL, pancreas };
+
+/* φωτογραφική καρδιά: το κουτί-προς-κουτί την έκανε μπάλα. Πρώτα ξαναπαίρνει τις αναλογίες του αρχικού μοντέλου
+   (αντίστροφο του τεντώματος του build-photo), μετά γέρνει η κορυφή αριστερά και μπροστά, με ενιαία κλίμακα */
+const photoHeart = (() => {
+  const vs = read(bin.photo, photo.parts.find(p => p.id === 'heart')), [a, b] = bounds(vs), [c, d] = bounds(vs.map(heart));
+  const mid = (lo, hi) => [0, 1, 2].map(k => (lo[k] + hi[k]) / 2), size = (lo, hi) => [0, 1, 2].map(k => hi[k] - lo[k]);
+  const from = mid(a, b), to = mid(c, d), az = 40 * Math.PI / 180, ax = -20 * Math.PI / 180;
+  const turn = p => {
+    const [x, y, z] = [(p[0] - from[0]) / 1.19, (p[1] - from[1]) / .80, (p[2] - from[2]) / 1.20];
+    const [u, v] = [x * Math.cos(az) - y * Math.sin(az), x * Math.sin(az) + y * Math.cos(az)];
+    return [u, v * Math.cos(ax) - z * Math.sin(ax), v * Math.sin(ax) + z * Math.cos(ax)];
+  };
+  const [e, f] = bounds(vs.map(turn)), m = mid(e, f), k = Math.cbrt(size(c, d).reduce((s, v) => s * v, 1) / size(e, f).reduce((s, v) => s * v, 1));
+  return p => turn(p).map((v, i) => to[i] + (v - m[i]) * k);
+})();
 
 /* εφαρμογή: νέα όρια και νέα κβάντιση στην ίδια θέση του αρχείου */
 function apply(buf, p, f) {
@@ -136,7 +154,7 @@ function apply(buf, p, f) {
   p.lo = lo.map(x => +x.toFixed(5)); p.hi = hi.map(x => +x.toFixed(5));
 }
 for (const [set, parts] of [['geo', geo.parts], ['full', full.parts], ['photo', photo.parts]])
-  for (const p of parts) if (whole[p.id]) apply(bin[set], p, whole[p.id]);
+  for (const p of parts) if (whole[p.id]) apply(bin[set], p, set === 'photo' && p.id === 'heart' ? photoHeart : whole[p.id]);
 for (const p of lobes.parts) apply(bin.lobes, p, p.set === 'liver' ? liver : p.en.startsWith('right') ? lungR : lungL);
 
 const pack = b => zlib.gzipSync(b, { level: 9 });

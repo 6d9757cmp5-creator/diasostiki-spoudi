@@ -68,8 +68,14 @@ function allowedUrl(value) {
 const textOk = (value, min, max) =>
   typeof value === 'string' && value.trim().length >= min && value.trim().length <= max;
 
-/** Returns { posts, errors }. Invalid posts are dropped, never repaired silently. */
-export function validateFeed(data) {
+function validImage(image) {
+  return typeof image?.url === 'string' &&
+    (LOCAL_IMAGE_RE.test(image.url) || (!INTERNAL_RE.test(image.url) && allowedUrl(image.url))) &&
+    textOk(image.alt, 4, 160) && textOk(image.caption, 2, 120);
+}
+
+// Keep publishing and notifications strict. Only the reader can omit a broken image.
+export function validateFeed(data, { forDisplay = false } = {}) {
   const errors = [];
   if (!data || typeof data !== 'object' || !Array.isArray(data.posts)) {
     return { posts: [], errors: ['feed: posts array is missing'] };
@@ -102,9 +108,8 @@ export function validateFeed(data) {
         (!post.detail || !textOk(post.detail.label, 2, 42) || !textOk(post.detail.value, 2, 90))) {
       fail('detail label/value is invalid'); continue;
     }
-    if (post.image !== undefined &&
-        (!post.image || !(allowedUrl(post.image.url) || LOCAL_IMAGE_RE.test(post.image.url)) ||
-         !textOk(post.image.alt, 4, 160) || !textOk(post.image.caption, 2, 120))) {
+    const omitImage = post.image !== undefined && !validImage(post.image);
+    if (omitImage && !forDisplay) {
       fail('image needs official https url, alt and caption'); continue;
     }
     if (!['normal', 'high', 'sos'].includes(post.importance || 'normal')) {
@@ -121,7 +126,11 @@ export function validateFeed(data) {
     if (post.telegram !== undefined && typeof post.telegram !== 'boolean') {
       fail('telegram must be boolean'); continue;
     }
-    posts.push(post);
+    if (omitImage) {
+      const card = { ...post };
+      delete card.image;
+      posts.push(card);
+    } else posts.push(post);
   }
   return { posts, errors };
 }

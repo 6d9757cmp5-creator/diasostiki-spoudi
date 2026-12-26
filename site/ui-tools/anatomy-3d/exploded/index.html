@@ -1659,11 +1659,14 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
  const FOCUS={abdomen:['digestive'],aorta:['arteries',/aorta/],arteries:['arteries'],circulation:['arteries'],heart:['heart'],digestive:['digestive'],liver:['liver'],pancreas:['organs','pancreas'],stomach:['organs','stomach'],brain:['brain'],cord:['organs','cord'],spinalcord:['organs','cord'],nervous:['nerves'],uterus:['f_genitals',/body of uterus/],airways:['airway'],lungs:['lungs'],lung:['lungs'],trachea:['airway',/^trachea$/],kidneys:['urogenital'],kidney:['urogenital'],femora:['legbones',/femur/],femur:['legbones',/femur/],humeri:['armbones',/humerus/],humerus:['armbones',/humerus/],limbs:['bones'],pelvis:['organs','pelvis'],ribs:['thorax'],rib:['thorax'],thorax:['thorax'],skull:['skull'],spine:['spine'],vertebra:['spine'],thyroid:['glands',/thyroid/]};
  const BY_SYSTEM={skeletal:'bones',muscular:'muscles',nervous:'nerves',respiratory:'airway',circulatory:'arteries',cardiac:'heart',arterial:'arteries',venous:'veins',digestive:'digestive',urinary:'urogenital',reproductive:'genitals',lymphatic:'glands',endocrine:'glands',sensory:'eyes',connective:'ligaments',pregnancy:'f_pregnancy'};
  /* «μόνο όσα λέει το κεφάλαιο»: στην πρώτη προβολή μένουν τα όργανα του μαθήματος στη θέση τους, με το διάφανο σώμα γύρω */
- const RESP=['airway','lungR','lungL','diaphragm'],CIRC=['heart','vessels'],GUT=['esophagus','stomach','liver','gallbladder','pancreas','smallgut','largegut'],URIN=['kidneyR','kidneyL','ureterR','ureterL','bladder'],
+ const GUT=['esophagus','stomach','liver','gallbladder','pancreas','smallgut','largegut'],
   CHEST=['ribsR','ribsL','sternum'],ARMS=['girdleR','girdleL','armR','armL'],LEGS=['legR','legL'];
- const ONLY={heart:CIRC,aorta:CIRC,arteries:CIRC,circulation:CIRC,lungs:RESP,trachea:RESP,airways:RESP,brain:['brain','cord'],cord:['brain','cord'],nervous:['brain','cord'],
-  digestive:GUT,abdomen:GUT,liver:GUT,stomach:GUT,pancreas:GUT,kidneys:URIN,femora:LEGS,humeri:ARMS,limbs:[...ARMS,...LEGS],pelvis:['pelvis'],ribs:CHEST,thorax:CHEST,spine:['spine'],skull:['skull'],
-  skeletal:['skull','spine','pelvis',...CHEST,...ARMS,...LEGS]};
+ // Select the smallest available mesh for a named structure. Detailed links use FOCUS.
+ const ONLY={heart:['heart'],aorta:['vessels'],arteries:['vessels'],circulation:['heart','vessels'],
+  lungs:['lungR','lungL'],trachea:['airway'],airways:['airway'],brain:['brain'],cord:['cord'],nervous:['brain','cord'],
+  digestive:GUT,abdomen:[...GUT,'spleen','kidneyR','kidneyL'],liver:['liver'],stomach:['stomach'],pancreas:['pancreas'],
+  kidneys:['kidneyR','kidneyL'],femora:LEGS,humeri:['armR','armL'],limbs:[...ARMS,...LEGS],pelvis:['pelvis'],
+  ribs:['ribsR','ribsL'],thorax:CHEST,spine:['spine'],skull:['skull'],skeletal:['skull','spine','pelvis',...CHEST,...ARMS,...LEGS]};
  const query=new URLSearchParams((EMBED?parent:window).location.search),asked=(k,r)=>{const v=query.get(k)||'';return r.test(v)?v:''};
  const deep={mode:asked('mode',/^(skeleton|organs|both)$/),sex:asked('sex',/^(male|female)$/),system:asked('system',/^[a-z]{3,14}$/),focus:asked('focus',/^[a-z]{3,14}$/),from:asked('from',/^(0[1-9]|1\d|20)$/),chapter:asked('chapter',/^([1-9]|1\d|2\d)$/),only:asked('only',/^[a-z]{3,14}(,[a-z]{3,14}){0,11}$/)};
  const lessonHref=deep.from&&deep.chapter?'../../../saek-course-'+deep.from+'.html#lesson-'+deep.chapter:'';
@@ -1683,7 +1686,7 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
  }
  function showOnly(words){
   const keep=new Set(words.flatMap(w=>Object.hasOwn(ONLY,w)?ONLY[w]:[]));
-  if(!keep.size)return offerAll();
+  if(!view.items.some(it=>it!==shell&&keep.has(it.key)))return offerAll();
   for(const it of view.items)if(it!==shell&&!keep.has(it.key))hidden.add(it);
   lesson=view.items.filter(it=>it!==shell&&!hidden.has(it)).reduce((c,it)=>c.add(it.home),new THREE.Vector3()).divideScalar(view.items.length-1-hidden.size);
   $('explodeText').textContent='Άνοιγμα';$('count').textContent='Μόνο τα μέρη του κεφαλαίου';

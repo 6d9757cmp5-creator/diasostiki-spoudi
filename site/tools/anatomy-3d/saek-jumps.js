@@ -182,9 +182,10 @@ for(const [chapterNumber,items] of Object.entries(rows)){
  const buttons=document.createElement('div');buttons.className='saek-anatomy-jump-actions';
  for(const item of items)buttons.append(link(item,Number(chapterNumber)));
  // Όλα τα μέρη του κεφαλαίου μαζί, στη θέση τους μέσα στο σώμα.
- const only=[...new Set(items.filter(item=>item[4]!=='female'&&(item[3]||item[2]==='skeletal')).map(item=>item[3]||item[2]))];
+ const only=[...new Set(items.filter(item=>item[3]!=='uterus'&&(item[3]||item[2]==='skeletal')).map(item=>item[3]||item[2]))];
  if(only.length){
-  const all=link(['Στο σώμα, μόνο αυτά','organs','','',undefined],Number(chapterNumber));
+  const label=only.length===items.length?'Στο σώμα, μόνο αυτά':'Στο σώμα · '+items.filter(item=>only.includes(item[3]||item[2])).map(item=>item[0].split(' — ')[0]).join(', ');
+  const all=link([label,'organs','','',undefined],Number(chapterNumber));
   const url=new URL(all.href);url.searchParams.set('only',only.join(','));all.href=url.pathname+url.search;
   buttons.append(all);
  }

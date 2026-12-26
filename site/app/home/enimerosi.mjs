@@ -1,4 +1,4 @@
-import { TOPIC_GROUPS, priorityPosts, isPinned, deadlineLabel, filterPosts, forHome, iconForPost, rankPosts, relativeTime, validateFeed } from './enimerosi-core.mjs?v=8';
+import { TOPIC_GROUPS, priorityPosts, isPinned, deadlineLabel, filterPosts, forHome, iconForPost, rankPosts, relativeTime, validateFeed } from './enimerosi-core.mjs?v=9';
 
 /* News cards keep original source links, available visuals, and anonymous reactions. */
 const ICONS = {
@@ -490,7 +490,7 @@ export async function bootEnimerosi() {
     const response = await fetch('content/enimerosi/posts.json', { headers: { accept: 'application/json' } });
     if (!response.ok) throw new Error('feed');
     const feed = await response.json();
-    const check = validateFeed(feed);
+    const check = validateFeed(feed, { forDisplay: true });
     if (check.errors.length) throw new Error(check.errors.join('; '));
     posts = check.posts.map(reviewedSummary);
     try {

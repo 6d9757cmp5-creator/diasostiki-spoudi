@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { readPageRoutes } from '../../tools/ci/page-layout.mjs';
 import assert from 'node:assert/strict';
-import { changes, latestGuidance, newsLabel, reviewStatus, reviews } from './chapter-review.mjs';
+import { changes, latestGuidance, needsComparison, newsLabel, reviewStatus, reviews } from './chapter-review.mjs';
 
 test('the 10/7 source record stays distinct from a clinical review', () => {
   const record = reviews['10:7'];
@@ -139,4 +139,17 @@ test('Semester B takeaways are unique and searchable in the corresponding chapte
     }
   }
   assert.equal(seen.size,61);
+});
+
+test('an unchecked chapter with effective guidance needs comparison without claiming a review', () => {
+  const today = new Date('2026-03-01T00:00:00Z');
+  const current = { status: 'guidance', effectiveAt: '2026-03-01' };
+  const missing = reviewStatus(undefined, today, current.effectiveAt);
+  assert.equal(missing, null);
+  assert.equal(needsComparison(missing, latestGuidance([current], today), today), true);
+  assert.equal(needsComparison(reviewStatus(checked, today), current.effectiveAt, today), false);
+  assert.equal(needsComparison(missing, latestGuidance([{ ...current, status: 'draft' }], today), today), false);
+  for (const date of ['2026-03-02', '2026-02-29', '', undefined]) {
+    assert.equal(needsComparison(missing, date, today), false);
+  }
 });

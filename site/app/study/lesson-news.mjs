@@ -1,4 +1,4 @@
-import { changes, reviews, reviewStatus, newsLabel, latestGuidance } from './chapter-review.mjs?v=2';
+import { changes, reviews, reviewStatus, newsLabel, latestGuidance, needsComparison } from './chapter-review.mjs?v=3';
 
 const date = new Intl.DateTimeFormat('el-GR', { dateStyle: 'long', timeZone: 'UTC' });
 const base = new URL('../../', import.meta.url);
@@ -28,7 +28,9 @@ function information(body, record, point) {
   function paint(guidance) {
     const status = reviewStatus(record || point, new Date(), guidance);
     label.textContent = caption;
-    if (status?.newer) {
+    if (needsComparison(status, guidance)) {
+      label.textContent += ' · Σχετική οδηγία';
+    } else if (status?.newer) {
       label.textContent += ' · Υπάρχει νεότερη οδηγία';
     } else if (status?.due) {
       label.textContent += ' · Χρειάζεται επανέλεγχος';
@@ -44,6 +46,9 @@ function information(body, record, point) {
       ? 'Τελευταίος έλεγχος στις ' + date.format(status.checked) + '. ' +
         (status.due ? 'Χρειάζεται επανέλεγχος.' : 'Επανέλεγχος έως ' + date.format(status.next) + '.') + reason
       : 'Δεν έχει καταγραφεί ακόμη έλεγχος πηγών για αυτό το κεφάλαιο.';
+    if (needsComparison(status, guidance)) {
+      text.textContent += ' Σχετική οδηγία στις ' + date.format(new Date(guidance)) + '. Εκκρεμεί η αντιπαραβολή με το κεφάλαιο.';
+    }
     if (status && record.bibliographyOnly) {
       text.textContent += ' Έγινε σύγκριση με τις πηγές με τη βοήθεια τεχνητής νοημοσύνης. Εκκρεμεί κλινική επιμέλεια.';
     }
@@ -88,7 +93,11 @@ async function setup(course) {
     if (guidance) info.paint(guidance);
   }
   const feed = await (await fetch(new URL('content/enimerosi/posts.json', base))).json();
-  for (const item of matches) {
+  // Each box goes immediately after the note. Insert the most relevant one last.
+  const now = new Date();
+  const ordered = matches.map(item => ({ item, date: latestGuidance([item], now) }));
+  ordered.sort((a, b) => a.date.localeCompare(b.date));
+  for (const { item } of ordered) {
     const post = feed.posts.find(p => p.id === item.post);
     if (post) related(chapters.get(item.lesson), item, post);
   }

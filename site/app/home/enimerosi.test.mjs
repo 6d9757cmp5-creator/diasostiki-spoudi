@@ -333,3 +333,23 @@ test('R4-43: unconfirmed photo pairs are never requested, a different image can 
     assert.equal(createNewsFigure(item,doc).tag,'figure');
   }
 });
+
+test('R4-43: a bad image cannot take down the reader or bypass publication checks', () => {
+  const valid = { url: 'https://www.ekab.gr/img.jpg', alt: 'Εικόνα ΕΚΑΒ', caption: 'ΕΚΑΒ' };
+  const good = post({ id: 'good', image: valid });
+  for (const image of [null, { ...valid, alt: '' }, { ...valid, caption: '' },
+    { ...valid, url: 'index.html' }, { ...valid, url: 'https://example.com/image.jpg' }]) {
+    const broken = post({ id: 'broken', image });
+    const data = { posts: [broken, good] };
+    const view = validateFeed(data, { forDisplay: true });
+    assert.deepEqual(view.errors, []);
+    assert.deepEqual(view.posts.map(item => item.id), ['broken', 'good']);
+    assert.equal('image' in view.posts[0], false);
+    assert.deepEqual(view.posts[0].source, broken.source);
+    assert.equal(view.posts[1].image, valid);
+    assert.equal(broken.image, image);
+    assert.equal(validateFeed(data).errors.length, 1);
+    const badSource = { ...broken, source: null };
+    assert.equal(validateFeed({ posts: [badSource] }, { forDisplay: true }).posts.length, 0);
+  }
+});

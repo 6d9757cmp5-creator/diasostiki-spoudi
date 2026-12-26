@@ -58,3 +58,9 @@ export function newsLabel(item, status) {
   if (item.status === 'guidance' && status?.newer) return 'Υπάρχει νεότερη οδηγία';
   return 'Σχετική ενημέρωση';
 }
+
+// No earlier check exists to compare against. Prioritize a first comparison, not a recheck.
+export function needsComparison(status, guidance, now = new Date()) {
+  const effective = day(guidance);
+  return !status && Boolean(effective && effective <= now);
+}

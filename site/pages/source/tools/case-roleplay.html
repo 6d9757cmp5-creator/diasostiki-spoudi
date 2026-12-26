@@ -1,0 +1,279 @@
+---
+layout: null
+permalink: /case-roleplay.html
+---
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Τράπουλα Περιστατικού — Διασωστική Σπουδή</title>
+<meta name="description" content="Ομαδική άσκηση με ρόλους στην αίθουσα: ένα περιστατικό, πολλοί ρόλοι (κέντρο, διασώστες, συγγενής, ασθενής, γιατρός), κάρτες ρόλων και ζωντανά απρόοπτα — Διασωστική Σπουδή.">
+<link rel="icon" href="./media/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="styles/shell.css?v=69">
+<style>
+.tpk{--pad:clamp(.8rem,2vw,1.15rem)}
+.tpk .tpk-back{display:inline-flex;align-items:center;gap:.4rem;color:var(--link);text-decoration:none;font-weight:600;margin-bottom:.6rem}
+.tpk .tpk-grid{display:grid;grid-template-columns:minmax(290px,370px) 1fr;gap:1rem;align-items:start}
+.tpk .tpk-panel{background:var(--raise);border:1px solid var(--line);border-radius:var(--radius);padding:var(--pad);box-shadow:var(--shadow)}
+.tpk .tpk-panel h2{margin:.1rem 0 .7rem;font-size:1.05rem}
+.tpk .tpk-panel h3{margin:.9rem 0 .35rem;font-size:.82rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.tpk label{display:block;font-size:.85rem;color:var(--muted);margin:0 0 .25rem}
+.tpk select,.tpk .tpk-btn{font:inherit;color:var(--ink)}
+.tpk select{width:100%;padding:.55rem .6rem;border:1px solid var(--line);border-radius:var(--radius-in);background:var(--surface)}
+.tpk .tpk-clockrow{display:flex;align-items:center;justify-content:space-between;gap:.6rem;background:var(--surface);border-radius:var(--radius-in);padding:.5rem .75rem;margin-top:.4rem}
+.tpk .tpk-clock{font-size:1.7rem;font-variant-numeric:tabular-nums;font-weight:700}
+.tpk .tpk-btn{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:.45rem .9rem;cursor:pointer;min-height:40px}
+.tpk .tpk-btn:hover{border-color:var(--accent)}
+.tpk .tpk-btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.tpk .tpk-btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--ink)}
+.tpk .tpk-stages{display:flex;flex-wrap:wrap;gap:.4rem}
+.tpk .tpk-stages .tpk-btn{font-size:.85rem;padding:.4rem .7rem;text-align:left}
+.tpk .tpk-roster{display:grid;gap:.4rem}
+.tpk .tpk-role{display:grid;text-align:left;border:1px solid var(--line);border-radius:var(--radius-in);padding:.5rem .7rem;background:var(--surface);cursor:pointer}
+.tpk .tpk-role b{font-size:.98rem}
+.tpk .tpk-role small{color:var(--muted)}
+.tpk .tpk-role.on{outline:2px solid var(--accent);background:var(--accent-soft)}
+.tpk .tpk-role.dim{opacity:.5}
+.tpk .tpk-card h2{color:var(--accent);font-size:1.2rem;margin:.1rem 0 .3rem}
+.tpk .tpk-who{font-weight:600;margin:.1rem 0}
+.tpk .tpk-mood{color:#b9771a;margin:.1rem 0 .4rem}
+@media(prefers-color-scheme:dark){.tpk .tpk-mood{color:var(--sos-line)}}
+.tpk .tpk-part{margin:.6rem 0}
+.tpk .tpk-part h3{margin:0 0 .2rem}
+.tpk .tpk-part ul{margin:0;padding-left:1.1rem;display:grid;gap:.2rem}
+.tpk .tpk-secret{border:1px dashed var(--accent);background:var(--accent-soft);border-radius:var(--radius-in);padding:.6rem .75rem}
+.tpk .tpk-live{margin-top:.8rem;border-top:1px solid var(--line);padding-top:.7rem}
+.tpk .tpk-push{display:flex;flex-wrap:wrap;gap:.4rem;margin:.3rem 0 .6rem}
+.tpk .tpk-push .tpk-btn{font-size:.85rem;padding:.35rem .75rem}
+.tpk .tpk-feed{display:grid;gap:.3rem;max-height:230px;overflow:auto}
+.tpk .tpk-feed p{margin:0;background:var(--surface);border-left:3px solid var(--accent);border-radius:6px;padding:.4rem .6rem;font-variant-numeric:tabular-nums}
+.tpk .tpk-hint{color:var(--muted)}
+@media(max-width:820px){.tpk .tpk-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="b-main" id="main">
+ <div class="b-wrap">
+  <a class="tpk-back" href="tools.html">‹ Εργαλεία</a>
+  <h1>Τράπουλα Περιστατικού</h1>
+  <p class="b-lead">Ομαδική άσκηση στην αίθουσα: ένα περιστατικό, ο καθένας παίρνει έναν ρόλο. Ο εκπαιδευτής διαλέγει σενάριο και ρίχνει «απρόοπτα»· κάθε σπουδαστής βλέπει την κάρτα του ρόλου του. Εκπαιδευτικό υλικό — δεν υποκαθιστά την πρακτική εκπαίδευση.</p>
+  <div class="tpk">
+   <div class="tpk-grid">
+    <section class="tpk-panel" id="tpk-master" aria-label="Πίνακας εκπαιδευτή"></section>
+    <section class="tpk-panel" id="tpk-view" aria-label="Κάρτα ρόλου"></section>
+   </div>
+  </div>
+ </div>
+</main>
+<script type="module">
+import {shell} from './shell.js?v=20261210-1';
+shell();
+
+const ROLES=[
+ {id:'centre',name:'Κέντρο',sub:'Δέχεται την κλήση, στέλνει το ασθενοφόρο'},
+ {id:'lead',name:'Αρχηγός πληρώματος',sub:'Συντονίζει την ομάδα και τον χρόνο'},
+ {id:'medic1',name:'Διασώστης Α',sub:'Παίρνει τις αποφάσεις στη σκηνή'},
+ {id:'medic2',name:'Διασώστης Β',sub:'Μετρά, ετοιμάζει, βοηθά'},
+ {id:'driver',name:'Οδηγός',sub:'Οδηγεί, σταθμεύει, βοηθά στη μεταφορά'},
+ {id:'relative',name:'Συγγενής',sub:'Ο δικός του άνθρωπος· ξέρει το ιστορικό'},
+ {id:'patient',name:'Ασθενής',sub:'Υποδύεται τα συμπτώματα'},
+ {id:'nurse',name:'Νοσηλευτής ΤΕΠ',sub:'Παραλαμβάνει στο νοσοκομείο'},
+ {id:'doctor',name:'Ιατρός ΕΚΑΒ',sub:'Στο τηλέφωνο· εγκρίνει πράξεις'},
+ {id:'bystander',name:'Παρευρισκόμενοι',sub:'Περαστικοί, γείτονες'},
+ {id:'police',name:'Αστυνομία / Πυροσβεστική',sub:'Ασφάλεια χώρου'},
+];
+const GEN={
+ centre:['Μπαίνει δεύτερη κλήση στην περιοχή','Ζητούν εκτιμώμενο χρόνο άφιξης','Αλλάζει η διεύθυνση'],
+ lead:['Έρχεται δεύτερο πλήρωμα — μοίρασε δουλειές','Ο χρόνος τελειώνει','Ζήτα αναφορά κατάστασης από όλους'],
+ medic1:['Ξαναεκτίμησε τον ασθενή','Ο εξοπλισμός κόλλησε','Δύσκολη πρόσβαση στον ασθενή'],
+ medic2:['Το μηχάνημα δείχνει χαμηλή μπαταρία','Σου πέφτει υλικό — πάρε καθαρό','Σου ζητούν γρήγορα ζωτικά'],
+ driver:['Κίνηση στον δρόμο','Δύσκολη στάθμευση / στενός χώρος','Αλλάζει το νοσοκομείο, νέα διαδρομή'],
+ relative:['Πανικοβάλλεσαι','Επιμένεις να μπεις μπροστά','Θυμάσαι ένα φάρμακο που παίρνει','Αρχίζεις να κλαις'],
+ patient:['Πονάς πιο πολύ','Ζαλίζεσαι','Κάνεις εμετό','Σταματάς να απαντάς'],
+ nurse:['Τα ΤΕΠ είναι γεμάτα','Ζητάς να επαναλάβουν την παράδοση','Ρωτάς τι φάρμακα δόθηκαν'],
+ doctor:['Αργείς να απαντήσεις στο τηλέφωνο','Ζητάς περισσότερα στοιχεία','Ζητάς να σε ξαναπάρουν σε 2′'],
+ bystander:['Μαζεύεται κόσμος γύρω','Κάποιος βγάζει βίντεο','Ρωτάς συνέχεια τι γίνεται'],
+ police:['Κλείνεις τον δρόμο','Έρχεται δεύτερο όχημα','Ο χώρος δεν είναι ακόμη ασφαλής'],
+};
+
+const SC=[
+ {id:'dyspnoea',title:'Οξεία δύσπνοια',tag:'Αναπνευστικό',order:'ABCDE',
+  dispatch:'3ος όροφος, διαμέρισμα 2. Γυναίκα 76 ετών με έντονη δύσπνοια και ορθόπνοια. Αναφερόμενο SpO₂ 87%, γνωστή ΧΑΠ με οξυγόνο στο σπίτι.',
+  caller:[['Ακριβής διεύθυνση και όροφος;','Τρίτος όροφος, διαμέρισμα 2. Γρήγορα!'],['Έχει τις αισθήσεις της;','Ναι, μιλάει με δυσκολία.'],['Πώς αναπνέει;','Πολύ γρήγορα, δεν μπορεί να ξαπλώσει.']],
+  arrival:'Η γυναίκα κάθεται σκυφτή στο κρεβάτι με δύο μαξιλάρια, βήχει και βγάζει πτύελα.',
+  safety:'Στο δωμάτιο υπάρχει φιάλη οξυγόνου. Σβήσε φλόγες, άναψε το φως.',
+  patient:{name:'Ελένη',age:76,sex:'Γ',feel:'Πνίγεσαι, μιλάς με 2-3 λέξεις τη φορά, ιδρώνεις.',say:'Δεν… μπορώ… ανάσα…'},
+  relative:{who:'Κόρη',mood:'Φοβισμένη, θέλει να βοηθήσουν αμέσως.',secret:['Η μαμά έχει ΧΑΠ και παίρνει οξυγόνο στο σπίτι.','Έχει και πίεση.','Σταμάτησε το χάπι για τα ούρα (διουρητικό) εδώ και μέρες.','Ξύπνησε ξαφνικά τα ξημερώματα χωρίς ανάσα.']},
+  goals:['Ασφάλεια σκηνής και μέσα προστασίας','Καθιστή θέση με πόδια κάτω','Ελεγχόμενο οξυγόνο (στόχος 88-92%)','Ακρόαση πνευμόνων','Μόνιτορ και ζωτικά','Σύντομο ιστορικό','Φλεβική γραμμή','Φάρμακα με οδηγία γιατρού','Παράδοση SBAR'],
+  doctor:{advice:'Πιθανό πνευμονικό οίδημα με υψηλή πίεση σε έδαφος ΧΑΠ. Καθιστή θέση, ελεγχόμενο οξυγόνο 88-92%, εγκρίνω νιτρώδη και φουροσεμίδη. Αν δεν ανταποκρίνεται, CPAP.',approve:['Νιτρώδη','Φουροσεμίδη','CPAP'],deny:[['Μορφίνη ρουτίνας','Μπορεί να καταστείλει την αναπνοή.'],['Πολύ οξυγόνο ενώ είναι στον στόχο','Στη ΧΑΠ ο στόχος είναι 88-92%.']]},
+  sbar:['S: Γυναίκα 76 ετών, οξεία δύσπνοια και ορθόπνοια. Πιθανό πνευμονικό οίδημα.','B: ΧΑΠ με οξυγόνο στο σπίτι, υπέρταση, σταμάτησε το διουρητικό.','A: Άφιξη SpO₂ 87%, πίεση 175/87. Ρόγχοι στις βάσεις. Επιδείνωση στο 81%.','R: Καθιστή, ελεγχόμενο οξυγόνο, φλέβα, φάρμακα με οδηγία. Ζητώ άμεση εκτίμηση.'],
+  stages:[{label:'Αρχική'},{label:'Χειροτερεύει',event:'Η δύσπνοια χειροτερεύει, ακούγεται συριγμός, ο κορεσμός πέφτει.',feel:'Πνίγεσαι περισσότερο, μελανιάζουν τα χείλη.',say:'Πνί… γομαι…'},{label:'Εξάντληση',event:'Η ασθενής εξαντλείται, δεν απαντά καθαρά, η αναπνοή πέφτει.',feel:'Νυστάζεις, δεν μπορείς να μιλήσεις.',say:''},{label:'Βελτίωση',event:'Με θέση, οξυγόνο και φάρμακα η αναπνοή ηρεμεί.',feel:'Ανασαίνεις λίγο καλύτερα.',say:'Τώρα… λίγο καλύτερα.'}],
+  police:false,bystander:false},
+
+ {id:'chest',title:'Θωρακικός πόνος',tag:'Καρδιά',order:'ABCDE',
+  dispatch:'Άνδρας 58 ετών, έντονος πόνος στο στήθος εδώ και 40 λεπτά, ιδρωμένος και ωχρός. Ιστορικό υπέρτασης.',
+  caller:[['Πού πονάει ακριβώς;','Στη μέση του στήθους, «σαν βάρος», πάει στο αριστερό χέρι.'],['Έχει πάρει κάτι;','Του έδωσα μία ασπιρίνη.'],['Έχει τις αισθήσεις του;','Ναι, αλλά φοβάται πολύ.']],
+  arrival:'Ο άνδρας κάθεται στον καναπέ, κρατά το στήθος του, ιδρωμένος.',
+  safety:'Χώρος ασφαλής. Καθίστε τον άνετα και ήρεμα.',
+  patient:{name:'Γιώργος',age:58,sex:'Α',feel:'Πόνος «βάρος» στο στήθος προς το χέρι, ναυτία, ιδρώνεις.',say:'Πονάει… το στήθος μου…'},
+  relative:{who:'Σύζυγος',mood:'Ανήσυχη.',secret:['Πονάει το στήθος εδώ και 40 λεπτά.','Παίρνει χάπι για την πίεση.','Καπνίζει.','Του έδωσα μία ασπιρίνη πριν έρθετε.']},
+  goals:['Ασφάλεια και μέσα προστασίας','Θέση ανάπαυσης, καθησύχαση','Οξυγόνο μόνο αν χαμηλός κορεσμός','ΗΚΓ 12 απαγωγών νωρίς','Ασπιρίνη (αν δεν δόθηκε, χωρίς αλλεργία)','Φλεβική γραμμή','Ζωτικά και επανεκτίμηση','Προειδοποίηση αιμοδυναμικού, SBAR'],
+  doctor:{advice:'Εικόνα οξέος στεφανιαίου. ΗΚΓ 12 απαγωγών άμεσα, ασπιρίνη αν δεν υπάρχει αλλεργία. Μεταφορά σε κέντρο με αιμοδυναμικό.',approve:['Νιτρώδη (αν η πίεση το επιτρέπει)','Αναλγησία'],deny:[['Νιτρώδη σε χαμηλή πίεση','Μπορεί να ρίξει κι άλλο την πίεση.']]},
+  sbar:['S: Άνδρας 58 ετών, θωρακικός πόνος 40′, πιθανό οξύ στεφανιαίο.','B: Υπέρταση, καπνιστής, έλαβε ασπιρίνη.','A: ΗΚΓ με ανάσπαση ST. Πίεση, σφυγμός, κορεσμός.','R: Ασπιρίνη, οξυγόνο κατά ανάγκη, φλέβα. Ζητώ κέντρο με αιμοδυναμικό.'],
+  stages:[{label:'Αρχική'},{label:'Χειρότερος πόνος',event:'Ο πόνος εντείνεται, ο ασθενής πιο ωχρός και ιδρωμένος.',feel:'Ο πόνος χειροτερεύει, φοβάσαι.',say:'Χειροτερεύει…'},{label:'Ανακοπή',event:'Χάνει τις αισθήσεις του — στο μόνιτορ κοιλιακή μαρμαρυγή. Ξεκινά ανακοπή.',feel:'(αναίσθητος)',say:''},{label:'Σταθεροποίηση',event:'Μετά τη φροντίδα ο πόνος υποχωρεί και σταθεροποιείται.',feel:'Λίγο καλύτερα.',say:'Λίγο καλύτερα τώρα.'}],
+  police:false,bystander:false},
+
+ {id:'seizure',title:'Σπασμοί',tag:'Νευρολογικό',order:'ABCDE',
+  dispatch:'Άνδρας 34 ετών έπαθε σπασμό στο σπίτι, τώρα δεν απαντά καλά. Η σύζυγος κάλεσε.',
+  caller:[['Σπαρταράει τώρα;','Σταμάτησε πριν λίγο, αλλά είναι χαμένος.'],['Χτύπησε κάπου;','Ίσως το κεφάλι του στο πάτωμα.'],['Έχει ξαναπάθει;','Ναι, έχει επιληψία.']],
+  arrival:'Ο άνδρας είναι στο πάτωμα, μπερδεμένος, με σάλια στο στόμα.',
+  safety:'Απομάκρυνε αντικείμενα, βάλε μαξιλάρι στο κεφάλι. Μην βάζεις τίποτα στο στόμα.',
+  patient:{name:'Νίκος',age:34,sex:'Α',feel:'Είσαι ζαλισμένος και μπερδεμένος, δεν θυμάσαι τι έγινε.',say:'Πού… είμαι;'},
+  relative:{who:'Σύζυγος',mood:'Ταραγμένη.',secret:['Έχει επιληψία και παίρνει φάρμακα.','Ξέχασε το φάρμακό του δυο μέρες.','Ο σπασμός κράτησε πάνω από πέντε λεπτά.','Μπορεί να χτύπησε το κεφάλι του πέφτοντας.']},
+  goals:['Ασφάλεια, προστασία κεφαλής','Πλάγια θέση, καθαρός αεραγωγός','Μέτρηση σακχάρου','Οξυγόνο αν χρειάζεται','Έλεγχος για τραυματισμό','Φάρμακο μόνο αν συνεχίζεται ο σπασμός, με οδηγία','Ζωτικά και επανεκτίμηση','Παράδοση SBAR'],
+  doctor:{advice:'Μετα-κρισική κατάσταση. Έλεγξε σάκχαρο και τυχόν τραυματισμό. Αν ο σπασμός συνεχίζεται πάνω από 5 λεπτά, εγκρίνω αντισπασμωδικό. Μεταφορά για εκτίμηση.',approve:['Αντισπασμωδικό (παρατεταμένος σπασμός)'],deny:[['Αντικείμενο στο στόμα','Κίνδυνος τραυματισμού και απόφραξης.']]},
+  sbar:['S: Άνδρας 34 ετών, γενικευμένος σπασμός, τώρα μετα-κρισικός.','B: Γνωστή επιληψία, ξέχασε το φάρμακο, πιθανή πρόσκρουση κεφαλής.','A: Σάκχαρο, ζωτικά, επίπεδο συνείδησης.','R: Προστασία αεραγωγού, οξυγόνο κατά ανάγκη. Ζητώ εκτίμηση.'],
+  stages:[{label:'Αρχική'},{label:'Νέος σπασμός',event:'Ξεκινά νέος σπασμός που δεν σταματά — παρατεταμένος.',feel:'(σπασμός)',say:''},{label:'Πτώση κορεσμού',event:'Μετά τον σπασμό ο κορεσμός πέφτει, η αναπνοή είναι ρηχή.',feel:'Νυστάζεις βαριά.',say:''},{label:'Συνέρχεται',event:'Σταδιακά συνέρχεται και αρχίζει να απαντά.',feel:'Αρχίζεις να καταλαβαίνεις πού είσαι.',say:'Τι… έγινε;'}],
+  police:false,bystander:false},
+
+ {id:'trauma',title:'Τροχαίο — πολυτραύμα',tag:'Τραύμα',order:'XABCDE',
+  dispatch:'Τροχαίο στην εθνική. Μοτοσικλετιστής ~30 ετών πεσμένος, δεν σηκώνεται. Κίνηση στον δρόμο.',
+  caller:[['Αναπνέει;','Νομίζω ναι, βογκάει.'],['Υπάρχει κίνδυνος;','Αυτοκίνητα περνούν δίπλα.'],['Αιμορραγεί;','Το πόδι του έχει πολύ αίμα.']],
+  arrival:'Ο μοτοσικλετιστής είναι ανάσκελα στο οδόστρωμα, με αιμορραγία στο πόδι. Το κράνος ακόμη φορεμένο.',
+  safety:'Δρόμος με κίνηση. Ασφάλισε τον χώρο, γιλέκο, φώτα. Ζήτα αστυνομία να κλείσει τη λωρίδα.',
+  patient:{name:'Μοτοσικλετιστής',age:30,sex:'Α',feel:'Πονάς πολύ στο πόδι και στην κοιλιά, φοβάσαι.',say:'Το πόδι μου… βοήθεια…'},
+  relative:null,
+  goals:['Ασφάλεια χώρου και μέσα προστασίας','Έλεγχος καταστροφικής αιμορραγίας (X)','Χειροκίνητη σταθεροποίηση αυχένα','Αεραγωγός με προστασία σπονδυλικής','Αναπνοή, κυκλοφορία, έλεγχος για shock','Ακινητοποίηση και μεταφορά','Ειδοποίηση κέντρου τραύματος','Παράδοση SBAR/ATMIST'],
+  doctor:{advice:'Μηχανισμός υψηλής ενέργειας. Έλεγχος καταστροφικής αιμορραγίας πρώτα, ακινητοποίηση, γρήγορη μεταφορά σε κέντρο τραύματος.',approve:['Αναλγησία','Υγρά (ελεγχόμενα)'],deny:[['Μεγάλοι όγκοι υγρών','Σε αιμορραγία προτιμούμε ελεγχόμενη χορήγηση.']]},
+  sbar:['S: Άνδρας ~30, τροχαίο μοτοσικλέτας, πολυτραύμα.','B: Υψηλή ενέργεια, αιμορραγία κάτω άκρου.','A: Αιμορραγία ελεγμένη, ζωτικά, σημεία shock.','R: Ακινητοποίηση, μεταφορά σε κέντρο τραύματος. Ζητώ προειδοποίηση.'],
+  stages:[{label:'Αρχική'},{label:'Αιμορραγία',event:'Η αιμορραγία στο πόδι συνεχίζεται — χρειάζεται άμεσος έλεγχος.',feel:'Ζαλίζεσαι από την αιμορραγία.',say:'Ζαλίζομαι…'},{label:'Shock',event:'Πέφτει η πίεση, ανεβαίνει ο σφυγμός — σημεία shock.',feel:'Κρυώνεις, θολώνεις.',say:''},{label:'Σταθεροποίηση',event:'Με έλεγχο αιμορραγίας και υγρά σταθεροποιείται.',feel:'Λίγο καλύτερα.',say:'Καλύτερα…'}],
+  police:true,bystander:true},
+
+ {id:'arrest',title:'Καρδιακή ανακοπή',tag:'Αναζωογόνηση',order:'XABCDE',
+  dispatch:'Νεαρός αναίσθητος σε πλατεία, δεν αναπνέει κανονικά. Περαστικοί καλούν.',
+  caller:[['Αναπνέει;','Κάνει κάτι περίεργες ανάσες, αραιά.'],['Απαντά;','Όχι, δεν ξυπνάει.'],['Υπάρχει απινιδωτής κοντά;','Ίσως στο φαρμακείο απέναντι.']],
+  arrival:'Ο νεαρός είναι πεσμένος στην πλατεία, κόσμος γύρω. Δίπλα του μια σύριγγα.',
+  safety:'Δημόσιος χώρος με κόσμο. Κράτα χώρο, πρόσεξε τα αιχμηρά (σύριγγα).',
+  patient:{name:'Νεαρός',age:25,sex:'Α',feel:'(αναίσθητος, σε ανακοπή)',say:''},
+  relative:null,
+  goals:['Ασφάλεια, προσοχή στα αιχμηρά','Έλεγχος ανταπόκρισης και αναπνοής','Κλήση βοήθειας και απινιδωτή','Ποιοτική ΚΑΡΠΑ (100-120/λεπτό)','Χρήση AED μόλις έρθει','Αντίδοτο αν υποψία οπιοειδών, με οδηγία','Εναλλαγή διασωστών','Παράδοση SBAR'],
+  doctor:{advice:'Αναζωογόνηση κατά πρωτόκολλο: ποιοτικές συμπιέσεις, αερισμός, AED. Υποψία οπιοειδών — εγκρίνω ναλοξόνη, αλλά προέχει η ΚΑΡΠΑ και ο αερισμός.',approve:['Ναλοξόνη (μαζί με ΚΑΡΠΑ)'],deny:[['Διακοπή ΚΑΡΠΑ για το αντίδοτο','Στην ανακοπή προέχουν οι συμπιέσεις και ο αερισμός.']]},
+  sbar:['S: Νεαρός ~25, καρδιακή ανακοπή σε δημόσιο χώρο.','B: Εύρημα σύριγγας — πιθανή χρήση οπιοειδών.','A: Ρυθμός στο AED, χρόνος ΚΑΡΠΑ, αερισμός.','R: ΚΑΡΠΑ σε εξέλιξη, AED, αντίδοτο. Ζητώ άμεση υποδοχή.'],
+  stages:[{label:'Ανακοπή'},{label:'Απινιδώσιμος',event:'Το AED δείχνει απινιδώσιμο ρυθμό — ετοιμαστείτε για shock.',feel:'(ανακοπή)',say:''},{label:'Επαναφορά',event:'Επανέρχεται σφυγμός (ROSC) — αρχίζει να αναπνέει.',feel:'Αρχίζεις να αναπνέεις, μπερδεμένος.',say:'…'},{label:'Μετά την επαναφορά',event:'Μετά την επαναφορά χρειάζεται στενή παρακολούθηση.',feel:'Μισοξυπνάς, δεν καταλαβαίνεις.',say:''}],
+  police:true,bystander:true},
+];
+
+function fits(s,role){
+ if(role==='relative')return !!s.relative;
+ if(role==='doctor')return !!s.doctor;
+ if(role==='police')return !!s.police;
+ if(role==='bystander')return !!s.bystander;
+ return true;
+}
+function ppeOf(s){return s.police?'γάντια, γυαλιά, μάσκα και γιλέκο ασφαλείας':'γάντια, και μάσκα/γυαλιά κατά περίπτωση';}
+
+function cardOf(s,role,si){
+ const st=s.stages[si]||s.stages[0], p=s.patient;
+ if(role==='centre')return{who:'Είσαι ο υπάλληλος του συντονιστικού κέντρου.',parts:[
+   {h:'Η κλήση που δέχτηκες',lines:[s.dispatch]},
+   {h:'Τι κάνεις',lines:['Κράτα ήρεμο τον καλούντα.','Δώσε προτεραιότητα και στείλε το ασθενοφόρο.','Δώσε τηλεφωνικές οδηγίες ώσπου να φτάσει.']},
+   {h:'Ο καλών σου λέει (αν ρωτήσεις)',lines:s.caller.map(c=>'«'+c[0]+'» → «'+c[1]+'»')}],push:GEN.centre};
+ if(role==='patient')return{who:'Είσαι ο ασθενής: '+p.name+', '+p.age+' ετών, '+(p.sex==='Γ'?'γυναίκα':'άνδρας')+'.',
+   mood:st.say?('Λες με δυσκολία: «'+st.say+'»'):'',
+   parts:[{h:'Πώς νιώθεις τώρα',lines:[st.feel||p.feel]},{h:'Πώς παίζεις',lines:['Δείξε τα συμπτώματα, μη δίνεις αριθμούς.','Τα ζωτικά σου (πίεση, σφυγμός, οξυγόνο) βγαίνουν μόνο όταν σε μετρήσουν.']}],push:GEN.patient};
+ if(role==='relative')return{who:'Είσαι: '+s.relative.who+' του ασθενούς ('+p.name+').',mood:s.relative.mood,
+   parts:[{h:'Τι βλέπεις',lines:[s.arrival]},{h:'Πώς παίζεις',lines:['Μίλα μόνο όταν σου μιλήσουν.','Μη δίνεις όλο το ιστορικό μαζί — πες το όταν σε ρωτήσουν σωστά.']}],
+   secret:{h:'Το ιστορικό που ξέρεις (λες μόνο αν σε ρωτήσουν)',lines:s.relative.secret},push:GEN.relative};
+ if(role==='lead')return{who:'Είσαι ο αρχηγός του πληρώματος.',parts:[
+   {h:'Ο ρόλος σου',lines:['Συντονίζεις την ομάδα και κρατάς τον χρόνο.','Δίνεις εντολές με κλειστό βρόχο (ο άλλος επαναλαμβάνει).','Μιλάς με το κέντρο και τον γιατρό.']},
+   {h:'Ασφάλεια σκηνής',lines:[s.safety]}],push:GEN.lead};
+ if(role==='medic1')return{who:'Είσαι ο Διασώστης Α (παίρνεις τις αποφάσεις).',parts:[
+   {h:'Σειρά εκτίμησης',lines:[s.order==='XABCDE'?'Πρώτα η καταστροφική αιμορραγία (X), μετά A-B-C-D-E.':'A-B-C-D-E με τη σειρά.']},
+   {h:'Στόχοι στη σκηνή',lines:s.goals},{h:'Ασφάλεια',lines:[s.safety]}],push:GEN.medic1};
+ if(role==='medic2')return{who:'Είσαι ο Διασώστης Β (μετράς και ετοιμάζεις).',parts:[
+   {h:'Μέσα προστασίας πριν αγγίξεις',lines:[ppeOf(s)]},
+   {h:'Πρώτες μετρήσεις',lines:['Πίεση, σφυγμός, οξυγόνο, σάκχαρο, θερμοκρασία.','Οι τιμές φαίνονται μόνο αφού μετρήσεις.']},
+   {h:'Τι ζητά συνήθως ο αρχηγός',lines:['Οξυγόνο, φλεβική γραμμή, μόνιτορ, ετοιμασία φαρμάκων.']}],push:GEN.medic2};
+ if(role==='driver')return{who:'Είσαι ο οδηγός του ασθενοφόρου.',parts:[
+   {h:'Ο ρόλος σου',lines:['Οδηγείς ασφαλή, σταθμεύεις σωστά.','Βοηθάς στη μεταφορά και στον εξοπλισμό.']},
+   {h:'Μεταφορά',lines:['Διάλεξε τρόπο (φορείο, καρέκλα, σανίδα) ανάλογα με τον χώρο και την κατάσταση.']}],push:GEN.driver};
+ if(role==='nurse')return{who:'Είσαι ο νοσηλευτής διαλογής στα ΤΕΠ.',parts:[
+   {h:'Ο ρόλος σου',lines:['Παραλαμβάνεις τον ασθενή.','Ζητάς παράδοση με SBAR και το δελτίο διακομιδής.']},
+   {h:'Τι ακούς στην παράδοση',lines:s.sbar}],push:GEN.nurse};
+ if(role==='doctor')return{who:'Είσαι ο ιατρός του ΕΚΑΒ στο τηλέφωνο.',parts:[
+   {h:'Η οδηγία σου',lines:[s.doctor.advice]},
+   {h:'Εγκρίνεις',lines:s.doctor.approve},
+   {h:'Αρνείσαι (και γιατί)',lines:s.doctor.deny.map(d=>d[0]+': '+d[1])}],push:GEN.doctor};
+ if(role==='bystander')return{who:'Είσαι περαστικός ή γείτονας.',parts:[
+   {h:'Τι μπορείς να κάνεις',lines:['Κράτα τον κόσμο πίσω, άνοιξε την πόρτα, δείξε τον δρόμο.','Μην μπαίνεις στη δουλειά των διασωστών.']}],push:GEN.bystander};
+ return{who:'Είσαι η Αστυνομία ή η Πυροσβεστική.',parts:[
+   {h:'Ο ρόλος σου',lines:['Ασφάλεια χώρου, κράτα τον κόσμο μακριά, ρύθμισε την κυκλοφορία.','Σε μαζικό ή τροχαίο, όρισε ζώνες.']},
+   {h:'Ο χώρος',lines:[s.safety]}],push:GEN.police};
+}
+
+const el=(t,a,...k)=>{const e=document.createElement(t);if(a)for(const n in a){if(n==='class')e.className=a[n];else if(n==='text')e.textContent=a[n];else e.setAttribute(n,a[n]);}for(const c of k.flat())if(c!=null&&c!==false)e.append(c);return e;};
+const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+
+const state={sc:SC[0],si:0,open:'medic1',sec:0,run:false};
+const feed={};
+let tick=0;
+const master=document.getElementById('tpk-master');
+const view=document.getElementById('tpk-view');
+
+function push(role,text){(feed[role]=feed[role]||[]).unshift('['+mmss(state.sec)+'] '+text);if(state.open===role)drawView();}
+function setStage(i){state.si=i;const ev=state.sc.stages[i].event;if(ev)push('patient','Κατάσταση: '+ev);drawMaster();drawView();}
+
+function drawMaster(){
+ const sel=el('select',{'aria-label':'Περιστατικό'});
+ SC.forEach((s,i)=>{const o=el('option',{value:String(i),text:s.title+' · '+s.tag});if(s===state.sc)o.selected=true;sel.append(o);});
+ sel.onchange=()=>{state.sc=SC[+sel.value];state.si=0;for(const k in feed)delete feed[k];if(!fits(state.sc,state.open))state.open='medic1';drawMaster();drawView();};
+
+ const clock=el('span',{class:'tpk-clock',text:mmss(state.sec)});
+ const play=el('button',{class:'tpk-btn pri',text:state.run?'Παύση':'Έναρξη'});
+ play.onclick=()=>{state.run=!state.run;if(state.run){tick=setInterval(()=>{state.sec++;clock.textContent=mmss(state.sec);},1000);}else clearInterval(tick);play.textContent=state.run?'Παύση':'Έναρξη';};
+ const zero=el('button',{class:'tpk-btn',text:'Μηδέν'});
+ zero.onclick=()=>{state.sec=0;clock.textContent=mmss(0);};
+
+ const stages=el('div',{class:'tpk-stages'});
+ state.sc.stages.forEach((st,i)=>{const b=el('button',{class:'tpk-btn'+(i===state.si?' on':''),title:st.event||'',text:i===0?(st.label||'Αρχική'):(st.label||('Στάδιο '+(i+1)))});b.onclick=()=>setStage(i);stages.append(b);});
+
+ const roster=el('div',{class:'tpk-roster'});
+ ROLES.forEach(r=>{const ok=fits(state.sc,r.id);const b=el('button',{class:'tpk-role'+(r.id===state.open?' on':'')+(ok?'':' dim')},el('b',{text:r.name}),el('small',{text:ok?r.sub:'προαιρετικός εδώ'}));b.onclick=()=>{state.open=r.id;drawMaster();drawView();};roster.append(b);});
+
+ master.replaceChildren(
+  el('h2',{text:'Πίνακας εκπαιδευτή'}),
+  el('label',{text:'Περιστατικό'}),sel,
+  el('div',{class:'tpk-clockrow'},clock,el('span',{},play,' ',zero)),
+  el('h3',{text:'Κατάσταση ασθενούς — ρίξε απρόοπτο'}),stages,
+  el('h3',{text:'Ρόλοι — διάλεξε ποιανού κάρτα θα δεις'}),roster
+ );
+}
+
+function drawView(){
+ const r=ROLES.find(x=>x.id===state.open), c=cardOf(state.sc,state.open,state.si);
+ const card=el('div',{class:'tpk-card'},el('h2',{text:r.name}),
+  fits(state.sc,state.open)?null:el('p',{class:'tpk-hint',text:'Προαιρετικός ρόλος σε αυτό το περιστατικό.'}),
+  el('p',{class:'tpk-who',text:c.who}),
+  c.mood?el('p',{class:'tpk-mood',text:c.mood}):null);
+ c.parts.forEach(p=>{if(!p.lines.some(x=>x))return;const ul=el('ul');p.lines.filter(x=>x).forEach(l=>ul.append(el('li',{text:l})));card.append(el('div',{class:'tpk-part'},el('h3',{text:p.h}),ul));});
+ if(c.secret&&c.secret.lines.some(x=>x)){const ul=el('ul');c.secret.lines.filter(x=>x).forEach(l=>ul.append(el('li',{text:l})));card.append(el('div',{class:'tpk-part tpk-secret'},el('h3',{text:'🔒 '+c.secret.h}),ul));}
+
+ const pushRow=el('div',{class:'tpk-push'});
+ (c.push||[]).forEach(t=>{const b=el('button',{class:'tpk-btn',text:t});b.onclick=()=>push(state.open,t);pushRow.append(b);});
+ const fl=el('div',{class:'tpk-feed'});
+ const list=feed[state.open]||[];
+ if(list.length)list.forEach(t=>fl.append(el('p',{text:t})));
+ else fl.append(el('p',{class:'tpk-hint',text:'Τίποτα ακόμη. Πάτα ένα κουμπί για να σπρώξεις κάτι στην κάρτα του.'}));
+
+ view.replaceChildren(el('h2',{text:'Η κάρτα του σπουδαστή'}),card,
+  el('div',{class:'tpk-live'},el('h3',{text:'Ζωντανά από τον εκπαιδευτή'}),pushRow,fl));
+}
+
+drawMaster();drawView();
+</script>
+</body>
+</html>

@@ -723,7 +723,7 @@ function important(it,organ){
 const stage=$('stage'),msg=$('msg'),panel=$('panel');
 msg.onclick=()=>{msg.hidden=true};
 let focusGroup=null,view=null,selected=null,phase=0,target=0,amount=0,showLabels=true,spin=false,userZoom=false,camGoal=null,spread=1,token=0;
-let solo=false,ghost=false,quiz=null,tour=null,lesson=false;
+let solo=false,ghost=false,quiz=null,tour=null,lesson=false,together=false;
 const hidden=new Set();
 
 
@@ -930,6 +930,7 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
    const m=new THREE.MeshPhysicalMaterial({color:kind==='sel'?0x0a84ff:color,roughness:rough,clearcoat:.35,clearcoatRoughness:.3,side:THREE.DoubleSide});
    if(kind==='faint'){m.transparent=true;m.opacity=.035;m.depthWrite=false}
    if(kind==='dim'){m.transparent=true;m.opacity=.09;m.depthWrite=false}
+   if(kind==='glass'){m.transparent=true;m.opacity=.3;m.depthWrite=false}
    if(kind==='sel')m.emissive.set(0x052a55);
    else if([SYS.arterial[1],SYS.venous[1],SYS.nervous[1]].includes(color))m.emissive.set(color).multiplyScalar(.55);
    if(kind==='n')surface(m,color,tex);
@@ -1176,6 +1177,8 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
    if(tour?.spot&&!tour.spot.has(it))kind='faint';
    if(focusGroup&&!selected&&it.group!==focusGroup)kind='dim';
    if(quiz&&quiz.mode==='name'&&selected&&it!==selected)kind='dim';
+   /* μάθημα νωτιαίου μυελού: οι σπόνδυλοι αχνοί, για να φαίνεται ο μυελός μέσα τους */
+   if(view.seeThrough&&kind==='n'&&it.system==='skeletal')kind='glass';
    m.material=material(it.color,kind,it.system==='skeletal'?.55:.42,it.system==='skeletal'?'bone':it.system==='muscular'?'muscle':'soft');
    if(it.verdict)m.material=material(it.verdict==='good'?0x2fbf5f:0xd93a30);
    if(it.photo&&(it.photo.visible=!it.verdict&&(kind==='n'||kind==='sel')))m.material=HIDDEN;
@@ -1467,11 +1470,12 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
   panel.hidden=true;amount=0;setTarget(0);if(!set)for(const it of items)it.mesh.position.copy(it.home);paint();
   if(set){setSpin(false);front()}
   fit(true);
-  if(set){
+  if(set&&!together){
    if(calm){setTarget(1);amount=1;place();fit(true)}
    else setTimeout(()=>{if(mine===token&&target===0&&!tour){setTarget(1);fit()}},700);
    if(TEXTS['set_'+id]&&!quiet){card(set[0],'',"set_"+id,[],()=>{stop();idle()});speak('set_'+id,idle)}
   }
+  together=false;
   msg.hidden=true;idleRing();
  }
 
@@ -1662,13 +1666,14 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
  const RESP=['airway','lungR','lungL','diaphragm'],CIRC=['heart','vessels'],GUT=['esophagus','stomach','liver','gallbladder','pancreas','smallgut','largegut'],URIN=['kidneyR','kidneyL','ureterR','ureterL','bladder'],
   CHEST=['ribsR','ribsL','sternum'],ARMS=['girdleR','girdleL','armR','armL'],LEGS=['legR','legL'];
  const ONLY={heart:CIRC,aorta:CIRC,arteries:CIRC,circulation:CIRC,lungs:RESP,trachea:RESP,airways:RESP,brain:['brain','cord'],cord:['brain','cord'],nervous:['brain','cord'],
-  digestive:GUT,abdomen:GUT,liver:GUT,stomach:GUT,pancreas:GUT,kidneys:URIN,femora:LEGS,humeri:ARMS,limbs:[...ARMS,...LEGS],pelvis:['pelvis'],ribs:CHEST,thorax:CHEST,spine:['spine'],skull:['skull'],
+  digestive:GUT,abdomen:[...GUT,'spleen','kidneyR','kidneyL'],liver:GUT,stomach:GUT,pancreas:GUT,kidneys:URIN,femora:LEGS,humeri:ARMS,limbs:[...ARMS,...LEGS],pelvis:['pelvis'],ribs:CHEST,thorax:CHEST,spine:['spine'],skull:['skull'],
   skeletal:['skull','spine','pelvis',...CHEST,...ARMS,...LEGS]};
  const query=new URLSearchParams((EMBED?parent:window).location.search),asked=(k,r)=>{const v=query.get(k)||'';return r.test(v)?v:''};
  const deep={mode:asked('mode',/^(skeleton|organs|both)$/),sex:asked('sex',/^(male|female)$/),system:asked('system',/^[a-z]{3,14}$/),focus:asked('focus',/^[a-z]{3,14}$/),from:asked('from',/^(0[1-9]|1\d|20)$/),chapter:asked('chapter',/^([1-9]|1\d|2\d)$/),only:asked('only',/^[a-z]{3,14}(,[a-z]{3,14}){0,11}$/)};
  const lessonHref=deep.from&&deep.chapter?'../../../saek-course-'+deep.from+'.html#lesson-'+deep.chapter:'';
  async function follow(){
-  if(deep.only){showOnly(deep.only.split(','));return}
+  if(deep.only){await showOnly(deep.only.split(','));return}
+  if(deep.focus==='nervous'){await showOnly(['nervous']);return}
   let [id,what]=Object.hasOwn(FOCUS,deep.focus)?FOCUS[deep.focus]:[Object.hasOwn(BY_SYSTEM,deep.system)?BY_SYSTEM[deep.system]:deep.mode==='skeleton'?'bones':'organs'];
   if(deep.sex==='female'&&deep.system==='all'&&!deep.focus&&!deep.mode)id='f_genitals';
   if(deep.sex==='female'&&VARIANT[id])id=VARIANT[id];
@@ -1681,7 +1686,24 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
   if(view.kind==='atlas'){setTarget(1);amount=1;place()}
   select(it,[],true);
  }
- function showOnly(words){
+ /* όσα δεν έχει η πρώτη προβολή (νεύρα, μύες, όλα τα αγγεία): ανοίγουν από τον άτλαντα, μόνο τα μέρη του κεφαλαίου μαζί */
+ const limb=p=>Math.abs(p.c[0])>.17&&p.c[1]>.62||p.c[1]<.86,of=(...s)=>p=>s.includes(p.system),inSys=(s,r)=>p=>p.system===s&&r.test((p.en||'').toLowerCase());
+ const PART={nervous:p=>p.system==='nervous'||/(lateral|third|fourth) ventricle/i.test(p.en),spinalnerves:inSys('nervous',/spinal|cauda equina/),brain:p=>isBrain(p),
+  spine:inSys('skeletal',SPINE),skull:inSys('skeletal',SKULL),thorax:inSys('skeletal',/\brib\b|sternum|manubrium|xiphoid|costal/),pelvis:inSys('skeletal',/hip bone|sacrum|coccyx/),
+  skeletal:of('skeletal'),muscular:of('muscular'),ligaments:of('connective'),heart:of('cardiac'),arteries:of('arterial','cardiac'),circulation:of('arterial','venous','cardiac'),
+  lungs:of('respiratory'),abdomen:p=>p.system==='digestive'||p.system==='urinary'||/spleen/i.test(p.en),
+  limbnv:p=>limb(p)&&['skeletal','arterial','nervous'].includes(p.system)&&!isBrain(p)};
+ const FROM_ATLAS=['nervous','spinalnerves','muscular','ligaments','arteries','circulation','limbnv'];
+ async function showOnly(words){
+  /* από μάθημα ανοίγουν ενωμένα, για να φαίνεται πώς συνδέονται */
+  if(words.includes('urogenital')){together=true;await go(deep.sex==='female'&&VARIANT.urogenital||'urogenital',true);return}
+  if(words.some(w=>FROM_ATLAS.includes(w))){
+   const tests=words.filter(w=>Object.hasOwn(PART,w)).map(w=>PART[w]);
+   SETS.lesson=['Μόνο του κεφαλαίου',p=>tests.some(t=>t(p))];
+   together=true;await go('lesson',true);
+   if(view.id==='lesson'&&words.includes('spinalnerves')){view.seeThrough=true;paint()}
+   return;
+  }
   const keep=new Set(words.flatMap(w=>Object.hasOwn(ONLY,w)?ONLY[w]:[]));
   if(!keep.size)return offerAll();
   for(const it of view.items)if(it!==shell&&!keep.has(it.key))hidden.add(it);

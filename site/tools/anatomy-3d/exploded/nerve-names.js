@@ -82,6 +82,7 @@ const N = {
   'Olfactory nerve': ['o', 'οσφρητικό νεύρο'],
   'Palmar branch of median nerve': ['a', 'παλαμιαίος κλάδος του μέσου νεύρου'],
   'Palmar branch of ulnar nerve': ['a', 'παλαμιαίος κλάδος του ωλένιου νεύρου'],
+  'Phrenic nerve': ['o', 'φρενικό νεύρο'],
   'Posterior antebrachial cutaneous nerve': ['o', 'οπίσθιο δερματικό νεύρο του πήχη'],
   'Posterior branch of medial antebrachial cutaneous nerve': ['a', 'οπίσθιος κλάδος του έσω δερματικού νεύρου του πήχη'],
   'Posterior branch of obturator nerve': ['a', 'οπίσθιος κλάδος του θυροειδούς νεύρου'],

@@ -1,4 +1,4 @@
-import { TOPIC_GROUPS, priorityPosts, isPinned, deadlineLabel, filterPosts, forHome, iconForPost, rankPosts, relativeTime, validateFeed } from './enimerosi-core.mjs?v=8';
+import { TOPIC_GROUPS, priorityPosts, isPinned, deadlineLabel, filterPosts, forHome, iconForPost, rankPosts, relativeTime, validateFeed } from './enimerosi-core.mjs?v=9';
 
 /* News cards keep original source links, available visuals, and anonymous reactions. */
 const ICONS = {
@@ -124,13 +124,26 @@ const unconfirmedImages = new Map([
   ['ifrc-mali-ekklisi-2026', 'content/enimerosi/images/ifrc-mali-ekklisi-2026.jpg']
 ]);
 
+// The original alternatives were cut at 160 characters. Leave revised files and descriptions alone.
+export function diagramDescription({ id, image }) {
+  const { url, alt } = image;
+  if (url !== 'content/enimerosi/images/' + id + '.png' || alt.length !== 160) return alt;
+  if (id === 'who-score-2026' && alt.endsWith('Καταγραφή 202')) {
+    return 'SCORE ΠΟΥ, 145 χώρες. Καταγραφή 54% το 2020 και 74% το 2025. Βιώσιμη αξιοποίηση δεδομένων 5%, πλήρη ηλεκτρονικά αρχεία 23%.';
+  }
+  if (id === 'ec-talzenna-prostatis-2026' && alt.endsWith('Χωρίς εξέλιξη στα 4 έτη ')) {
+    return 'TALAPRO-3, 599 ασθενείς. Χωρίς εξέλιξη στα 4 έτη, 69% με Talzenna και 47% στην ομάδα σύγκρισης. Απόφαση C(2026) 9334 στις 9/12/2026.';
+  }
+  return alt;
+}
+
 export function createNewsFigure(post, doc = globalThis.document) {
   if (!post.image || unconfirmedImages.get(post.id) === post.image.url) return null;
   const figure = doc.createElement('figure');
   figure.className = 'enimerosi-figure';
   const img = doc.createElement('img');
   const caption = doc.createElement('figcaption');
-  img.alt = post.image.alt;
+  img.alt = diagramDescription(post);
   img.loading = 'lazy'; img.decoding = 'async'; img.width = 1120; img.height = 760;
   caption.textContent = post.image.caption;
   img.addEventListener('error', () => figure.remove(), { once: true });
@@ -490,7 +503,7 @@ export async function bootEnimerosi() {
     const response = await fetch('content/enimerosi/posts.json', { headers: { accept: 'application/json' } });
     if (!response.ok) throw new Error('feed');
     const feed = await response.json();
-    const check = validateFeed(feed);
+    const check = validateFeed(feed, { forDisplay: true });
     if (check.errors.length) throw new Error(check.errors.join('; '));
     posts = check.posts.map(reviewedSummary);
     try {

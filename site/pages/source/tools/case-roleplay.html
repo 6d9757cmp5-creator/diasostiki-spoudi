@@ -290,7 +290,7 @@ function cardOf(s,role,si){
  if(role==='relative'&&!s.relative)return{who:'Σε αυτό το περιστατικό δεν υπάρχει συγγενής.',parts:[]};
  if(role==='relative')return{who:'Είσαι: '+s.relative.who+' του ασθενούς ('+p.name+').',mood:s.relative.mood,
    parts:[{h:'Τι βλέπεις',lines:[s.arrival]},{h:'Πώς παίζεις',lines:['Μίλα μόνο όταν σου μιλήσουν.','Μη δίνεις όλο το ιστορικό μαζί — πες το όταν σε ρωτήσουν σωστά.']}],
-   secret:{h:'Το ιστορικό που ξέρεις (λες μόνο αν σε ρωτήσουν)',lines:s.relative.secret},push:GEN.relative};
+   secret:{h:'Επιπλέον πληροφορίες — τις ξέρεις από την αρχή',lines:s.relative.secret},push:GEN.relative};
  if(role==='lead')return{who:'Είσαι ο αρχηγός του πληρώματος.',parts:[
    {h:'Ο ρόλος σου',lines:['Συντονίζεις την ομάδα και κρατάς τον χρόνο.','Δίνεις εντολές με κλειστό βρόχο (ο άλλος επαναλαμβάνει).','Μιλάς με το κέντρο και τον γιατρό.']},
    {h:'Ασφάλεια σκηνής',lines:[s.safety]}],push:GEN.lead};
@@ -350,7 +350,7 @@ function qrImg(text,cls){const img=el('img',{alt:'QR σύνδεσης ρόλου
 const send=(c,m)=>{try{if(c.open)c.send(m);}catch(e){}};
 
 /* η κάρτα ενός ρόλου, όπως την βλέπει μόνο ο σπουδαστής αυτού του ρόλου */
-function cardFor(role){const c=cardOf(state.sc,role,state.si);return{who:c.who,mood:c.mood||'',parts:c.parts||[],secret:c.secret||null};}
+function cardFor(role){const c=cardOf(state.sc,role,state.si);return{who:c.who,mood:c.mood||'',parts:c.parts||[],secret:(state.extraOff.has(role)?null:c.secret)||null};}
 function syncStudents(){
  for(const c of state.conns){
   if(!c.role)continue;
@@ -427,13 +427,13 @@ function renderCard(c){
   out.push(el('div',{class:'tpk-part'},el('h3',{text:p.h}),el('ul',{},lines.map(l=>el('li',{text:l})))));
  }
  if(c.secret&&c.secret.lines&&c.secret.lines.some(Boolean))
-  out.push(el('div',{class:'tpk-part tpk-secret'},el('h3',{text:'🔒 '+c.secret.h}),el('ul',{},c.secret.lines.filter(Boolean).map(l=>el('li',{text:l})))));
+  out.push(el('div',{class:'tpk-part tpk-secret'},el('h3',{text:c.secret.h}),el('ul',{},c.secret.lines.filter(Boolean).map(l=>el('li',{text:l})))));
  return out;
 }
 const feedNodes=list=>list&&list.length?list.map(t=>el('p',{text:t})):[el('p',{class:'tpk-hint',text:'Τίποτα ακόμη. Τα απρόοπτα του εκπαιδευτή εμφανίζονται εδώ.'})];
 
 /* ---------- Κατάσταση εκπαιδευτή ---------- */
-const state={sc:SC[0],si:0,open:'medic1',sec:0,run:false,diff:1,room:null,peer:null,conns:new Set(),roomErr:'',openRoles:new Set(ROLES.map(r=>r.id))};
+const state={sc:SC[0],si:0,open:'medic1',sec:0,run:false,diff:1,room:null,peer:null,conns:new Set(),roomErr:'',openRoles:new Set(ROLES.map(r=>r.id)),extraOff:new Set()};
 const QUICK=['Πέφτει στο έδαφος','Χειροτερεύει','Αγχώνεται και φωνάζει','Δυσκολεύεται να αναπνεύσει','Παθαίνει ανακοπή — χάνει τις αισθήσεις του','Έρχεται πλήθος κόσμου','Ο συγγενής ζητά να μπει μέσα'];
 const feed={};
 let tick=0;
@@ -445,12 +445,16 @@ function push(role,text){(feed[role]=feed[role]||[]).unshift('['+mmss(state.sec)
 function setStage(i){state.si=i;const ev=state.sc.stages[i].event;if(ev)push('patient','Κατάσταση: '+ev);drawMaster();drawView();}
 
 function setRoleOpen(id,on){if(on)state.openRoles.add(id);else state.openRoles.delete(id);sendRoles();drawMaster();}
+function setExtra(id,on){if(on)state.extraOff.delete(id);else state.extraOff.add(id);drawMaster();drawView();}
 function rolesPanel(){
  return el('div',{class:'tpk-rpanel'},ROLES.map(r=>{
   const holder=[...state.conns].find(c=>c.role===r.id), on=state.openRoles.has(r.id);
   const st=holder?'πιάστηκε'+(holder.name?' από '+holder.name:''):(on?'ανοιχτός για επιλογή':'κλειστός');
+  const hasExtra=!!cardOf(state.sc,r.id,state.si).secret;
+  const extraOn=!state.extraOff.has(r.id);
   return el('div',{class:'tpk-rrow'},el('span',{},el('b',{text:r.name}),el('small',{class:'tpk-hint',text:' · '+st})),
-   btn(on?'Κλείσε':'Άνοιξε',()=>setRoleOpen(r.id,!on),'tpk-small'));
+   el('span',{},hasExtra?btn('Επιπλέον: '+(extraOn?'ΝΑΙ':'ΟΧΙ'),()=>setExtra(r.id,!extraOn),'tpk-small'):null,' ',
+    btn(on?'Κλείσε':'Άνοιξε',()=>setRoleOpen(r.id,!on),'tpk-small')));
  }));
 }
 function studentsPanel(){

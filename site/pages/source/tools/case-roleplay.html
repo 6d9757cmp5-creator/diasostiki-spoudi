@@ -52,6 +52,24 @@ permalink: /case-roleplay.html
 .tpk .tpk-feed{display:grid;gap:.3rem;max-height:230px;overflow:auto}
 .tpk .tpk-feed p{margin:0;background:var(--surface);border-left:3px solid var(--accent);border-radius:6px;padding:.4rem .6rem;font-variant-numeric:tabular-nums}
 .tpk .tpk-hint{color:var(--muted)}
+.tpk .tpk-room p{margin:.2rem 0}
+.tpk .tpk-roomcode{font-size:1.5rem;letter-spacing:.14em;font-weight:700;font-variant-numeric:tabular-nums;margin-left:.3rem}
+.tpk .tpk-qrbox{display:flex;align-items:center;gap:.7rem;margin-top:.7rem;border-top:1px solid var(--line);padding-top:.6rem}
+.tpk .tpk-qrimg{width:150px;height:150px;flex:0 0 150px;background:#fff;border-radius:8px}
+.tpk .tpk-grid.solo{grid-template-columns:1fr}
+.tpk .tpk-grid.solo #tpk-view{max-width:760px}
+body.tpk-student .b-lead,body.tpk-student h1,body.tpk-student .tpk-back{display:none}
+#tpk-qrsheet{display:none}
+@media print{
+ body>*{display:none!important}
+ #tpk-qrsheet{display:grid!important;grid-template-columns:repeat(3,1fr);gap:7mm;padding:8mm;color:#000;background:#fff;font:12pt/1.3 system-ui,sans-serif}
+ .tpk-qrhead{grid-column:1/-1;border-bottom:1px solid #000;padding-bottom:3mm}
+ .tpk-qrhead small{display:block;margin-top:1mm}
+ .tpk-qrcell{break-inside:avoid;text-align:center;border:1px dashed #999;border-radius:4mm;padding:4mm}
+ .tpk-qrcell img{width:48mm;height:48mm}
+ .tpk-qrcell b{display:block;margin-top:2mm}
+ .tpk-qrcell small{display:block;font-size:9pt}
+}
 @media(max-width:820px){.tpk .tpk-grid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -69,6 +87,7 @@ permalink: /case-roleplay.html
   </div>
  </div>
 </main>
+<div id="tpk-qrsheet"></div>
 <script type="module">
 import {shell} from './shell.js?v=20261210-1';
 shell();
@@ -259,6 +278,7 @@ function cardOf(s,role,si){
    if(state.diff===2)pl.push('Προχωρημένο: απάντα μόνο σε ό,τι σε ρωτούν καθαρά.');
    if(state.diff===0)pl.push('Αρχάριος: αν σε ρωτήσουν, βοήθησέ τους λίγο.');
    return{who,mood:st.say?('Λες με δυσκολία: «'+st.say+'»'):'',parts:[{h:'Πώς νιώθεις τώρα',lines:[st.feel||p.feel]},{h:'Πώς παίζεις',lines:pl}],push:GEN.patient};}
+ if(role==='relative'&&!s.relative)return{who:'Σε αυτό το περιστατικό δεν υπάρχει συγγενής.',parts:[]};
  if(role==='relative')return{who:'Είσαι: '+s.relative.who+' του ασθενούς ('+p.name+').',mood:s.relative.mood,
    parts:[{h:'Τι βλέπεις',lines:[s.arrival]},{h:'Πώς παίζεις',lines:['Μίλα μόνο όταν σου μιλήσουν.','Μη δίνεις όλο το ιστορικό μαζί — πες το όταν σε ρωτήσουν σωστά.']}],
    secret:{h:'Το ιστορικό που ξέρεις (λες μόνο αν σε ρωτήσουν)',lines:s.relative.secret},push:GEN.relative};
@@ -302,14 +322,111 @@ function cardOf(s,role,si){
 
 const el=(t,a,...k)=>{const e=document.createElement(t);if(a)for(const n in a){if(n==='class')e.className=a[n];else if(n==='text')e.textContent=a[n];else e.setAttribute(n,a[n]);}for(const c of k.flat())if(c!=null&&c!==false)e.append(c);return e;};
 const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const btn=(text,fn,cls)=>{const b=el('button',{class:'tpk-btn'+(cls?' '+cls:''),text});b.onclick=fn;return b;};
+const roleName=id=>(ROLES.find(r=>r.id===id)||{}).name||'';
 
-const state={sc:SC[0],si:0,open:'medic1',sec:0,run:false,diff:1};
+/* ---------- Σύνδεση σπουδαστών (PeerJS, αστέρας: ο εκπαιδευτής = host) ---------- */
+const HASH=new URLSearchParams(location.hash.replace(/^#/,''));
+const ROOM_IN=(HASH.get('room')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
+const STUDENT=ROOM_IN.length>0;
+const CODE_CHARS='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+function newCode(){const a=new Uint32Array(6);crypto.getRandomValues(a);let c='';for(const x of a)c+=CODE_CHARS[x%CODE_CHARS.length];return c;}
+function linkFor(code,role){const u=new URL(location.pathname,location.href);u.hash='room='+code+(role?'&role='+role:'');return u.href;}
+let PeerCtor=null,QRLib=null;
+async function getPeer(){if(!PeerCtor)PeerCtor=(await import('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/+esm')).Peer;return PeerCtor;}
+async function qrUrl(text){if(!QRLib)QRLib=(await import('https://cdn.jsdelivr.net/npm/qrcode@1.5.4/+esm')).default;return QRLib.toDataURL(text,{margin:1,width:240,errorCorrectionLevel:'M'});}
+const qrCache=new Map();
+function qrPromise(text){if(!qrCache.has(text))qrCache.set(text,qrUrl(text));return qrCache.get(text);}
+function qrImg(text,cls){const img=el('img',{alt:'QR σύνδεσης ρόλου',class:cls||'tpk-qrimg'});qrPromise(text).then(src=>{img.src=src;}).catch(()=>{img.alt='Δεν φορτώθηκε το QR';});return img;}
+const send=(c,m)=>{try{if(c.open)c.send(m);}catch(e){}};
+
+/* η κάρτα ενός ρόλου, όπως την βλέπει μόνο ο σπουδαστής αυτού του ρόλου */
+function cardFor(role){const c=cardOf(state.sc,role,state.si);return{who:c.who,mood:c.mood||'',parts:c.parts||[],secret:c.secret||null};}
+function syncStudents(){
+ for(const c of state.conns){
+  if(!c.role)continue;
+  const msg={t:'card',title:roleName(c.role),card:cardFor(c.role),feed:feed[c.role]||[]};
+  const key=JSON.stringify(msg);
+  if(key!==c._key){c._key=key;send(c,msg);}
+ }
+}
+function sendClock(only){
+ const m={t:'clock',sec:state.sec,run:state.run};
+ if(only)send(only,m);else for(const c of state.conns)send(c,m);
+}
+function countOf(id){let n=0;for(const c of state.conns)if(c.role===id)n++;return n;}
+function onConn(c){
+ c.on('data',m=>{
+  if(!m||m.t!=='join'||!ROLES.some(r=>r.id===m.role))return;
+  c.role=m.role;c._key=null;state.conns.add(c);
+  syncStudents();sendClock(c);drawMaster();
+ });
+ const gone=()=>{if(state.conns.delete(c))drawMaster();};
+ c.on('close',gone);c.on('error',gone);
+}
+async function openRoom(){
+ let peer=null,code=null;
+ try{
+  const Peer=await getPeer();
+  for(let i=0;i<4&&!peer;i++){
+   const c=newCode();
+   try{
+    peer=await new Promise((res,rej)=>{const p=new Peer('tpk-'+c);p.once('open',()=>res(p));p.once('error',e=>{try{p.destroy();}catch(_){}rej(e);});});
+    code=c;
+   }catch(e){peer=null;}
+  }
+ }catch(e){peer=null;}
+ if(!peer){state.roomErr='Δεν άνοιξε η αίθουσα (δεν υπάρχει σύνδεση ή ο διακομιστής δεν απαντά). Δοκίμασε ξανά.';drawMaster();return;}
+ peer.on('connection',onConn);
+ peer.on('disconnected',()=>{try{peer.reconnect();}catch(_){}});
+ peer.on('error',()=>{});
+ Object.assign(state,{peer,room:code,roomErr:''});
+ drawMaster();drawView();
+}
+function closeRoom(){
+ const p=state.peer;
+ for(const c of state.conns)send(c,{t:'closed'});
+ state.conns.clear();
+ setTimeout(()=>{try{p&&p.destroy();}catch(_){}},400);
+ Object.assign(state,{peer:null,room:null});
+ drawMaster();drawView();
+}
+async function printQr(){
+ const sheet=document.getElementById('tpk-qrsheet');
+ const urls=ROLES.map(r=>linkFor(state.room,r.id));
+ const cells=ROLES.map((r,i)=>el('div',{class:'tpk-qrcell'},qrImg(urls[i],'tpk-qrimg'),el('b',{text:r.name}),el('small',{text:r.sub})));
+ sheet.replaceChildren(el('div',{class:'tpk-qrhead'},
+  el('b',{text:'Τράπουλα Περιστατικού — κωδικός αίθουσας: '+state.room}),
+  el('small',{text:'Σκάναρε το QR του ρόλου σου με την κάμερα του κινητού. Αν δεν ανοίγει, άνοιξε '+new URL(location.pathname,location.origin).href+' και γράψε τον κωδικό και τον ρόλο.'})),
+  ...cells);
+ await Promise.all(urls.map(u=>qrPromise(u).catch(()=>null)));
+ setTimeout(()=>window.print(),150);
+}
+
+/* ---------- Κοινή απόδοση κάρτας ---------- */
+function renderCard(c){
+ const out=[el('p',{class:'tpk-who',text:c.who})];
+ if(c.mood)out.push(el('p',{class:'tpk-mood',text:c.mood}));
+ for(const p of c.parts||[]){
+  const lines=(p.lines||[]).filter(Boolean);
+  if(!lines.length)continue;
+  out.push(el('div',{class:'tpk-part'},el('h3',{text:p.h}),el('ul',{},lines.map(l=>el('li',{text:l})))));
+ }
+ if(c.secret&&c.secret.lines&&c.secret.lines.some(Boolean))
+  out.push(el('div',{class:'tpk-part tpk-secret'},el('h3',{text:'🔒 '+c.secret.h}),el('ul',{},c.secret.lines.filter(Boolean).map(l=>el('li',{text:l})))));
+ return out;
+}
+const feedNodes=list=>list&&list.length?list.map(t=>el('p',{text:t})):[el('p',{class:'tpk-hint',text:'Τίποτα ακόμη. Τα απρόοπτα του εκπαιδευτή εμφανίζονται εδώ.'})];
+
+/* ---------- Κατάσταση εκπαιδευτή ---------- */
+const state={sc:SC[0],si:0,open:'medic1',sec:0,run:false,diff:1,room:null,peer:null,conns:new Set(),roomErr:''};
 const feed={};
 let tick=0;
+const ui={clock:null,play:null};
 const master=document.getElementById('tpk-master');
 const view=document.getElementById('tpk-view');
-
-function push(role,text){(feed[role]=feed[role]||[]).unshift('['+mmss(state.sec)+'] '+text);if(state.open===role)drawView();}
+function setClock(){if(ui.clock)ui.clock.textContent=mmss(state.sec);}
+function push(role,text){(feed[role]=feed[role]||[]).unshift('['+mmss(state.sec)+'] '+text);drawView();}
 function setStage(i){state.si=i;const ev=state.sc.stages[i].event;if(ev)push('patient','Κατάσταση: '+ev);drawMaster();drawView();}
 
 function drawMaster(){
@@ -321,17 +438,37 @@ function drawMaster(){
  ['Αρχάριος','Μέσο','Προχωρημένο'].forEach((t,i)=>{const o=el('option',{value:String(i),text:t});if(i===state.diff)o.selected=true;dsel.append(o);});
  dsel.onchange=()=>{state.diff=+dsel.value;drawView();};
 
- const clock=el('span',{class:'tpk-clock',text:mmss(state.sec)});
- const play=el('button',{class:'tpk-btn pri',text:state.run?'Παύση':'Έναρξη'});
- play.onclick=()=>{state.run=!state.run;if(state.run){tick=setInterval(()=>{state.sec++;clock.textContent=mmss(state.sec);},1000);}else clearInterval(tick);play.textContent=state.run?'Παύση':'Έναρξη';};
+ const clock=el('span',{class:'tpk-clock',text:mmss(state.sec)});ui.clock=clock;
+ const play=el('button',{class:'tpk-btn pri',text:state.run?'Παύση':'Έναρξη'});ui.play=play;
+ play.onclick=()=>{
+  state.run=!state.run;
+  if(state.run){tick=setInterval(()=>{state.sec++;setClock();sendClock();},1000);}else clearInterval(tick);
+  play.textContent=state.run?'Παύση':'Έναρξη';sendClock();
+ };
  const zero=el('button',{class:'tpk-btn',text:'Μηδέν'});
- zero.onclick=()=>{state.sec=0;clock.textContent=mmss(0);};
+ zero.onclick=()=>{state.sec=0;setClock();sendClock();};
 
  const stages=el('div',{class:'tpk-stages'});
  state.sc.stages.forEach((st,i)=>{const b=el('button',{class:'tpk-btn'+(i===state.si?' on':''),title:st.event||'',text:i===0?(st.label||'Αρχική'):(st.label||('Στάδιο '+(i+1)))});b.onclick=()=>setStage(i);stages.append(b);});
 
  const roster=el('div',{class:'tpk-roster'});
- ROLES.forEach(r=>{const ok=fits(state.sc,r.id);const b=el('button',{class:'tpk-role'+(r.id===state.open?' on':'')+(ok?'':' dim')},el('b',{text:r.name}),el('small',{text:ok?r.sub:'προαιρετικός εδώ'}));b.onclick=()=>{state.open=r.id;drawMaster();drawView();};roster.append(b);});
+ ROLES.forEach(r=>{
+  const ok=fits(state.sc,r.id),n=countOf(r.id);
+  const b=el('button',{class:'tpk-role'+(r.id===state.open?' on':'')+(ok?'':' dim')},
+   el('b',{text:r.name+(n?'  ✓ '+n:'')}),el('small',{text:ok?r.sub:'προαιρετικός εδώ'}));
+  b.onclick=()=>{state.open=r.id;drawMaster();drawView();};
+  roster.append(b);
+ });
+
+ const roomBox=state.room
+  ? el('div',{class:'tpk-room'},
+     el('p',{},'Κωδικός αίθουσας: ',el('span',{class:'tpk-roomcode',text:state.room})),
+     el('p',{class:'tpk-hint',text:'Συνδεδεμένοι σπουδαστές: '+state.conns.size+'. Κάθε σπουδαστής σκανάρει το QR του ρόλου του.'}),
+     el('div',{class:'tpk-push'},btn('Εκτύπωση QR ρόλων',printQr),btn('Κλείσε αίθουσα',closeRoom)))
+  : el('div',{class:'tpk-room'},
+     el('p',{class:'tpk-hint',text:'Άνοιξε αίθουσα για να συνδεθούν οι σπουδαστές από τα κινητά τους. Χωρίς αίθουσα, η κάρτα φαίνεται μόνο σε αυτή την οθόνη.'}),
+     state.roomErr?el('p',{class:'tpk-hint',text:state.roomErr}):null,
+     el('div',{class:'tpk-push'},btn('Άνοιξε αίθουσα',openRoom,'pri')));
 
  master.replaceChildren(
   el('h2',{text:'Πίνακας εκπαιδευτή'}),
@@ -339,7 +476,8 @@ function drawMaster(){
   el('label',{text:'Δυσκολία'}),dsel,
   el('div',{class:'tpk-clockrow'},clock,el('span',{},play,' ',zero)),
   el('h3',{text:'Κατάσταση ασθενούς — ρίξε απρόοπτο'}),stages,
-  el('h3',{text:'Ρόλοι — διάλεξε ποιανού κάρτα θα δεις'}),roster
+  el('h3',{text:'Ρόλοι — διάλεξε ποιανού κάρτα θα δεις'}),roster,
+  el('h3',{text:'Αίθουσα (κινητά σπουδαστών)'}),roomBox
  );
 }
 
@@ -347,23 +485,90 @@ function drawView(){
  const r=ROLES.find(x=>x.id===state.open), c=cardOf(state.sc,state.open,state.si);
  const card=el('div',{class:'tpk-card'},el('h2',{text:r.name}),
   fits(state.sc,state.open)?null:el('p',{class:'tpk-hint',text:'Προαιρετικός ρόλος σε αυτό το περιστατικό.'}),
-  el('p',{class:'tpk-who',text:c.who}),
-  c.mood?el('p',{class:'tpk-mood',text:c.mood}):null);
- c.parts.forEach(p=>{if(!p.lines.some(x=>x))return;const ul=el('ul');p.lines.filter(x=>x).forEach(l=>ul.append(el('li',{text:l})));card.append(el('div',{class:'tpk-part'},el('h3',{text:p.h}),ul));});
- if(c.secret&&c.secret.lines.some(x=>x)){const ul=el('ul');c.secret.lines.filter(x=>x).forEach(l=>ul.append(el('li',{text:l})));card.append(el('div',{class:'tpk-part tpk-secret'},el('h3',{text:'🔒 '+c.secret.h}),ul));}
+  ...renderCard(c));
+ if(state.room)card.append(el('div',{class:'tpk-qrbox'},qrImg(linkFor(state.room,state.open)),el('small',{class:'tpk-hint',text:'QR του ρόλου «'+r.name+'» για το κινητό του σπουδαστή.'})));
 
  const pushRow=el('div',{class:'tpk-push'});
- (c.push||[]).forEach(t=>{const b=el('button',{class:'tpk-btn',text:t});b.onclick=()=>push(state.open,t);pushRow.append(b);});
- const fl=el('div',{class:'tpk-feed'});
- const list=feed[state.open]||[];
- if(list.length)list.forEach(t=>fl.append(el('p',{text:t})));
- else fl.append(el('p',{class:'tpk-hint',text:'Τίποτα ακόμη. Πάτα ένα κουμπί για να σπρώξεις κάτι στην κάρτα του.'}));
+ (c.push||[]).forEach(t=>pushRow.append(btn(t,()=>push(state.open,t))));
+ const fl=el('div',{class:'tpk-feed'},feedNodes(feed[state.open]));
 
  view.replaceChildren(el('h2',{text:'Η κάρτα του σπουδαστή'}),card,
   el('div',{class:'tpk-live'},el('h3',{text:'Ζωντανά από τον εκπαιδευτή'}),pushRow,fl));
+ syncStudents();
 }
 
-drawMaster();drawView();
+/* ---------- Οθόνη σπουδαστή ---------- */
+function startStudent(){
+ document.body.classList.add('tpk-student');
+ master.style.display='none';
+ document.querySelector('.tpk-grid').classList.add('solo');
+ const code=ROOM_IN;
+ let role=HASH.get('role')||'';
+ if(!ROLES.some(r=>r.id===role))role='';
+ const status=el('p',{class:'tpk-hint'});
+ const head=el('h2',{text:'Η κάρτα μου'});
+ const clk=el('span',{class:'tpk-clock',text:'0:00'});
+ const box=el('div');
+ const feedBox=el('div',{class:'tpk-feed'},feedNodes([]));
+ view.replaceChildren(head,status,
+  el('div',{class:'tpk-clockrow'},el('span',{text:'Χρόνος άσκησης'}),clk),
+  box,
+  el('div',{class:'tpk-live'},el('h3',{text:'Ζωντανά από τον εκπαιδευτή'}),feedBox));
+ let conn=null,peer=null,closed=false,timer=null,lastKey='';
+ const setStatus=t=>{status.textContent=t;};
+
+ function pick(){
+  setStatus('Διάλεξε τον ρόλο σου (ή σκάναρε το QR του ρόλου σου).');
+  box.replaceChildren(el('div',{class:'tpk-roster'},ROLES.map(r=>{const b=el('button',{class:'tpk-role'},el('b',{text:r.name}),el('small',{text:r.sub}));b.onclick=()=>{role=r.id;connect();};return b;})));
+ }
+ function retry(){
+  if(closed||timer)return;
+  setStatus('Η αίθουσα δεν απαντά ακόμη. Ξαναδοκιμάζω…');
+  try{conn&&conn.close();}catch(_){}
+  try{peer&&peer.destroy();}catch(_){}
+  conn=null;peer=null;
+  timer=setTimeout(()=>{timer=null;connect();},4000);
+ }
+ function onMsg(m){
+  if(!m)return;
+  if(m.t==='card'){
+   const key=JSON.stringify(m);
+   if(key===lastKey)return;
+   lastKey=key;
+   head.textContent=m.title||'Η κάρτα μου';
+   setStatus('');
+   box.replaceChildren(el('div',{class:'tpk-card'},...renderCard(m.card)));
+   feedBox.replaceChildren(...feedNodes(m.feed));
+  }else if(m.t==='clock'){
+   clk.textContent=mmss(m.sec);
+  }else if(m.t==='closed'){
+   closed=true;
+   setStatus('Ο εκπαιδευτής έκλεισε την αίθουσα.');
+   try{peer&&peer.destroy();}catch(_){}
+  }
+ }
+ async function connect(){
+  if(closed)return;
+  setStatus('Σύνδεση με την αίθουσα…');
+  try{
+   const Peer=await getPeer();
+   peer=new Peer();
+   peer.on('open',()=>{
+    conn=peer.connect('tpk-'+code,{reliable:true});
+    conn.on('open',()=>{setStatus('Συνδέθηκες. Περίμενε την κάρτα σου.');send(conn,{t:'join',role});});
+    conn.on('data',onMsg);
+    conn.on('close',retry);
+    conn.on('error',retry);
+   });
+   peer.on('disconnected',()=>{try{peer.reconnect();}catch(_){}});
+   peer.on('error',retry);
+  }catch(e){retry();}
+ }
+ if(role)connect();else pick();
+}
+
+if(STUDENT){startStudent();}
+else{drawMaster();drawView();}
 </script>
 </body>
 </html>

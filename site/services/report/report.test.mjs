@@ -29,3 +29,21 @@ test('only explicit confirmation is success, including for weekly feedback', asy
   t.mock.timers.tick(15000);
   await pending;
 });
+
+test('daily review preserves the specific self-check in the worker report', async t => {
+  const prior = globalThis.window;
+  globalThis.window = { EkabAIConfig: { workerUrl:'https://example.invalid' } };
+  t.after(() => { if(prior === undefined) delete globalThis.window; else globalThis.window = prior; });
+  const { projectReport } = await import('./report-fields.mjs');
+  const sent = [];
+  t.mock.method(globalThis, 'fetch', async (_, init) => {
+    sent.push(JSON.parse(init.body));
+    return Response.json({ok:true});
+  });
+  const bank = {category:'answer',page:'/diasostiki-spoudi/pentalepto.html',question:'saek-17-9'};
+  await postReport({...bank,lesson:9,paragraph:105});
+  await postReport(bank);
+  assert.deepEqual(sent[0],{category:'answer',page:'saek-course-17.html',lesson:9,paragraph:105});
+  assert.ok(projectReport(sent[0]).body.includes('**Παράγραφος/ερώτηση:** 105'));
+  assert.deepEqual(sent[1],bank);
+});

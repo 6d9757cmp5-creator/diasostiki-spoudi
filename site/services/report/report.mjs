@@ -3,13 +3,22 @@ import { isExercisePoint } from './lab-points.mjs';
 import { isSupplementary } from './supplementary-points.mjs';
 /* Structured report; detailed descriptions are sent separately through support. */
 const WORKER=()=>(window.EkabAIConfig?.workerUrl||'https://ekab-spoudi-answer-grader.6d9757cmp5.workers.dev/').replace(/\/$/,'')+'/report';
+// The report worker retains paragraph numbers only on lesson routes.
+// Keep the original route for local correction receipts.
+function submittedPoint(body) {
+ if (!/(?:^|\/)pentalepto\.html$/.test(body.page) || body.paragraph == null) return body;
+ const match = /^saek-(0[1-9]|1\d|20)-([1-9]\d?|100)$/.exec(body.question);
+ if (!match || Number(match[2]) !== body.lesson || !Number.isInteger(body.paragraph) ||
+     body.paragraph < 101 || body.paragraph > 106) return body;
+ return {category:body.category, page:'saek-course-'+match[1]+'.html', lesson:body.lesson, paragraph:body.paragraph};
+}
 /** POST to the worker's /report; kind 'feedback' is the weekly question. Only show messages defined here. */
 export async function postReport(body){
  const controller=new AbortController();
  const timeout=setTimeout(()=>controller.abort(),15000);
  let response,data;
  try{
-  response=await fetch(WORKER(),{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify(body),signal:controller.signal});
+  response=await fetch(WORKER(),{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify(submittedPoint(body)),signal:controller.signal});
   if(response.ok)data=await response.json();
  }catch{
   throw new Error('Δεν επιβεβαιώθηκε η αποστολή. Το μήνυμά σου μπορεί να έχει φτάσει.');

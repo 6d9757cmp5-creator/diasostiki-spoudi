@@ -17,16 +17,16 @@ permalink: /case-roleplay.html
 <style>
 .tpk{--pad:clamp(.8rem,2vw,1.15rem)}
 .tpk .tpk-back{display:inline-flex;align-items:center;gap:.4rem;color:var(--link);text-decoration:none;font-weight:600;margin-bottom:.6rem}
-.tpk .tpk-grid{display:grid;grid-template-columns:minmax(290px,370px) 1fr;gap:1rem;align-items:start}
+.tpk .tpk-grid{display:grid;grid-template-columns:minmax(290px,370px) minmax(0,1fr);gap:1rem;align-items:start}
 .tpk .tpk-panel{background:var(--raise);border:1px solid var(--line);border-radius:var(--radius);padding:var(--pad);box-shadow:var(--shadow)}
 .tpk .tpk-panel h2{margin:.1rem 0 .7rem;font-size:1.05rem}
 .tpk .tpk-panel h3{margin:.9rem 0 .35rem;font-size:.82rem;letter-spacing:.02em;color:var(--muted)}
 .tpk label{display:block;font-size:.85rem;color:var(--muted);margin:0 0 .25rem}
 .tpk select,.tpk .tpk-btn{font:inherit;color:var(--ink)}
-.tpk select{width:100%;padding:.55rem .6rem;border:1px solid var(--line);border-radius:var(--radius-in);background:var(--surface)}
+.tpk select{min-height:44px;min-width:0;width:100%;padding:.55rem .6rem;border:1px solid var(--line);border-radius:var(--radius-in);background:var(--surface)}
 .tpk .tpk-clockrow{display:flex;align-items:center;justify-content:space-between;gap:.6rem;background:var(--surface);border-radius:var(--radius-in);padding:.5rem .75rem;margin-top:.4rem}
 .tpk .tpk-clock{font-size:1.7rem;font-variant-numeric:tabular-nums;font-weight:700}
-.tpk .tpk-btn{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:.45rem .9rem;cursor:pointer;min-height:40px}
+.tpk .tpk-btn{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:.45rem .9rem;cursor:pointer;min-height:44px}
 .tpk .tpk-btn:hover{border-color:var(--accent)}
 .tpk .tpk-btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .tpk .tpk-btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--ink)}
@@ -53,7 +53,7 @@ permalink: /case-roleplay.html
 .tpk .tpk-feed p{margin:0;background:var(--surface);border-left:3px solid var(--accent);border-radius:6px;padding:.4rem .6rem;font-variant-numeric:tabular-nums}
 .tpk .tpk-hint{color:var(--muted)}
 .tpk-note{color:var(--muted);font-size:.9rem;margin-top:1rem;max-width:70ch}
-@media(max-width:820px){.tpk .tpk-grid{grid-template-columns:1fr}}
+@media(max-width:820px){.tpk .tpk-grid{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -311,34 +311,42 @@ let tick=0;
 const master=document.getElementById('tpk-master');
 const view=document.getElementById('tpk-view');
 
+// Keep the clock and the focused controls mounted when the trainer changes cards.
+const clock=el('span',{class:'tpk-clock',role:'timer',text:mmss(state.sec)});
+function selectButton(selector,index){
+ master.querySelectorAll(selector).forEach((button,i)=>{
+  button.classList.toggle('on',i===index);
+  button.setAttribute('aria-pressed',String(i===index));
+ });
+}
 function push(role,text){(feed[role]=feed[role]||[]).unshift('['+mmss(state.sec)+'] '+text);if(state.open===role)drawView();}
-function setStage(i){state.si=i;const ev=state.sc.stages[i].event;if(ev)push('patient','Κατάσταση: '+ev);drawMaster();drawView();}
+function setStage(i){state.si=i;const ev=state.sc.stages[i].event;if(ev)push('patient','Κατάσταση: '+ev);selectButton('.tpk-stages button',i);drawView();}
 
 function drawMaster(){
- const sel=el('select',{'aria-label':'Περιστατικό'});
+ const sel=el('select',{id:'tpk-case'});
  SC.forEach((s,i)=>{const o=el('option',{value:String(i),text:s.title+' · '+s.tag});if(s===state.sc)o.selected=true;sel.append(o);});
- sel.onchange=()=>{state.sc=SC[+sel.value];state.si=0;for(const k in feed)delete feed[k];if(!fits(state.sc,state.open))state.open='medic1';drawMaster();drawView();};
+ sel.onchange=()=>{clearInterval(tick);state.run=false;state.sec=0;clock.textContent=mmss(0);state.sc=SC[+sel.value];state.si=0;for(const k in feed)delete feed[k];if(!fits(state.sc,state.open))state.open='medic1';drawMaster();drawView();master.querySelector('select').focus({preventScroll:true});};
 
- const dsel=el('select',{'aria-label':'Δυσκολία'});
+ const dsel=el('select',{id:'tpk-level'});
  ['Αρχάριος','Μέσο','Προχωρημένο'].forEach((t,i)=>{const o=el('option',{value:String(i),text:t});if(i===state.diff)o.selected=true;dsel.append(o);});
  dsel.onchange=()=>{state.diff=+dsel.value;drawView();};
 
- const clock=el('span',{class:'tpk-clock',text:mmss(state.sec)});
+
  const play=el('button',{class:'tpk-btn pri',text:state.run?'Παύση':'Έναρξη'});
  play.onclick=()=>{state.run=!state.run;if(state.run){tick=setInterval(()=>{state.sec++;clock.textContent=mmss(state.sec);},1000);}else clearInterval(tick);play.textContent=state.run?'Παύση':'Έναρξη';};
  const zero=el('button',{class:'tpk-btn',text:'Μηδέν'});
  zero.onclick=()=>{state.sec=0;clock.textContent=mmss(0);};
 
  const stages=el('div',{class:'tpk-stages'});
- state.sc.stages.forEach((st,i)=>{const b=el('button',{class:'tpk-btn'+(i===state.si?' on':''),title:st.event||'',text:i===0?(st.label||'Αρχική'):(st.label||('Στάδιο '+(i+1)))});b.onclick=()=>setStage(i);stages.append(b);});
+ state.sc.stages.forEach((st,i)=>{const b=el('button',{class:'tpk-btn'+(i===state.si?' on':''),'aria-pressed':String(i===state.si),title:st.event||'',text:i===0?(st.label||'Αρχική'):(st.label||('Στάδιο '+(i+1)))});b.onclick=()=>setStage(i);stages.append(b);});
 
  const roster=el('div',{class:'tpk-roster'});
- ROLES.forEach(r=>{const ok=fits(state.sc,r.id);const b=el('button',{class:'tpk-role'+(r.id===state.open?' on':'')+(ok?'':' dim')},el('b',{text:r.name}),el('small',{text:ok?r.sub:'προαιρετικός εδώ'}));b.onclick=()=>{state.open=r.id;drawMaster();drawView();};roster.append(b);});
+ ROLES.forEach(r=>{const ok=fits(state.sc,r.id);const missing=!ok&&(r.id==='relative'||r.id==='doctor');const b=el('button',{'aria-pressed':String(r.id===state.open),class:'tpk-role'+(r.id===state.open?' on':'')+(ok?'':' dim')},el('b',{text:r.name}),el('small',{text:ok?r.sub:missing?'δεν συμμετέχει':'προαιρετικός εδώ'}));b.disabled=missing;b.onclick=()=>{state.open=r.id;selectButton('.tpk-role',ROLES.indexOf(r));drawView();};roster.append(b);});
 
  master.replaceChildren(
   el('h2',{text:'Πίνακας εκπαιδευτή'}),
-  el('label',{text:'Περιστατικό'}),sel,
-  el('label',{text:'Δυσκολία'}),dsel,
+  el('label',{for:'tpk-case',text:'Περιστατικό'}),sel,
+  el('label',{for:'tpk-level',text:'Δυσκολία'}),dsel,
   el('div',{class:'tpk-clockrow'},clock,el('span',{},play,' ',zero)),
   el('h3',{text:'Κατάσταση ασθενούς — ρίξε απρόοπτο'}),stages,
   el('h3',{text:'Ρόλοι — διάλεξε ποιανού κάρτα θα δεις'}),roster
@@ -346,6 +354,8 @@ function drawMaster(){
 }
 
 function drawView(){
+ const active=view.contains(document.activeElement)?document.activeElement:null;
+ const index=active?[...view.querySelectorAll('.tpk-push button')].indexOf(active):-1;
  const r=ROLES.find(x=>x.id===state.open), c=cardOf(state.sc,state.open,state.si);
  const card=el('div',{class:'tpk-card'},el('h2',{text:r.name}),
   fits(state.sc,state.open)?null:el('p',{class:'tpk-hint',text:'Προαιρετικός ρόλος σε αυτό το περιστατικό.'}),
@@ -363,6 +373,7 @@ function drawView(){
 
  view.replaceChildren(el('h2',{text:'Η κάρτα του σπουδαστή'}),card,
   el('div',{class:'tpk-live'},el('h3',{text:'Ζωντανά από τον εκπαιδευτή'}),pushRow,fl));
+ if(index>=0)view.querySelectorAll('.tpk-push button')[index]?.focus({preventScroll:true});
 }
 
 drawMaster();drawView();

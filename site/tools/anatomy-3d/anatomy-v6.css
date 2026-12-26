@@ -80,3 +80,8 @@ body.v6-page input[type=checkbox]{accent-color:#315f3d}
 html[data-theme="dark"] body.v6-page input[type=checkbox]{accent-color:#8fc29a}
 body.v6-page .loading.is-background :is(strong,small){color:#e3ece1}
 body.v6-page .notice :is(summary,p,li){color:var(--a-text)!important}
+/* από κουμπί μαθήματος, μέσα στο παράθυρο: μόνο το σώμα, χωρίς κύλιση */
+html.from-lesson :is(.topbar,.an-title,.one-anatomy-tabs,.page-footer,#chapterReturn){display:none!important}
+html.from-lesson :is(body,.shell,main,#base-anatomy){margin:0!important;padding:0!important;max-width:none!important;min-height:0!important}
+html.from-lesson .b-offline-note{display:none!important}
+html.from-lesson #whole-body{display:block;margin:0;border:0;border-radius:0;width:100%}

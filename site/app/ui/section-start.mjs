@@ -5,6 +5,7 @@
 const get = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const json = (k) => { try { return JSON.parse(get(k) || 'null'); } catch { return null; } };
 
+import {runningAttempt} from '../../tools/exam-sim/resume.mjs?v=1';
 import {otherStudyRoute} from '../../services/study-navigation/home-focus.mjs?v=3';
 
 function studyStart(courses) {
@@ -42,7 +43,19 @@ function seminarStart() {
 
 function pendingExam(type) {
   const saved = json('ekab.examsim.' + type + '.v1');
-  return saved?.type === type && saved.done === false && recent(saved.startedAt, type === 'practical' ? 2 : 3);
+  return runningAttempt(saved,type) ? saved : null;
+}
+
+function examLink(type) {
+  const title = { practical:'Πρακτική εξέταση ΕΟΠΠΕΠ', eoppep:'Πλήρης εξέταση ΕΟΠΠΕΠ', saek:'Πλήρης εξέταση ΣΑΕΚ' };
+  return startLink(title[type], 'exam-sim.html?type='+type+'&resume=1', true);
+}
+
+function quickSaek(active) {
+  return recent(active?.startedAt, 12) && Array.isArray(active.steps)
+    && Number.isInteger(active.total) && active.total >= active.steps.length && active.total <= 30
+    && Number.isInteger(active.index) && active.index >= 0 && active.index < active.steps.length
+    && active.steps.every(step=>/^saek-\d{2}-\d+$/.test(step?.id));
 }
 
 export function practiceStart(route) {
@@ -52,15 +65,16 @@ export function practiceStart(route) {
   }
   if (route === 'seminars') return seminarStart();
   if (route === 'eoppep') {
-    if (pendingExam('practical')) return startLink('Πρακτική εξέταση ΕΟΠΠΕΠ', 'exam-sim.html?type=practical', true);
-    if (pendingExam('eoppep')) return startLink('Πλήρης εξέταση ΕΟΠΠΕΠ', 'exam-sim.html?type=eoppep', true);
+    const practical = pendingExam('practical'), written = pendingExam('eoppep');
+    if (practical && (!written || practical.startedAt >= written.startedAt)) return examLink('practical');
+    if (written) return examLink('eoppep');
     const saved = json('ekab.eoppep.session.v1');
     const live = recent(saved?.at, 12) && Array.isArray(saved.ids) && Number.isInteger(saved.i) && saved.i >= 0 && saved.i < saved.ids.length;
     return startLink('Γρήγορη άσκηση ΕΟΠΠΕΠ', 'theory.html?mode=exam&section=practice'+(live?'&resume=1':''), live);
   }
-  if (pendingExam('saek')) return startLink('Πλήρης εξέταση ΣΑΕΚ', 'exam-sim.html?type=saek', true);
-  const active = json('ekab.saek.exams.v1')?.active;
-  return startLink('Γρήγορη άσκηση ΣΑΕΚ', 'saek-exams.html', active?.steps?.length && recent(active.startedAt, 12));
+  if (pendingExam('saek')) return examLink('saek');
+  const live = quickSaek(json('ekab.saek.exams.v1')?.active);
+  return startLink('Γρήγορη άσκηση ΣΑΕΚ', 'saek-exams.html'+(live?'?resume=1':''), live);
 }
 
 export function sectionStart(page, courses = []) {
@@ -83,7 +97,7 @@ export function sectionStart(page, courses = []) {
   }
   refresh();
   if (practice) document.addEventListener('practice-route', refresh);
-  for (const event of ['pageshow','storage','ekab:cloud-applied']) window.addEventListener(event, refresh);
+  for (const event of ['pageshow','storage','ekab:cloud-applied','ekab:study-context']) window.addEventListener(event, refresh);
   text.append(big, small);
   a.append(text);
   anchor.before(a);

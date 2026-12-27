@@ -28,3 +28,6 @@
  .learning-record tr,.learning-record .record-time{break-inside:avoid}
  .learning-record td,.learning-record th{padding:5px;border-bottom:1px solid #bbb;background:white;color:black}
 }
+
+.learning-record .record-practice table tr>:first-child{width:30%}
+.record-manage{display:inline-flex;align-items:center;min-height:44px;color:var(--link);text-decoration:underline}

@@ -1,3 +1,4 @@
+import { validAttempt, shouldResume } from './resume.mjs?v=1';
 import { chapterReview, reviewDestination, scheduleReviews } from './review.mjs';
 import { storeAttempt, saveProgress } from './history.mjs?v=4';
 /* Exam simulation page (exam-sim.html?type=eoppep|saek). Real exam format: all topics at once,
@@ -8,7 +9,8 @@ import {shareButton} from './share.mjs?v=1';
 const $=s=>document.querySelector(s);
 const type=new URLSearchParams(location.search).get('type')==='saek'?'saek':'eoppep';
 const F=FORMATS[type],KEY='ekab.examsim.'+type+'.v1';
-const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch{return null}};
+let unreadable=false;
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch{unreadable=true;return null}};
 const save=s=>saveProgress(KEY,s);
 const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let state=load(),timer=null,semester='';
@@ -38,11 +40,12 @@ function setup(){
   for(const x of root.querySelectorAll('[data-sem]'))x.setAttribute('aria-checked',String(x===b))});
  $('#simResume')?.addEventListener('click',exam);
  $('#simStart').onclick=async()=>{
+  if(unreadable&&!confirm('Η προηγούμενη εξέταση δεν ανοίγει. Να αντικατασταθεί με νέα;'))return;
   if(state&&!state.done&&!confirm('Να ξεκινήσει νέα εξέταση; Η τρέχουσα θα χαθεί.'))return;
   const selected=semester;
   const b=await bank();
   const topics=type==='eoppep'?drawEoppep(b):drawSaek(b,selected);
-  state={type,semester:type==='saek'?(selected||'all'):undefined,startedAt:Date.now(),topics,answers:topics.map(()=>''),at:0,done:false};save(state);exam();
+  state={type,semester:type==='saek'?(selected||'all'):undefined,startedAt:Date.now(),topics,answers:topics.map(()=>''),at:0,done:false};unreadable=false;save(state);exam();
  };
 }
 function reportButton(question,index){
@@ -234,10 +237,17 @@ function result(){
  });
 }
 // The practical exam has its own flow (practical.mjs).
-if(new URLSearchParams(location.search).get('type')==='practical')void import('./practical.mjs?v=grade-498').then(m=>m.start());
+if(new URLSearchParams(location.search).get('type')==='practical')void import('./practical.mjs?v=grade-499').then(m=>m.start());
 else{
  document.querySelector('#simTitle').textContent='Προσομοίωση εξέτασης '+F.label;
  document.title='Προσομοίωση εξέτασης '+F.label+' — Διασωστική Σπουδή';
  // A finished exam opens on its results; an exam in progress continues (its time keeps running).
- if(state?.done)result();else if(!expire()){if(state&&(history.state?.examStart===state.startedAt||performance.getEntriesByType('navigation')[0]?.type==='reload'))exam();else setup();}
+ if(state?.done)result();
+ else{
+  if(state&&!validAttempt(state,type)){unreadable=true;state=null;}
+  if(!expire()){
+   if(state && shouldResume(state))exam();
+   else setup();
+  }
+ }
 }

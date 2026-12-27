@@ -15,23 +15,57 @@ function validDay(value) {
 }
 
 function validRow(r) {
-  return r && SKILLS.includes(r.skill) && Number.isInteger(Number(r.minutes)) &&
-    Number(r.minutes) >= 1 && Number(r.minutes) <= 1440 &&
-    validDay(r.date);
+  const m = r?.minutes;
+  if (typeof m !== 'number' && !(typeof m === 'string' && /^\d+$/.test(m))) return false;
+  return SKILLS.includes(r.skill) && Number.isInteger(Number(m)) &&
+    Number(m) >= 1 && Number(m) <= 1440 && validDay(r.date);
 }
-function storedRows(storage) {
-  const list = JSON.parse((storage ?? globalThis.localStorage).getItem(KEY) ?? '[]');
-  if (!Array.isArray(list)) throw new TypeError('Invalid practice log');
-  return list;
+
+// The raw snapshot stays local. Use it only to detect changes before exporting or erasing.
+export function inspectLog(storage) {
+  let raw;
+  try { raw = (storage ?? globalThis.localStorage).getItem(KEY); }
+  catch { return {state:'unavailable', rows:[]}; }
+  try {
+    const list = JSON.parse(raw ?? '[]');
+    if (Array.isArray(list)) {
+      const rows = list.filter(validRow);
+      return {raw, rows, state:rows.length === list.length ? 'ok' : 'damaged'};
+    }
+  } catch { /* Leave the original data untouched. */ }
+  return {raw, state:'damaged', rows:[]};
 }
 export function readLog(storage) {
-  try { return storedRows(storage).filter(validRow); } catch { return []; }
+  return inspectLog(storage).rows;
+}
+
+export function eraseLog(snapshot, storage) {
+  if (typeof snapshot?.raw !== 'string') return 'failed';
+  try {
+    const device = storage ?? globalThis.localStorage;
+    if (device.getItem(KEY) !== snapshot.raw) return 'changed';
+    device.removeItem(KEY);
+    return 'removed';
+  } catch { return 'failed'; }
+}
+export function watchPractice(refresh) {
+  const onStorage = event => {
+    if (event.key === KEY || event.key === null) refresh();
+  };
+  window.addEventListener('storage', onStorage);
+  window.addEventListener('pageshow', refresh);
+  return () => {
+    window.removeEventListener('storage', onStorage);
+    window.removeEventListener('pageshow', refresh);
+  };
 }
 function updateLog(change) {
   try {
-    const rows = storedRows();
-    if (!rows.every(validRow)) return false;
-    localStorage.setItem(KEY, JSON.stringify(change(rows)));
+    const snapshot = inspectLog();
+    if (snapshot.state !== 'ok') return false;
+    const rows = change(snapshot.rows);
+    if (rows.length) localStorage.setItem(KEY, JSON.stringify(rows));
+    else localStorage.removeItem(KEY);
     return true;
   } catch { return false; }
 }
@@ -67,7 +101,7 @@ export function mountPracticeLog(root) {
   const minutes = el('input', { type: 'number', min: 1, max: 1440, inputMode: 'numeric', placeholder: 'π.χ. 30', required: true });
   const note = el('select', {}, ...settings.map(value => el('option', {value, textContent:value || 'Χωρίς επιλογή'})));
   const add = el('button', { type: 'submit', className: 'pl-add', textContent: 'Πρόσθεσε στο ημερολόγιο' });
-  const msg = el('p', { className: 'pl-msg' }); msg.setAttribute('role', 'status');
+  const msg = el('p', { className: 'pl-msg' }); msg.setAttribute('role', 'status'); msg.tabIndex = -1;
   const form = el('form', { className: 'pl-form' }, field('Ημερομηνία', date), field('Δεξιότητα', skill), field('Λεπτά', minutes), field('Πλαίσιο άσκησης (προαιρετικά)', note), add, msg);
   const sum = el('div', { className: 'pl-sum' });
   const list = el('ul', { className: 'pl-list' });
@@ -76,20 +110,67 @@ export function mountPracticeLog(root) {
     form, sum, list,
     el('p', { className: 'pl-msg' }, 'Για φορείς και επόπτες: ', el('a', { href: 'supervisors.html', textContent: 'Υπό κατασκευή' }), '.'));
 
-  const paint = () => {
-    const rows = readLog().sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
-    const t = totals(rows);
-    sum.replaceChildren(el('p', { className: 'pl-total', textContent: rows.length ? `Σύνολο: ${hoursText(t.all)} σε ${rows.length} καταγραφές` : 'Δεν έχεις καταγραφές ακόμα. Πρόσθεσε την πρώτη σου πιο πάνω.' }),
-      ...Object.entries(t.by).map(([k, v]) => el('p', { className: 'pl-skill', textContent: `${k}: ${hoursText(v)}` })));
-    if (rows.length) {
+  const actions = (snapshot) => {
+    const damaged = snapshot.state === 'damaged';
+    const box = el('details', {className:'pl-actions'}, el('summary', {}, snapshot.rows.length ? 'Αντίγραφο και διαγραφή' : 'Διαχείριση ημερολογίου'));
+    const exportInfo = snapshot.rows.length ? 'Το αρχείο περιέχει ημερομηνία, δεξιότητα και λεπτά, χωρίς σημειώσεις. ' : 'Δεν υπάρχουν αναγνώσιμες εγγραφές για λήψη. ';
+    const help = el('p', {}, exportInfo + 'Η διαγραφή αφορά μόνο το ημερολόγιο σε αυτόν τον φυλλομετρητή. Όσα αρχεία κατέβασες παραμένουν.');
+    const buttons = el('div', {className:'pl-buttons'});
+    if (snapshot.rows.length) {
       const download = el('button', { type:'button', className:'pl-del', textContent:'Λήψη πίνακα χωρίς σημειώσεις' });
-      download.addEventListener('click', () => downloadLog(rows));
-      sum.append(download);
+      download.addEventListener('click', () => {
+        if (inspectLog().raw !== snapshot.raw) {
+          paint();
+          msg.textContent = 'Το ημερολόγιο άλλαξε. Έλεγξέ το πριν το κατεβάσεις.';
+          return;
+        }
+        try { downloadLog(snapshot.rows); }
+        catch { msg.textContent = 'Η λήψη δεν ξεκίνησε. Δοκίμασε ξανά.'; }
+      });
+      buttons.append(download);
     }
+    const erase = el('button', {type:'button', className:'pl-del', textContent:'Διαγραφή ημερολογίου'});
+    erase.addEventListener('click', () => {
+      const scope = damaged ? 'Θα χαθούν και όσα στοιχεία δεν διαβάζονται.' : 'Θα χαθούν όλες οι καταγραφές (' + snapshot.rows.length + ') μαζί με τις σημειώσεις τους.';
+      if (!window.confirm('Να διαγραφεί οριστικά το ημερολόγιο από αυτόν τον φυλλομετρητή; ' + scope)) return;
+      const result = eraseLog(snapshot);
+      paint();
+      msg.textContent = {
+        removed:'Το ημερολόγιο διαγράφηκε από αυτόν τον φυλλομετρητή.',
+        failed:'Η διαγραφή απέτυχε. Έλεγξε τις ρυθμίσεις αποθήκευσης.',
+        changed:'Το ημερολόγιο άλλαξε σε άλλη καρτέλα. Η διαγραφή ακυρώθηκε.'
+      }[result];
+      msg.focus();
+    });
+    buttons.append(erase);
+    box.append(help, buttons);
+    return box;
+  };
+  const paint = () => {
+    const snapshot = inspectLog();
+    const stamp = row => Number.isFinite(row.id) ? row.id : 0;
+    const rows = snapshot.rows.sort((a,b) => b.date.localeCompare(a.date) || stamp(b) - stamp(a));
+    const t = totals(rows);
+    const ok = snapshot.state === 'ok';
+    add.disabled = !ok;
+    sum.replaceChildren();
+    if (!ok) {
+      const notice = snapshot.state === 'unavailable'
+        ? 'Δεν υπάρχει πρόσβαση στην αποθήκευση της συσκευής. Έλεγξε τις ρυθμίσεις του φυλλομετρητή.'
+        : 'Το ημερολόγιο δεν διαβάστηκε ολόκληρο. Η αποθήκευση σταμάτησε για να μη χαθούν στοιχεία. Στο σύνολο και στο αρχείο εμφανίζονται μόνο οι αναγνώσιμες καταγραφές.';
+      sum.append(el('p', {className:'pl-warn'}, notice));
+    }
+    if (rows.length || ok) {
+      sum.append(el('p', { className:'pl-total', textContent:rows.length ? `Σύνολο: ${hoursText(t.all)} σε ${rows.length} ${rows.length === 1 ? 'καταγραφή' : 'καταγραφές'}` : 'Δεν έχεις καταγραφές ακόμα. Πρόσθεσε την πρώτη σου πιο πάνω.' }),
+        ...Object.entries(t.by).map(([k, v]) => el('p', { className:'pl-skill', textContent:`${k}: ${hoursText(v)}` })));
+    }
+    if (rows.length || snapshot.state === 'damaged') sum.append(actions(snapshot));
     list.replaceChildren(...rows.map((r) => {
       const del = el('button', { type: 'button', className: 'pl-del', textContent: 'Διαγραφή' });
+      del.disabled = !ok;
       del.setAttribute('aria-label', `Διαγραφή καταγραφής: ${r.skill}, ${r.date}`);
       del.addEventListener('click', () => {
+        if (!window.confirm('Να διαγραφεί η καταγραφή για ' + r.skill + ' στις ' + r.date + ' (' + hoursText(Number(r.minutes)) + ');')) return;
         const removed = updateLog(items => {
           const index = items.findIndex(x => JSON.stringify(x) === JSON.stringify(r));
           if (index < 0) throw new Error('Practice entry changed');
@@ -97,9 +178,9 @@ export function mountPracticeLog(root) {
           return items;
         });
         msg.textContent = removed ? 'Η καταγραφή διαγράφηκε.' : 'Η διαγραφή απέτυχε. Δοκίμασε ξανά.';
-        paint();
+        paint(); msg.focus();
       });
-      return el('li', {}, el('span', { className: 'pl-t' }, el('b', { textContent: r.skill }), el('span', { textContent: `${r.date} · ${hoursText(Number(r.minutes))}${r.note ? ` · ${r.note}` : ''}` })), del);
+      return el('li', {}, el('span', { className: 'pl-t' }, el('b', { textContent: r.skill }), el('span', { textContent: `${r.date} · ${hoursText(Number(r.minutes))}${typeof r.note === 'string' && r.note ? ` · ${r.note}` : ''}` })), del);
     }));
   };
   form.addEventListener('submit', (e) => {
@@ -112,5 +193,6 @@ export function mountPracticeLog(root) {
     }
     minutes.value = ''; note.value = ''; msg.textContent = 'Προστέθηκε.'; paint(); minutes.focus();
   });
+  watchPractice(() => { msg.textContent = ''; paint(); });
   paint();
 }

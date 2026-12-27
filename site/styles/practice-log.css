@@ -16,3 +16,10 @@
 .pl-t{overflow-wrap:anywhere;min-width:0}
 .pl-msg a{display:inline-flex;align-items:center;min-height:44px}
 @media(min-width:960px){.pl-form{grid-template-columns:1fr 1.45fr .7fr 1.4fr;align-items:end}.pl-form .pl-add,.pl-form .pl-msg{grid-column:1/-1}}
+
+.pl-actions{margin-top:10px;font-size:15px;line-height:1.55}
+.pl-actions summary{min-height:44px;line-height:44px;cursor:pointer;font-weight:600;color:var(--link)}
+.pl-actions p{margin:0 0 10px}
+.pl-buttons{display:flex;flex-wrap:wrap;gap:10px}
+.pl-buttons button{max-width:100%;padding-block:8px;white-space:normal}
+.pl-form :disabled,.pl-list :disabled{opacity:.6;cursor:not-allowed}

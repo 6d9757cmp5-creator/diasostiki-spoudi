@@ -97,7 +97,7 @@ function validSession(){
  const a=state.active;
  if(!a||!Array.isArray(a.steps)||!a.steps.length||!Number.isInteger(a.index))return false;
  if(!Number.isInteger(a.total)||a.total<1||a.total>30||a.index<0||a.index>=a.steps.length)return false;
- return a.steps.every(s=>byId.has(s.id));
+ return a.steps.every(s=>byId.has(s?.id));
 }
 function current(){return state.active?.steps[state.active.index]}
 function reportButton(q){
@@ -411,7 +411,12 @@ async function init(){
   updateSetup();
   // R4-66: after a phone call or an app switch the page may be restored or reloaded — return to the question in progress.
   const navType=performance.getEntriesByType?.('navigation')?.[0]?.type;
-  if((navType==='reload'||navType==='back_forward')&&validSession()&&Date.now()-(state.active.startedAt||0)<12*36e5){openView('examLive');renderQuestion()}
+  const route=new URLSearchParams(location.search);
+  const resume=route.get('resume')==='1'&&!requestedCourse&&!route.has('review');
+  const age=Date.now()-state.active?.startedAt;
+  if((resume||navType==='reload'||navType==='back_forward')&&validSession()&&age>=0&&age<12*36e5){
+   openView('examLive');renderQuestion();
+  }
   setTimeout(drainQueue,1500);addEventListener('online',drainQueue);
   await applyDone();
   if(new URLSearchParams(location.search).get('review')==='last'&&state.lastReview){reviewList(state.lastReview);$('examResultsStats').replaceChildren();openView('examResults')}

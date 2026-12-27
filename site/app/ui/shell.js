@@ -62,7 +62,7 @@ export const svg=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${icon[n]}</svg
 
 const NAV=[['index.html','home','Αρχική'],['index.html#enimerosi','news','Ενημέρωση'],['study.html','book','Μελέτη'],['practice.html','target','Εξάσκηση'],['tools.html','tools','Εργαλεία'],['progress-v6.html','chart','Εσύ']];
 // Pages that sit inside a section light up that section in the menu and the tab bar.
-const SECTION={'library.html':'study.html','practice-log.html':'practice.html','cases.html':'practice.html','ergasia.html':'practice.html','certificate.html':'progress-v6.html','supervisors.html':'practice.html','urgent.html':'study.html','placement.html':'study.html','global-standard.html':'progress-v6.html','supplementary_practice.html':'practice.html','mentor-oral.html':'practice.html','mentor-airway.html':'practice.html','mentor-vitals.html':'practice.html','mentor-auscultation.html':'practice.html','mentor-equipment.html':'practice.html','mentor-handover.html':'practice.html','theory.html':'study.html','written_exam.html':'practice.html','exam_focus.html':'practice.html','study_map.html':'study.html','eoppep.html':'study.html','seminar-prep.html':'study.html','profession-law.html':'tools.html','mentor-library.html':'study.html','pdf-library.html':'study.html','eclass.html':'study.html','manual.html':'study.html','ui-tools/anatomy-3d/index.html':'tools.html','mentor-ecg.html':'practice.html','courses.html':'study.html','chapter.html':'study.html','saek.html':'study.html','saek-videos.html':'study.html','saek-images.html':'study.html',
+const SECTION={'case-roleplay.html':'tools.html','pentalepto.html':'practice.html','library.html':'study.html','practice-log.html':'practice.html','cases.html':'practice.html','ergasia.html':'practice.html','certificate.html':'progress-v6.html','supervisors.html':'practice.html','urgent.html':'study.html','placement.html':'study.html','global-standard.html':'progress-v6.html','supplementary_practice.html':'practice.html','mentor-oral.html':'practice.html','mentor-airway.html':'practice.html','mentor-vitals.html':'practice.html','mentor-auscultation.html':'practice.html','mentor-equipment.html':'practice.html','mentor-handover.html':'practice.html','theory.html':'study.html','written_exam.html':'practice.html','exam_focus.html':'practice.html','study_map.html':'study.html','eoppep.html':'study.html','seminar-prep.html':'study.html','profession-law.html':'tools.html','mentor-library.html':'study.html','pdf-library.html':'study.html','eclass.html':'study.html','manual.html':'study.html','ui-tools/anatomy-3d/index.html':'tools.html','mentor-ecg.html':'practice.html','courses.html':'study.html','chapter.html':'study.html','saek.html':'study.html','saek-videos.html':'study.html','saek-images.html':'study.html',
  'saek-exams.html':'practice.html','practical_exam.html':'study.html',
  'farmaka.html':'tools.html','protocols.html':'study.html','contacts.html':'tools.html',
  'study-plan.html':'tools.html','subscription.html':'progress-v6.html','legal.html':'progress-v6.html','sources.html':'progress-v6.html','exam-sim.html':'practice.html','algorithms.html':'study.html','leaderboard.html':'progress-v6.html'};
@@ -150,7 +150,7 @@ export function shell(current,opts={}){
  {const l=document.createElement('link');l.rel='stylesheet';l.href=at('styles/lite-mode.css?v=2');document.head.append(l);watchLite();}
  {const l=document.createElement('link');l.rel='stylesheet';l.href=at('styles/offline-choice.css?v=2');document.head.append(l);import('./app/ui/offline-choice.mjs').then(m=>m.watchOffline()).catch(()=>{});}
  import('./app/ui/resume-place.mjs?v=13').then(m=>m.watchPlace(returningToParagraph)).catch(()=>{});
- if(/^(study|practice)\.html$/.test(location.pathname.split('/').pop()||''))import('./app/ui/section-start.mjs?v=3').then(m=>m.sectionStart(location.pathname.split('/').pop(),COURSES)).catch(()=>{});
+ if(/^(study|practice)\.html$/.test(location.pathname.split('/').pop()||''))import('./app/ui/section-start.mjs?v=4').then(m=>m.sectionStart(location.pathname.split('/').pop(),COURSES)).catch(()=>{});
  {const l=document.createElement('link');l.rel='stylesheet';l.href=at('styles/news-dot.css?v=2');document.head.append(l);import('./app/ui/news-dot.mjs?v=3').then(m=>m.watchNewsDot(at(''))).catch(()=>{});}
  applyTheme(store.get('ekab.theme.v1'));
  const here=relPath();
@@ -169,7 +169,8 @@ export function shell(current,opts={}){
  // Inner pages: "‹ Parent" at the top left, as in iOS navigation bars.
  const PARENT={'global-standard.html':['progress-v6.html','Εσύ'],'saek-videos.html':['saek.html','ΣΑΕΚ'],'saek-images.html':['saek.html','ΣΑΕΚ'],'ui-tools/anatomy-3d/index.html':['tools.html','Εργαλεία'],'mentor-ecg.html':['practice.html?type=skills','Εξάσκηση'],'eoppep.html':['study.html','Μελέτη'],'theory.html':['eoppep.html','ΕΟΠΠΕΠ'],'practical_exam.html':['eoppep.html','ΕΟΠΠΕΠ'],'written_exam.html':['practice.html?type=eoppep','Εξάσκηση'],'exam_focus.html':['practice.html?type=eoppep','Εξάσκηση'],'supplementary_practice.html':['practice.html?type=eoppep','Εξάσκηση'],'mentor-oral.html':['practice.html?type=eoppep','Εξάσκηση'],'saek-exams.html':['practice.html?type=saek','Εξάσκηση'],'mentor-airway.html':['practice.html?type=skills','Εξάσκηση'],'mentor-vitals.html':['practice.html?type=skills','Εξάσκηση'],'mentor-auscultation.html':['practice.html?type=skills','Εξάσκηση'],'mentor-equipment.html':['practice.html?type=skills','Εξάσκηση'],'mentor-handover.html':['practice.html?type=skills','Εξάσκηση'],'study_map.html':['study.html?type=saek','Μελέτη']};
  let parent=PARENT[here]||(/^saek-course-\d\d\.html$/.test(here)?['saek.html','ΣΑΕΚ']:null)||(()=>{const s=SECTION[here]||current;const n=NAV.find(([h])=>h===s);return n?[n[0],n[2]]:null})();
- const isCur=href=>href.includes('#')?location.hash===href.slice(href.indexOf('#')):href===sec&&!location.hash;
+ // An anchor within a lesson, seminar or exercise does not change its section.
+ const isCur=href=>href===sec;
  const item=([href,ic,label])=>`<a href="${at(href)}"${isCur(href)?' aria-current="page"':''}>${svg(ic)}${label}</a>`;
  side.innerHTML=NAV.map(item).join('')+
   `<div class="b-side-sub"><a href="${at('global-standard.html')}"${here==='global-standard.html'?' aria-current="page"':''}>${svg('globe')}Διεθνές πρότυπο</a><a href="${at('study-plan.html')}"${here==='study-plan.html'?' aria-current="page"':''}>${svg('cal')}Ημερολόγιο εξετάσεων</a><button type="button" class="b-side-btn" data-account-open>${svg('user')}Λογαριασμός</button><a class="b-side-tg" href="${COMMUNITY_URL}" target="_blank" rel="noopener noreferrer">${svg('chat')}Κανάλι στο Telegram</a><small class="b-menu-version" hidden></small></div>`+
@@ -214,6 +215,19 @@ export function shell(current,opts={}){
   top.querySelector('.b-brand').after(back);document.documentElement.classList.add('b-has-back');
  }
  document.body.prepend(top,side,backdrop);document.body.append(tabs);
+ const feed=here==='index.html'&&document.querySelector('[data-enimerosi]');
+ if(feed){
+  // Closing a directly opened feed uses replaceState and does not fire hashchange.
+  const markFeed=()=>{
+   const current=feed.hasAttribute('data-open')?'index.html#enimerosi':'index.html';
+   for(const a of side.querySelectorAll(':scope > a')){
+    if(a.getAttribute('href')===at(current))a.setAttribute('aria-current','page');
+    else a.removeAttribute('aria-current');
+   }
+  };
+  new MutationObserver(markFeed).observe(feed,{attributes:true,attributeFilter:['data-open']});
+  markFeed();
+ }
  skipNavigation();
  // The shell and radio load independently. Move the original control with its PTT listeners.
  const mountRadio=()=>{
@@ -299,7 +313,21 @@ export function shell(current,opts={}){
  const setAa=open=>{panel.hidden=!open;aa.setAttribute('aria-expanded',String(open));if(open){paintAa();panel.querySelector('[aria-pressed="true"]')?.focus()}};
  aa.addEventListener('click',()=>setAa(panel.hidden));
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){setAa(false);aa.focus()}});
- document.addEventListener('click',e=>{if(!panel.hidden&&!panel.contains(e.target)&&e.target!==aa)setAa(false)});
+ // On phones the named menu entry opens the same controls as Αα.
+ const appearance=document.createElement('button');
+ appearance.type='button';appearance.className='b-side-btn b-side-theme';
+ appearance.setAttribute('aria-haspopup','dialog');
+ appearance.innerHTML=svg('moon')+'Θέμα και κείμενο';
+ const placeAppearance=()=>{
+  if(phone.matches)side.querySelector('.b-side-tg').before(appearance);
+  else appearance.remove();
+ };
+ phone.addEventListener('change',placeAppearance);
+ placeAppearance();
+ appearance.addEventListener('click',()=>{setOpen(false);setAa(true)});
+ document.addEventListener('click',e=>{
+  if(!panel.hidden&&!panel.contains(e.target)&&e.target!==aa&&!appearance.contains(e.target))setAa(false);
+ });
  tbtn.insertAdjacentElement('beforebegin',aa);top.append(panel);import('./app/ui/offline-choice.mjs').then(m=>m.mountOfflineRow(panel)).catch(()=>{});
 
  // Search

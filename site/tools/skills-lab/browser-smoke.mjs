@@ -59,7 +59,24 @@ async function answer(sec,e){
   case 'classify':for(const [i,it] of e.items.entries())await sec.locator(`select[data-item="${i}"]`).selectOption(it.answer);break;
   case 'truefalse':for(const [i,it] of e.items.entries())await (await centre(sec.locator(`input[name="${e.id}-${i}"][value="${it.answer}"]`))).check();break;
   case 'numbers':for(const f of e.fields)await sec.locator(`input[data-field="${f.id}"]`).fill(String(f.answer));break;
-  case 'locate':for(const [i,it] of e.items.entries()){await (await centre(sec.locator('.sl-locate-item').nth(i))).click();await (await centre(sec.locator(`.sl-point[data-point="${it.answer}"]`))).click();}break;
+  case 'locate':{
+   assert(await sec.locator('.sl-point').evaluateAll(keys=>keys.length>0&&keys.every(k=>{
+    const r=k.getBoundingClientRect();
+    const m=k.labels[0].getBoundingClientRect();
+    return r.width>=44&&r.height>=44&&keys.every(other=>{
+     if(k===other)return true;
+     const n=other.labels[0].getBoundingClientRect();
+     return m.right<=n.left||m.left>=n.right||m.bottom<=n.top||m.top>=n.bottom;
+    });
+   })),'separate numbered markers and full-sized buttons');
+   for(const [i,it] of e.items.entries()){
+    await (await centre(sec.locator('.sl-locate-item').nth(i))).click();
+    const key=sec.locator(`.sl-point[data-point="${it.answer}"]`);
+    const id=await key.getAttribute('id');
+    await (await centre(i%2?key:sec.locator(`label[for="${id}"]`))).click();
+   }
+   break;
+  }
   case 'order':
    for(const [i,s] of e.steps.entries()){
     for(;;){const ids=await sec.locator('.sl-order li').evaluateAll(l=>l.map(x=>x.dataset.id));const at=ids.indexOf(s.id);if(at<=i)break;

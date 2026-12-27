@@ -1,4 +1,4 @@
-import {labDraft,values,fill} from '../lab-draft.mjs?v=1';
+import {labDraft,values,fill} from '../lab-draft.mjs?v=2';
 import {labButton} from '../../services/report/lab-button.mjs';
 /**
  * Εργαστήριο Επικοινωνίας & Παράδοσης: διεπαφή. Όλη η αξιολόγηση γίνεται στο core.mjs.
@@ -137,15 +137,27 @@ const RENDER={
  },
  record(c,box){
   box.append($('p','vs-hint','Μετάφερε τις δύο μετρήσεις της αφήγησης στο φύλλο καταγραφής και περιέγραψε αντικειμενικά τη μεταβολή.'),narrativeList(c));
-  const wrap=$('div','hl-table-wrap');const table=$('table','hl-table');const head=$('tr');head.append($('th','','Μέτρηση'));
-  for(const f of RECORD_FIELDS)head.append($('th','',f.label));
-  const thead=$('thead');thead.append(head);const tbody=$('tbody');const cells=[];
-  c.vitals.forEach((v,i)=>{
-   const tr=$('tr');tr.append($('th','',(i+1)+'η'));const row={};
-   for(const f of RECORD_FIELDS){const td=$('td');const inp=$('input');inp.autocomplete='off';inp.setAttribute('aria-label',`${i+1}η μέτρηση · ${f.label}`);inp.size=6;row[f.id]=inp;td.append(inp);tr.append(td);}
-   cells.push(row);tbody.append(tr);
+  // The saved exercise depends on the order of the two sets of inputs.
+  const wrap=$('div','hl-records');
+  const cells=c.vitals.map((_,i)=>{
+   const group=$('fieldset','hl-reading');
+   const name=(i+1)+'η μέτρηση';
+   group.append($('legend','',name));
+   const row={};
+   for(const f of RECORD_FIELDS){
+    const label=$('label','',f.label);
+    const input=$('input');
+    input.autocomplete='off';
+    input.setAttribute('aria-label',name+' · '+f.label);
+    input.size=6;
+    if(f.id==='avpu')input.dataset.draft='avpu';
+    row[f.id]=input;
+    label.append(input);
+    group.append(label);
+   }
+   wrap.append(group);
+   return row;
   });
-  table.append(thead,tbody);wrap.append(table);
   const trend=choiceGroup('hl-trend-'+c.id,c.trend.options,c.trend.question);const out=resultBox();
   box.append(wrap,trend.el,checkButton('Έλεγχος',()=>{
    const r=gradeRecord(c.id,cells.map(row=>Object.fromEntries(Object.entries(row).map(([k,i])=>[k,i.value]))),trend.value());
@@ -230,7 +242,13 @@ function resumeHandover(){
 function boot(){
  const nav=document.getElementById('hl-topic-nav');
  TOPICS.forEach((t,i)=>{const b=$('button','',`${i+1}. ${t.title}`);b.type='button';b.dataset.topic=t.id;b.addEventListener('click',()=>{state.topic=t.id;render();document.getElementById('hl-title').focus?.();});nav.append(b);});
- const sel=document.getElementById('hl-case');for(const c of CASES)sel.append(new Option(c.title,c.id));sel.value=state.case;
+ const sel=document.getElementById('hl-case');
+ for(const c of CASES){
+  const option=new Option(c.title.replace('Περιστατικό ','').replace(' (συνθετικό)',''),c.id);
+  option.title=c.title;
+  sel.append(option);
+ }
+ sel.value=state.case;
  sel.addEventListener('change',()=>{state.case=sel.value;render();});
  document.getElementById('hl-reset').addEventListener('click',()=>{state.right=0;state.total=0;window.dispatchEvent(new CustomEvent('ekab:lab-progress',{detail:{tool:'mentor-handover.html',reset:true,correct:0,total:0}}));document.getElementById('hl-score').textContent='Σωστά σημεία: 0 / 0';render();});
  document.getElementById('hl-title').tabIndex=-1;

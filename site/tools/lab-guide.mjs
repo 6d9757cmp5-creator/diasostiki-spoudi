@@ -215,7 +215,7 @@ function compactTopics(nav) {
   const layout = panel.closest('.vs-layout');
   const progress = panel.querySelector('.vs-session');
   if (!progress || !layout) return;
-  const narrow = matchMedia('(max-width: 720px)');
+  const narrow = matchMedia('(max-width: 999px)');
   function alignTopic() {
     if (!narrow.matches || !nav.offsetWidth) return;
     const active = nav.querySelector('[aria-current="true"]');

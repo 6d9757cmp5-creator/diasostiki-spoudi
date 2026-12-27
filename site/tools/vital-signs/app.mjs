@@ -1,5 +1,5 @@
 import {showPrompt} from '../../app/study/round-focus.mjs?v=1';
-import {labDraft,values,fill} from '../lab-draft.mjs?v=1';
+import {labDraft,values,fill} from '../lab-draft.mjs?v=2';
 import {labButton} from '../../services/report/lab-button.mjs';
 /** Interactive first-release vital signs skill drills. Synthetic records only.
  * No personal data, diagnostic thresholds, external calls, or remote progress storage.

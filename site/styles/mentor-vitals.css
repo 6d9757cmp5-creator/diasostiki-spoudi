@@ -196,7 +196,7 @@ html[data-theme="dark"] .vs-sources details{background:var(--paper)}
 }
 
 /* Compact, single-tap topic switcher for the five practice labs. */
-@media (max-width: 720px) {
+@media (max-width: 999px) {
   html[data-page-family="page-labs"] body main:has(#vs-topic-nav,#hl-topic-nav,#sl-topic-nav) {
     & .vs-hero { margin-bottom: 4px !important; }
     & .vs-aside {
@@ -285,5 +285,115 @@ html[data-page-family="page-labs"] main #sl-exercise select {
 @media (max-width: 480px) {
   html[data-page-family="page-labs"] main #sl-exercise .sl-cards:has(select) {
     grid-template-columns: minmax(0,1fr) !important;
+  }
+}
+
+/* The lab occupies the main column. Topic controls remain beside it. */
+@media (min-width: 1000px) {
+  html[data-page-family="page-labs"] main:has(#vs-topic-nav,#sl-topic-nav,#hl-topic-nav) {
+    & .vs-layout {
+      display: grid;
+      grid-template-columns: minmax(0,1fr) clamp(222px,24%,260px);
+      gap: 18px;
+      align-items: start;
+    }
+    & .vs-aside {
+      grid-area: 1 / 2;
+      grid-template-columns: minmax(0,1fr);
+      min-width: 0;
+      gap: 10px;
+      padding: 14px !important;
+    }
+    & .vs-content {
+      grid-area: 1 / 1;
+      min-width: 0;
+    }
+    & .vs-aside nav:is(#vs-topic-nav,#sl-topic-nav,#hl-topic-nav) {
+      grid-template-columns: minmax(0,1fr) !important;
+      margin: 0;
+      padding: 4px;
+    }
+    & .vs-aside nav > :is(button,a) {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      justify-content: flex-start;
+      padding: 8px 10px !important;
+    }
+    & .vs-aside :is(label,select) { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+    & .vs-aside #hl-case { width: 100%; padding-inline: 8px; }
+    & .vs-aside label { margin: 0 !important; }
+    & .vs-session {
+      display: grid;
+      grid-template-columns: minmax(0,1fr);
+      padding: 10px !important;
+      margin: 0;
+    }
+    & .vs-session button {
+      min-height: 44px;
+      white-space: normal;
+    }
+    & .b-labintro.collapsed {
+      background: none !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      margin: 0 0 12px !important;
+    }
+    & .vs-hero { margin-bottom: 4px !important; }
+    & .b-labintro-toggle { min-height: 44px !important; }
+    & .b-labnow {
+      position: static !important;
+      margin-bottom: 0;
+    }
+    & #vs-workspace > .b-stepbar {
+      display: flex;
+      gap: 6px 16px;
+      align-items: baseline;
+      flex-wrap: wrap;
+    }
+  }
+}
+@media (max-width: 999px) {
+  #vs-workspace { align-items: stretch; }
+}
+@media (min-width: 901px) {
+  #vs-workspace {
+    grid-template-columns: repeat(auto-fit,minmax(min(100%,334px),1fr));
+  }
+  #vs-workspace > :is(.b-stepbar,.b-stepnav) { grid-column: 1/-1; }
+  #vs-workspace > .vs-step-nav { order: -3; }
+  #vs-workspace > .b-stepbar { order: -2; }
+  #vs-workspace > #vs-exercise-panel { order: -1; }
+  #vs-workspace > :is(#vs-observation-panel,#vs-exercise-panel) { grid-column: auto; min-width: 0; }
+}
+
+/* Base the number of columns on the space left after the navigation and zoom. */
+#vs-monitor { container: readouts / inline-size; }
+@container readouts (max-width: 500px) {
+  #vs-monitor .vs-monitor-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #vs-monitor .vs-readout { padding-inline: 6px; }
+  #vs-monitor .vs-readout span small { white-space: nowrap; }
+}
+@container readouts (max-width: 215px) {
+  #vs-monitor .vs-readout { padding-inline: 3px; }
+}
+
+/* Allow an extra line instead of cutting off the next-action label at large text sizes. */
+@media (max-width: 480px) {
+  #vs-workspace .vs-step-nav button {
+    flex: 1 1 auto !important;
+    min-width: max-content;
+    padding-inline: 5px !important;
+    text-align: center;
+  }
+  .vs-layout :is(#sl-exercise,#vs-workspace,#hl-exercise) .b-labnav {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .vs-layout .b-labnav > button {
+    flex: 1 1 auto;
+    white-space: normal !important;
+    min-height: 44px;
+    max-width: 100%;
+    padding-inline: 8px !important;
   }
 }

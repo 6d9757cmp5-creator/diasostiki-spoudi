@@ -85,6 +85,8 @@ jobs:
         run: node --test telegram-identity.test.mjs oidc-flow.test.mjs registration-service.test.mjs
       - name: Materialize public URL layout
         run: node site/tools/ci/prepare-site.mjs "$RUNNER_TEMP/ekab-preview/ekab-spoudi"
+      - name: Check production exclusions and the Pages size limit before merge
+        run: python3 site/tools/ci/pages-artifact.py "$RUNNER_TEMP/ekab-preview/ekab-spoudi" "$RUNNER_TEMP/checked-pages"
       - name: The services registry matches the repository
         working-directory: ${{ runner.temp }}/ekab-preview/ekab-spoudi
         run: node tools/ci/registry-check.mjs

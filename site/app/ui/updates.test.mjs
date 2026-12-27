@@ -80,13 +80,16 @@ test('direct and auto-loaded SAEK media use the offline versions', () => {
   const {elements,handlers} = loadAssets(base+'saek-course-10.html',base+'updates.js');
   handlers.get('DOMContentLoaded').at(-1)();
   elements.find(e => e.dataset.saekSeriesAuto === 'config').onload();
-  const sw = readFileSync(new URL('../../workers/offline/service-worker.js',import.meta.url),'utf8');
+  const sourceTree = existsSync(source);
+  const worker = sourceTree ? '../../workers/offline/service-worker.js' : '../../sw.js';
+  const pages = sourceTree ? '../../pages/source/saek/' : '../../';
+  const sw = readFileSync(new URL(worker,import.meta.url),'utf8');
   const media = elements.filter(e=>e.dataset.saekSeriesAuto).map(e=>(e.src||e.href).slice(base.length));
   assert.equal(media.length,3);
   for(const path of media) assert.ok(sw.includes('"./'+path+'"'),path);
   for(let n=1;n<=20;n++){
     const page = 'saek-course-'+String(n).padStart(2,'0')+'.html';
-    const html = readFileSync(new URL('../../pages/source/saek/'+page,import.meta.url),'utf8');
+    const html = readFileSync(new URL(pages+page,import.meta.url),'utf8');
     const direct = html.includes('app/exams/saek-course-series.js');
     if(direct) for(const path of media) assert.ok(html.includes('"'+path+'"'),page+' '+path);
     else assert.match(html,/src="updates\.js\?v=[^"]+"/);

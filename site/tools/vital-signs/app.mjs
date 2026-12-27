@@ -1,3 +1,4 @@
+import {showPrompt} from '../../app/study/round-focus.mjs?v=1';
 import {labDraft,values,fill} from '../lab-draft.mjs?v=1';
 import {labButton} from '../../services/report/lab-button.mjs';
 /** Interactive first-release vital signs skill drills. Synthetic records only.
@@ -142,7 +143,11 @@ function renderNavigation(){
    const url=new URL(location.href);
    url.searchParams.set('topic',topic.id);
    history.replaceState(history.state,'',url);
-   renderNavigation();renderTopic();
+   // Keep the focused control and the horizontal scroll position.
+   for(const topicButton of nav.querySelectorAll('button')){
+    topicButton.setAttribute('aria-current',String(topicButton===btn));
+   }
+   renderTopic();
   });
   nav.append(btn);
  });
@@ -361,6 +366,8 @@ function renderQuestion(){
   if(existing!==undefined){button.disabled=true;if(i===q.correct)button.classList.add('vs-right');else if(i===existing)button.classList.add('vs-wrong');}
   else button.addEventListener('click',()=>{
    answers.set(q.id,i);updateScore();reportCheck([Number(i===q.correct),1]);renderQuestion();
+   feedback.tabIndex=-1;
+   showPrompt(feedback);
   });
   choices.append(button);
  });
@@ -406,7 +413,13 @@ $('vs-example').addEventListener('change',e=>{
 $('vs-prev-record').addEventListener('click',()=>{recordIndex=Math.max(0,recordIndex-1);renderMonitor();if(['spo2','temp','trend'].includes(TOPICS[topicIndex].id))renderTask()});
 $('vs-next-record').addEventListener('click',()=>{recordIndex=Math.min(example().records.length-1,recordIndex+1);renderMonitor();if(['spo2','temp','trend'].includes(TOPICS[topicIndex].id))renderTask()});
 $('vs-compare').addEventListener('click',renderComparison);
-$('vs-next-question').addEventListener('click',()=>{const t=TOPICS[topicIndex].id;questionIndex.set(t,((questionIndex.get(t)||0)+1)%topicQuestions(t).length);renderQuestion()});
+$('vs-next-question').addEventListener('click',()=>{
+ const t=TOPICS[topicIndex].id;
+ questionIndex.set(t,((questionIndex.get(t)||0)+1)%topicQuestions(t).length);
+ $('vs-question').tabIndex=-1;
+ renderQuestion();
+ showPrompt($('vs-question'));
+});
 $('vs-reset').addEventListener('click',()=>{resetSession();window.dispatchEvent(new CustomEvent('ekab:lab-progress',{detail:{tool:'mentor-vitals.html',reset:true}}))});
 $('vs-copy').addEventListener('click',async()=>{
  const content=handoverText(example()),status=$('vs-copy-status');

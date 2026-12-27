@@ -28,9 +28,49 @@ const RULES = {
   D1: 'Φόντο σελίδας #f5f5f7 / #000', D2: 'Ένας τίτλος h1, χωρίς ετικέτα από πάνω', D3: 'Όχι μακριά παράγραφος κάτω από τον τίτλο',
   E1: 'Κάρτες συμπαγείς #fff / #1c1c1e', E2: 'Χωρίς γυαλάδα, διαβαθμίσεις, λάμψη, θόλωμα σε κάρτες',
   Z1: 'Κύριο κουμπί απλό μπλε χωρίς λάμψη', Z3: 'Κουμπιά ≥ 44 px', H1: 'Χωρίς emoji', H2: 'Χωρίς ΚΕΦΑΛΑΙΑ', H3: 'Αντίθεση κειμένου ≥ 3:1',
-  H4: 'Χωρίς παλιά πράσινα/navy επιφάνειες', H5: 'Μεγάλοι αριθμοί 26px και βοηθητικό κείμενο 13,5px', F1: 'Αρχική όλες οθόνες: τίποτα Ενημέρωσης/Ροής, χωρίς επιλογή ενότητας/μενού/στήλη/κάρτες/καιρό',
+  H4: 'Χωρίς παλιά πράσινα/navy επιφάνειες', H5: 'Μεγάλοι αριθμοί 26px και βοηθητικό κείμενο 13,5px', F1: 'Στην Αρχική φαίνεται μόνο η προεπισκόπηση της Ενημέρωσης',
+  F2: 'Συνέχεια, πλάνο, διαδρομές μελέτης και αγαπημένα εργαλεία',
   S1: 'Μία ενότητα πηγών στο τέλος, χωριστά από τις σημειώσεις και την πλοήγηση',
   L1: 'Αυτοέλεγχος μαθήματος στη δεξιά στήλη ή πλήρης οθόνη με επιστροφή στο κινητό' };
+
+async function checkHome(page, phone) {
+  await page.locator('.b-peek-item').first().waitFor({state:'visible', timeout:6000});
+  await page.evaluate(async phone => {
+    const box = selector => document.querySelector(selector).getBoundingClientRect();
+    const hero = box('#cont-go'), today = box('.b-today [data-w="today"]');
+    const routes = box('.b-home-routes'), news = box('.b-peek'), cards = box('.b-widgets-sec');
+    if (hero.bottom > today.top + 1 || today.bottom > routes.top + 1 ||
+        (phone ? routes.bottom > news.top + 1 || news.bottom > cards.top + 1 :
+          hero.right > cards.left || Math.abs(news.left - cards.left) > 1)) {
+      throw new Error('Σειρά συνέχειας, πλάνου, διαδρομών και Ενημέρωσης');
+    }
+    const links = [...document.querySelectorAll('.b-home-routes a')];
+    const expected = ['saek.html', 'eoppep.html', 'study.html?type=seminars', 'global-standard.html'];
+    if (links.length !== expected.length || links.some((a,i) =>
+      a.getAttribute('href') !== expected[i] || a.offsetHeight < 44 || a.scrollWidth > a.clientWidth + 1)) {
+      throw new Error('Οι τέσσερις διαδρομές μελέτης δεν είναι διαθέσιμες');
+    }
+    // Read the actual catalogue so a newly added tool cannot silently disappear.
+    const html = await (await fetch('tools.html')).text();
+    const tools = [...new DOMParser().parseFromString(html, 'text/html').querySelectorAll('.b-toolpage .b-glist>a')];
+    const key = 'ekab.tools.starred.v1', saved = localStorage.getItem(key);
+    const refresh = () => dispatchEvent(new StorageEvent('storage', {key}));
+    try {
+      localStorage.setItem(key, JSON.stringify(tools.map(a => a.getAttribute('href'))));
+      refresh();
+      const items = [...document.querySelectorAll('.b-mytools-list > *')];
+      if (!tools.length || items.length !== tools.length || items.some((item, i) => {
+        const tool = tools[i], path = tool.getAttribute('href');
+        return item.textContent !== tool.querySelector('b').textContent.trim() ||
+          (path.startsWith('#') ? item.tagName !== 'BUTTON' : item.getAttribute('href') !== path);
+      })) throw new Error('Δεν εμφανίστηκαν όλα τα αγαπημένα εργαλεία');
+    } finally {
+      if (saved === null) localStorage.removeItem(key);
+      else localStorage.setItem(key, saved);
+      refresh();
+    }
+  }, phone);
+}
 
 async function checkBell(page) {
   const button = page.locator('.b-top .b-bell');
@@ -319,6 +359,8 @@ const runs = await Promise.all(combos.map(async ({ scheme, vp, phone }) => {
       catch (e) { (findings.A3 ||= []).push(String(e).slice(0,120)); }
     }
     if (p === 'index.html' && !findings.ERR) {
+      try { await checkHome(page, phone); }
+      catch (e) { (findings.F2 ||= []).push(String(e).slice(0,120)); }
       try {
         await page.locator('.b-search-btn').click();
         if (!(await page.locator('#b-q').evaluate(e => document.activeElement === e)) || !(await page.locator('.b-search').isVisible()))

@@ -211,7 +211,31 @@ body.enimerosi-lock{overflow:hidden}
 .b-today:empty{display:none}
 .b-today>.w{width:100%;margin:16px 0 0}
 .b-home-right{display:flex;flex-direction:column;min-width:0}
-.b-home-right>.b-peek{order:2}
+/* Home study routes and the editable order of the learner's cards. */
+.b-home #summary{margin-bottom:18px}
+.b-home #place-link{margin:0;font-size:15px}
+.b-home-routes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;margin:12px 0 0}
+.b-home-routes a{display:flex;align-items:center;gap:10px;min-height:50px;border-bottom:1px solid var(--line);font-size:15px;font-weight:500;line-height:1.35;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}
+.b-home-routes svg{width:20px;height:20px;flex:none;stroke:var(--link);stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.b-home-routes a:hover,.b-home-routes a:focus-visible{color:var(--link);text-decoration:underline;text-underline-offset:3px}
+.b-home .b-tiles{grid-auto-flow:row;margin-bottom:0}
+.b-home .b-continue-sec,.b-home .b-widgets-sec,.b-home .b-peek{margin-bottom:20px}
+.b-home .b-hero .b-continue-txt b{text-wrap:balance}
+.b-home .b-hero .b-continue-go{margin-inline-start:auto}
+#widgets-sheet .ws-list li{gap:6px;overflow-wrap:anywhere}
+#widgets-sheet .ws-b{width:44px;height:44px;scroll-margin-block:82px 16px}
+#widgets-sheet [role=alert]:not(:empty){margin:0 20px 10px;color:var(--ink);font-size:15px}
+@media (max-width:380px){
+ .b-home-routes a{gap:6px}
+ #widgets-sheet .ws-list{margin-inline:8px}
+ #widgets-sheet .ws-on .ws-ic{display:none}
+ #widgets-sheet .ws-on li{gap:2px;padding-inline:6px}
+}
+@media (max-width:1100px){
+ .b-home .b-home-right .b-livebar{margin:0 0 16px}
+ .b-home .b-peek .b-row{flex-wrap:wrap;gap:6px}
+ .b-home .b-peek-item{padding-inline:0}
+}
 @media (min-width:1101px){
   .b-home .b-wrap{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);column-gap:32px;align-items:start}
   .b-home .b-wrap>*{grid-column:1/-1}

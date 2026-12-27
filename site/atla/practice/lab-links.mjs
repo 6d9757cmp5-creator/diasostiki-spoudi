@@ -33,8 +33,29 @@ const THORAX=algorithm('phtls',6,/θωρακ|θώρακ/iu,'Θωρακικός �
 const PELVIS=algorithm('phtls',9,/λεκάν|πυελ/iu,'Πυελικός τραυματισμός');
 const PRIVACY={topic:/ιδιωτικότητα|πληροφορίες υγείας|ιατρικές πληροφορίες/iu,lab:'Αρμοδιότητες και νομοθεσία',
  href:'profession-law.html#law-privacy',title:'Επαγγελματικό απόρρητο και δεοντολογία',
- note:'Διάβασε την καταχώριση και εντόπισε την πηγή της. Γύρισε στο παράδειγμα του μαθήματος.'};
+ note:'Διάβασε την καταχώριση και σύγκρινέ τη με το παράδειγμα του μαθήματος.'};
+function exercise(lab,id,title,note,topic=lab.topic){
+ return {...lab,topic,title,note,href:lab.href.split('#')[0]+'?topic='+id};
+}
+const PRESSURE=exercise(VITALS,'bp','Μέτρηση αρτηριακής πίεσης','Εξέτασε τη θέση του βραχίονα και διάλεξε τη σωστή τεχνική.',/αρτηριακή πίεση/iu);
+const PULSE=exercise(VITALS,'pulse','Μέτρησε τον σφυγμό','Μέτρησε τους παλμούς στο δείγμα και σύγκρινε το αποτέλεσμα με την ένδειξη.',/σφυγμό/iu);
+const TREND=exercise(VITALS,'trend','Σύγκρινε διαδοχικές μετρήσεις','Δες τις τιμές με τη σειρά και περιέγραψε τι άλλαξε.');
+const DISPATCH=exercise(HANDOVER,'dispatch','Επικοινωνία με το Κέντρο','Επανάλαβε το μήνυμα και έλεγξε αν μετέφερες τα κρίσιμα στοιχεία.',/επαναλαμβάνει σημαντικό μήνυμα/iu);
+const PREALERT=exercise(HANDOVER,'prealert','Ενημέρωση του ΤΕΠ','Διάλεξε ποιες πληροφορίες θα δώσεις πριν από την άφιξη.',/νοσοκομείο προειδοποιείται/iu);
+const TRANSFER=exercise(HANDOVER,'transfer','Μεταβίβαση ευθύνης','Βάλε τα βήματα της παράδοσης στη σειρά.');
+const RECORD=exercise(HANDOVER,'record','Καταγραφή διακομιδής','Ταίριαξε τις παρατηρήσεις με την ώρα τους.');
+const STRUCTURE=exercise(HANDOVER,'structure','Οργάνωσε την παράδοση','Βάλε τις πληροφορίες του περιστατικού στη σωστή θέση στην αναφορά.');
+const STRETCHERS=exercise(EQUIPMENT,'stretchers','Φορεία και στερέωση','Ξεχώρισε τα μέσα μεταφοράς στις εικόνες.');
+const SHIFT=exercise(EQUIPMENT,'shift','Έλεγχος βάρδιας','Έλεγξε τον εξοπλισμό πριν από την αναχώρηση.');
+const ASSESS=exercise(AIRWAY,'assessment','Αρχική εκτίμηση αεραγωγού','Ταίριαξε τα ευρήματα με τα βήματα της εκτίμησης.');
+const OXYGEN=exercise(AIRWAY,'oxygen','Εξοπλισμός οξυγόνου','Αναγνώρισε τα μέσα χορήγησης οξυγόνου.');
+const BAG=exercise(AIRWAY,'bvm','Ασκός και μάσκα','Αναγνώρισε τα μέρη του εξοπλισμού στο παράδειγμα.');
 export const SAEK_LABS=Object.freeze({
+ 'saek-course-02.html#lesson-8':[PRESSURE],
+ 'saek-course-05.html#lesson-9':[PULSE],
+ 'saek-course-07.html#lesson-9':[DISPATCH],
+ 'saek-course-13.html#lesson-11':[PREALERT],
+ 'saek-course-20.html#lesson-6':[EQUIPMENT],
  'saek-course-03.html#lesson-1':[{topic:/ο διασώστης/iu,lab:'Αρμοδιότητες και νομοθεσία',
   href:'profession-law.html#law-workplaces',title:'Πού μπορεί να εργάζεται ο διασώστης',
   note:'Βρες στον οδηγό δύο διαφορετικούς χώρους εργασίας και σύγκρινε τον ρόλο του διασώστη σε καθέναν.'}],
@@ -88,37 +109,37 @@ export const SAEK_LABS=Object.freeze({
  'saek-course-16.html#lesson-7':[PARK],
  'saek-course-17.html#lesson-9':[PARK,algorithm('bls',6,/συμπιέσ/iu,'Ρυθμός συμπιέσεων')],
  'saek-course-01.html#lesson-11':[AIRWAY],
- 'saek-course-05.html#lesson-8':[AIRWAY],
- 'saek-course-11.html#lesson-6':[AIRWAY],
- 'saek-course-12.html#lesson-10':[AIRWAY],
+ 'saek-course-05.html#lesson-8':[ASSESS],
+ 'saek-course-11.html#lesson-6':[OXYGEN],
+ 'saek-course-12.html#lesson-10':[OXYGEN],
  'saek-course-17.html#lesson-2':[AIRWAY,PARK],
- 'saek-course-17.html#lesson-8':[AIRWAY],
- 'saek-course-17.html#lesson-10':[AIRWAY],
+ 'saek-course-17.html#lesson-8':[ASSESS],
+ 'saek-course-17.html#lesson-10':[BAG],
  'saek-course-06.html#lesson-6':[AIRWAY],
  'saek-course-01.html#lesson-3':[SOUNDS],
  'saek-course-02.html#lesson-2':[SOUNDS],
  'saek-course-02.html#lesson-9':[SOUNDS],
  'saek-course-10.html#lesson-3':[SOUNDS],
  'saek-course-16.html#lesson-8':[SOUNDS],
- 'saek-course-03.html#lesson-7':[EQUIPMENT],
- 'saek-course-09.html#lesson-1':[EQUIPMENT],
- 'saek-course-09.html#lesson-8':[EQUIPMENT],
+ 'saek-course-03.html#lesson-7':[STRETCHERS],
+ 'saek-course-09.html#lesson-1':[SHIFT],
+ 'saek-course-09.html#lesson-8':[STRETCHERS],
  'saek-course-11.html#lesson-11':[EQUIPMENT],
- 'saek-course-18.html#lesson-3':[EQUIPMENT],
+ 'saek-course-18.html#lesson-3':[STRETCHERS],
  'saek-course-19.html#lesson-7':[EQUIPMENT],
- 'saek-course-20.html#lesson-8':[EQUIPMENT],
+ 'saek-course-20.html#lesson-8':[STRETCHERS],
  'saek-course-11.html#lesson-3':[HANDOVER],
- 'saek-course-11.html#lesson-8':[HANDOVER],
+ 'saek-course-11.html#lesson-8':[STRUCTURE],
  'saek-course-11.html#lesson-5':[VITALS],
 
  'saek-course-05.html#lesson-3':[VITALS],'saek-course-05.html#lesson-11':[VITALS],
  'saek-course-06.html#lesson-1':[VITALS],'saek-course-17.html#lesson-7':[VITALS],
- 'saek-course-03.html#lesson-9':[HANDOVER],'saek-course-06.html#lesson-10':[HANDOVER],
- 'saek-course-18.html#lesson-12':[HANDOVER],'saek-course-19.html#lesson-3':[HANDOVER],
- 'saek-course-19.html#lesson-2':[VITALS],'saek-course-19.html#lesson-8':[VITALS],
- 'saek-course-19.html#lesson-13':[HANDOVER],'saek-course-20.html#lesson-3':[HANDOVER],
- 'saek-course-20.html#lesson-12':[HANDOVER],
- 'saek-course-19.html#lesson-12':[HANDOVER],'saek-course-20.html#lesson-7':[HANDOVER]
+ 'saek-course-03.html#lesson-9':[HANDOVER],'saek-course-06.html#lesson-10':[STRUCTURE],
+ 'saek-course-18.html#lesson-12':[STRUCTURE],'saek-course-19.html#lesson-3':[TRANSFER],
+ 'saek-course-19.html#lesson-2':[TREND],'saek-course-19.html#lesson-8':[TREND],
+ 'saek-course-19.html#lesson-13':[RECORD],'saek-course-20.html#lesson-3':[HANDOVER],
+ 'saek-course-20.html#lesson-12':[TRANSFER],
+ 'saek-course-19.html#lesson-12':[TRANSFER],'saek-course-20.html#lesson-7':[STRUCTURE]
 });
 function style(doc){
  if(doc.getElementById('lab-lesson-links-style'))return;

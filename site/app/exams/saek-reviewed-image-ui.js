@@ -205,7 +205,7 @@ async function start(){
    bar.id='saek-course-images-shortcut';
    const shortcut=el('a','saek-source-action','Δες εικόνες μαθήματος ('+imageCount+')');
    shortcut.href=firstImageChapter.anchor;
-   shortcut.setAttribute('aria-label','Μετάβαση στις εκπαιδευτικές εικόνες του μαθήματος');
+   shortcut.setAttribute('aria-label',shortcut.textContent);
    shortcut.addEventListener('click',event=>{
     const tocLink=document.querySelector('.chapter-toc a[href="'+firstImageChapter.anchor+'"]');
     const chapterNode=document.getElementById(firstImageChapter.anchor.replace('#',''));

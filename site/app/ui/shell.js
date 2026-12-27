@@ -1,3 +1,4 @@
+import {watchVideo} from './app/exams/saek-video-state.mjs?v=1';
 import {applyLite,watchLite,setMotion} from './app/ui/lite-mode.mjs';
 applyLite();
 import {COMMUNITY_URL} from './services/community/telegram-link.mjs?v=1';
@@ -98,12 +99,15 @@ export function legacy(current){
  relink();setTimeout(relink,1500);new MutationObserver(later).observe(document.querySelector('main')||document.body,{childList:true,subtree:true});
  // Practical exam: the original pages open in the full-screen viewer.
  if(relPath()==='practical_exam.html')document.addEventListener('click',e=>{const b=e.target.closest('.practical-page-button');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const all=[...document.querySelectorAll('.practical-page-button')];photoViewer(all.map(x=>({src:new URL(x.dataset.practicalPage,location.href).href,title:x.dataset.practicalLabel||'',caption:''})),all.indexOf(b))},true);
- // Video gallery (Βίντεο ΣΑΕΚ): the page's own player resolves the file; it is then shown in the full-screen viewer.
- if(relPath()==='saek-videos.html')document.addEventListener('click',e=>{
-  const btn=e.target.closest('.saek-video-thumb');if(!btn)return;const card=btn.closest('.saek-gallery-card');
-  setTimeout(()=>{const old=document.querySelector('dialog.saek-gallery-dialog[open]'),v=old?.querySelector('video');if(!v?.src)return;
-   const src=v.src;v.pause();old.close();const a=card.querySelector('.saek-gallery-card-body a');
-   photoViewer([{video:src,title:card.querySelector('h2')?.textContent.trim()||'',caption:card.querySelector('.saek-gallery-card-body p')?.textContent.trim()||'',link:a?{href:a.href,text:a.textContent.trim()}:null}],0)},0);
+ // Hand the selected entry directly to the viewer. Only one player loads the file.
+ if(relPath()==='saek-videos.html')document.addEventListener('saek:open-video',event=>{
+  const item=event.detail;
+  const part=window.EKAB_COURSE_VIDEO_SERIES?.[item?.id]?.parts?.find(p=>p.chapter===item.chapter);
+  if(!part||part.url!==item.url)return;
+  event.preventDefault();
+  const link={href:'saek-course-'+item.id+'.html'+(item.intro?'':'#lesson-'+part.chapter),
+   text:item.intro?'Άνοιγμα μαθήματος':'Άνοιγμα κεφαλαίου'};
+  photoViewer([{video:part.url,title:item.title,caption:item.course,link}],0);
  });
  // Image gallery (Φωτογραφίες ΣΑΕΚ): the same full-screen viewer, across the cards shown on the page.
  if(relPath()==='saek-images.html')document.addEventListener('click',e=>{
@@ -393,12 +397,30 @@ function lessonReader(){
  const cid=m[1],folds=[...document.querySelectorAll('details.reader-fold[id^="lesson-"]')];if(!folds.length)return;
  const total=folds.length,label=document.querySelector('.saek-compact-toc>summary');
  const pics=document.querySelector('#saek-course-images-shortcut .saek-source-action');if(pics)pics.textContent=pics.textContent.replace(/^.*?\((\d+)\).*$/,'Εικόνες ($1)');
+ const sourcePanel=document.querySelector('.course-sources .compact-sources-body');
+ const credit=document.createElement('p');
+ credit.className='saek-video-credit';credit.hidden=true;
+ const videoLink=document.createElement('a');
+ videoLink.target='_blank';videoLink.rel='noopener noreferrer';
+ credit.append(videoLink);
+ sourcePanel?.append(credit);
  const addVideo=f=>{
+  const n=f.id.slice(7),url=window.EKAB_LESSON_VIDEOS?.[cid+'-'+n];
+  credit.hidden=!url;
+  if(!url)return;
+  videoLink.href=url;
+  videoLink.textContent='Αρχείο βίντεο · Κεφάλαιο '+n;
   if(f.querySelector('.b-lesson-video'))return;
-  const n=f.id.slice(7),url=window.EKAB_LESSON_VIDEOS?.[`${cid}-${n}`];if(!url)return;
   const fig=document.createElement('figure');fig.className='b-lesson-video';
   const v=document.createElement('video');v.controls=true;v.playsInline=true;v.preload='metadata';v.src=url;
   v.setAttribute('aria-label','Βίντεο κεφαλαίου '+n);fig.append(v);
+  watchVideo(v,url,fig);
+  f.addEventListener('toggle',()=>{
+   if(!f.open){
+    v.pause();
+    if(videoLink.href===url)credit.hidden=true;
+   }
+  });
   (f.querySelector('.body')||f).prepend(fig);
  };
  const course=document.querySelector('.saek-lesson-heading .reader-title');const courseName=course?.textContent.trim()||'';
@@ -461,6 +483,7 @@ export function photoViewer(items,start=0){
   <button type="button" class="bv-btn bv-prev" aria-label="Προηγούμενη εικόνα"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
   <button type="button" class="bv-btn bv-next" aria-label="Επόμενη εικόνα"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
   <p class="bv-caption"></p>`;
+ let stopVideo;
  const vid=d.querySelector('video');
  document.body.append(d);
  const img=d.querySelector('img'),stage=d.querySelector('.bv-stage');
@@ -468,7 +491,14 @@ export function photoViewer(items,start=0){
  const go=n=>{
   i=(n+items.length)%items.length;zoom=1;tx=ty=0;apply();
   const it=items[i];vid.pause();img.hidden=!!it.video;vid.hidden=!it.video;
-  if(it.video){vid.src=it.video;img.removeAttribute('src');vid.play().catch(()=>{})}else{vid.removeAttribute('src');img.src=it.src;img.alt=it.alt||it.title}
+  stopVideo?.();stopVideo=null;
+  d.setAttribute('aria-label',it.video?'Προβολή βίντεο':'Προβολή εικόνας');
+  if(it.video){
+   document.querySelectorAll('.b-lesson-video video').forEach(player=>player.pause());
+   vid.setAttribute('aria-label',it.title);
+   stopVideo=watchVideo(vid,it.video,d.querySelector('.bv-caption'));
+   vid.src=it.video;img.removeAttribute('src');vid.play().catch(()=>{});
+  }else{vid.removeAttribute('src');img.src=it.src;img.alt=it.alt||it.title}
   d.querySelector('.bv-title b').textContent=it.title;
   d.querySelector('.bv-title span').textContent=items.length>1?`${i+1} από ${items.length}`:'';
   const cap=d.querySelector('.bv-caption');cap.textContent=it.caption;if(it.link){const a=document.createElement('a');a.href=it.link.href;a.textContent=it.link.text;cap.append(cap.textContent?' · ':'',a)}
@@ -476,13 +506,13 @@ export function photoViewer(items,start=0){
  };
  const close=()=>d.close();
  // Browser Back closes the native dialog directly, bypassing the toolbar.
- d.addEventListener('close',()=>{vid.pause();d.remove();window.removeEventListener('pagehide',close)},{once:true});
+ d.addEventListener('close',()=>{stopVideo?.();vid.pause();vid.removeAttribute('src');d.remove();window.removeEventListener('pagehide',close)},{once:true});
  window.addEventListener('pagehide',close,{once:true});
  d.querySelector('.bv-close').onclick=close;
  d.querySelector('.bv-prev').onclick=()=>go(i-1);
  d.querySelector('.bv-next').onclick=()=>go(i+1);
  d.addEventListener('cancel',e=>{e.preventDefault();close()});
- d.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(i-1);if(e.key==='ArrowRight')go(i+1)});
+ d.addEventListener('keydown',e=>{if(!vid.hidden)return;if(e.key==='ArrowLeft')go(i-1);if(e.key==='ArrowRight')go(i+1)});
  // double-click / double-tap toggles 2.5× around the tapped point; drag pans; swipe changes image when not zoomed
  stage.addEventListener('dblclick',e=>{if(!vid.hidden)return;
   if(zoom>1){zoom=1;tx=ty=0}else{const r=img.getBoundingClientRect();zoom=2.5;tx=(r.left+r.width/2-e.clientX)*1.5;ty=(r.top+r.height/2-e.clientY)*1.5}

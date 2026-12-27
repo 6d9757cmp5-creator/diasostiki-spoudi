@@ -45,9 +45,10 @@ permalink: /tools.html
 import {shell} from './shell.js?v=20261227-5';
 shell();
 import('./app/ui/tool-stars.mjs?v=3').then(m=>m.starTools()).catch(()=>{});
-// Ασύρματος opens the same player as the floating radio button, even if it is still loading.
+// Open the channel list only. A search result never starts transmission.
 const openRadio=()=>{if(window.EKAB_RADIO_OPEN){window.EKAB_RADIO_OPEN();return}window.addEventListener('ekab-radio-ready',openRadio,{once:true})};
 document.querySelector('[data-radio]').addEventListener('click',e=>{e.preventDefault();openRadio()});
+if(location.hash==='#radio')openRadio();
 </script>
 <script src="./app/radio/radio-config.js?v=20261122-1" defer></script>
 <script src="./radio-widget-loader.js?v=20261223-13" defer></script>

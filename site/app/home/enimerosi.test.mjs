@@ -366,3 +366,25 @@ test('complete two truncated chart descriptions and respect later replacements',
     assert.equal(diagramDescription({ id, image: other }), other.alt);
   }
 });
+
+test('news source details start closed and keep each publisher and official destination together', async()=>{
+  const {newsSource} = await import('./enimerosi-display.mjs');
+  const doc = {createElement: tag => ({
+    tag, children: [], append(...nodes){this.children.push(...nodes)},
+    setAttribute(key,value){this[key]=value}
+  })};
+  for (const item of feed.posts) {
+    const details = newsSource(item,doc);
+    assert.equal(details.tag,'details');
+    assert.ok(!details.open);
+    const [summary,body] = details.children;
+    assert.equal(summary.tag,'summary');
+    assert.ok(summary['aria-label'].includes(item.title));
+    const [line,link] = body.children;
+    assert.ok(line.textContent.includes(item.source.name));
+    if(item.source.date)assert.ok(line.textContent.includes(item.source.date));
+    assert.equal(link.href,item.source.url);
+    assert.equal(link.rel,'noopener noreferrer');
+    assert.equal(link.textContent,'Επίσημη σελίδα');
+  }
+});

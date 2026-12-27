@@ -16,6 +16,18 @@ try{
    await page.locator('#vs-hr').waitFor();
    const noHorizontalOverflow=await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1);
    assert.equal(noHorizontalOverflow,true,'no horizontal overflow on vital-signs page');
+   const layout=await page.evaluate(()=>{
+    const rect=selector=>document.querySelector(selector).getBoundingClientRect();
+    const settings=rect('.vs-aside'),exercise=rect('#vs-workspace');
+    return innerWidth<1000 ? settings.bottom<=exercise.top : settings.left>=exercise.right;
+   });
+   assert(layout,'the topic row sits above practice on phones and beside it on desktop');
+   const readable=await page.locator('.vs-readout strong').evaluateAll(nodes=>nodes.every(node=>{
+    const range=document.createRange();
+    range.selectNodeContents(node);
+    return range.getClientRects().length===1 && node.scrollWidth<=node.clientWidth+1;
+   }));
+   assert(readable,'each monitor value fits on one line');
    assert.equal((await page.locator('#vs-hr').textContent()).trim(),'78','default pulse');
    assert.equal(await page.locator('#vs-observation-panel').isVisible(),true);
    assert.equal(await page.locator('#vs-quiz-panel').isVisible(),false);
@@ -46,7 +58,7 @@ try{
    await oxygen.focus();
    await oxygen.press('Enter');
    assert(await oxygen.evaluate(b=>b===document.activeElement&&b.getAttribute('aria-current')==='true'),'keyboard focus stays on selected vital');
-   assert.equal(await page.locator('.vs-layout > .vs-session').count(),width<=720?1:0,'reset follows practice on small screens');
+   assert.equal(await page.locator('.vs-layout > .vs-session').count(),width<1000?1:0,'reset follows practice on small screens');
    assert.equal(await sources.evaluate(e=>e.open),false,'sources close on switching vital');
    assert.equal(await sources.locator('#vs-source-list a').getAttribute('href'),'saek-course-02.html#lesson-2');
    assert.equal(new URL(page.url()).searchParams.get('topic'),'spo2');

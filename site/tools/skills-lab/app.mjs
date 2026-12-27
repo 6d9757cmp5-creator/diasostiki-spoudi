@@ -296,12 +296,34 @@ const RENDER={
   // Αρίθμηση κατά θέση (πάνω→κάτω, αριστερά→δεξιά), ώστε η σειρά των ερωτήσεων να μη φανερώνει την απάντηση.
   const points=[...CHEST_POINTS[e.map]].sort((a,b)=>a.y-b.y||a.x-b.x);const answers=e.items.map(()=>null);let current=0;
   const map=$('div','sl-chest');map.append(chestSvg(e.map));
-  const btns=points.map((p,i)=>{const b=$('button','sl-point',String(i+1));b.type='button';b.dataset.point=p.id;b.style.left=p.x/300*100+'%';b.style.top=p.y/300*100+'%';b.setAttribute('aria-label',`Σημείο ${i+1}`);map.append(b);return b;});
+  const keys=$('div','sl-point-keys');
+  const markers=[];
+  const btns=points.map((p,i)=>{
+   const number=String(i+1);
+   const b=$('button','sl-point',number);
+   b.type='button';
+   b.dataset.point=p.id;
+   b.id='sl-point-'+e.id+'-'+number;
+   b.setAttribute('aria-label','Σημείο '+number);
+   const marker=$('label','sl-marker',number);
+   marker.htmlFor=b.id;
+   marker.style.left=p.x/300*100+'%';
+   marker.style.top=p.y/300*100+'%';
+   markers.push(marker);
+   map.append(marker);
+   keys.append(b);
+   return b;
+  });
   const ol=$('ol','sl-locate');
   const draw=()=>{
    ol.replaceChildren();
    e.items.forEach((it,i)=>{const li=$('li');const b=$('button','sl-locate-item',`${it.text}: ${answers[i]?'σημείο '+(points.findIndex(p=>p.id===answers[i])+1):'—'}`);b.type='button';b.setAttribute('aria-pressed',String(i===current));b.addEventListener('click',()=>{current=i;draw();});li.append(b);ol.append(li);});
-   btns.forEach(b=>b.classList.toggle('sl-point-used',answers.includes(b.dataset.point)));
+   btns.forEach((b,index)=>{
+    const used=answers.includes(b.dataset.point);
+    b.classList.toggle('sl-point-used',used);
+    markers[index].classList.toggle('sl-point-used',used);
+    b.setAttribute('aria-label','Σημείο '+b.textContent+(used?', χρησιμοποιήθηκε':''));
+   });
   };
   btns.forEach(b=>b.addEventListener('click',()=>{answers[current]=b.dataset.point;current=Math.min(e.items.length-1,current+1);draw();}));
   custom.set(box,{read:()=>({answers,current}),restore(saved){
@@ -313,7 +335,7 @@ const RENDER={
   }});
   draw();
   const out=resultBox();
-  box.append($('p','vs-hint','Διάλεξε μια γραμμή της λίστας (η ενεργή είναι τονισμένη) και πάτησε το σημείο στο σχήμα.'),map,ol,checkButton('Έλεγχος',()=>{
+  box.append($('p','vs-hint','Διάλεξε μια γραμμή της λίστας (η ενεργή είναι τονισμένη) και πάτησε τον αριθμό πάνω ή κάτω από το σχήμα.'),map,keys,ol,checkButton('Έλεγχος',()=>{
    const r=check(out,e,answers);if(!r)return;showResult(out,e,r,(row,i)=>e.items[i].text);
   }),out);
  }

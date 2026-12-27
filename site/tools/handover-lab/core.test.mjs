@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
+import {values,fill} from '../lab-draft.mjs';
 import {readPageRoutes} from '../ci/page-layout.mjs';
 import {assetInputUrl} from '../ci/asset-layout.mjs';
 import {TOPICS,SOURCES,ATMIST,CLOSED_LOOP,TRANSFER_STEPS,TRANSFER_FLAW,gradeCapture,gradeReadback,gradeOrder,gradePrealert,gradeStructure,gradeRecord,gradeTransferFlaw,modelHandover,norm,loadCases} from './core.mjs';
@@ -101,4 +102,17 @@ test('model handover lists every ATMIST part and never the left-out statements',
  assert.match(text,/67 ετών/);
  assert.doesNotMatch(text,/Σίγουρα έσπασε/i);
  assert.equal(norm('Άγνωστο  ΣΟΣ'),'αγνωστο σοσ');
+});
+
+test('handover drafts keep scale codes without admitting free text or arbitrary stored strings',()=>{
+ const field=value=>({value,dataset:{draft:'avpu'}});
+ const entries=[field('A'),field(' v '),field('P'),field('u'),field('AVPU'),field('42'),field(''),{value:'A'},{value:'10:04'}];
+ const root={querySelectorAll:()=>entries};
+ const saved=values(root);
+ assert.deepEqual(saved,['A','v','P','u',null,null,'',null,'10:04']);
+ for(const input of entries)input.value='';
+ fill(root,saved);
+ assert.deepEqual(entries.map(n=>n.value),['A','v','P','u','','','','','10:04']);
+ fill(root,['invalid','a sentence',{},'123',null,null,'','V','words']);
+ assert.deepEqual(entries.map(n=>n.value),['A','v','P','u','','','','','10:04']);
 });

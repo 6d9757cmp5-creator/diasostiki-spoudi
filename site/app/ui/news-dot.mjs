@@ -38,8 +38,16 @@ export async function watchNewsDot(base = '') {
       if (unread && !dot) {
         dot = document.createElement('i'); dot.className = 'b-news-dot';
         const t = document.createElement('span'); t.className = 'sr-only'; t.textContent = ' (νέα)';
+        if (a.classList.contains('b-bell')) {
+          t.id = 'b-bell-news-status';
+          t.textContent = 'Υπάρχουν αδιάβαστα νέα στην Ενημέρωση.';
+          a.setAttribute('aria-describedby', t.id);
+        }
         dot.append(t); a.append(dot);
-      } else if (!unread && dot) dot.remove();
+      } else if (!unread && dot) {
+        if (a.getAttribute('aria-describedby') === 'b-bell-news-status') a.removeAttribute('aria-describedby');
+        dot.remove();
+      }
     }
   };
 

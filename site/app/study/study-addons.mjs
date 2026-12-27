@@ -20,5 +20,5 @@ if (saekCourse || page === 'theory.html') void import('./atla/practice/ecg-links
 if (saekCourse) void import('./atla/practice/lab-links.mjs?v=11').catch(() => {});
 if (saekCourse) void import('./app/study/lesson-sync.js?v=36').catch(() => {});
 if (saekCourse) void import('./app/study/lesson-report.js?v=8').catch(() => {});
-if (saekCourse) void import('./app/study/lesson-news.mjs?v=4').catch(() => {});
+if (saekCourse) void import('./app/study/lesson-news.mjs?v=5').catch(() => {});
 if (saekCourse) void import('./app/study/keep-progress.mjs').catch(() => {});

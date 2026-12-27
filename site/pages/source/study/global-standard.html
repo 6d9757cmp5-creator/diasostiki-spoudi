@@ -15,7 +15,7 @@ permalink: /global-standard.html
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="styles/shell.css?v=79">
 <link rel="stylesheet" href="styles/lesson-sync.css?v=32">
-<link rel="stylesheet" href="styles/global-standard.css?v=13">
+<link rel="stylesheet" href="styles/global-standard.css?v=14">
 <link rel="stylesheet" href="styles/study-actions.css?v=1">
 <link rel="stylesheet" href="styles/sources-ui.css?v=27.1.635">
 </head>
@@ -24,7 +24,7 @@ permalink: /global-standard.html
  <div class="b-wrap">
   <h1 id="gsTitle">Διεθνές πρότυπο</h1>
   <p class="gs-info">Διεθνές εκπαιδευτικό πρόγραμμα paramedic — μαθήματα, κλινικά πρωτόκολλα και ερωτήσεις οργανωμένα σύμφωνα με διεθνή πρότυπα (NREMT, JRCALC, ERC, AMLS/PHTLS).</p>
-  <p class="gs-info">Εύρος αρμοδιοτήτων: αντικατοπτρίζει τον διεθνή ρόλο του paramedic. Πολλές πράξεις (RSI, χειρουργική κρικοθυρεοτομή, θωρακοστομία, εγχύσεις αγγειοσυσπαστικών, προϊόντα αίματος) ξεπερνούν τις αρμοδιότητες του Έλληνα διασώστη ΕΚΑΒ. Είναι για γνώση, όχι για εφαρμογή εκτός ορίων.</p>
+  <p class="gs-scope">Εύρος αρμοδιοτήτων: αντικατοπτρίζει τον διεθνή ρόλο του paramedic. Πολλές πράξεις (RSI, χειρουργική κρικοθυρεοτομή, θωρακοστομία, εγχύσεις αγγειοσυσπαστικών, προϊόντα αίματος) ξεπερνούν τις αρμοδιότητες του Έλληνα διασώστη ΕΚΑΒ. Είναι για γνώση, όχι για εφαρμογή εκτός ορίων.</p>
   <div class="b-seg" role="tablist" aria-label="Ενότητες">
    <button type="button" role="tab" id="tab-learn" aria-controls="learn" aria-selected="true">Μαθήματα</button>
    <button type="button" role="tab" id="tab-exam" aria-controls="exam" aria-selected="false">Ερωτήσεις</button>
@@ -42,6 +42,7 @@ permalink: /global-standard.html
 <script type="module">
 import {attempt,captureAnswer,restoreAnswer,protectAttemptView} from './app/study/standard-attempt.mjs';
 import {studyPoint, studyPassages} from './app/study/standard-actions.mjs?v=2';
+import {studyPlan} from './app/study/standard-workload.mjs?v=1';
 import {watchStudyReading} from './app/study/study-reading.mjs?v=1';
 import {shell} from './shell.js?v=20261227-7';
 shell();
@@ -345,7 +346,9 @@ function renderLearnList(){
  if(st)path.append(stepLink(st));else{const f=document.createElement('p');f.className='gs-path-n';f.textContent='Ολοκλήρωσες όλη τη διαδρομή.';path.append(f);}
  const how=document.createElement('p');how.className='gs-path-how';
  how.textContent='Σειρά: διάβασε το μάθημα → λύσε το κουίζ του (70%) → στο τέλος του επιπέδου κάνε το τεστ (70%) → ανοίγει το επόμενο επίπεδο.';
- path.append(how);root.append(path);
+ path.append(how);
+ if(st?.kind==='lesson')path.append(studyPlan(st.l));
+ root.append(path);
  const examCard=(ex,label,passed)=>{
   const a=document.createElement('a');a.href='#';a.className='gs-exam-card'+(passed?' gs-done':'');
   a.innerHTML=`<b>${esc(label)}</b><span>${ex.questions.length} ερωτήσεις${passed?' · Πέρασες':''}</span>`;
@@ -467,7 +470,7 @@ function renderReader(id){
  back.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span>Μαθήματα</span>';
  back.addEventListener('click',e=>{e.preventDefault();location.hash=''});
  const art=document.createElement('article');art.className='gs-reader';
- const chips=[l.minutes?`<span class="gs-min">${l.minutes} λεπτά</span>`:'',...(l.key||[]).map(k=>`<span>${esc(k)}</span>`)].filter(Boolean).join('');
+ const chips=(l.key||[]).map(k=>`<span>${esc(k)}</span>`).join('');
  const li=lv.lessons.indexOf(l);
  let html=`<p class="gs-eyebrow">${esc(lv.code)} · Μάθημα ${li+1} από ${lv.lessons.length}</p><h2>${esc(l.title)}</h2>`+(l.subtitle?`<p class="gs-sub">${esc(l.subtitle)}</p>`:'');
  if(chips)html+=`<div class="gs-chips">${chips}</div>`;

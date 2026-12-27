@@ -31,6 +31,7 @@ function sameSession(){
  // Another tab can clear or replace the account before its storage event arrives.
  pending.clear();
  reviewing=false;
+ lessonTimes.clear();
  exercise=null;
  previousResults.clear();
  pharmaTask=null;
@@ -41,6 +42,22 @@ function sameSession(){
  owner=nextOwner;
  device=/^[a-f0-9]{32}$/.test(nextDevice||'')?nextDevice:null;
  return false;
+}
+// Keep a page-local planning balance. No lesson or plan goes into the synced counters.
+const lessonTimes=new Map();
+function trackLesson(scope,seconds){
+ if(scope[0]!=='gs')return;
+ const root=document.getElementById('learn');
+ const id=root?.dataset.lesson;
+ if(!id||root.hidden)return;
+ const time=lessonTimes.get(id)||{study:0,exam:0};
+ time[scope[1]]+=seconds;
+ lessonTimes.set(id,time);
+}
+function lessonTime(id){
+ if(!sameSession())return null;
+ const time=lessonTimes.get(id);
+ return time?{...time}:null;
 }
 const page=location.pathname.split('/').pop()||'index.html';
 function seminarScope(){
@@ -290,6 +307,7 @@ function tick(){
  if(document.visibilityState!=='visible'||!document.hasFocus()||Date.now()-activity>IDLE_MS)return;
  const scope=locationScope();if(!scope||!allowed.test(scope[0]))return;
  const seconds=Math.round(elapsed/1000);if(seconds<=0||seconds>6)return;
+ trackLesson(scope,seconds);
  const key=PREFIX+device+'.'+scope[0]+'.'+scope[1];
  pending.set(key,(pending.get(key)||0)+seconds);
  // Older sync clients reject unknown activity types. Sync the inclusive
@@ -300,6 +318,6 @@ function tick(){
  }
  if(Date.now()-lastPersist>=30000)flush();
 }
-window.EkabActivityTimer={scope:locationScope};
+window.EkabActivityTimer={scope:locationScope,lessonTime};
 setInterval(tick,PERIOD);
 })();

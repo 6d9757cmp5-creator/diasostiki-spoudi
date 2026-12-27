@@ -412,3 +412,16 @@ test('R4-45: switching layouts reopens the same dialog and preserves the focused
   assert.deepEqual(log, [false, 'modal', 'back', 'close', true, 'side', 'source', 'close', false, 'modal', 'source']);
   assert.equal(dialog.scrollTop, 57);
 });
+
+test('R4-44: both SOS fields use the same expiry without promoting other editorial pins', async () => {
+  const { isActiveSos, priorityPosts } = await import('./enimerosi-core.mjs');
+  const flag = post({ id: 'flag', importance: 'sos', publishedAt: '2026-12-13' });
+  const closed = post({ ...flag, id: 'closed', expiresAt: '2026-12-13T23:59:00+02:00' });
+  const pin = post({ id: 'pin', pinReason: 'new-guideline', publishedAt: '2026-12-01' });
+  const recent = post({ id: 'new', publishedAt: '2026-12-14T09:00:00+02:00' });
+  assert.equal(isActiveSos(flag, NOW), true);
+  assert.equal(isActiveSos(closed, NOW), false);
+  assert.equal(isActiveSos(flag, new Date('2026-12-18T12:00:00Z')), false);
+  assert.deepEqual(priorityPosts([pin, recent, closed, flag], NOW).map(p => p.id), ['flag', 'new', 'closed', 'pin']);
+  assert.equal(flag.pinReason, undefined);
+});

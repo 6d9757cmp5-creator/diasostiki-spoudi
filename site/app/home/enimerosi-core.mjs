@@ -210,11 +210,16 @@ export function deadlineLabel(post, now = new Date()) {
 }
 
 // Public feed only. Editorial pins and notification routing remain independent.
+export function isActiveSos(post, now = new Date()) {
+  if (post.importance !== 'sos' && post.pinReason !== 'sos') return false;
+  return isPinned({ ...post, pinReason: 'sos' }, now);
+}
+
 export function priorityPosts(posts, now = new Date()) {
   const newest = rankPosts(posts, {}, now, { prioritizePins: false });
   const urgent = [], deadlines = [], rest = [];
   for (const post of newest) {
-    if (post.pinReason === 'sos' && isPinned(post, now)) urgent.push(post);
+    if (isActiveSos(post, now)) urgent.push(post);
     else if (deadlineLabel(post, now) && (!post.expiresAt || parseDate(post.expiresAt) >= now)) deadlines.push(post);
     else rest.push(post);
   }

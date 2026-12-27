@@ -1,4 +1,4 @@
-import {ROLES,SC,GEN,cardOf,fits} from './deck-cards.js'
+import {ROLES,SC,GEN,seats,roster,playerCard} from './deck-greece.js'
 import qr from './deck-qr.js'
 import page from './deck-page.js'
 const token=()=>crypto.randomUUID().replaceAll('-','')
@@ -32,16 +32,16 @@ function run(instance,d,origin){
  if(r&&Date.now()>=r.expires)r=instance.deckRoom=null
  const host=['config','create'].includes(d.op)||!!(r&&d.admin===r.admin)
 const time=()=>Math.floor((r.ms+(r.start?Date.now()-r.start:0))/1000)
-const allowed=(s,id)=>ROLES.some(x=>x.id===id)&&(!['doctor','relative'].includes(id)||fits(s,id))
+const allowed=(s,id)=>roster(s).some(x=>x.id===id)
 const check=(ok,msg='Μη έγκυρη επιλογή')=>{if(!ok)throw Error(msg)}
 function api(){
  const {op,id,key,role}=d
- if(host&&op==='config')return {cases:SC.map(s=>({title:s.title,roles:ROLES.filter(x=>allowed(s,x.id)).map(x=>x.id)})),roles:ROLES,gen:GEN,id:r?.id}
+ if(host&&op==='config')return {cases:SC.map(s=>({title:s.title,source:s.source,mass:!!s.mass,roles:roster(s).map(x=>x.id)})),roles:[...ROLES,...seats],gen:GEN,id:r?.id}
  if(host&&op==='create'){
   const s=SC[d.index]
-  check(!r&&Number.isInteger(d.index)&&s&&[0,1,2].includes(d.diff)&&Array.isArray(d.roles)&&d.roles.length>0&&new Set(d.roles).size===d.roles.length&&d.roles.every(x=>allowed(s,x)))
+  check(!r&&Number.isInteger(d.index)&&s&&(!s.mass||d.roles?.length>=6)&&[0,1,2].includes(d.diff)&&Array.isArray(d.roles)&&d.roles.length>0&&new Set(d.roles).size===d.roles.length&&d.roles.every(x=>allowed(s,x)))
   const id=d.id,url=origin+'/deck#'+id,q=qr(0,'M');q.addData(url);q.make()
-  r={id,admin:token(),expires:Date.now()+14400000,s,diff:d.diff,url,qr:q.createDataURL(6,24),roles:ROLES.filter(x=>d.roles.includes(x.id)),players:new Map(),log:[],stage:0,ms:0,start:0,rev:0}
+  r={id,admin:token(),expires:Date.now()+14400000,s,diff:d.diff,url,qr:q.createDataURL(6,24),roles:roster(s).filter(x=>d.roles.includes(x.id)),players:new Map(),log:[],stage:0,ms:0,start:0,rev:0}
   return {id,admin:r.admin}
  }
  check(r&&r.id===id,'Το δωμάτιο έκλεισε ή ο σύνδεσμος δεν ισχύει.')
@@ -60,8 +60,8 @@ function api(){
   }
  }
  const slots=r.roles.map(({id,name})=>{const p=r.players.get(id);return {id,name,taken:!!p,...(host&&p?{user:p.name,online:Date.now()-p.last<14000}: {})}})
- const common={slots,sec:time(),running:!!r.start,rev:r.rev}
- if(host)return {...common,url:r.url,qr:r.qr,arrest:r.s.id==="arrest",title:r.s.title,scene:r.s.arrival,stage:r.stage,stages:r.s.stages,log:r.log,goals:r.s.goals}
+ const common={sec:time(),running:!!r.start,rev:r.rev}
+ if(host)return {...common,slots,url:r.url,qr:d.known?undefined:r.qr,arrest:r.s.id==="arrest",title:r.s.title,scene:r.s.arrival,stage:r.stage,stages:r.s.stages,log:r.log,goals:r.s.goals}
  if(op==='join'){
   const name=String(d.name||'').trim()
   check(name&&name.length<=32&&slots.some(x=>x.id===role),'Δώσε όνομα και ρόλο')
@@ -73,7 +73,8 @@ function api(){
  if(!p||key!==p.key)return {slots,rev:r.rev}
  if(op==='leave'){r.players.delete(role);r.rev++;return {}}
  p.last=Date.now()
- return {...common,name:p.name,role:r.roles.find(x=>x.id===role).name,scene:r.s.arrival,event:r.s.stages[r.stage].event,card:cardOf(r.s,role,r.stage,r),messages:p.messages}
+ if(d.rev===r.rev)return {...common,unchanged:true}
+ return {...common,name:p.name,role:r.roles.find(x=>x.id===role).name,scene:r.s.arrival,event:r.s.stages[r.stage].event,card:playerCard(r.s,role,r.stage,r),messages:p.messages}
 }
 
  const result=api()

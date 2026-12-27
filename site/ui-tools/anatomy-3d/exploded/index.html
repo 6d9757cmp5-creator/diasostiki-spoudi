@@ -37,9 +37,9 @@ svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;str
 #infoBtn{background:transparent;margin-right:auto;font-size:1.15rem;padding:0}
 .dock{position:fixed;z-index:3;left:0;right:0;bottom:0;padding:6px 8px calc(8px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
 .dock>*{pointer-events:auto;width:min(720px,100%)}
-.main{display:flex;gap:6px;max-width:440px}
+.main{display:flex;flex-wrap:wrap;gap:6px;max-width:440px}
 .main button{flex:none;min-width:48px}
-.main #explodeBtn{flex:1;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px}
+.main #explodeBtn{flex:1 1 110px;min-width:110px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px}
 #dots{font-size:.6rem;letter-spacing:3px}
 #dots:empty{display:none}
 .pair button{flex:1}
@@ -53,6 +53,7 @@ h2{margin:0 0 2px;font-size:1.1rem}
 /* η πρόταση ακούγεται, δεν εμφανίζεται· μένει για αναγνώστες οθόνης */
 #say{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #pager{display:flex;align-items:center;gap:6px;max-width:440px}
+#stageClose{flex:none;width:48px;padding:0;font-size:1.5rem;line-height:1}
 #pager button,.step button{flex:none;width:48px;padding:0;font-size:1.5rem;line-height:1}
 #pager span{flex:1;min-width:0;min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:.84rem;line-height:1.2;padding:2px 8px}
 #panel{touch-action:pan-y}
@@ -175,7 +176,8 @@ body.clean .dock>#resetBtn{right:8px;bottom:100%}
 /* η πρόταση λήψης είναι μία γραμμή, για να μένει χώρος στο σώμα */
 #panel:has(#offerGo){display:flex;flex-direction:row-reverse;align-items:center;justify-content:center;gap:8px;padding:6px}
 #panel:has(#offerGo)>h2{display:none}
-#panel:has(#offerGo)>.acts{margin:0;flex:1;justify-content:center}
+#panel:has(#offerGo)>.acts{margin:0;flex:1;min-width:0;justify-content:center}
+#offerGo{white-space:normal;min-width:0;padding:0 8px;line-height:1.2}
 #panel:has(#offerGo)>.x{float:none;margin:0;position:static}
 .embed .ex-head{padding:4px 8px 4px 14px;border:0;background:transparent;box-shadow:none}
 .embed .ex-head h1{flex:1 1 auto}
@@ -261,11 +263,12 @@ body.clean .dock>#resetBtn{right:8px;bottom:100%}
       </div>
     </div>
     <div id="sexbar" role="group" aria-label="Σώμα" hidden><button type="button" data-sex="male">Ανδρικό</button><button type="button" data-sex="female">Γυναικείο</button></div>
-    <div id="pager" hidden><button type="button" id="prevBtn" aria-label="Προηγούμενη σελίδα">‹</button><span id="pageText" aria-live="polite"></span><button type="button" id="nextBtn" aria-label="Επόμενη σελίδα">›</button></div>
+    <div id="pager" hidden><button type="button" id="prevBtn" aria-label="Προηγούμενη σελίδα">‹</button><span id="pageText" aria-live="polite"></span><button type="button" id="nextBtn" aria-label="Επόμενη σελίδα">›</button><button type="button" id="pagesClose" aria-label="Έξοδος από τις σελίδες" title="Έξοδος">✕</button></div>
     <div id="cleanBar" hidden><span id="cleanName" role="status"></span><button type="button" id="cleanOpen" class="primary" hidden>Σε κομμάτια</button></div>
     <div class="main">
       <button type="button" id="backBtn" hidden>‹ Πίσω</button>
       <button type="button" id="explodeBtn" class="primary"><span id="explodeText">Άνοιγμα: θώρακας</span><span id="dots" aria-hidden="true"></span></button>
+      <button type="button" id="stageClose" aria-label="Έξοδος από τα στάδια" title="Έξοδος" hidden>✕</button>
       <button type="button" id="viewBtn" aria-label="Προβολή και ονόματα" aria-expanded="false"><svg class="ic"><use href="#i-eye"/></svg></button>
     </div>
     <div class="main pair">
@@ -1719,9 +1722,12 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
  $('lbBtn').onclick=e=>{showLabels=!showLabels;e.currentTarget.setAttribute('aria-pressed',String(showLabels))};
  $('tourBtn').onclick=()=>{if(tour){endModes();select(null)}else{endModes();select(null);tourMenu()}};
  $('quizBtn').onclick=()=>{if(quiz){endModes();select(null)}else quizMenu()};
- const run=p=>{if(selected&&!quiz){select(null)}setPhase(p);userZoom=false;setSpin(false);paint();if(p)front();fit();if(calm){amount=target;place()}};
+ const run=p=>{if(selected&&!quiz){select(null)}setPhase(p);userZoom=false;setSpin(false);paint();if(p)front();fit();if(calm){amount=target;place()}
+  /* μεγάλες προβολές: κατευθείαν στην πρώτη σελίδα με ονόματα, το «Όλα μαζί» μένει με το βελάκι πίσω */
+  if(view.pages?.length>3&&!quiz&&!tour){if(p)setPage(1);else if(view.page)setPage(0)}};
  $('explodeBtn').onclick=()=>run(view.kind==='organs'&&!lesson?(phase+1)%6:phase?0:5);
  $('backBtn').onclick=()=>goBack();
+ $('pagesClose').onclick=$('stageClose').onclick=()=>run(0);
  const headBack=document.querySelector('.ex-head a');
  if(lessonHref){headBack.href=lessonHref;headBack.setAttribute('aria-label','Επιστροφή στο μάθημα, κεφάλαιο '+deep.chapter);headBack.textContent='‹ Μάθημα';headBack.classList.add('to-lesson')}
  headBack.onclick=e=>{if(!lessonHref&&goBack())e.preventDefault()};
@@ -1854,6 +1860,7 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
    const inside=deeper(),back=$('backBtn'),show_=!quiz&&!tour&&(!!selected||view.id!=='organs'||phase>0),paging=!!view.pages&&target>.5&&!quiz&&!tour&&!selected,pager=$('pager');
    if(pager.hidden===paging){pager.hidden=!paging;userZoom=false;fit()}
    if(back.hidden===show_)back.hidden=!show_;
+   $('stageClose').toggleAttribute('hidden',!(staged()&&!selected&&!quiz&&!tour));
    /* οι μικρές καρτέλες φαίνονται μόνο στην πρώτη εικόνα, για να μένει χώρος στα μέρη */
    document.documentElement.classList.toggle('atroot',!show_&&!quiz&&!tour);
    const chosen=selected&&!quiz?selected.name:'';if(chosen!==told){told=chosen;toHost({name:chosen})}

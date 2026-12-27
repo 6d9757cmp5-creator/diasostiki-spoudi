@@ -30,6 +30,10 @@ permalink: /global-standard.html
 
   <section id="learn" role="tabpanel" aria-labelledby="tab-learn"></section>
   <section id="exam" role="tabpanel" aria-labelledby="tab-exam" hidden></section>
+  <details id="gs-references" class="compact-sources">
+   <summary>Πηγές και τεκμηρίωση</summary>
+   <div id="gs-references-body" class="compact-sources-body"></div>
+  </details>
  </div>
 </main>
 <script src="app/ui/sources-ui.js?v=27.1.75" defer></script>
@@ -92,6 +96,7 @@ function stepLink(st){
 }
 
 function showTab(id,push){
+ resetReferences();
  for(const t of TABS){const on=t===id;$('tab-'+t).setAttribute('aria-selected',String(on));$('tab-'+t).tabIndex=on?0:-1;$(t).hidden=!on}
  if(push){const u=new URL(location.href);u.searchParams.set('view',id);if(id==='exam'&&$('exam').dataset.set)u.searchParams.set('set',$('exam').dataset.set);else u.searchParams.delete('set');if(id!=='learn')u.hash='';history.replaceState(null,'',u)}
 }
@@ -242,6 +247,7 @@ function runQuiz(root,questions,opts){
   return Array.isArray(events)?events.at(-1)?.[0]||0:0;
  };
  function step(restarted=false){
+  resetReferences();
   root.innerHTML='';const q=questions[st.i];
   if(q.ctx&&(q.ctx.chief||q.ctx.ageSex||q.ctx.vitals))root.append(ctxEl(q));
   const card=document.createElement('div');card.className='gs-card';
@@ -300,6 +306,7 @@ function runQuiz(root,questions,opts){
   if(opts.scrollTop!==false)window.scrollTo(0,0);
  }
  function finish(){
+  resetReferences();
   root.innerHTML='';const pass=st.results.filter(Boolean).length,total=questions.length,pct=pass*100/total,ok=pass*100>=70*total;
   const shown=pct.toLocaleString('el-GR',{maximumFractionDigits:2});
   const c=document.createElement('div');c.className='gs-card';
@@ -315,6 +322,8 @@ function runQuiz(root,questions,opts){
 
 /* ---- Μαθήματα: level list + lesson reader (hash #L1-01) ---- */
 function renderLearnList(){
+ delete $('learn').dataset.lesson;
+ if(!$('learn').hidden)resetReferences();
  const root=$('learn');root.innerHTML='';
  const unlocked=gsUnlocked(),s=gsStore();
  /* Η πορεία σου: one bar and one button to the next step, so the student always knows where to go. */
@@ -440,6 +449,7 @@ function wireSkillPortfolio(root,l){
 function renderReader(id){
  const hit=findLesson(id);if(!hit){location.hash='';return}
  const {l,lv}=hit,root=$('learn');
+ resetReferences();root.dataset.lesson=id;
  const unlocked=gsUnlocked();
  if(DATA.levels.indexOf(lv)>unlocked){location.hash='';renderLearnList();return}
  root.innerHTML='';
@@ -523,6 +533,7 @@ function routeLearn(){
 /* ---- Ερωτήσεις: pick a set, then one question at a time via runQuiz ---- */
 function unlockLevel(n){try{const k='ekab.gs.unlocked',cur= +(localStorage.getItem(k)||0);if(n>cur)localStorage.setItem(k,String(n));}catch(e){}}
 function renderExamPicker(){
+ if(!$('exam').hidden)resetReferences();
  delete $('exam').dataset.set;
  const root=$('exam');root.innerHTML='';
  const p=document.createElement('p');p.className='gs-h3';p.textContent='Διάλεξε σετ ερωτήσεων';root.append(p);
@@ -547,6 +558,7 @@ function examAddress(key){
  u.hash='';history.replaceState(history.state,'',u);
 }
 function startExam(ex){
+ resetReferences();
  examAddress(ex.key);$('exam').dataset.set=ex.key;
  const root=$('exam');root.innerHTML='';
  const back=document.createElement('a');back.className='b-back-in';back.href='#';
@@ -565,19 +577,102 @@ function startExam(ex){
   const st=nextStep();if(st){const box=document.createElement('div');box.className='gs-next';const a=stepLink(st);if(st.kind==='lesson')a.addEventListener('click',()=>showTab('learn',true));box.append(a);qroot.append(box);}}});
 }
 
+// The single footer follows the visible lesson or exam. Review excerpts stay out of the reader.
+let references=null;
+const fold=$('gs-references'),body=$('gs-references-body');
+function resetReferences(){
+ fold.open=false;
+ body.replaceChildren();
+}
+function referenceList(title,entries){
+ if(!entries.length)return;
+ const heading=document.createElement('h3'),list=document.createElement('ul');
+ heading.textContent=title;
+ for(const {label,url,where} of entries){
+  const row=document.createElement('li');
+  if(where)row.append(where+' · ');
+  if(url?.startsWith('https://')){
+   const link=document.createElement('a');
+   link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=label;
+   row.append(link);
+  }else row.append(label);
+  list.append(row);
+ }
+ body.append(heading,list);
+}
+function positions(units){
+ const names={T:'Θεωρία',S:'Βήματα',P:'Φαρμακολογία',R:'Κρίσιμα σημεία',Q:'Ερωτήσεις'};
+ const groups=new Map();
+ for(const key of units){
+  const name=names[key[0]];
+  if(!groups.has(name))groups.set(name,[]);
+  groups.get(name).push(key.slice(1));
+ }
+ return [...groups].map(([name,n])=>name+' '+n.join(', ')).join(' · ');
+}
+function evidence(units){
+ const byLink=new Map();
+ for(const [unit,indices] of Object.entries(units)){
+  for(const index of indices){
+   if(!byLink.has(index))byLink.set(index,[]);
+   byLink.get(index).push(unit);
+  }
+ }
+ return [...byLink].map(([i,keys])=>{
+  const [url,label]=references.links[i];
+  return {url,label,where:positions(keys)};
+ });
+}
+function questionLabels(questions){
+ return questions.flatMap((q,i)=>q.source?[{label:q.source,where:'Ερώτηση '+(i+1)}]:[]);
+}
+function lessonReferences(lesson){
+ referenceList(lesson.title,lesson.sources.map((label,i)=>({label,url:lesson.sourceUrls?.[i]})));
+ referenceList('Ερωτήσεις μαθήματος',questionLabels(lesson.quiz));
+ if(!references)return;
+ referenceList('Παραπομπές ανά σημείο',evidence(references.lessons[lesson.id]||{}));
+ for(const group of references.groups){
+  if(group.lesson!==lesson.id)continue;
+  const rows=group.refs.map(i=>{
+   const [url,label]=references.links[i];
+   return {url,label};
+  });
+  referenceList('Κοινές πηγές · '+positions(group.units),rows);
+ }
+}
+function examReferences(){
+ const selected=$('exam').dataset.set;
+ for(const exam of DATA.exams){
+  if(selected&&exam.key!==selected)continue;
+  referenceList(exam.label,questionLabels(exam.questions));
+  if(!references||!selected)continue;
+  const units={};
+  exam.questions.forEach((q,i)=>{units['Q'+(i+1)]=references.questions[q.id]||[]});
+  referenceList('Παραπομπές ανά ερώτηση',evidence(units));
+ }
+}
+function renderReferences(){
+ body.replaceChildren();
+ if(!fold.open||!DATA)return;
+ if(!$('exam').hidden)return examReferences();
+ const lesson=findLesson($('learn').dataset.lesson)?.l;
+ if(lesson)return lessonReferences(lesson);
+ for(const level of DATA.levels){
+  referenceList(level.title,(level.standards||[]).map(label=>({label})));
+ }
+}
+fold.addEventListener('toggle',renderReferences);
+fetch('./global-standard/references.json').then(r=>r.json()).then(data=>{
+ references=data;
+ if(fold.open)renderReferences();
+}).catch(()=>{/* Original lesson and question references remain available offline. */});
+
 /* ---- boot ---- */
 fetch('./global-standard/global-standard.json').then(r=>r.json()).then(d=>{
  DATA=d;
  /* The university structures and assessment blueprint remain in the repository data
     for audit/maintenance, but are deliberately not rendered in the student UI. */
  renderLearnList();renderExamPicker();
- // Sources of lessons and questions: only in the closing fold of the page, never beside a lesson or an answer.
- const srcs=[];for(const lv of d.levels){for(const s of lv.standards||[])srcs.push(s);}for(const lv of d.levels)for(const l of lv.lessons){for(const s of l.sources||[])srcs.push(s);for(const q of l.quiz||[])if(q.source)srcs.push(q.source);}for(const ex of d.exams)for(const q of ex.questions||[])if(q.source)srcs.push(q.source);
- const links=new Map();
- for(const lv of d.levels)for(const lesson of lv.lessons){
-  lesson.sourceUrls?.forEach((url,i)=>{if(url.startsWith('https://'))links.set(lesson.sources[i],url)});
- }
- window.EkabSourcesFold?.([...new Set(srcs)].sort((a,b)=>a.localeCompare(b,'el')).map(s=>({label:s,href:links.get(s)})),'Πηγές μαθημάτων και ερωτήσεων');
  const params=new URLSearchParams(location.search),asked=params.get('view');
  showTab(TABS.includes(asked)?asked:'learn');
  if(asked==='exam' && params.has('set')){

@@ -21,12 +21,12 @@ function collectReferences(body, note) {
   for (const link of body.querySelectorAll('a[data-chapter-reference]')) {
     const caption = link.closest('figcaption');
     link.replaceWith(caption ? '' : link.textContent);
-    const duplicate = Array.from(note.querySelectorAll('a[href]')).some(a => a.href === link.href);
-    if (!duplicate) {
-      const row = document.createElement('p');
-      row.append(link);
-      note.append(row);
-    }
+    const row = document.createElement('p');
+    if (caption) row.append('Σχήμα · ');
+    row.append(link);
+    const heading = note.querySelector('h3:not(:first-child)');
+    if (heading) heading.before(row);
+    else note.append(row);
   }
   const details = body.querySelector('.lesson-info');
   if (!details) return;
@@ -41,6 +41,20 @@ function collectReferences(body, note) {
   }
   note.append(...details.querySelectorAll(':scope > p, :scope > ul'));
   if (!details.querySelector(':scope > :not(summary)')) details.remove();
+}
+
+// Keep each printed page, article and exercise label with its original
+// link. The same document can be cited for different points in a chapter.
+function attachChapterNotes(panel, note, id) {
+  const group = panel.querySelector('[data-course-notes="' + id + '"]');
+  if (!group) return;
+  const heading = group.querySelector('h3');
+  heading.textContent = 'Πηγές κεφαλαίου';
+  const programme = group.querySelector('.chapter-source-note');
+  if (programme) heading.after(programme);
+  const firstQuiz = note.querySelector('h3:not(:first-child)');
+  if (firstQuiz) firstQuiz.before(group);
+  else note.append(group);
 }
 
 function sourcePanel(lesson, body, id) {
@@ -112,6 +126,8 @@ function information(lesson, body, id, record, point) {
     link.textContent = point.label || 'ERC 2025 · σελ. 2–4 (PDF)';
     text.after(link);
   }
+  const panel = note.closest('.compact-sources-body');
+  if (panel) attachChapterNotes(panel, note, id);
   const caption = label.textContent;
   const change = point?.change || record?.change;
   const bibliography = note.querySelector('.lesson-bibliography');
@@ -154,6 +170,17 @@ async function setup(course) {
     const id = Number(lesson.id.slice(7));
     const key = course + ':' + id;
     chapters.set(id, information(lesson, body, id, reviews[key], changes[key]));
+  }
+  // A programme guide is shared by the course, including the printed and
+  // PDF page numbers. Keep the general link available with no lesson open.
+  const panel = document.querySelector('.course-sources .compact-sources-body');
+  const guide = panel?.querySelector(':scope > a[href]');
+  if (guide) {
+    const syncGuide = () => {
+      guide.hidden = [...panel.querySelectorAll('.ls-review:not([hidden]) .chapter-source-note a')].some(a => a.href === guide.href);
+    };
+    for (const lesson of document.querySelectorAll('details.reader-fold')) lesson.addEventListener('toggle', syncGuide);
+    syncGuide();
   }
   const links = await (await fetch(new URL('content/enimerosi/chapter-links.json', base))).json();
   const matches = links.links.filter(item => item.course === course && chapters.has(item.lesson));

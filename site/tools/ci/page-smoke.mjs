@@ -28,12 +28,19 @@ async function checkChapterReferences(tab){
   if(panels.length!==1||!summary||panels[0].open)return 'expected one closed source disclosure';
   if(summary.offsetWidth<44||summary.offsetHeight<44||getComputedStyle(summary,'::before').width!=='14px')
    return 'unexpected information symbol or touch target size';
+  const safety=document.querySelector('main.reader-main > .course-safety');
+  if(!safety?.getClientRects().length)return 'course safety message hidden';
   const lessons=document.querySelectorAll('details.reader-fold[id^="lesson-"]');
   for(const lesson of lessons){
    const escaped=lesson.querySelector('.lesson-more a[href^="https:"],.lesson-process a[href^="https:"]');
    if(escaped)return lesson.id+': supplemental reference outside the chapter disclosure';
-   if(!panels[0].querySelector('.ls-review[data-chapter="'+lesson.id.slice(7)+'"]'))
-    return lesson.id+': missing chapter reference section';
+   const number=lesson.id.slice(7);
+   const chapter=panels[0].querySelector('.ls-review[data-chapter="'+number+'"]');
+   if(!chapter)return lesson.id+': missing chapter reference section';
+   const guide=chapter.querySelector('[data-course-notes="'+number+'"] .chapter-source-note a[href*="#page="]');
+   if(!guide)return lesson.id+': missing curriculum page in chapter references';
+   if([...chapter.querySelectorAll('.review-source')].some(p=>/αρμοδιοτήτων|υπηρεσιακ/.test(p.textContent)))
+    return lesson.id+': safety notice inside the bibliography';
   }
   return lessons.length?'':'no chapters found';
  });

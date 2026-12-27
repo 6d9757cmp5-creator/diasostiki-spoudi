@@ -55,9 +55,16 @@ function seminarScope(){
   if(!run)return null;
   return run.querySelector('#seminarExamClock')?[id,'exam']:[id,'exam','case'];
  }
- if(tab==='quiz'&&document.getElementById('seminarTopicReview')?.hidden===false)return [id,'study','review'];
- if(tab==='quiz'&&document.querySelector('#seminarQuiz:not([hidden]) #seminarMixedQuestion:not([hidden])'))return [id,'exam'];
- if(tab==='oral'&&document.querySelector('#seminarOral:not([hidden]) #seminarOralQuestion:not([hidden])'))return [id,'exam','case'];
+ if(tab==='quiz'&&document.getElementById('seminarTopicReview')?.hidden===false){
+  return document.querySelector('#seminarTopicChoices input:enabled')?[id,'study','review']:null;
+ }
+ if(tab==='quiz'){
+  const mixed=document.querySelector('#seminarQuiz:not([hidden]) #seminarMixedQuestion:not([hidden])');
+  // Answered items stay on screen until Next, including when a draft is restored.
+  const active=mixed?.querySelector('#seminarMultipleBody:not([hidden]) #seminarMCQChoices input:enabled, #seminarWrittenBody:not([hidden]) #seminarQuestionNotes:enabled:not([readonly])');
+  return active?[id,'exam']:null;
+ }
+ if(tab==='oral'&&document.querySelector('#seminarOral:not([hidden]) #seminarOralQuestion:not([hidden]) #seminarOralNotes:enabled:not([readonly])'))return [id,'exam','case'];
  return null;
 }
 function simulationScope(){
@@ -118,7 +125,7 @@ function pharmaScope(){
  return ['pharma','study'];
 }
 function standardScope(){
- if(document.querySelector('dialog[open]'))return null;
+ if(document.querySelector('dialog[open]')||document.activeElement?.closest?.('.gs-actions'))return null;
  const exam=document.querySelector('#exam:not([hidden]) .gs-nav');
  if(exam)return exam.parentElement.querySelector('.gs-fb')?null:['gs','exam'];
  const lesson=document.querySelector('#learn:not([hidden]) .gs-reader');
@@ -201,7 +208,8 @@ function locationScope(){
  const radio=document.getElementById('channelHub');
  if(radio&&!radio.hidden)return null;
  // Reporting is not study, even when a lesson or an exam stays open underneath.
- if(document.getElementById('reportSheet')?.open)return null;
+ if(document.getElementById('reportSheet')?.open||document.getElementById('lsNoteSheet')?.open||
+    root?.querySelector('.ls-touch-actions'))return null;
  if(page==='protocols.html'||page==='pdf-library.html')return generatedQuizScope();
  if(page==='pentalepto.html'||page==='placement.html')return assessmentScope();
  const review=document.getElementById('atlas-recall-window');

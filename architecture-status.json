@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "checkedAt": "2026-12-27T05:59:47.944Z",
+  "checkedAt": "2026-12-27T06:03:16.004Z",
   "routeCounts": {
     "ok": 105,
     "error": 0,
@@ -8,7 +8,7 @@
   },
   "inventoryVerified": true,
   "grading": {
-    "checkedAt": "2026-12-26T23:01:07.008Z",
+    "checkedAt": "2026-12-27T06:01:26.525Z",
     "sections": {
       "saek": "available",
       "eoppep": "available",
@@ -25,7 +25,7 @@
       "tools": 28,
       "services": 17,
       "registry": 36,
-      "tests": 124,
+      "tests": 125,
       "pages": 97,
       "books": 10,
       "eoppepQuestions": 314,
@@ -38,7 +38,7 @@
       "sourceScan": true
     },
     "version": "27.1.345",
-    "commit": "e0ff39f"
+    "commit": "5b39216"
   },
   "gates": {
     "siteChecks": {

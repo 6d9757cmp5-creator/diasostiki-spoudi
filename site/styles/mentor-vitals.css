@@ -182,3 +182,15 @@ html[data-theme="dark"] .vs-panel{box-shadow:none}
 html[data-theme="dark"] .vs-sources details{background:var(--paper)}
 /* Dimmed readouts keep readable unit labels (WCAG AA). */
 .vs-readout>small{color:#d3e4e6}
+
+/* Allow the observation grid to shrink at the largest reading size. */
+#vs-observation-panel { min-width: 0; overflow-wrap: anywhere; }
+#vs-observation-panel :is(button, #vs-compare) {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 590px) {
+  #vs-observation-panel .vs-toolbar button { flex: 1 1 9rem; }
+}

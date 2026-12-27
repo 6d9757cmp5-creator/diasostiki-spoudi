@@ -6,3 +6,16 @@ html main .b-you-tabs{position:sticky;top:calc(var(--top,56px) + 6px);z-index:25
 /* Personal notes can contain long unbroken words and links. */
 #youNotes .b-you-note{overflow-wrap:anywhere;scroll-margin-top:calc(var(--top,56px) + 72px)}
 #youNotes .b-notes-more{min-height:44px;background:transparent!important;color:var(--ink)!important;font:inherit;font-weight:600;cursor:pointer;border:none!important;box-shadow:none!important;text-decoration:underline;text-underline-offset:4px;padding-inline:0}
+
+html main:has(#protocol-search) :is(button, summary, a) { scroll-margin-top: 54px; }
+@media screen and (max-height: 500px) {
+  html[data-text="l"] main section.panel[aria-label="Αναζήτηση"] { top: calc((var(--top, 56px) + 4px) / 1.12); }
+  html[data-text="xl"] main section.panel[aria-label="Αναζήτηση"] { top: calc((var(--top, 56px) + 4px) / 1.25); }
+}
+
+/* Give the lesson link its own space alongside the practice action. */
+#protocol-list .actions a.b-topic-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}

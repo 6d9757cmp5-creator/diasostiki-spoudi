@@ -1,2 +1,32 @@
 /* R4-67: on long pages the search stays at the top while the user scrolls (Φάρμακα, Βιβλιογραφία). */
 html main .ph-quick-search,html main .sources-filters{position:sticky;top:calc(var(--top,56px) + 6px);z-index:25;padding:8px 12px;border-radius:14px;background:var(--bg,#fff);box-shadow:0 1px 0 var(--line,#d2d2d7),0 6px 16px rgb(0 0 0/.06)}
+
+/* Reserve room for sticky search when the browser reveals a focused result. */
+html main:has(#drugSearch) :is(button, summary, a) { scroll-margin-top: 116px; }
+#sources-list :is(button, a, summary) { scroll-margin-top: 58px; }
+@media screen and (max-height: 500px) {
+  html main .ph-quick-search { padding: 0; }
+  html main .ph-quick-search #drugSearch { min-height: 44px; padding-block: 4px; }
+  html main:has(#drugSearch) :is(button, summary, a) { scroll-margin-top: 54px; }
+  html[data-text="l"] main :is(.ph-quick-search, .sources-filters) { top: calc((var(--top, 56px) + 4px) / 1.12); }
+  html[data-text="xl"] main :is(.ph-quick-search, .sources-filters) { top: calc((var(--top, 56px) + 4px) / 1.25); }
+}
+@media screen and (max-height: 500px) and (min-width: 500px) {
+  html main .ph-quick-search label {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    gap: 8px;
+    align-items: center;
+    padding-inline-start: 8px;
+  }
+}
+
+/* A 280px card must still fit a narrow viewport when reading is enlarged. */
+#sources-list {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)) !important;
+  overflow-wrap: anywhere;
+}
+#sources-list .source-card > a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}

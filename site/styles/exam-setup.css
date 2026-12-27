@@ -1,9 +1,12 @@
 /* Only the setup form scrolls between the header and the floating navigation.
    The question and results screens keep their normal document scrolling. */
 @media (max-width: 720px) {
+  /* The shell magnifies main, while both bars stay at their original size. */
+  html[data-text="l"] { --exam-zoom: 1.12; }
+  html[data-text="xl"] { --exam-zoom: 1.25; }
   html[data-page-family] main:has(#examSetup:not([hidden], .hidden), #examView:not([hidden], .hidden) #setup:not([hidden], .hidden)) {
     /* 62px navigation + 10px bottom offset + 8px gap for the focus outline */
-    max-height: calc(100dvh - var(--top, 56px) - 80px - env(safe-area-inset-bottom) - env(safe-area-inset-top));
+    max-height: calc((100dvh - var(--top, 56px) - 80px - env(safe-area-inset-bottom) - env(safe-area-inset-top)) / var(--exam-zoom, 1));
     overflow-y: auto;
     scroll-padding-block: 10px;
   }

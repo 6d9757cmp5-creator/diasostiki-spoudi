@@ -134,7 +134,7 @@
   window.EkabSourcesFold = addToFold;
   document.querySelectorAll('.chapter-source-note, .review-source, .lesson-source-link, #sourceLine').forEach(wrap);
   document.querySelectorAll('#qsource, #asource').forEach(function (link) { wrap(link.parentElement); });
-  document.querySelectorAll('.practical-sources, .catalog-reader-sources').forEach(function (details) {
+  document.querySelectorAll('.practical-sources, .catalog-reader-sources:not(#catalogReaderNotes)').forEach(function (details) {
     details.classList.add('compact-sources');
     details.removeAttribute('open');
   });

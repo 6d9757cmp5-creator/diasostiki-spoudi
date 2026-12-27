@@ -2,7 +2,7 @@ import {labDraft,values,fill} from '../lab-draft.mjs?v=1';
 import {labButton} from '../../services/report/lab-button.mjs';
 /**
  * Εργαστήριο Επικοινωνίας & Παράδοσης: διεπαφή. Όλη η αξιολόγηση γίνεται στο core.mjs.
- * Δεν αποθηκεύει τίποτα· η πρόοδος της συνεδρίας μηδενίζεται με «Νέα εξάσκηση».
+ * Η «Νέα εξάσκηση» μηδενίζει το τρέχον σύνολο. Στο μάθημα επιστρέφει μόνο η σχετική εξάσκηση.
  */
 import {TOPICS,CASES,ATMIST,CLOSED_LOOP,TRANSFER_STEPS,TRANSFER_FLAW,RECORD_FIELDS,getCase,getTopic,topicSources,
  gradeCapture,gradeReadback,gradeOrder,gradePrealert,gradeStructure,gradeRecord,gradeTransferFlaw,modelHandover,loadCases} from './core.mjs';
@@ -20,7 +20,7 @@ let replaying=false;
 function score(result){
  if(replaying)return;
  state.right+=result.correct;state.total+=result.total;
- window.dispatchEvent(new CustomEvent('ekab:lab-progress',{detail:{tool:'mentor-handover.html',correct:state.right,total:state.total}}));
+ window.dispatchEvent(new CustomEvent('ekab:lab-progress',{detail:{tool:'mentor-handover.html',goal:state.topic,points:[result.correct,result.total],correct:state.right,total:state.total}}));
  document.getElementById('hl-score').textContent=`Σωστά σημεία: ${state.right} / ${state.total}`;
 }
 function verdict(box,result,extra=''){
@@ -230,7 +230,7 @@ function boot(){
  TOPICS.forEach((t,i)=>{const b=$('button','',`${i+1}. ${t.title}`);b.type='button';b.dataset.topic=t.id;b.addEventListener('click',()=>{state.topic=t.id;render();document.getElementById('hl-title').focus?.();});nav.append(b);});
  const sel=document.getElementById('hl-case');for(const c of CASES)sel.append(new Option(c.title,c.id));sel.value=state.case;
  sel.addEventListener('change',()=>{state.case=sel.value;render();});
- document.getElementById('hl-reset').addEventListener('click',()=>{state.right=0;state.total=0;window.dispatchEvent(new CustomEvent('ekab:lab-progress',{detail:{tool:'mentor-handover.html',correct:0,total:0}}));document.getElementById('hl-score').textContent='Σωστά σημεία: 0 / 0';render();});
+ document.getElementById('hl-reset').addEventListener('click',()=>{state.right=0;state.total=0;window.dispatchEvent(new CustomEvent('ekab:lab-progress',{detail:{tool:'mentor-handover.html',reset:true,correct:0,total:0}}));document.getElementById('hl-score').textContent='Σωστά σημεία: 0 / 0';render();});
  document.getElementById('hl-title').tabIndex=-1;
   const qrStatus=document.getElementById('hl-qr-status');
   const qrButton=document.getElementById('hl-live-qr');

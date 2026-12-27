@@ -168,7 +168,10 @@ export function installSaekLabLinks(doc=document,base=new URL('../../',import.me
   const chapter=doc.getElementById(id);if(!chapter||chapter.querySelector('.lab-lesson-links'))continue;
   insertPractice(chapter,panel(doc,links,base),links[0].topic);n++;
  }
- if(n)style(doc);
+ if(n){
+  style(doc);
+  doc.dispatchEvent?.(new Event('ekab:practice-ready'));
+ }
  return n;
 }
 if(typeof document!=='undefined'){

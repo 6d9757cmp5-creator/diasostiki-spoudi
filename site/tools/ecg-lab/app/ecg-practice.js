@@ -75,7 +75,7 @@ function choose(count){
  const item=ITEMS[state.answers.length];
  state=answer(state,count);
  const visit=state.answers.slice(visitStart);
- window.dispatchEvent(new CustomEvent('ekab:lab-progress',{detail:{tool:'mentor-ecg.html',correct:visit.filter(a=>a.correct).length,total:visit.length}}));
+ window.dispatchEvent(new CustomEvent('ekab:lab-progress',{detail:{tool:'mentor-ecg.html',goal:'qrs',points:[Number(visit.at(-1).correct),1],correct:visit.filter(a=>a.correct).length,total:visit.length}}));
  const saved=save(localStorage,state);
  rememberFeedback(saved);
  showFeedback(item,saved);
@@ -95,7 +95,7 @@ function showFeedback(item,saved){
 $('ecg-practice-next').addEventListener('click',()=>{rememberFeedback(false);render()});
 $('ecg-practice-reset').addEventListener('click',()=>{
  if(state.answers.length&&!confirm('Να ξεκινήσει νέα προσπάθεια; Θα σβηστεί μόνο η πρόοδος αυτής της άσκησης.'))return;
- rememberFeedback(false);clear(localStorage);state=load(localStorage);visitStart=0;window.dispatchEvent(new CustomEvent('ekab:lab-progress',{detail:{tool:'mentor-ecg.html',correct:0,total:0}}));$('ecg-practice-storage').textContent='';render();
+ rememberFeedback(false);clear(localStorage);state=load(localStorage);visitStart=0;window.dispatchEvent(new CustomEvent('ekab:lab-progress',{detail:{tool:'mentor-ecg.html',goal:'qrs',reset:true,correct:0,total:0}}));$('ecg-practice-storage').textContent='';render();
 });
 window.addEventListener('load',()=>{
  if(state.completed&&!answered)announce('ΕΚΓ — ανασκόπηση άσκησης μέτρησης ρυθμού');

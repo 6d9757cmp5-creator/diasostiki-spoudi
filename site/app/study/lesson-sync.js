@@ -5,7 +5,7 @@
  * Applies to every chapter of every SAEK course page, after the first page (course 02, chapter 7) was checked against the sample.
  */
 import {watchQuiz} from './lesson-quiz.mjs?v=6';
-import {SAEK_ECG} from '../../atla/practice/ecg-links.mjs';
+import {SAEK_ECG} from '../../atla/practice/ecg-links.mjs?v=2';
 const WIDE=matchMedia('(min-width:1200px)');
 const PHONE=matchMedia('(max-width:720px)');
 const file=location.pathname.split('/').pop();

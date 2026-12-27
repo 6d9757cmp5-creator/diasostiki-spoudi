@@ -336,7 +336,7 @@ export function initAccountUI() {
     for(let i=0;i<localStorage.length;i++){
       const k=localStorage.key(i);
       const eoppep=k==='ekab-eoppep-official-v15';
-      const saek=k.startsWith('ekab.saek.read.v1.')||k==='ekab.saek.exams.v1';
+      const saek=k.startsWith('ekab.saek.read.v1.')||k.startsWith('ekab.saek.practice.v1.')||k==='ekab.saek.exams.v1';
       if((scope==='eoppep'&&eoppep)||(scope==='saek'&&saek))result.push(k);
     }
     return result;

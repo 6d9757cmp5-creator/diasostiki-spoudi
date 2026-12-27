@@ -326,7 +326,7 @@
   function restartQuiz() {
     pos = 0; score = 0; choices = [];
     rounds?.discard('quiz');
-    window.dispatchEvent(new CustomEvent('ekab:lab-progress',{detail:{tool:'farmaka.html',correct:0,total:0}}));
+    window.dispatchEvent(new CustomEvent('ekab:lab-progress',{detail:{tool:'farmaka.html',reset:true,correct:0,total:0}}));
     showQuestion(true);
   }
   function showQuestion(move) {
@@ -372,7 +372,7 @@
         if (i === item.correct) score++;
         saveQuiz();
         explain(i);
-        window.dispatchEvent(new CustomEvent('ekab:lab-progress',{detail:{tool:'farmaka.html',correct:score,total:pos+1}}));
+        window.dispatchEvent(new CustomEvent('ekab:lab-progress',{detail:{tool:'farmaka.html',goal:item.id,points:[Number(i===item.correct),1],correct:score,total:pos+1}}));
       });
       byId('quizOptions').append(button);
     });

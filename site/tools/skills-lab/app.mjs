@@ -99,11 +99,11 @@ function resumeSkills(){
  window.addEventListener('storage',e=>{if(e.key==='ekab.gs.context.v1'||e.key===null)resetDraft()});
 }
 
-function reportSession(){
- window.dispatchEvent(new CustomEvent('ekab:lab-progress',{detail:{tool:location.pathname.split('/').pop(),correct:state.right,total:state.total}}));
+function reportSession(result){
+ window.dispatchEvent(new CustomEvent('ekab:lab-progress',{detail:{tool:location.pathname.split('/').pop(),goal:state.topic,points:result&&[result.correct,result.total],reset:!result,correct:state.right,total:state.total}}));
 }
 function score(r){
- state.right+=r.correct;state.total+=r.total;reportSession();
+ state.right+=r.correct;state.total+=r.total;reportSession(r);
  document.getElementById('sl-score').textContent=`Σωστά σημεία: ${state.right} / ${state.total}`;
 }
 function checkButton(label,onClick){const b=$('button','vs-primary sl-check',label);b.type='button';checks.set(b,onClick);b.addEventListener('click',onClick);return b;}
@@ -354,7 +354,7 @@ function shell(){
   </section>
   <section class="vs-panel vs-sources" aria-labelledby="sl-sources-heading"><details class="compact-sources"><summary>Πηγές και τεκμηρίωση</summary>
    <h2 id="sl-sources-heading">Πηγές και ύλη</h2>
-   <p>Οι απαντήσεις στηρίζονται στα παρακάτω κεφάλαια ΣΑΕΚ και στα ανοιχτά συγγράμματα που αναφέρονται. Ισχύει πάντα το πρωτόκολλο της υπηρεσίας.</p>
+   <p>Οι απαντήσεις στηρίζονται στα παρακάτω κεφάλαια ΣΑΕΚ και στα ανοιχτά συγγράμματα που αναφέρονται.</p>
    <ul id="sl-source-list"></ul></details></section>
  </div>`;
 }

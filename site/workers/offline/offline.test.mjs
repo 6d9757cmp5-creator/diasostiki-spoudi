@@ -52,7 +52,13 @@ function fixture() {
     events.fetch.forEach(fn=>fn(event));
     return intercepted;
   }
-  return {open,calls,intercepts,block(path){blocked=path?url(path):'';},
+  async function navigate(path) {
+    let response;
+    const request={method:'GET',url:url(path),mode:'navigate',toString(){return this.url}};
+    for(const fn of events.fetch)fn({request,respondWith(value){response=value;}});
+    return response;
+  }
+  return {open,calls,intercepts,navigate,block(path){blocked=path?url(path):'';},
     install:()=>dispatch('install'),status:()=>dispatch('message','EKAB_OFFLINE_STATUS'),
     download:()=>dispatch('message','EKAB_DOWNLOAD_ALL')};
 }
@@ -142,5 +148,20 @@ test('upgrading a complete copy also refreshes the lesson atlas entry points', a
   for (const route of ['saek-course-10.html', 'tools/anatomy-3d/saek-jumps.js', 'ui-tools/anatomy-3d/index.html',
     'tools/anatomy-3d/whole-body.mjs', 'tools/anatomy-3d/anatomy-v6.css', 'tools/anatomy-3d/fallback-2d.mjs']) {
     assert.ok(routes.includes('/course/' + route), route);
+  }
+});
+
+test('an uncached classroom screen must never show the personal home page',async()=>{
+  const f=fixture();
+  await f.install();
+  assert.equal(await f.navigate('missing.html'),true);
+  const display=await f.navigate('tools/classroom/display.html');
+  assert.ok(display instanceof Response);
+  assert.match(await display.text(),/προβολή τάξης/i);
+  await f.download();
+  assert.equal(await f.navigate('tools/classroom/display.html'),true);
+  for(const name of ['app/study/classroom.mjs?v=1','app/study/classroom-display.js?v=1',
+    'app/study/classroom-state.mjs?v=1','styles/classroom-display.css?v=1','styles/classroom.css?v=1']){
+    assert.ok(f.calls.has(url(name)),name);
   }
 });

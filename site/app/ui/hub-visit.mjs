@@ -3,10 +3,10 @@ const storageKey='ekab.hub.view.v1';
 const epoch='ekab.gs.context.v1';
 const maxAge=12*36e5;
 
-export function validView(row,kinds,now){
+export function validView(row,kinds,now,batch=20){
   return Number.isSafeInteger(row?.at)&&row.at<=now&&now-row.at<maxAge&&
     typeof row.query==='string'&&row.query.length<=256&&(row.kind===''||kinds.includes(row.kind))&&
-    Number.isInteger(row.limit)&&row.limit>=20&&row.limit<=2000&&row.limit%20===0&&
+    Number.isInteger(row.limit)&&row.limit>=batch&&row.limit<=2000&&row.limit%batch===0&&
     Number.isFinite(row.y)&&typeof row.href==='string'&&Number.isFinite(row.top);
 }
 
@@ -25,7 +25,7 @@ function read(context){
   return views.filter(v=>v?.context===context&&v.at<=now&&now-v.at<maxAge).slice(-5);
 }
 
-export function hubVisit(kinds){
+export function hubVisit(kinds,batch=20){
   try{
     const id=visitId();
     const context=localStorage.getItem(epoch);
@@ -34,14 +34,14 @@ export function hubVisit(kinds){
     const row=views.find(matches);
     const nav=performance.getEntriesByType('navigation')[0]?.type;
     const resume=nav==='back_forward'||nav==='reload';
-    const saved=resume&&validView(row,kinds,Date.now())?row:null;
+    const saved=resume&&validView(row,kinds,Date.now(),batch)?row:null;
     if(!saved)sessionStorage.setItem(storageKey,JSON.stringify(views.filter(v=>!matches(v))));
     return {saved,back:nav==='back_forward',save(view){
       try{
         if(localStorage.getItem(epoch)!==context)return;
         const kept=read(context).filter(v=>!matches(v));
         const next={...view,context,id,page:location.pathname,at:Date.now()};
-        if(validView(next,kinds,Date.now()))kept.push(next);
+        if(validView(next,kinds,Date.now(),batch))kept.push(next);
         sessionStorage.setItem(storageKey,JSON.stringify(kept.slice(-5)));
       }catch{ /* Storage can be disabled. */ }
     }};

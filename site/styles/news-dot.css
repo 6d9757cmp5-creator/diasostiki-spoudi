@@ -6,3 +6,15 @@
 /* R4-61: the bell shows the same dot, and its sheet starts with a row that opens «Ενημέρωση». */
 .b-bell .b-news-dot{position:absolute;top:8px;right:8px;margin:0}
 .b-bell-news{display:flex;align-items:center;min-height:48px;padding:0 14px;font-weight:600;color:inherit;text-decoration:none;border-bottom:1px solid var(--line,#d2d2d7)}
+
+/* Local reminders and unread news have independent read states. */
+.b-bell .b-bell-n{background:#b22322;color:#fff}
+.b-bell .b-bell-n:not([hidden])~.b-news-dot{left:4px;right:auto;top:6px}
+.b-bell-sheet{overflow-wrap:anywhere;overscroll-behavior:contain}
+.b-bell-sheet .b-bell-head{flex-wrap:wrap}
+.b-bell-sheet .b-bell-all{min-height:44px}
+.b-bell-sheet li>button{width:100%;text-align:start;font:inherit;cursor:pointer;background:transparent;border:0}
+.b-bell-sheet li>button[aria-disabled=true]{cursor:default}
+.b-bell-sheet li :is(small,span){color:inherit}
+.b-bell-sheet li>*{min-height:44px}
+.b-bell-sheet :is(button,a):focus-visible{outline:2px solid currentColor;outline-offset:1px}

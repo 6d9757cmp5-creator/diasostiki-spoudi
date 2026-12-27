@@ -1,3 +1,4 @@
+import {galleryVisit} from './saek-gallery-visit.mjs?v=1';
 /* Διασωστική Σπουδή — όλα τα βίντεο ΣΑΕΚ (εισαγωγές + κεφάλαια) με φίλτρα, όπως η σελίδα εικόνων. */
 (function(){
  'use strict';
@@ -15,31 +16,51 @@
    if(typeof p.url!=='string'||!/^https:\/\//.test(p.url))continue;
    const intro=Number(p.chapter)===0;
    entries.push({id,n,semester:SEM(n),course:c.title,chapter:Number(p.chapter),intro,title:intro?'Εισαγωγή: '+c.title:String(p.title||''),url:p.url,
-    link:intro?'study.html?type=saek':'saek-course-'+id+'.html#lesson-'+p.chapter,searchText:norm(c.title+' '+p.title)});
+    link:'saek-course-'+id+'.html'+(intro?'':'#lesson-'+p.chapter),searchText:norm(c.title+' '+p.title)});
   }
  }
  function el(tag,text,cls){const x=document.createElement(tag);if(text!=null)x.textContent=text;if(cls)x.className=cls;return x;}
+ const credits=$('videoCredits');
+ function syncCredits(){
+  credits.parentElement.hidden=!loaded;
+  if(!loaded)credits.open=false;
+  const list=credits.querySelector('ol');
+  list.replaceChildren();
+  if(!credits.open)return;
+  for(const entry of matched.slice(0,loaded)){
+   const row=el('li');
+   const a=el('a',entry.title);
+   a.href=entry.url;a.target='_blank';a.rel='noopener noreferrer';
+   if(!entry.intro)row.append(entry.course+' · Κεφάλαιο '+entry.chapter+' · ');
+   row.append(a);
+   list.append(row);
+  }
+ }
+ credits.addEventListener('toggle',syncCredits);
  function open(e){
+  if(!document.dispatchEvent(new CustomEvent('saek:open-video',{detail:e,cancelable:true})))return;
   large.src=e.url;$('videoLargeTitle').textContent=e.title;
   $('videoLargeCaption').textContent=e.course+(e.intro?' · Εισαγωγή μαθήματος':' · Κεφάλαιο '+e.chapter);
-  const link=$('videoChapterLink');link.href=e.link;link.textContent=e.intro?'Μαθήματα ΣΑΕΚ':'Άνοιγμα κεφαλαίου';
+  const link=$('videoChapterLink');link.href=e.link;link.textContent=e.intro?'Άνοιγμα μαθήματος':'Άνοιγμα κεφαλαίου';
   if(typeof dialog.showModal==='function')dialog.showModal();else location.href=e.url;
  }
  function stop(){large.pause();large.removeAttribute('src');large.load();}
  function close(){stop();if(dialog.open)dialog.close();}
  function card(e){
   const item=el('article',null,'saek-gallery-card saek-video-card'+(e.intro?' is-intro':''));
+  item.dataset.mediaId=e.id+'-'+e.chapter;
   const btn=el('button',null,'saek-gallery-image-button saek-video-thumb');btn.type='button';btn.setAttribute('aria-label',(e.intro?'Εισαγωγή':'Κεφ. '+e.chapter)+', αναπαραγωγή: '+e.title);
   btn.append(el('span',e.intro?'Εισαγωγή':'Κεφ. '+e.chapter,'saek-video-badge'),el('span','▶','saek-video-play'));
   btn.addEventListener('click',()=>open(e));
   const body=el('div',null,'saek-gallery-card-body');
   body.append(el('h2',e.title),el('p',e.course+' · '+e.semester+'΄ εξάμηνο'));
-  const a=el('a',e.intro?'Μαθήματα ΣΑΕΚ':'Άνοιγμα κεφαλαίου');a.href=e.link;body.append(a);
+  const a=el('a',e.intro?'Άνοιγμα μαθήματος':'Άνοιγμα κεφαλαίου');a.href=e.link;body.append(a);
   item.append(btn,body);return item;
  }
  function appendMore(){
   const slice=matched.slice(loaded,loaded+BATCH),f=document.createDocumentFragment();
   for(const e of slice)f.append(card(e));grid.append(f);loaded+=slice.length;more.hidden=loaded>=matched.length;
+  syncCredits();
   status.textContent=matched.length?loaded+' από '+matched.length+' βίντεο':'Δεν βρέθηκαν βίντεο με αυτά τα φίλτρα.';
  }
  function updateCourses(){
@@ -61,5 +82,5 @@
  const params=new URLSearchParams(location.hash.slice(1));
  const selected=entries.find(e=>e.id===params.get('course') && String(e.chapter)===params.get('chapter'));
  if(selected){course.value=selected.id;search.value=selected.intro?'Εισαγωγή':selected.title}
- filter({selected});
+ galleryVisit({grid,semester,course,search,batch:BATCH,updateCourses,filter,more,appendMore})(selected);
 })();

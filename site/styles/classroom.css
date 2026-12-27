@@ -1,0 +1,28 @@
+/* The projector receives a separate page. Controls stay in the lesson. */
+.ls-acs-quiz .class-open{display:inline-flex;align-items:center;gap:9px;min-height:44px;background:transparent;color:var(--link);font:inherit;font-weight:600;cursor:pointer;border:0;padding:4px 0}
+.class-open svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+dialog.class-panel{background:var(--raise);color:var(--ink);box-sizing:border-box;width:min(620px,96vw);max-width:96vw;max-height:92dvh;overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,28px);font:400 18px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+.class-panel::backdrop{background:rgba(7,22,34,.64)}
+.class-panel h2{margin:0;font-size:24px;line-height:1.25}
+.class-panel p{margin:8px 0 16px}
+.class-panel .class-state{font-size:16px;font-weight:650;color:var(--link);font-variant-numeric:tabular-nums}
+.class-panel .class-prompt{font-weight:600}
+.class-panel details{border-block:1px solid var(--line);margin-block:14px}
+.class-panel summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-size:16px}
+.class-panel summary::after{content:'＋';margin-left:auto}
+.class-panel details[open] summary::after{content:'−'}
+.class-panel .class-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.class-panel button{cursor:pointer;min-height:46px;max-width:100%;padding:9px 16px;border:1px solid var(--line);border-radius:14px;background:transparent;color:var(--ink);font:600 16px/1.35 system-ui,sans-serif;white-space:normal}
+.class-panel button[hidden]{display:none}
+.class-panel button:disabled{opacity:.55;cursor:default}
+dialog.class-panel button.class-main{background:#005eae!important;color:white!important;border-color:#005eae!important}
+.class-panel .class-row:first-of-type{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);text-align:center;gap:12px}
+.class-panel .class-row:last-of-type button{flex:1 1 auto}
+@media(max-width:460px){
+ .class-panel .class-row:first-of-type{grid-template-columns:minmax(0,1.25fr) auto minmax(0,1fr);gap:6px}
+ .class-panel .class-row:first-of-type button{font-size:14px!important;padding-inline:4px!important}
+ .class-panel .class-row:first-of-type span{font-size:15px}
+ .class-panel .class-row:last-of-type button{width:100%}
+}
+.class-panel button.class-exit{width:100%;border:0;color:var(--link);margin-top:8px}
+.class-panel :is(button,summary):focus-visible,.class-open:focus-visible{outline:3px solid var(--link);outline-offset:3px}

@@ -1,6 +1,7 @@
+import { validAttempt, shouldResume } from './resume.mjs?v=1';
 import { chapterReview, reviewDestination, scheduleReviews } from './review.mjs';
 import { storeAttempt, saveProgress } from './history.mjs?v=4';
-/* Exam simulation page (exam-sim.html?type=eoppep|saek). Real exam format: all topics at once,
+/* Exam simulation page (exam-sim.html?type=eoppep|saek). Practice format: all topics at once,
    move freely between them, change answers until «Παράδοση» or until time runs out.
    Answers, grade and AI feedback appear only at the end. Answers are kept on this device. */
 import {FORMATS,drawEoppep,drawSaek,grade,remaining,clock} from './core.mjs';
@@ -8,7 +9,8 @@ import {shareButton} from './share.mjs?v=1';
 const $=s=>document.querySelector(s);
 const type=new URLSearchParams(location.search).get('type')==='saek'?'saek':'eoppep';
 const F=FORMATS[type],KEY='ekab.examsim.'+type+'.v1';
-const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch{return null}};
+let unreadable=false;
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch{unreadable=true;return null}};
 const save=s=>saveProgress(KEY,s);
 const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let state=load(),timer=null,semester='';
@@ -29,7 +31,7 @@ function setup(){
  const total=type==='eoppep'?F.groups.A+F.groups.B:F.count;
  root.innerHTML=`<div class="sim-card">
   ${type==='saek'?`<div class="sim-row"><span>Εξάμηνο</span>${seg()}</div>`:''}
-  <div class="sim-row"><span>Θέματα</span><b>${total}${type==='eoppep'?' · 3 γενικά, 7 ειδικά':''}</b></div>
+  <div class="sim-row"><span>Θέματα</span><b>${total}${type==='eoppep'?' · '+F.groups.A+' γενικά (Α), '+F.groups.B+' ειδικά (Β)':''}</b></div>
   <div class="sim-row"><span>Χρόνος</span><b>${F.minutes/60} ώρες</b></div>
   <div class="sim-row"><span>Βαθμός</span><b>1–20 · βάση ${F.pass}</b></div>
  </div>
@@ -38,11 +40,12 @@ function setup(){
   for(const x of root.querySelectorAll('[data-sem]'))x.setAttribute('aria-checked',String(x===b))});
  $('#simResume')?.addEventListener('click',exam);
  $('#simStart').onclick=async()=>{
+  if(unreadable&&!confirm('Η προηγούμενη εξέταση δεν ανοίγει. Να αντικατασταθεί με νέα;'))return;
   if(state&&!state.done&&!confirm('Να ξεκινήσει νέα εξέταση; Η τρέχουσα θα χαθεί.'))return;
   const selected=semester;
   const b=await bank();
   const topics=type==='eoppep'?drawEoppep(b):drawSaek(b,selected);
-  state={type,semester:type==='saek'?(selected||'all'):undefined,startedAt:Date.now(),topics,answers:topics.map(()=>''),at:0,done:false};save(state);exam();
+  state={type,semester:type==='saek'?(selected||'all'):undefined,startedAt:Date.now(),topics,answers:topics.map(()=>''),at:0,done:false};unreadable=false;save(state);exam();
  };
 }
 function reportButton(question,index){
@@ -190,7 +193,7 @@ function result(){
  const verdicts=s.topics.map(t=>assessed(t)?res[t.id].verdict:'incorrect');
  const graded=s.topics.filter(assessed).length,answered=s.answers.filter(a=>a.trim().length>=3).length;
  const tooShort=s.answers.some(a=>a.trim().length>0&&a.trim().length<3);
- const complete=!tooShort&&answered>0&&graded===answered,g=grade(verdicts,s.topics.length);
+ const complete=!tooShort&&answered>0&&graded===answered,g=grade(verdicts,s.topics.length,F.pass);
  const shouldReport=!s.saved;
  if(complete&&!s.saved){s.saved=storeAttempt({type:s.type,semester:s.semester,date:s.endedAt,grade:g.grade});save(s);}
  if(complete&&s.saved&&!s.reported&&shouldReport){s.reported=true;save(s);
@@ -234,10 +237,17 @@ function result(){
  });
 }
 // The practical exam has its own flow (practical.mjs).
-if(new URLSearchParams(location.search).get('type')==='practical')void import('./practical.mjs?v=grade-498').then(m=>m.start());
+if(new URLSearchParams(location.search).get('type')==='practical')void import('./practical.mjs?v=rules-628').then(m=>m.start());
 else{
  document.querySelector('#simTitle').textContent='Προσομοίωση εξέτασης '+F.label;
  document.title='Προσομοίωση εξέτασης '+F.label+' — Διασωστική Σπουδή';
  // A finished exam opens on its results; an exam in progress continues (its time keeps running).
- if(state?.done)result();else if(!expire()){if(state&&(history.state?.examStart===state.startedAt||performance.getEntriesByType('navigation')[0]?.type==='reload'))exam();else setup();}
+ if(state?.done)result();
+ else{
+  if(state&&!validAttempt(state,type)){unreadable=true;state=null;}
+  if(!expire()){
+   if(state && shouldResume(state))exam();
+   else setup();
+  }
+ }
 }

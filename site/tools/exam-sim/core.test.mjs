@@ -25,3 +25,15 @@ test('clock and time left',()=>{
  assert.equal(clock(3*3600000),'3:00:00');assert.equal(clock(65000),'1:05');
  assert.equal(remaining(0,FORMATS.eoppep.minutes,180*60000+5),0);
 });
+
+test('written simulation settings match the draw and grade threshold in both routes',()=>{
+ for(const format of [FORMATS.eoppep,FORMATS.saek]){
+  assert.equal(format.minutes,180);
+  assert.equal(format.pass,10);
+  const total=format.count??format.groups.A+format.groups.B;
+  assert.equal(total,10);
+  const verdicts=Array(5).fill('correct');
+  assert.equal(grade(verdicts,total,format.pass).passed,true);
+  assert.equal(grade(verdicts,total,format.pass+1).passed,false);
+ }
+});

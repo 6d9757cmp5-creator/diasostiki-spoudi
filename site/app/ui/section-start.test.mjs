@@ -1,0 +1,55 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {practiceStart} from './section-start.mjs';
+
+const now = Date.now();
+const attempt = type => ({
+  type, startedAt:now - 1000, done:false, at:0, answers:[''],
+  topics:[{id:type==='saek'?'saek-01-1':'EOP-A-001', section:type, question:'Δείγμα', answer:'Δείγμα'}]
+});
+const practical = {type:'practical', startedAt:now - 5000, done:false, checked:[], answer:'',
+  scenario:{id:'test-1',title:'Δείγμα',focus:'Δείγμα',steps:['Α']}};
+const active = {startedAt:now - 5000, total:5, index:0, steps:[{id:'saek-01-1'}]};
+
+function next(route, data) {
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis,'localStorage');
+  try {
+    Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{
+      getItem:key=>JSON.stringify(data[key]) ?? null
+    }});
+    return practiceStart(route);
+  } finally {
+    if (descriptor) Object.defineProperty(globalThis,'localStorage',descriptor);
+    else delete globalThis.localStorage;
+  }
+}
+
+for (const type of ['saek','eoppep','practical']) {
+  const route=type==='practical'?'eoppep':type;
+  const session=type==='practical'?practical:attempt(type);
+  const start=change=>next(route,{['ekab.examsim.'+type+'.v1']:{...session,...change}});
+  test(type+' resumes directly with no personal data in the link',()=>{
+    assert.equal(start({}).href,'exam-sim.html?type='+type+'&resume=1');
+    assert.equal(start({}).label,'Συνέχισε');
+  });
+  test(type+' ignores expired, future, finished and broken attempts',()=>{
+    for (const bad of [{startedAt:now-(type==='practical'?2:3)*36e5},{startedAt:now+3600000},{done:true},
+      {type:'unknown'},{scenario:null,topics:[null]},{checked:null,at:-1},{answers:[],answer:null}]) {
+      assert.equal(start(bad).label,'Ξεκίνα');
+    }
+  });
+}
+test('uses the newer of two running timed EOPPEP exams',()=>{
+  const data={'ekab.examsim.practical.v1':practical,'ekab.examsim.eoppep.v1':attempt('eoppep')};
+  assert.match(next('eoppep',data).href,/type=eoppep/);
+  data['ekab.examsim.eoppep.v1'].startedAt=now-6000;
+  assert.match(next('eoppep',data).href,/type=practical/);
+});
+test('quick SAEK start checks the exact question and preserves setup as fallback',()=>{
+  const start=change=>next('saek',{'ekab.saek.exams.v1':{active:{...active,...change}}});
+  assert.equal(start({}).href,'saek-exams.html?resume=1');
+  for(const bad of [{steps:[null]},{index:1},{total:0},{steps:[{id:'bad'}]},{startedAt:now-12*36e5}]) {
+    assert.equal(start(bad).href,'saek-exams.html');
+    assert.equal(start(bad).label,'Ξεκίνα');
+  }
+});

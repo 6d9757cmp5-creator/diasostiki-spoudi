@@ -4,12 +4,6 @@
 */
 (function(){
 'use strict';
-const licenseLinks={
- 'CC BY-SA 3.0':'https://creativecommons.org/licenses/by-sa/3.0/',
- 'CC0 1.0':'https://creativecommons.org/publicdomain/zero/1.0/',
- 'CC BY 4.0':'https://creativecommons.org/licenses/by/4.0/',
- 'Public domain':'https://creativecommons.org/publicdomain/mark/1.0/'
-};
 function el(tag,cls,txt){
  const node=document.createElement(tag);
  if(cls)node.className=cls;
@@ -102,26 +96,10 @@ function render(asset,lessonId,items,position){
  });
  figureActions.append(bigger,chapter);
  const caption=el('figcaption','saek-source-caption',asset.caption);
- const attribution=el('p','saek-source-credit');
- attribution.append(document.createTextNode('Πηγή: '+asset.author+' · '));
- // A source link is not independent medical validation of an original diagram.
- const genericEms=/^https:\/\/www\.ems\.gov\/what-is-ems\.html(?:[?#].*)?$/i.test(asset.page||'');
- const pageHost=(String(asset.page||'').match(/^https:\/\/([^\/?#]+)/)||[])[1]||'';
- const hostLabels={'openstax.org':'Εκπαιδευτικό βιβλίο','www.cdc.gov':'Επίσημη οδηγία','www.who.int':'Επίσημη οδηγία','www.ekab.gr':'ΕΚΑΒ — πηγή θεματικής αναφοράς','commons.wikimedia.org':'Πηγή εικόνας'};
- const sourceLabel=asset.originalArtwork
-  ?(genericEms?'Γενική πηγή πλαισίου — όχι τεκμηρίωση σχήματος':'Πηγή θεματικής αναφοράς')
-  :(hostLabels[pageHost]||'Πηγή');
- const src=el('a','',sourceLabel);
- src.href=asset.page;src.target='_blank';src.rel='noopener noreferrer';
- const space=document.createTextNode(' · Άδεια: ');
- const lic=el('a','',asset.license);
- lic.href=asset.licenseUrl||licenseLinks[asset.license]||asset.page;
- lic.target='_blank';lic.rel='noopener noreferrer';
- attribution.append(src,space,lic);
  // A failed lazy/offline image must be recoverable without losing lesson state.
  const problem=el('div','saek-source-fallback');
  problem.hidden=true;
- const explanation=el('p','','Η εικόνα δεν φορτώθηκε. Δοκιμάστε ξανά ή ανοίξτε την παραπομπή της πηγής.');
+ const explanation=el('p','','Η εικόνα δεν φορτώθηκε. Δοκιμάστε ξανά.');
  const retry=el('button','saek-source-action','Επανάληψη φόρτωσης εικόνας');
  retry.type='button';
  retry.addEventListener('click',()=>{
@@ -138,9 +116,20 @@ function render(asset,lessonId,items,position){
  });
  // Attach handlers before setting src, including for locally cached images.
  image.src=sourceUrl(asset);
- // The source credit is embedded in the image itself; full attribution stays in content/saek/image-review-2026.json.
  fig.append(label,image,figureActions,caption,problem);
  return fig;
+}
+function addCredits(lesson,id,assets){
+ const panel=document.querySelector('.course-sources .compact-sources-body');
+ if(!panel||!window.saekImageCredits)return;
+ const group=el('div','saek-chapter-credits');
+ group.dataset.chapter=id;
+ group.append(el('h3','','Κεφάλαιο '+id+' · Εικόνες και δικαιώματα'),
+  window.saekImageCredits(assets.map(asset=>({asset}))));
+ const sync=()=>{group.hidden=!lesson.open;};
+ lesson.addEventListener('toggle',sync);
+ sync();
+ panel.append(group);
 }
 async function start(){
  const match=location.pathname.match(/saek-course-(\d{2})\.html$/);
@@ -151,6 +140,7 @@ async function start(){
   const registry=await response.json();
   const course=registry.courses.find(c=>String(c.course).padStart(2,'0')===match[1]);
   if(!course)throw new Error('image audit course not found');
+  let imageCount=0;
   for(const chapter of course.chapters){
    if(!chapter.images||!chapter.images.length)continue;
    const id=chapter.anchor.replace('#','');
@@ -163,10 +153,6 @@ async function start(){
    const assets=chapter.images
      .filter(key=>match[1]!=='01'||!/^sem_a_1_/.test(key))
      .map(key=>registry.assets[key]).filter(Boolean);
-   // Reuse existing, source-attributed anatomical plates in related topics.
-   // This is an additional visual placement, not a newly approved asset.
-   if(match[1]==='01'&&id==='lesson-2'&&registry.assets.spine)assets.push(registry.assets.spine);
-   if(match[1]==='01'&&id==='lesson-8'&&registry.assets.brain_medial)assets.push(registry.assets.brain_medial);
    if(!assets.length){
     if(match[1]==='01'&&!details.querySelector('.saek-anatomy-image-pending')){
      const pending=el('p','small muted saek-anatomy-image-pending','Ανατομική εικόνα με επαρκή λεπτομέρεια: εκκρεμεί επιλογή και επιστημονικός έλεγχος. Δεν προβάλλονται τα παλαιά εικονίδια ως ανατομικές πλάκες.');
@@ -174,6 +160,8 @@ async function start(){
     }
     continue;
    }
+   imageCount+=assets.length;
+   addCredits(details,id.slice(7),assets);
    const wrap=el('details','saek-source-section');
    const summary=el('summary','saek-source-summary','Εικόνες κεφαλαίου ('+assets.length+')');
    wrap.append(summary);
@@ -207,15 +195,13 @@ async function start(){
   // Make the images discoverable from the course header without changing
   // any clinical-review flag or the user's stored reading progress.
   const firstImageChapter=course.chapters.find(ch=>Array.isArray(ch.images)&&ch.images.length);
-  const imageCount=course.chapters.reduce((sum,ch)=>sum+(Array.isArray(ch.images)?ch.images.filter(key=>match[1]!=='01'||!/^sem_a_1_/.test(key)).length:0),0)+
-    (match[1]==='01'?Number(Boolean(registry.assets.spine))+Number(Boolean(registry.assets.brain_medial)):0);
   const heading=document.querySelector('.saek-lesson-heading')||document.querySelector('h2.reader-title');
   if(firstImageChapter&&heading&&!document.getElementById('saek-course-images-shortcut')){
    const bar=el('div','saek-source-actions');
    bar.id='saek-course-images-shortcut';
    const shortcut=el('a','saek-source-action','Δες εικόνες μαθήματος ('+imageCount+')');
    shortcut.href=firstImageChapter.anchor;
-   shortcut.setAttribute('aria-label','Μετάβαση στις εκπαιδευτικές εικόνες του μαθήματος');
+   shortcut.setAttribute('aria-label',shortcut.textContent);
    shortcut.addEventListener('click',event=>{
     const tocLink=document.querySelector('.chapter-toc a[href="'+firstImageChapter.anchor+'"]');
     const chapterNode=document.getElementById(firstImageChapter.anchor.replace('#',''));

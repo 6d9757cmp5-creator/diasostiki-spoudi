@@ -6,14 +6,19 @@ const keyFor=id=>PREFIX+id;
 
 export function clearAttempts(){
  try{
-  const prefixes=[PREFIX,'ekab.lesson.quiz.v1.','ekab.pharma.round.v1.','ekab.skills.draft.v1.','ekab.lab.draft.v1.'];
+  const prefixes=[PREFIX,'ekab.seminar.active.','ekab.lesson.quiz.v1.','ekab.pharma.round.v1.','ekab.skills.draft.v1.','ekab.lab.draft.v1.','ekab.video.position.v1.'];
   for(const key of Object.keys(sessionStorage)){
-   if(key==='ekab.hub.view.v1'||key==='ekab.pharma.reader.v1'||prefixes.some(prefix=>key.startsWith(prefix)))sessionStorage.removeItem(key);
+   if(key==='ekab.practice.seminar.v1'||key==='ekab.return-to-lesson.v1'||key==='ekab.hub.view.v1'||key==='ekab.pharma.reader.v1'||prefixes.some(prefix=>key.startsWith(prefix)))sessionStorage.removeItem(key);
   }
  }catch{/* Storage is optional. */}
 }
 export function changeStudyContext(){
  clearAttempts();
+ try{
+  for(const key of Object.keys(localStorage)){
+   if(key.startsWith('ekab.saek.practice.v1.'))localStorage.removeItem(key);
+  }
+ }catch{/* Local progress is optional. */}
  try{localStorage.setItem(epoch,crypto.randomUUID())}catch{/* Storage is optional. */}
  window.dispatchEvent(new Event('ekab:study-context'));
 }

@@ -245,6 +245,9 @@ function showHome(){
  window.EkabSeminarExamUI?.close();
  selected=null;
  $('seminarHome').hidden=false;$('seminarCourse').hidden=true;
+ $('seminarReferences').open=false;
+ $('seminarCourseBasis').replaceChildren();
+ $('seminarCourseBasis').hidden=true;
  const host=$('seminarCards');host.replaceChildren();
  for(const c of COURSES){
   const p=progress[c.id];
@@ -277,6 +280,9 @@ function openCourse(id,updateHash=true){
  // Show which guidelines the content follows; web sources open as links so learners can check them.
  const basis=$('seminarCourseBasis');
  if(basis){
+  const references=basis.closest('details.compact-sources');
+  if(references)references.open=false;
+  basis.hidden=!course.sources?.length;
   basis.replaceChildren();
   if(course.sources?.length){
    basis.append('Πηγές: ');

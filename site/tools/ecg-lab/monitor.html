@@ -450,6 +450,11 @@ submit.addEventListener('click', () => {
   const matched = answer.value === current.id;
   attempts++;
   if (matched) correct++;
+  if (window.frameElement?.id === 'ecg-advanced-frame') {
+    window.parent.dispatchEvent(new CustomEvent('ekab:lab-progress', {
+      detail: {tool:'mentor-ecg.html', goal:'rhythm', points:[Number(matched),1]}
+    }));
+  }
   score.textContent = `${correct} / ${attempts} σωστά`;
   feedback.textContent = matched ? `Σωστά: ${current.label}. ${current.explanation}` : `Λάθος. Σωστό: ${current.label}. ${current.explanation} Πάτα «Επόμενο περιστατικό».`;
   answer.disabled = true;

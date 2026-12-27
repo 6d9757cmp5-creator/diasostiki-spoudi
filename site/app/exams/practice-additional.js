@@ -46,7 +46,15 @@
         }
         feedback.append(node('strong', correct ? 'Σωστό.' : 'Λάθος.'), node('p', question.explanation));
         if (typeof question.source === 'string' && question.source.startsWith('https://')) {
-          window.EkabSourcesFold?.([{ href: question.source, label: new URL(question.source).hostname }], 'Πηγές συμπληρωματικών ασκήσεων');
+          // The supplementary panel replaces the regular reader, including its bibliography.
+          const details = node('details');
+          details.className = 'compact-sources';
+          const link = node('a', new URL(question.source).hostname);
+          link.href = question.source;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          details.append(node('summary', 'Πηγή συμπληρωματικής άσκησης'), link);
+          panel.append(details);
         }
       }); options.append(button);
     });

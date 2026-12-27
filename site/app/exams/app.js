@@ -32,7 +32,7 @@ function setReportQuestion(heading,q){
     openReport('',{question});
    }catch{button.textContent='Δοκίμασε ξανά'}
   });
-  const meta=heading.id==='qtitle'?$('#qOriginal'):$('#catalogReaderTopic');
+  const meta=heading.id==='qtitle'?$('#qcount'):$('#catalogReaderTopic');
   if(heading.id==='catalogReaderQuestion')meta.parentElement.style.alignItems='center';
   meta.after(button);
  }
@@ -186,7 +186,17 @@ function offerTopicChange(container){
  };
  container.prepend(button);
 }
+// A mixed sequence can switch renderers before the regular question is drawn.
+function resetQuestionSources(){
+ $('#examReferences').open=false;
+ $('#examReferences .compact-sources-body').replaceChildren();
+ $('#sourceLine').replaceChildren();
+ $('#qOriginal').removeAttribute('href');
+ $('#sourceDialogContent').replaceChildren();
+ $('#supplementaryPanel details.compact-sources')?.remove();
+}
 function present(){
+ resetQuestionSources();
  if(!pool.length){$('#study').classList.add('hidden');$('#setup').classList.remove('hidden');return}
  const q=pool[index];
  if(q.supplementary){
@@ -201,6 +211,7 @@ function present(){
  const s=st(q);s.seen=(s.seen||0)+1;save();updateMetrics();shownAnswer=false;
  $('#eoppepAIResult').hidden=true;$('#eoppepGradeAI').disabled=false;$('#eoppepGradeAI').hidden=false;$('#showAnswer').hidden=false;$('#showAnswer').disabled=false;$('#eoppepGradeAI').textContent='Υποβολή αξιολόγησης';
  $('#qmeta').textContent=`Ομάδα ${groupLetter(q.group)} · Θέμα ${q.number}`;
+ $('#reviewFeedback').textContent='';
  $('#qOriginal').href=qSourceLink(q);
  $('#qcount').textContent=`${index+1} / ${pool.length}`;
  rememberSession();
@@ -223,7 +234,7 @@ function lockExamAnswer(){
  $('#showAnswer').disabled=true;$('#showAnswer').hidden=true;
  $('#assessment').classList.add('hidden');
 }
-function showAnswer(){const q=pool[index];shownAnswer=true;$('#answerPanel').classList.remove('hidden');const known=q.answerStatus==='reviewed_educational',draft=q.answerStatus==='editorial_review_needed';$('#solution').classList.toggle('hidden',!(known||draft));$('#solution').classList.toggle('review',!known);$('#nosolution').classList.toggle('hidden',known||draft);$('#assessment').classList.toggle('hidden',!known);$('#solution').textContent=(known?'Ενδεικτική εκπαιδευτική απάντηση — όχι επίσημη λύση:\n\n':'ΠΡΟΣΧΕΔΙΟ — σε ειδικό έλεγχο, χωρίς βαθμολογία:\n\n')+(q.answer||'');const p=$('#sourceLine');p.replaceChildren();addLink(p,qSourceLink(q),'ΕΟΠΠΕΠ — πρωτότυπο θέμα');p.append(document.createTextNode(' · '));if(!addLink(p,q.sourceUrl,'Βιβλιογραφική πηγή'))p.append(document.createTextNode('Πηγή μη διαθέσιμη'));let b=document.createElement('button');b.type='button';b.className='pill-button';b.style.marginLeft='8px';b.textContent='Λεπτομέρειες πηγής ⓘ';b.onclick=()=>sourceModal(q);p.append(b)}
+function showAnswer(){const q=pool[index];shownAnswer=true;$('#answerPanel').classList.remove('hidden');const known=q.answerStatus==='reviewed_educational',draft=q.answerStatus==='editorial_review_needed';$('#solution').classList.toggle('hidden',!(known||draft));$('#solution').classList.toggle('review',!known);$('#nosolution').classList.toggle('hidden',known||draft);$('#assessment').classList.toggle('hidden',!known);$('#solution').textContent=(known?'Ενδεικτική εκπαιδευτική απάντηση — όχι επίσημη λύση:\n\n':'ΠΡΟΣΧΕΔΙΟ — σε ειδικό έλεγχο, χωρίς βαθμολογία:\n\n')+(q.answer||'');const p=$('#sourceLine');p.replaceChildren();if(!addLink(p,q.sourceUrl,'Βιβλιογραφική πηγή'))p.textContent='Πηγή μη διαθέσιμη'}
 function assess(result){
  const q=pool[index];if(!q||!shownAnswer||q.answerStatus!=='reviewed_educational')return;
  const s=st(q),outcome=scheduler.record(s,result);
@@ -232,7 +243,7 @@ function assess(result){
  $('#assessment').classList.add('hidden');
  const label=result==='correct'?'Ανάκληση χωρίς βοήθεια':result==='assisted'?'Χρειάστηκα βοήθεια':'Δεν το θυμήθηκα';
  const next=outcome.nextReviewAt?scheduler.dateLabel(outcome.nextReviewAt):'';
- $('#sourceLine').append(document.createTextNode(` · ${label} καταχωρίστηκε.${next?' Επόμενη επανάληψη: '+next+'.':''}`));
+ $('#reviewFeedback').textContent=`${label} καταχωρίστηκε.${next?' Επόμενη επανάληψη: '+next+'.':''}`;
 }
 function openScheduledQuestion(questionId){
  $('#group').value='all';$('#statusFilter').value='all';$('#topic').value='all';$('#search').value='';$('#order').value='weak';
@@ -394,6 +405,7 @@ function renderCatalogReader(q){
  const caution=$('#catalogReaderCaution');
  caution.textContent=q.answerStatus==='reviewed_educational'?'Ενδεικτική εκπαιδευτική απάντηση, όχι επίσημη λύση ΕΟΠΠΕΠ.':'ΠΡΟΣΟΧΗ: Η ενδεικτική απάντηση παραμένει σε εκπαιδευτικό/επιστημονικό έλεγχο.';
  caution.classList.toggle('review',q.answerStatus!=='reviewed_educational');
+ $('#catalogReferences').open=false;
  const sources=$('#catalogReaderSources');sources.replaceChildren();
  const p=document.createElement('p');addLink(p,qSourceLink(q),'Πρωτότυπη ερώτηση στο PDF (σελ. '+(Number(q.page)||1)+')');sources.append(p);
  if(q.sourceUrl){const p2=document.createElement('p');addLink(p2,q.sourceUrl,'Βιβλιογραφική πηγή');sources.append(p2)}
@@ -536,7 +548,7 @@ $('#eoppepGradeAI').onclick=async ()=>{
 $('#showAnswer').onclick=()=>{
  const q=pool[index];if(!q||gradingPending||lockedThisRun.has(q.id))return;
  showAnswer();lockedThisRun.add(q.id);lockExamAnswer();
-};$('#markReview').onclick=()=>{const q=pool[index];if(!q)return;const s=st(q);scheduler.markReview(s);save();updateMetrics();$('#qstatus').textContent='Σημειώθηκε για επανάληψη · πηγή ⓘ'};
+};$('#markReview').onclick=()=>{const q=pool[index];if(!q)return;const s=st(q);scheduler.markReview(s);save();updateMetrics();$('#reviewFeedback').textContent='Σημειώθηκε για επανάληψη.'};
 $('#selfCorrect').onclick=()=>{};$('#selfAssisted').onclick=()=>{};$('#selfIncorrect').onclick=()=>{};
 $('#next').onclick=()=>advance(1);$('#prev').onclick=()=>advance(-1);
 // Older pages may still have the legacy single-section export button.

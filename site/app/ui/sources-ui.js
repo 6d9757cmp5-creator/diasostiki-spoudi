@@ -68,13 +68,30 @@
     fold.body.append(link);
     main.append(fold.details);
   });
-  // Chapter citations appear only in the page's closing sources fold, once per link, never inside a lesson.
+  // The reader module loads asynchronously. Keep authored notes grouped by
+  // chapter in the closing disclosure even if the module cannot load offline.
+  var course = document.querySelector('.course-sources .compact-sources-body');
+  if (course) {
+    document.querySelectorAll('details.reader-fold[id^="lesson-"]').forEach(function (lesson) {
+      var notes = lesson.querySelectorAll('.chapter-source-note, .review-source, .lesson-source-link');
+      if (!notes.length) return;
+      var group = document.createElement('div');
+      group.dataset.courseNotes = lesson.id.slice(7);
+      var heading = document.createElement('h3');
+      heading.textContent = 'Κεφάλαιο ' + group.dataset.courseNotes;
+      group.append(heading);
+      notes.forEach(function (node) { group.append(node); });
+      course.append(group);
+    });
+  }
+  // Other readers retain a single list of citations at the bottom.
   var bottom = Array.from(document.querySelectorAll('.compact-source-container .compact-sources-body')).pop();
   var chapterNotes = document.querySelectorAll('.chapter-source-note, .review-source, .lesson-source-link');
   if (bottom && chapterNotes.length) {
     var seen = new Set(Array.from(bottom.querySelectorAll('a[href]')).map(function (a) { return a.href; }));
     var list = document.createElement('ul');
     chapterNotes.forEach(function (node) {
+      if (node.closest('[data-course-notes]')) return;
       var links = node.matches('a[href]') ? [node] : Array.from(node.querySelectorAll('a[href]'));
       links.forEach(function (a) {
         if (seen.has(a.href)) return;
@@ -134,7 +151,7 @@
   window.EkabSourcesFold = addToFold;
   document.querySelectorAll('.chapter-source-note, .review-source, .lesson-source-link, #sourceLine').forEach(wrap);
   document.querySelectorAll('#qsource, #asource').forEach(function (link) { wrap(link.parentElement); });
-  document.querySelectorAll('.practical-sources, .catalog-reader-sources').forEach(function (details) {
+  document.querySelectorAll('.practical-sources, .catalog-reader-sources:not(#catalogReaderNotes)').forEach(function (details) {
     details.classList.add('compact-sources');
     details.removeAttribute('open');
   });

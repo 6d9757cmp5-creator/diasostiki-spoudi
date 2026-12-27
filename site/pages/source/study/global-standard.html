@@ -15,7 +15,7 @@ permalink: /global-standard.html
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="styles/shell.css?v=76">
 <link rel="stylesheet" href="styles/global-standard.css?v=12">
-<link rel="stylesheet" href="styles/sources-ui.css?v=27.1.517">
+<link rel="stylesheet" href="styles/sources-ui.css?v=27.1.635">
 </head>
 <body>
 <main class="b-main" id="main">
@@ -36,7 +36,7 @@ permalink: /global-standard.html
 <script type="module">
 import {attempt,captureAnswer,restoreAnswer,protectAttemptView} from './app/study/standard-attempt.mjs';
 import {exerciseButton} from './services/report/lab-button.mjs?v=2';
-import {shell} from './shell.js?v=20261224-9';
+import {shell} from './shell.js?v=20261227-5';
 shell();
 protectAttemptView(()=>{
  for(const id of ['learn','exam'])document.getElementById(id)?.replaceChildren();

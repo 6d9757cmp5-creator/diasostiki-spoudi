@@ -1,3 +1,4 @@
+import {galleryVisit} from './saek-gallery-visit.mjs?v=1';
 /* EΚΑΒ Σπουδή — local chapter-image gallery. Read-only; no publication/clinical approvals. */
 (function(){
  'use strict';
@@ -15,21 +16,18 @@
   if(className)node.className=className;
   return node;
  }
- function sourceLink(container,entry){
-  if(entry.asset.originalArtwork===true)return;
-  container.append(document.createTextNode('Δημιουργός: '+(entry.asset.author||'Άγνωστος')+' · '+(entry.asset.license||'Άδεια μη καταγεγραμμένη')));
-  const url=entry.asset.page;
-  if(typeof url==='string'&&/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/.test(url)){
-   const link=el('a',' · Πηγή εικόνας');
-   link.href=url;link.rel='noopener noreferrer';link.target='_blank';
-   container.append(link);
-  }
-  const license=entry.asset.licenseUrl;
-  if(typeof license==='string'&&/^https:\/\/creativecommons\.org\//.test(license)){
-   const link=el('a',' · Όροι άδειας');link.href=license;link.target='_blank';link.rel='noopener noreferrer';
-   container.append(link);
-  }
+ const credits=$('imageCredits');
+ function syncCredits(){
+  credits.parentElement.hidden=!loaded;
+  if(!loaded)credits.open=false;
+  const body=credits.querySelector('.compact-sources-body');
+  body.replaceChildren();
+  if(!credits.open||!window.saekImageCredits)return;
+  body.append(window.saekImageCredits(matched.slice(0,loaded).map(entry=>({
+   asset:entry.asset,context:entry.courseName+' · Κεφάλαιο '+entry.chapter
+  }))));
  }
+ credits.addEventListener('toggle',syncCredits);
  function openLarge(entry){
   large.src=entry.asset.localPath;
   large.alt=entry.asset.title||'Εκπαιδευτική εικόνα';
@@ -41,6 +39,7 @@
  }
  function card(entry){
   const item=el('article',null,'saek-gallery-card');
+  item.dataset.mediaId=entry.courseNo+'-'+entry.chapter+'-'+entry.assetId;
   const imageButton=el('button',null,'saek-gallery-image-button');
   imageButton.type='button';imageButton.setAttribute('aria-label','Μεγέθυνση: '+(entry.asset.title||entry.assetId));
   const image=el('img');image.src=entry.asset.localPath;image.loading='lazy';image.decoding='async';
@@ -61,6 +60,7 @@
   for(const entry of slice)fragment.append(card(entry));
   grid.append(fragment);loaded+=slice.length;
   more.hidden=loaded>=matched.length;
+  syncCredits();
   status.textContent=matched.length?loaded+' από '+matched.length+' τοποθετήσεις · '+new Set(entries.map(e=>e.assetId)).size+' διαφορετικές εικόνες στα μαθήματα':'Δεν βρέθηκαν εικόνες με αυτά τα φίλτρα.';
  }
  function updateCourses(){
@@ -110,9 +110,9 @@
    const selected=entries.find(e=>String(e.course)===params.get('course') &&
      String(e.chapter)===params.get('chapter') && e.assetId===params.get('asset'));
    if(selected){course.value=String(selected.course);search.value=selected.asset.title}
-   filter({selected});
+   galleryVisit({grid,semester,course,search,batch:BATCH,updateCourses,filter,more,appendMore})(selected);
   }catch(error){
-   grid.replaceChildren();more.hidden=true;
+   grid.replaceChildren();more.hidden=true;loaded=0;syncCredits();
    status.textContent='Δεν κατέστη δυνατή η προβολή των εικόνων.';
    retry.hidden=false;console.error('SAEK image gallery:',error);
   }

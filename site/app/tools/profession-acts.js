@@ -13,6 +13,9 @@ const showAllButton=container.querySelector('#actShowAll');
 const archive=document.getElementById('lawArchive');
 const archiveCount=document.getElementById('lawCount');
 const oldItems=Array.from(archive.querySelectorAll('.law-item'));
+const lawRefs=document.getElementById('lawReferences');
+const actRefs=document.getElementById('actReferences');
+const citations=new Map(oldItems.map(item=>[item,document.getElementById(item.dataset.reference)]));
 const oldGroups=Array.from(archive.querySelectorAll('.law-group'));
 let showingAll=false;
 const plain=x=>(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('el-GR');
@@ -29,31 +32,46 @@ function renderCard(entry){
  const limit=add(body,'p','act-limits');
  add(limit,'strong',null,'Προϋποθέσεις / όρια: ');
  limit.append(document.createTextNode(entry.limit));
- const refs=add(body,'div','act-references');
- const location=entry.article==='5'?'άρθρο 5':'άρθρο '+entry.article;
- add(refs,'span','act-fek','ΦΕΚ Α΄ 70/2007 · Π.Δ. 62/2007 · '+location);
- const sources=add(refs,'div','act-source-links');
+ card.dataset.reference='act-reference-'+entry.id;
+}
+function renderReferences(entries){
+ actRefs.replaceChildren();
+ actRefs.hidden=!entries.length;
+ if(!entries.length)return;
+ add(actRefs,'h3',null,'Πράξεις · ΦΕΚ Α΄ 70/2007 · Π.Δ. 62/2007');
+ const sources=add(actRefs,'div','act-source-links');
  link(sources,'Πρωτότυπο ΦΕΚ ↗',sourcePdf);
  link(sources,'Διάταξη σε αναγνώσιμη μορφή ↗',sourceText);
+ const list=add(actRefs,'ul');
+ for(const entry of entries){
+  const row=add(list,'li');
+  row.id='act-reference-'+entry.id;
+  add(row,'strong',null,entry.title);
+  row.append(' · άρθρο '+entry.article);
+ }
 }
 function filterArchive(q){
  let shown=0;
  oldItems.forEach(el=>{
-  const match=!q||plain(el.textContent).includes(q);
+  const citation=citations.get(el);
+  const match=!q||plain(el.textContent+' '+citation.textContent).includes(q);
+  citation.hidden=!match;
   el.hidden=!match;
   if(q)el.open=false;
   if(match)shown++;
  });
  oldGroups.forEach(group=>{group.hidden=!group.querySelector('.law-item:not([hidden])');});
  archiveCount.textContent=q?shown+' σχετικά θέματα από 12 επιλεγμένα':'12 επιλεγμένα θέματα';
+ lawRefs.hidden=!shown;
  return shown;
 }
 function run(query){
  const q=plain(query.trim());
- const primary=q?data.filter(e=>plain([e.title,e.terms,e.article].join(' ')).includes(q)):[];
+ const primary=q?data.filter(e=>plain([e.title,e.terms,'άρθρο '+e.article,'ΦΕΚ Α΄ 70/2007 Π.Δ. 62/2007'].join(' ')).includes(q)):[];
  const matches=q?(primary.length?primary:data.filter(e=>plain([e.status,e.summary,e.limit].join(' ')).includes(q))):(showingAll?data:[]);
  result.replaceChildren();
  matches.forEach(renderCard);
+ renderReferences(q?matches:data);
  const older=filterArchive(q);
  if(q&&older>0)archive.open=true;
  else if(q)archive.open=false;

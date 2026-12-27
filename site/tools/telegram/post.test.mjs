@@ -395,3 +395,11 @@ test('durable state verify tolerates a lagging read-back and a concurrent merge'
     durablePutState({ token: 't', repo: 'r', fetchImpl: foreign }, 'tools/telegram/notify-state.json', ours, merge),
     /read-back mismatch/);
 });
+
+
+test('Telegram dispatch targets only the active discussion group', () => {
+  const source = readFileSync(new URL('./post.mjs', import.meta.url), 'utf8');
+  assert.doesNotMatch(source, /TELEGRAM_NEWS_CHANNEL|newsChannel|channel mirror failed/);
+  assert.match(source, /greeting: posted to group/);
+  assert.match(source, /chat_id: channel/);
+});

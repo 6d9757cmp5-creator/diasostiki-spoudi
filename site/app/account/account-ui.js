@@ -318,6 +318,32 @@ export function initAccountUI() {
 
   const legacyInput=dialog.querySelector('#restore');
   const resetLabels={eoppep:'ΕΟΠΠΕΠ',saek:'ΣΑΕΚ','seminar:bls':'BLS/AED','seminar:pbls':'PBLS','seminar:ils':'ILS','seminar:phtls':'PHTLS','seminar:als':'ALS',all:'όλων των ενοτήτων'};
+  const seminarStores=['ekab.seminar-prep.local.v1','ekab.seminar-exam.v1'];
+  const seminarRun=id=>'ekab.seminar.active.erc2025-1.'+id;
+  function seminarData(id){
+    const records=[];
+    for(const key of seminarStores){
+      const raw=localStorage.getItem(key);
+      if(raw===null)continue;
+      const data=JSON.parse(raw);
+      if(!data||typeof data!=='object'||Array.isArray(data))throw Error('invalid-seminar-store');
+      if(Object.hasOwn(data,id))records.push({key,data});
+    }
+    return records;
+  }
+  function resetSeminar(id){
+    // Validate both stores before changing either. An unrelated course must survive.
+    const records=seminarData(id);
+    localStorage.setItem('ekab.seminar.reset.v1.'+id,crypto.randomUUID());
+    for(const {key,data} of records){
+      delete data[id];
+      if(Object.keys(data).length)localStorage.setItem(key,JSON.stringify(data));
+      else localStorage.removeItem(key);
+    }
+    sessionStorage.removeItem(seminarRun(id));
+    const shortcut='ekab.practice.seminar.v1';
+    try{if(JSON.parse(sessionStorage.getItem(shortcut))?.id===id)sessionStorage.removeItem(shortcut)}catch{/* Optional navigation. */}
+  }
   function scopedKeys(scope){
     if(scope==='all'){
       // Everything the app stores, except the account/login, the theme and text settings and consent. Personal PDFs live in IndexedDB and stay.
@@ -327,16 +353,14 @@ export function initAccountUI() {
       return all;
     }
     if(scope.startsWith('seminar:')){
-      try{
-        const saved=JSON.parse(localStorage.getItem('ekab.seminar-prep.local.v1')||'{}');
-        return saved&&saved[scope.slice(8)]?[scope]:[];
-      }catch{return []}
+      const id=scope.slice(8);
+      return seminarData(id).length||sessionStorage.getItem(seminarRun(id))?[scope]:[];
     }
     const result=[];
     for(let i=0;i<localStorage.length;i++){
       const k=localStorage.key(i);
       const eoppep=k==='ekab-eoppep-official-v15';
-      const saek=k.startsWith('ekab.saek.read.v1.')||k==='ekab.saek.exams.v1';
+      const saek=k.startsWith('ekab.saek.read.v1.')||k.startsWith('ekab.saek.practice.v1.')||k==='ekab.saek.exams.v1';
       if((scope==='eoppep'&&eoppep)||(scope==='saek'&&saek))result.push(k);
     }
     return result;
@@ -344,18 +368,18 @@ export function initAccountUI() {
   dialog.querySelectorAll('[data-reset-scope]').forEach(button=>button.addEventListener('click',async()=>{
     const scope=button.dataset.resetScope,label=resetLabels[scope];
     if(!label)return;
-    const keys=scopedKeys(scope),notice=dialog.querySelector('[data-reset-notice]');
+    const notice=dialog.querySelector('[data-reset-notice]');
+    let keys;
+    try{keys=scopedKeys(scope)}catch{notice.textContent='Αδυναμία ανάγνωσης της προόδου. Δεν έγινε μηδενισμός.';return}
     if(!keys.length){notice.textContent='Δεν βρέθηκε αποθηκευμένη πρόοδος για '+label+'.';return}
-    if(!confirm(scope==='all'?'1/2 — Να διαγραφούν ΟΛΑ τα δεδομένα μελέτης: πρόοδος, ιστορικό, σερί, σημειώσεις, εξετάσεις; Μένουν μόνο ο λογαριασμός, τα προσωπικά PDF και οι ρυθμίσεις εμφάνισης.':'1/2 — Να μηδενιστεί η πρόοδος '+label+'; Τα προσωπικά PDF διατηρούνται.'))return;
+    const detail=scope.startsWith('seminar:')?' Μαζί διαγράφονται το τοπικό ιστορικό εξετάσεων και η ενεργή προσπάθεια.':'';
+    if(!confirm(scope==='all'?'1/2 — Να διαγραφούν ΟΛΑ τα δεδομένα μελέτης: πρόοδος, ιστορικό, σερί, σημειώσεις, εξετάσεις; Μένουν μόνο ο λογαριασμός, τα προσωπικά PDF και οι ρυθμίσεις εμφάνισης.':'1/2 — Να μηδενιστεί η πρόοδος '+label+';'+detail+' Τα προσωπικά PDF διατηρούνται.'))return;
     if(!confirm('2/2 — ΟΡΙΣΤΙΚΗ ΕΠΙΒΕΒΑΙΩΣΗ: Θα διαγραφεί η αποθηκευμένη πρόοδος '+label+'. Έχεις κρατήσει αντίγραφο ασφαλείας;'))return;
     button.disabled=true;
     try{
       for(const key of keys){
-        if(key.startsWith('seminar:')){
-          const stored=JSON.parse(localStorage.getItem('ekab.seminar-prep.local.v1')||'{}');
-          delete stored[key.slice(8)];
-          localStorage.setItem('ekab.seminar-prep.local.v1',JSON.stringify(stored));
-        }else localStorage.removeItem(key);
+        if(key.startsWith('seminar:'))resetSeminar(key.slice(8));
+        else localStorage.removeItem(key);
       }
       window.dispatchEvent(new Event('ekab:progress-changed'));
       if(scope==='all')changeStudyContext();

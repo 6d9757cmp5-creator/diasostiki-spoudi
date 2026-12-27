@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {insertPractice} from './lesson-practice.mjs';
 import fs from 'node:fs';
 import {TOPICS} from '../../app/study/protocols-data.mjs';
+import {TOPICS as vitals} from '../../tools/vital-signs/core.mjs';
+import {TOPICS as handover} from '../../tools/handover-lab/core.mjs';
 import {SAEK_LABS} from './lab-links.mjs';
 const tracks=JSON.parse(fs.readFileSync(new URL('../../tools/seminars/seminar-tracks.js',import.meta.url),'utf8').split('window.EkabSeminarTracks = ')[1].split('];')[0]+']');
 const root=new URL('../../pages/source/',import.meta.url);
@@ -39,7 +41,7 @@ test('practice points to the reading passage about the lab, even after an unrela
 test('transport and emergency department links use the matching tools',()=>{
  for(const [lesson,tool] of [['19:2','vitals'],['19:8','vitals'],['19:13','handover'],['20:3','handover'],['20:12','handover']]){
   const [course,id]=lesson.split(':');
-  assert.equal(SAEK_LABS['saek-course-'+course+'.html#lesson-'+id][0].href.split('#')[0],'mentor-'+tool+'.html');
+  assert.equal(SAEK_LABS['saek-course-'+course+'.html#lesson-'+id][0].href.split(/[?#]/)[0],'mentor-'+tool+'.html');
  }
 });
 
@@ -96,7 +98,42 @@ test('professional guide links open the specific entry named on each chapter car
  for(const [course,id,topic] of [['03',1,'workplaces'],['03',2,'privacy'],['03',6,'privacy'],['08',3,'privacy']]){
   const [link]=SAEK_LABS['saek-course-'+course+'.html#lesson-'+id];
   assert.equal(link.href,'profession-law.html#law-'+topic);
-  const marker='<details class="law-item" id="law-'+topic+'"><summary><span class="law-title">'+link.title+'</span>';
+  const marker=' id="law-'+topic+'"><summary><span class="law-title">'+link.title+'</span>';
   assert.equal(guide.split(marker).length,2,link.href);
  }
+});
+
+test('chapter practice routes point to real subsections of each lab',()=>{
+ const topics={vitals,handover};
+ for(const lab of ['airway','equipment','auscultation']){
+  topics[lab]=JSON.parse(fs.readFileSync(new URL('../../tools/skills-lab/labs/'+lab+'.json',import.meta.url))).topics;
+ }
+ const selected=new Map();
+ for(const [key,links] of Object.entries(SAEK_LABS))for(const link of links){
+  const u=new URL(link.href,'https://study.invalid/');
+  if(!u.pathname.startsWith('/mentor-')||!u.searchParams.has('topic'))continue;
+  const id=u.searchParams.get('topic');
+  assert.ok(topics[u.pathname.slice(8,-5)].some(t=>t.id===id),key+' '+id);
+  selected.set(key,id);
+ }
+ for(const [chapter,id] of [['02/8','bp'],['05/9','pulse'],['07/9','dispatch'],['09/1','shift'],['13/11','prealert'],['17/10','bvm'],['19/8','trend'],['20/8','stretchers']]){
+  assert.equal(selected.get('saek-course-'+chapter.replace('/','.html#lesson-')),id);
+ }
+});
+
+test('each archived law topic retains the original document in one closed, final disclosure',()=>{
+ const main=sources.get('profession-law.html').split('<main class="law-shell">')[1].split('</main>')[0];
+ const [content,refs,...extra]=main.split('<details class="compact-sources">');
+ assert.equal(extra.length,0);
+ assert.doesNotMatch(content,/class="law-(?:citation|sources)"/);
+ assert.match(content,/class="act-disclaimer"/);
+ const topics=[...content.matchAll(/class="law-item" data-reference="([^"]+)"[^>]*><summary><span class="law-title">([^<]+)/g)];
+ assert.equal(topics.length,12);
+ for(const [,key,title] of topics){
+  const entry=refs.split('<li id="'+key+'">')[1].split('</li>')[0];
+  assert.ok(entry.includes('<strong>'+title+'</strong>'));
+  assert.match(entry,/class="law-citation">ΦΕΚ/);
+  assert.match(entry,/href="https:/);
+ }
+ assert.equal(refs.match(/<a href=/g).length,19);
 });

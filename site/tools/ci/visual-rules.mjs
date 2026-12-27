@@ -22,13 +22,52 @@ const variants = ['study.html?type=eoppep', 'practice.html?type=skills', 'theory
   'theory.html?mode=exam&section=practice', 'seminar-prep.html?section=study'];
 const PAGES = process.env.ONLY ? process.env.ONLY.split(',') : [...active, 'ui-tools/anatomy-3d/index.html', 'ui-tools/anatomy-3d/exploded/index.html', ...variants];
 const RULES = {
+  A3: 'Ειδοποιήσεις και ενημέρωση χωρίς επικάλυψη ή χαμένες εγγραφές',
   A1: 'Πάνω μπάρα ημιδιάφανη με θόλωμα, χωρίς σκιά', A2: 'Αναζήτηση ως εικονίδιο, χωρίς ετικέτα έκδοσης δίπλα στο λογότυπο', B1: 'Πλαϊνό μενού στο φόντο της σελίδας, χωρίς θόλωμα',
   B3: 'Τρέχουσα ενότητα: απαλό μπλε, ίδια παντού', G1: 'Κάτω μπάρα κινητού με θόλωμα', G2: 'Πέντε ίσες καρτέλες κινητού χωρίς κενό',
   D1: 'Φόντο σελίδας #f5f5f7 / #000', D2: 'Ένας τίτλος h1, χωρίς ετικέτα από πάνω', D3: 'Όχι μακριά παράγραφος κάτω από τον τίτλο',
   E1: 'Κάρτες συμπαγείς #fff / #1c1c1e', E2: 'Χωρίς γυαλάδα, διαβαθμίσεις, λάμψη, θόλωμα σε κάρτες',
   Z1: 'Κύριο κουμπί απλό μπλε χωρίς λάμψη', Z3: 'Κουμπιά ≥ 44 px', H1: 'Χωρίς emoji', H2: 'Χωρίς ΚΕΦΑΛΑΙΑ', H3: 'Αντίθεση κειμένου ≥ 3:1',
   H4: 'Χωρίς παλιά πράσινα/navy επιφάνειες', H5: 'Μεγάλοι αριθμοί 26px και βοηθητικό κείμενο 13,5px', F1: 'Αρχική όλες οθόνες: τίποτα Ενημέρωσης/Ροής, χωρίς επιλογή ενότητας/μενού/στήλη/κάρτες/καιρό',
+  S1: 'Μία ενότητα πηγών στο τέλος, χωριστά από τις σημειώσεις και την πλοήγηση',
   L1: 'Αυτοέλεγχος μαθήματος στη δεξιά στήλη ή πλήρης οθόνη με επιστροφή στο κινητό' };
+
+async function checkBell(page) {
+  const button = page.locator('.b-top .b-bell');
+  const panel = page.locator('#b-bell-sheet');
+  const key = 'ekab.ui.notifications.v1';
+  const original = await page.evaluate(k => localStorage.getItem(k), key);
+  try {
+    await button.waitFor({state:'visible', timeout:7000});
+    await page.evaluate(k => {
+      const rows = Array.from({length:21}, (_,i) => ({
+        id:'check-'+i, title:'Δοκιμή '+i, body:'α'.repeat(90), at:Date.now(), read:false
+      }));
+      localStorage.setItem(k, JSON.stringify(rows));
+      dispatchEvent(new StorageEvent('storage', {key:k}));
+    }, key);
+    await button.click({timeout:5000});
+    await panel.waitFor({state:'visible', timeout:4000});
+    const usable = await panel.evaluate(s => {
+      const counter = document.querySelector('.b-bell-n').getBoundingClientRect();
+      const dot = document.querySelector('.b-bell .b-news-dot')?.getBoundingClientRect();
+      const separate = !dot || dot.right <= counter.left || counter.right <= dot.left || dot.bottom <= counter.top || counter.bottom <= dot.top;
+      return separate && counter.width > 0 && s.querySelectorAll('li').length === 21 &&
+        s.querySelector('.b-bell-all')?.offsetHeight >= 44 && s.scrollWidth <= s.clientWidth+1;
+    });
+    if (!usable) throw new Error('Επικάλυψη, κομμένο κείμενο ή ελλιπής λίστα');
+    await panel.locator('[data-id="check-0"]').press('Enter', {timeout:3000});
+    if (await panel.locator('li.is-new').count() !== 20) throw new Error('Δεν σημειώθηκε η ανάγνωση');
+    await panel.locator('.b-bell-all').click({timeout:4000});
+    if (await button.locator('.b-bell-n').isVisible()) throw new Error('Παρέμεινε ο αριθμός');
+  } finally {
+    await page.evaluate(([k, value]) => {
+      document.querySelector('#b-bell-sheet:popover-open')?.hidePopover();
+      if (value === null) localStorage.removeItem(k); else localStorage.setItem(k,value);
+      dispatchEvent(new StorageEvent('storage',{key:k}));
+    }, [key,original]);
+  }
+}
 
 function audit([scheme, phone]) {
   const out = {}; const bad = (r, e) => { (out[r] ||= []).push(typeof e === 'string' ? e : describe(e)); };
@@ -55,6 +94,17 @@ function audit([scheme, phone]) {
   }
   // G1 tab bar (phone)
   if (phone) { const t = document.querySelector('.b-tabbar'); if (t && vis(t)) { const s = getComputedStyle(t); if (!/blur/.test(s.backdropFilter || '')) bad('G1', 'χωρίς θόλωμα'); if (t.querySelectorAll('a').length !== 5 || s.gridTemplateColumns.split(' ').filter(Boolean).length !== 5) bad('G2', 'οι καρτέλες δεν γεμίζουν πέντε ίσες στήλες'); } }
+  if (side && phone) {
+    const named = (selector, label) => side.querySelector(selector)?.textContent.includes(label);
+    if (!named('.b-side-theme', 'Θέμα') || !named('.b-side-tg', 'Telegram')) bad('G2', 'λείπει το θέμα ή το Telegram από το μενού');
+  }
+  if (side) {
+    const file = location.pathname.split('/').pop();
+    const expected = /^saek-course-\d{2}\.html$/.test(file) ? 'Μελέτη'
+      : {'algorithms.html':'Μελέτη','case-roleplay.html':'Εργαλεία','pentalepto.html':'Εξάσκηση'}[file];
+    const current = document.querySelector((phone ? '.b-tabbar' : '.b-side') + ' > a[aria-current="page"]');
+    if (expected && current?.textContent.trim() !== expected) bad('B3', 'αναμένεται η ενότητα ' + expected);
+  }
   // D1 page background
   { const b = rgb(getComputedStyle(document.body).backgroundColor), h = rgb(getComputedStyle(document.documentElement).backgroundColor); const bg = alpha(getComputedStyle(document.body).backgroundColor) > 0.5 ? b : h; if (!near(bg, pageBg, 4)) bad('D1', 'φόντο ' + bg.slice(0, 3).join(',')); }
   // D2/D3 title
@@ -90,8 +140,17 @@ function audit([scheme, phone]) {
   // Z3 touch targets
   for (const e of main.querySelectorAll('button,a.btn,a.b-btn,[role=button],select,[role=tab],[role=radio]')) {
     if (!vis(e) || e.closest('.monitor,svg,.b-tip')) continue; const r = e.getBoundingClientRect();
-    if (e.classList.contains('b-info') || e.classList.contains('b-finfo')) continue;
-    if (r.height < 32) bad('Z3', e);
+    if (!phone) {
+      if (r.height < 32 && !e.matches('.b-info,.b-finfo')) bad('Z3', e);
+      continue;
+    }
+    // Compact pills use a transparent hit area. A scrolling strip can clip it.
+    if (r.width < 44) bad('Z3', e);
+    if (r.height >= 44) continue;
+    const hit = getComputedStyle(e, '::after');
+    const strip = e.closest('#protocol-categories');
+    if (hit.content === 'none' || hit.pointerEvents === 'none' || !(parseFloat(hit.height) >= 44)
+      || (strip && strip.clientHeight < 44)) bad('Z3', e);
   }
   // H1/H2/H3/H4 text
   const lum = c => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); };
@@ -148,6 +207,35 @@ const runs = await Promise.all(combos.map(async ({ scheme, vp, phone }) => {
     const findings = await page.evaluate(audit, [scheme, phone]).catch(e => ({ ERR: [String(e).slice(0, 80)] }));
     if (p === 'saek-course-02.html' && !findings.ERR) {
       try {
+        const chapter = page.locator('details.reader-fold[open]').first();
+        const chapterId = (await chapter.getAttribute('id', {timeout: 6000})).slice(7);
+        const sources = page.locator('.course-sources .compact-sources .ls-review:not([hidden])[data-chapter="' + chapterId + '"]');
+        await sources.waitFor({state:'attached', timeout:6000});
+        const discreet = await page.locator('.course-sources details.compact-sources > summary').first().evaluate(s => {
+          const r = s.getBoundingClientRect();
+          const icon = getComputedStyle(s, '::before');
+          return !s.parentNode.open && r.width === 44 && r.height === 44 &&
+            icon.width === '14px' && icon.height === '14px' && getComputedStyle(s).overflow === 'hidden';
+        });
+        if (!discreet) (findings.L1 ||= []).push('το κλειστό ⓘ χρειάζεται σύμβολο 14 px και περιοχή αφής 44 × 44 px');
+        const compactTitle = await page.locator('.course-sources details.compact-sources').first().evaluate(panel => {
+          const label = panel.querySelector(':scope > summary');
+          const heading = label.querySelector('h2');
+          const wasOpen = panel.open;
+          try {
+            panel.open = true;
+            const size = parseFloat(getComputedStyle(label).fontSize);
+            const target = Math.max(13, .8 * parseFloat(getComputedStyle(document.documentElement).fontSize));
+            return Math.abs(size - target) < .1 && label.offsetHeight >= 44 &&
+              (!heading || Math.abs(parseFloat(getComputedStyle(heading).fontSize) - size) < .1);
+          } finally {
+            panel.open = wasOpen;
+          }
+        });
+        if (!compactTitle) (findings.L1 ||= []).push('ο τίτλος των πηγών πρέπει να ακολουθεί το μικρό κείμενο και να κλείνει με πάτημα 44 px');
+        if (!await sources.locator('a[href]').count() || await chapter.locator('.ls-acs-quiz a[href]').count()) {
+          (findings.L1 ||= []).push('οι πηγές της άσκησης λείπουν από το τέλος του μαθήματος ή εμφανίζονται στις απαντήσεις');
+        }
         if (phone) {
           const summary = page.locator('details.reader-fold[open] .knowledge-check > summary').first();
           await summary.waitFor({ state: 'visible', timeout: 6000 });
@@ -200,6 +288,35 @@ const runs = await Promise.all(combos.map(async ({ scheme, vp, phone }) => {
             (findings.L1 ||= []).push('η άσκηση δεν εμφανίστηκε αυτόματα δεξιά στο τέλος της ανάγνωσης');
         }
       } catch (e) { (findings.L1 ||= []).push('ο αυτοέλεγχος δεν λειτούργησε: ' + String(e).slice(0, 80)); }
+    }
+    if (p === 'theory.html?view=catalog' && !findings.ERR) {
+      try {
+        await page.emulateMedia({reducedMotion:'reduce'});
+        await page.locator('#allQuestionsList .all-question-item').first().evaluate(e => e.click(), null, {timeout:8000});
+        const notes = page.locator('#catalogReaderNotes > summary');
+        const details = page.locator('#catalogReferences');
+        await notes.waitFor({state:'visible', timeout:5000});
+        if (await notes.evaluate(e => e.parentNode.classList.contains('compact-sources'))) {
+          (findings.S1 ||= []).push('οι σημειώσεις εμφανίζονται ως πηγές');
+        }
+        const question = page.locator('#catalogReaderQuestion');
+        const first = await question.getAttribute('data-report-question');
+        await details.locator('summary').evaluate(e => e.click());
+        await page.locator('#catalogReaderNext').evaluate(e => e.click());
+        if (!first || await question.getAttribute('data-report-question') === first || await details.evaluate(e => e.open)) {
+          (findings.S1 ||= []).push('η επόμενη ερώτηση δεν άλλαξε μαζί με τις πηγές σε μειωμένη κίνηση');
+        }
+      } catch (e) { (findings.S1 ||= []).push('κατάλογος ΕΟΠΠΕΠ · ' + String(e).slice(0,80)); }
+      finally { await page.emulateMedia({reducedMotion:'no-preference'}); }
+    }
+    if ((p === 'farmaka.html' || p === 'practical_exam.html') && !findings.ERR) {
+      if (await page.locator('details.compact-sources').count() !== 1) {
+        (findings.S1 ||= []).push('αναμένεται ένα μόνο ⓘ για τις πηγές');
+      }
+    }
+    if (p === 'study.html' && !findings.ERR) {
+      try { await checkBell(page); }
+      catch (e) { (findings.A3 ||= []).push(String(e).slice(0,120)); }
     }
     if (p === 'index.html' && !findings.ERR) {
       try {

@@ -234,6 +234,12 @@ function atlasTerm(base){
  * anatomical terminology. These corrections win over the generated phrases.
  */
 const REVIEWED={
+ "left malleus": "Αριστερή σφύρα",
+ "right malleus": "Δεξιά σφύρα",
+ "left incus": "Αριστερός άκμονας",
+ "right incus": "Δεξιός άκμονας",
+ "left stapes": "Αριστερός αναβολέας",
+ "right stapes": "Δεξιός αναβολέας",
  "left branch of portal vein": "Αριστερός κλάδος της πυλαίας φλέβας",
  "right branch of portal vein": "Δεξιός κλάδος της πυλαίας φλέβας",
  "caudate lobe branch of left portal vein": "Κλάδος του κερκοφόρου λοβού από τον αριστερό κλάδο της πυλαίας φλέβας",

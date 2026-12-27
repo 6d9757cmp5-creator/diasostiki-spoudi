@@ -64,6 +64,7 @@
   function stopMedia(slide){
     const media=slide.querySelector('video,iframe');
     if(!media)return;
+    if(!media.hasAttribute('src'))return;
     if(media instanceof HTMLVideoElement){media.pause();media.removeAttribute('src');media.load();}
     else media.removeAttribute('src');
   }
@@ -96,7 +97,7 @@
     const media=document.createElement(mp4?'video':'iframe');
     media.className='saek-series-frame';
     media.dataset.src=part.url;
-    if(mp4){media.controls=true;media.preload='metadata';media.playsInline=true;media.setAttribute('aria-label','Βίντεο '+(isIntro?'εισαγωγής':'κεφαλαίου '+part.chapter)+': '+fullTitle);}
+    if(mp4){media.controls=true;media.preload=document.documentElement.hasAttribute('data-page-family')?'none':'metadata';media.playsInline=true;media.setAttribute('aria-label','Βίντεο '+(isIntro?'εισαγωγής':'κεφαλαίου '+part.chapter)+': '+fullTitle);}
     else{media.title='Βίντεο '+(isIntro?'εισαγωγής':'κεφαλαίου '+part.chapter)+': '+fullTitle;media.loading='lazy';media.allow='fullscreen';media.allowFullscreen=true;media.referrerPolicy='strict-origin-when-cross-origin';}
     const actions=document.createElement('div');actions.className='saek-series-actions';
     const external=document.createElement('a');external.href=part.url;external.target='_blank';external.rel='noopener noreferrer';
@@ -153,7 +154,7 @@
     if(!imgBar&&!heading)return false;
     const a=document.createElement('a');a.id='saek-course-videos-shortcut';a.className='saek-source-action';
     a.href='#'+section.id;a.textContent='Δες βίντεο μαθήματος ('+total+')';
-    a.setAttribute('aria-label','Μετάβαση στα βίντεο των '+parts.length+' κεφαλαίων');
+    a.setAttribute('aria-label',a.textContent);
     a.addEventListener('click',event=>{event.preventDefault();section.scrollIntoView({behavior:'smooth',block:'start'});});
     if(imgBar)imgBar.insertBefore(a,imgBar.children[1]||null);
     else{const bar=document.createElement('div');bar.className='saek-source-actions';bar.append(a);heading.insertAdjacentElement('afterend',bar);}

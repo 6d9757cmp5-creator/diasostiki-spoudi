@@ -819,3 +819,20 @@ html:is([data-page-family="page-eoppep"],[data-page-family="page-info"],[data-pa
 @media (max-width:900px){html[data-page-family="page-labs"][data-page-family][data-page-family] body main #vs-workspace>.b-stepbar{order:-3!important}}
 @media (max-width:900px){html[data-page-family="page-labs"][data-page-family][data-page-family] body main #vs-workspace>#vs-exercise-panel{order:-2!important}}
 html[data-page-family="page-tools"] .field input[type=file]{box-sizing:border-box;width:100%;max-width:100%}
+
+/* M10. Keep the artwork small. Reserve the full hit area in the form so
+   the next field cannot steal a tap at the bottom of its help button. */
+html[data-page-family] main :is(#_,.b-info){
+  min-width:44px!important;min-height:44px!important;
+}
+html[data-page-family] main .b-info::after{inset:0}
+html[data-page-family] main :is(#_,.b-frow) .b-info.b-finfo{margin:0!important}
+html[data-page-family] main :is(#_,.b-frow)>select{min-height:44px!important}
+
+/* The 36px pills retain their shape. The scrolling strip must also
+   contain the transparent 4px above and below each button. */
+html[data-page-family] main #protocol-categories{padding-block:4px}
+html[data-page-family] main :is(#protocol-categories button.category,.b-sem-topics){position:relative}
+html[data-page-family] main :is(#protocol-categories button.category,.b-sem-topics)::after{
+  content:"";position:absolute;inset-inline:0;top:50%;height:max(100%,44px);transform:translateY(-50%);
+}

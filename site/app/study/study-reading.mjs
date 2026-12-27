@@ -57,7 +57,7 @@ function align(root, saved, signal) {
     window.scrollBy({top:rect.top - (visible ? saved.top : 100), behavior:'instant'});
   }
   requestAnimationFrame(position);
-  document.fonts?.ready.then(position);
+  document.fonts?.ready.then(position).catch(() => { /* The final layout pass still runs. */ });
   // Native Back may apply the previous viewport's pixel offset after pageshow.
   const finish = () => {
     requestAnimationFrame(position);

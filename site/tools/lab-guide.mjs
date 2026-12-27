@@ -84,6 +84,18 @@ function show(i) {
   renderBar();
 }
 function labRecords() { try { return JSON.parse(localStorage.getItem('ekab.labs.v1') || '{}') || {}; } catch { return {}; } }
+function selectStep(index) {
+  show(index);
+  const bar = document.querySelector('#sl-exercise > .b-labnow');
+  bar?.querySelector('[role="tab"][aria-selected="true"]')?.focus({ preventScroll: true });
+  bar?.scrollIntoView({ block: 'start', behavior: 'instant' });
+}
+function stepKey(event, index, length) {
+  const keys = { ArrowRight: (index + 1) % length, ArrowLeft: (index + length - 1) % length, Home: 0, End: length - 1 };
+  if (event.altKey || event.ctrlKey || event.metaKey || !Object.hasOwn(keys, event.key)) return;
+  event.preventDefault();
+  selectStep(keys[event.key]);
+}
 function renderBar() {
   const box = document.getElementById('sl-exercise'), list = exercises(); if (!box || !list.length) return;
   let top = box.querySelector(':scope > .b-labnow'), bottom = box.querySelector(':scope > .b-labnav');
@@ -95,13 +107,35 @@ function renderBar() {
   const line = el('p', 'b-labnow-line');
   line.append(el('span', 'b-labnow-k', 'Άσκηση ' + (current + 1) + ' από ' + list.length), el('span', '', ti >= 0 ? ' · Υποενότητα ' + (ti + 1) + ' από ' + topics.length : ''));
   const dots = el('div', 'b-labsteps'); dots.setAttribute('role', 'tablist'); dots.setAttribute('aria-label', 'Ασκήσεις');
-  const rec = labRecords(); list.forEach((s, k) => { const r = rec[page + '#' + s.dataset.exercise]; const b = el('button', 'b-labstep' + (k === current ? ' on' : '') + (s.querySelector('.sl-verdict') || (r && r.last === 1) ? ' done' : r ? ' weak' : ''), String(k + 1)); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(k === current)); b.setAttribute('aria-label', 'Άσκηση ' + (k + 1)); b.dataset.exercise = s.dataset.exercise || ''; b.addEventListener('click', () => show(k)); dots.append(b); });
+  const rec = labRecords();
+  list.forEach((section, k) => {
+    const record = rec[page + '#' + section.dataset.exercise];
+    const completed = section.querySelector('.sl-verdict') || record?.last === 1;
+    const tab = el('button', 'b-labstep', String(k + 1));
+    tab.type = 'button';
+    tab.classList.toggle('on', k === current);
+    tab.classList.toggle('done', !!completed);
+    tab.classList.toggle('weak', !completed && !!record);
+    tab.tabIndex = k === current ? 0 : -1;
+    tab.id = 'lab-step-' + k;
+    section.id ||= 'lab-panel-' + k;
+    section.setAttribute('role', 'tabpanel');
+    section.setAttribute('aria-labelledby', tab.id);
+    tab.setAttribute('role', 'tab');
+    tab.setAttribute('aria-controls', section.id);
+    tab.setAttribute('aria-selected', String(k === current));
+    tab.setAttribute('aria-label', 'Άσκηση ' + (k + 1));
+    tab.dataset.exercise = section.dataset.exercise || '';
+    tab.addEventListener('click', () => selectStep(k));
+    tab.addEventListener('keydown', event => stepKey(event, k, list.length));
+    dots.append(tab);
+  });
   const now = el('p', 'b-labnow-do'); now.append(el('b', '', 'Τώρα: '), document.createTextNode(done ? 'δες την εξήγηση και πάτα «Επόμενη».' : (h ? h.textContent.replace(/^\d+\.\s*/, '') : 'λύσε την άσκηση') + ' Μετά πάτα «Έλεγχος».'));
   top.append(line, dots, now);
   bottom.replaceChildren();
-  const prev = el('button', 'b-labnav-prev', '‹ Προηγούμενη'); prev.type = 'button'; prev.disabled = current === 0; prev.addEventListener('click', () => { show(current - 1); top.scrollIntoView({ block: 'nearest' }); });
+  const prev = el('button', 'b-labnav-prev', '‹ Προηγούμενη'); prev.type = 'button'; prev.disabled = current === 0; prev.addEventListener('click', () => selectStep(current - 1));
   let next;
-  if (current < list.length - 1) { next = el('button', 'b-btn' + (done ? '' : ' ghost'), 'Επόμενη άσκηση ›'); next.addEventListener('click', () => { show(current + 1); top.scrollIntoView({ block: 'start', behavior: 'smooth' }); }); }
+  if (current < list.length - 1) { next = el('button', 'b-btn' + (done ? '' : ' ghost'), 'Επόμενη άσκηση ›'); next.addEventListener('click', () => selectStep(current + 1)); }
   else if (ti >= 0 && ti < topics.length - 1) { next = el('button', 'b-btn' + (done ? '' : ' ghost'), 'Επόμενη υποενότητα ›'); next.addEventListener('click', () => { topics[ti + 1].click(); }); }
   else { next = el('span', 'b-labnav-end', done ? 'Ολοκλήρωσες το εργαστήριο.' : ''); }
   if (next.tagName === 'BUTTON') next.type = 'button';
@@ -121,7 +155,13 @@ function watchSkills(tries = 0) {
       current = 0; show(k); }
     else if (list.length) renderBar();
   };
-  new MutationObserver(ms => { if (ms.every(m => m.target.closest?.('.b-labnow,.b-labnav') || [...m.addedNodes, ...m.removedNodes].every(n => n.classList?.contains('b-labnow') || n.classList?.contains('b-labnav')))) return; clearTimeout(sync.t); sync.t = setTimeout(sync, 30); }).observe(box, { childList: true, subtree: true });
+  // Loading a sound graph also changes text inside an exercise. Replacing
+  // the buttons for that update would discard focus or an in-progress tap.
+  const affectsSteps = mutation => [...mutation.addedNodes, ...mutation.removedNodes].some(node =>
+    node.matches?.('section.sl-ex, .sl-verdict') || node.querySelector?.('.sl-verdict'));
+  new MutationObserver(changes => {
+    if (changes.some(affectsSteps)) sync();
+  }).observe(box, { childList: true, subtree: true });
   sync();
 }
 

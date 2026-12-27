@@ -1,9 +1,23 @@
 /* R4-01: lesson with contents, text and a helper column (wide screens only; see app/study/lesson-sync.js). */
 /* R4-04: adjust lesson text itself to 16 / 17 / 20px; keep the rest of the lesson stable. */
 html[data-page-family][data-text="l"] body main.reader-main,html[data-page-family][data-text="xl"] body main.reader-main{zoom:1!important}
-html[data-page-family][data-text="m"] body main.reader-main .reader-fold .reader-paragraph{font-size:16px!important}
-html[data-page-family][data-text="l"] body main.reader-main .reader-fold .reader-paragraph{font-size:17px!important}
-html[data-page-family][data-text="xl"] body main.reader-main .reader-fold .reader-paragraph{font-size:20px!important}
+/* Keep the selected reading size through the explanation, case and self-check.
+   The small navigation controls and collapsed sources use their own scale. */
+html[data-page-family] main.reader-main{--lesson-text:17px}
+html[data-page-family][data-text="m"] main.reader-main{--lesson-text:16px}
+html[data-page-family][data-text="xl"] main.reader-main{--lesson-text:20px}
+html[data-page-family] body main.reader-main .reader-fold :is(
+ .reader-paragraph,.reader-paragraph>.ls-passage,.ls-acs-core p,.ls-acs-case p,.ls-acs-case summary,
+ .ls-acs-core li,.ls-acs-case li,.study-pair>div,.study-meaning>div,.study-dialogue p,
+ .expanded-theory-2026>p,.lesson-process li,.chapter-safety,
+ .lesson-more p,.lesson-more li,.lesson-sos,.check-question,.check-answer,.ls-check>summary,
+ .ls-check legend,.ls-check label,.ls-check label span,.ls-check .ls-reason
+):not(.compact-sources *){font-size:var(--lesson-text)!important}
+html[data-page-family] body main.reader-main .reader-fold :is(
+ .ls-acs-core p,.ls-acs-case p,.lesson-more p,.lesson-more li,.check-question,.check-answer,
+ .expanded-theory-2026>p,.lesson-process li,.study-pair>div,.study-meaning>div
+):not(.compact-sources *){line-height:1.75!important}
+html[data-page-family] body main.reader-main .reader-fold .ls-acs-case blockquote{font-size:calc(var(--lesson-text) * 1.18)!important}
 @media (min-width:1200px){
  html[data-page-family] body main.reader-main .reader-fold.ls-open[open]{overflow:visible!important}
  html[data-page-family] body main.reader-main.ls-wide{max-width:1160px!important}
@@ -245,7 +259,6 @@ html body .ls-diagram-controls button:last-child{margin-inline-start:auto;paddin
  .ls-grid>.ls-outline button{overflow-wrap:anywhere}
 }
 
-html[data-page-family]:not([data-text]) body main.reader-main .reader-fold .reader-paragraph{font-size:17px!important}
 
 .ls-check .ls-theory-link{display:block;min-height:44px;margin:6px 0 0;padding:4px 0;background:none;color:inherit;border:0;text-decoration:underline;text-underline-offset:3px;font:inherit;cursor:pointer}
 

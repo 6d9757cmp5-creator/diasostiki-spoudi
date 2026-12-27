@@ -18,7 +18,7 @@ if (saekCourse) {
 }
 if (saekCourse || page === 'theory.html') void import('./atla/practice/ecg-links.mjs?v=2').catch(() => {});
 if (saekCourse) void import('./atla/practice/lab-links.mjs?v=11').catch(() => {});
-if (saekCourse) void import('./app/study/lesson-sync.js?v=36').catch(() => {});
+if (saekCourse) void import('./app/study/lesson-sync.js?v=37').catch(() => {});
 if (saekCourse) void import('./app/study/lesson-report.js?v=9').catch(() => {});
 if (saekCourse) void import('./app/study/lesson-news.mjs?v=5').catch(() => {});
 if (saekCourse) void import('./app/study/keep-progress.mjs').catch(() => {});

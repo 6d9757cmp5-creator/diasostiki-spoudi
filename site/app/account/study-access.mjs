@@ -25,7 +25,7 @@ export function accountButton(login,status) {
     event.stopPropagation();
     login.disabled = true;
     try {
-      const account = await import('../../account-ui.js?app=seminars-631');
+      const account = await import('../../account-ui.js?app=assessment-637');
       account.initAccountUI();
       if (!document.getElementById('accountDialog')) throw new Error('dialog');
       login.disabled = false;

@@ -68,7 +68,7 @@
 | `ekab.pharma.round.v1.quiz`, `ekab.pharma.round.v1.cases` | `tools/pharmacology/farmaka-round.js` | ίδια καρτέλα, έως 12 ώρες, κωδικοί ερωτήσεων και αριθμοί επιλογών | — | νέα επίσκεψη ή αλλαγή λογαριασμού |
 | `ekab.pharma.adaptive.v1` | `tools/pharmacology/farmaka-cases.js` | `tools/pharmacology/farmaka-cases.js` | — | `tools/pharmacology/farmaka-cases.js` |
 | `ekab.place.v1` | `app/ui/resume-place.mjs` | `app/ui/resume-place.mjs` | — | `app/ui/resume-place.mjs` |
-| `ekab.placement.v1` | `pages/source/study/placement.html` | `pages/source/home/index.html` | — | `pages/source/study/placement.html` |
+| `ekab.placement.v1` (ΣΑΕΚ και ΕΟΠΠΕΠ, τρέχουσα και δεύτερη διαδρομή `alternate`, τοπικά) | `pages/source/study/placement.html` | `services/study-plan/placement.mjs`, `pages/source/home/index.html`, `pages/source/study/study.html` | `app/account/account-ui.js` ανά διαδρομή ή συνολικά | `pages/source/study/placement.html` |
 | `ekab.practice.tab` | `pages/source/practice/practice.html` | `pages/source/practice/practice.html` | — | `pages/source/practice/practice.html` |
 | `ekab.practicelog.v1` | `app/exams/practice-log.mjs` | `app/exams/practice-log.mjs` | — | `app/exams/practice-log.mjs` |
 | `ekab.quick-access.pins.v1` | `app/ui/quick-access.js` | `app/ui/quick-access.js` | — | `app/ui/quick-access.js` |

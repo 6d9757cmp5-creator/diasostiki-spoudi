@@ -369,14 +369,27 @@ export function initAccountUI() {
     const scope=button.dataset.resetScope,label=resetLabels[scope];
     if(!label)return;
     const notice=dialog.querySelector('[data-reset-notice]');
-    let keys;
-    try{keys=scopedKeys(scope)}catch{notice.textContent='Αδυναμία ανάγνωσης της προόδου. Δεν έγινε μηδενισμός.';return}
-    if(!keys.length){notice.textContent='Δεν βρέθηκε αποθηκευμένη πρόοδος για '+label+'.';return}
-    const detail=scope.startsWith('seminar:')?' Μαζί διαγράφονται το τοπικό ιστορικό εξετάσεων και η ενεργή προσπάθεια.':'';
+    let keys,placement=null;
+    try{
+      keys=scopedKeys(scope);
+      if(scope==='saek'||scope==='eoppep'){
+        const {STORAGE_KEY,CONTEXT_KEY,withoutAssessment}=await import('./services/study-plan/placement.mjs?v=2');
+        const raw=localStorage.getItem(STORAGE_KEY);
+        const next=withoutAssessment(raw,scope,localStorage.getItem(CONTEXT_KEY));
+        if(next!==raw)placement={key:STORAGE_KEY,raw,next};
+      }
+    }catch{notice.textContent='Αδυναμία ανάγνωσης της προόδου. Δεν έγινε μηδενισμός.';return}
+    if(!keys.length&&!placement){notice.textContent='Δεν βρέθηκε αποθηκευμένη πρόοδος για '+label+'.';return}
+    const detail=placement?' Περιλαμβάνεται η αρχική αξιολόγηση αυτής της διαδρομής.':scope.startsWith('seminar:')?' Μαζί διαγράφονται το τοπικό ιστορικό εξετάσεων και η ενεργή προσπάθεια.':'';
     if(!confirm(scope==='all'?'1/2 — Να διαγραφούν ΟΛΑ τα δεδομένα μελέτης: πρόοδος, ιστορικό, σερί, σημειώσεις, εξετάσεις; Μένουν μόνο ο λογαριασμός, τα προσωπικά PDF και οι ρυθμίσεις εμφάνισης.':'1/2 — Να μηδενιστεί η πρόοδος '+label+';'+detail+' Τα προσωπικά PDF διατηρούνται.'))return;
     if(!confirm('2/2 — ΟΡΙΣΤΙΚΗ ΕΠΙΒΕΒΑΙΩΣΗ: Θα διαγραφεί η αποθηκευμένη πρόοδος '+label+'. Έχεις κρατήσει αντίγραφο ασφαλείας;'))return;
     button.disabled=true;
     try{
+      if(placement){
+        if(localStorage.getItem(placement.key)!==placement.raw)throw new Error('Assessment changed');
+        if(placement.next===null)localStorage.removeItem(placement.key);
+        else localStorage.setItem(placement.key,placement.next);
+      }
       for(const key of keys){
         if(key.startsWith('seminar:'))resetSeminar(key.slice(8));
         else localStorage.removeItem(key);

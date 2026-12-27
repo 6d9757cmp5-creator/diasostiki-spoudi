@@ -76,7 +76,7 @@ import("./telegram-miniapp.mjs?v=2").then(m=>m.setUpMiniApp()).catch(()=>{});</s
     <span class="b-continue-txt"><b>Πεντάλεπτο της ημέρας</b><span id="five-status">Έως 5 ερωτήσεις</span></span>
    </a>
    <div class="b-today"></div>
-   <p class="b-lead" id="place-link" hidden><a href="placement.html">Δες πού βρίσκεσαι · λίγα λεπτά</a></p>
+   <p class="b-lead" id="place-link" hidden><a style="display:inline-flex;align-items:center;min-height:44px" href="placement.html">Αρχική αξιολόγηση · προαιρετική</a></p>
    <a class="b-nextbest" id="next-best" href="#" hidden><span>Πιο χρήσιμο τώρα: <b id="nb-name"></b></span><span class="b-nextbest-gain"><b id="nb-gain"></b> εκτίμηση ΣΑΕΚ</span></a>
   </section>
   <div class="b-toast" role="status" aria-live="polite" hidden></div>
@@ -166,7 +166,19 @@ addEventListener('ekab:study-context',paintFive);
 addEventListener('ekab:cloud-applied',paintFive);
 paintFive();
 }).catch(()=>{/* The static link stays available offline. */});
-let traceStop=null,paintVersion=0;
+let traceStop=null,paintVersion=0,assessment=null;
+function placementStatus(starting){
+ const p=document.getElementById('place-link'),link=p.querySelector('a');
+ p.hidden=!starting;
+ if(!assessment)return null;
+ const {STORAGE_KEY,CONTEXT_KEY,readAssessments,activeRoutes,assessmentLink}=assessment;
+ const runs=readAssessments(store.get(STORAGE_KEY),store.get(CONTEXT_KEY));
+ const pending=activeRoutes(runs),route=pending[0]||Object.keys(runs)[0];
+ const action=assessmentLink(runs,route);
+ link.href=action.href;link.textContent=route?'Αξιολόγηση · '+action.text:action.text;
+ p.hidden=!starting&&!pending.length;
+ return runs.saek?.next||null;
+}
 const paint=()=>{
  const version=++paintVersion;
  const done=COURSES.reduce((n,c)=>n+readCount(c),0);
@@ -178,11 +190,10 @@ const paint=()=>{
  if(!last||!COURSES.some(x=>x.id===last[1]&&Number.isInteger(+last[2])&&+last[2]>=1&&+last[2]<=x.chapters))last=/^(\d{2}):(\d+)$/.exec(store.get('ekab.beta.last')||'');
  if(last){c=COURSES.find(x=>x.id===last[1]&&Number.isInteger(+last[2])&&+last[2]>=1&&+last[2]<=x.chapters);if(c)ch=+last[2]}
  if(!c){c=COURSES.find(x=>{const n=readCount(x);return n>0&&n<x.chapters});if(c){ch=1;while(ch<c.chapters&&isRead(c.id,ch))ch++}}
- let place=null;try{place=JSON.parse(store.get('ekab.placement.v1')||'null')?.next||null}catch(_){}
  const starting=!c&&!other;
+ const place=placementStatus(starting);
  if(!c&&place){const m=/^saek-course-(\d\d)\.html#lesson-(\d+)$/.exec(place.href||'');const pc=m&&COURSES.find(x=>x.id===m[1]);if(pc&&+m[2]>=1&&+m[2]<=pc.chapters){c=pc;ch=+m[2];kind='Ξεκίνα από εδώ'}}
  if(!c){c=COURSES[0];ch=1;kind='Ξεκίνα την ύλη';}
- document.getElementById('place-link').hidden=!starting||!!place;
  const resume=other?{...other,kind:'Συνέχισε από εκεί που έμεινες'}:{kind,title:`${c.title} · Κεφάλαιο ${ch}`,href:`saek-course-${c.id}.html#lesson-${ch}`};
  const doneN=readCount(c);document.getElementById('cont-trace').hidden=!!other;document.getElementById('cont-prog').textContent=other?'':doneN?`${c.title}: ${doneN} από ${c.chapters} κεφάλαια`:`${c.chapters} κεφάλαια`;
  import('./app/home/home-trace.mjs?v=1').then(m=>{if(version!==paintVersion)return;traceStop?.();if(other)return;traceStop=m.mountTrace(document.getElementById('cont-trace'),{done:doneN,all:c.chapters})}).catch(()=>{});
@@ -213,6 +224,7 @@ async function focusData(){
  return out;
 }
 paint();
+import('./services/study-plan/placement.mjs?v=2').then(m=>{assessment=m;paint()}).catch(()=>{});
 addEventListener('ekab:cloud-applied',paint);addEventListener('storage',paint);addEventListener('pageshow',paint);
 
 </script>

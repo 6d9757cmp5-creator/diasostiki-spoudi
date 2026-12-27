@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {pickQuestions,buildOptions,summarize,rng,ROUTES} from './placement.mjs';
+import {STORAGE_KEY,CONTEXT_KEY,assessmentSession,readAssessments,assessmentLink,activeRoutes,withoutAssessment,
+ pickQuestions,buildOptions,summarize,rng,ROUTES,questionReference,refreshQuestions} from './placement.mjs';
 const read=p=>JSON.parse(readFileSync(new URL(p,import.meta.url),'utf8'));
 const saek=read('../../content/saek/exam-bank.json').items,mcq=read('../../content/saek/exam-mcq.json');
 const eop=read('../../official_questions.json'),eopBank=Array.isArray(eop)?eop:eop.questions;
@@ -57,4 +58,105 @@ test('partial assessment still summarizes what was answered',()=>{
  const r=summarize('saek',{ids,answers:{[ids[0]]:{ok:true},[ids[1]]:{ok:false}}},saek);
  assert.equal(r.total,2);assert.equal(r.pct,50);
  assert.ok(typeof rng('x')()==='number');
+});
+
+
+
+function local(){
+ const values=new Map();
+ return {getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,String(v)),removeItem:k=>values.delete(k)};
+}
+function attempt(route='saek',seed='x'){
+ const ids=pickQuestions(route,route==='saek'?saek:eopBank,{seed});
+ return {v:1,route,seed,ids,answers:{[ids[0]]:{ok:false}}};
+}
+
+test('a saved v1 attempt survives starting the other route and keeps its question order',()=>{
+ const storage=local(),first=attempt();
+ storage.setItem(STORAGE_KEY,JSON.stringify(first));
+ const eop=assessmentSession(storage,'eoppep');
+ assert.equal(eop.run,undefined);
+ assert.ok(eop.save(attempt('eoppep')));
+ const runs=readAssessments(storage.getItem(STORAGE_KEY));
+ assert.deepEqual(runs.saek,first);
+ assert.equal(assessmentLink(runs,'saek').href,'placement.html?route=saek');
+ assert.deepEqual(activeRoutes(runs),['eoppep','saek']);
+});
+
+test('two tabs on different routes keep both answers without nesting records',()=>{
+ const storage=local(),s=assessmentSession(storage,'saek'),e=assessmentSession(storage,'eoppep');
+ const a=attempt(),b=attempt('eoppep');
+ for(let i=1;i<20;i++){
+  a.answers[a.ids[i]]={ok:true};b.answers[b.ids[i]]={ok:false};
+  assert.ok(s.save(a));assert.ok(e.save(b));
+ }
+ const raw=storage.getItem(STORAGE_KEY);
+ assert.equal(JSON.parse(raw).alternate.alternate,undefined);
+ const runs=readAssessments(raw);
+ assert.deepEqual(runs,{saek:a,eoppep:b});
+ assert.deepEqual(activeRoutes(runs),['saek']);
+ assert.match(assessmentLink(runs,'eoppep').text,/Αποτέλεσμα/);
+});
+
+test('a stale tab cannot replace another answer or write after reset or change of learner',()=>{
+ const storage=local(),a=attempt(),s=assessmentSession(storage,'saek');
+ const stale=assessmentSession(storage,'saek');
+ assert.ok(s.save(a));assert.equal(stale.save(attempt('saek','other')),false);
+ storage.removeItem(STORAGE_KEY);assert.equal(s.save(a),false);
+ const next=assessmentSession(storage,'saek');assert.ok(next.save(a));
+ storage.setItem(CONTEXT_KEY,'different');
+ assert.equal(next.save(a),false);
+ assert.equal(assessmentSession(storage,'saek').run,undefined);
+});
+
+test('selective reset removes only the chosen assessment in either order',()=>{
+ for(const route of ['saek','eoppep']){
+  const storage=local();
+  for(const name of ['saek','eoppep'])assessmentSession(storage,name).save(attempt(name));
+  const other=route==='saek'?'eoppep':'saek';
+  const reset=withoutAssessment(storage.getItem(STORAGE_KEY),route,null);
+  assert.deepEqual(readAssessments(reset),{[other]:attempt(other)});
+  assert.equal(withoutAssessment(reset,route,null),reset);
+  assert.equal(withoutAssessment(reset,other,null),null);
+ }
+});
+
+test('an invalid route or a duplicated question cannot be selected as a saved run',()=>{
+ const bad=attempt();bad.ids[4]=bad.ids[0];
+ assert.deepEqual(readAssessments(JSON.stringify(bad)),{});
+ assert.deepEqual(readAssessments('not-json'),{});
+ assert.deepEqual(readAssessments(JSON.stringify({...attempt(),route:'constructor'})),{});
+ assert.deepEqual(readAssessments(JSON.stringify({...bad,alternate:attempt('eoppep')})),{eoppep:attempt('eoppep')});
+});
+
+test('only completed source checks with a URL and location can enter either assessment',()=>{
+ for(const [route,bank] of [['saek',saek],['eoppep',eopBank]]){
+  const available=new Set(bank.filter(questionReference).map(q=>q.id));
+  const seen=new Set();
+  for(let i=0;i<180;i++){
+   const ids=pickQuestions(route,bank,{seed:'set-'+i});
+   assert.equal(ids.length,ROUTES[route].count);
+   assert.equal(new Set(ids).size,ids.length);
+   for(const id of ids){assert(available.has(id));seen.add(id)}
+  }
+  for(const q of bank.filter(q=>q.sourceCheck?.startsWith('pending-')))assert(!seen.has(q.id));
+ }
+ assert.equal(questionReference({...saek[0],sourceSection:''}),null);
+ assert.equal(questionReference({...saek[0],source:''}),null);
+ assert.equal(questionReference({...saek[0],sourceCheck:'pending-2026-01-01'}),null);
+});
+test('resume preserves past answers and replaces only unanswered pending questions in the same subject',()=>{
+ for(const [route,bank] of [['saek',saek],['eoppep',eopBank]]){
+  const run=attempt(route),byId=new Map(bank.map(q=>[q.id,q]));
+  const topic=q=>route==='saek'?q.courseId:q.group;
+  const old=run.ids[2],subject=topic(byId.get(old));
+  const changed=bank.map(q=>[old,run.ids[0]].includes(q.id)?{...q,sourceCheck:'pending-2026-01-01'}:q);
+  const updated=refreshQuestions(run,changed);
+  assert.notEqual(updated[2],old);assert.equal(topic(byId.get(updated[2])),subject);
+  assert.equal(new Set(updated).size,run.ids.length);
+  assert.deepEqual(updated.filter((_,i)=>i!==2),run.ids.filter((_,i)=>i!==2));
+  assert.deepEqual(refreshQuestions(run,changed),updated);
+  assert.equal(refreshQuestions(run,changed.filter(q=>run.ids.includes(q.id))),null);
+  assert.equal(refreshQuestions(run,bank.filter(q=>q.id!==old)),null);
+ }
 });

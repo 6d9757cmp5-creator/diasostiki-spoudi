@@ -1,0 +1,25 @@
+/* Only the setup form scrolls between the header and the floating navigation.
+   The question and results screens keep their normal document scrolling. */
+@media (max-width: 720px) {
+  html[data-page-family] main:has(#examSetup:not([hidden], .hidden), #examView:not([hidden], .hidden) #setup:not([hidden], .hidden)) {
+    /* 62px navigation + 10px bottom offset + 8px gap for the focus outline */
+    max-height: calc(100dvh - var(--top, 56px) - 80px - env(safe-area-inset-bottom) - env(safe-area-inset-top));
+    overflow-y: auto;
+    scroll-padding-block: 10px;
+  }
+
+  html[data-page-family] main #examView #setup > h2 {
+    display: flex;
+    align-items: center;
+    margin-bottom: 12px !important;
+  }
+
+  html[data-page-family] main #setup > .b-fsearch {
+    margin-bottom: 12px !important;
+  }
+
+  html[data-page-family] main :is(#examSetup, #setup) .b-frow {
+    padding-block: clamp(6px, 10dvh - 76px - env(safe-area-inset-bottom) / 8, 12px) !important;
+    row-gap: 4px;
+  }
+}

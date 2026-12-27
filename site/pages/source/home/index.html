@@ -42,7 +42,7 @@ import("./telegram-miniapp.mjs?v=2").then(m=>m.setUpMiniApp()).catch(()=>{});</s
 <link rel="stylesheet" href="styles/shell.css?v=77">
 <link rel="stylesheet" href="styles/shell-radio.css?v=1">
 <link rel="stylesheet" href="styles/sources-ui.css?v=27.1.635">
-<link rel="stylesheet" href="styles/home-enimerosi.css?v=17">
+<link rel="stylesheet" href="styles/home-enimerosi.css?v=18">
 <link rel="stylesheet" href="styles/enimerosi-reader.css?v=3">
 <link rel="stylesheet" href="styles/home-trace.css?v=3">
 </head>
@@ -79,6 +79,12 @@ import("./telegram-miniapp.mjs?v=2").then(m=>m.setUpMiniApp()).catch(()=>{});</s
    <div class="b-today"></div>
    <p class="b-lead" id="place-link" hidden><a style="display:inline-flex;align-items:center;min-height:44px" href="placement.html">Αρχική αξιολόγηση · προαιρετική</a></p>
    <a class="b-nextbest" id="next-best" href="#" hidden><span>Πιο χρήσιμο τώρα: <b id="nb-name"></b></span><span class="b-nextbest-gain"><b id="nb-gain"></b> εκτίμηση ΣΑΕΚ</span></a>
+   <nav class="b-home-routes" aria-label="Διαδρομές μελέτης">
+    <a href="saek.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>ΣΑΕΚ</a>
+    <a href="eoppep.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H5v17h14V4h-3M8 2h8v4H8zM8 13l3 3 5-6"/></svg>ΕΟΠΠΕΠ</a>
+    <a href="study.html?type=seminars"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H3zM12 17v4M8 21h8M10 8l5 2.5-5 2.5z"/></svg>Σεμινάρια</a>
+    <a href="global-standard.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M3 12h18"/></svg>Διεθνές πρότυπο</a>
+   </nav>
   </section>
   <div class="b-toast" role="status" aria-live="polite" hidden></div>
   <aside class="enimerosi" data-enimerosi aria-labelledby="enimerosi-h">
@@ -90,7 +96,6 @@ import("./telegram-miniapp.mjs?v=2").then(m=>m.setUpMiniApp()).catch(()=>{});</s
    <div class="enimerosi-list" data-enimerosi-list>
     <p class="enimerosi-state">Φόρτωση ενημερώσεων…</p>
    </div>
-   <!-- Mobile home: section selection + menu only; no feed/preview/weather here. -->
    <p class="enimerosi-note" data-enimerosi-note role="status" hidden></p>
   </aside>
   <div class="b-home-right">
@@ -105,6 +110,7 @@ import("./telegram-miniapp.mjs?v=2").then(m=>m.setUpMiniApp()).catch(()=>{});</s
   </div>
   <dialog class="b-sheet" id="widgets-sheet" aria-labelledby="ws-h">
    <div class="ws-head"><h2 id="ws-h">Κάρτες αρχικής</h2><button class="b-btn" type="button" data-close>Τέλος</button></div>
+   <div role="alert"></div>
    <h3>Στην αρχική</h3>
    <ul class="ws-list ws-on"></ul>
    <h3>Πρόσθεσε</h3>
@@ -196,7 +202,7 @@ const paint=()=>{
  if(!c&&place){const m=/^saek-course-(\d\d)\.html#lesson-(\d+)$/.exec(place.href||'');const pc=m&&COURSES.find(x=>x.id===m[1]);if(pc&&+m[2]>=1&&+m[2]<=pc.chapters){c=pc;ch=+m[2];kind='Ξεκίνα από εδώ'}}
  if(!c){c=COURSES[0];ch=1;kind='Ξεκίνα την ύλη';}
  const resume=other?{...other,kind:'Συνέχισε από εκεί που έμεινες'}:{kind,title:`${c.title} · Κεφάλαιο ${ch}`,href:`saek-course-${c.id}.html#lesson-${ch}`};
- const doneN=readCount(c);document.getElementById('cont-trace').hidden=!!other;document.getElementById('cont-prog').textContent=other?'':doneN?`${c.title}: ${doneN} από ${c.chapters} κεφάλαια`:`${c.chapters} κεφάλαια`;
+ const doneN=readCount(c);document.getElementById('cont-trace').hidden=!!other;document.getElementById('cont-prog').textContent=other?'':doneN?`${doneN} από ${c.chapters} κεφάλαια`:`${c.chapters} κεφάλαια`;
  import('./app/home/home-trace.mjs?v=1').then(m=>{if(version!==paintVersion)return;traceStop?.();if(other)return;traceStop=m.mountTrace(document.getElementById('cont-trace'),{done:doneN,all:c.chapters})}).catch(()=>{});
  // The lesson stays usable even when the optional recommendation loads slowly.
  const go=document.getElementById('cont-go');
@@ -229,8 +235,8 @@ import('./services/study-plan/placement.mjs?v=2').then(m=>{assessment=m;paint()}
 addEventListener('ekab:cloud-applied',paint);addEventListener('storage',paint);addEventListener('pageshow',paint);
 
 </script>
-<script type="module" src="app/home/home-widgets.js?v=20261227-5"></script>
-<script type="module" src="app/home/home-tools.mjs?v=1"></script>
+<script type="module" src="app/home/home-widgets.js?v=20261227-6"></script>
+<script type="module" src="app/home/home-tools.mjs?v=2"></script>
 <script type="module" src="app/home/enimerosi.mjs?v=20"></script>
 <script type="module" src="services/report/weekly.mjs?v=2"></script>
 <script type="module">import {showCorrection} from './services/report/corrections.mjs?v=8'; showCorrection();</script>

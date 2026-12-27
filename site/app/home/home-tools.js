@@ -74,6 +74,10 @@ export const TOOLS = {
           if (!left) { cycle++; started = Date.now(); $('.w-cpr-cycle', el).textContent = `Κύκλος ${cycle}`; try { navigator.vibrate?.([200, 100, 200]); } catch (_) {} }
         };
         const run = on => { clearInterval(timer); timer = null; if (on) { if (!started) started = Date.now(); timer = setInterval(tick, 60000 / rate); } $('[data-cpr-go]', el).textContent = on ? 'Παύση' : 'Έναρξη'; el.classList.toggle('w-running', on); };
+        el.addEventListener('ekab:widget-removed', () => {
+          run(false);
+          if (ctx) void ctx.close().catch(() => {});
+        }, { once: true });
         $('[data-cpr-go]', el).addEventListener('click', () => run(!timer));
         el.querySelectorAll('[data-rate]').forEach(b => b.addEventListener('click', () => { rate = Number(b.dataset.rate); el.querySelectorAll('[data-rate]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); if (timer) run(true); }));
       });

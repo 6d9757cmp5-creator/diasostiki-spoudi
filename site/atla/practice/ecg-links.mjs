@@ -7,6 +7,8 @@ import { insertPractice } from './lesson-practice.mjs';
  */
 const BASICS={href:'mentor-ecg.html#ecg-heading',title:'Εξάσκηση στα κύματα P–QRS–T',
  note:'Τι σημαίνει κάθε κύμα και μέτρηση συχνότητας σε λωρίδα ρυθμού.'};
+const QRS={href:'mentor-ecg.html#ecg-practice',title:'Μέτρησε τα συμπλέγματα QRS',
+ note:'Μέτρησε τα QRS στη λωρίδα των έξι δευτερολέπτων και έλεγξε την απάντησή σου.'};
 const RHYTHMS={href:'mentor-ecg.html#ecg-monitor-training',title:'Αναγνώριση ρυθμών στο monitor ΗΚΓ',
  note:'Κοιλιακή μαρμαρυγή, κοιλιακή ταχυκαρδία, ασυστολία και άλλοι ρυθμοί, με έλεγχο απάντησης.'};
 const stemi=(id,title,leads)=>({href:'mentor-ecg.html?example='+id+'#ecg-monitor-training',title,
@@ -17,7 +19,7 @@ const LATERAL=stemi('stemi-lateral','Πλάγιο έμφραγμα σε ΗΚΓ 1
 const INFARCTS=[ANTERIOR,INFERIOR,LATERAL];
 
 export const SAEK_ECG=Object.freeze({
- 'saek-course-02.html#lesson-7':[BASICS],          // Καρδιακός κύκλος και ηλεκτρική αγωγή
+ 'saek-course-02.html#lesson-7':[QRS],          // Καρδιακός κύκλος και ηλεκτρική αγωγή
  'saek-course-10.html#lesson-1':INFARCTS,          // Θωρακικός πόνος και καρδιαγγειακά
  'saek-course-10.html#lesson-7':INFARCTS,          // Πόνος θώρακα και οξύ στεφανιαίο σύνδρομο
  'saek-course-16.html#lesson-7':[RHYTHMS],         // Ανακοπή: αναγνώριση και ενεργοποίηση
@@ -63,7 +65,10 @@ export function installSaekEcgLinks(doc=document,base=new URL('../../',import.me
   box.querySelector('.ecg-lesson-links-title').textContent='Δοκίμασέ το · ΗΚΓ';
   insertPractice(chapter,box,/ΗΚΓ|ηλεκτρικ|στεφανιαί|ρυθμ/iu);n++;
  }
- if(n)style(doc);
+ if(n){
+  style(doc);
+  doc.dispatchEvent?.(new Event('ekab:practice-ready'));
+ }
  return n;
 }
 

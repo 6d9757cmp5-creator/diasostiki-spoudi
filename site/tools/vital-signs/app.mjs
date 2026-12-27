@@ -18,10 +18,14 @@ const example=()=>EXAMPLES[exampleIndex];
 const current=()=>example().records[recordIndex];
 const clear=n=>n.replaceChildren();
 const fmtDelta=n=>(n>0?'+':'')+n;
-function updateScore(notify=true){
+function reportCheck(points) {
+ window.dispatchEvent(new CustomEvent('ekab:lab-progress',{detail:{
+  tool:'mentor-vitals.html', goal:TOPICS[topicIndex].id, points
+ }}));
+}
+function updateScore(){
  const answered=[...answers.values()];
  const correct=[...answers.entries()].filter(([id,index])=>{const q=QUESTIONS.find(item=>item.id===id);return q&&q.correct===index;}).length;
- if(notify)window.dispatchEvent(new CustomEvent('ekab:lab-progress',{detail:{tool:'mentor-vitals.html',correct:correct,total:answered.length}}));
  $('vs-score').textContent='Ορθές: '+correct+' / '+answered.length+' απαντημένες · '+12+' διαθέσιμες';
 }
 
@@ -174,6 +178,7 @@ function renderCountTask(topic,root){
   if(!inp.value.trim()||!Number.isInteger(val)||val<0){status.textContent='Γράψε έναν ακέραιο αριθμό συχνότητας ανά λεπτό.';}
   else status.textContent=val===expected?'Σωστά: '+item.beats+' × 60 / '+item.seconds+' = '+expected+'/min.':'Η αναλογία είναι '+item.beats+' × 60 / '+item.seconds+' = '+expected+'/min. Δοκίμασε ξανά με νέα λωρίδα.';
   status.hidden=false;
+  if(inp.value.trim()&&Number.isInteger(val)&&val>=0)return [Number(val===expected),1];
  });
  next.addEventListener('click',()=>{stripIndex.set(topic,(index+1)%strips.length);renderTask()});
  row.append(inp,check,next);task.append(row,status);root.append(task);
@@ -201,6 +206,7 @@ function renderBPTask(root){
   const wrong=rows.flatMap((r,i)=>r[1]!==checks[i].checked?[i+1]:[]);
   status.textContent=wrong.length?'Χρειάζεται διόρθωση στις επιλογές '+wrong.join(', ')+'. Χρησιμοποίησε τις εξηγήσεις της θεωρίας.':'Σωστά. Η κατάλληλη περιχειρίδα, η θέση, η ακινησία και η πλήρης καταγραφή είναι σημαντικά.';
   status.hidden=false;
+  if(checks.some(input=>input.checked))return [rows.length-wrong.length,rows.length];
  });
  task.append(button,status);root.append(task);
 }
@@ -214,6 +220,7 @@ function renderSpo2Task(root){
   button.type='button';taskAction(button,()=>{
    status.textContent=r.spo2Reliable===pick?'Σωστά. Αναφέρουμε πάντα την ποιότητα και τους περιορισμούς της μέτρησης.':'Η περιγραφή του φύλλου αναφέρει '+(r.spo2Reliable?'κατάλληλο':'αμφίβολο')+' σήμα. Επανέλεγξε το πρόβλημα πριν βγάλεις συμπέρασμα.';
    status.hidden=false;
+   return [Number(r.spo2Reliable===pick),1];
   });
  }
  row.append(good,bad);task.append(row,status);root.append(task);
@@ -239,6 +246,7 @@ function renderSimpleTask(topic,root){
    const answer=annotateTemperature(example(),sel.value);
    status.textContent=(answer.correct?'Σωστά. ':'Χρειάζεται διόρθωση. ')+answer.text+'. '+answer.explain;
    status.hidden=false;
+   return [Number(answer.correct),1];
   });
   task.append(btn,status);
  }
@@ -252,6 +260,7 @@ function renderSimpleTask(topic,root){
    taskAction(btn,()=>{
     const ans=gradeAvpu(caseItem.id,val);
     status.textContent=(ans.correct?'Σωστά. ':'Χρειάζεται διόρθωση. ')+ans.explain;status.hidden=false;
+    return [Number(ans.correct),1];
    });row.append(btn);
   }
   task.append(row,status);
@@ -283,6 +292,7 @@ function renderSimpleTask(topic,root){
     'Σφυγμός '+ans.expectedPulse+'/min, αναπνοές '+ans.expectedResp+
     '/min. '+(ans.needSignalCheck?'Η μεταβολή SpO₂ δεν υπολογίζεται ως αξιόπιστη.':'Το σήμα SpO₂ είναι κατάλληλο για σύγκριση μόνο στο παράδειγμα.');
    status.hidden=false;
+   return [Number(ans.correct),1];
   });
   task.append(btn,status);
  }
@@ -293,7 +303,12 @@ const actions=new WeakMap();
 let lastAction=null;
 function taskAction(button,handler){
  actions.set(button,handler);
- button.addEventListener('click',()=>{lastAction=button;handler()});
+ // Restoring feedback calls the handler directly without counting another attempt.
+ button.addEventListener('click',()=>{
+  lastAction=button;
+  const points=handler();
+  if(points)reportCheck(points);
+ });
 }
 function snapshot(){
  const root=$('vs-interaction');
@@ -304,7 +319,7 @@ function snapshot(){
 function resetSession(){
  answers.clear();questionIndex.clear();stripIndex.set('pulse',0);stripIndex.set('resp',0);
  exampleIndex=recordIndex=avpuIndex=0;
- renderMonitor();renderTopic();updateScore(false);
+ renderMonitor();renderTopic();updateScore();
 }
 function indexOfItem(i,list){return Number.isInteger(i)&&i>=0&&i<list.length?i:0}
 function restoreSession(d){
@@ -339,7 +354,7 @@ function renderQuestion(){
   button.type='button';
   if(existing!==undefined){button.disabled=true;if(i===q.correct)button.classList.add('vs-right');else if(i===existing)button.classList.add('vs-wrong');}
   else button.addEventListener('click',()=>{
-   answers.set(q.id,i);updateScore();renderQuestion();
+   answers.set(q.id,i);updateScore();reportCheck([Number(i===q.correct),1]);renderQuestion();
   });
   choices.append(button);
  });
@@ -379,7 +394,7 @@ $('vs-prev-record').addEventListener('click',()=>{recordIndex=Math.max(0,recordI
 $('vs-next-record').addEventListener('click',()=>{recordIndex=Math.min(example().records.length-1,recordIndex+1);renderMonitor();if(['spo2','temp','trend'].includes(TOPICS[topicIndex].id))renderTask()});
 $('vs-compare').addEventListener('click',renderComparison);
 $('vs-next-question').addEventListener('click',()=>{const t=TOPICS[topicIndex].id;questionIndex.set(t,((questionIndex.get(t)||0)+1)%topicQuestions(t).length);renderQuestion()});
-$('vs-reset').addEventListener('click',()=>{resetSession();updateScore()});
+$('vs-reset').addEventListener('click',()=>{resetSession();window.dispatchEvent(new CustomEvent('ekab:lab-progress',{detail:{tool:'mentor-vitals.html',reset:true}}))});
 $('vs-copy').addEventListener('click',async()=>{
  const content=handoverText(example()),status=$('vs-copy-status');
  try{if(!navigator.clipboard?.writeText)throw Error('clipboard unavailable');await navigator.clipboard.writeText(content);status.textContent='Η εκπαιδευτική καταγραφή αντιγράφηκε.';}
@@ -392,7 +407,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)setTraceAct
 const session=labDraft('vitals',snapshot,resetSession);
 const saved=session.read();
 if(saved)restoreSession(saved);
-renderNavigation();renderMonitor();renderTopic();renderSourceList();updateScore(!saved);setTraceActive(traceActive);
+renderNavigation();renderMonitor();renderTopic();renderSourceList();updateScore();setTraceActive(traceActive);
 if(saved){
  const root=$('vs-interaction');
  fill(root,saved.inputs);

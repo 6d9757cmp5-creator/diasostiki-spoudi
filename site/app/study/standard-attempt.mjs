@@ -14,6 +14,11 @@ export function clearAttempts(){
 }
 export function changeStudyContext(){
  clearAttempts();
+ try{
+  for(const key of Object.keys(localStorage)){
+   if(key.startsWith('ekab.saek.practice.v1.'))localStorage.removeItem(key);
+  }
+ }catch{/* Local progress is optional. */}
  try{localStorage.setItem(epoch,crypto.randomUUID())}catch{/* Storage is optional. */}
  window.dispatchEvent(new Event('ekab:study-context'));
 }

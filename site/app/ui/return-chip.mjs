@@ -1,9 +1,10 @@
 /**
  * R4-68: «Δοκίμασέ το» inside a lesson opens the tool, and the tool offers one clear way back to the very same
- * paragraph. Two halves in one file, both through sessionStorage (cleared when the tab closes, nothing else stored):
+ * paragraph. Two halves in one file, navigation in sessionStorage, matched practice counts on this device:
  *  - on a lesson page: remember where the user left from when they follow a lab/ECG link;
  *  - on any other page: show «Πίσω στο μάθημα», which returns to that lesson and scroll position.
  */
+import {goalFor, lessonResults, nextScore, validScore} from './lesson-practice-results.mjs';
 const KEY = 'ekab.return-to-lesson.v1';
 const MAX_AGE = 2 * 60 * 60 * 1000;
 const activities = new Map([
@@ -14,10 +15,8 @@ const activities = new Map([
 ]);
 export function lessonResult(tool, score) {
   const name = activities.get(tool);
-  if (!name || !Array.isArray(score) || score.length !== 2) return '';
+  if (!name || !validScore(score)) return '';
   const [correct, total] = score;
-  if (!Number.isSafeInteger(correct) || !Number.isSafeInteger(total) || total < 1 ||
-      correct < 0 || correct > total || total > 10000) return '';
   return name + ' · ' + correct + ' από ' + total + ' σωστά στην εξάσκηση';
 }
 const file = () => location.pathname.split('/').pop();
@@ -68,12 +67,12 @@ function rememberOnLeave() {
       try { history.replaceState(history.state, '', '#' + lesson.id); } catch { /* The explicit return link still works. */ }
     }
     const epoch = context();
-    if (epoch !== undefined) write({ context: epoch, page: file(), paragraph, lesson: lesson.id, tool,
+    if (epoch !== undefined) write({ context: epoch, page: file(), paragraph, lesson: lesson.id, tool, goal: goalFor(destination),
       y: Math.max(0, Math.round(scrollY)), title: name.slice(0, 60), at: Date.now() });
   }, true);
 }
 
-function restore(fromHistory, signal) {
+function restore(fromHistory, signal, results) {
   const r = read();
   if (!r) return false;
   write(null);
@@ -86,15 +85,7 @@ function restore(fromHistory, signal) {
     const paragraphs = l?.querySelectorAll('.reader-paragraph');
     const target = paragraphs?.[r.paragraph] || paragraphs?.[0];
     if (!target) { scrollTo(0, r.y); return; }
-    l.querySelector('.lesson-lab-result')?.remove();
-    const message = lessonResult(r.tool, r.score);
-    if (message) {
-      const result = document.createElement('p');
-      result.className = 'b-stat-s lesson-lab-result';
-      result.setAttribute('role', 'status');
-      result.textContent = message;
-      target.after(result);
-    }
+    results.accept(r);
     // Late figures can move the text. Stop adjusting as soon as the reader takes over.
     const controller = new AbortController();
     const stop = () => controller.abort();
@@ -142,10 +133,9 @@ function showChip() {
     }
   };
   addEventListener('ekab:lab-progress', event => {
-    const data = event.detail;
-    if (data?.tool !== r.tool) return;
-    const counts = [data.correct, data.total];
-    score = lessonResult(r.tool, counts) ? counts : undefined;
+    const updated = nextScore(r, score, event.detail);
+    if (updated === score) return;
+    score = updated;
     save(false);
   }, { signal: controller.signal });
   a.addEventListener('click', e => {
@@ -168,13 +158,14 @@ function showChip() {
 export function watchReturn() {
   let epoch = context();
   let restoreTask = new AbortController();
-  const discardChip = isCourse() ? null : showChip();
+  const results = isCourse() ? lessonResults(file, context) : null;
+  const discardChip = results ? null : showChip();
   function reset() {
     epoch = context();
     discardChip?.();
     restoreTask.abort();
     restoreTask = new AbortController();
-    document.querySelectorAll('.lesson-lab-result').forEach(el => el.remove());
+    results?.reset();
   }
   addEventListener('ekab:study-context', reset);
   addEventListener('storage', e => {
@@ -183,9 +174,9 @@ export function watchReturn() {
   addEventListener('pageshow', event => {
     if (!event.persisted) return;
     if (context() !== epoch) reset();
-    if (isCourse()) restore(true, restoreTask.signal);
+    if (isCourse()) restore(true, restoreTask.signal, results);
   });
   if (!isCourse()) return false;
   rememberOnLeave();
-  return restore(performance.getEntriesByType('navigation')[0]?.type === 'back_forward', restoreTask.signal);
+  return restore(performance.getEntriesByType('navigation')[0]?.type === 'back_forward', restoreTask.signal, results);
 }

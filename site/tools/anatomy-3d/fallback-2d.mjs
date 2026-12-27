@@ -77,6 +77,26 @@ const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLocaleLowerCas
 export function focusEntry(key){
  return key&&ENTRIES.find(e=>e.id===key||aliasesFor(e).includes(key));
 }
+// A chapter can target several structures in one view. Offer the related local
+// illustrations when 3D is unavailable. These are not exact slices of the model.
+const groups = new Map([
+ ['urinary',['kidney']], ['urogenital',['kidney','uterus']],
+ ['spinalnerves',['nervous']], ['ligaments',['muscular']],
+ ['limbnv',['bones','circulation','nervous']], ['skeletal',['bones','spine']],
+ ['abdomen',['abdomen','kidney']], ['airways',['airways','lungs']]
+]);
+export function lessonPlates(only) {
+ if(!only || !/^[a-z]{3,14}(,[a-z]{3,14}){0,11}$/.test(only))return [];
+ const entries=new Set();
+ for(const part of only.split(',')){
+  for(const key of groups.get(part)||[part]){
+   const entry=focusEntry(key);
+   if(entry)entries.add(entry);
+  }
+ }
+ return [...entries];
+}
+
 export function search(query,list=ENTRIES){
  const q=norm(query).trim();
  return q?list.filter(e=>[e.name,e.latin,e.system,...aliasesFor(e)].some(label=>norm(label).includes(q))):list.slice();
@@ -122,11 +142,15 @@ export function showFallback(host,lite=false){
  const params=new URLSearchParams(location.search);
  const system=params.get('system');
  const key=params.get('focus')||(['skeletal','muscular'].includes(system)?system:'');
- const focus=focusEntry(key);
+ const selected=lessonPlates(params.get('only'));
+ const focus=selected.length?null:focusEntry(key);
+ if(selected.length)label.textContent='Αναζήτηση σε όλες τις εικόνες';
  if(focus)input.value=focus.name;
  const paint=()=>{
-  const found=search(input.value);list.replaceChildren();
-  count.textContent=resultCount(found.length);
+  const chapter=selected.length>0&&!input.value.trim();
+  const found=chapter?selected:search(input.value);
+  list.replaceChildren();
+  count.textContent=chapter?'Σχετικές εικόνες κεφαλαίου · '+found.length:resultCount(found.length);
   for(const entry of found){
    const li=el('li');
    const title=el('h3','',entry.name);
@@ -138,7 +162,7 @@ export function showFallback(host,lite=false){
  };
  input.addEventListener('input',paint);paint();
  section.append(h,intro);
- if(key&&!focus)section.append(el('p','atlas-side','Η συγκεκριμένη δομή δεν υπάρχει στην προβολή 2D. Παρακάτω θα βρεις τις διαθέσιμες εικόνες.'));
+ if(!selected.length&&(key&&!focus||params.has('only')))section.append(el('p','atlas-side','Η συγκεκριμένη δομή δεν υπάρχει στην προβολή 2D. Παρακάτω θα βρεις τις διαθέσιμες εικόνες.'));
  section.append(label,input,count,el('p','atlas-side',SIDE_NOTE),list);
  const workspace=host.querySelector(':scope>.workspace');
  if(workspace){

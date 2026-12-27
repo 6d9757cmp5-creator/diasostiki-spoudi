@@ -6,7 +6,8 @@
 import { activeTime, timeSummary } from './learning-record.mjs?v=11';
 import { canonicalLearnerProfile } from '../../atla/student/profile.mjs';
 const PROGRESS_BASE=new URL('../../',import.meta.url);
-import { parseExams, nextExam, daysUntil, EXAM_TYPES } from '../../services/study-plan/plan.mjs';
+import { studyDestination } from '../../services/study-navigation/home-focus.mjs?v=4';
+import { parseExams, nextExam, daysUntil, EXAM_TYPES, SAEK_COURSES } from '../../services/study-plan/plan.mjs';
 import * as SEC from '../../services/learning-model/sections.mjs';
 
 const $ = id => document.getElementById(id);
@@ -63,8 +64,16 @@ function render() {
 
   /* next step */
   const active = s.saek.read + s.saek.attempted + s.eoppep.read + s.eoppep.attempted > 0;
-  const pick = profile.recommendation, link = $('nextLink');
-  if (active && pick) {
+  const saved = studyDestination(SAEK_COURSES, key => localStorage.getItem(key));
+  const suggested = profile.recommendation, link = $('nextLink');
+  // Keep scheduled reviews and repeat mistakes ahead of a generic next step.
+  let pick = active && suggested?.source !== 'resume' ? suggested : null;
+  if (saved && !['due-review', 'historical-errors'].includes(pick?.source)) {
+    pick = { label: saved.title, href: saved.href, source: 'resume' };
+  } else if (active && !pick) {
+    pick = { label: 'Διάλεξε μάθημα', href: 'study.html' };
+  }
+  if (pick) {
     $('nextTitle').textContent = pick.label;
     $('nextDescription').textContent = pick.source === 'due-review' ? 'Έχεις επανάληψη ΕΟΠΠΕΠ που εκκρεμεί.' :
       pick.source === 'resume' ? 'Συνέχισε από εκεί που σταμάτησες.' :
@@ -158,6 +167,8 @@ render();
 let t = 0; const again = () => { clearTimeout(t); t = setTimeout(render, 120); };
 window.addEventListener('storage', e => { if (!e.key || e.key.startsWith('ekab')) again(); });
 window.addEventListener('ekab:cloud-applied', again);
+window.addEventListener('ekab:study-context', again);
+window.addEventListener('pageshow', again);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 setInterval(() => { if (!document.hidden) render(); }, 60000); // greeting, today and countdown stay current
 

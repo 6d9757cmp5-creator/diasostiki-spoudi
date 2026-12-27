@@ -1860,7 +1860,7 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
    const inside=deeper(),back=$('backBtn'),show_=!quiz&&!tour&&(!!selected||view.id!=='organs'||phase>0),paging=!!view.pages&&target>.5&&!quiz&&!tour&&!selected,pager=$('pager');
    if(pager.hidden===paging){pager.hidden=!paging;userZoom=false;fit()}
    if(back.hidden===show_)back.hidden=!show_;
-   $('stageClose').hidden=!(staged()&&!selected&&!quiz&&!tour);
+   $('stageClose').toggleAttribute('hidden',!(staged()&&!selected&&!quiz&&!tour));
    /* οι μικρές καρτέλες φαίνονται μόνο στην πρώτη εικόνα, για να μένει χώρος στα μέρη */
    document.documentElement.classList.toggle('atroot',!show_&&!quiz&&!tour);
    const chosen=selected&&!quiz?selected.name:'';if(chosen!==told){told=chosen;toHost({name:chosen})}

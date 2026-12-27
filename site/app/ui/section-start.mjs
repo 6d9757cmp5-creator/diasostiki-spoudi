@@ -6,22 +6,12 @@ const get = (k) => { try { return localStorage.getItem(k); } catch { return null
 const json = (k) => { try { return JSON.parse(get(k) || 'null'); } catch { return null; } };
 
 import {runningAttempt} from '../../tools/exam-sim/resume.mjs?v=1';
-import {otherStudyRoute} from '../../services/study-navigation/home-focus.mjs?v=3';
+import {studyDestination} from '../../services/study-navigation/home-focus.mjs?v=4';
 
 function studyStart(courses) {
-  const r = json('ekab.study.resume.v1');
-  const other = otherStudyRoute(r);
-  if (other) return {label:'Συνέχισε', ...other};
-  const valid = (id, n) => Number.isInteger(n) && n > 0 && courses.some(c => c.id === id && n <= c.chapters);
-  let course = '', chapter = 0, title = '';
-  if (r?.kind === 'saek' && valid(String(r.course), Number(r.chapter))) {
-    course = String(r.course); chapter = Number(r.chapter); title = typeof r.title === 'string' ? r.title.trim().slice(0, 90) : '';
-  } else {
-    const last = /^(\d{2}):(\d+)$/.exec(get('ekab.beta.last') || '');
-    if (last && valid(last[1], Number(last[2]))) { course = last[1]; chapter = Number(last[2]); }
-  }
-  if (!course) return { label: 'Ξεκίνα', title: 'Μάθημα 1 · Κεφάλαιο 1', href: 'saek-course-01.html#lesson-1' };
-  return { label: 'Συνέχισε', title: title || `Μάθημα ${Number(course)} · Κεφάλαιο ${chapter}`, href: `saek-course-${course}.html#lesson-${chapter}` };
+  const saved = studyDestination(courses, get);
+  return saved ? { label: 'Συνέχισε', title: saved.title, href: saved.href } :
+    { label: 'Ξεκίνα', title: 'Μάθημα 1 · Κεφάλαιο 1', href: 'saek-course-01.html#lesson-1' };
 }
 
 function tabData(key) {

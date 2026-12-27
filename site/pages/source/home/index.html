@@ -128,8 +128,8 @@ import("./telegram-miniapp.mjs?v=2").then(m=>m.setUpMiniApp()).catch(()=>{});</s
  </div>
 </main>
 <script type="module">
-import {COURSES,shell,readCount,isRead,store} from './shell.js?v=20261227-6';
-import {chooseFocus,otherStudyRoute} from './services/study-navigation/home-focus.mjs?v=3';
+import {COURSES,shell,readCount,isRead,store} from './shell.js?v=20261227-7';
+import {chooseFocus,studyDestination} from './services/study-navigation/home-focus.mjs?v=4';
 import {parseExams,nextExam,daysUntil,EXAM_TYPES,STORAGE_KEY} from './services/study-plan/plan.mjs';
 shell();
 import('./app/ui/tour.mjs').then(m=>m.startTourOnce()).catch(()=>{});
@@ -191,15 +191,12 @@ const paint=()=>{
  const done=COURSES.reduce((n,c)=>n+readCount(c),0);
  lead(done?`Έχεις διαβάσει ${done} από ${total} κεφάλαια ΣΑΕΚ.`:`ΣΑΕΚ: ${COURSES.length} μαθήματα, ${total} κεφάλαια.`);
 
- // Last chapter opened here; otherwise the first unread chapter of a started course; otherwise the very first.
- let c=null,ch=1,kind='Συνέχισε από εκεί που έμεινες';
- let other=null,last=null;try{const r=JSON.parse(store.get('ekab.study.resume.v1')||'null');other=otherStudyRoute(r);if(r?.kind==='saek')last=[null,String(r.course),String(r.chapter)]}catch(_){}
- if(!last||!COURSES.some(x=>x.id===last[1]&&Number.isInteger(+last[2])&&+last[2]>=1&&+last[2]<=x.chapters))last=/^(\d{2}):(\d+)$/.exec(store.get('ekab.beta.last')||'');
- if(last){c=COURSES.find(x=>x.id===last[1]&&Number.isInteger(+last[2])&&+last[2]>=1&&+last[2]<=x.chapters);if(c)ch=+last[2]}
- if(!c){c=COURSES.find(x=>{const n=readCount(x);return n>0&&n<x.chapters});if(c){ch=1;while(ch<c.chapters&&isRead(c.id,ch))ch++}}
- const starting=!c&&!other;
+ const saved=studyDestination(COURSES,store.get);
+ const other=saved&&!saved.course?saved:null;
+ let c=saved?.course,ch=saved?.chapter||1,kind='Συνέχισε από εκεί που έμεινες';
+ const starting=!saved;
  const place=placementStatus(starting);
- if(!c&&place){const m=/^saek-course-(\d\d)\.html#lesson-(\d+)$/.exec(place.href||'');const pc=m&&COURSES.find(x=>x.id===m[1]);if(pc&&+m[2]>=1&&+m[2]<=pc.chapters){c=pc;ch=+m[2];kind='Ξεκίνα από εδώ'}}
+ if(starting&&place){const m=/^saek-course-(\d\d)\.html#lesson-(\d+)$/.exec(place.href||'');const pc=m&&COURSES.find(x=>x.id===m[1]);if(pc&&+m[2]>=1&&+m[2]<=pc.chapters){c=pc;ch=+m[2];kind='Ξεκίνα από εδώ'}}
  if(!c){c=COURSES[0];ch=1;kind='Ξεκίνα την ύλη';}
  const resume=other?{...other,kind:'Συνέχισε από εκεί που έμεινες'}:{kind,title:`${c.title} · Κεφάλαιο ${ch}`,href:`saek-course-${c.id}.html#lesson-${ch}`};
  const doneN=readCount(c);document.getElementById('cont-trace').hidden=!!other;document.getElementById('cont-prog').textContent=other?'':doneN?`${doneN} από ${c.chapters} κεφάλαια`:`${c.chapters} κεφάλαια`;

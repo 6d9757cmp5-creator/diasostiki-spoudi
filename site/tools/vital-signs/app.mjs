@@ -137,7 +137,13 @@ function renderNavigation(){
  TOPICS.forEach((topic,i)=>{
   const btn=create('button','',topic.name);
   btn.type='button';btn.setAttribute('aria-current',String(i===topicIndex));
-  btn.addEventListener('click',()=>{topicIndex=i;renderNavigation();renderTopic();});
+  btn.addEventListener('click',()=>{
+   topicIndex=i;
+   const url=new URL(location.href);
+   url.searchParams.set('topic',topic.id);
+   history.replaceState(history.state,'',url);
+   renderNavigation();renderTopic();
+  });
   nav.append(btn);
  });
  const ecg=create('a','','〽️ Ηλεκτροκαρδιογράφημα');
@@ -367,6 +373,11 @@ function renderQuestion(){
 }
 function renderTopic(){
  const t=TOPICS[topicIndex];
+ const link=$('vs-source-list').querySelector('a');
+ link.closest('details').open=false;
+ link.href=t.chapter;
+ link.textContent=t.name+' · '+t.chapter.match(/\d+/g).join('/');
+ renderSourceList(t);
  $('vs-workspace').dataset.topic=t.id;
  $('vs-monitor').dataset.focus=t.id;
  $('vs-bp-demo').hidden=t.id!=='bp';
@@ -376,14 +387,16 @@ function renderTopic(){
  $('vs-topic-number').textContent=(topicIndex+1)+' / '+TOPICS.length;
  renderTask();renderQuestion();
 }
-function renderSourceList(){
- const ul=$('vs-source-list');clear(ul);
+function renderSourceList(topic){
+ const ul=$('vs-common-sources');clear(ul);
  for(const s of SOURCES){
   const li=create('li'),a=create('a','',s.name);a.href=s.url;a.target='_blank';a.rel='noopener noreferrer';
   li.append(a);ul.append(li);
  }
- const li=create('li'),a=create('a','','Α΄ εξάμηνο · Ζωτικά σημεία (ΣΑΕΚ)');
- a.href='saek-course-05.html#lesson-11';li.append(a);ul.append(li);
+ const overview='saek-course-05.html#lesson-11';
+ if(topic.chapter===overview)return;
+ const li=create('li'),a=create('a','','ΣΑΕΚ 05/11 · Ζωτικά σημεία');
+ a.href=overview;li.append(a);ul.append(li);
 }
 $('vs-example').addEventListener('change',e=>{
  const next=EXAMPLES.findIndex(x=>x.id===e.target.value);
@@ -407,7 +420,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)setTraceAct
 const session=labDraft('vitals',snapshot,resetSession);
 const saved=session.read();
 if(saved)restoreSession(saved);
-renderNavigation();renderMonitor();renderTopic();renderSourceList();updateScore();setTraceActive(traceActive);
+renderNavigation();renderMonitor();renderTopic();updateScore();setTraceActive(traceActive);
 if(saved){
  const root=$('vs-interaction');
  fill(root,saved.inputs);

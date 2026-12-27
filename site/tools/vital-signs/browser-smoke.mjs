@@ -39,7 +39,13 @@ try{
    assert.equal(await page.locator('#vs-pleth path').getAttribute('d'),'','no misleading waveform with bad signal');
    await page.locator('#vs-compare').click();
    assert.match(await page.locator('#vs-compare-result').textContent(),/δεν υπολογίζεται ασφαλής διαφορά/);
+   const sources=page.locator('main > footer details.compact-sources');
+   await sources.locator('summary').evaluate(e=>e.click());
+   assert.equal(await sources.locator('#vs-source-list a').isVisible(),true);
    await page.locator('#vs-topic-nav button').filter({hasText:'Παλμική οξυμετρία'}).click();
+   assert.equal(await sources.evaluate(e=>e.open),false,'sources close on switching vital');
+   assert.equal(await sources.locator('#vs-source-list a').getAttribute('href'),'saek-course-02.html#lesson-2');
+   assert.equal(new URL(page.url()).searchParams.get('topic'),'spo2');
    await page.locator('#vs-interaction button').filter({hasText:'Αμφίβολο σήμα'}).click();
    assert.match(await page.locator('#vs-interaction .vs-task-status').textContent(),/Σωστά/);
    await page.locator('#vs-topic-nav button').filter({hasText:'Σφυγμός'}).click();

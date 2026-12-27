@@ -20,7 +20,7 @@ function clock(page, options = {}) {
     performance: { now: () => now }, Date: { now: () => now },
     setInterval(fn) { tick = fn; },
   });
-  return { elements, document, events, storage,
+  return { elements, document, events, storage, timer:window.EkabActivityTimer,
     advance(ms) { now += ms; tick(); },
     value(suffix) {
       events.pagehide();
@@ -445,4 +445,29 @@ test('EOPPEP counts only the active format even when the previous input stays en
  delete panel.dataset.supplementary;
  c.advance(5000);
  assert.equal(c.value('eoppep.exam'),10);
+});
+
+test('planning subtracts active time for the matching lesson only, without changing totals',()=>{
+ const c=clock('global-standard.html');
+ const panel=c.elements.learn={dataset:{lesson:'L1-01'},hidden:false};
+ let practice=false;
+ const quiz={contains:()=>practice,querySelector:()=>null,getBoundingClientRect:()=>({bottom:400,top:100})};
+ c.document.querySelector=s=>s.startsWith('#learn')?{querySelector:()=>quiz}:null;
+ c.advance(5000);
+ practice=true;
+ c.advance(5000);
+ c.elements.reportSheet={open:true};
+ c.advance(5000);
+ c.elements.reportSheet.open=false;
+ panel.dataset.lesson='L1-02';
+ c.advance(5000);
+ assert.equal(c.timer.lessonTime('L1-01').study,5);
+ assert.equal(c.timer.lessonTime('L1-01').exam,5);
+ assert.equal(c.timer.lessonTime('L1-02').study,0);
+ assert.equal(c.timer.lessonTime('L1-02').exam,5);
+ assert.equal(c.value('gs.exam'),10);
+ assert.equal(c.value('gs.study'),5);
+ c.storage.set('ekab.gs.context.v1','next');
+ assert.equal(c.timer.lessonTime('L1-01'),null);
+ assert.equal(c.timer.lessonTime('L1-02'),null);
 });

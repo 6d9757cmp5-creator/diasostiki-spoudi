@@ -102,8 +102,17 @@ function audit([scheme, phone]) {
   // Z3 touch targets
   for (const e of main.querySelectorAll('button,a.btn,a.b-btn,[role=button],select,[role=tab],[role=radio]')) {
     if (!vis(e) || e.closest('.monitor,svg,.b-tip')) continue; const r = e.getBoundingClientRect();
-    if (e.classList.contains('b-info') || e.classList.contains('b-finfo')) continue;
-    if (r.height < 32) bad('Z3', e);
+    if (!phone) {
+      if (r.height < 32 && !e.matches('.b-info,.b-finfo')) bad('Z3', e);
+      continue;
+    }
+    // Compact pills use a transparent hit area. A scrolling strip can clip it.
+    if (r.width < 44) bad('Z3', e);
+    if (r.height >= 44) continue;
+    const hit = getComputedStyle(e, '::after');
+    const strip = e.closest('#protocol-categories');
+    if (hit.content === 'none' || hit.pointerEvents === 'none' || !(parseFloat(hit.height) >= 44)
+      || (strip && strip.clientHeight < 44)) bad('Z3', e);
   }
   // H1/H2/H3/H4 text
   const lum = c => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); };

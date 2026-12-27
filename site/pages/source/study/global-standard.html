@@ -42,6 +42,7 @@ permalink: /global-standard.html
 <script type="module">
 import {attempt,captureAnswer,restoreAnswer,protectAttemptView} from './app/study/standard-attempt.mjs';
 import {studyPoint, studyPassages} from './app/study/standard-actions.mjs?v=2';
+import {watchStudyReading} from './app/study/study-reading.mjs?v=1';
 import {shell} from './shell.js?v=20261227-7';
 shell();
 protectAttemptView(()=>{
@@ -522,6 +523,7 @@ function renderReader(id){
  drawNext();
  const note=document.createElement('p');note.className='gs-note';note.textContent='Το διεθνές εύρος περιλαμβάνει πράξεις εκτός αρμοδιοτήτων Έλληνα διασώστη. Η εφαρμογή στην πράξη γίνεται μόνο σύμφωνα με τα ισχύοντα επίσημα πρωτόκολλα και τα όρια αρμοδιότητας του ΕΚΑΒ.';
  root.append(back,art,nextBox,note);window.scrollTo(0,0);
+ watchStudyReading(root,id);
 }
 function goToLessonPart(id){
  const part=document.getElementById(id);

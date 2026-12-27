@@ -18,7 +18,7 @@ test('attempts are scoped by set and only drafts are erased',()=>{
   assert.ok(a.save([false],0,{value:'test'}));
   assert.equal(attempt('lesson',questions).saved,null);
   assert.equal(attempt('exam-1',questions).saved.answer.value,'test');
-  const labKeys=['ekab.skills.draft.v1.airway','ekab.lab.draft.v1.handover','ekab.lab.draft.v1.vitals','ekab.pharma.reader.v1','ekab.video.position.v1.10-07','ekab.return-to-lesson.v1','ekab.seminar.active.erc2025-1.ils','ekab.practice.seminar.v1'];
+  const labKeys=['ekab.study.reading.v1','ekab.skills.draft.v1.airway','ekab.lab.draft.v1.handover','ekab.lab.draft.v1.vitals','ekab.pharma.reader.v1','ekab.video.position.v1.10-07','ekab.return-to-lesson.v1','ekab.seminar.active.erc2025-1.ils','ekab.practice.seminar.v1'];
   for(const key of labKeys)sessionStorage.setItem(key,'draft');
   sessionStorage.setItem('ekab.labs.v1','keep');
   clearAttempts();

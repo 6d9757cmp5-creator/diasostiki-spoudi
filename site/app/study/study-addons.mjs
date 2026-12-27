@@ -22,11 +22,14 @@ if (saekCourse) {
   css.rel = 'stylesheet';
   css.href = new URL('./atla/practice/saek-practice.css', import.meta.url).href;
   document.head.append(css);
-  void import('./atla/practice/saek-practice.mjs').catch(() => {});
+  // Both modules can load first. The reader can move the prompt into an existing self-check.
+  void Promise.all([
+    import('./atla/practice/saek-practice.mjs'),
+    import('./app/study/lesson-report.js?v=10')
+  ]).then(([, reports]) => reports.recallReports()).catch(() => {});
 }
 if (saekCourse || page === 'theory.html') void import('./atla/practice/ecg-links.mjs?v=2').catch(() => {});
 if (saekCourse) void import('./atla/practice/lab-links.mjs?v=12').catch(() => {});
 if (saekCourse) void import('./app/study/lesson-sync.js?v=38').catch(() => {});
-if (saekCourse) void import('./app/study/lesson-report.js?v=9').catch(() => {});
 if (saekCourse) void import('./app/study/lesson-news.mjs?v=5').catch(() => {});
 if (saekCourse) void import('./app/study/keep-progress.mjs').catch(() => {});

@@ -189,11 +189,11 @@ function card(post, { liked, priority }) {
   summary.setAttribute('aria-label', `Σύνοψη: ${post.title}`);
   summary.addEventListener('click', () => {
     article.querySelector('.news-source').open = false;
-    import('./enimerosi-reader.mjs?v=5').then((m) => {
+    import('./enimerosi-reader.mjs?v=6').then((m) => {
       if (location.hash !== '#enimerosi') return;
       m.openReader(post, { focus: () => document.querySelector(
         `[data-post="${CSS.escape(post.id)}"] .enimerosi-summary`
-      )?.focus() });
+      )?.focus() }, actions.querySelector('.enimerosi-chapter'));
     }).catch(() => {});
   });
   actions.append(summary);

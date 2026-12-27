@@ -1,9 +1,10 @@
 export default String.raw`<!doctype html><html lang="el"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Τράπουλα Περιστατικού · Live</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#edf3f4;color:#142f40;font:16px/1.5 system-ui;overflow-wrap:anywhere}header{background:#102e41;color:white;padding:16px 4%;display:flex;align-items:center;justify-content:space-between;gap:12px}header b{color:#7ee8cf;letter-spacing:2px}main{max-width:1060px;margin:auto;padding:18px}article,aside{background:white;border:1px solid #d5e0e4;border-radius:18px;padding:clamp(15px,3vw,26px);margin-bottom:16px;min-width:0}article:only-child{max-width:730px;margin:auto}h1,h2,h3,p{margin:0 0 .65em}h1{font-size:clamp(22px,4vw,31px)}h2{font-size:21px}h3,label,summary{font-size:15px;font-weight:650;color:#385866;display:block;margin:12px 0 5px}summary{cursor:pointer;display:list-item}button,select,input,textarea{font:inherit;border:1px solid #acbfc6;border-radius:10px;padding:10px;min-height:44px;background:white;color:inherit;max-width:100%}select,input,textarea{width:100%;margin-bottom:8px}button{cursor:pointer;margin:3px 4px 3px 0;font-weight:600}button:hover{border-color:#008676}button:disabled{opacity:.5;cursor:default}.primary,.active{background:#006c60;color:white;border-color:#006c60}.primary{padding:12px 20px}.danger,#err{color:#a52a21}small{color:#4d6671}.scene,.msg{padding:14px;background:#dff5ee;border-radius:12px;margin:10px 0;white-space:pre-wrap}.msg{background:#fff0d6;border-left:4px solid #de7815}.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:4px}.roles label{background:#f1f6f7;padding:9px;border-radius:8px;margin:0;display:flex;align-items:center;gap:8px}.roles input{width:20px;min-height:20px;margin:0;accent-color:#006c60}img{display:block;width:245px;max-width:100%;margin:auto}#err:not(:empty){position:sticky;top:0;background:#fff2ec;padding:12px;z-index:3}#clock{font-variant-numeric:tabular-nums;white-space:nowrap}#team div{padding:9px 0;border-bottom:1px solid #dde7ea}#team button{font-size:14px}#log{max-height:300px;overflow:auto}#feed:not(:empty){max-height:35vh;overflow:auto}ul{padding-left:22px}li{margin-bottom:6px}@media(min-width:750px){.grid{display:grid;grid-template-columns:36% minmax(0,1fr);gap:16px;align-items:start}}
+*{box-sizing:border-box}body{margin:0;background:#edf3f4;color:#142f40;font:16px/1.5 system-ui;overflow-wrap:anywhere}header{background:#102e41;color:white;padding:16px 4%;display:flex;align-items:center;justify-content:space-between;gap:12px}header b{color:#7ee8cf;letter-spacing:2px}main{max-width:1060px;margin:auto;padding:18px}article,aside{background:white;border:1px solid #d5e0e4;border-radius:18px;padding:clamp(15px,3vw,26px);margin-bottom:16px;min-width:0}article:only-child{max-width:730px;margin:auto}h1,h2,h3,p{margin:0 0 .65em}h1{font-size:clamp(22px,4vw,31px)}h2{font-size:21px}h3,label,summary{font-size:15px;font-weight:650;color:#385866;display:block;margin:12px 0 5px}summary{cursor:pointer;display:list-item}button,select,input,textarea{font:inherit;border:1px solid #acbfc6;border-radius:10px;padding:10px;min-height:44px;background:white;color:inherit;max-width:100%}select,input,textarea{width:100%;margin-bottom:8px}button{cursor:pointer;margin:3px 4px 3px 0;font-weight:600}button:hover{border-color:#008676}button:disabled{opacity:.5;cursor:default}.primary,.active{background:#006c60;color:white;border-color:#006c60}.primary{padding:12px 20px}.danger,#err{color:#a52a21}small{color:#4d6671}.scene,.msg{padding:14px;background:#dff5ee;border-radius:12px;margin:10px 0;white-space:pre-wrap}.msg{background:#fff0d6;border-left:4px solid #de7815}.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:4px}.roles label{background:#f1f6f7;padding:9px;border-radius:8px;margin:0;display:flex;align-items:center;gap:8px}.roles input{width:20px;min-height:20px;margin:0;accent-color:#006c60}img{display:block;width:245px;max-width:100%;margin:auto}#err:not(:empty){position:sticky;top:0;background:#fff2ec;padding:12px;z-index:3}#clock{font-variant-numeric:tabular-nums;white-space:nowrap}#team{max-height:48vh;overflow:auto}#team div{padding:9px 0;border-bottom:1px solid #dde7ea}#team button{font-size:14px}#log{max-height:300px;overflow:auto}#feed:not(:empty){max-height:35vh;overflow:auto}ul{padding-left:22px}li{margin-bottom:6px}@media(min-width:750px){.grid{display:grid;grid-template-columns:36% minmax(0,1fr);gap:16px;align-items:start}}
 footer{text-align:center;padding:1rem}footer a{color:#175364}body{min-height:100vh;background:linear-gradient(155deg,#def1ed,#f2f6fa 65%)}article,aside{box-shadow:0 10px 32px #143b5010}.roles label:has(:checked){background:#daf5ed;color:#08544c;outline:1px solid #65b7a5}#create{width:100%}#quick button{font-size:.92rem}header{position:sticky;top:0;z-index:2}#err:not(:empty){top:60px}#copy{width:100%}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ef9b27}#timer{margin-bottom:12px}
 dialog{width:100%;height:100%;max-width:none;max-height:none;box-sizing:border-box;background:#102e41;color:#fff;border:0;padding:5vw;font-size:clamp(20px,3vw,40px);margin:0}dialog button{color:#102e41;font-size:17px}dialog strong{color:#7ee8cf}dialog p{white-space:pre-line}dialog img{max-height:30vh;object-fit:contain}dialog::backdrop{background:#102e41}
 @media(max-width:749px){.grid{display:flex;flex-direction:column}.grid>*{width:100%}.grid.playing article{order:-1}header{font-size:14px}}
+main[aria-busy=true]{cursor:progress}main[aria-busy=true] button{opacity:.65}#send:disabled{background:#365668;opacity:1}
 </style>
 <header><div><b>LIVE</b>　Τράπουλα Περιστατικού</div><strong id="clock"></strong></header><div id="err" role="alert"></div><main>Σύνδεση…</main><footer><a href="https://6d9757cmp5-creator.github.io/diasostiki-spoudi/tools.html">‹ Διασωστική Σπουδή · Εργαλεία</a></footer>
 <script>
@@ -13,17 +14,37 @@ function el(tag,text,cls){let n=document.createElement(tag);if(text!=null)n.text
 function btn(t,fn,c){let n=el('button',t,c);n.onclick=fn;return n}
 function opt(s,t,v){s.add(new Option(t,v))}
 function time(n){return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')}
-async function api(op,args={}){const res=await fetch('/deck/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,key,role,op,admin,...args}),signal:AbortSignal.timeout(5000)});let d=await res.json();if(d.error)throw Error(d.error);return d}
+async function api(op,args={}){const res=await fetch('/deck/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,key,role,op,admin,...args}),signal:AbortSignal.timeout(15000)});let d=await res.json();if(d.error)throw Error(d.error);return d}
 function error(e){err.textContent=e.name==='Error'?e.message:'Χάθηκε η σύνδεση. Έλεγξε το Wi-Fi.'}
-let polling=null;async function run(fn){if(busy)return;busy=true;if(polling)await polling.catch(()=>{});err.textContent='';try{await fn()}catch(e){error(e)}finally{busy=false}}
+let polling=null
+async function run(fn){
+ if(busy)return
+ busy=true
+ main.inert=true
+ main.setAttribute('aria-busy','true')
+ const modal=$('dialog[open]')
+ if(modal)modal.inert=true
+ try{
+  if(polling)await polling.catch(()=>{})
+  err.textContent=''
+  await fn()
+ }catch(e){error(e)}
+ finally{
+  main.inert=false
+  if(modal)modal.inert=false
+  main.removeAttribute('aria-busy')
+  busy=false
+ }
+}
 function setup(){
- main.innerHTML='<article><small>ΑΡΧΗΓΟΣ　 /　 ΝΕΑ ΑΣΚΗΣΗ</small><h1>Στήσε το δωμάτιο</h1><label for="case">Περιστατικό</label><select id="case"></select><label for="level">Δυσκολία</label><select id="level"><option>Αρχάριος</option><option selected>Μέσο</option><option>Προχωρημένο</option></select><label for="size">Παίκτες χωρίς τον αρχηγό</label><select id="size"></select><h3 id="count"></h3><div class="roles"></div><p></p><button class="primary" id="create">Δημιουργία δωματίου QR</button><p></p><small>Συμμετοχή από οποιοδήποτε δίκτυο. Μέγιστη διάρκεια 4 ώρες. Κράτησε ανοιχτή την καρτέλα. Τα δεδομένα είναι προσωρινά και μπορεί να χαθούν με διακοπή σύνδεσης ή επανεκκίνηση της υπηρεσίας. Μία θέση ανά ρόλο. Χρησιμοποιήστε ψευδώνυμα και μόνο φανταστικά περιστατικά. Εκπαιδευτική προσομοίωση.</small></article>'
- cfg.cases.forEach((c,i)=>opt($('#case'),(i+1)+' · '+c.title,i))
+ main.innerHTML='<article><small>ΑΡΧΗΓΟΣ　 /　 ΝΕΑ ΑΣΚΗΣΗ</small><h1>Στήσε το δωμάτιο</h1><p>33 περιστατικά · 6 μαζικά για έως 32 παίκτες</p><label for="case">Περιστατικό</label><select id="case"></select><small id="source"></small><label for="level">Δυσκολία</label><select id="level"><option>Αρχάριος</option><option selected>Μέσο</option><option>Προχωρημένο</option></select><label for="size">Παίκτες χωρίς τον αρχηγό</label><select id="size"></select><h3 id="count"></h3><div class="roles"></div><p></p><button class="primary" id="create">Δημιουργία δωματίου QR</button><p></p><small>Συμμετοχή από οποιοδήποτε δίκτυο. Μέγιστη διάρκεια 4 ώρες. Κράτησε ανοιχτή την καρτέλα. Τα δεδομένα είναι προσωρινά και μπορεί να χαθούν με διακοπή σύνδεσης ή επανεκκίνηση της υπηρεσίας. Μία θέση ανά ρόλο. Χρησιμοποιήστε ψευδώνυμα και μόνο φανταστικά περιστατικά. Εκπαιδευτική προσομοίωση.</small><details><summary>Πηγές για τα ελληνικά σενάρια</summary><p>Οι θεματικές επιλέχθηκαν με βάση δημοσιευμένα στοιχεία. Η σύνθεση της τράπουλας δεν αποτυπώνει τη συχνότητα κλήσεων του ΕΚΑΒ.</p><ul><li><a href="https://www.statistics.gr/el/statistics/-/publication/SDT04/2024">ΕΛΣΤΑΤ · Οδικά τροχαία 2024</a></li><li><a href="https://www.statistics.gr/documents/20181/18897987/DT_ergatika_atyxhmata_2024_GR.pdf/82b517e2-55bf-30fe-29b8-2253b36cd66b">ΕΛΣΤΑΤ · Εργατικά ατυχήματα 2024</a></li><li><a href="https://www.eody.gov.gr/images/epidimiologikes_ektheseis/ethsies/2024/epidimiologika-dedomena_fwd_ellada-2004-2024.pdf">ΕΟΔΥ · Συρροές 2004–2024</a></li></ul></details></article>'
+ cfg.cases.forEach((c,i)=>opt($('#case'),(c.mass?'ΜΑΖΙΚΟ · ':'')+(i+1)+' · '+c.title,i))
  const chosen=()=>[...document.querySelectorAll('input:checked')].map(n=>n.value)
  function count(){let n=chosen().length;$('#count').textContent='Ρόλοι · '+n+' / '+$('#size').value;$('#create').disabled=n!==+$('#size').value}
- function init(){let size=$('#size'),n=+size.value||4;size.replaceChildren();let roles=cfg.cases[$('#case').value].roles
- const order=['medic1','patient','medic2','centre','relative','lead','driver','nurse','doctor','bystander','police','fire','tepdoc','crew2'].filter(x=>roles.includes(x))
- $('.roles').replaceChildren();order.forEach((v,i)=>{opt(size,i+1,i+1);let l=el('label'),c=el('input');c.type='checkbox';c.checked=i<n;c.value=v;c.onchange=count;l.append(c,cfg.roles.find(x=>x.id===v).name);$('.roles').append(l)});size.value=Math.min(n,order.length);count()}
+ function init(change){let size=$('#size'),scenario=cfg.cases[$('#case').value],n=change?.target?.id==='case'?(scenario.mass?12:4):+size.value||4;size.replaceChildren();let roles=scenario.roles
+ $('#source').textContent=(scenario.mass?'6–32 παίκτες · ':'')+(scenario.source?'Θεματική αναφορά · '+scenario.source+' · υποθετικό σενάριο':'Εκπαιδευτικό σενάριο')
+ const order=scenario.mass?roles:['medic1','patient','medic2','centre','relative','lead','driver','nurse','doctor','bystander','police','fire','tepdoc','crew2'].filter(x=>roles.includes(x))
+ $('.roles').replaceChildren();order.forEach((v,i)=>{if(!scenario.mass||i>=5)opt(size,i+1,i+1);let l=el('label'),c=el('input');c.type='checkbox';c.checked=i<n;c.value=v;c.onchange=count;l.append(c,cfg.roles.find(x=>x.id===v).name);$('.roles').append(l)});size.value=Math.min(n,order.length);count()}
  $('#case').onchange=init;$('#size').onchange=init;init()
  $('#create').onclick=()=>run(async()=>{const created=await api('create',{index:+$('#case').value,diff:$('#level').selectedIndex,roles:chosen()});id=created.id;admin=created.admin;sessionStorage.setItem('deckRoom',id);sessionStorage.setItem('deckAdmin',admin);await refresh()})
 }
@@ -38,7 +59,18 @@ function dashboard(d){
  $('#exit').onclick=()=>$('dialog').close()
  $('dialog img').src=d.qr
  $('#target').onchange=()=>{let v=$('#target').value;$('#quick').replaceChildren();$('#txt').value='';if(!v)return;let list=v==='all'?['Αλλάζει το σημείο συνάντησης','Ζητείται άμεση αναφορά','Έρχεται ενίσχυση']:d.arrest&&v==='patient'?['Ακολουθείς την κατάσταση του τρέχοντος σταδίου']:cfg.gen[v];list.forEach(t=>$('#quick').append(btn(t,()=>$('#txt').value=t)))}
- $('#send').onclick=()=>run(async()=>{let v=$('#target').value;if(!v)throw Error('Επίλεξε παραλήπτη');await api('send',{role:v,text:$('#txt').value});$('#txt').value='';await refresh()})
+ $('#send').onclick=()=>{
+ const role=$('#target').value,text=$('#txt').value.trim(),button=$('#send')
+ if(!role||!text){err.textContent='Επίλεξε παραλήπτη και γράψε ή διάλεξε μήνυμα.';return}
+ button.disabled=true
+ button.textContent='Αποστολή…'
+ run(async()=>{
+  if($('#target').value!==role)throw Error('Ο παραλήπτης άλλαξε. Έλεγξε ξανά την επιλογή.')
+  await api('send',{role,text})
+  $('#txt').value=''
+  await refresh()
+ }).finally(()=>{button.disabled=false;button.textContent='Αποστολή'})
+}
  }
  $('.grid').classList.toggle('playing',d.running||d.sec>0)
  $('dialog p').textContent=d.scene+'\n'+(d.stages[d.stage].event||'')
@@ -76,11 +108,11 @@ function paintClock(){
  if($('dialog strong'))$('dialog strong').textContent='ΑΣΚΗΣΗ  /  '+time(seconds)
 }
 setInterval(paintClock,250)
-async function refresh(){let d=await api('state');sync=d.sec==null?null:{at:Date.now(),sec:d.sec,running:d.running};if(host)dashboard(d);else participant(d);paintClock()}
+async function refresh(){let d=await api('state',{known:!!$('#team'),rev:mode==='play'?rev:-1});sync=d.sec==null?null:{at:Date.now(),sec:d.sec,running:d.running};if(host)dashboard(d);else if(!d.unchanged)participant(d);paintClock()}
 async function poll(){if(!busy&&id){try{polling=refresh();await polling;if(err.textContent.startsWith('Χάθηκε'))err.textContent=''}catch(e){error(e);if(e.message.startsWith('Το δωμάτιο')){main.replaceChildren();if(host){clearRoom();setup()}else id=''}}finally{polling=null}}setTimeout(poll,document.hidden?5500:1800)}
 function clearRoom(){sync=null;id='';admin=null;sessionStorage.removeItem('deckAdmin');sessionStorage.removeItem('deckRoom')}
 async function start(){if(host){cfg=await api('config');if(!id)setup()}else if(!id)err.textContent='Σάρωσε το QR του αρχηγού.';poll()}
 window.addEventListener('hashchange',()=>location.reload())
-start().catch(error)
+start().catch(e=>{error(e);main.replaceChildren(btn('Νέα προσπάθεια σύνδεσης',()=>location.reload(),'primary'))})
 </script></html>
 `

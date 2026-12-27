@@ -388,3 +388,27 @@ test('news source details start closed and keep each publisher and official dest
     assert.equal(link.textContent,'Επίσημη σελίδα');
   }
 });
+
+test('R4-45: switching layouts reopens the same dialog and preserves the focused control', async () => {
+  const { setReaderLayout } = await import('./enimerosi-reader.mjs');
+  const log = [];
+  const back = {focus() { log.push('back'); }};
+  const source = {focus() { log.push('source'); }};
+  const dialog = {
+    ownerDocument: { body: { classList: { toggle(name, wide) {
+      assert.equal(name, 'enimerosi-reader-open');
+      log.push(wide);
+    } } } },
+    scrollTop: 57,
+    contains(node) { return node === source; },
+    close() { this.open = false; this.scrollTop = 0; log.push('close'); },
+    showModal() { assert.ok(!this.open); this.open = true; log.push('modal'); },
+    show() { assert.ok(!this.open); this.open = true; log.push('side'); }
+  };
+  setReaderLayout(dialog, false, back);
+  dialog.ownerDocument.activeElement = source;
+  setReaderLayout(dialog, true, back);
+  setReaderLayout(dialog, false, back);
+  assert.deepEqual(log, [false, 'modal', 'back', 'close', true, 'side', 'source', 'close', false, 'modal', 'source']);
+  assert.equal(dialog.scrollTop, 57);
+});

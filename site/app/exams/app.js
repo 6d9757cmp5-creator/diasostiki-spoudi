@@ -186,7 +186,17 @@ function offerTopicChange(container){
  };
  container.prepend(button);
 }
+// A mixed sequence can switch renderers before the regular question is drawn.
+function resetQuestionSources(){
+ $('#examReferences').open=false;
+ $('#examReferences .compact-sources-body').replaceChildren();
+ $('#sourceLine').replaceChildren();
+ $('#qOriginal').removeAttribute('href');
+ $('#sourceDialogContent').replaceChildren();
+ $('#supplementaryPanel details.compact-sources')?.remove();
+}
 function present(){
+ resetQuestionSources();
  if(!pool.length){$('#study').classList.add('hidden');$('#setup').classList.remove('hidden');return}
  const q=pool[index];
  if(q.supplementary){
@@ -201,11 +211,8 @@ function present(){
  const s=st(q);s.seen=(s.seen||0)+1;save();updateMetrics();shownAnswer=false;
  $('#eoppepAIResult').hidden=true;$('#eoppepGradeAI').disabled=false;$('#eoppepGradeAI').hidden=false;$('#showAnswer').hidden=false;$('#showAnswer').disabled=false;$('#eoppepGradeAI').textContent='Υποβολή αξιολόγησης';
  $('#qmeta').textContent=`Ομάδα ${groupLetter(q.group)} · Θέμα ${q.number}`;
- $('#examReferences').open=false;
- $('#examReferences .compact-sources-body').replaceChildren();
  $('#reviewFeedback').textContent='';
  $('#qOriginal').href=qSourceLink(q);
- $('#sourceLine').replaceChildren();
  $('#qcount').textContent=`${index+1} / ${pool.length}`;
  rememberSession();
  $('#qstatus').textContent=labelStatus(q);

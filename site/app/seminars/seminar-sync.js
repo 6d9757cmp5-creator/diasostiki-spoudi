@@ -82,16 +82,20 @@ function combineRun(a,b,preferred){
  }
  return {...preferred,responses:{...(a.responses||{}),...(b.responses||{}),...(preferred.responses||{})},pos:Math.max(a.pos||0,b.pos||0)};
 }
-// This is used only for concurrent changes (vector clocks incomparable).
-// Sequential edits, including explicit resets, retain the causally newer state.
+// Combine two nonempty records. The sync model handles explicit course resets separately.
 export function mergeSeminarCourse(a,b,preferred){
  const merged={...a,...b,...preferred};
  for(const [key,limit]of Object.entries(indexLimits))merged[key]=unique(a[key],b[key],limit);
  for(const key of [...Object.keys(noteLimits),...Object.keys(otherMaps)])merged[key]={...(a[key]||{}),...(b[key]||{}),...(preferred[key]||{})};
  merged.needs=merged.needs.filter(i=>!merged.right.includes(i));
  merged.mcNeeds=merged.mcNeeds.filter(i=>!merged.mcRight.includes(i));
- const history=[...(a.scenarioHistory||[]),...(b.scenarioHistory||[])];
- merged.scenarioHistory=[...new Map(history.map(x=>[JSON.stringify(x),x])).values()].slice(-20);
+ // Both devices must keep the same 20 entries, even if they receive the
+ // records in opposite order. Keep the preferred timeline intact on replay.
+ const other=preferred===a?b:a;
+ const latest=preferred.scenarioHistory||[];
+ const seen=new Set(latest.map(x=>JSON.stringify(x)));
+ const earlier=(other.scenarioHistory||[]).filter(x=>!seen.has(JSON.stringify(x)));
+ merged.scenarioHistory=[...earlier,...latest].slice(-20);
  merged.mixedRun=combineRun(a.mixedRun,b.mixedRun,preferred.mixedRun);
  return merged;
 }

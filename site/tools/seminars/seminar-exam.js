@@ -15,11 +15,32 @@ let course=null,state=null,timer=null;
 // prompts from this edition's bank, never from storage.
 const runKey=()=> 'ekab.seminar.active.erc2025-1.'+course.id;
 const writtenBank=()=>[...(MCQ[course.id]||[]),...EXAM[course.id].written];
+// The reset token also invalidates a sleeping tab that missed a storage event.
+function scope(){
+ try{return JSON.stringify([localStorage.getItem('ekab.gs.context.v1'),localStorage.getItem('ekab.seminar.reset.v1.'+course.id)])}
+ catch{return null}
+}
+let openedScope;
+function resetView(){
+ if(!course)return;
+ openedScope=scope();
+ home();
+}
+function changedScope(){
+ if(!course||openedScope===scope())return false;
+ resetView();
+ return true;
+}
+window.addEventListener('ekab:study-context',resetView);
+window.addEventListener('storage',e=>{
+ if(e.key===null||e.key==='ekab.gs.context.v1'||e.key==='ekab.seminar.reset.v1.'+course?.id)changedScope();
+ if(course&&!state&&e.key===STORE&&$('seminarExam').querySelector('.seminar-exam-intro'))home();
+});
 function remember(){
  try{
   const {kind,pos,deadline}=state;
   const rows=(state.items||state.steps).map(({index,order,choice})=>({index,order,choice}));
-  sessionStorage.setItem(runKey(),JSON.stringify({kind,pos,deadline,rows}));
+  sessionStorage.setItem(runKey(),JSON.stringify({kind,pos,deadline,rows,scope:openedScope}));
  }catch{
   $('seminarSaveStatus').textContent='Η θέση της εξέτασης δεν αποθηκεύτηκε. Κράτησε ανοιχτή την καρτέλα.';
  }
@@ -49,6 +70,7 @@ function restoreScenario({rows,pos}){
 function restore(){
  try{
   const saved=JSON.parse(sessionStorage.getItem(runKey()));
+  if(!openedScope||(saved?.scope??'[null,null]')!==openedScope)return null;
   if(!Array.isArray(saved?.rows)||!validIndex(saved.pos,saved.rows.length))return null;
   if(saved.kind==='written')return restoreWritten(saved);
   if(saved.kind==='scenario')return restoreScenario(saved);
@@ -56,6 +78,7 @@ function restore(){
  return null;
 }
 function expired(){
+ if(changedScope())return true;
  if(state?.kind!=='written'||Date.now()<state.deadline)return false;
  finishWritten(true);
  return true;
@@ -66,7 +89,7 @@ function showWritten(){
  timer=setInterval(()=>{if(!expired())paintClock();},1000);
  renderQuestion();
 }
-window.addEventListener('pageshow',()=>{if(state?.kind==='written')showWritten();});
+window.addEventListener('pageshow',()=>{if(!changedScope()&&state?.kind==='written')showWritten();});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)expired();});
 
 function history(){
@@ -218,11 +241,11 @@ function renderStep(){
  item.order.forEach((original,j)=>{
   const label=make('label','seminar-mcq-option');
   const radio=make('input');radio.type='radio';radio.name='seminarExamStep';radio.value=String(original);radio.checked=item.choice===original;
-  radio.addEventListener('change',()=>{item.choice=original;remember();next.disabled=false;});
+  radio.addEventListener('change',()=>{if(changedScope())return;item.choice=original;remember();next.disabled=false;});
   label.append(radio,make('span','seminar-mcq-label',String.fromCharCode(913+j)+'. '+item.s.options[original][0]));
   choices.append(label);
  });
- next.addEventListener('click',()=>{if(item.choice===null)return;if(state.pos<state.steps.length-1){state.pos++;renderStep();}else finishScenario();});
+ next.addEventListener('click',()=>{if(changedScope()||item.choice===null)return;if(state.pos<state.steps.length-1){state.pos++;renderStep();}else finishScenario();});
  const quit=make('button','btn compact ghost','Διακοπή');quit.type='button';quit.addEventListener('click',()=>{if(confirm('Διακοπή του σεναρίου χωρίς αποτέλεσμα;'))home();});
  const nav=make('div','seminar-practice-actions');nav.append(next,quit);
  box.append(choices,nav,reportButton(course.id,'P',item.index));r.append(box);
@@ -274,9 +297,9 @@ window.EkabSeminarExamUI={
   if(!selected||!EXAM[selected.id]||!$('seminarExam'))return;
   if(course?.id===selected.id&&(state||$('seminarExam').querySelector('.seminar-exam-result'))){expired();return;}
   stopTimer();
-  course=selected;
+  course=selected;openedScope=scope();
   state=restore();
-  if(state?.kind==='written')showWritten();
+  if(!changedScope()&&state?.kind==='written')showWritten();
   else if(state?.kind==='scenario')renderStep();
   else home();
  },

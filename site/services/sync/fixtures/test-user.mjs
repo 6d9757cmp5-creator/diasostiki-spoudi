@@ -21,10 +21,10 @@ export const STORAGE=Object.freeze({
  ['ekab.activity.v1.'+DEVICE_A+'.saek.study']:'1800',
  ['ekab.activity.v1.'+DEVICE_A+'.eoppep.exam']:'600',
  'ekab-eoppep-official-v15':JSON.stringify({
-  'EOP-A-001':{seen:3,weak:1,selfCorrect:2,selfAttempts:3,streak:2,draft:'',reviewHistory:[1766000000000,1766100000000],nextReviewAt:1766500000000,readerNotes:'Σημείωση δοκιμαστικού χρήστη.'},
+  'EOP-A-001':{seen:3,weak:1,selfCorrect:2,selfAttempts:3,streak:2,draft:'',reviewHistory:[1766000000000,1766100000000].map(t=>{const at=new Date(t).toISOString();return {at,localDay:at.slice(0,10),result:'correct'}}),nextReviewAt:new Date(1766500000000).toISOString(),readerNotes:'Σημείωση δοκιμαστικού χρήστη.'},
   'EOP-B-010':{seen:1,weak:1,selfCorrect:0,selfAttempts:1,streak:0,draft:'μισή απάντηση',sosNotes:'Επανάληψη την Παρασκευή.'}
  }),
- 'ekab.saek.exams.v1':JSON.stringify({history:{'SAEK-001':{a:2,c:1}},runs:[]}),
+ 'ekab.saek.exams.v1':JSON.stringify({history:{'saek-05-1':{correct:1,partial:0,incorrect:1,lastAt:1766100000000}},runs:[]}),
  'ekab.personal-notes.v1':JSON.stringify({['a'.repeat(32)]:{
   title:'Δοκιμαστική σημείωση',body:'Έλεγχος επιστροφής στο κεφάλαιο.',section:'saek',
   context:'Συνθετικό παράδειγμα',href:'saek-course-06.html#lesson-1',updatedAt:1766160000000

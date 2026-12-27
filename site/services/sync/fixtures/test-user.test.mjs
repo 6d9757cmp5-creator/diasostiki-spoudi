@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {STORAGE,seed,CONFLICT,PENDING_OFFLINE,DEVICE_A} from './test-user.mjs';
-import {captureEdits,mergeEntry,mergeEntries,visibleEntries} from '../sync-model.js';
+import {STORAGE,seed,CONFLICT,PENDING_OFFLINE,DEVICE_A,DEVICE_B} from './test-user.mjs';
+import {validValue,captureEdits,mergeEntry,mergeEntries,visibleEntries} from '../sync-model.js';
 class Mem{constructor(){this.m=new Map()}get length(){return this.m.size}key(i){return [...this.m.keys()][i]??null}getItem(k){return this.m.has(k)?this.m.get(k):null}setItem(k,v){this.m.set(k,String(v))}removeItem(k){this.m.delete(k)}}
 globalThis.localStorage=new Mem();
 globalThis.window=globalThis;globalThis.document={documentElement:{dataset:{}}};
@@ -50,4 +50,56 @@ test('a pending offline chapter write survives capture and reconciliation',()=>{
  const local=captureEdits({}, {}, {[key]:value}, DEVICE_A, at);
  const merged=mergeEntries({},local);
  assert.equal(visibleEntries(merged)[key],value);
+});
+
+test('five independent seminars survive offline edits, a second device and one explicit reset',()=>{
+ const first=new Mem();globalThis.localStorage=first;seed(first);
+ const prep='ekab.seminar-prep.local.v1',exams='ekab.seminar-exam.v1';
+ const ids=['bls','pbls','ils','phtls','als'];
+ const courses=Object.fromEntries(ids.map((id,i)=>[id,{studied:[i],qNotes:{0:id}}]));
+ first.setItem(prep,JSON.stringify(courses));
+ first.setItem(exams,JSON.stringify({bls:{written:[{score:3,total:20}]}}));
+ const baseline=readLocalValues();
+ for(const [k,v] of Object.entries(baseline))assert.ok(validValue(k,v),k);
+ const entries=captureEdits({}, {},baseline,DEVICE_A,1000);
+ const second=new Mem();globalThis.localStorage=second;applyValues(baseline);
+ assert.equal(second.getItem(exams),null);
+ assert.deepEqual(JSON.parse(second.getItem(prep)),courses);
+ const changes=(device,index,verdict)=>{
+  const progress={...baseline,'s:bls':{...baseline['s:bls'],studied:[0,index],
+   scenarioHistory:[{completed:1,grades:[verdict]}]}};
+  return captureEdits(entries,baseline,progress,device,1000+index);
+ };
+ const a=changes(DEVICE_A,3,'correct'),b=changes(DEVICE_B,6,'partial');
+ const merged=mergeEntries(a,b),snapshot=visibleEntries(merged);
+ assert.deepEqual(snapshot['s:bls'].studied,[0,3,6]);
+ assert.equal(snapshot['s:bls'].scenarioHistory.length,2);
+ assert.deepEqual(mergeEntries(b,a)['s:bls'],merged['s:bls']);
+ assert.deepEqual(mergeEntries(merged,a)['s:bls'],merged['s:bls']);
+ applyValues(snapshot);
+ const remaining=JSON.parse(second.getItem(prep));delete remaining.bls;
+ second.setItem(prep,JSON.stringify(remaining));
+ const reset=captureEdits(merged,snapshot,readLocalValues(),DEVICE_B,2000);
+ globalThis.localStorage=first;applyValues(visibleEntries(mergeEntries(a,reset)));
+ assert.deepEqual(JSON.parse(first.getItem(prep)),remaining);
+ assert.equal(first.getItem('ekab.saek.read.v1.05.3'),'1');
+ assert.equal(JSON.parse(first.getItem(exams)).bls.written[0].score,3);
+});
+
+test('seminar history keeps the same latest 20 results in either delivery order',()=>{
+ const make=(writer,at,start)=>({
+  at,writer,clock:{[writer]:1},retired:[],
+  v:{scenarioHistory:Array.from({length:15},(_,i)=>({
+   kind:'incorrect_retry',at:new Date(start+i*1000).toISOString(),
+   before:[{index:i%12,verdict:'incorrect'}],after:[{index:i%12,verdict:'correct'}]
+  }))}
+ });
+ const older=make(DEVICE_A,20000,1000),newer=make(DEVICE_B,50000,30000);
+ const key='s:pbls',forward=mergeEntry(key,older,newer);
+ assert.deepEqual(forward,mergeEntry(key,newer,older));
+ assert.deepEqual(forward,mergeEntry(key,forward,older));
+ assert.deepEqual(forward,mergeEntry(key,newer,forward));
+ assert.equal(forward.v.scenarioHistory.length,20);
+ assert.deepEqual(forward.v.scenarioHistory.slice(-15),newer.v.scenarioHistory);
+ assert.ok(validValue(key,forward.v));
 });

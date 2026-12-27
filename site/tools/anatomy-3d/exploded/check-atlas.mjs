@@ -33,7 +33,7 @@ for (const [n, s] of system) {
 /* 4. */
 const NEED = ['rectus abdominis', 'internal oblique', 'transversus abdominis', 'latissimus dorsi', 'quadratus lumborum', 'temporalis', 'masseter', 'medial pterygoid', 'lateral pterygoid',
   'orbicularis oculi', 'orbicularis oris', 'buccinator', 'zygomaticus major', 'frontalis', 'diaphragm', 'deltoid', 'pectoralis major', 'biceps brachii', 'triceps', 'gluteus maximus', 'gastrocnemius',
-  'thyroid gland', 'parotid gland', 'pancreas', 'spleen', 'kidney', 'urinary bladder', 'trachea', 'malleus', 'incus', 'stapes', 'spinal cord', 'sciatic nerve', 'phrenic nerve', 'vagus nerve', 'aorta', 'superior vena cava'];
+  'thyroid gland', 'parotid gland', 'pancreas', 'spleen', 'kidney', 'urinary bladder', 'trachea', 'malleus', 'incus', 'stapes', 'spinal cord', 'sciatic nerve', 'lymph nodes', 'thoracic duct', 'pericardium', 'pleura', 'peritoneum', 'dura mater', 'arachnoid mater', 'pia mater', 'omentum', 'phrenic nerve', 'vagus nerve', 'aorta', 'superior vena cava'];
 for (const n of NEED) if (![...system.keys()].some(k => k.includes(n))) bad.push('λείπει: ' + n);
 
 console.log(bad.length ? bad.join('\n') : `Εντάξει: ${A.parts.length} μέρη, ${Object.keys(does).length} προτάσεις.`);

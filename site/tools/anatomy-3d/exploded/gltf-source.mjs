@@ -1,7 +1,9 @@
 /* Κοινά βοηθητικά για one-off εργαλεία που διαβάζουν glTF πηγές (musi27/live-anatomy-atlas, Z-Anatomy
-   CC BY-SA 4.0): build-nerves.mjs, build-ear-ossicles.mjs. Not run by CI. */
+   CC BY-SA 4.0): build-nerves.mjs, build-ear-ossicles.mjs,
+   build-missing.mjs, build-membranes.mjs. Not run by CI. */
 import path from 'node:path';
 import fs from 'node:fs';
+import zlib from 'node:zlib';
 
 /* κάθε συνεχόμενο κομμάτι πρέπει να «κοιτάζει» προς τα έξω, αλλιώς φωτίζεται από μέσα (καθρεφτισμένα ή ανάποδα στην πηγή).
    Σε σωλήνα, κάθε κορυφή εξέχει από τον μέσο όρο των γειτόνων της προς τα έξω: αν η κάθετος δείχνει αντίθετα, γυρίζει η φορά. */
@@ -116,4 +118,21 @@ export function partWriter() {
     return { posAt: push(pos), nrmAt: push(packed), idxAt: push(idx), lo: lo.map(round), hi: hi.map(round) };
   }
   return { bytes, add, get buffer() { return Buffer.concat(bytes); } };
+}
+
+/* γράφει το δυαδικό μπλοκ των νέων κομματιών και τα καταχωρεί στη σελίδα */
+export function saveChunk({ pagePath, outPath, chunkName, chunk, atlas, page, rx, writer }) {
+  const raw = writer.buffer, gz = zlib.gzipSync(raw, { level: 9 });
+  fs.writeFileSync(outPath, gz);
+  atlas.chunks[chunk] = [chunkName, raw.length, gz.length];
+  const json = JSON.stringify(atlas).replace(/</g, '\\u003c');
+  fs.writeFileSync(pagePath, page.replace(rx, (m, a, b, c) => a + json + c));
+  return gz.length;
+}
+/* η θέση του μπλοκ στον κατάλογο· αν υπάρχει ήδη, τα παλιά του κομμάτια αφαιρούνται ώστε να ξαναγραφτούν */
+export function chunkSlot(atlas, chunkName) {
+  const at = atlas.chunks.findIndex(c => c[0] === chunkName);
+  if (at < 0) return atlas.chunks.length;
+  atlas.parts = atlas.parts.filter(p => p[3] !== at);
+  return at;
 }

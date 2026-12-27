@@ -248,3 +248,11 @@ html body .ls-diagram-controls button:last-child{margin-inline-start:auto;paddin
 html[data-page-family]:not([data-text]) body main.reader-main .reader-fold .reader-paragraph{font-size:17px!important}
 
 .ls-check .ls-theory-link{display:block;min-height:44px;margin:6px 0 0;padding:4px 0;background:none;color:inherit;border:0;text-decoration:underline;text-underline-offset:3px;font:inherit;cursor:pointer}
+
+/* The selected chapter shares the closing bibliography with the course. */
+html[data-page-family] main.reader-main .course-sources .compact-sources{padding-inline:14px}
+html[data-page-family] main.reader-main .course-sources .compact-sources>summary{box-sizing:border-box;min-height:44px;padding-block:12px}
+html[data-page-family] main.reader-main .course-sources .ls-review{padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:14px}
+html[data-page-family] main.reader-main .course-sources .ls-review :is(h3,p,li){color:var(--ink);font-size:15px;line-height:1.55}
+html[data-page-family] main.reader-main .course-sources .ls-review a{display:inline-block;max-width:100%;padding-block:11px;min-height:44px;box-sizing:border-box;vertical-align:middle}
+html[data-page-family] main.reader-main .ls-change:not([hidden]){grid-column:2;padding:8px 12px;border-inline-start:3px solid var(--accent);line-height:1.5}

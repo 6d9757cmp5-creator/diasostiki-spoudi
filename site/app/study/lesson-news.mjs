@@ -3,38 +3,110 @@ import { changes, reviews, reviewStatus, newsLabel, latestGuidance, needsCompari
 const date = new Intl.DateTimeFormat('el-GR', { dateStyle: 'long', timeZone: 'UTC' });
 const base = new URL('../../', import.meta.url);
 
-function information(body, record, point) {
-  const note = document.createElement('details');
+// Keep the sources in their authored chapter in the HTML. Move only citation
+// nodes into the course bibliography, never a question, illustration or answer.
+function collectReferences(body, note) {
+  for (const heading of body.querySelectorAll('.ls-acs-quiz h3')) {
+    if (heading.textContent.trim() !== 'Πηγές για την άσκηση') continue;
+    const refs = [heading];
+    let row = heading.nextElementSibling;
+    while (row?.matches('p') && row.querySelector(':scope > a[href]')) {
+      refs.push(row);
+      row = row.nextElementSibling;
+    }
+    if (refs.length > 1) note.append(...refs);
+  }
+  const details = body.querySelector('.lesson-info');
+  if (!details) return;
+  for (const link of body.querySelectorAll('.ls-concept figcaption a[aria-label^="Πηγή για"]')) {
+    const before = link.previousSibling;
+    if (before?.nodeType === Node.TEXT_NODE) before.textContent = before.textContent.replace(/\s*·\s*$/, '');
+    const row = document.createElement('p');
+    const caption = link.closest('figcaption');
+    link.remove();
+    row.append(caption.textContent.trim() + ' · ', link);
+    note.append(row);
+  }
+  note.append(...details.querySelectorAll(':scope > p, :scope > ul'));
+  if (!details.querySelector(':scope > :not(summary)')) details.remove();
+}
+
+function sourcePanel(lesson, body, id) {
+  const panel = document.querySelector('.course-sources .compact-sources-body');
+  const note = document.createElement(panel ? 'div' : 'details');
   note.className = 'ls-review';
-  const label = document.createElement('summary');
-  label.textContent = 'ⓘ Έλεγχος πηγών';
+  note.dataset.chapter = id;
+  const label = document.createElement(panel ? 'h3' : 'summary');
   const text = document.createElement('p');
   note.append(label, text);
-  body.prepend(note);
+  if (panel) {
+    panel.prepend(note);
+    const sync = () => { note.hidden = !lesson.open; };
+    lesson.addEventListener('toggle', sync);
+    sync();
+  } else {
+    body.append(note);
+  }
+  collectReferences(body, note);
+  label.textContent = 'Κεφάλαιο ' + id + ' · Έλεγχος πηγών';
+  return { note, label, text };
+}
+
+function updateNotice(label, caption, notice, status, guidance, change) {
+  label.textContent = caption;
+  if (needsComparison(status, guidance)) {
+    label.textContent += ' · Σχετική οδηγία';
+  } else if (status?.newer) {
+    label.textContent += ' · Υπάρχει νεότερη οδηγία';
+  } else if (status?.due) {
+    label.textContent += ' · Χρειάζεται επανέλεγχος';
+  }
+  const messages = [];
+  if (change && status) messages.push('Άλλαξε · ' + change);
+  if (status?.newer) messages.push('Υπάρχει νεότερη οδηγία.');
+  else if (status?.due) messages.push('Χρειάζεται επανέλεγχος.');
+  notice.textContent = messages.join(' ');
+  notice.hidden = !messages.length;
+}
+
+function reviewText(record, status, guidance, reason, bibliography) {
+  if (!status) {
+    const pending = 'Δεν έχει καταγραφεί ακόμη έλεγχος πηγών για αυτό το κεφάλαιο.';
+    return needsComparison(status, guidance)
+      ? pending + ' Σχετική οδηγία στις ' + date.format(new Date(guidance)) + '. Εκκρεμεί η αντιπαραβολή με το κεφάλαιο.'
+      : pending;
+  }
+  const next = (status.due ? 'Χρειάζεται επανέλεγχος.' : 'Επανέλεγχος έως ' + date.format(status.next) + '.') + reason;
+  // The authored paragraph already states the date, method and review limits.
+  if (record?.bibliographyOnly && bibliography) return next;
+  return 'Τελευταίος έλεγχος στις ' + date.format(status.checked) + '. ' + next +
+    (record?.bibliographyOnly ? ' Εκκρεμεί κλινική επιμέλεια.' : '');
+}
+
+function information(lesson, body, id, record, point) {
+  const { note, label, text } = sourcePanel(lesson, body, id);
+  // Notices and news stay at the start of the lesson, including offline.
+  const notice = document.createElement('p');
+  notice.className = 'ls-change';
+  notice.hidden = true;
+  body.prepend(notice);
   const pointStatus = reviewStatus(point);
   if (pointStatus) {
     label.textContent += ' · Άλλαξε';
-    const line = document.createElement('p');
-    line.textContent = point.change;
     const link = document.createElement('a');
     link.href = point.source;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     link.textContent = point.label || 'ERC 2025 · σελ. 2–4 (PDF)';
-    label.after(line);
-    note.append(link);
+    text.after(link);
   }
   const caption = label.textContent;
+  const change = point?.change || record?.change;
+  const bibliography = note.querySelector('.lesson-bibliography');
+  if (bibliography) text.before(bibliography);
   function paint(guidance) {
     const status = reviewStatus(record || point, new Date(), guidance);
-    label.textContent = caption;
-    if (needsComparison(status, guidance)) {
-      label.textContent += ' · Σχετική οδηγία';
-    } else if (status?.newer) {
-      label.textContent += ' · Υπάρχει νεότερη οδηγία';
-    } else if (status?.due) {
-      label.textContent += ' · Χρειάζεται επανέλεγχος';
-    }
+    updateNotice(label, caption, notice, status, guidance, change);
     const reason = status?.newer ? ' Νεότερη οδηγία στις ' + date.format(new Date(guidance)) + '.' : '';
     if (!record && status && pointStatus) {
       text.textContent = 'Ελέγχθηκε μόνο αυτό το σημείο στις ' + date.format(status.checked) +
@@ -42,24 +114,11 @@ function information(body, record, point) {
         (status.due ? 'Χρειάζεται επανέλεγχος του σημείου.' : 'Επανέλεγχος του σημείου έως ' + date.format(status.next) + '.') + reason;
       return status;
     }
-    text.textContent = status
-      ? 'Τελευταίος έλεγχος στις ' + date.format(status.checked) + '. ' +
-        (status.due ? 'Χρειάζεται επανέλεγχος.' : 'Επανέλεγχος έως ' + date.format(status.next) + '.') + reason
-      : 'Δεν έχει καταγραφεί ακόμη έλεγχος πηγών για αυτό το κεφάλαιο.';
-    if (needsComparison(status, guidance)) {
-      text.textContent += ' Σχετική οδηγία στις ' + date.format(new Date(guidance)) + '. Εκκρεμεί η αντιπαραβολή με το κεφάλαιο.';
-    }
-    if (status && record.bibliographyOnly) {
-      text.textContent += ' Έγινε σύγκριση με τις πηγές με τη βοήθεια τεχνητής νοημοσύνης. Εκκρεμεί κλινική επιμέλεια.';
-    }
+    text.textContent = reviewText(record, status, guidance, reason, bibliography);
     return status;
   }
-  if (paint() && record?.change) {
-    const change = document.createElement('p');
-    change.textContent = 'Άλλαξε: ' + record.change;
-    note.after(change);
-  }
-  return { note, paint, record: record || point };
+  paint();
+  return { notice, paint, record: record || point };
 }
 
 function related(info, item, post) {
@@ -72,17 +131,24 @@ function related(info, item, post) {
   a.href = url.href;
   a.textContent = post.title;
   box.append(newsLabel(item, status) + ' · ', a);
-  info.note.after(box);
+  info.notice.after(box);
 }
 
 async function setup(course) {
   const chapters = new Map();
+  const heading = document.querySelector('.course-sources .compact-sources > summary h2');
+  if (heading) {
+    const icon = document.createElement('span');
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = 'ⓘ ';
+    heading.prepend(icon);
+  }
   for (const lesson of document.querySelectorAll('details.reader-fold[id^="lesson-"]')) {
     const body = lesson.querySelector(':scope>.body');
-    if (!body || body.querySelector('.ls-review')) continue;
+    if (!body || body.querySelector('.ls-change')) continue;
     const id = Number(lesson.id.slice(7));
     const key = course + ':' + id;
-    chapters.set(id, information(body, reviews[key], changes[key]));
+    chapters.set(id, information(lesson, body, id, reviews[key], changes[key]));
   }
   const links = await (await fetch(new URL('content/enimerosi/chapter-links.json', base))).json();
   const matches = links.links.filter(item => item.course === course && chapters.has(item.lesson));
@@ -93,7 +159,7 @@ async function setup(course) {
     if (guidance) info.paint(guidance);
   }
   const feed = await (await fetch(new URL('content/enimerosi/posts.json', base))).json();
-  // Each box goes immediately after the note. Insert the most relevant one last.
+  // Each box goes immediately after the notice. Insert the most relevant one last.
   const now = new Date();
   const ordered = matches.map(item => ({ item, date: latestGuidance([item], now) }));
   ordered.sort((a, b) => a.date.localeCompare(b.date));

@@ -159,6 +159,13 @@ const runs = await Promise.all(combos.map(async ({ scheme, vp, phone }) => {
     const findings = await page.evaluate(audit, [scheme, phone]).catch(e => ({ ERR: [String(e).slice(0, 80)] }));
     if (p === 'saek-course-02.html' && !findings.ERR) {
       try {
+        const chapter = page.locator('details.reader-fold[open]').first();
+        const chapterId = (await chapter.getAttribute('id', {timeout: 6000})).slice(7);
+        const sources = page.locator('.course-sources .compact-sources .ls-review:not([hidden])[data-chapter="' + chapterId + '"]');
+        await sources.waitFor({state:'attached', timeout:6000});
+        if (!await sources.locator('a[href]').count() || await chapter.locator('.ls-acs-quiz a[href]').count()) {
+          (findings.L1 ||= []).push('οι πηγές της άσκησης λείπουν από το τέλος του μαθήματος ή εμφανίζονται στις απαντήσεις');
+        }
         if (phone) {
           const summary = page.locator('details.reader-fold[open] .knowledge-check > summary').first();
           await summary.waitFor({ state: 'visible', timeout: 6000 });

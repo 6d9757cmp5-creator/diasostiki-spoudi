@@ -1,5 +1,6 @@
 /** Exam calendar page. Reads local progress, writes only the exam list and practical ticks. */
 import {STORAGE_KEY,EXAM_TYPES,SAEK_COURSES,SOURCES,STUDY_TECHNIQUES,calendarDate,daysUntil,reviewGap,examItems,parseExams} from './plan.mjs';
+import {taskReturn} from './task-return.mjs?v=1';
 const $=id=>document.getElementById(id);
 import {agendaFor,completed,PRACTICAL_KEY,THEORY_KEY as EOPPEP_KEY} from './agenda.mjs';
 const read=(key,fallback)=>{try{return localStorage.getItem(key)??fallback}catch{return fallback}};
@@ -10,6 +11,7 @@ const dateLabel=(iso,opts=DATE_LABEL)=>new Intl.DateTimeFormat('el-GR',opts).for
 // The selected day is local to this page. Previewing a date never advances
 // progress or changes the tasks shown on Home.
 const selections=new Map();
+const returning=taskReturn($('plan-list'),selections);
 const compactDate=new Intl.DateTimeFormat('el-GR',{weekday:'short',day:'numeric',month:'short'});
 const longDate=new Intl.DateTimeFormat('el-GR',{weekday:'long',day:'numeric',month:'long'});
 const monthTitle=new Intl.DateTimeFormat('el-GR',{month:'long',year:'numeric'});
@@ -83,6 +85,7 @@ function calendar(exam,agenda,taskList){
   picker.append(view);
  }
  function draw(){
+  root.dataset.date=calendarDate(index,base);
   picker.replaceChildren();
   drawPicker(true);
   drawPicker(false);
@@ -98,8 +101,8 @@ function calendar(exam,agenda,taskList){
   if(index)box.append(button('Σήμερα','Επιστροφή στο σήμερα',()=>choose(0,true)));
   if(!day){box.append(el('p','plan-label','Ημέρα εξέτασης'));return}
   if(day.final&&!day.add.length)box.append(el('p','plan-label','Τελική επανάληψη'));
-  if(day.add.length)box.append(el('p','plan-label','Νέα μελέτη ('+day.add.length+')'),taskList(day.add,5));
-  if(day.review.length)box.append(el('p','plan-label','Επανάληψη ('+day.review.length+')'),el('p','small','Απάντησε πριν δεις τη λύση.'),taskList(day.review,5));
+  if(day.add.length)box.append(el('p','plan-label','Νέα μελέτη ('+day.add.length+')'),taskList(day.add,'add'));
+  if(day.review.length)box.append(el('p','plan-label','Επανάληψη ('+day.review.length+')'),el('p','small','Απάντησε πριν δεις τη λύση.'),taskList(day.review,'review'));
   if(!day.add.length&&!day.review.length)box.append(el('p','muted','Δεν υπάρχουν προγραμματισμένες εργασίες για αυτή τη μέρα.'));
   if(exam.type==='eoppep-theory'){
    const a=el('a','btn compact','Εξάσκηση με ερωτήσεις');
@@ -143,8 +146,11 @@ function examCard(exam){
     r.need===0?'με επαναλήψεις αρκεί για 80%.':r.reachable?el('strong','',r.need+' νέες ερωτήσεις/ημέρα'):'το 80% δεν φτάνεται — δώσε προτεραιότητα στα αδύναμα.',r.need>0&&r.reachable?' για 80%.':'')}).catch(()=>{f.remove()});
  }
  const practical=exam.type==='eoppep-practical';
- const taskList=(tasks,limit,opts={})=>{
+ const taskList=(tasks,group)=>{
+  let limit=Math.max(5,returning.limit(exam.id,group));
+  const overdue=group==='overdue';
   const ul=el('ul','plan-items');
+  ul.dataset.group=group;
   const more=el('button');
   more.type='button';
   more.addEventListener('click',appendBatch);
@@ -170,14 +176,15 @@ function examCard(exam){
       label.append(box,' ',x.title);li.append(label,' ');
       const a=el('a','',' ›');a.href=x.href;a.setAttribute('aria-label','Άνοιγμα: '+x.title);li.append(a);
      }else{const a=el('a','',x.title+(x.course?' · '+x.course:''));a.href=x.href;li.append(a)}
-     if(opts.postpone&&left>1){
+     li.querySelector('a').dataset.task=x.id;
+     if(overdue&&left>1){
       const b=el('button','btn compact ghost',postponedTo?'Αναβλήθηκε ως '+dateLabel(postponedTo,{day:'numeric',month:'short'}):'Αναβολή για αύριο');b.type='button';b.disabled=!!postponedTo;
       b.addEventListener('click',()=>{const postponed={...exam.postponed,[x.id]:calendarDate(1)};
        saveExams(exams.map(e=>e===exam?{...e,postponed}:e));
       });
       li.append(' ',b);
      }
-     if(opts.postpone)li.append(el('span','plan-why small muted',' '+why));
+     if(overdue)li.append(el('span','plan-why small muted',' '+why));
      ul.append(li);
     }
    offset+=limit;
@@ -197,7 +204,7 @@ function examCard(exam){
  if(agenda.overdue.length){
   const od=el('section','plan-overdue');od.append(el('h3','','Εκκρεμότητες ('+agenda.overdue.length+')'));
   od.append(el('p','muted small','Ύλη που είχε προγραμματιστεί για προηγούμενες ημέρες και δεν έχει μελετηθεί. Η αναβολή δεν τη σβήνει από εδώ.'));
-  od.append(taskList(agenda.overdue,5,{postpone:true}));card.append(od);
+  od.append(taskList(agenda.overdue,'overdue'));card.append(od);
  }
  card.append(info,remove);
  return card;
@@ -227,6 +234,7 @@ function render(){
  const list=$('plan-list');list.replaceChildren();
  if(!exams.length){list.append(el('p','muted','Το πλάνο σου θα εμφανιστεί εδώ μόλις προσθέσεις την πρώτη εξέταση.'));return}
  for(const e of exams.slice().sort((a,b)=>a.date.localeCompare(b.date)))list.append(examCard(e));
+ returning.painted();
 }
 function form(){
  const type=$('plan-type'),date=$('plan-date'),courses=$('plan-courses');

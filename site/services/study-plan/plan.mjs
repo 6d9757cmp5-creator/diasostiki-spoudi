@@ -56,7 +56,10 @@ export const PRACTICAL_ITEMS=Object.freeze([
  'Εκτίμηση κυκλοφορίας και αιμορραγίας','Εκτίμηση νευρολογικής κατάστασης','Έκθεση και περιβαλλοντικοί παράγοντες',
  'Ασθενής σε ειδικές καταστάσεις','Καρδιοαναπνευστική ανακοπή','Σανίδα, φορείο και στρώμα πολυτραυματία',
  'Νάρθηκες και έλξη άκρων','Προετοιμασία ενδοφλέβιας / ενδοοστικής έγχυσης ορών','Μεταφορά τραυματία'
-].map((title,i)=>({id:'P'+String(i+1).padStart(2,'0'),title,href:'practical_exam.html'})));
+].map((title,i)=>{
+ const id='P'+String(i+1).padStart(2,'0');
+ return {id,title,href:'practical_exam.html#practice-'+id};
+}));
 
 export const EXAM_TYPES=Object.freeze({
  'eoppep-theory':'ΕΟΠΠΕΠ · Θεωρία','eoppep-practical':'ΕΟΠΠΕΠ · Πρακτικό','saek':'Εξετάσεις ΣΑΕΚ'

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {existsSync,readFileSync} from 'node:fs';
 import {calendarDate,buildAgenda,reviewGap,buildPlan,examItems,daysUntil,parseExams,nextExam,SAEK_COURSES,PRACTICAL_ITEMS} from './plan.mjs';
 const bank=JSON.parse(readFileSync(new URL('../../official_questions.json',import.meta.url),'utf8'));
 
@@ -88,5 +88,26 @@ test('calendar dates roll over at local midnight and include leap days',()=>{
   assert.equal(calendarDate(1,before),expected);
   assert.equal(calendarDate(0,before),date);
   assert.equal(daysUntil(expected,before),1);
+ }
+});
+
+test('every practical task links to its own written scenario or skill, not the video',()=>{
+ const source=new URL('../../pages/source/practice/practical-exam.html',import.meta.url);
+ const published=new URL('../../practical_exam.html',import.meta.url);
+ const html=readFileSync(existsSync(source)?source:published,'utf8');
+ const practical=examItems({type:'eoppep-practical'});
+ assert.equal(new Set(practical.map(x=>x.href)).size,18);
+ for(const [index,item] of practical.entries()){
+  const id='practice-'+item.id;
+  assert.equal(item.href,'practical_exam.html#'+id);
+  const parts=html.split('id="'+id+'"');
+  assert.equal(parts.length,2);
+  if(index<6){
+   assert.ok(parts[0].endsWith('<details class="practical-verified" '));
+   assert.ok(parts[0].split('<details class="practical-video-card"').at(-1).includes(item.title));
+  }else{
+   assert.ok(parts[0].endsWith('<li '));
+   assert.ok(parts[1].split('</li>')[0].includes(item.title));
+  }
  }
 });

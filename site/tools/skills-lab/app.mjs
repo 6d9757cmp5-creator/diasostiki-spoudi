@@ -344,6 +344,12 @@ function render(){
 /** Ο κοινός σκελετός των τριών σελίδων· κάθε HTML κρατά μόνο τα δικά του (τίτλο, εισαγωγή, σημείωμα ασφάλειας). */
 function shell(){
  const root=document.getElementById('sl-app');
+ const disclosure=document.querySelector('footer.vs-sources details');
+ const body=$('div','compact-sources-body');
+ const list=$('ul');
+ list.id='sl-source-list';
+ body.append($('p','','Οι απαντήσεις στηρίζονται στα παρακάτω κεφάλαια ΣΑΕΚ και στα ανοιχτά συγγράμματα που αναφέρονται.'),list,disclosure.querySelector('a'));
+ disclosure.append(body);
  root.innerHTML=`<aside class="vs-aside" aria-labelledby="sl-topics-heading">
   <h2 id="sl-topics-heading">Υποενότητες</h2><nav id="sl-topic-nav" aria-label="Υποενότητες εργαστηρίου"></nav>
   <div class="vs-session"><strong>Προσωρινή πρόοδος εξάσκησης</strong><p id="sl-score" aria-live="polite">Σωστά σημεία: 0 / 0</p>

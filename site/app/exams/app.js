@@ -174,7 +174,8 @@ function sourceModal(q){
 function showHome(){if(pool[index]&&$('#draft'))st(pool[index]).draft=$('#draft').value;save();if(new URLSearchParams(location.search).get('section')==='practice'||new URLSearchParams(location.search).get('mode')==='exam'){showExam();return;}$('#homeView').classList.remove('hidden');$('#examView').classList.add('hidden');updateMetrics();window.scrollTo({top:0,behavior:'smooth'})}
 function showExam(){offerSession();lockedThisRun.clear();gradedFeedback.clear();$('#homeView').classList.add('hidden');$('#examView').classList.remove('hidden');$('#setup').classList.remove('hidden');$('#study').classList.add('hidden');updateMatches();window.scrollTo({top:0,behavior:'smooth'})}
 function offerTopicChange(container){
- if(new URLSearchParams(location.search).get('quick')!=='1')return;
+ const route=new URLSearchParams(location.search);
+ if(route.get('quick')!=='1'&&route.get('resume')!=='1')return;
  const button=$('#quickTopic')||document.createElement('button');
  button.id='quickTopic';button.type='button';button.className='btn secondary';
  button.textContent='Αλλαγή θέματος';
@@ -184,7 +185,7 @@ function offerTopicChange(container){
   $('#study').classList.add('hidden');
   $('#setup').classList.remove('hidden');
   $('#topic').focus({preventScroll:true});
-  $('#setup').scrollIntoView({block:'start'});
+  $('#topic').scrollIntoView({block:'center',behavior:'instant'});
  };
  container.prepend(button);
 }
@@ -259,6 +260,9 @@ function openScheduledQuestion(questionId){
 // R4-66: the practice run (which questions, which one) is kept for 12 hours so a reload after a phone call puts the user back on the same question.
 const SESSION_KEY='ekab.eoppep.session.v1';
 function rememberSession(){try{localStorage.setItem(SESSION_KEY,JSON.stringify({ids:pool.map(q=>q.id),i:index,at:Date.now(),group:$('#group').value,qtype:$('#qtype')?.value,topic:$('#topic').value,status:$('#statusFilter').value,order:$('#order').value}))}catch{/* optional */}}
+function hasStoredSession(){
+ try{return Boolean(localStorage.getItem(SESSION_KEY))}catch{return false}
+}
 function savedSession(){
  try{
   const sv=JSON.parse(localStorage.getItem(SESSION_KEY)||'null');
@@ -615,7 +619,7 @@ async function init(){state=saved();try{const response=await fetch(BANK_URL);if(
    if(route.get('section')==='practice'&&route.get('quick')==='1'){
     const active=savedSession();
     if(active)resumeSession(active);
-    else $('#begin').click();
+    else if(!hasStoredSession())$('#begin').click();
    }
   }else if(route.get('view')==='catalog'){
    $('#catalogGroupFilter').value=group;

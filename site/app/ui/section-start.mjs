@@ -48,6 +48,8 @@ function quickSaek(active) {
     && active.steps.every(step=>/^saek-\d{2}-\d+$/.test(step?.id));
 }
 
+const freshStart = (saved, separator) => saved ? '' : separator+'quick=1';
+
 export function practiceStart(route) {
   if (route === 'skills') {
     const path = tabData('ekab.cases.session.v1')?.path;
@@ -60,11 +62,12 @@ export function practiceStart(route) {
     if (written) return examLink('eoppep');
     const saved = json('ekab.eoppep.session.v1');
     const live = recent(saved?.at, 12) && Array.isArray(saved.ids) && Number.isInteger(saved.i) && saved.i >= 0 && saved.i < saved.ids.length;
-    return startLink('Γρήγορη άσκηση ΕΟΠΠΕΠ', 'theory.html?mode=exam&section=practice'+(live?'&resume=1':''), live);
+    return startLink('Γρήγορη άσκηση ΕΟΠΠΕΠ', 'theory.html?mode=exam&section=practice'+(live?'&resume=1':freshStart(saved,'&')), live);
   }
   if (pendingExam('saek')) return examLink('saek');
-  const live = quickSaek(json('ekab.saek.exams.v1')?.active);
-  return startLink('Γρήγορη άσκηση ΣΑΕΚ', 'saek-exams.html'+(live?'?resume=1':''), live);
+  const active = json('ekab.saek.exams.v1')?.active;
+  const live = quickSaek(active);
+  return startLink('Γρήγορη άσκηση ΣΑΕΚ', 'saek-exams.html'+(live?'?resume=1':freshStart(active,'?')), live);
 }
 
 export function sectionStart(page, courses = []) {

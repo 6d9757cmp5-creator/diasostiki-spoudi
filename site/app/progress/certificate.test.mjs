@@ -1,3 +1,4 @@
+import { examItems as studyItems } from '../../services/study-plan/plan.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { displayRecord, seminarRecords, finishedLevels, simulationRecords, completionDate, passedKeys, certificateText } from './certificate.mjs';
@@ -35,10 +36,7 @@ test('level and final need the matching lessons, specialist follows the final', 
 test('each written route requires both complete study and a passing simulation',()=>{
   const date=Date.UTC(2025,11,1);
   const history=['eoppep','saek'].map(type=>({type,date,grade:10,semester:'all'}));
-  const theory={};
-  for(const [group,count] of [['A',105],['B',209]]){
-    for(let i=1;i<=count;i++)theory['EOP-'+group+'-'+String(i).padStart(3,'0')]={readCompletedAt:new Date(date).toISOString()};
-  }
+  const theory = completedTheory(date);
   const read=k=>k==='ekab-eoppep-official-v15'?JSON.stringify(theory):'1';
   const full=simulationRecords(history,read);
   assert.deepEqual(full.map(r=>[r.type,r.total,r.earned]),[['eoppep',314,true],['saek',247,true]]);
@@ -118,4 +116,40 @@ test('printed headings identify the learning path and separate preparation from 
     if (key === 'saek-legacy') assert.match(t.line,/Δεν καταγράφηκε το εξάμηνο/);
     assert.doesNotMatch(t.head+' '+t.line,/πτυχίο|δίπλωμα|άδεια|κωδικός γνησιότητας/i);
   }
+});
+
+function completedTheory(date) {
+  const theory={};
+  for(const [group,count] of [['A',105],['B',209]]){
+    for(let i=1;i<=count;i++)theory['EOP-'+group+'-'+String(i).padStart(3,'0')]={readCompletedAt:new Date(date).toISOString()};
+  }
+  return theory;
+}
+
+test('combined EOPPEP study requires both records and dates the later of their first successes', () => {
+  const date = Date.UTC(2025, 5, 10), day = 864e5;
+  const theory = completedTheory(date);
+  const practice = Object.fromEntries(studyItems({ type:'eoppep-practical' }).map(item => [item.id, true]));
+  const read = key => JSON.stringify(key === 'ekab-eoppep-official-v15' ? theory : practice);
+  const written = { type:'eoppep', grade:10, date };
+  const sheet = { type:'practical', passed:true, covered:7, total:7, date:date + day };
+  const combined = (...attempts) => simulationRecords(attempts, read, date + 5*day).find(r => r.type === 'eoppep-all');
+  assert.equal(combined(written), undefined);
+  assert.equal(combined(sheet), undefined);
+  assert.equal(combined({ ...written, grade:9 }, sheet), undefined);
+  assert.equal(combined(written, { ...sheet, covered:6 }), undefined);
+  assert.equal(combined(written, { ...sheet, date:date + 6*day }), undefined);
+  const record = combined({ ...written, date:date + 2*day }, sheet, written, { ...sheet, date:date + 3*day });
+  assert.equal(record.at, sheet.date);
+  assert.equal(combined({ ...written, date:date + 2*day }, sheet).at, date + 2*day);
+  const copy = displayRecord(record.type, '', 'Δοκιμή', record, {}, false);
+  assert.match(copy.t.line, /αυτοαξιολόγηση/);
+  assert.match(copy.t.line, /δεν πιστοποιεί πρακτική επάρκεια/);
+  assert.ok(copy.date.endsWith(record.date));
+  const first = Object.keys(practice)[0];
+  practice[first] = false;
+  assert.equal(combined(written, sheet), undefined);
+  practice[first] = true;
+  delete theory['EOP-B-209'];
+  assert.equal(combined(written, sheet), undefined);
 });

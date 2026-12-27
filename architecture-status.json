@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "checkedAt": "2026-12-27T13:44:27.885Z",
+  "checkedAt": "2026-12-27T13:49:02.708Z",
   "routeCounts": {
     "ok": 105,
     "error": 0,
@@ -38,7 +38,7 @@
       "sourceScan": true
     },
     "version": "27.1.345",
-    "commit": "ce082f4"
+    "commit": "593eadd"
   },
   "gates": {
     "siteChecks": {

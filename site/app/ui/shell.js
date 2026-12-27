@@ -531,10 +531,13 @@ function courseIntros(){
 
 /* Reading one item at a time (lesson chapters, EOPPEP questions): the item slides in from the side it comes from
    (view transitions, when supported), and on touch screens a horizontal swipe turns the page. */
+function canAnimatePage(){
+ return !!document.startViewTransition&&!document.documentElement.hasAttribute('data-lite')&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
 function turnPage(btn,dir){
  if(!btn||btn.disabled||btn.hidden)return;
  const go=()=>{btn.dataset.bTurn='1';btn.click();delete btn.dataset.bTurn;scrollTo({top:0,behavior:'instant'})};
- if(!document.startViewTransition||document.documentElement.hasAttribute('data-lite')||matchMedia('(prefers-reduced-motion: reduce)').matches){go();return}
+ if(!canAnimatePage()){go();return}
  try{document.startViewTransition({update:go,types:[dir]})}catch(_){document.startViewTransition(go)}
 }
 function pagedReading(){
@@ -545,8 +548,9 @@ function pagedReading(){
  if(here==='seminar-prep.html')sets.push(['#seminarTheory','#seminarPrevUnit','#seminarNextUnit']);
  if(!sets.length)return;
  for(const [area,prev,next] of sets){
-  // buttons pressed by the user also slide
-  document.addEventListener('click',e=>{const b=e.target.closest(prev+','+next);if(!b||b.dataset.bTurn)return;e.preventDefault();e.stopImmediatePropagation();turnPage(b,b.matches(next)?'forward':'backward')},true);
+  // Without animation let the original click through. A synchronous second
+  // click() on the same button is ignored by the browser.
+  document.addEventListener('click',e=>{const b=e.target.closest(prev+','+next);if(!b||b.dataset.bTurn||!canAnimatePage())return;e.preventDefault();e.stopImmediatePropagation();turnPage(b,b.matches(next)?'forward':'backward')},true);
   let x0=null,y0=0;
   document.addEventListener('touchstart',e=>{const t=e.touches[0];x0=e.target.closest(area)&&!e.target.closest('input,textarea,select,video,.b-viewer,[contenteditable]')&&e.touches.length===1?t.clientX:null;y0=t.clientY},{passive:true});
   document.addEventListener('touchend',e=>{if(x0===null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;

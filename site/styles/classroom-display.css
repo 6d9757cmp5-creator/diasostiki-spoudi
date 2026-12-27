@@ -1,0 +1,15 @@
+/* D4. The display is a separate document, with no learner shell or personal data. */
+html.class-display{color-scheme:dark;background:#0b2234;color:#f6fafc;font:400 clamp(18px,2.1vw,48px)/1.4 system-ui,sans-serif}
+.class-display body{margin:0}
+.class-display main{box-sizing:border-box;min-height:100vh;display:flex;flex-direction:column;justify-content:center;gap:clamp(16px,3.8vh,64px);padding:5vh 6vw;overflow-wrap:anywhere}
+.class-display header{display:flex;align-items:center;justify-content:space-between;gap:1em;font-size:max(18px,.8em);color:#85e5d7;font-weight:650}
+.class-display header span{font-variant-numeric:tabular-nums;white-space:nowrap}
+.class-display h1{font-size:clamp(28px,min(3.9vw,6.6vh),92px);line-height:1.24;letter-spacing:-.02em;text-wrap:pretty;max-width:38ch;margin:0}
+.class-display p,.class-display li{margin:0;font-size:clamp(18px,min(2.42vw,4vh),56px);line-height:1.32}
+.class-display strong{color:#85e5d7;font-size:1.12em}
+.class-display ol{margin:0;padding:0;display:grid;gap:.45em;list-style-type:decimal}
+.class-display li{padding:.32em 0;border-top:1px solid #456274;list-style-position:inside}
+.class-display li::marker{font-weight:700;color:#85e5d7}
+.class-display .long h1{font-size:clamp(24px,min(3.2vw,5.4vh),76px)}
+.class-display .long li,.class-display .long p{font-size:clamp(18px,min(2vw,3.45vh),52px)}
+@media(max-width:640px){.class-display main{padding:5vh 5vw}.class-display header{flex-wrap:wrap}}

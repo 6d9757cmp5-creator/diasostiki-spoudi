@@ -23,7 +23,7 @@ for (const f of fs.readdirSync(at('texts/')).sort()) {
   }
 }
 const out = {}, missing = [];
-for (const [n, system] of [...names].sort()) {
+for (const [n, system] of [...names].sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)) {
   const text = exact.get(n) || rules.find(r => r[0].test(n))?.[1];
   if (text) out[n] = text; else missing.push([n, system]);
 }

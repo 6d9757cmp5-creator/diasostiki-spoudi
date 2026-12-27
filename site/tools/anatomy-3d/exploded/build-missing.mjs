@@ -4,14 +4,12 @@
    npm i @gltf-transform/core @gltf-transform/extensions draco3dgltf σε φάκελο εκτός αποθετηρίου,
    EKAB_HERE = αυτός ο φάκελος, MUS_SRC = φάκελος με το muscles.glb.  Μπορεί να ξανατρέξει. */
 import path from 'node:path';
-import fs from 'node:fs';
-import zlib from 'node:zlib';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { NodeIO } from '@gltf-transform/core';
 import { KHRONOS_EXTENSIONS } from '@gltf-transform/extensions';
 import draco3d from 'draco3dgltf';
 const HERE = process.env.EKAB_HERE ? pathToFileURL(path.resolve(process.env.EKAB_HERE) + path.sep) : new URL('./', import.meta.url);
-const { meshes, referencePairs, fitWarp, partWriter, loadPage } = await import(new URL('gltf-source.mjs', HERE));
+const { meshes, referencePairs, fitWarp, partWriter, loadPage, chunkSlot, saveChunk } = await import(new URL('gltf-source.mjs', HERE));
 const PAGE = fileURLToPath(new URL('../../../ui-tools/anatomy-3d/exploded/index.html', HERE));
 const OUT = fileURLToPath(new URL('../../../ui-tools/anatomy-3d/exploded/muscles-extra.bin.gz', HERE));
 const CHUNK = 'local:muscles-extra.bin.gz?v=1';
@@ -54,10 +52,8 @@ WANT['orbicularis oris muscle'] = ['orbicularis oris', 'muscular', s => `${['Α�
 
 const io = new NodeIO().registerExtensions(KHRONOS_EXTENSIONS).registerDependencies({ 'draco3d.decoder': await draco3d.createDecoderModule() });
 const all = await meshes(io, process.env.MUS_SRC, f => /^muscles\.glb$/.test(f));
-let { page, rx, atlas } = loadPage(PAGE);
-let chunk = atlas.chunks.findIndex(c => c[0] === CHUNK);
-if (chunk >= 0) atlas.parts = atlas.parts.filter(p => p[3] !== chunk);
-else chunk = atlas.chunks.length;
+const { page, rx, atlas } = loadPage(PAGE);
+const chunk = chunkSlot(atlas, CHUNK);
 
 const pairs = referencePairs(atlas, all.filter(m => !WANT[m.name.toLowerCase()]));
 if (pairs.length < 60) throw Error('λίγα κοινά οστά: ' + pairs.length / 3);
@@ -79,10 +75,5 @@ for (const m of all) {
 }
 const missing = Object.values(WANT).filter(v => ![...seen].some(n => n.toLowerCase().replace(/\b(left|right) /, '') === v[0]));
 if (missing.length) throw Error('δεν βρέθηκαν: ' + missing.map(v => v[0]).join(', '));
-const raw = w.buffer, gz = zlib.gzipSync(raw, { level: 9 });
-fs.writeFileSync(OUT, gz);
-atlas.chunks[chunk] = [CHUNK, raw.length, gz.length];
-const json = JSON.stringify(atlas).replace(/</g, '\\u003c');
-page = page.replace(rx, (m, a, b, c) => a + json + c);
-fs.writeFileSync(PAGE, page);
-console.log(seen.size, 'κομμάτια ·', pairs.length / 3, 'κοινά οστά ·', (gz.length / 1e6).toFixed(2), 'MB συμπιεσμένα');
+const size = saveChunk({ pagePath: PAGE, outPath: OUT, chunkName: CHUNK, chunk, atlas, page, rx, writer: w });
+console.log(seen.size, 'κομμάτια ·', pairs.length / 3, 'κοινά οστά ·', (size / 1e6).toFixed(2), 'MB συμπιεσμένα');

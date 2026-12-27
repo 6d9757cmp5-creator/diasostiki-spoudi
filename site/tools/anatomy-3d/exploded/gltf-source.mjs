@@ -113,9 +113,10 @@ export function partWriter() {
       for (const p of [a, b, c]) for (let k = 0; k < 3; k++) nrm[p + k] += n[k];
     }
     const packed = new Int16Array(pos.length);
-    for (let i = 0; i < nrm.length; i += 3) { const l = Math.hypot(nrm[i], nrm[i + 1], nrm[i + 2]) || 1; for (let k = 0; k < 3; k++) packed[i + k] = Math.round(nrm[i + k] / l * 32767); }
+    for (let i = 0; i < nrm.length; i += 3) { const l = Math.hypot(nrm[i], nrm[i + 1], nrm[i + 2]) || 1; for (let k = 0; k < 3; k++) packed[i + k] = Math.round(nrm[i + k] / l * 127) * 258; }
     const { lo, hi } = box(pos);
-    return { posAt: push(pos), nrmAt: push(packed), idxAt: push(idx), lo: lo.map(round), hi: hi.map(round) };
+    /* βήμα 1/16384 m (0,06 mm): δεν φαίνεται, αλλά το αρχείο συμπιέζεται πολύ καλύτερα (όριο μεγέθους του GitHub Pages) */
+    return { posAt: push(Float32Array.from(pos, v => Math.round(v * 16384) / 16384)), nrmAt: push(packed), idxAt: push(idx), lo: lo.map(round), hi: hi.map(round) };
   }
   return { bytes, add, get buffer() { return Buffer.concat(bytes); } };
 }

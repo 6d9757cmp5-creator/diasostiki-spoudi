@@ -17,7 +17,7 @@ const { faceOut, meshes: readMeshes, box, referencePairs, fitWarp, partWriter, l
 const SRC = process.env.NERVES_SRC;
 const PAGE = fileURLToPath(new URL('../../../ui-tools/anatomy-3d/exploded/index.html', HERE));
 const OUT = fileURLToPath(new URL('../../../ui-tools/anatomy-3d/exploded/nerves.bin.gz', HERE));
-const CHUNK = 'local:nerves.bin.gz?v=2';
+const CHUNK = 'local:nerves.bin.gz?v=3';
 const io = new NodeIO().registerExtensions(KHRONOS_EXTENSIONS).registerDependencies({ 'draco3d.decoder': await draco3d.createDecoderModule() });
 
 let { page, rx, atlas } = loadPage(PAGE);

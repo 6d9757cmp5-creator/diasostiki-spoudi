@@ -1,10 +1,11 @@
 # Diasostiki Spoudi — mandatory agent and contributor rules
 
-Applies to every human, coding agent, automation and integration in both project repositories. Read this file before accessing, creating, moving, committing, logging, publishing or exporting project information.
+Applies to every human, coding agent, automation and integration in all three project repositories. Read this file before accessing, creating, moving, committing, logging, publishing or exporting project information.
 
 ## Repository boundary
 
 - `diasostiki-spoudi` is PUBLIC: approved educational content, public-facing application code/assets, public documentation, synthetic test fixtures and non-sensitive build/configuration only. Everything in every branch, commit, issue, PR, comment, release, Action log/artifact and preview must be safe to publish worldwide.
+- `diasostiki-spoudi-anatomia` is PUBLIC: the 3D anatomy pages, code, models and meshes, under the same rules as the public repository. This repository holds no anatomy files: `site/tools/ci/fetch-anatomy.mjs` places the copy pinned in `site/tools/ci/anatomy-pin.json` at the same paths for builds and checks, and git ignores them here. Change the anatomy there, then update the pin.
 - `diasostiki-spoudi-reports` is PRIVATE: internal admin center source, operational reports, anonymous aggregate statistics, sanitized feedback/error summaries, non-sensitive internal plans and technical/maintenance reports. Verify the destination is this exact repository and private before any write. Do not copy its content to a public repository or public artifact.
 - Neither repository is a personal-data store. Never store real user records, names tied to activity, personal contact data, raw feedback, account identifiers, IP addresses, device identifiers, cookies, session records, individual grades, health/patient data, identifiable screenshots, raw analytics or database exports in GitHub. Generic educational case examples must be synthetic. Publicly approved organisational contact details and properly licensed public source attributions are allowed when necessary.
 - Do not store credentials, access tokens, secret keys, passwords, recovery codes, environment secrets or authenticated exports in either repository. Use the existing service's secret management. Never include these in client code or logs.

@@ -159,6 +159,20 @@ const runs = await Promise.all(combos.map(async ({ scheme, vp, phone }) => {
     const findings = await page.evaluate(audit, [scheme, phone]).catch(e => ({ ERR: [String(e).slice(0, 80)] }));
     if (p === 'saek-course-02.html' && !findings.ERR) {
       try {
+        const chapter = page.locator('details.reader-fold[open]').first();
+        const chapterId = (await chapter.getAttribute('id', {timeout: 6000})).slice(7);
+        const sources = page.locator('.course-sources .compact-sources .ls-review:not([hidden])[data-chapter="' + chapterId + '"]');
+        await sources.waitFor({state:'attached', timeout:6000});
+        const discreet = await page.locator('.course-sources details.compact-sources > summary').first().evaluate(s => {
+          const r = s.getBoundingClientRect();
+          const icon = getComputedStyle(s, '::before');
+          return !s.parentNode.open && r.width === 44 && r.height === 44 &&
+            icon.width === '14px' && icon.height === '14px' && getComputedStyle(s).overflow === 'hidden';
+        });
+        if (!discreet) (findings.L1 ||= []).push('το κλειστό ⓘ χρειάζεται σύμβολο 14 px και περιοχή αφής 44 × 44 px');
+        if (!await sources.locator('a[href]').count() || await chapter.locator('.ls-acs-quiz a[href]').count()) {
+          (findings.L1 ||= []).push('οι πηγές της άσκησης λείπουν από το τέλος του μαθήματος ή εμφανίζονται στις απαντήσεις');
+        }
         if (phone) {
           const summary = page.locator('details.reader-fold[open] .knowledge-check > summary').first();
           await summary.waitFor({ state: 'visible', timeout: 6000 });

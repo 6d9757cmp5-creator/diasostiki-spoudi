@@ -39,7 +39,7 @@ if(location.hash&&!/^#\/?(home)?$/.test(location.hash)&&!/(^|[&?])tgWebApp/.test
 import("./telegram-miniapp.mjs?v=2").then(m=>m.setUpMiniApp()).catch(()=>{});</script>
 <link rel="stylesheet" href="./styles/radio.css?v=20261122-1">
 <link rel="stylesheet" href="./styles/radio-channels.css?v=20261122-1">
-<link rel="stylesheet" href="styles/shell.css?v=76">
+<link rel="stylesheet" href="styles/shell.css?v=77">
 <link rel="stylesheet" href="styles/shell-radio.css?v=1">
 <link rel="stylesheet" href="styles/sources-ui.css?v=27.1.635">
 <link rel="stylesheet" href="styles/home-enimerosi.css?v=17">
@@ -122,7 +122,7 @@ import("./telegram-miniapp.mjs?v=2").then(m=>m.setUpMiniApp()).catch(()=>{});</s
  </div>
 </main>
 <script type="module">
-import {COURSES,shell,readCount,isRead,store} from './shell.js?v=20261227-5';
+import {COURSES,shell,readCount,isRead,store} from './shell.js?v=20261227-6';
 import {chooseFocus,otherStudyRoute} from './services/study-navigation/home-focus.mjs?v=3';
 import {parseExams,nextExam,daysUntil,EXAM_TYPES,STORAGE_KEY} from './services/study-plan/plan.mjs';
 shell();

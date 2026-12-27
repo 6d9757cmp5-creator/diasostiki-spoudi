@@ -38,3 +38,7 @@
  :root:not([data-theme="light"]) :is(.medical-glossary-help,.medical-glossary-count,.medical-glossary-titles small,.medical-glossary-symbols,.medical-glossary-arrow,.medical-glossary-category,.medical-glossary-aliases,.ekab-term-pop small){color:#98989d!important}
  :root:not([data-theme="light"]) :is(.medical-glossary-source,.ekab-term-pop button){color:#0a84ff!important}
 }
+.medical-glossary-detail .compact-sources-body a.medical-glossary-source{
+ display:inline-flex;align-items:center;min-height:44px;margin:0;
+ color:var(--link,#0066c8)!important;font-size:inherit!important;text-decoration:underline!important
+}

@@ -1,3 +1,4 @@
+import { isGlobalPassage } from './global-points.mjs';
 import { exercisePage, atlasPage } from './atlas-points.mjs';
 import { isExercisePoint } from './lab-points.mjs';
 import { isSupplementary } from './supplementary-points.mjs';
@@ -88,11 +89,12 @@ export function openReport(where='',point={}){
  const id=point.question||questionInView();
  const q=isExercisePoint(id,exercisePage(location.pathname))||isSupplementary(id)||/^(?:eoppep-practical-[1-6]|EOP-[AB]-[0-9]{3}|saek-[0-9]{2}-[0-9]{1,3}|S1-(?:bls|pbls|ils|phtls|als)-[MWCP][0-9]{2})$/.test(id)?id:'';
  d.dataset.question=q;
- d.querySelector('#reportCategory').value=point.question&&q?'answer':'';
+ const passage=isGlobalPassage(q);
+ d.querySelector('#reportCategory').value=passage?'content':point.question&&q?'answer':'';
  d.dataset.where=where;
  d.dataset.lesson=point.lesson||location.hash.match(/^#lesson-(\d+)$/)?.[1]||'';
  d.dataset.paragraph=point.paragraph||'';
- d.querySelector('[data-where]').textContent='Σελίδα: '+pageTitle()+(where?' · '+where:'')+(q?' · ερώτηση '+q:'');
+ d.querySelector('[data-where]').textContent='Σελίδα: '+pageTitle()+(where?' · '+where:'')+(q?(passage?' · σημείο ':' · ερώτηση ')+q:'');
  d.querySelector('[data-msg]').textContent='';
  d.showModal?.();d.querySelector('#reportCategory').focus();
 }

@@ -63,7 +63,7 @@ function onHold(paragraph, actions, signal) {
     window.addEventListener('pointermove', e => { if (moved(e)) cancel(); }, options);
     window.addEventListener('pointerup', e => {
       cancel();
-      if (e.pointerId === start.pointerId && !moved(e) && e.timeStamp - start.timeStamp >= 450) {
+      if (paragraph.isConnected && paragraph.getClientRects().length && e.pointerId === start.pointerId && !moved(e) && e.timeStamp - start.timeStamp >= 450) {
         showActions(actions, paragraph.closest('dialog[open]') || document.body, selectedPhrase(paragraph), signal);
       }
     }, options);
@@ -97,7 +97,7 @@ function showActions(actions, host, selected, signal) {
   // Preserve native selection handles when the OS selected a word.
   if (window.getSelection()?.isCollapsed) panel.firstElementChild.focus({preventScroll:true});
 }
-function noteButton(p, info, unavailable, b, exam) {
+export function noteButton(p, info, unavailable, b, exam) {
   const n = document.createElement('button');
   n.type = 'button'; n.className = b ? 'ls-note' : 'pill-button exam-note'; n.textContent = 'Σημείωση';
   const paint = (on, marked = false, phrase = null) => {
@@ -115,8 +115,8 @@ function noteButton(p, info, unavailable, b, exam) {
   n.addEventListener('pointercancel', () => { pending = null; });
   const edit = (highlight = false, selection = selectedPhrase(p)) => {
     const scope = noteScope();
-    return import('./lesson-notes.mjs?v=6').then(mod => {
-      if (n.isConnected) return mod.openNote({
+    return import('./lesson-notes.mjs?v=7').then(mod => {
+      if (n.isConnected && (info.course !== 'global' || p.getClientRects().length)) return mod.openNote({
         ...info, scope, snippet:p.textContent, onChange:paint, highlight, selection, whole:selection?.whole || (highlight && !selection)
       });
     }).catch(unavailable);
@@ -126,13 +126,15 @@ function noteButton(p, info, unavailable, b, exam) {
     pending = null;
   });
   const report = b || exam?.report;
-  if (report) onHold(p, [
+  const actions = [
     ['Σημείωση', () => edit(false, null)],
     ['Επισήμανση παραγράφου', selection => edit(true, selection || null)],
     ['Αναφορά λάθους', () => report.click()],
     ['Κλείσιμο', () => {}]
-  ], exam?.signal);
-  return {n, paint};
+  ];
+  if (report) onHold(p, actions, exam?.signal);
+  const menu = () => showActions(actions, document.body, selectedPhrase(p), exam?.signal);
+  return {n, paint, menu};
 }
 
 let reading;
@@ -159,7 +161,7 @@ export async function examHighlights(id) {
     p.after(n);
     return {n, paint};
   });
-  const {notedParagraphs} = await import('./lesson-notes.mjs?v=6');
+  const {notedParagraphs} = await import('./lesson-notes.mjs?v=7');
   const saved = await notedParagraphs('eoppep', id, nodes.map(p => p.textContent));
   if (scope !== noteScope() || !buttons[0].n.isConnected || question.dataset.reportQuestion !== id) return;
   const requested = takeReturn('theory.html?question=' + id);
@@ -274,7 +276,7 @@ function decorate(lesson) {
     p.after(tools);
   });
   if (!m || !lessonNo) return;
-  import('./lesson-notes.mjs?v=6').then(mod => mod.notedParagraphs(m[1], lessonNo[1], snippets, layout)).then(set => {
+  import('./lesson-notes.mjs?v=7').then(mod => mod.notedParagraphs(m[1], lessonNo[1], snippets, layout)).then(set => {
     if (scope !== noteScope() || !lesson.isConnected) return;
     const requested = lesson.open && location.hash === '#' + lesson.id
       ? takeReturn('saek-course-' + m[1] + '.html#' + lesson.id) : null;

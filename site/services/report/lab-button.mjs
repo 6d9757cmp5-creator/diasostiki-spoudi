@@ -18,11 +18,13 @@ export function exerciseButton(anchor, question, label) {
   button.innerHTML = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M5 22V4c6-5 9 4 15 0v10c-6 4-9-5-15 0"/></svg>';
   button.addEventListener('click', async () => {
     try {
-      const { openReport } = await import('./report.mjs?v=9');
-      if (button.isConnected && button.getClientRects().length) openReport(label, { question });
+      const { openReport } = await import('./report.mjs?v=10');
+      const visible = button.getClientRects().length || (button.closest('.gs-compact') && anchor.getClientRects().length);
+      if (button.isConnected && visible) openReport(label, { question });
     } catch {
       button.textContent = 'Δοκίμασε ξανά';
     }
   });
   anchor.after(button);
+  return button;
 }

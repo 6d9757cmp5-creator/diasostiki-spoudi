@@ -119,7 +119,8 @@ export async function openNote(info) {
   if (info.scope !== undefined && info.scope !== scope) return;
   const request = ++opening;
   const exam = info.course === 'eoppep';
-  const locationLabel = exam ? info.chapter : `${info.chapter} · παράγραφος ${info.para}`;
+  const international = info.course === 'global';
+  const locationLabel = exam || international ? info.chapter : `${info.chapter} · παράγραφος ${info.para}`;
   const notes = read();
   const id = info.layout ? (await keysFor(info.course, info.lesson, info.layout, notes))[info.para - 1]
     : await noteId(info.course, info.lesson, info.para);
@@ -186,9 +187,9 @@ export async function openNote(info) {
         const prefix = phrase ? phraseTitle(phrase, info.snippet) : MARK;
         all[id] = {
           title: ((mark.checked ? prefix : '') + locationLabel).slice(0, 140),
-          body: text.value.trim(), section: exam ? 'eoppep' : 'saek',
+          body: text.value.trim(), section: international ? 'general' : exam ? 'eoppep' : 'saek',
           context: mark.checked && phrase ? phraseContext(phrase, info.snippet) : context,
-          href: exam ? 'theory.html?question=' + info.lesson : `saek-course-${info.course}.html#lesson-${info.lesson}`, updatedAt: Date.now()
+          href: international ? '' : exam ? 'theory.html?question=' + info.lesson : `saek-course-${info.course}.html#lesson-${info.lesson}`, updatedAt: Date.now()
         };
       }
       writeNotes(all);
@@ -215,8 +216,15 @@ export async function openNote(info) {
   d.showModal?.(); text.focus();
 }
 
-export async function notedParagraphs(course, lesson, snippets, layout) {
-  const notes = read(), out = new Map();
+// Share a single read for a page with many independent point IDs.
+// Never retain a snapshot across pages, edits or account changes.
+export function readPointNotes(course) {
+  const notes = read();
+  if (!notes || !Object.keys(notes).length) return () => null;
+  return async (point, text) => (await notedParagraphs(course, point, [text], null, notes)).get(1);
+}
+export async function notedParagraphs(course, lesson, snippets, layout, notes = read()) {
+  const out = new Map();
   if (!notes) return out;
   const ids = layout && await keysFor(course, lesson, layout, notes);
   for (const [i, snippet] of snippets.entries()) {

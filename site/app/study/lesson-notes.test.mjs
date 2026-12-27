@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { phraseContext, phraseTitle, phraseOf } from './lesson-notes.mjs';
+import { readPointNotes, phraseContext, phraseTitle, phraseOf } from './lesson-notes.mjs';
 
 function saved(text, selection) {
   return { title: phraseTitle(selection, text) + 'Μάθημα', context: phraseContext(selection, text) };
@@ -114,4 +114,25 @@ test('note return is scoped to one navigation in this tab, without text or an ac
   listeners.dispatchEvent(new Event('ekab:study-context'));
   assert.equal(resets,3);
   assert.equal(local.size,2);
+});
+
+test('international notes are read once and remain attached to their own passage', async t => {
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  t.after(() => {
+    if (descriptor) Object.defineProperty(globalThis, 'localStorage', descriptor);
+    else delete globalThis.localStorage;
+  });
+  const point = 'G-L1-01-T2';
+  const raw = new TextEncoder().encode('paragraph|global|' + point + '|1');
+  const id = Buffer.from(await crypto.subtle.digest('SHA-256', raw)).subarray(0, 16).toString('hex');
+  let reads = 0;
+  const item = {title:'Επισήμανση · Διεθνές πρότυπο · ' + point + ' · Θεωρία 2',
+    body:'', section:'general', href:'', context:'Δείγμα', updatedAt:1};
+  const getItem = () => { reads++; return JSON.stringify({[id]:item}); };
+  Object.defineProperty(globalThis, 'localStorage', {configurable:true, value:{getItem}});
+  const find = readPointNotes('global');
+  assert.deepEqual(await find(point, item.context), {marked:true, phrase:null, returnId:id});
+  assert.deepEqual(await find(point, 'Αλλαγή'), {marked:false, phrase:null, returnId:null});
+  assert.equal(await find('G-L1-01-T3', item.context), undefined);
+  assert.equal(reads, 1);
 });

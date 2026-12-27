@@ -64,12 +64,19 @@ function gsMaster(){try{return localStorage.getItem('ekab.gs.master')==='1'}catc
 const isNum=k=>/^[0-9]+$/.test(String(k));
 function gsStore(){try{const s=JSON.parse(localStorage.getItem('ekab.gs.answers.v1')||'{}');return s&&typeof s==='object'&&!Array.isArray(s)?s:{}}catch(e){return {}}}
 function gsPassed(id,s){const ev=(s||gsStore())['done.'+id]?.ev;return Array.isArray(ev)&&ev.some(e=>Array.isArray(e)&&e[1]===1)}
-function gsUnlocked(){
- if(gsMaster())return DATA.levels.length-1;
- let u=0;try{u=+(localStorage.getItem('ekab.gs.unlocked')||0)||0}catch(e){}
- const s=gsStore();for(const ex of DATA.exams)if(isNum(ex.key)&&gsPassed('exam-'+ex.key,s))u=Math.max(u,+ex.key);
- return Math.min(u,DATA.levels.length-1);
+// Keep levels already open on this device. A later test can be taken early,
+// but its result unlocks lessons only once the earlier tests have passed.
+function earnedLevel(){
+ const last=DATA.levels.length-1,log=gsStore();
+ let level=0;
+ try{
+  const saved=Number(localStorage.getItem('ekab.gs.unlocked'));
+  if(Number.isInteger(saved)&&saved>0&&saved<=last)level=saved;
+ }catch{/* use the answer history */}
+ while(level<last&&gsPassed('exam-'+(level+1),log))level++;
+ return level;
 }
+function gsUnlocked(){return gsMaster()?DATA.levels.length-1:earnedLevel()}
 function lessonNo(lv,i){return (isNum(lv.key)?lv.key:'Ε')+'.'+(i+1)}
 function examOf(key){return DATA.exams.find(e=>String(e.key)===String(key))}
 /* The first step not done yet, in order: lessons of each level, then its set; after level 5 the final set,
@@ -537,6 +544,9 @@ function renderExamPicker(){
  delete $('exam').dataset.set;
  const root=$('exam');root.innerHTML='';
  const p=document.createElement('p');p.className='gs-h3';p.textContent='Διάλεξε σετ ερωτήσεων';root.append(p);
+ const hint=document.createElement('p');hint.className='gs-note';
+ hint.textContent='Δοκίμασε όποιο σετ θέλεις. Τα μαθήματα ανοίγουν με τη σειρά, με τουλάχιστον 70% στο τεστ κάθε προηγούμενου επιπέδου.';
+ root.append(hint);
  const grid=document.createElement('div');grid.className='b-cards b-cards-sm';
  DATA.exams.forEach(ex=>{
   const a=document.createElement('a');a.href='#';
@@ -557,6 +567,13 @@ function examAddress(key){
  if(key==null)u.searchParams.delete('set');else u.searchParams.set('set',key);
  u.hash='';history.replaceState(history.state,'',u);
 }
+function levelResult(level,earned){
+ if(!gsPassed('exam-'+level))return 'Η επιτυχία δεν αποθηκεύτηκε σε αυτή τη συσκευή.';
+ if(gsMaster())return 'Όλα τα επίπεδα είναι διαθέσιμα με το κλειδί εκπαιδευτή.';
+ if(level>earned)return 'Η επιτυχία σου καταγράφηκε. Για να συνεχίσεις τα μαθήματα, πέρασε το τεστ επιπέδου '+(earned+1)+' με τουλάχιστον 70%.';
+ if(earned===DATA.levels.length-1)return 'Είναι διαθέσιμες η τελική εξέταση και η εξειδίκευση.';
+ return 'Μπορείς να διαβάσεις μέχρι το Επίπεδο '+(earned+1)+'.';
+}
 function startExam(ex){
  resetReferences();
  examAddress(ex.key);$('exam').dataset.set=ex.key;
@@ -571,9 +588,14 @@ function startExam(ex){
   gsScore('exam-'+ex.key,pct);
   const card=qroot.querySelector('.gs-card'),msg=document.createElement('p');msg.className='gs-result';
   if(!ok){msg.textContent='Χρειάζεσαι 70%. Ξαναδιάβασε τα μαθήματα του επιπέδου και πάτα «Ξανά».';card?.insertBefore(msg,card.querySelector('.b-btn'));return;}
-  if(!gsPassed('exam-'+ex.key))gsRecord('done.exam-'+ex.key,true,ex.label);if(lvl!=null)unlockLevel(lvl);renderLearnList();
-  const opened=lvl!=null&&DATA.levels[lvl]?DATA.levels[lvl]:null;
-  if(opened){msg.textContent=isNum(opened.key)?`Άνοιξε το Επίπεδο ${opened.key}.`:'Άνοιξαν η τελική εξέταση και η εξειδίκευση.';card?.insertBefore(msg,card.querySelector('.b-btn'));}
+  if(!gsPassed('exam-'+ex.key))gsRecord('done.exam-'+ex.key,true,ex.label);
+  const earned=earnedLevel();
+  if(lvl!=null&&earned>0)unlockLevel(earned);
+  renderLearnList();
+  if(lvl!=null){
+   msg.textContent=levelResult(lvl,earned);
+   card?.insertBefore(msg,card.querySelector('.b-btn'));
+  }
   const st=nextStep();if(st){const box=document.createElement('div');box.className='gs-next';const a=stepLink(st);if(st.kind==='lesson')a.addEventListener('click',()=>showTab('learn',true));box.append(a);qroot.append(box);}}});
 }
 

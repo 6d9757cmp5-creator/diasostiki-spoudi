@@ -323,6 +323,16 @@ const runs = await Promise.all(combos.map(async ({ scheme, vp, phone }) => {
         await page.locator('.b-search-btn').click();
         if (!(await page.locator('#b-q').evaluate(e => document.activeElement === e)) || !(await page.locator('.b-search').isVisible()))
           (findings.A2 ||= []).push('το εικονίδιο δεν άνοιξε την αναζήτηση');
+        const fits = await page.locator('#b-finder').evaluate(dialog => {
+          const r = dialog.getBoundingClientRect();
+          const centered = Math.abs(r.x * 2 + r.width - innerWidth) <= 2 &&
+            Math.abs(r.y * 2 + r.height - innerHeight) <= 2;
+          const mobile = Math.abs(r.height - (visualViewport?.height || innerHeight)) <= 2 &&
+            Math.abs(r.width - innerWidth) <= 2;
+          return dialog.matches(':modal') && dialog.scrollWidth <= dialog.clientWidth + 1 &&
+            (innerWidth < 900 ? mobile : centered && r.width < innerWidth);
+        });
+        if (!fits) (findings.A2 ||= []).push('η αναζήτηση δεν χωρά στο παράθυρο ή δεν είναι στο κέντρο');
         await page.locator('.b-search-cancel').click();
         if (await page.locator('.b-search').isVisible())
           (findings.A2 ||= []).push('το Άκυρο δεν έκλεισε την αναζήτηση');

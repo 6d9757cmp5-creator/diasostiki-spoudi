@@ -423,10 +423,34 @@ function findGlossary(q,terms,category){
   return {term:t,id,score};
  }).filter(Boolean).sort((a,b)=>b.score-a.score||a.term.term.localeCompare(b.term.term,'el'));
 }
+function termSources(term,withImage){
+ const links=el('div','compact-sources-body');
+ function add(href,label){
+  if(!/^https:\/\//.test(href||''))return;
+  const link=el('a','medical-glossary-source',label);
+  link.href=href;link.target='_blank';link.rel='noopener noreferrer';
+  const row=el('p');row.append(link);links.append(row);
+ }
+ if(term.source){
+  add(term.source,term.sourceType==='category'?'Σχετική θεματική βιβλιογραφία':'Επιστημονική πηγή');
+  if(term.sourceSection)links.append(el('p',null,term.sourceSection));
+  if(term.sourceVersion)links.append(el('p',null,term.sourceVersion));
+ }
+ if(withImage)add(term.image.page,(term.image.credit||'Πηγή εικόνας')+' · '+(term.image.license||'Άδεια εικόνας'));
+ if(!links.childElementCount)return null;
+ const panel=el('details','compact-sources');
+ const summary=el('summary',null,'Πηγές και δικαιώματα');
+ summary.setAttribute('aria-label','Πηγές και δικαιώματα για τον όρο «'+term.term+'»');
+ panel.append(summary,links);
+ return panel;
+}
 function installGlossary(){
  const util=document.querySelector('header.top .utility');if(document.getElementById('medicalGlossaryDialog'))return;
  // Apple palette for the dialog and the term popup (docs/design-rules.md); the pages without the old header get it too.
- if(!document.querySelector('link[href*="styles/glossary.css"]')){const l=document.createElement('link');l.rel='stylesheet';l.href=new URL('styles/glossary.css?v=1',document.currentScript?.src||document.querySelector('script[src*="global-tools.js"]')?.src||location.href).href;document.head.append(l)}
+ for(const path of ['styles/glossary.css?v=2','styles/sources-ui.css?v=27.1.635']){
+  if(document.querySelector('link[href*="'+path.split('?')[0]+'"]'))continue;
+  const sheet=el('link');sheet.rel='stylesheet';sheet.href=new URL(path,ekabToolRoot).href;document.head.append(sheet);
+ }
  const btn=el('button','utility-button glossary-open');btn.type='button';btn.id='medicalGlossaryOpen';
  btn.setAttribute('aria-label','Άνοιγμα ιατρικού λεξικού — αναζήτηση όρων');
  btn.setAttribute('aria-haspopup','dialog');
@@ -484,17 +508,14 @@ function installGlossary(){
     const detail=el('div','medical-glossary-detail');if(t.definition)detail.append(el('p','medical-glossary-definition',t.definition));
     if(t.category)detail.append(el('p','medical-glossary-category',t.category));
     if(t.aliases?.length)detail.append(el('p','medical-glossary-aliases','Συνώνυμα / σχετικοί όροι: '+t.aliases.join(' · ')));
-    if(t.image&&(/^(?:https:\/\/commons\.wikimedia\.org\/wiki\/Special:FilePath\/|\.\/assets\/education\/[A-Za-z0-9._-]+\.svg$)/.test(t.image.url||''))){
+    const withImage=t.image&&(/^(?:https:\/\/commons\.wikimedia\.org\/wiki\/Special:FilePath\/|\.\/assets\/education\/[A-Za-z0-9._-]+\.svg$)/.test(t.image.url||''));
+    if(withImage){
      const figure=el('figure','medical-glossary-figure'),img=el('img');img.src=t.image.url;img.alt=t.image.caption||('Ιατρική απεικόνιση: '+t.term);img.loading='lazy';img.decoding='async';
      img.addEventListener('error',()=>figure.replaceChildren(el('p','medical-glossary-help','Η εικόνα δεν είναι διαθέσιμη αυτή τη στιγμή.')));
-     const caption=el('figcaption',null,(t.image.caption||'Εικόνα')+' · ');
-     const attribution=el('a',null,(t.image.credit||'Πηγή εικόνας')+' · '+(t.image.license||'Άδεια εικόνας'));
-     attribution.href=t.image.page;attribution.target='_blank';attribution.rel='noopener noreferrer';caption.append(attribution);figure.append(img,caption);detail.append(figure);
+     figure.append(img,el('figcaption',null,t.image.caption||'Εικόνα'));detail.append(figure);
     }
-    if(t.source&&/^https:\/\//.test(t.source)){
-     const link=el('a','medical-glossary-source',t.sourceType==='category'?'Σχετική θεματική βιβλιογραφία':'Επιστημονική πηγή');
-     link.href=t.source;link.target='_blank';link.rel='noopener noreferrer';detail.append(link);
-    }
+    const panel=termSources(t,withImage);
+    if(panel)detail.append(panel);
     card.append(detail);
    }
    const position=results.childElementCount;

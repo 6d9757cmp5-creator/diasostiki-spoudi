@@ -26,7 +26,6 @@ const LAYERS = [
   // The full news route already has its own #enimerosi history entry. Pushing a
   // second one makes Close/Back return to the same hash and reopen the feed.
   { open: () => document.querySelector('.b-aa[aria-expanded="true"]'), close: click('.b-aa[aria-expanded="true"]'), launcher: '.b-aa' },
-  { open: () => document.querySelector('.b-top.b-searching'), close: click('.b-search-cancel'), launcher: '.b-search-btn' },
   { open: () => document.documentElement.classList.contains('b-open') && document.querySelector('.b-menu'), close: click('.b-menu'), launcher: '.b-menu' }
 ];
 const anyOpen = () => LAYERS.some((l) => l.open());
@@ -66,7 +65,7 @@ function keepLauncherFocus(button = document.getElementById('radioLaunch'), top 
   if (!button || document.activeElement !== button) return;
   requestAnimationFrame(() => {
     if (!button.isConnected || button.getAttribute('aria-expanded') === 'true' ||
-        button.closest('.b-searching')) return;
+        document.querySelector('#b-finder[open]')) return;
     if (document.activeElement === document.body) {
       button.focus({ preventScroll: true });
     }
@@ -107,7 +106,9 @@ export function watchLayers() {
     const a = e.target.closest?.('a[href]');
     if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
     const u = new URL(a.href, location.href);
-    if (u.origin !== location.origin || (u.pathname === location.pathname && u.search === location.search)) return;
+    if (u.origin !== location.origin || a.hasAttribute('data-lex')) return;
+    // Search shortcuts can lead to another section of this very page.
+    if (u.pathname === location.pathname && u.search === location.search && !a.closest('#b-finder')) return;
     if (!history.state?.ekabLayer) return;
     e.preventDefault();
     pushed = false; pendingHref = u.href; ignore++;

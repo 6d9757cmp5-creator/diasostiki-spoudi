@@ -1,5 +1,5 @@
 import { canonicalLearnerProfile } from '../../atla/student/profile.mjs';
-import { readLog, hoursText } from '../exams/practice-log.mjs?v=3';
+import { inspectLog, watchPractice, hoursText } from '../exams/practice-log.mjs?v=4';
 
 const subjects = new Map([['saek','ΣΑΕΚ'],['eoppep','ΕΟΠΠΕΠ'],['pharma','Φαρμακολογία'],['gs','Διεθνές πρότυπο (τοπικά)'],['labs','Ασκήσεις εργαλείων (τοπικά)'],
   ...['bls','pbls','ils','phtls','als'].map(k => [k,k.toUpperCase()])]);
@@ -76,9 +76,26 @@ export function learningRecord(storage, courses) {
   const grades = (Array.isArray(history) ? history : []).filter(r => ['saek','eoppep'].includes(r?.type)
     && Number.isFinite(r.grade) && r.grade>=0 && r.grade<=20).reverse().map(r =>
       [dateText(r.date),examName(r),r.grade.toLocaleString('el-GR')+' / 20']);
-  const log = readLog(storage).filter(r=>Number.isSafeInteger(Number(r.minutes)) && Number(r.minutes)<=1440)
-    .sort((a,b)=>b.date.localeCompare(a.date)).map(r=>[r.date.split('-').reverse().join('/'),r.skill,hoursText(Number(r.minutes))]);
-  return {lessons,hours,grades,log,breakdown,incomplete,totals};
+  return {lessons,hours,grades,...practiceRecord(storage),breakdown,incomplete,totals};
+}
+
+function practiceRecord(storage) {
+  const {state,rows}=inspectLog(storage);
+  const log=rows.sort((a,b)=>b.date.localeCompare(a.date))
+    .map(r=>[r.date.split('-').reverse().join('/'),r.skill,hoursText(Number(r.minutes))]);
+  return {log,logState:state,logMinutes:rows.reduce((total,row)=>total+Number(row.minutes),0)};
+}
+
+function showPractice(root,{log,logMinutes,logState}) {
+  root.replaceChildren();
+  const empty=logState==='ok'?'Δεν υπάρχουν εγγραφές στο ημερολόγιο πρακτικής.':'Δεν υπάρχουν αναγνώσιμες εγγραφές.';
+  section(root,'Πρακτική · δικές μου καταγραφές',['Ημερομηνία','Δεξιότητα','Διάρκεια'],log,empty);
+  if(logState==='damaged')root.append(node('p','Το ημερολόγιο δεν διαβάστηκε ολόκληρο. Το σύνολο αφορά μόνο τις γραμμές του πίνακα.'));
+  if(logState==='unavailable')root.append(node('p','Δεν υπάρχει πρόσβαση στο αποθηκευμένο ημερολόγιο.'));
+  if(log.length){
+    root.append(node('p','Σύνολο πρακτικής · '+hoursText(logMinutes)+'. Οι ώρες αυτές δεν προστίθενται στον ενεργό χρόνο της εφαρμογής. Οι σημειώσεις δεν περιλαμβάνονται.'));
+  }
+  root.append(node('h3','Πρακτική · επιβεβαίωση από φορέα'),node('p','Υπό κατασκευή. Δεν εκδίδονται υπογραφές ή βεβαιώσεις.'));
 }
 
 function node(tag,text) {
@@ -136,8 +153,13 @@ export function openRecord(courses) {
   print.addEventListener('click',()=>window.print());
   const copy=node('article');
   copy.className='learning-record record-print';
+  const practice=node('section');
+  practice.className='record-practice';
+  const refresh=()=>showPractice(practice,practiceRecord());
+  let stopWatching;
   const prepare=()=>{
-    copy.replaceChildren(...Array.from(dialog.children).slice(1).map(child=>{
+    if(practice.isConnected)refresh();
+    copy.replaceChildren(...Array.from(dialog.children).slice(1).filter(child=>!child.classList.contains('record-manage')).map(child=>{
       const clone=child.cloneNode(true);
       clone.removeAttribute('id');
       return clone;
@@ -148,6 +170,7 @@ export function openRecord(courses) {
   window.addEventListener('beforeprint',prepare);
   window.addEventListener('afterprint',clean);
   dialog.addEventListener('close',()=>{
+    stopWatching?.();
     window.removeEventListener('beforeprint',prepare);
     window.removeEventListener('afterprint',clean);
     clean();
@@ -180,8 +203,12 @@ export function openRecord(courses) {
     if(data.breakdown.case) details.push('Περιστατικά στην εξάσκηση · '+exact(data.breakdown.case));
     if(details.length) time.append(node('p','Οι παρακάτω χρόνοι αφορούν αυτή τη συσκευή και περιλαμβάνονται ήδη στο σύνολο. '+details.join(' — ')));
     if(data.incomplete) time.append(node('p','Η ανάλυση της συσκευής είναι ελλιπής. Εμφανίζονται μόνο οι επιμέρους χρόνοι που συμφωνούν με τα σύνολα της αντίστοιχης ενότητας.'));
-    section(dialog,'Πρακτική · δικές μου καταγραφές',['Ημερομηνία','Δεξιότητα','Διάρκεια'],data.log,'Δεν υπάρχουν εγγραφές στο ημερολόγιο πρακτικής.');
-    if(data.log.length)dialog.append(node('p','Οι προσωπικές σημειώσεις δεν περιλαμβάνονται.'));
+    showPractice(practice,data);
+    const manage=node('a','Άνοιγμα ημερολογίου για λήψη ή διαγραφή');
+    manage.href='practice-log.html';
+    manage.className='record-manage';
+    dialog.append(practice,manage);
+    stopWatching=watchPractice(refresh);
   }catch{
     print.remove();
     dialog.append(node('p','Δεν ήταν δυνατή η ανάγνωση των αποθηκευμένων δεδομένων.'));

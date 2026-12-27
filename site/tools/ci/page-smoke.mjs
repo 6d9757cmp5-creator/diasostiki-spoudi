@@ -19,6 +19,26 @@ const limit=Math.max(1,Number(process.env.PAGE_SMOKE_CONCURRENCY)||6);
 const browser=await chromium.launch();
 const results=new Array(jobs.length);
 let next=0,done=0;
+// R3-03. Check the rendered reader, including the contents of collapsed lessons.
+async function checkChapterReferences(tab){
+ await tab.waitForFunction(()=>document.querySelector('.course-sources .ls-review'),null,{timeout:15000});
+ const problem=await tab.evaluate(()=>{
+  const panels=document.querySelectorAll('.course-sources details.compact-sources');
+  const summary=panels[0]?.querySelector(':scope > summary');
+  if(panels.length!==1||!summary||panels[0].open)return 'expected one closed source disclosure';
+  if(summary.offsetWidth<44||summary.offsetHeight<44||getComputedStyle(summary,'::before').width!=='14px')
+   return 'unexpected information symbol or touch target size';
+  const lessons=document.querySelectorAll('details.reader-fold[id^="lesson-"]');
+  for(const lesson of lessons){
+   const escaped=lesson.querySelector('.lesson-more a[href^="https:"],.lesson-process a[href^="https:"]');
+   if(escaped)return lesson.id+': supplemental reference outside the chapter disclosure';
+   if(!panels[0].querySelector('.ls-review[data-chapter="'+lesson.id.slice(7)+'"]'))
+    return lesson.id+': missing chapter reference section';
+  }
+  return lessons.length?'':'no chapters found';
+ });
+ if(problem)throw Error(problem);
+}
 async function worker(){
  while(next<jobs.length){
   const index=next++;const {page,viewport}=jobs[index];
@@ -30,6 +50,7 @@ async function worker(){
     else {
       await tab.goto(base+'/'+page,{waitUntil:'load',timeout:45000});
       await tab.waitForTimeout(1500);
+      if(/^saek-course-\d{2}\.html$/.test(page))await checkChapterReferences(tab);
     }
   }
   catch(e){errors.push('did not load: '+e.message.split('\n')[0])}

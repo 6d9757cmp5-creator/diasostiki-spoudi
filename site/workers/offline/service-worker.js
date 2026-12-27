@@ -84,5 +84,12 @@ self.addEventListener('fetch',event=>{const req=event.request;if(req.method!=='G
  // Return documents must never enter runtime storage or use a cached fallback.
  if(['/oauth-callback.html','/telegram-callback.html','/contact-verification.html'].some(path=>url.pathname.endsWith(path)))return;
  if(url.searchParams.has('secret')||url.searchParams.has('userId'))return;
- event.respondWith((async()=>{const cache=await caches.open(CACHE);try{const resp=await fetch(req,{cache:'no-cache'});if(resp.ok&&url.protocol==='https:'&&req.cache!=='no-store')cache.put(req,resp.clone()).catch(()=>{});return resp}catch(e){const old=await cache.match(req)||await cache.match(req,{ignoreSearch:true})||await (await caches.open(ATLAS_CACHE)).match(req,{ignoreSearch:true});if(old)return old;if(req.mode==='navigate'){const index=await cache.match('./index.html');if(index)return index}return Response.error()}})());
+ event.respondWith((async()=>{const cache=await caches.open(CACHE);try{const resp=await fetch(req,{cache:'no-cache'});if(resp.ok&&url.protocol==='https:'&&req.cache!=='no-store')cache.put(req,resp.clone()).catch(()=>{});return resp}catch(e){const old=await cache.match(req)||await cache.match(req,{ignoreSearch:true})||await (await caches.open(ATLAS_CACHE)).match(req,{ignoreSearch:true});if(old)return old;
+ // A shared screen must never fall back to a page with the learner's personal information.
+ if(req.mode==='navigate' && url.pathname.endsWith('/tools/classroom/display.html')){
+  return new Response('<!doctype html><html lang="el"><meta charset="utf-8"><title>Προβολή τάξης</title><main><h1>Η προβολή τάξης δεν είναι διαθέσιμη εκτός σύνδεσης.</h1></main></html>',{
+   headers:{'Content-Type':'text/html;charset=utf-8','Cache-Control':'no-store'}
+  });
+ }
+ if(req.mode==='navigate'){const index=await cache.match('./index.html');if(index)return index}return Response.error()}})());
 });

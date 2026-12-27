@@ -18,6 +18,11 @@ exclude:
   - vendor/ruby/
   # Raw textbook archives; the app reads only the generated indexes.
   - tools/anatomy-library/knowledge-base/full-books/complete/
+  # Source text for the book indexes and the worker build. The site uses the
+  # generated resources and the public library catalog, not the review files.
+  - mentor/library/corpus/
+  # Synthetic grader evaluation cases are used by tests only.
+  - functions/answer-grader/greek-answer-fixtures.json
   # Superseded NIH copies; the app serves tools/anatomy-library/resources/nih3d-library/models/.
   - tools/anatomy-3d/resources/nih3d-approved/
   # NIH catalog and planning data read by the archive scripts only.

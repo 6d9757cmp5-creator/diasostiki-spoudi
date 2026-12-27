@@ -16,7 +16,8 @@ permalink: /mentor-ecg.html
 .ecg-optional>summary{cursor:pointer;padding:16px 19px;font-weight:800;line-height:1.35;min-height:50px}
 .ecg-optional>summary:focus-visible{outline:3px solid #3d9554;outline-offset:-3px}
 .ecg-optional>.ecg-panel{margin:0 12px 12px}
-#ecg-monitor-training{scroll-margin-top:20px}
+main:has(#return-chip){--ecg-return-space:52px}
+#ecg-monitor-training,#ecg-heading,#ecg-practice{scroll-margin-top:calc(var(--top,56px) + var(--ecg-return-space,0px) + 16px)}
 .ecg-wrap{max-width:1380px;margin:0 auto;padding:18px 16px 46px}
 .ecg-head{background:linear-gradient(125deg,#15331d,#2c6c3d);color:#fff;border-radius:18px;padding:25px 24px;margin:17px 0}
 .ecg-head h1{color:#fff;font-size:clamp(1.6rem,4vw,2.3rem);margin:6px 0}
@@ -63,14 +64,26 @@ html[data-theme="dark"] .ecg-chart svg{filter:invert(.92) hue-rotate(180deg)}
    const source = new URL(frame.src);
    source.searchParams.set('example', example);
    frame.src = source.href;
+   const navigation = new AbortController();
+   const cancel = () => navigation.abort();
+   for (const type of ['pagehide', 'pointerdown', 'touchstart', 'wheel', 'keydown', 'hashchange']) {
+    window.addEventListener(type, cancel, { capture: true, passive: true, signal: navigation.signal });
+   }
    frame.addEventListener('load', function () {
     setTimeout(function () {
+     if (navigation.signal.aborted || document.activeElement === frame) { cancel(); return; }
+     cancel();
      try {
       const target = frame.contentDocument.querySelector('.example-select');
-      if (target) window.scrollTo({ top: frame.getBoundingClientRect().top + window.scrollY + target.offsetTop - 12, behavior: 'smooth' });
+      if (!target) return;
+      const header = document.querySelector('.b-top')?.getBoundingClientRect().bottom || 56;
+      const chip = document.getElementById('return-chip');
+      const top = header + (chip ? Math.max(44, chip.offsetHeight) + 8 : 0);
+      const offset = frame.getBoundingClientRect().top + target.getBoundingClientRect().top - top - 16;
+      window.scrollBy({ top: offset, behavior: 'instant' });
      } catch (_) { /* The anchor on the section is the fallback. */ }
     }, 400);
-   }, { once: true });
+   }, { once: true, signal: navigation.signal });
   }
   let observer;
   const fit = function () {
@@ -154,5 +167,6 @@ html[data-theme="dark"] .ecg-chart svg{filter:invert(.92) hue-rotate(180deg)}
 <script type="module" src="tools/ecg-lab/app/ecg-practice.js?v=5"></script>
 
 <script type="module" src="study-addons.mjs?v=20261224-1"></script>
+<script type="module" src="app/study/ecg-question-return.mjs?v=1"></script>
 <script type="module" src="tools/lab-guide.mjs?v=13"></script></body>
 </html>

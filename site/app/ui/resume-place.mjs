@@ -121,6 +121,11 @@ function restore(saved, returningToParagraph) {
   }
   const go = () => {
     if (controller.signal.aborted) return;
+    // The question reader returns to the selected ECG link after layout, even on a different screen.
+    if (page === 'theory.html' && document.documentElement.hasAttribute('data-ecg-return')) {
+      stop();
+      return;
+    }
     const lesson = saved.lesson && document.getElementById(saved.lesson);
     if (page==='farmaka.html' && document.querySelector('#drugResults[data-restored-point]')) {
       restoring=false;

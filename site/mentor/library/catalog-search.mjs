@@ -30,15 +30,26 @@ export function assertPublicCatalog(data){
      data.counts?.clinically_approved!==0)throw Error('Bibliography counts out of sync');
   return data.sources;
 }
+// Shared, non-displayed terms for the two bibliography searches.
+export function catalogTerms(source){
+  const id=source.id||'';
+  let aliases='';
+  if(id.startsWith('who-'))aliases='WHO ΠΟΥ World Health Organization';
+  if(id==='ekab-saek')aliases='ΕΚΑΒ ΣΑΕΚ';
+  return [id,id.replaceAll('-',' '),aliases,source.edition,...(source.curriculum_topics||[])].join(' ');
+}
 export function filterCatalog(sources,{query='',stage='all',track='all'}={}){
   if(!['all','extracted','identified'].includes(stage))throw Error('Invalid bibliography filter');
   if(!['all',...LEARNING_TRACKS].includes(track))throw Error('Invalid learning track');
-  const needle=normalizeSearch(query).slice(0,120);
+  const terms=normalizeSearch(query).slice(0,120).split(/\s+/);
   return sources.filter(s=>{
     if(!matchesLearningTrack(s,track))return false;
     if(stage==='extracted'&&!s.extracted_for_review)return false;
     if(stage==='identified'&&s.extracted_for_review)return false;
-    const haystack=normalizeSearch([s.title,s.publisher,s.source_url,s.license_summary,s.edition,...(s.curriculum_topics||[])].join(' '));
-    return !needle||haystack.includes(needle);
+    const haystack=normalizeSearch([s.title,s.publisher,s.source_url,catalogTerms(s)].join(' '));
+    // A short publisher code like ERC must not match the middle of "commercial".
+    const license=normalizeSearch(s.license_summary);
+    const words=license.split(/[^\p{L}\p{N}]+/u);
+    return terms.every(term=>haystack.includes(term)||words.includes(term)||(term.length>3&&license.includes(term)));
   });
 }

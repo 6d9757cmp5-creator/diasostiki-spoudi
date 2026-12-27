@@ -91,6 +91,12 @@ try{
   assert.match(await verdict(),/Σωστά 1 από 1/);
   assert.match(await page.locator('#hl-score').textContent(),/Σωστά σημεία: 1 \/ 1/,'score counts this page visit');
   assert.ok((await page.locator('#hl-source-list a').count())>=2,'sources listed');
+  const refs=page.locator('main > footer details.compact-sources');
+  await refs.locator('summary').evaluate(e=>e.click());
+  assert.equal(await refs.locator('#hl-source-list a').first().isVisible(),true);
+  await page.locator('#hl-topic-nav button[data-topic="dispatch"]').evaluate(e=>e.click());
+  assert.equal(await refs.evaluate(e=>e.open),false,'new handover topic starts closed');
+  assert.equal(await refs.locator('#hl-source-list a').getAttribute('href'),'saek-course-07.html#lesson-9');
   assert.deepEqual(errors,[],width+': no page errors');
   await context.close();
   console.log('handover lab ok at',width+'px');

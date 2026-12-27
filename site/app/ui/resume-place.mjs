@@ -158,6 +158,8 @@ function restore(saved, returningToParagraph) {
 }
 
 export function watchPlace(returningToParagraph = false) {
+  // The calendar restores a specific task after the question bank arrives.
+  if(page==='study-plan.html'&&history.state?.planVisit)return;
   // These lists restore the selected result after their asynchronous search finishes.
   if(page==='saek-images.html'||page==='saek-videos.html'||page==='search.html'||page==='library.html'||page==='urgent.html'||page==='protocols.html'||page==='algorithms.html'||page==='practical_exam.html')return;
   const navType = performance.getEntriesByType?.('navigation')?.[0]?.type;

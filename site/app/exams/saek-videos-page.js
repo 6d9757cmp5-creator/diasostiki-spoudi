@@ -1,3 +1,4 @@
+import {galleryVisit} from './saek-gallery-visit.mjs?v=1';
 /* Διασωστική Σπουδή — όλα τα βίντεο ΣΑΕΚ (εισαγωγές + κεφάλαια) με φίλτρα, όπως η σελίδα εικόνων. */
 (function(){
  'use strict';
@@ -47,6 +48,7 @@
  function close(){stop();if(dialog.open)dialog.close();}
  function card(e){
   const item=el('article',null,'saek-gallery-card saek-video-card'+(e.intro?' is-intro':''));
+  item.dataset.mediaId=e.id+'-'+e.chapter;
   const btn=el('button',null,'saek-gallery-image-button saek-video-thumb');btn.type='button';btn.setAttribute('aria-label',(e.intro?'Εισαγωγή':'Κεφ. '+e.chapter)+', αναπαραγωγή: '+e.title);
   btn.append(el('span',e.intro?'Εισαγωγή':'Κεφ. '+e.chapter,'saek-video-badge'),el('span','▶','saek-video-play'));
   btn.addEventListener('click',()=>open(e));
@@ -80,5 +82,5 @@
  const params=new URLSearchParams(location.hash.slice(1));
  const selected=entries.find(e=>e.id===params.get('course') && String(e.chapter)===params.get('chapter'));
  if(selected){course.value=selected.id;search.value=selected.intro?'Εισαγωγή':selected.title}
- filter({selected});
+ galleryVisit({grid,semester,course,search,batch:BATCH,updateCourses,filter,more,appendMore})(selected);
 })();

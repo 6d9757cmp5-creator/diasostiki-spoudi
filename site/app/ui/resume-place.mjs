@@ -159,7 +159,7 @@ function restore(saved, returningToParagraph) {
 
 export function watchPlace(returningToParagraph = false) {
   // These lists restore the selected result after their asynchronous search finishes.
-  if(page==='search.html'||page==='library.html'||page==='urgent.html'||page==='protocols.html'||page==='algorithms.html'||page==='practical_exam.html')return;
+  if(page==='saek-images.html'||page==='saek-videos.html'||page==='search.html'||page==='library.html'||page==='urgent.html'||page==='protocols.html'||page==='algorithms.html'||page==='practical_exam.html')return;
   const navType = performance.getEntriesByType?.('navigation')?.[0]?.type;
   const tab = read('sessionStorage');
   const key = chapterKey(location.hash);

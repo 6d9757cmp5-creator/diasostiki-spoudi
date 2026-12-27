@@ -26,9 +26,9 @@ const EKAB_UPDATE_ASSETS=Object.freeze({
  cloud:'appwrite-client.js?app=27.1.73',
  account:'account-ui.js?app=resume-27.1.490',
  firstRun:'app/home/ekab-first-run.js',
- courseStyle:'styles/saek-course-series.css?v=27.1.90',
- courseConfig:'app/exams/saek-videos.js?v=27.1.90',
- coursePlayer:'app/exams/saek-course-series.js?v=27.1.90',
+ courseStyle:'styles/saek-course-series.css',
+ courseConfig:'app/exams/saek-videos.js',
+ coursePlayer:'app/exams/saek-course-series.js?v=27.1.624',
  navigationStyle:'styles/navigation.css?v=4',
  navigation:'navigation.js?v=20261208-2',
  classroomImages:'app/media/classroom-images.js?v=3'

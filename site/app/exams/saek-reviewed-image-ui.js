@@ -140,6 +140,7 @@ async function start(){
   const registry=await response.json();
   const course=registry.courses.find(c=>String(c.course).padStart(2,'0')===match[1]);
   if(!course)throw new Error('image audit course not found');
+  let imageCount=0;
   for(const chapter of course.chapters){
    if(!chapter.images||!chapter.images.length)continue;
    const id=chapter.anchor.replace('#','');
@@ -152,10 +153,6 @@ async function start(){
    const assets=chapter.images
      .filter(key=>match[1]!=='01'||!/^sem_a_1_/.test(key))
      .map(key=>registry.assets[key]).filter(Boolean);
-   // Reuse existing, source-attributed anatomical plates in related topics.
-   // This is an additional visual placement, not a newly approved asset.
-   if(match[1]==='01'&&id==='lesson-2'&&registry.assets.spine)assets.push(registry.assets.spine);
-   if(match[1]==='01'&&id==='lesson-8'&&registry.assets.brain_medial)assets.push(registry.assets.brain_medial);
    if(!assets.length){
     if(match[1]==='01'&&!details.querySelector('.saek-anatomy-image-pending')){
      const pending=el('p','small muted saek-anatomy-image-pending','Ανατομική εικόνα με επαρκή λεπτομέρεια: εκκρεμεί επιλογή και επιστημονικός έλεγχος. Δεν προβάλλονται τα παλαιά εικονίδια ως ανατομικές πλάκες.');
@@ -163,6 +160,7 @@ async function start(){
     }
     continue;
    }
+   imageCount+=assets.length;
    addCredits(details,id.slice(7),assets);
    const wrap=el('details','saek-source-section');
    const summary=el('summary','saek-source-summary','Εικόνες κεφαλαίου ('+assets.length+')');
@@ -197,8 +195,6 @@ async function start(){
   // Make the images discoverable from the course header without changing
   // any clinical-review flag or the user's stored reading progress.
   const firstImageChapter=course.chapters.find(ch=>Array.isArray(ch.images)&&ch.images.length);
-  const imageCount=course.chapters.reduce((sum,ch)=>sum+(Array.isArray(ch.images)?ch.images.filter(key=>match[1]!=='01'||!/^sem_a_1_/.test(key)).length:0),0)+
-    (match[1]==='01'?Number(Boolean(registry.assets.spine))+Number(Boolean(registry.assets.brain_medial)):0);
   const heading=document.querySelector('.saek-lesson-heading')||document.querySelector('h2.reader-title');
   if(firstImageChapter&&heading&&!document.getElementById('saek-course-images-shortcut')){
    const bar=el('div','saek-source-actions');

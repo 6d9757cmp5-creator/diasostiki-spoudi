@@ -1,3 +1,4 @@
+import {galleryVisit} from './saek-gallery-visit.mjs?v=1';
 /* EΚΑΒ Σπουδή — local chapter-image gallery. Read-only; no publication/clinical approvals. */
 (function(){
  'use strict';
@@ -38,6 +39,7 @@
  }
  function card(entry){
   const item=el('article',null,'saek-gallery-card');
+  item.dataset.mediaId=entry.courseNo+'-'+entry.chapter+'-'+entry.assetId;
   const imageButton=el('button',null,'saek-gallery-image-button');
   imageButton.type='button';imageButton.setAttribute('aria-label','Μεγέθυνση: '+(entry.asset.title||entry.assetId));
   const image=el('img');image.src=entry.asset.localPath;image.loading='lazy';image.decoding='async';
@@ -108,7 +110,7 @@
    const selected=entries.find(e=>String(e.course)===params.get('course') &&
      String(e.chapter)===params.get('chapter') && e.assetId===params.get('asset'));
    if(selected){course.value=String(selected.course);search.value=selected.asset.title}
-   filter({selected});
+   galleryVisit({grid,semester,course,search,batch:BATCH,updateCourses,filter,more,appendMore})(selected);
   }catch(error){
    grid.replaceChildren();more.hidden=true;loaded=0;syncCredits();
    status.textContent='Δεν κατέστη δυνατή η προβολή των εικόνων.';

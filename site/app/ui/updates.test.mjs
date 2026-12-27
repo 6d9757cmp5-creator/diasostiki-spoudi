@@ -55,8 +55,8 @@ test('course loader keeps the app root even when the document base differs', () 
   handlers.get('DOMContentLoaded').at(-1)();
   const config = elements.find(e => e.dataset.saekSeriesAuto === 'config');
   config.onload();
-  assert.equal(config.src, base + 'app/exams/saek-videos.js?v=27.1.90');
-  assert.equal(elements.at(-1).src, base + 'app/exams/saek-course-series.js?v=27.1.90');
+  assert.equal(config.src, base + 'app/exams/saek-videos.js');
+  assert.equal(elements.at(-1).src, base + 'app/exams/saek-course-series.js?v=27.1.624');
 });
 
 test('an entry outside the page origin cannot configure the asset loaders', () => {
@@ -73,4 +73,22 @@ test('the built-in version matches version.json', () => {
   const site = existsSync(new URL('../../version.json', import.meta.url)) ? new URL('../../version.json', import.meta.url) : new URL('./version.json', import.meta.url);
   const { version } = JSON.parse(readFileSync(site, 'utf8'));
   assert.equal(script.match(/const CURRENT='([^']+)'/)[1], version, 'Update CURRENT in app/ui/updates.js together with version.json');
+});
+
+test('direct and auto-loaded SAEK media use the offline versions', () => {
+  const base = 'https://example.test/ekab-spoudi/';
+  const {elements,handlers} = loadAssets(base+'saek-course-10.html',base+'updates.js');
+  handlers.get('DOMContentLoaded').at(-1)();
+  elements.find(e => e.dataset.saekSeriesAuto === 'config').onload();
+  const sw = readFileSync(new URL('../../workers/offline/service-worker.js',import.meta.url),'utf8');
+  const media = elements.filter(e=>e.dataset.saekSeriesAuto).map(e=>(e.src||e.href).slice(base.length));
+  assert.equal(media.length,3);
+  for(const path of media) assert.ok(sw.includes('"./'+path+'"'),path);
+  for(let n=1;n<=20;n++){
+    const page = 'saek-course-'+String(n).padStart(2,'0')+'.html';
+    const html = readFileSync(new URL('../../pages/source/saek/'+page,import.meta.url),'utf8');
+    const direct = html.includes('app/exams/saek-course-series.js');
+    if(direct) for(const path of media) assert.ok(html.includes('"'+path+'"'),page+' '+path);
+    else assert.match(html,/src="updates\.js\?v=[^"]+"/);
+  }
 });

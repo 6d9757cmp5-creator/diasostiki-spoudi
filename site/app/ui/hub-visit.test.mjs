@@ -38,3 +38,10 @@ test('search stays in this tab, separated across visits, and is cleared by accou
  assert.equal(hubVisit(kinds).saved,null);
  assert.ok(!JSON.stringify(sessionStorage).includes(row.query));
 });
+
+test('gallery restores only whole batches without changing the library page size',()=>{
+  assert.equal(validView({...row,limit:48},kinds,100,24),true);
+  assert.equal(validView({...row,limit:48},kinds,100),false);
+  assert.equal(validView(row,kinds,100,24),false);
+  assert.equal(validView({...row,limit:0},kinds,100,24),false);
+});

@@ -25,14 +25,14 @@ function recommendedLayout(lesson){
 }
 
 function sections(body){
- const nodes=body.querySelectorAll('.reader-paragraph,.ls-concept,.ls-acs-case,.lesson-more h3,.knowledge-check>summary,.atlas-chapter-practice>summary,.atlas-chapter-practice h3');
+ const nodes=body.querySelectorAll('.ls-focus,.reader-paragraph,.ls-concept,.ls-acs-case,.study-dialogue,.lesson-more h3,.knowledge-check>summary,.atlas-chapter-practice>summary,.atlas-chapter-practice h3');
  const seen=new Set();
  const sections=[];
  for(const node of nodes){
   let label=node.textContent.replace(/\s+/g,' ').trim();
-  if(node.matches('.reader-paragraph'))label='Θεωρία';
+  if(node.matches('.ls-focus,.reader-paragraph'))label='Θεωρία';
   if(node.matches('.ls-concept'))label='Σχήμα';
-  if(node.matches('.ls-acs-case'))label='Παράδειγμα';
+  if(node.matches('.ls-acs-case,.study-dialogue'))label='Παράδειγμα';
   if(!label||seen.has(label))continue;
   seen.add(label);
   sections.push({id:'s'+sections.length,label,node});
@@ -466,7 +466,7 @@ function installDiagramZoom(){
  }
 }
 if(isCourse){
- const css=el('link');css.rel='stylesheet';css.href=new URL('../../styles/lesson-sync.css?v=31',import.meta.url).href;document.head.append(css);
+ const css=el('link');css.rel='stylesheet';css.href=new URL('../../styles/lesson-sync.css?v=32',import.meta.url).href;document.head.append(css);
  const run=()=>{spaceLessonText();sync();const reopen=installMobileExercise();installDiagramZoom();watchReadingLine();
   void import('./classroom.mjs?v=1').then(m=>m.mountClassroom()).catch(()=>{});
   watchQuiz(file,(lesson,saved)=>resumeChecks(lesson,saved,reopen));

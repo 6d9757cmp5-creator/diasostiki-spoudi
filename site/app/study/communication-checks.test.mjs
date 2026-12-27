@@ -9,6 +9,7 @@ for (const [course, count] of [['01', 14], ['02', 13], ['03', 10], ['04', 10], [
   const chapters = source.split(/id="lesson-\d+"/).slice(1);
   test('SAEK ' + course + ' has three exercise levels per chapter', () => {
     assert.equal(chapters.length, count);
+    assert.match(source, /href="styles\/saek-reader\.css(?:\?[^"]*)?"/);
     const names = new Set();
     const figureIds = new Set();
     const englishCourse = ['06', '11'].includes(course);
@@ -28,6 +29,13 @@ for (const [course, count] of [['01', 14], ['02', 13], ['03', 10], ['04', 10], [
         assert.ok(!figureIds.has(id), id);
         figureIds.add(id);
         assert.ok(label.trim());
+      }
+      assert.match(chapter, /class="reader-paragraph\b/);
+      assert.match(chapter, /<details class="lesson-more"(?: id="deep-\d+")?>/);
+      assert.equal(chapter.match(/class="(?:ls-acs-case|study-dialogue)"/g)?.length, 1);
+      if (course === '07') {
+        assert.match(chapter, /<h3 class="ls-focus">[^<]+;<\/h3><p class="reader-paragraph">/);
+        assert.match(chapter, /<\/figure><div class="ls-acs-case"><p>[^<]+<\/p><details><summary>Δες το σκεπτικό<\/summary><p>[^<]+<\/p>/);
       }
       if (englishCourse) {
         assert.match(figure, /<text lang="en"/);

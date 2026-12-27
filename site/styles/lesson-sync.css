@@ -255,7 +255,7 @@ html body .ls-diagram-controls button:last-child{margin-inline-start:auto;paddin
 @media print{html body main figure.ls-concept button.ls-zoom{display:none!important}}
 
 @media(min-width:1200px){
- .ls-grid :is(.reader-paragraph,.ls-concept,.ls-acs-case,.lesson-more h3,.ls-exercise-trigger,.atlas-chapter-practice>summary,.atlas-chapter-practice h3){scroll-margin-top:96px}
+ .ls-grid :is(.ls-focus,.reader-paragraph,.ls-concept,.ls-acs-case,.study-dialogue,.lesson-more h3,.ls-exercise-trigger,.atlas-chapter-practice>summary,.atlas-chapter-practice h3){scroll-margin-top:96px}
  .ls-grid>.ls-outline button{overflow-wrap:anywhere}
 }
 
@@ -269,3 +269,17 @@ html[data-page-family] main.reader-main .course-sources .ls-review{padding-botto
 html[data-page-family] main.reader-main .course-sources .ls-review :is(h3,p,li){color:var(--ink);font-size:.875rem;line-height:1.55}
 html[data-page-family] main.reader-main .course-sources .ls-review a{display:inline-block;max-width:100%;padding-block:11px;min-height:44px;box-sizing:border-box;vertical-align:middle}
 html[data-page-family] main.reader-main .ls-change:not([hidden]){grid-column:2;padding:8px 12px;border-inline-start:3px solid var(--accent);line-height:1.5}
+
+/* The study wrappers use display:contents. Keep each action row with its paragraph
+   even when the chapter switches between flex and a three-column grid. */
+html[data-page-family] body main.reader-main .reader-fold[open] .body :is(
+ .ls-focus,.reader-paragraph,.reader-paragraph+.ls-tools,.expanded-theory-2026,
+ .ls-acs-core,.ls-concept,.ls-acs-case,.study-dialogue,.lesson-sos,.lesson-sos+.ls-tools
+){order:1;grid-column:2;min-width:0}
+html[data-page-family] body main.reader-main .reader-fold[open] .body:is(.ls-text-only,.ls-collapsed) :is(
+ .ls-focus,.reader-paragraph+.ls-tools,.expanded-theory-2026,.lesson-sos+.ls-tools
+){grid-column:1!important}
+.reader-fold .ls-focus{font-size:1.12em;line-height:1.4;margin:0 0 .45em}
+html[data-page-family] body main.reader-main .reader-fold :is(.reader-paragraph,.lesson-sos)+.ls-tools{
+ max-inline-size:68ch;font-size:var(--lesson-text);margin-block-start:0
+}

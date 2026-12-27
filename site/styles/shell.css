@@ -1566,3 +1566,9 @@ html body button.b-skip-content:not(:focus){clip-path:inset(50%);pointer-events:
 @media (forced-colors:active){
  html body :focus-visible{outline:2px solid Highlight!important;outline-offset:2px}
 }
+
+/* Start with a still page until applyLite reads the device and the saved preference.
+   Cover the first paint, before the dynamically loaded lightweight styles arrive. */
+html[data-lite] *,html[data-lite] *::before,html[data-lite] *::after{
+  animation:none!important;transition:none!important;scroll-behavior:auto!important
+}

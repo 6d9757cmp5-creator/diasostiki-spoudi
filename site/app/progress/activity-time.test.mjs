@@ -373,3 +373,44 @@ test('a device reset discards the old batch and cannot recreate deleted counters
  assert.equal(c.value('saek.exam'),0);
  assert.equal(c.storage.get('ekab.activity.v1.'+'b'.repeat(32)+'.saek.exam'),'5');
 });
+
+test('seminar feedback and read-only answers do not prolong an attempt',()=>{
+ const c=clock('seminar-prep.html',{hash:'#pbls'});
+ c.elements.seminarCourse={hidden:false};
+ const topic=c.elements.seminarTopicReview={hidden:false};
+ const tab={dataset:{seminarTab:'quiz'}};
+ let editing=true;
+ const field=()=>editing?{}:null;
+ c.document.querySelector=s=>{
+  if(s.startsWith('[data-seminar'))return tab;
+  if(s.startsWith('#seminarQuiz'))return {querySelector:field};
+  return field();
+ };
+ for(const stage of ['review','quiz','oral']){
+  topic.hidden=stage!=='review';
+  tab.dataset.seminarTab=stage==='oral'?'oral':'quiz';
+  editing=true;c.advance(5000);
+  editing=false;c.advance(5000);
+ }
+ assert.equal(c.value('pbls.review'),5);
+ assert.equal(c.value('pbls.study'),5);
+ assert.equal(c.value('pbls.exam'),10);
+ assert.equal(c.value('pbls.case'),5);
+});
+
+test('the text action menu and note controls never count as answering a question',()=>{
+ const c=clock('global-standard.html');
+ c.document.querySelector=s=>s.startsWith('#exam')?{parentElement:{querySelector:()=>null}}:null;
+ c.advance(5000);
+ c.document.documentElement={classList:{contains:()=>false},querySelector:s=>s==='.ls-touch-actions'?{}:null};
+ c.advance(5000);
+ c.document.documentElement.querySelector=()=>null;
+ c.document.activeElement={closest:s=>s==='.gs-actions'?{}:null};
+ c.advance(5000);
+ c.document.activeElement=null;
+ c.elements.lsNoteSheet={open:true};
+ c.advance(5000);
+ c.elements.lsNoteSheet.open=false;
+ c.advance(5000);
+ assert.equal(c.value('gs.exam'),10);
+});

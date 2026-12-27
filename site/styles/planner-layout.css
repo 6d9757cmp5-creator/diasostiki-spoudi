@@ -16,3 +16,59 @@
 
 html body main #plan-list .muted,html body main #globalSearchResultsPage .saek-result-preview{color:var(--ink)!important;opacity:1}
 html body main #plan-list .plan-items a[href]{color:var(--ink)!important;text-decoration:underline;text-underline-offset:3px}
+
+/* The exam itself sets the breakpoint. The side navigation and text size
+   can leave different amounts of room at the same viewport width. */
+.study-plan-main:has(.plan-exam) .planner-workspace{grid-template-columns:minmax(0,1fr)}
+.study-plan-main:has(.plan-exam) .planner-jump{display:inline-flex;align-items:center;min-height:44px}
+#plan-list .plan-exam{container-type:inline-size}
+#plan-list .plan-calendar{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:18px;margin-top:12px}
+#plan-list .plan-calendar>*{min-width:0;margin:0}
+#plan-list .plan-month{display:none}
+#plan-list .plan-week{display:block}
+#plan-list .plan-turn{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;margin-bottom:6px}
+#plan-list .plan-turn strong{font-size:1rem}
+#plan-list .plan-turn strong::first-letter{text-transform:uppercase}
+#plan-list .plan-picker button,#plan-list .plan-items button:not(.btn),#plan-list .plan-today>button{
+ appearance:none;box-sizing:border-box;cursor:pointer;min-height:44px;min-width:44px;
+ font:inherit;font-weight:550;line-height:1.35;color:var(--ink);background:transparent;
+ border:0;border-radius:10px;padding:6px;box-shadow:none
+}
+#plan-list .plan-turn button{font-size:1.5rem;line-height:1}
+#plan-list .plan-turn button:disabled{opacity:.35;cursor:default}
+#plan-list .plan-days button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;text-align:left;padding-inline:12px}
+#plan-list .plan-days button span{font-size:.875rem;text-align:right;font-weight:450}
+#plan-list .plan-picker button:hover:enabled{background-color:var(--lg-btn)}
+#plan-list .plan-picker button[aria-pressed=true]{color:var(--ink)!important;background:var(--accent-soft)!important;box-shadow:inset 0 0 0 2px var(--link)!important;font-weight:700}
+#plan-list .plan-picker{scroll-margin-block-start:78px}
+#plan-list .plan-today{grid-row:1}
+#plan-list .plan-info>summary{cursor:pointer;min-height:44px;padding-block:12px}
+#plan-list .plan-info{border-top:1px solid var(--line);margin-top:14px}
+#plan-list .plan-exam-head .plan-date{color:var(--ink)!important}
+#plan-list .plan-picker button.plan-exam-day{border:1px solid currentColor!important}
+#plan-list .plan-grid .plan-outside{display:grid;min-height:44px;align-items:center}
+#plan-list .plan-items li a{scroll-margin-block:86px}
+#plan-list .plan-grid{display:grid;grid-template-columns:repeat(7,minmax(44px,1fr));row-gap:2px;text-align:center;align-items:center}
+#plan-list .plan-grid .plan-weekday{font-size:.875rem;padding:5px 0}
+#plan-list .plan-grid .plan-outside{opacity:.5}
+#plan-list .plan-grid button{position:relative;font-variant-numeric:tabular-nums}
+#plan-list .plan-has-tasks::after{content:"";position:absolute;bottom:4px;left:calc(50% - 2px);width:4px;height:4px;border-radius:50%;background:currentColor}
+#plan-list .plan-key{text-align:center;font-size:.9rem;margin:10px 0}
+#plan-list .plan-today h3{scroll-margin-block-start:86px}
+#plan-list .plan-items{list-style:none;padding:0;gap:0}
+#plan-list .plan-items li{border-bottom:1px solid var(--line);padding-block:3px}
+#plan-list .plan-items li:last-child{border:0}
+#plan-list .plan-items li a,#plan-list .plan-items label{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box}
+#plan-list .plan-items li a[aria-label]{min-width:44px;justify-content:center;font-size:1.5rem}
+#plan-list .plan-items label{flex:1 1 60%;min-width:0}
+#plan-list .plan-items button:not(.btn),#plan-list .plan-today>button{text-decoration:underline;text-underline-offset:3px}
+#plan-list .plan-calendar button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@container (min-width:680px){
+ #plan-list .plan-calendar{grid-template-columns:minmax(312px,38%) minmax(0,1fr);gap:clamp(20px,3cqw,42px)}
+ #plan-list .plan-month{display:block}
+ #plan-list .plan-week,#plan-list .plan-show-week{display:none}
+ #plan-list .plan-today{grid-column:2}
+}
+@media (forced-colors:active){
+ #plan-list .plan-picker button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-3px}
+}

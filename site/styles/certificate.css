@@ -59,3 +59,15 @@
  .ct-cert .ct-brand,.ct-cert .ct-cert-sub,.ct-cert .ct-date{font-size:14pt}
  .ct-cert{width:297mm;height:210mm;padding:14mm;gap:3mm;box-sizing:border-box;max-width:none;outline-color:#b08d3c;-webkit-print-color-adjust:exact;print-color-adjust:exact;break-inside:avoid}
 }
+
+/* Keep the longer heading together and leave room for a two-line name. */
+.ct-cert .ct-head{line-height:1.15;text-wrap:balance}
+.ct-cert :is(.ct-head,.ct-line,.ct-date){overflow-wrap:anywhere}
+@media screen and (min-width:761px){
+ .ct-cert{height:auto;min-height:fit-content}
+ .ct-cert .ct-head{font-size:4.25cqw}
+}
+@media print{
+ body[data-printing] .ct-cert .ct-head{font-size:22pt;max-width:215mm}
+ body[data-printing] .ct-cert .ct-who{font-size:25pt}
+}

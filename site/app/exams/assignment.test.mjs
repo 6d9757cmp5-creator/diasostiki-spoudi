@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { topicChoices, selectTopic, suggest, makeCode, subject, mailtoLink, TO, readDraft, readPositions, readyForEmail, printSections } from './assignment.mjs';
+import { addSource, searchSources, topicChoices, selectTopic, suggest, makeCode, subject, mailtoLink, TO, readDraft, readPositions, readyForEmail, printSections } from './assignment.mjs';
 
 const data = JSON.parse(fs.readFileSync(new URL('../../content/assignments/topics.json', import.meta.url), 'utf8'));
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -99,4 +99,40 @@ test('restore only valid positions matching the same draft revision and field le
 test('reject damaged text instead of silently overwriting it on the next save', () => {
   assert.throws(() => readDraft('{"text":["x"]}'), /Invalid draft/);
   assert.equal(readDraft('{"text":"x"}').text, 'x');
+});
+
+test('each proposal includes the patient group in the editable question without rewriting an existing choice', () => {
+  for (const task of data.tasks) {
+    const draft = readDraft(null);
+    assert.ok(task.group.trim() && task.brief.endsWith(';'));
+    assert.ok(selectTopic(draft, task));
+    assert.equal(draft.question, task.group + ' · ' + task.brief);
+    draft.question = 'Άλλο ερώτημα';
+    assert.equal(selectTopic(draft, task), false);
+    assert.equal(draft.question, 'Άλλο ερώτημα');
+  }
+});
+
+const catalog = JSON.parse(fs.readFileSync(new URL('../../mentor/library/source-index.json', import.meta.url), 'utf8')).sources;
+test('library search combines Greek aliases, publisher and title and ignores accents and final sigma', () => {
+  const find = q => searchSources(catalog, q).map(row => row.id);
+  assert.deepEqual(find('  '), []);
+  assert.deepEqual(find('ΑΝΑΤΟΜΙΑ openstax'), ['openstax-anatomy-physiology-2e']);
+  assert.deepEqual(find('οδηγοσ ΕΚΑΒ'), ['ekab-saek']);
+  assert.deepEqual(find('ΚΑΡΠΑ 2025'), ['erc-2025']);
+  assert.deepEqual(find('ΗΚΓ physionet'), ['physionet-ptb-xl-103']);
+  assert.deepEqual(find('ΕΚΑΒ openstax'), []);
+});
+
+test('appending a reference preserves manual notes and refuses duplicates and invalid URLs', () => {
+  const notes = 'Πηγή Α\n';
+  for (const row of catalog) {
+    const result = addSource(notes, row);
+    assert.equal(result, notes + [row.publisher, row.title, row.source_url].join(' — '));
+    assert.equal(addSource(result + ' — έτος', row), result + ' — έτος');
+    assert.equal(addSource(notes.trim(), row), result);
+  }
+  for (const source_url of ['bad', 'javascript:void(0)', 'http://example.org/', 'https://u@example.org/']) {
+    assert.equal(addSource(notes, { ...catalog[0], source_url }), notes);
+  }
 });

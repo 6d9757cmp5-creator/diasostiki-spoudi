@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {buildAgenda,reviewGap,buildPlan,examItems,daysUntil,parseExams,nextExam,SAEK_COURSES,PRACTICAL_ITEMS} from './plan.mjs';
+import {calendarDate,buildAgenda,reviewGap,buildPlan,examItems,daysUntil,parseExams,nextExam,SAEK_COURSES,PRACTICAL_ITEMS} from './plan.mjs';
 const bank=JSON.parse(readFileSync(new URL('../../official_questions.json',import.meta.url),'utf8'));
 
 test('review gap follows Cepeda et al. 2008: about 10–20% of the time left',()=>{
@@ -77,4 +77,16 @@ test('saved exams keep their baseline and postponements',()=>{
  const [e]=parseExams(JSON.stringify([{id:'1',type:'saek',date:'2026-12-20',courses:['01'],done0:['01:1'],postponed:{'01:2':'2026-12-09','x':'bad'}}]));
  assert.deepEqual(e.done0,['01:1']);
  assert.deepEqual(e.postponed,{'01:2':'2026-12-09'});
+});
+
+test('calendar dates roll over at local midnight and include leap days',()=>{
+ for(const [date,expected] of [
+  ['2027-12-31','2028-01-01'],['2028-02-28','2028-02-29'],
+  ['2027-03-28','2027-03-29'],['2027-10-31','2027-11-01']
+ ]){
+  const before=new Date(date+'T23:59:59');
+  assert.equal(calendarDate(1,before),expected);
+  assert.equal(calendarDate(0,before),date);
+  assert.equal(daysUntil(expected,before),1);
+ }
 });

@@ -33,6 +33,7 @@ const fetchJson=async (path,valid=()=>true)=>{
   throw error;
  }finally{clearTimeout(timeout)}
 };
+const loadNewsDisplay=()=>import(new URL('app/home/enimerosi-display.mjs?v=1',ekabToolRoot).href);
 let searchCache=null,glossaryCache=null;
 const FILES=['saek-search-A.json','saek-search-B.json','saek-search-C.json','saek-search-D.json','official_questions.json','app-pages-search-1.json','app-pages-search-2.json','app-pages-search-3.json','extra-exercises-search.json','farmaka-search.json'];
 const LEXICON_CATEGORY='Υγιεινή και επιδημιολογία';
@@ -51,7 +52,16 @@ async function loadGlossary(){
 }
 function entries(parts){
  const results=[];
- results.push({kind:'seminar',title:'PHTLS · Προετοιμασία τραύματος',subtitle:'Σεμινάρια · Προετοιμασία PHTLS',preview:'Εκπαιδευτικό πρόγραμμα μελέτης προνοσοκομειακής αντιμετώπισης τραύματος.',href:'seminar-prep.html',searchText:'PHTLS trauma trauma-preparation τραύμα προνοσοκομειακή αντιμετώπιση τραυματία σεμινάριο',keywords:'PHTLS σεμινάριο τραύμα trauma'});
+ for(const [id,title,keywords] of [
+  ['bls','Βασική υποστήριξη ζωής','AED απινιδωτής'],
+  ['pbls','Παιδιατρική βασική υποστήριξη ζωής','βρέφη παιδιά'],
+  ['ils','Άμεση υποστήριξη ζωής','ενδιάμεση'],
+  ['phtls','Προετοιμασία τραύματος','trauma προνοσοκομειακή αντιμετώπιση τραυματία'],
+  ['als','Προχωρημένη υποστήριξη ζωής','εξειδικευμένη υποστήριξη']
+ ]){
+  results.push({kind:'seminar',title:id.toUpperCase()+' · '+title,subtitle:'Σεμινάρια · Μελέτη',
+   href:'seminar-prep.html?section=study#'+id,keywords:id+' σεμινάριο '+keywords});
+ }
  for(let i=0;i<4;i++){
   for(const ch of parts[i]?.items||[]){
    results.push({kind:'saek',title:ch.chapterTitle,subtitle:'ΣΑΕΚ · '+ch.semester+'΄ εξάμηνο · '+ch.course,preview:ch.preview||'',href:ch.href,searchText:ch.searchText||'',keywords:ch.course+' '+ch.chapter+' '+ch.semester});
@@ -75,13 +85,26 @@ function entries(parts){
  }
  // 9: pharmacology cards (built from the drug catalog by tools/pharmacology/build-search.mjs).
  for(let i=5;i<=9;i++)for(const p of parts[i]?.items||[]){
-  if(!/^(?:[a-z0-9][a-z0-9_-]*\.html)(?:[?#][\w%=&#.-]+)?$/i.test(p.href))continue;
+  if(p.href!=='ui-tools/anatomy-3d/index.html'&&!/^(?:[a-z0-9][a-z0-9_-]*\.html)(?:[?#][\w%=&#.-]+)?$/i.test(p.href))continue;
+  const exercise=p.kind==='practice'&&/^supplementary_practice[.]html[?]exercise=([a-z0-9-]+)$/.exec(p.href);
+  if(exercise){
+   results.push({kind:'practice',title:p.title,subtitle:p.subtitle,
+    href:'theory.html?mode=exam&section=practice&type=mcq&exercise='+exercise[1],
+    searchText:p.searchText,keywords:exercise[1]});
+   continue;
+  }
   results.push({kind:p.kind==='practice'?'practice':p.kind==='practical'?'practical':'page',title:p.title,subtitle:p.subtitle||'Ενότητα εφαρμογής',preview:p.preview||'',href:p.href,searchText:p.searchText||'',keywords:p.kind||''});
  }
  return results;
 }
 function newsEntries(news){
- return (Array.isArray(news)?news:news?.posts||[]).filter(p=>p&&p.title&&p.text).map(p=>({kind:'news',title:p.title,subtitle:'Ενημέρωση · '+(p.topic||''),preview:String(p.text).split('{source}').join(p.source?.name||'').slice(0,160),href:'index.html#enimerosi',searchText:String(p.text).split('{source}').join(p.source?.name||'')+' '+(p.detail?.value||'')+' '+(p.detail?.label||''),keywords:(p.topic||'')+' ενημερωση νεα'}));
+ const posts=Array.isArray(news)?news:news?.posts||[];
+ return posts.filter(p=>p?.title&&typeof p.text==='string'&&p.text&&/^[a-z0-9][a-z0-9-]{2,79}$/.test(p.id||'')).map(p=>{
+  const text=p.text.split('{source}').join(p.source?.name||'');
+  return {kind:'news',title:p.title,subtitle:'Ενημέρωση · '+(p.topic||''),preview:text.slice(0,160),
+   href:'index.html?post='+encodeURIComponent(p.id)+'#enimerosi',
+   searchText:[text,p.detail?.value,p.detail?.label].join(' '),keywords:(p.topic||'')+' ενημερωση νεα'};
+ });
 }
 const sources=[...FILES,'content/enimerosi/posts.json'];
 const sections=['ΣΑΕΚ Α΄','ΣΑΕΚ Β΄','ΣΑΕΚ Γ΄','ΣΑΕΚ Δ΄','ΕΟΠΠΕΠ','Ενότητες','Ενότητες','Ενότητες','Ασκήσεις','Φάρμακα','Ενημέρωση'];
@@ -95,7 +118,12 @@ function validSource(data,index){
   rows.every(row=>typeof row?.href==='string'&&typeof (index<4?row.chapterTitle:row.title)==='string');
 }
 async function readSource(path,index){
- if(!loaded.has(path))loaded.set(path,await fetchJson(path,data=>validSource(data,index)));
+ if(loaded.has(path))return;
+ const data=await fetchJson(path,row=>validSource(row,index));
+ if(index===FILES.length){
+  const {reviewedSummary}=await loadNewsDisplay();
+  loaded.set(path,(data.posts??data).map(reviewedSummary));
+ }else loaded.set(path,data);
 }
 function collect(){
  const missing=sources.flatMap((path,i)=>loaded.has(path)?[]:[sections[i]]);
@@ -595,7 +623,7 @@ function showSearchPage(){
  let captured=false;
  function remember(link){
   const section=link?.closest('.global-search-category');
-  const hit=section?{group:section.dataset.group,index:Array.from(section.querySelectorAll('a')).indexOf(link),href:link.getAttribute('href')}:null;
+  const hit=section?{group:section.dataset.group,index:Array.from(section.querySelectorAll('a')).indexOf(link),href:link.getAttribute('href'),top:link.getBoundingClientRect().top}:null;
   try{history.replaceState({...history.state,searchReturn:{groups:[...expanded],hit}},'')}catch{/* History may be unavailable. */}
  }
  function reveal(link){
@@ -604,6 +632,11 @@ function showSearchPage(){
  }
  function capturePlace(){
   if(captured||!results.querySelector('.global-search-category'))return;
+  const active=document.activeElement;
+  if(active?.matches('a.saek-result-item')&&results.contains(active)){
+   const rect=active.getBoundingClientRect();
+   if(rect.bottom>60&&rect.top<innerHeight-65){remember(active);captured=true;return}
+  }
   const box=results.getBoundingClientRect();
   const x=Math.max(0,Math.min(innerWidth-1,box.left+box.width/2));
   for(const fraction of [.5,.4,.6,.3,.7]){
@@ -658,9 +691,15 @@ function showSearchPage(){
   const target=links[returning.index];
   const hit=target?.getAttribute('href')===returning.href?target:links.find(link=>link.getAttribute('href')===returning.href);
   if(!hit)return;
-  returning=null;
+  const top=returning.top;
   const restore=()=>requestAnimationFrame(()=>{
-   if(hit.isConnected&&document.activeElement===document.body)reveal(hit);
+   returning=null;
+   if(!hit.isConnected||![document.body,hit].includes(document.activeElement))return;
+   if(Number.isFinite(top)&&top>=65&&top+hit.offsetHeight<=innerHeight-65){
+    hit.focus({preventScroll:true});
+    scrollBy({top:hit.getBoundingClientRect().top-top,behavior:'instant'});
+   }else reveal(hit);
+   remember(hit);
   });
   if(document.readyState==='complete')restore();
   else window.addEventListener('pageshow',restore,{once:true});

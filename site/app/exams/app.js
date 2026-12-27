@@ -553,6 +553,32 @@ $('#selfCorrect').onclick=()=>{};$('#selfAssisted').onclick=()=>{};$('#selfIncor
 $('#next').onclick=()=>advance(1);$('#prev').onclick=()=>advance(-1);
 // Older pages may still have the legacy single-section export button.
 if ($('#export')) $('#export').onclick=()=>{let blob=new Blob([JSON.stringify({schema:'ekab-official-progress-v19',date:new Date().toISOString(),progress:state},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ekab-eoppep-progress-v19.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+// A search result is a standalone visit. Do not overwrite an unfinished exam.
+function openPracticeResult(id){
+ const questions=bank.filter(item=>item.supplementary);
+ const start=questions.findIndex(item=>item.id===id);
+ if(start<0)return false;
+ showExam();
+ $('#setup').classList.add('hidden');
+ $('#study').classList.remove('hidden');
+ function render(position){
+  const item=questions[position];
+  resetQuestionSources();
+  window.EkabAdditionalQuestion(item,position+1,questions.length,()=>{
+   const next=(position+1)%questions.length;
+   const url=new URL(location.href);
+   url.searchParams.set('exercise',questions[next].id);
+   history.replaceState(history.state,'',url);
+   render(next);
+  });
+  const title=$('#supplementaryPanel h2');
+  title.tabIndex=-1;
+  title.focus({preventScroll:true});
+  $('#study').scrollIntoView({block:'start'});
+ }
+ render(start);
+ return true;
+}
 async function init(){state=saved();try{const response=await fetch(BANK_URL);if(!response.ok)throw Error('HTTP '+response.status);bank=await response.json();if(bank.length!==314||bank.filter(q=>q.group==='A').length!==105||bank.filter(q=>q.group==='B').length!==209)throw Error('Ασυμφωνία πλήθους επίσημων θεμάτων.')}catch(err){console.error(err);$('.intro-note').textContent='Δεν φορτώθηκε η επίσημη τράπεζα ερωτήσεων. Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.';return}const routeMode=new URLSearchParams(location.search);
  if(routeMode.get('section')==='practice'&&routeMode.get('mode')==='exam'&&!routeMode.has('question')){
   try{
@@ -573,6 +599,10 @@ async function init(){state=saved();try{const response=await fetch(BANK_URL);if(
  // Shortcuts from the new EOPPEP hub: select reading or active recall.
  if(!requested){
   const route=new URLSearchParams(location.search);
+  if(route.has('exercise')&&route.get('type')==='mcq'){
+   if(openPracticeResult(route.get('exercise')))return;
+   if(route.get('mode')==='exam'){showExam();return}
+  }
   if(route.get('mode')==='exam'&&route.get('resume')==='1'){
    const active=savedSession();
    if(active&&(!route.has('group')||route.get('group')===active.group)&&resumeSession(active))return;

@@ -55,6 +55,17 @@ function audit([scheme, phone]) {
   }
   // G1 tab bar (phone)
   if (phone) { const t = document.querySelector('.b-tabbar'); if (t && vis(t)) { const s = getComputedStyle(t); if (!/blur/.test(s.backdropFilter || '')) bad('G1', 'χωρίς θόλωμα'); if (t.querySelectorAll('a').length !== 5 || s.gridTemplateColumns.split(' ').filter(Boolean).length !== 5) bad('G2', 'οι καρτέλες δεν γεμίζουν πέντε ίσες στήλες'); } }
+  if (side && phone) {
+    const named = (selector, label) => side.querySelector(selector)?.textContent.includes(label);
+    if (!named('.b-side-theme', 'Θέμα') || !named('.b-side-tg', 'Telegram')) bad('G2', 'λείπει το θέμα ή το Telegram από το μενού');
+  }
+  if (side) {
+    const file = location.pathname.split('/').pop();
+    const expected = /^saek-course-\d{2}\.html$/.test(file) ? 'Μελέτη'
+      : {'algorithms.html':'Μελέτη','case-roleplay.html':'Εργαλεία','pentalepto.html':'Εξάσκηση'}[file];
+    const current = document.querySelector((phone ? '.b-tabbar' : '.b-side') + ' > a[aria-current="page"]');
+    if (expected && current?.textContent.trim() !== expected) bad('B3', 'αναμένεται η ενότητα ' + expected);
+  }
   // D1 page background
   { const b = rgb(getComputedStyle(document.body).backgroundColor), h = rgb(getComputedStyle(document.documentElement).backgroundColor); const bg = alpha(getComputedStyle(document.body).backgroundColor) > 0.5 ? b : h; if (!near(bg, pageBg, 4)) bad('D1', 'φόντο ' + bg.slice(0, 3).join(',')); }
   // D2/D3 title

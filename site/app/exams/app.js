@@ -28,9 +28,11 @@ function setReportQuestion(heading,q){
    const question=heading.dataset.reportQuestion;
    try{
     const {openReport}=await import('../../services/report/report.mjs?v=3');
+    if (heading.dataset.reportQuestion !== question || !heading.getClientRects().length) return;
     button.textContent='Λάθος εδώ;';
+    delete button.dataset.reportRetry;
     openReport('',{question});
-   }catch{button.textContent='Δοκίμασε ξανά'}
+   }catch{button.dataset.reportRetry='1';button.textContent='Δοκίμασε ξανά'}
   });
   const meta=heading.id==='qtitle'?$('#qcount'):$('#catalogReaderTopic');
   if(heading.id==='catalogReaderQuestion')meta.parentElement.style.alignItems='center';
@@ -400,7 +402,7 @@ function renderCatalogReader(q){
  setReportQuestion($('#catalogReaderQuestion'),q);
  $('#catalogReaderTopic').textContent=q.studyTopic||'ΕΟΠΠΕΠ · Θεωρία';
  $('#catalogReaderAnswer').textContent=q.answer||'Δεν υπάρχει καταχωρισμένη απάντηση.';
- void import('../study/lesson-report.js?v=9').then(m=>m.examHighlights(q.id)).catch(()=>{});
+ void import('../study/lesson-report.js?v=10').then(m=>m.examHighlights(q.id)).catch(()=>{});
  loadReadySos(q.id);
  const caution=$('#catalogReaderCaution');
  caution.textContent=q.answerStatus==='reviewed_educational'?'Ενδεικτική εκπαιδευτική απάντηση, όχι επίσημη λύση ΕΟΠΠΕΠ.':'ΠΡΟΣΟΧΗ: Η ενδεικτική απάντηση παραμένει σε εκπαιδευτικό/επιστημονικό έλεγχο.';

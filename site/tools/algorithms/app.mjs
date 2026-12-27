@@ -17,9 +17,22 @@ function flow(t){
  </li>`).join('')}</ol>
  <div class="alg-actions"><a class="sim-link" href="seminar-prep.html?section=study#${esc(t.id)}">Μελέτη ${esc(t.name)}</a><a class="sim-link" href="seminar-prep.html?section=practice#${esc(t.id)}">Ερωτήσεις ${esc(t.name)}</a></div>`;
 }
+function showSources(track){
+ const group='Πηγές αλγορίθμου';
+ const list=$('.compact-sources-body [data-fold="'+group+'"]');
+ if(list){
+  list.closest('details').open=false;
+  list.replaceChildren();
+ }
+ const items=(track.sources||[]).map(source=>source.startsWith('https://')
+  ?{href:source,label:track.name+' · '+new URL(source).hostname}
+  :{label:source});
+ window.EkabSourcesFold?.(items,group);
+}
 function show(id,focus,step=0){
  const t=tracks.find(x=>x.id===id)||tracks[0];if(!t)return;
  for(const b of seg.querySelectorAll('[role=tab]')){const on=b.dataset.id===t.id;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;if(on&&focus)b.focus()}
+ showSources(t);
  root.innerHTML=flow(t);root.setAttribute('aria-labelledby','alg-tab-'+t.id);
  try{localStorage.setItem(KEY,t.id)}catch{}
  const u=new URL(location.href);u.hash=t.id;
@@ -68,6 +81,4 @@ else{
   const item=show(id,false,Number(new URL(location.href).searchParams.get('step')));
   if(item)revealStep(item);
  });
- // Sources of every algorithm: only in the closing fold of the page.
- window.EkabSourcesFold?.(tracks.flatMap(t=>(t.sources||[]).map(s=>/^https:\/\//.test(s)?{href:s,label:t.name+' · '+new URL(s).hostname}:{label:s})),'Πηγές αλγορίθμων');
 }

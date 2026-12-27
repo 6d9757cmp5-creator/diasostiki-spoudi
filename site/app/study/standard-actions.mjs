@@ -1,5 +1,5 @@
-import { exerciseButton } from '../../services/report/lab-button.mjs?v=4';
-import { noteButton } from './lesson-report.js?v=11';
+import { exerciseButton } from '../../services/report/lab-button.mjs?v=5';
+import { noteButton } from './lesson-report.js?v=12';
 import { noteScope, revealNote, takeReturn } from './note-return.mjs?v=1';
 
 const groups = [
@@ -24,11 +24,11 @@ function unavailable(row) {
   row.append(message);
 }
 
-function snapshot() {
-  return import('./lesson-notes.mjs?v=7').then(mod => mod.readPointNotes('global')).catch(() => null);
+function snapshot(course = 'global') {
+  return import('./lesson-notes.mjs?v=8').then(mod => mod.readPointNotes(course)).catch(() => null);
 }
 
-export function studyPoint(row, point, label, returning, notes = snapshot()) {
+export function studyPoint(row, point, label, returning, notes = snapshot(), seminar) {
   const scope = noteScope();
   const wrapper = document.createElement(row.querySelector('div') ? 'div' : 'span');
   wrapper.className = 'gs-passage';
@@ -37,8 +37,8 @@ export function studyPoint(row, point, label, returning, notes = snapshot()) {
   const report = exerciseButton(wrapper, point, label);
   if (!report) return;
   row.dataset.studyPoint = point;
-  const chapter = 'Διεθνές πρότυπο · ' + point + ' · ' + label;
-  const info = {course:'global', lesson:point, para:1, chapter};
+  const chapter = (seminar ? 'Σεμινάριο' : 'Διεθνές πρότυπο') + ' · ' + point + ' · ' + label;
+  const info = {course:seminar ? 'seminar' : 'global', lesson:point, para:1, chapter, seminar};
   const {n, paint, menu} = noteButton(wrapper, info, () => unavailable(row), report);
   const buttons = document.createElement('span');
   buttons.className = 'gs-actions';
@@ -59,7 +59,7 @@ export function studyPoint(row, point, label, returning, notes = snapshot()) {
   notes.then(async read => {
     if (!read || scope !== noteScope()) return;
     const saved = await read(point, text);
-    if (!saved || !row.isConnected || scope !== noteScope() || wrapper.textContent !== text) return;
+    if (!saved || !wrapper.isConnected || scope !== noteScope() || wrapper.textContent !== text) return;
     paint(true, saved.marked, saved.phrase);
     if (returning && returning === saved.returnId) revealNote(wrapper);
   }).catch(() => {}); // The report remains usable when notes are unavailable.
@@ -75,4 +75,18 @@ export function studyPassages(article, lesson) {
       studyPoint(row, 'G-' + lesson + '-' + group + (i + 1), where, returning, notes);
     });
   }
+}
+
+export function seminarPassages(course, unit) {
+  const sections = [
+    ['Theory','Βασική γνώση'], ['Priority','Προτεραιότητα'],
+    ['Avoid','Προσοχή'], ['Case','Σενάριο']
+  ];
+  const notes = snapshot('seminar');
+  const returning = takeReturn('seminar-prep.html?section=study&unit=' + (unit + 1) + '#' + course);
+  sections.forEach(([name, label], index) => {
+    const row = document.getElementById('seminarUnit' + name);
+    const point = 'S1-' + course + '-W' + String(unit * 4 + index + 1).padStart(2, '0');
+    studyPoint(row, point, 'Θεματική ' + (unit + 1) + ' · ' + label, returning, notes, course);
+  });
 }

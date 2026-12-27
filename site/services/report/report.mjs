@@ -89,7 +89,7 @@ export function openReport(where='',point={}){
  const id=point.question||questionInView();
  const q=isExercisePoint(id,exercisePage(location.pathname))||isSupplementary(id)||/^(?:eoppep-practical-[1-6]|EOP-[AB]-[0-9]{3}|saek-[0-9]{2}-[0-9]{1,3}|S1-(?:bls|pbls|ils|phtls|als)-[MWCP][0-9]{2})$/.test(id)?id:'';
  d.dataset.question=q;
- const passage=isGlobalPassage(q);
+ const passage=isGlobalPassage(q) || (point.passage === true && q.startsWith('S1-'));
  d.querySelector('#reportCategory').value=passage?'content':point.question&&q?'answer':'';
  d.dataset.where=where;
  d.dataset.lesson=point.lesson||location.hash.match(/^#lesson-(\d+)$/)?.[1]||'';

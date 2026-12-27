@@ -274,3 +274,16 @@ html[data-page-family="page-labs"] main #vs-quiz-panel #vs-choices button {
   white-space: normal !important;
   overflow-wrap: anywhere;
 }
+
+/* WebKit otherwise paints a long selected answer beyond its card. */
+html[data-page-family="page-labs"] main #sl-exercise select {
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  height: auto !important;
+  min-height: 52px !important;
+}
+@media (max-width: 480px) {
+  html[data-page-family="page-labs"] main #sl-exercise .sl-cards:has(select) {
+    grid-template-columns: minmax(0,1fr) !important;
+  }
+}

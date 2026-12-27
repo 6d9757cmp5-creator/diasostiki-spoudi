@@ -116,11 +116,14 @@ export async function mountCases(root, dataUrl) {
     if (state.slips) root.append(el('p', { className: 'cs-slips' }, `Διόρθωσες ${state.slips} ${state.slips === 1 ? 'επιλογή' : 'επιλογές'} στη διαδρομή.`));
     const deb = el('div', { className: 'cs-debrief' }, el('h3', {}, 'Απολογισμός: τα βήματα της οδηγίας'));
     deb.append(el('ul', {}, ...kase.debrief.map((t) => el('li', {}, t))));
-    deb.append(el('p', { className: 'cs-src' }, 'Πηγή: ', el('a', { href: kase.sourceUrl, target: '_blank', rel: 'noopener' }, kase.source)));
     root.append(deb);
     const again = el('button', { type: 'button', className: 'cs-again', textContent: 'Δοκίμασε ξανά' });
     again.addEventListener('click', () => { state = startState(kase); path = []; savePath(kase, path); paint(); root.querySelector('h2').focus(); });
     root.append(again, el('a', { className: 'cs-back', href: 'practice.html' }, 'Πίσω στην Εξάσκηση'));
+    const reference = el('a', { href: kase.sourceUrl, target: '_blank', rel: 'noopener noreferrer' }, kase.source);
+    root.append(el('details', { className: 'compact-sources' },
+      el('summary', {}, 'Πηγή του περιστατικού'),
+      el('div', { className: 'compact-sources-body cs-src' }, reference)));
     const all = get(); const mine = all[kase.id] || { tries: 0, safe: 0 };
     mine.tries += 1; if (safe) mine.safe += 1; all[kase.id] = mine; put(all);
   };

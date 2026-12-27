@@ -24,7 +24,7 @@ async function pictures(lite) {
   frame = null;
   document.documentElement.classList.remove('anatomy-full');
   try {
-    (await import('./fallback-2d.mjs?v=3')).showFallback(base, lite);
+    (await import('./fallback-2d.mjs?v=4')).showFallback(base, lite);
   } catch {
     const note = document.createElement('p');
     note.setAttribute('role', 'alert');

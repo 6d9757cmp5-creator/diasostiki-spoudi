@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from "node:fs";
-import {focusEntry,ENTRIES,search,resultCount} from './fallback-2d.mjs';
+import {lessonPlates,focusEntry,ENTRIES,search,resultCount} from './fallback-2d.mjs';
 test('the four study structures are found by their Greek names, with or without accents',()=>{
  for(const [q,id] of [['καρδιά','heart'],['καρδια','heart'],['μηριαίο','femur'],['ωμοπλάτη','scapula'],['νεφρός','kidney'],['ΝΕΦΡΟΣ','kidney']])
   assert.ok(search(q).some(e=>e.id===id),q);
@@ -36,4 +36,26 @@ test('every SAEK anatomy link has a local illustration with a matching title',()
  }
  assert.equal(focusEntry('unlisted'),undefined);
  assert.equal(focusEntry('kidneys').img,'urinary-system-el.svg');
+});
+
+test('chapter-only links use related local diagrams, in order, without repeating a structure',()=>{
+ const ids=only=>lessonPlates(only).map(entry=>entry.id);
+ assert.deepEqual(ids('urinary'),['kidney']);
+ assert.deepEqual(ids('urogenital'),['kidney','uterus']);
+ assert.deepEqual(ids('airways,heart,lungs'),['airways','lungs','heart']);
+ assert.deepEqual(ids('skull,brain,spine,cord'),['bones','nervous','spine']);
+ assert.deepEqual(ids('limbnv'),['bones','circulation','nervous']);
+ for(const only of ['constructor','other','a/b','',null,'heart,'.repeat(12)+'kidney']){
+  assert.deepEqual(ids(only),[]);
+ }
+});
+
+test('each override of a chapter group maps every term to one or more local plates',()=>{
+ const source=readFileSync(new URL('./saek-jumps.js',import.meta.url),'utf8');
+ const block=source.split('const ONLY={')[1].split('};')[0];
+ const groups=[...block.matchAll(/\d+:'([a-z,]+)'/g)];
+ assert.ok(groups.length>=30);
+ for(const [,terms] of groups){
+  for(const part of terms.split(','))assert.ok(lessonPlates(part).length,part);
+ }
 });

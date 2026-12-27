@@ -354,7 +354,7 @@ function shell(){
   </section>
   <section class="vs-panel vs-sources" aria-labelledby="sl-sources-heading"><details class="compact-sources"><summary>Πηγές και τεκμηρίωση</summary>
    <h2 id="sl-sources-heading">Πηγές και ύλη</h2>
-   <p>Οι απαντήσεις στηρίζονται στα παρακάτω κεφάλαια ΣΑΕΚ και στα ανοιχτά συγγράμματα που αναφέρονται. Ισχύει πάντα το πρωτόκολλο της υπηρεσίας.</p>
+   <p>Οι απαντήσεις στηρίζονται στα παρακάτω κεφάλαια ΣΑΕΚ και στα ανοιχτά συγγράμματα που αναφέρονται.</p>
    <ul id="sl-source-list"></ul></details></section>
  </div>`;
 }

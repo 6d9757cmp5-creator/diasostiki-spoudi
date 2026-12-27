@@ -755,10 +755,6 @@ html[data-page-family][data-page-family][data-page-family] body .b-side a[aria-c
 html[data-page-family][data-page-family][data-page-family] body .b-tabbar{background:var(--lg-bg)!important}
 html[data-page-family][data-page-family][data-page-family] body main .b-page-title{font-size:clamp(22px,2.2vw,26px)!important;line-height:1.15!important;font-weight:700!important;letter-spacing:-.02em!important;color:var(--ink)!important;margin-top:0!important}
 html[data-page-family][data-page-family][data-page-family] body main :is(h1,h2):not(.b-page-title):not(.ecg-visually-hidden){font-size:16px!important;line-height:1.25!important}
-/* R3-03. The bibliography heading follows its small, scalable summary. */
-html[data-page-family] main :is(#_,details.compact-sources[open])>summary h2{font-size:inherit!important;line-height:inherit!important}
-html[data-page-family] main details.compact-sources[open]>summary{min-height:44px}
-
 html[data-page-family][data-page-family][data-page-family] body main :is(.vs-eyebrow,#sl-eyebrow,#hl-eyebrow){display:none!important}
 html:is([data-page-family="page-labs"],[data-page-family="page-tools"])[data-page-family][data-page-family] body main :is(.sl-sound-info,.act-lookup strong,.act-lookup .law-muted,.search-wrap>span){color:var(--muted)!important}
 html[data-page-family][data-page-family][data-page-family] body main :is(.ecg-count,time){color:var(--ink)!important}

@@ -66,6 +66,9 @@ html[data-page-family="page-saek-courses"] main.reader-main>.course-sources .com
  }
  html body details.compact-sources:not([open])>summary:is(:hover,:focus-visible){color:var(--ink,#243e2a)!important}
  html body details.compact-sources>summary:focus-visible{outline:2px solid currentColor!important;outline-offset:1px}
+ /* The main page heading rule must not enlarge the disclosure or its lab heading. */
+ html body details.compact-sources[open]>summary{min-height:44px!important}
+ html body main :is(#_,details.compact-sources[open]) h2,
  html body details.compact-sources[open] :is(summary,.compact-sources-body,h2,h3,p,li,small,a,strong){
    font-size:max(13px,.8rem)!important;line-height:1.55!important
  }

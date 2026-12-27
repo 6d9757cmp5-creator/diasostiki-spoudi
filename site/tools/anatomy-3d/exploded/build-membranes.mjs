@@ -13,7 +13,7 @@ const HERE = process.env.EKAB_HERE ? pathToFileURL(path.resolve(process.env.EKAB
 const { meshes, referencePairs, fitWarp, partWriter, loadPage, chunkSlot, saveChunk, faceOut } = await import(new URL('gltf-source.mjs', HERE));
 const PAGE = fileURLToPath(new URL('../../../ui-tools/anatomy-3d/exploded/index.html', HERE));
 const OUT = fileURLToPath(new URL('../../../ui-tools/anatomy-3d/exploded/membranes.bin.gz', HERE));
-const CHUNK = 'local:membranes.bin.gz?v=1';
+const CHUNK = 'local:membranes.bin.gz?v=2';
 
 /* περιοχές λεμφαδένων: η πρώτη που ταιριάζει */
 const NODES = [

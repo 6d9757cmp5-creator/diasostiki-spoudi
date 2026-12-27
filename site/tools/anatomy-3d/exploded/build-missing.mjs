@@ -12,7 +12,7 @@ const HERE = process.env.EKAB_HERE ? pathToFileURL(path.resolve(process.env.EKAB
 const { meshes, referencePairs, fitWarp, partWriter, loadPage, chunkSlot, saveChunk } = await import(new URL('gltf-source.mjs', HERE));
 const PAGE = fileURLToPath(new URL('../../../ui-tools/anatomy-3d/exploded/index.html', HERE));
 const OUT = fileURLToPath(new URL('../../../ui-tools/anatomy-3d/exploded/muscles-extra.bin.gz', HERE));
-const CHUNK = 'local:muscles-extra.bin.gz?v=1';
+const CHUNK = 'local:muscles-extra.bin.gz?v=2';
 
 /* γένος για το «δεξιός/αριστερός»: m, f, n· g = γενική μέσα σε φράση («… δεξιού μασητήρα») */
 const SIDE = { m: ['Αριστερός', 'Δεξιός'], f: ['Αριστερή', 'Δεξιά'], g: ['αριστερού', 'δεξιού'] };

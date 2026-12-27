@@ -155,7 +155,7 @@ export function shell(current,opts={}){
  {const l=document.createElement('link');l.rel='stylesheet';l.href=at('styles/offline-choice.css?v=2');document.head.append(l);import('./app/ui/offline-choice.mjs').then(m=>m.watchOffline()).catch(()=>{});}
  import('./app/ui/resume-place.mjs?v=14').then(m=>m.watchPlace(returningToParagraph)).catch(()=>{});
  if(/^(study|practice)\.html$/.test(location.pathname.split('/').pop()||''))import('./app/ui/section-start.mjs?v=4').then(m=>m.sectionStart(location.pathname.split('/').pop(),COURSES)).catch(()=>{});
- {const l=document.createElement('link');l.rel='stylesheet';l.href=at('styles/news-dot.css?v=2');document.head.append(l);import('./app/ui/news-dot.mjs?v=3').then(m=>m.watchNewsDot(at(''))).catch(()=>{});}
+ {const l=document.createElement('link');l.rel='stylesheet';l.href=at('styles/news-dot.css?v=3');document.head.append(l);import('./app/ui/news-dot.mjs?v=4').then(m=>m.watchNewsDot(at(''))).catch(()=>{});}
  applyTheme(store.get('ekab.theme.v1'));
  const here=relPath();
  const top=document.createElement('header');top.className='b-top';
@@ -774,35 +774,79 @@ window.EkabBell={
  all:readNotices
 };
 const BELL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>';
+function unreadNotice(x){return !x.read&&!x.resolved}
 function paintBell(){
  const b=document.querySelector('.b-top .b-bell');if(!b)return;
- const n=readNotices().filter(x=>!x.read&&!x.resolved).length;
+ const n=readNotices().filter(unreadNotice).length;
  window.EkabMobileExperience?.setBadge?.(n);
  const badge=b.querySelector('.b-bell-n');badge.textContent=n>9?'9+':String(n);badge.hidden=!n;
- b.setAttribute('aria-label',n?`Ειδοποιήσεις: ${n} νέες`:'Ειδοποιήσεις');
+ b.setAttribute('aria-label',n?'Ειδοποιήσεις, '+(n===1?'1 νέα':n+' νέες'):'Ειδοποιήσεις');
+ const sheet=document.getElementById('b-bell-sheet');
+ if(sheet?.matches(':popover-open'))renderBell(sheet);
 }
-function openBell(){
- let sheet=document.getElementById('b-bell-sheet');
- if(!sheet){sheet=document.createElement('div');sheet.id='b-bell-sheet';sheet.className='b-tip b-bell-sheet';sheet.setAttribute('popover','');document.body.append(sheet)}
+function noticeLink(value){
+ if(!value||typeof value!=='string')return '';
+ try{const u=new URL(at(value),location.href);return ['https:','http:'].includes(u.protocol)?u.href:''}catch{return ''}
+}
+function noticeRow(x){
+ const li=document.createElement('li'),href=noticeLink(x.href);
+ const row=document.createElement(href?'a':'button');
+ const unread=unreadNotice(x);
+ if(href)row.href=href;
+ else{
+  row.type='button';
+  if(!unread)row.setAttribute('aria-disabled','true');
+ }
+ row.dataset.id=String(x.id);
+ li.classList.toggle('is-new',unread);
+ const title=document.createElement('b'),body=document.createElement('span'),time=document.createElement('small');
+ title.textContent=x.title;body.textContent=x.body||'';
+ const d=new Date(x.at);
+ const date=Number.isFinite(d.getTime())?d.toLocaleDateString('el-GR',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit'}):'';
+ time.textContent=[date,x.resolved?'Ολοκληρώθηκε':unread?'Νέα':'Διαβάστηκε'].filter(Boolean).join(' · ');
+ row.append(title);if(body.textContent)row.append(body);row.append(time);
+ if(unread)row.addEventListener('click',()=>{
+  writeNotices(readNotices().map(item=>item.id===x.id?{...item,read:true}:item));
+  paintBell();
+ });
+ li.append(row);return li;
+}
+function renderBell(sheet){
  const list=readNotices();
- const when=t=>{const d=new Date(t);return d.toLocaleDateString('el-GR',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit'})};
- sheet.innerHTML='<div class="b-bell-head"><b>Ειδοποιήσεις</b>'+(list.some(x=>!x.read)?'<button type="button" class="b-bell-all">Όλες διαβασμένες</button>':'')+'</div>'+
-  (list.length?'<ul>'+list.slice(0,20).map(x=>`<li class="${x.read?'':'is-new'}"><${x.href?`a href="${at(x.href)}"`:'span'} data-id="${String(x.id).replace(/"/g,'')}"><b></b><span></span><small>${when(x.at||Date.now())}</small></${x.href?'a':'span'}></li>`).join('')+'</ul>':'<p class="b-bell-empty">Δεν υπάρχουν ειδοποιήσεις.</p>');
- // titles/bodies as text (no HTML from storage)
- sheet.querySelectorAll('[data-id]').forEach((el,i)=>{el.querySelector('b').textContent=list[i].title;el.querySelector('span').textContent=list[i].body||''});
- // R4-61: «Ενημέρωση» opens from the bell (the bottom bar keeps five sections).
- {const a=document.createElement('a');a.className='b-bell-news';a.href=at('index.html#enimerosi');a.textContent='Ενημέρωση · νέα για διασώστες και σπουδές';a.addEventListener('click',()=>{try{sheet.hidePopover()}catch{}});sheet.querySelector('.b-bell-head')?.after(a);}
- sheet.querySelector('.b-bell-all')?.addEventListener('click',()=>{writeNotices(readNotices().map(x=>({...x,read:true})));paintBell();openBell()});
- sheet.querySelectorAll('[data-id]').forEach(el=>el.addEventListener('click',()=>{writeNotices(readNotices().map(x=>x.id===el.dataset.id?{...x,read:true}:x));paintBell()}));
- try{sheet.showPopover()}catch{}
+ const selected=sheet.contains(document.activeElement)?document.activeElement:null;
+ const heading=document.createElement('div');heading.className='b-bell-head';
+ const title=document.createElement('b');title.textContent='Ειδοποιήσεις';heading.append(title);
+ if(list.some(unreadNotice)){
+  const all=document.createElement('button');all.type='button';all.className='b-bell-all';
+  all.textContent='Όλες διαβασμένες';
+  all.addEventListener('click',()=>{
+   writeNotices(readNotices().map(x=>({...x,read:true})));paintBell();
+  });
+  heading.append(all);
+ }
+ const news=document.createElement('a');news.className='b-bell-news';news.href=at('index.html#enimerosi');
+ news.textContent='Ενημέρωση · νέα για διασώστες και σπουδές';
+ news.addEventListener('click',()=>sheet.hidePopover());
+ const content=document.createElement(list.length?'ul':'p');
+ if(list.length)content.append(...list.map(noticeRow));
+ else{content.className='b-bell-empty';content.textContent='Δεν υπάρχουν ειδοποιήσεις.'}
+ sheet.replaceChildren(heading,news,content);
+ if(selected){
+  const next=Array.from(content.querySelectorAll('[data-id]')).find(el=>el.dataset.id===selected.dataset.id);
+  (next||news).focus({preventScroll:true});
+ }
 }
 function mountBell(){
  const tools=document.querySelector('.b-top .b-tools');if(!tools||tools.querySelector('.b-bell'))return;
+ const sheet=document.createElement('div');sheet.id='b-bell-sheet';sheet.className='b-tip b-bell-sheet';
+ sheet.setAttribute('popover','auto');sheet.setAttribute('aria-label','Ειδοποιήσεις');sheet.setAttribute('role','region');
+ sheet.addEventListener('beforetoggle',e=>{if(e.newState==='open')renderBell(sheet)});
+ document.body.append(sheet);
  const b=document.createElement('button');b.type='button';b.className='b-icon b-bell';b.innerHTML=BELL+'<span class="b-bell-n" hidden></span>';
- b.addEventListener('click',openBell);
+ b.setAttribute('popovertarget',sheet.id);
  tools.insertBefore(b,tools.querySelector('[data-theme-toggle]'));paintBell();dispatchEvent(new Event('ekab:bell-ready'));
 }
-addEventListener('storage',e=>{if(e.key===NOTICES)paintBell()});
+addEventListener('storage',e=>{if(e.key===NOTICES||e.key===null)paintBell()});
 /* In-app reminders, at most one of each kind: the exam countdown 7, 3 and 1 days before and on the day
    (from the exam calendar), and in the evening a reminder to keep a study streak that would otherwise break. */
 async function reminders(){

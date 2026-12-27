@@ -22,6 +22,7 @@ const variants = ['study.html?type=eoppep', 'practice.html?type=skills', 'theory
   'theory.html?mode=exam&section=practice', 'seminar-prep.html?section=study'];
 const PAGES = process.env.ONLY ? process.env.ONLY.split(',') : [...active, 'ui-tools/anatomy-3d/index.html', 'ui-tools/anatomy-3d/exploded/index.html', ...variants];
 const RULES = {
+  A3: 'Ειδοποιήσεις και ενημέρωση χωρίς επικάλυψη ή χαμένες εγγραφές',
   A1: 'Πάνω μπάρα ημιδιάφανη με θόλωμα, χωρίς σκιά', A2: 'Αναζήτηση ως εικονίδιο, χωρίς ετικέτα έκδοσης δίπλα στο λογότυπο', B1: 'Πλαϊνό μενού στο φόντο της σελίδας, χωρίς θόλωμα',
   B3: 'Τρέχουσα ενότητα: απαλό μπλε, ίδια παντού', G1: 'Κάτω μπάρα κινητού με θόλωμα', G2: 'Πέντε ίσες καρτέλες κινητού χωρίς κενό',
   D1: 'Φόντο σελίδας #f5f5f7 / #000', D2: 'Ένας τίτλος h1, χωρίς ετικέτα από πάνω', D3: 'Όχι μακριά παράγραφος κάτω από τον τίτλο',
@@ -30,6 +31,43 @@ const RULES = {
   H4: 'Χωρίς παλιά πράσινα/navy επιφάνειες', H5: 'Μεγάλοι αριθμοί 26px και βοηθητικό κείμενο 13,5px', F1: 'Αρχική όλες οθόνες: τίποτα Ενημέρωσης/Ροής, χωρίς επιλογή ενότητας/μενού/στήλη/κάρτες/καιρό',
   S1: 'Μία ενότητα πηγών στο τέλος, χωριστά από τις σημειώσεις και την πλοήγηση',
   L1: 'Αυτοέλεγχος μαθήματος στη δεξιά στήλη ή πλήρης οθόνη με επιστροφή στο κινητό' };
+
+async function checkBell(page) {
+  const button = page.locator('.b-top .b-bell');
+  const panel = page.locator('#b-bell-sheet');
+  const key = 'ekab.ui.notifications.v1';
+  const original = await page.evaluate(k => localStorage.getItem(k), key);
+  try {
+    await button.waitFor({state:'visible', timeout:7000});
+    await page.evaluate(k => {
+      const rows = Array.from({length:21}, (_,i) => ({
+        id:'check-'+i, title:'Δοκιμή '+i, body:'α'.repeat(90), at:Date.now(), read:false
+      }));
+      localStorage.setItem(k, JSON.stringify(rows));
+      dispatchEvent(new StorageEvent('storage', {key:k}));
+    }, key);
+    await button.click({timeout:5000});
+    await panel.waitFor({state:'visible', timeout:4000});
+    const usable = await panel.evaluate(s => {
+      const counter = document.querySelector('.b-bell-n').getBoundingClientRect();
+      const dot = document.querySelector('.b-bell .b-news-dot')?.getBoundingClientRect();
+      const separate = !dot || dot.right <= counter.left || counter.right <= dot.left || dot.bottom <= counter.top || counter.bottom <= dot.top;
+      return separate && counter.width > 0 && s.querySelectorAll('li').length === 21 &&
+        s.querySelector('.b-bell-all')?.offsetHeight >= 44 && s.scrollWidth <= s.clientWidth+1;
+    });
+    if (!usable) throw new Error('Επικάλυψη, κομμένο κείμενο ή ελλιπής λίστα');
+    await panel.locator('[data-id="check-0"]').press('Enter', {timeout:3000});
+    if (await panel.locator('li.is-new').count() !== 20) throw new Error('Δεν σημειώθηκε η ανάγνωση');
+    await panel.locator('.b-bell-all').click({timeout:4000});
+    if (await button.locator('.b-bell-n').isVisible()) throw new Error('Παρέμεινε ο αριθμός');
+  } finally {
+    await page.evaluate(([k, value]) => {
+      document.querySelector('#b-bell-sheet:popover-open')?.hidePopover();
+      if (value === null) localStorage.removeItem(k); else localStorage.setItem(k,value);
+      dispatchEvent(new StorageEvent('storage',{key:k}));
+    }, [key,original]);
+  }
+}
 
 function audit([scheme, phone]) {
   const out = {}; const bad = (r, e) => { (out[r] ||= []).push(typeof e === 'string' ? e : describe(e)); };
@@ -275,6 +313,10 @@ const runs = await Promise.all(combos.map(async ({ scheme, vp, phone }) => {
       if (await page.locator('details.compact-sources').count() !== 1) {
         (findings.S1 ||= []).push('αναμένεται ένα μόνο ⓘ για τις πηγές');
       }
+    }
+    if (p === 'study.html' && !findings.ERR) {
+      try { await checkBell(page); }
+      catch (e) { (findings.A3 ||= []).push(String(e).slice(0,120)); }
     }
     if (p === 'index.html' && !findings.ERR) {
       try {

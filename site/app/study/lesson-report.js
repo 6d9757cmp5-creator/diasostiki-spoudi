@@ -2,6 +2,7 @@
  * R4-57: a small «Λάθος εδώ;» button after every paragraph of a lesson. It opens the existing report form already
  * pointing at the exact place (chapter, paragraph number, first words). Nothing else about the user is sent.
  */
+import { noteScope, watchNoteScope, takeReturn, revealNote } from './note-return.mjs?v=1';
 const KEY = 'lsReportDone';
 const clean = (t) => String(t || '').replace(/\s+/g, ' ').trim();
 // Read the selection before opening the dialog, including selections crossing inline elements.
@@ -103,9 +104,14 @@ function noteButton(p, info, unavailable, b) {
   let pending;
   n.addEventListener('pointerdown', () => { pending = selectedPhrase(p); });
   n.addEventListener('pointercancel', () => { pending = null; });
-  const edit = (highlight = false, selection = selectedPhrase(p)) => import('./lesson-notes.mjs?v=5').then((mod) => mod.openNote({
-    ...info, snippet: p.textContent, onChange: paint, highlight, selection, whole: selection?.whole || (highlight && !selection)
-  })).catch(unavailable);
+  const edit = (highlight = false, selection = selectedPhrase(p)) => {
+    const scope = noteScope();
+    return import('./lesson-notes.mjs?v=6').then(mod => {
+      if (n.isConnected) return mod.openNote({
+        ...info, scope, snippet:p.textContent, onChange:paint, highlight, selection, whole:selection?.whole || (highlight && !selection)
+      });
+    }).catch(unavailable);
+  };
   n.addEventListener('click', e => {
     void edit(false, (e.detail && pending) || selectedPhrase(p));
     pending = null;
@@ -123,6 +129,7 @@ export async function examHighlights(id) {
   const question = document.getElementById('catalogReaderQuestion');
   const answer = document.getElementById('catalogReaderAnswer');
   if (!/^EOP-[AB]-[0-9]{3}$/.test(id) || !answer || question?.dataset.reportQuestion !== id) return;
+  const scope = noteScope();
   const nodes = [question, answer];
   const info = 'ΕΟΠΠΕΠ · ' + (id[4] === 'A' ? 'Α' : 'Β') + ' · Ερώτηση ' + Number(id.slice(6));
   const buttons = nodes.map((p, index) => {
@@ -135,14 +142,22 @@ export async function examHighlights(id) {
     p.after(n);
     return {n, paint};
   });
-  const {notedParagraphs} = await import('./lesson-notes.mjs?v=5');
+  const {notedParagraphs} = await import('./lesson-notes.mjs?v=6');
   const saved = await notedParagraphs('eoppep', id, nodes.map(p => p.textContent));
+  if (scope !== noteScope() || !buttons[0].n.isConnected || question.dataset.reportQuestion !== id) return;
+  const requested = takeReturn('theory.html?question=' + id);
   buttons.forEach(({n, paint}, i) => {
     if (n.isConnected && question.dataset.reportQuestion === id) {
       const row = saved.get(i + 1);
       paint(!!row, row?.marked, row?.phrase);
+      if (requested && requested === row?.returnId) revealNote(nodes[i]);
     }
   });
+  const field = requested === 'readerNotes' ? 'catalogReaderPersonalNotes' : requested === 'sosNotes' ? 'catalogReaderSosNotes' : null;
+  if (field) {
+    const control = document.getElementById(field);
+    if (control?.value.trim()) revealNote(control);
+  }
 }
 function decorate(lesson) {
   if (!lesson || lesson.dataset[KEY]) return;
@@ -197,6 +212,7 @@ function decorate(lesson) {
       p.after(tools);
     });
   }
+  const scope = noteScope();
   const badges = [];
   const snippets = paragraphs.map(p => p.textContent);
   const parts = paragraphs.map(p => p.dataset.examplePart);
@@ -211,8 +227,27 @@ function decorate(lesson) {
     }
     p.after(tools);
   });
-  if (m && lessonNo) import('./lesson-notes.mjs?v=5').then((mod) => mod.notedParagraphs(m[1], lessonNo[1], snippets, layout)).then((set) => badges.forEach(([n, paint]) => paint(set.has(n), set.get(n)?.marked, set.get(n)?.phrase))).catch(() => {});
+  if (!m || !lessonNo) return;
+  import('./lesson-notes.mjs?v=6').then(mod => mod.notedParagraphs(m[1], lessonNo[1], snippets, layout)).then(set => {
+    if (scope !== noteScope() || !lesson.isConnected) return;
+    const requested = lesson.open && location.hash === '#' + lesson.id
+      ? takeReturn('saek-course-' + m[1] + '.html#' + lesson.id) : null;
+    for (const [pos,paint] of badges) {
+      const row = set.get(pos);
+      paint(!!row,row?.marked,row?.phrase);
+      if (requested && requested === row?.returnId) revealNote(paragraphs[pos-1]);
+    }
+  }).catch(() => {});
 }
+watchNoteScope(() => {
+  for (const mark of document.querySelectorAll('mark.ls-phrase')) mark.replaceWith(...mark.childNodes);
+  for (const p of document.querySelectorAll('.ls-marked')) p.classList.remove('ls-marked');
+  for (const button of document.querySelectorAll('.ls-note.has-note,.exam-note.has-note')) {
+    button.classList.remove('has-note');
+    button.title = button.textContent = 'Σημείωση';
+    button.setAttribute('aria-label','Σημείωση και επισήμανση');
+  }
+});
 const lessons = () => document.querySelectorAll('details.reader-fold[id^="lesson-"]');
 document.addEventListener('toggle', (e) => { if (e.target.matches?.('details.reader-fold[id^="lesson-"]') && e.target.open) decorate(e.target); }, true);
 lessons().forEach((l) => { if (l.open) decorate(l); });

@@ -145,6 +145,7 @@ function watchSkills(tries = 0) {
   const box = document.getElementById('sl-exercise');
   if (!box) { if (tries < 60 && document.querySelector('#sl-app,#sl-topic-nav,[id^="sl-"]')) setTimeout(() => watchSkills(tries + 1), 100); else if (tries < 60) setTimeout(() => watchSkills(tries + 1), 100); return; }
   if (box.dataset.guided) return; box.dataset.guided = '1';
+  compactTopics(document.getElementById('sl-topic-nav'));
   let last = null;
   const sync = () => {
     const list = exercises(); const sig = list[0];
@@ -180,7 +181,7 @@ function stepBar({ host, before, label, now, next, nextLabel, done }) {
   if (next) { const b = el('button', 'b-btn', nextLabel); b.type = 'button'; b.addEventListener('click', () => { next(); host.scrollIntoView({ block: 'start', behavior: 'smooth' }); }); nav.append(b); }
   else nav.append(el('span', 'b-labnav-end', done || ''));
 }
-const VS_NOW = { practice: 'λύσε την άσκηση (π.χ. μέτρησε στη λωρίδα) και πάτα τον μπλε έλεγχο· το monitor δείχνει τα δεδομένα.', quiz: 'απάντησε στις ερωτήσεις και πάτα «Έλεγχος επιλογών».', handover: 'συμπλήρωσε την καταγραφή και την παράδοση και πάτα τον έλεγχο.' };
+const VS_NOW = { practice: 'λύσε την άσκηση και έλεγξε την απάντηση.', quiz: 'απάντησε στις ερωτήσεις και πάτα «Έλεγχος επιλογών».', handover: 'συμπλήρωσε την καταγραφή και την παράδοση και πάτα τον έλεγχο.' };
 function watchVitals() {
   const ws = document.getElementById('vs-workspace'); if (!ws || ws.dataset.guided) return; ws.dataset.guided = '1';
   const sync = () => {
@@ -209,6 +210,41 @@ function watchHandover() {
 function watchOthers(tries = 0) { if (document.getElementById('vs-workspace')) watchVitals(); if (document.getElementById('hl-exercise')) watchHandover(); else if (tries < 40) setTimeout(() => watchOthers(tries + 1), 100); }
 let want = '';
 window.EkabLabGuide = Object.freeze({ show(id) { want = id; const k = exercises().findIndex(s => s.dataset.exercise === id); if (k >= 0) show(k); } });
-const start = () => { intro(); watchSkills(); watchOthers(); };
+function compactTopics(nav) {
+  const panel = nav.closest('.vs-aside');
+  const layout = panel.closest('.vs-layout');
+  const progress = panel.querySelector('.vs-session');
+  if (!progress || !layout) return;
+  const narrow = matchMedia('(max-width: 720px)');
+  function alignTopic() {
+    if (!narrow.matches || !nav.offsetWidth) return;
+    const active = nav.querySelector('[aria-current="true"]');
+    if (!active) return;
+    const item = active.getBoundingClientRect();
+    const row = nav.getBoundingClientRect();
+    // Move only the topic row, never the reader's vertical position.
+    if (item.left < row.left || item.right > row.right) {
+      const scale = row.width / nav.offsetWidth;
+      nav.scrollLeft += (item.left + item.right - row.left - row.right) / (2 * scale);
+    }
+  }
+  function placeProgress() {
+    const focused = document.activeElement;
+    const restore = progress.contains(focused);
+    (narrow.matches ? layout : panel).append(progress);
+    if (restore) focused.focus({ preventScroll: true });
+    alignTopic();
+  }
+  narrow.addEventListener('change', placeProgress);
+  placeProgress();
+  if ('ResizeObserver' in window) new ResizeObserver(alignTopic).observe(nav);
+  new MutationObserver(alignTopic).observe(nav, { subtree: true, childList: true, attributeFilter: ['aria-current'] });
+}
+
+const start = () => {
+  intro(); watchSkills(); watchOthers();
+  const nav = document.querySelector('#vs-topic-nav,#hl-topic-nav');
+  if (nav) compactTopics(nav);
+};
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 setTimeout(intro, 900); // after the shell marks the page title

@@ -42,7 +42,11 @@ try{
    const sources=page.locator('main > footer details.compact-sources');
    await sources.locator('summary').evaluate(e=>e.click());
    assert.equal(await sources.locator('#vs-source-list a').isVisible(),true);
-   await page.locator('#vs-topic-nav button').filter({hasText:'Παλμική οξυμετρία'}).click();
+   const oxygen=page.locator('#vs-topic-nav button').filter({hasText:'Παλμική οξυμετρία'});
+   await oxygen.focus();
+   await oxygen.press('Enter');
+   assert(await oxygen.evaluate(b=>b===document.activeElement&&b.getAttribute('aria-current')==='true'),'keyboard focus stays on selected vital');
+   assert.equal(await page.locator('.vs-layout > .vs-session').count(),width<=720?1:0,'reset follows practice on small screens');
    assert.equal(await sources.evaluate(e=>e.open),false,'sources close on switching vital');
    assert.equal(await sources.locator('#vs-source-list a').getAttribute('href'),'saek-course-02.html#lesson-2');
    assert.equal(new URL(page.url()).searchParams.get('topic'),'spo2');
@@ -81,7 +85,9 @@ try{
    await page.locator('[data-vs-step="quiz"]').click();
    assert.equal(await page.locator('#vs-quiz-panel').isVisible(),true,'quiz step visible');
    assert.equal(await page.locator('#vs-observation-panel').isVisible(),false,'monitor hidden in quiz step');
+   assert(await page.locator('#vs-choices button').evaluateAll(bs=>bs.every(b=>b.getBoundingClientRect().height>=52)),'large answer targets');
    await page.locator('#vs-choices button').nth(1).click();
+   assert(await page.locator('#vs-feedback').evaluate(t=>document.activeElement===t),'answer feedback receives focus');
    assert.match(await page.locator('#vs-feedback').textContent(),/απάντηση|επανάληψη/);
    await page.locator('[data-vs-step="handover"]').click();
    assert.equal(await page.locator('#vs-handover-panel').isVisible(),true,'handover step visible');

@@ -81,6 +81,14 @@ try{
    }
    assert.equal(await page.locator('.sl-credit,#sl-credits').count(),0,id+': no credits inside the lab');
    assert.equal(await page.locator('a[href="mentor-media-credits.html"]').count(),1,id+': one licences link');
+   const refs=page.locator('main > footer details.compact-sources');
+   const licences=refs.locator('a[href="mentor-media-credits.html"]');
+   assert.equal(await licences.count(),1,id+': licences share the final disclosure');
+   assert.equal(await licences.isVisible(),false,id+': no separate credits label');
+   await refs.locator('summary').evaluate(e=>e.click());
+   assert.equal(await licences.isVisible(),true,id+': credits still available');
+   await page.locator('#sl-topic-nav button').first().evaluate(e=>e.click());
+   assert.equal(await refs.evaluate(e=>e.open),false,id+': new topic starts closed');
   }
 
   // Licences live on their own page.

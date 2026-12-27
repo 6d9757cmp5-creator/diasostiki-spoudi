@@ -331,10 +331,12 @@ function render(){
   sec.append($('h3','',`${k+1}. ${e.prompt}`));RENDER[e.type](e,sec);box.append(sec);
   labButton(sec.querySelector('h3'),e.id,topic.title+' · Άσκηση '+(k+1));
  });
- const list=document.getElementById('sl-source-list');list.replaceChildren();
+ const list=document.getElementById('sl-source-list');
+ list.closest('details').open=false;
+ list.replaceChildren();
  // Handbook pages (original.pdf) stay in the data as sources but are not shown to students.
  for(const s of topic.sources.filter(s=>!/^original\.pdf/.test(s.href||''))){const li=$('li');const a=$('a','',s.label);a.href=s.href;if(/^https?:/.test(s.href)){a.rel='noopener';a.target='_blank';}li.append(a);list.append(li);}
- const srcBox=list.closest('details,section');if(srcBox&&srcBox!==list)srcBox.hidden=!list.children.length;
+ list.hidden=!list.children.length;
  for(const b of document.querySelectorAll('#sl-topic-nav button'))b.setAttribute('aria-current',b.dataset.topic===topic.id?'true':'false');
  const url=new URL(location.href);url.searchParams.set('topic',topic.id);history.replaceState(null,'',url);
 }
@@ -342,6 +344,12 @@ function render(){
 /** Ο κοινός σκελετός των τριών σελίδων· κάθε HTML κρατά μόνο τα δικά του (τίτλο, εισαγωγή, σημείωμα ασφάλειας). */
 function shell(){
  const root=document.getElementById('sl-app');
+ const disclosure=document.querySelector('footer.vs-sources details');
+ const body=$('div','compact-sources-body');
+ const list=$('ul');
+ list.id='sl-source-list';
+ body.append($('p','','Οι απαντήσεις στηρίζονται στα παρακάτω κεφάλαια ΣΑΕΚ και στα ανοιχτά συγγράμματα που αναφέρονται.'),list,disclosure.querySelector('a'));
+ disclosure.append(body);
  root.innerHTML=`<aside class="vs-aside" aria-labelledby="sl-topics-heading">
   <h2 id="sl-topics-heading">Υποενότητες</h2><nav id="sl-topic-nav" aria-label="Υποενότητες εργαστηρίου"></nav>
   <div class="vs-session"><strong>Προσωρινή πρόοδος εξάσκησης</strong><p id="sl-score" aria-live="polite">Σωστά σημεία: 0 / 0</p>
@@ -352,10 +360,6 @@ function shell(){
    <div class="vs-panel-heading"><div><p class="vs-eyebrow" id="sl-eyebrow">Υποενότητα</p><h2 id="sl-title"></h2></div><span id="sl-index" class="vs-index"></span></div>
    <p id="sl-goal" class="vs-hint"></p><div id="sl-exercise"></div>
   </section>
-  <section class="vs-panel vs-sources" aria-labelledby="sl-sources-heading"><details class="compact-sources"><summary>Πηγές και τεκμηρίωση</summary>
-   <h2 id="sl-sources-heading">Πηγές και ύλη</h2>
-   <p>Οι απαντήσεις στηρίζονται στα παρακάτω κεφάλαια ΣΑΕΚ και στα ανοιχτά συγγράμματα που αναφέρονται.</p>
-   <ul id="sl-source-list"></ul></details></section>
  </div>`;
 }
 

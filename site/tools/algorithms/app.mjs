@@ -48,8 +48,13 @@ function revealStep(item){
  const reveal=()=>{
   if(controller.signal.aborted||!item.isConnected)return;
   const title=item.querySelector('b').getBoundingClientRect();
-  if(title.top<64||title.bottom>innerHeight-100){
-   item.querySelector('b').scrollIntoView({block:'center',behavior:'instant'});
+  const summary=item.querySelector('summary').getBoundingClientRect();
+  const top=(document.querySelector('.b-top')?.getBoundingClientRect().bottom || 56)+16;
+  const bottom=innerHeight-(document.querySelector('.b-tabbar')?.getBoundingClientRect().height || 0)-16;
+  // A title can be visible while the focused explanation is below the screen.
+  if(title.top<top||summary.bottom>bottom){
+   const start=Math.max(title.top,summary.bottom-(bottom-top));
+   window.scrollBy({top:start-top,behavior:'instant'});
   }
  };
  // Do not wait for unrelated images or fonts to finish downloading.

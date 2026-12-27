@@ -564,6 +564,44 @@ a.w:active{transform:scale(.98)}
 .b-side>a[aria-current="page"] svg{stroke:var(--accent)}
 .b-side .old{display:block;margin-top:16px}
 
+/* The launcher is in the top bar. Keep the controls below it after rotation. */
+body #channelHub.channel-hub{
+  --hub-bottom:calc(12px + env(safe-area-inset-bottom));
+  --hub-top:calc(var(--top) + 8px);
+  top:var(--hub-top);
+  bottom:auto;
+  box-sizing:border-box;
+  max-height:calc(100dvh - var(--hub-top) - var(--hub-bottom));
+}
+@media(max-width:720px){
+  body #channelHub.channel-hub{--hub-bottom:calc(80px + env(safe-area-inset-bottom))}
+}
+@media(max-height:430px){
+  body #channelHub .channel-head{padding-block:3px}
+  body #channelHub .channel-quick{padding-block:2px}
+  body #channelHub .channel-detail{scroll-padding-block:3px}
+  body #channelHub .channel-voice-actions #channelHardware.channel-talk{height:52px;min-height:52px}
+}
+
+/* Keep the unanswered prompt intact while the open panel needs its space. */
+@media(min-height:675px){
+  html.b-has-consent body #channelHub.channel-hub{
+    --hub-bottom:max(80px,calc(var(--consent-h,0px) + 8px))
+  }
+}
+@media(max-height:674px){
+  html.b-has-consent body:has(#channelHub:not([hidden])) #consentBar{visibility:hidden}
+}
+body #channelHub .channel-head-tools>button.channel-icon-control{
+  flex:0 0 44px;min-width:44px;width:44px;min-height:44px;height:44px
+}
+body #channelHub :is(.channel-quick button,.channel-chat>summary,.channel-chat-form button){min-height:44px}
+@media(max-width:360px){
+  body #channelHub .channel-head{padding-inline:8px;gap:4px}
+  body #channelHub .channel-head h2{font-size:15px}
+  body #channelHub .channel-quick{padding-inline:8px;gap:4px}
+}
+
 /* Phone tab bar: the five sections at the bottom */
 .b-tabbar{display:none}
 @media (max-width:720px){
@@ -573,7 +611,6 @@ a.w:active{transform:scale(.98)}
  .b-tabbar a[aria-current="page"]{color:var(--link)}
  .b-main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
  .radio-launch{bottom:calc(76px + env(safe-area-inset-bottom))!important}
- html body .channel-hub{bottom:calc(132px + env(safe-area-inset-bottom))!important}
 }
 @media (max-width:720px){.b-tabbar span{font-size:10.5px;white-space:nowrap}}
 

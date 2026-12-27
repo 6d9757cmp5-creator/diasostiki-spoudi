@@ -4,6 +4,7 @@
  * from course, chapter and paragraph, so pressing «Σημείωση» on the same paragraph edits the same note.
  * Everything the user wrote stays private and is gathered in «Εσύ» → «Τα δικά μου».
  */
+import { noteScope, watchNoteScope } from './note-return.mjs?v=1';
 import { readNotes, writeNotes } from '../../services/notes/notes-store.js';
 
 // The visible prefix keeps highlights searchable in the existing personal notes list and backups.
@@ -82,6 +83,16 @@ async function keysFor(course, lesson, layout, notes) {
 const read = () => { try { return readNotes(); } catch { return null; } };
 
 let sheet;
+let opening = 0;
+function resetSheet() {
+  opening++;
+  if (!sheet) return;
+  if (sheet.open) sheet.close();
+  sheet.replaceChildren();
+  sheet.remove();
+  sheet = null;
+}
+if (typeof window !== 'undefined') watchNoteScope(resetSheet);
 function ensureSheet() {
   if (sheet) return sheet;
   sheet = document.createElement('dialog');
@@ -104,12 +115,16 @@ function ensureSheet() {
 
 /** Opens the note sheet for one paragraph. `info` = {course, lesson, para, chapter, snippet, onChange}. */
 export async function openNote(info) {
-  const d = ensureSheet();
+  const scope = noteScope();
+  if (info.scope !== undefined && info.scope !== scope) return;
+  const request = ++opening;
   const exam = info.course === 'eoppep';
   const locationLabel = exam ? info.chapter : `${info.chapter} · παράγραφος ${info.para}`;
   const notes = read();
   const id = info.layout ? (await keysFor(info.course, info.lesson, info.layout, notes))[info.para - 1]
     : await noteId(info.course, info.lesson, info.para);
+  if (request !== opening || scope !== noteScope()) return;
+  const d = ensureSheet();
   const msg = d.querySelector('[data-msg]'), text = d.querySelector('#lsNoteText');
   const del = d.querySelector('[data-delete]'), mark = d.querySelector('#lsMark');
   const form = d.querySelector('form');
@@ -156,6 +171,10 @@ export async function openNote(info) {
     return;
   }
   function save(remove) {
+    if (request !== opening || scope === null || scope !== noteScope()) {
+      if (request === opening) resetSheet();
+      return;
+    }
     try {
       const all = read();
       if (!all || JSON.stringify(all[id]) !== JSON.stringify(mine)) {
@@ -201,11 +220,13 @@ export async function notedParagraphs(course, lesson, snippets, layout) {
   if (!notes) return out;
   const ids = layout && await keysFor(course, lesson, layout, notes);
   for (const [i, snippet] of snippets.entries()) {
-    const note = notes[ids ? ids[i] : await noteId(course, lesson, i + 1)];
+    const id = ids ? ids[i] : await noteId(course, lesson, i + 1);
+    const note = notes[id];
     if (note) {
       const phrase = phraseOf(note, snippet);
       const marked = !!phrase || (note.title.startsWith(MARK) && note.context === clean(snippet).slice(0, 180));
-      out.set(i + 1, {marked, phrase});
+      const matches = note.title.startsWith(PHRASE) ? !!phrase : note.context === clean(snippet).slice(0, 180);
+      out.set(i + 1, {marked, phrase, returnId: matches ? id : null});
     }
   }
   return out;

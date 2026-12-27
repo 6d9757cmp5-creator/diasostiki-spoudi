@@ -64,6 +64,7 @@
 | `ekab.pdf.page.` | `services/sync/sync-local.js`, `tools/pdf-library/app/pdf-library.js` | `tools/pdf-library/app/pdf-library.js`, `services/sync/sync-local.js` | `services/sync/sync-local.js` | `tools/pdf-library/app/pdf-library.js` |
 | `ekab.pentalepto.live.v1` | `pages/source/study/pentalepto.html` | `pages/source/study/pentalepto.html` | `pages/source/study/pentalepto.html` | `pages/source/study/pentalepto.html` |
 | `ekab.pentalepto.v1` | `app/exams/saek-exams.js`, `app/study/lesson-quiz.mjs`, `pages/source/study/pentalepto.html` | `app/exams/saek-exams.js`, `app/study/lesson-quiz.mjs`, `pages/source/study/pentalepto.html` | — | `app/exams/saek-exams.js` |
+| `ekab.note-return.v1` (μόνο στην καρτέλα, ισχύει για μία μετάβαση έως 60 δευτερόλεπτα, χωρίς κείμενο σημείωσης) | `app/study/note-return.mjs` | `app/progress/my-notes.mjs` | — | `app/study/note-return.mjs` |
 | `ekab.personal-notes.v1` | `services/notes/notes-store.js` | `app/progress/progress.js`, `services/notes/notes-store.js` | `services/notes/notes-store.js` | `services/notes/notes-store.js` |
 | `ekab.pharma.round.v1.quiz`, `ekab.pharma.round.v1.cases` | `tools/pharmacology/farmaka-round.js` | ίδια καρτέλα, έως 12 ώρες, κωδικοί ερωτήσεων και αριθμοί επιλογών | — | νέα επίσκεψη ή αλλαγή λογαριασμού |
 | `ekab.pharma.adaptive.v1` | `tools/pharmacology/farmaka-cases.js` | `tools/pharmacology/farmaka-cases.js` | — | `tools/pharmacology/farmaka-cases.js` |

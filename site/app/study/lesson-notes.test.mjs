@@ -55,3 +55,63 @@ test('ambiguous and missing excerpts stay out of both possible locations', () =>
   const texts = ['intro','new example','second part','new detail','question'];
   assert.deepEqual(paragraphSlots(texts,parts,[null,both,note('missing')]),[1,'example-1','example-2','original-2','original-3']);
 });
+
+import { rememberReturn, takeReturn, noteScope, watchNoteScope } from './note-return.mjs';
+
+test('note return is scoped to one navigation in this tab, without text or an account identifier', t => {
+  const local = new Map(), tab = new Map(), listeners = new EventTarget();
+  const storage = map => ({
+    getItem:key => map.get(key) ?? null,
+    setItem:(key,value) => map.set(key,value),
+    removeItem:key => map.delete(key)
+  });
+  const globals = {localStorage:storage(local),sessionStorage:storage(tab),window:listeners};
+  for (const [name,value] of Object.entries(globals)) {
+    const prior = Object.getOwnPropertyDescriptor(globalThis,name);
+    Object.defineProperty(globalThis,name,{value,configurable:true});
+    t.after(() => prior ? Object.defineProperty(globalThis,name,prior) : delete globalThis[name]);
+  }
+  let nav = 'navigate';
+  t.mock.method(performance,'getEntriesByType',()=>[{type:nav}]);
+  const key = 'ekab.note-return.v1', owner = 'ekab.sync.owner.v1', epoch = 'ekab.gs.context.v1';
+  const id = 'a'.repeat(32), href = 'saek-course-10.html#lesson-7';
+  local.set(owner,'sample-user');
+  const scope = noteScope();
+  rememberReturn(id,href);
+  assert.deepEqual(Object.keys(JSON.parse(tab.get(key))).sort(),['at','context','href','id']);
+  assert.ok(!tab.get(key).includes('sample-user'));
+  assert.equal(takeReturn('saek-course-10.html#lesson-6'),null);
+  assert.equal(takeReturn(href),id);
+  assert.equal(takeReturn(href),null);
+  for (nav of ['reload','back_forward']) {
+    rememberReturn(id,href);
+    assert.equal(takeReturn(href),null);
+    assert.ok(!tab.has(key));
+  }
+  nav = 'navigate';
+  for (const at of [Date.now()-62000,Date.now()+10000,'bad']) {
+    tab.set(key,JSON.stringify({id,href,at,context:null}));
+    assert.equal(takeReturn(href),null);
+  }
+  tab.set(key,'{');
+  assert.equal(takeReturn(href),null);
+  rememberReturn('invalid',href);
+  assert.ok(!tab.has(key));
+  rememberReturn(id,href);
+  local.set(epoch,'new');
+  assert.notEqual(noteScope(),scope);
+  assert.equal(takeReturn(href),null);
+  let resets=0;
+  watchNoteScope(()=>resets++);
+  rememberReturn(id,href);
+  local.set(owner,'other');
+  listeners.dispatchEvent(Object.assign(new Event('storage'),{key:owner}));
+  assert.equal(resets,1);
+  assert.ok(!tab.has(key));
+  local.set(epoch,'after-back');
+  listeners.dispatchEvent(new Event('pageshow'));
+  assert.equal(resets,2);
+  listeners.dispatchEvent(new Event('ekab:study-context'));
+  assert.equal(resets,3);
+  assert.equal(local.size,2);
+});

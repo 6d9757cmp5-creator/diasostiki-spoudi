@@ -120,7 +120,8 @@ export async function openNote(info) {
   const request = ++opening;
   const exam = info.course === 'eoppep';
   const international = info.course === 'global';
-  const locationLabel = exam || international ? info.chapter : `${info.chapter} · παράγραφος ${info.para}`;
+  const seminar = info.course === 'seminar';
+  const locationLabel = exam || international || seminar ? info.chapter : `${info.chapter} · παράγραφος ${info.para}`;
   const notes = read();
   const id = info.layout ? (await keysFor(info.course, info.lesson, info.layout, notes))[info.para - 1]
     : await noteId(info.course, info.lesson, info.para);
@@ -187,9 +188,9 @@ export async function openNote(info) {
         const prefix = phrase ? phraseTitle(phrase, info.snippet) : MARK;
         all[id] = {
           title: ((mark.checked ? prefix : '') + locationLabel).slice(0, 140),
-          body: text.value.trim(), section: international ? 'general' : exam ? 'eoppep' : 'saek',
+          body: text.value.trim(), section: seminar ? 'seminar' : international ? 'general' : exam ? 'eoppep' : 'saek',
           context: mark.checked && phrase ? phraseContext(phrase, info.snippet) : context,
-          href: international ? '' : exam ? 'theory.html?question=' + info.lesson : `saek-course-${info.course}.html#lesson-${info.lesson}`, updatedAt: Date.now()
+          href: seminar ? 'seminar-prep.html#' + info.seminar : international ? '' : exam ? 'theory.html?question=' + info.lesson : `saek-course-${info.course}.html#lesson-${info.lesson}`, updatedAt: Date.now()
         };
       }
       writeNotes(all);

@@ -1,3 +1,4 @@
+import { seminarPassage } from '../study/seminar-passage.mjs?v=1';
 import { isGlobalPoint, isGlobalPassage } from '../../services/report/global-points.mjs';
 /** R4-16: «Τα δικά μου» in «Εσύ» lists the user's notes on lesson paragraphs, each with a link back to its paragraph. */
 import { rememberReturn, watchNoteScope, noteScope } from '../study/note-return.mjs?v=1';
@@ -24,6 +25,12 @@ function examNotes() {
 }
 // Keep the synced note schema readable on older clients. Resolve only known
 // public codes here, never a URL supplied in the text of a personal note.
+function seminarNote(note) {
+  if (note.section !== 'seminar') return [];
+  const point = /Σεμινάριο · (S1-[a-z]+-W[0-9]{2}) · /.exec(note.title)?.[1];
+  const target = seminarPassage(point);
+  return target && note.href === 'seminar-prep.html#' + target.course ? [{...note, href:target.href}] : [];
+}
 function internationalNote(note) {
   if (note.section !== 'general' || note.href) return [];
   const point = /Διεθνές πρότυπο · (G-[A-Z0-9-]{1,16}) · /.exec(note.title)?.[1];
@@ -44,9 +51,10 @@ function renderNotes() {
   const rows = saved.filter((n) => n.section === 'saek' && n.href).sort((a, b) => b.updatedAt - a.updatedAt);
   const exam = saved.filter(n => n.section === 'eoppep' && n.href).sort((a, b) => b.updatedAt - a.updatedAt);
   exam.push(...examNotes());
+  const seminars = saved.flatMap(seminarNote).sort((a,b) => b.updatedAt - a.updatedAt);
   const international = saved.flatMap(internationalNote).sort((a,b) => b.updatedAt - a.updatedAt);
   host.hidden = false;
-  if (!rows.length && !exam.length && !international.length) {
+  if (!rows.length && !exam.length && !seminars.length && !international.length) {
     list.append(Object.assign(document.createElement('p'), { className: 'b-you-empty', textContent: 'Στο ΣΑΕΚ πάτησε «Σημείωση» για να γράψεις ή να επισημάνεις μια παράγραφο. Εδώ θα βρεις και τις σημειώσεις σου από τις ερωτήσεις ΕΟΠΠΕΠ.' }));
   }
   function renderGroup(title, entries) {
@@ -81,6 +89,7 @@ function renderNotes() {
   renderGroup('ΣΑΕΚ', rows);
   renderGroup('ΕΟΠΠΕΠ', exam);
   renderGroup('Διεθνές πρότυπο', international);
+  renderGroup('Σεμινάρια', seminars);
 }
 
 if (host) {

@@ -3,7 +3,7 @@ abductor digiti minimi of foot|Απομακρύνει το μικρό δάκτυ
 abductor digiti minimi of hand|Απομακρύνει το μικρό δάκτυλο της παλάμης.
 abductor hallucis|Απομακρύνει το μεγάλο δάκτυλο και στηρίζει την έσω καμάρα του ποδιού.
 abductor pollicis brevis|Απομακρύνει τον αντίχειρα από την παλάμη.
-abductor pollicis longus|Απομακρύνει και τεντώνει τον αντίχειρα στον καρπό.
+abductor pollicis longus|Απομακρύνει τον αντίχειρα και βοηθά στην έκτασή του.
 acromial part of deltoid|Απομακρύνει τον βραχίονα από το σώμα (η μεσαία, κύρια μοίρα του δελτοειδούς).
 clavicular part of deltoid|Λυγίζει και στρέφει προς τα μέσα τον βραχίονα (μπροστινή μοίρα του δελτοειδούς).
 clavicular part of pectoralis major|Λυγίζει και φέρνει τον βραχίονα προς το σώμα (πάνω μοίρα του μείζονος θωρακικού).
@@ -50,7 +50,7 @@ flexor carpi radialis|Λυγίζει τον καρπό προς την κερκ�
 ~flexor carpi ulnaris|Λυγίζει τον καρπό προς την ωλένη.
 flexor digiti minimi brevis of foot|Λυγίζει το μικρό δάκτυλο του ποδιού.
 flexor digiti minimi brevis of hand|Λυγίζει το μικρό δάκτυλο του χεριού.
-flexor digitorum brevis|Λυγίζει τα μεσαία δάκτυλα του ποδιού.
+flexor digitorum brevis|Λυγίζει τη μέση άρθρωση των τεσσάρων μικρότερων δακτύλων του ποδιού.
 flexor digitorum longus|Λυγίζει τα δάκτυλα του ποδιού και βοηθά στην ώθηση του βαδίσματος.
 flexor digitorum profundus|Λυγίζει την άκρη των δακτύλων του χεριού.
 flexor digitorum superficialis|Λυγίζει τη μέση άρθρωση των δακτύλων του χεριού.
@@ -85,7 +85,7 @@ lateral crico-arytenoid|Κλείνει τις φωνητικές χορδές.
 ~head of flexor hallucis brevis|Μία από τις δύο κεφαλές του βραχέος καμπτήρα του μεγάλου δακτύλου.
 lateral head of gastrocnemius|Η έξω κεφαλή του γαστροκνημίου: σχηματίζει τη γάμπα και σηκώνει τη φτέρνα.
 ~head of triceps brachii|Μία από τις τρεις κεφαλές του τρικέφαλου: τεντώνει τον αγκώνα.
-lateral lumbar intertransversarius|Τεντώνει τη μέση στο πλάι.
+lateral lumbar intertransversarius|Βοηθά να λυγίζει η μέση στο πλάι και τη σταθεροποιεί.
 lateral rectus|Στρέφει το μάτι προς τα έξω.
 levator palpebrae superioris|Ανασηκώνει το άνω βλέφαρο.
 levator scapulae|Ανασηκώνει την ωμοπλάτη.
@@ -99,14 +99,14 @@ longus capitis|Λυγίζει το κεφάλι προς τα εμπρός.
 lumbar rotator|Μικρός μυς που στρέφει και σταθεροποιεί σπόνδυλο προς σπόνδυλο στη μέση.
 ~head of flexor hallucis brevis of|Μία από τις δύο κεφαλές του βραχέος καμπτήρα του μεγάλου δακτύλου.
 medial head of gastrocnemius|Η έσω κεφαλή του γαστροκνημίου: σχηματίζει τη γάμπα και σηκώνει τη φτέρνα.
-medial lumbar intertransversarius|Τεντώνει τη μέση στο πλάι.
+medial lumbar intertransversarius|Βοηθά να λυγίζει η μέση στο πλάι και τη σταθεροποιεί.
 medial rectus|Στρέφει το μάτι προς τα μέσα.
 middle pharyngeal constrictor|Σφίγγει τον φάρυγγα στην κατάποση.
-mylohyoid|Κινεί μύες στο έδαφος του στόματος και ανασηκώνει τη γλώσσα.
+mylohyoid|Σχηματίζει το έδαφος του στόματος και στην κατάποση ανασηκώνει το υοειδές και τη γλώσσα.
 oblique arytenoid|Κλείνει την είσοδο του λάρυγγα, μαζί με τον αρυταινοεπιγλωττιδικό.
 ~head of adductor hallucis|Μία από τις δύο κεφαλές του προσαγωγού του μεγάλου δακτύλου.
 ~head of adductor pollicis|Μία από τις δύο κεφαλές του προσαγωγού του αντίχειρα.
-oblique part of cricothyroid|Τεντώνει τον κρικοθυρεοειδή σύνδεσμο και τις φωνητικές χορδές.
+oblique part of cricothyroid|Γέρνει τον θυρεοειδή χόνδρο και τεντώνει τις φωνητικές χορδές.
 obliquus capitis inferior|Στρέφει τον 1ο αυχενικό σπόνδυλο και το κεφάλι.
 obliquus capitis superior|Τεντώνει το κεφάλι προς τα πίσω.
 obturator externus|Στρέφει τον μηρό προς τα έξω.
@@ -116,7 +116,7 @@ opponens digiti minimi of foot|Βοηθά να κοιλάνει το πέλμα 
 opponens digiti minimi of hand|Φέρνει το μικρό δάκτυλο προς τον αντίχειρα.
 opponens pollicis|Φέρνει τον αντίχειρα απέναντι στα άλλα δάκτυλα: η κίνηση της λαβής.
 palatopharyngeus|Ανασηκώνει τον φάρυγγα στην κατάποση.
-palmaris longus|Τεντώνει την παλαμιαία περιτονία (λείπει σε πολλούς ανθρώπους).
+palmaris longus|Σφίγγει την παλαμιαία απονεύρωση και βοηθά στην κάμψη του καρπού (λείπει σε αρκετούς ανθρώπους).
 pectineus|Λυγίζει και πλησιάζει τον μηρό.
 pectoralis minor|Κατεβάζει και σταθεροποιεί την ωμοπλάτη.
 piriformis|Στρέφει τον μηρό προς τα έξω: κάτω από αυτόν περνά συνήθως το ισχιακό νεύρο.
@@ -189,7 +189,7 @@ thyro-arytenoid|Χαλαρώνει τις φωνητικές χορδές (πε�
 thyrohyoid|Ανασηκώνει τον λάρυγγα προς το υοειδές οστό.
 tibialis anterior|Ανασηκώνει το πέλμα· αδυναμία του κάνει το πόδι να «πέφτει» στο βάδισμα.
 tibialis posterior|Στρέφει το πέλμα προς τα μέσα και στηρίζει την έσω καμάρα.
-transverse arytenoid|Κλείνει το πίσω μέρος των φωνητικών χορδών.
+transverse arytenoid|Κλείνει το πίσω μέρος της σχισμής ανάμεσα στις φωνητικές χορδές.
 ~head of adductor hallucis|Μία από τις δύο κεφαλές του προσαγωγού του μεγάλου δακτύλου.
 ~head of adductor pollicis|Μία από τις δύο κεφαλές του προσαγωγού του αντίχειρα.
 transverse part of trapezius|Τραβά την ωμοπλάτη προς τη σπονδυλική στήλη (μεσαία μοίρα του τραπεζοειδούς).

@@ -73,7 +73,7 @@ import("./telegram-miniapp.mjs?v=2").then(m=>m.setUpMiniApp()).catch(()=>{});</s
    <p class="b-lead" id="home-suggestion" hidden><a id="suggestion-go"></a></p>
    <a class="b-continue b-five" href="pentalepto.html">
     <span class="b-five-count" aria-hidden="true">5΄</span>
-    <span class="b-continue-txt"><b>Πεντάλεπτο της ημέρας</b><span>Έως 5 ερωτήσεις</span></span>
+    <span class="b-continue-txt"><b>Πεντάλεπτο της ημέρας</b><span id="five-status">Έως 5 ερωτήσεις</span></span>
    </a>
    <div class="b-today"></div>
    <p class="b-lead" id="place-link" hidden><a href="placement.html">Δες πού βρίσκεσαι · λίγα λεπτά</a></p>
@@ -121,7 +121,7 @@ import("./telegram-miniapp.mjs?v=2").then(m=>m.setUpMiniApp()).catch(()=>{});</s
  </div>
 </main>
 <script type="module">
-import {COURSES,shell,readCount,isRead,store} from './shell.js?v=20261224-1';
+import {COURSES,shell,readCount,isRead,store} from './shell.js?v=20261224-9';
 import {chooseFocus,otherStudyRoute} from './services/study-navigation/home-focus.mjs?v=3';
 import {parseExams,nextExam,daysUntil,EXAM_TYPES,STORAGE_KEY} from './services/study-plan/plan.mjs';
 shell();
@@ -144,6 +144,28 @@ function lead(first){
   setTimeout(()=>{el.textContent=all[LEAD.i];el.style.opacity='1'},350);
  },4000);
 }
+import('./services/study-plan/pentalepto.mjs?v=9').then(({reviewStatus,HISTORY_KEY,LIVE_KEY,CONTEXT_KEY})=>{
+const fiveChapters=COURSES.flatMap(c=>Array.from({length:c.chapters},(_,i)=>({id:'saek-'+c.id+'-'+(i+1),course:c.id,n:i+1})));
+let fiveTimer;
+function paintFive(){
+ clearTimeout(fiveTimer);
+ const label=document.getElementById('five-status');
+ const parse=key=>{try{return JSON.parse(store.get(key))}catch{return null}};
+ const history=parse(HISTORY_KEY);
+ const read=new Set(fiveChapters.filter(q=>isRead(q.course,q.n)).map(q=>q.id));
+ const {text,refresh}=reviewStatus(fiveChapters,read,history&&typeof history==='object'&&!Array.isArray(history)?history:{},parse(LIVE_KEY),Date.now(),store.get(CONTEXT_KEY));
+ label.textContent=text;
+ if(refresh)fiveTimer=setTimeout(paintFive,Math.max(1,refresh-Date.now()));
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)paintFive()});
+addEventListener('storage',e=>{
+ if(!e.key||e.key===HISTORY_KEY||e.key===LIVE_KEY||e.key===CONTEXT_KEY||e.key.startsWith('ekab.saek.read.v1.'))paintFive();
+});
+addEventListener('pageshow',paintFive);
+addEventListener('ekab:study-context',paintFive);
+addEventListener('ekab:cloud-applied',paintFive);
+paintFive();
+}).catch(()=>{/* The static link stays available offline. */});
 let traceStop=null,paintVersion=0;
 const paint=()=>{
  const version=++paintVersion;
@@ -196,9 +218,9 @@ addEventListener('ekab:cloud-applied',paint);addEventListener('storage',paint);a
 </script>
 <script type="module" src="app/home/home-widgets.js?v=20261223-3"></script>
 <script type="module" src="app/home/home-tools.mjs?v=1"></script>
-<script type="module" src="app/home/enimerosi.mjs?v=16"></script>
+<script type="module" src="app/home/enimerosi.mjs?v=19"></script>
 <script type="module" src="services/report/weekly.mjs?v=2"></script>
-<script type="module">import {showCorrection} from './services/report/corrections.mjs?v=7'; showCorrection();</script>
+<script type="module">import {showCorrection} from './services/report/corrections.mjs?v=8'; showCorrection();</script>
 <script type="module" src="app/home/site-rating.mjs?v=20261208-2"></script>
 <script src="./app/radio/shift-presence.js?v=20261204-1" defer></script>
 <script src="./app/radio/radio-config.js?v=20261122-1" defer></script>

@@ -43,7 +43,16 @@ function fixture() {
     await Promise.all(waiting);
     return messages.at(-1);
   }
-  return {open,calls,block(path){blocked=path?url(path):'';},
+  function intercepts(path) {
+    let intercepted = false;
+    const event = {
+      request: { method:'GET', url:url(path), mode:'navigate' },
+      respondWith() { intercepted = true; }
+    };
+    events.fetch.forEach(fn=>fn(event));
+    return intercepted;
+  }
+  return {open,calls,intercepts,block(path){blocked=path?url(path):'';},
     install:()=>dispatch('install'),status:()=>dispatch('message','EKAB_OFFLINE_STATUS'),
     download:()=>dispatch('message','EKAB_DOWNLOAD_ALL')};
 }
@@ -101,5 +110,37 @@ test('full download includes practical labs, their media, sources, assessment an
   }
   for(const name of ['oauth-callback','telegram-callback','contact-verification']){
     assert.ok(!paths.has('/course/'+name+'.html'));
+  }
+});
+
+test('return pages bypass runtime caches even on a cancellation or plain visit', () => {
+  const f = fixture();
+  for (const page of ['oauth-callback', 'telegram-callback', 'contact-verification']) {
+    for (const suffix of ['', '?error=cancelled', '?code=example&state=demo']) {
+      assert.equal(f.intercepts(page + '.html' + suffix), false, page);
+    }
+  }
+  assert.equal(f.intercepts('practice.html?secret=example'), false);
+  assert.equal(f.intercepts('practice.html?userId=example'), false);
+  assert.equal(f.intercepts('practice.html'), true);
+});
+
+test('upgrading a complete copy also refreshes the lesson atlas entry points', async () => {
+  const f = fixture();
+  const prior = await f.open('ekab-spoudi-v27.1.611');
+  await prior.put('./__offline_complete__');
+  await f.install();
+  const status = await f.status();
+  assert.equal(status.have, status.total);
+  // The full 3D download is a separate choice. Verify the lightweight entry page and its fallback.
+  const routes = [...f.calls.keys()].map(path => new URL(path).pathname);
+  const page = new URL('../../ui-tools/anatomy-3d/index.html', import.meta.url);
+  const markup = readFileSync(page, 'utf8');
+  for (const [, ref] of markup.matchAll(/(?:src|href)="([.]{2}\/[.]{2}\/tools\/anatomy-3d\/[^"]+)"/g)) {
+    assert.ok(f.calls.has(new URL(ref, url('ui-tools/anatomy-3d/index.html')).href), ref);
+  }
+  for (const route of ['saek-course-10.html', 'tools/anatomy-3d/saek-jumps.js', 'ui-tools/anatomy-3d/index.html',
+    'tools/anatomy-3d/whole-body.mjs', 'tools/anatomy-3d/anatomy-v6.css', 'tools/anatomy-3d/fallback-2d.mjs']) {
+    assert.ok(routes.includes('/course/' + route), route);
   }
 });

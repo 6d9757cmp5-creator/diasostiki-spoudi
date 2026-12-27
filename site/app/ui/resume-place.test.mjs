@@ -5,14 +5,14 @@ import { runInNewContext } from 'node:vm';
 
 const source=readFileSync(new URL('./resume-place.mjs',import.meta.url),'utf8').replace('export function watchPlace','function watchPlace');
 const page='saek-course-17.html';
-function navigate(type,returning,hash='#lesson-9', narrow=false){
+function navigate(type,returning,hash='#lesson-9', narrow=false,entries=null){
  const positions=[],timers=[];
  const menu={value:'inline',dispatchEvent(){}};
  const more={open:false};
  const lesson={dataset:{},tagName:'DETAILS',matches:()=>true,querySelector:q=>q==='.ls-layout'?(narrow?null:menu):more};
  const saved={at:Date.now(),lesson:'lesson-9',mode:'wide',more:true,y:2200};
  const document={addEventListener(){},getElementById:()=>lesson};
- const window={sessionStorage:{getItem:()=>JSON.stringify({[page]:saved})}};
+ const window={sessionStorage:{getItem:()=>JSON.stringify(entries||{[page]:saved})}};
  const context={window,document,AbortController,Event,returning,
   location:{pathname:'/'+page,hash},addEventListener(){},
   performance:{getEntriesByType:()=>[{type}]},
@@ -67,4 +67,44 @@ test('an inserted example preserves the older passage index only for the known t
 test('a narrow reload keeps a wide choice for the menu when it returns',()=>{
  assert.equal(navigate('reload',false,'#lesson-9',true).layout,'wide');
  assert.equal(navigate('reload',false,'#lesson-8',true).layout,undefined);
+});
+
+test('main reading tracks a paragraph within the core, independently of expanded theory',()=>{
+ const api=runInNewContext(source+'\n({rememberPassage,passageOffset,mainText})',{location:{pathname:page},scrollY:80,innerHeight:844});
+ const nodes=[-190,105,410].map(top=>({offsetHeight:180,textContent:'private',getBoundingClientRect(){return {top,height:180,bottom:top+180}}}));
+ const lesson={open:true,querySelectorAll:s=>s===api.mainText?nodes:[]};
+ const saved={};
+ api.rememberPassage(saved,lesson,api.mainText);
+ assert.deepEqual(saved,{passage:1,passageTop:105,passageCount:3});
+ nodes[1].getBoundingClientRect=()=>({top:500,height:90});
+ assert.equal(api.passageOffset(saved,lesson,api.mainText),475);
+ nodes.pop();
+ assert.equal(api.passageOffset(saved,lesson,api.mainText),null);
+});
+
+test('another chapter in the same course cannot displace the tab bookmark',()=>{
+ const key=page+'#lesson-9';
+ const entry={lesson:'lesson-9',at:Date.now(),y:1234};
+ const data={[key]:entry,[page]:{...entry,lesson:'lesson-8',y:55}};
+ const back=()=>navigate('back_forward',false,'#lesson-9',false,data).positions;
+ assert.equal(back().at(-1),1234);
+ for(const invalid of [{at:Date.now()-13*36e5},{at:Date.now()+36e5},{context:'other'},{lesson:'lesson-1'}]){
+  data[key]={...entry,...invalid};
+  assert.deepEqual(back(),[]);
+ }
+});
+
+test('search owns its result anchor without delayed pixel restoration',()=>{
+ for(const type of ['back_forward','reload']){
+  const timers=[];
+  const storage={getItem:()=>JSON.stringify({'search.html':{at:Date.now(),y:6500}})};
+  runInNewContext(source+'\nwatchPlace()',{
+   location:{pathname:'/search.html',hash:''},
+   performance:{getEntriesByType:()=>[{type}]},
+   window:{sessionStorage:storage,localStorage:storage},
+   document:{addEventListener(){}},addEventListener(){},
+   setTimeout:(_,ms)=>timers.push(ms)
+  });
+  assert.deepEqual(timers,[]);
+ }
 });

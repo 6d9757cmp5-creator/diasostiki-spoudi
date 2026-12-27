@@ -182,6 +182,21 @@ function decorate(lesson) {
     b.setAttribute('aria-label', `Λάθος εδώ; Αναφορά λάθους στην ερώτηση ${i+1}`);
     item.append(tools);
   });
+  // Fixed slots separate these blocks from old paragraph notes and quiz slots 101–106.
+  const extras = [
+    ['.lesson-sos', 71, 'Σημείο SOS'],
+    ['.knowledge-check .check-answer', 72, 'Ενδεικτική απάντηση'],
+    ['.expanded-theory-2026 > p', 73, 'Αναλυτική κατανόηση']
+  ];
+  for (const [selector, slot, label] of extras) {
+    lesson.querySelectorAll(selector).forEach((p, index) => {
+      if (paragraphs.includes(p)) return;
+      const name = index ? label + ' ' + (index + 1) : label;
+      const {tools, b} = reportTools(() => title + ' · ' + name, slot + index);
+      b.setAttribute('aria-label', 'Λάθος εδώ; Αναφορά λάθους · ' + name);
+      p.after(tools);
+    });
+  }
   const badges = [];
   const snippets = paragraphs.map(p => p.textContent);
   const parts = paragraphs.map(p => p.dataset.examplePart);

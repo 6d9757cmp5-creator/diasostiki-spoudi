@@ -44,6 +44,13 @@ export function mountHub(root, { label, placeholder, kinds, items, loadDetails, 
     return a;
   };
   let details = [], loading = false, partial = false;
+  let missing = [];
+  const retry = el('button', { type:'button', className:'b-btn ghost', textContent:'Δοκίμασε ξανά' });
+  retry.addEventListener('click',async()=>{
+    if(loading)return;
+    requested=null;
+    await refresh(shown,true);
+  });
   const more = el('button', { type:'button', className:'b-btn', textContent:'Περισσότερα αποτελέσματα' });
 
   // Put the requested title before a description that happens to contain it.
@@ -72,22 +79,42 @@ export function mountHub(root, { label, placeholder, kinds, items, loadDetails, 
       list.children[limit]?.focus();
     };
     const status = hits.length ? `${hits.length} ${hits.length===1?'αποτέλεσμα':'αποτελέσματα'}` : emptyText;
-    count.textContent = (needle || kind) && loading ? 'Αναζήτηση στο υλικό…' : status +
-      ((needle || kind) && partial ? ' Δεν φορτώθηκε όλο το υλικό. Δοκίμασε ανανέωση.' : '');
-
+    const incomplete = (needle || kind) && partial && (!kind || !missing.length || missing.includes(kind));
+    const retryFocused = document.activeElement===retry;
+    if(incomplete){
+      const what=kind || missing.join(', ');
+      const warning=what ? 'Δεν φορτώθηκε όλο το υλικό για «'+what+'».' : 'Δεν φορτώθηκε όλο το υλικό.';
+      count.textContent=loading?'Νέα αναζήτηση στο υλικό…':(hits.length?status+'. ':'')+warning;
+      retry.setAttribute('aria-disabled',String(loading));
+      if(!retry.isConnected)count.after(retry);
+    }else{
+      count.textContent=(needle || kind) && loading ? 'Αναζήτηση στο υλικό…' : status;
+      retry.remove();
+      if(retryFocused)(list.firstElementChild||input).focus();
+    }
   }
-  let requested=false;
-  async function refresh(limit=20) {
-    if (!loadDetails || requested || !(input.value.trim() || kind)) { paint(limit); return; }
-    requested=true;
-    loading=true;
+  let requested=null;
+  async function refresh(limit=20,retrying=false) {
+    const search=!!input.value.trim();
+    if(!loadDetails){paint(limit);return}
+    const scope=kind+'|'+search;
+    if(requested?.scope===scope){paint(limit);return}
+    const request={scope};
+    requested=request;
+    loading=!!(search||kind);
     paint(limit);
+    if(!loading)return;
     try {
-      const result=await loadDetails();
+      const result=await loadDetails(kind,search,retrying);
+      if(requested!==request)return;
       details=result.items;
       partial=result.partial;
-    } catch { partial=true; }
-    finally { loading=false; paint(shown); }
+      missing=result.missing||[];
+    } catch {
+      if(requested===request){partial=true;missing=[]}
+    } finally {
+      if(requested===request){loading=false;paint(shown)}
+    }
   }
   const visit=hubVisit(kinds);
   const searchBottom=()=>input.parentElement.getBoundingClientRect().bottom+6;
@@ -96,6 +123,7 @@ export function mountHub(root, { label, placeholder, kinds, items, loadDetails, 
   let selected=null;
   function reset(){
     stop();
+    requested=null;loading=false;
     kind='';
     input.value='';
     selected=null;

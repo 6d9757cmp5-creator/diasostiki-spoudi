@@ -36,7 +36,8 @@
       "owner": "tools/anatomy-3d",
       "implementation": [
         "ui-tools/anatomy-3d/index.html",
-        "tools/anatomy-3d/hires-anatomy.js"
+        "tools/anatomy-3d/whole-body.mjs",
+        "ui-tools/anatomy-3d/exploded/index.html"
       ]
     },
     {

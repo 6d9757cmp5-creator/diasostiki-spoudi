@@ -17,6 +17,13 @@ const key = 'ekab.report.points.v1';
 const max = 50;
 function exactPoint({category, page, lesson, paragraph, question}) {
   if (!['content', 'answer'].includes(category)) return '';
+  // The daily review sends a chapter bank ID plus the exact self-check slot.
+  // Never downgrade an invalid slot to a notification about the chapter answer.
+  if (/(?:^|\/)pentalepto\.html$/.test(page) && (lesson != null || paragraph != null)) {
+    const id = /^saek-(0[1-9]|1\d|20)-([1-9]\d?|100)$/.exec(question);
+    if (!id || Number(id[2]) !== lesson || !Number.isInteger(paragraph) || paragraph < 101 || paragraph > 106) return '';
+    return [id[1], lesson, paragraph].join('/');
+  }
   if (isExercisePoint(question, exercisePage(page)) || isSupplementary(question) || /^(?:eoppep-practical-[1-6]|EOP-[AB]-[0-9]{3}|saek-[0-9]{2}-[0-9]{1,3}|S1-(?:bls|pbls|ils|phtls|als)-[MWCP][0-9]{2})$/.test(question)) return question;
   const course = /(?:^|\/)saek-course-(0[1-9]|1\d|20)\.html$/.exec(page)?.[1];
   if (!course || !Number.isInteger(lesson) || lesson < 1 || lesson > 100 ||

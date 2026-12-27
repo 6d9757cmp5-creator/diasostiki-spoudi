@@ -1,4 +1,4 @@
-import { TOPIC_GROUPS, priorityPosts, isPinned, deadlineLabel, filterPosts, forHome, iconForPost, rankPosts, relativeTime, validateFeed } from './enimerosi-core.mjs?v=8';
+import { TOPIC_GROUPS, priorityPosts, isPinned, deadlineLabel, filterPosts, forHome, iconForPost, rankPosts, relativeTime, validateFeed } from './enimerosi-core.mjs?v=9';
 
 /* News cards keep original source links, available visuals, and anonymous reactions. */
 const ICONS = {
@@ -97,13 +97,53 @@ function textWithSource(post) {
   return paragraph;
 }
 
+// Review only these specific post/image pairs. A replacement from the
+// matching source is eligible for display without changing the post ID.
+// Scope these corrections to the original wording until the feed is revised.
+// Keep cards, deep links and shares consistent, including when offline.
+function reviewedSummary(post) {
+  if (post.id === 'aha-asa-ich-guideline-2026' && post.text.includes('προτιμάται το πλησιέστερο νοσοκομείο')) {
+    return {
+      ...post, image: null,
+      text: 'Η οδηγία της {source} για την αυτόματη ενδοεγκεφαλική αιμορραγία δίνει έμφαση στην άμεση απεικόνιση και στη συντονισμένη νοσοκομειακή φροντίδα. Για τη μεταφορά εκτός πόλης εξετάζει δίκτυα όπου το κοντινό νοσοκομείο μπορεί να οργανώσει γρήγορη διακομιδή σε άλλο κέντρο.',
+      detail: { label: 'Επιλογή προορισμού', value: 'Η απόσταση από μόνη της δεν αρκεί.' }
+    };
+  }
+  if (post.id === 'ilcor-costr-2026' && post.text.includes('ή 10 αναπνοές ανά λεπτό, με όγκο')) {
+    return {
+      ...post, image: null,
+      text: 'Η συναίνεση του {source} για την αναζωογόνηση ενηλίκων διακρίνει δύο περιπτώσεις αερισμού στην ανακοπή. Στους κύκλους των 30 συμπιέσεων αντιστοιχούν 2 εμφυσήσεις. Η πρόταση για 10 αναπνοές ανά λεπτό αφορά τις συνεχείς συμπιέσεις. Στόχος είναι να φαίνεται ο θώρακας να ανυψώνεται.'
+    };
+  }
+  return post;
+}
+
+const unconfirmedImages = new Map([
+  ['ekab-era-oloklirosi-2026', 'https://www.ekab.gr/files/2026/11/1.jpg'],
+  ['ekab-erasmus-era-2026', 'https://www.ekab.gr/files/2026/11/3.jpg'],
+  ['ifrc-mali-ekklisi-2026', 'content/enimerosi/images/ifrc-mali-ekklisi-2026.jpg']
+]);
+
+// The original alternatives were cut at 160 characters. Leave revised files and descriptions alone.
+export function diagramDescription({ id, image }) {
+  const { url, alt } = image;
+  if (url !== 'content/enimerosi/images/' + id + '.png' || alt.length !== 160) return alt;
+  if (id === 'who-score-2026' && alt.endsWith('Καταγραφή 202')) {
+    return 'SCORE ΠΟΥ, 145 χώρες. Καταγραφή 54% το 2020 και 74% το 2025. Βιώσιμη αξιοποίηση δεδομένων 5%, πλήρη ηλεκτρονικά αρχεία 23%.';
+  }
+  if (id === 'ec-talzenna-prostatis-2026' && alt.endsWith('Χωρίς εξέλιξη στα 4 έτη ')) {
+    return 'TALAPRO-3, 599 ασθενείς. Χωρίς εξέλιξη στα 4 έτη, 69% με Talzenna και 47% στην ομάδα σύγκρισης. Απόφαση C(2026) 9334 στις 9/12/2026.';
+  }
+  return alt;
+}
+
 export function createNewsFigure(post, doc = globalThis.document) {
-  if (!post.image) return null;
+  if (!post.image || unconfirmedImages.get(post.id) === post.image.url) return null;
   const figure = doc.createElement('figure');
   figure.className = 'enimerosi-figure';
   const img = doc.createElement('img');
   const caption = doc.createElement('figcaption');
-  img.alt = post.image.alt;
+  img.alt = diagramDescription(post);
   img.loading = 'lazy'; img.decoding = 'async'; img.width = 1120; img.height = 760;
   caption.textContent = post.image.caption;
   img.addEventListener('error', () => figure.remove(), { once: true });
@@ -463,9 +503,9 @@ export async function bootEnimerosi() {
     const response = await fetch('content/enimerosi/posts.json', { headers: { accept: 'application/json' } });
     if (!response.ok) throw new Error('feed');
     const feed = await response.json();
-    const check = validateFeed(feed);
+    const check = validateFeed(feed, { forDisplay: true });
     if (check.errors.length) throw new Error(check.errors.join('; '));
-    posts = check.posts;
+    posts = check.posts.map(reviewedSummary);
     try {
       const linked = await (await fetch('content/enimerosi/chapter-links.json', { headers: { accept: 'application/json' } })).json();
       for (const item of linked.links || []) chapterLinks.set(item.post, item);

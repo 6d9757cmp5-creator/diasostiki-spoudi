@@ -15,6 +15,90 @@ const getTopic=id=>LAB.topics.find(t=>t.id===id);
 const state={topic:getTopic(new URLSearchParams(location.search).get('topic'))?.id||LAB.topics[0].id,right:0,total:0};
 const mark=ok=>ok?'✓ ':'✗ ';
 
+const custom=new WeakMap(),checks=new WeakMap();
+const draftKey='ekab.skills.draft.v1.'+document.body.dataset.lab;
+let replaying=false;
+function context(){try{return localStorage.getItem('ekab.gs.context.v1')}catch{return null}}
+let owner=context();
+function fields(sec){return Array.from(sec.querySelectorAll('select,input'));}
+function choice(input){
+ if(input.tagName==='SELECT')return input.selectedIndex;
+ if(input.type==='radio')return input.checked;
+ return /^\d{0,6}([.,]\d{0,4})?$/.test(input.value)?input.value:'';
+}
+function snapshot(sec){
+ const values=fields(sec).map(choice);
+ return {id:sec.dataset.exercise,type:sec.dataset.type,values,extra:custom.get(sec)?.read(),checked:!!sec.querySelector('.sl-verdict')};
+}
+function saveDraft(){
+ if(replaying||owner!==context())return;
+ const sections=Array.from(document.querySelectorAll('#sl-exercise > .sl-ex'));
+ const active=sections.find(sec=>!sec.hidden);
+ if(!active)return;
+ const draft={owner,at:Date.now(),topic:state.topic,current:active.dataset.exercise,
+  right:state.right,total:state.total,items:sections.map(snapshot)};
+ try{sessionStorage.setItem(draftKey,JSON.stringify(draft))}catch{/* Optional tab storage. */}
+}
+function readDraft(){
+ if(!['reload','back_forward'].includes(performance.getEntriesByType('navigation')[0]?.type))return;
+ try{
+  const d=JSON.parse(sessionStorage.getItem(draftKey)),age=Date.now()-d.at;
+  if(!(age>=0&&age<43200000)||d.topic!==state.topic||d.owner!==owner)return;
+  if(![d.right,d.total].every(Number.isSafeInteger)||d.right<0||d.total<d.right)return;
+  const exercises=getTopic(state.topic).exercises;
+  if(!Array.isArray(d.items)||d.items.length!==exercises.length||!exercises.some(e=>e.id===d.current))return;
+  if(d.items.every((x,i)=>x.id===exercises[i].id&&x.type===exercises[i].type&&Array.isArray(x.values)))return d;
+ }catch{/* Ignore stale or missing attempts. */}
+}
+function restoreField(input,value){
+ if(input.tagName==='SELECT'){
+  if(Number.isInteger(value)&&value>=0&&value<input.options.length)input.selectedIndex=value;
+ }else if(input.type==='radio')input.checked=value===true;
+ else if(typeof value==='string'&&/^\d{0,6}([.,]\d{0,4})?$/.test(value))input.value=value;
+}
+function resumeSkills(){
+ const box=document.getElementById('sl-exercise'),draft=readDraft();
+ if(draft){
+  replaying=true;
+  try{
+   state.right=draft.right;state.total=draft.total;
+   document.getElementById('sl-score').textContent=`Σωστά σημεία: ${state.right} / ${state.total}`;
+   box.querySelectorAll('section.sl-ex').forEach((sec,i)=>{
+    const item=draft.items[i];
+    fields(sec).forEach((input,k)=>restoreField(input,item.values[k]));
+    custom.get(sec)?.restore(item.extra);
+    if(item.checked===true)checks.get(sec.querySelector('.sl-check'))?.();
+   });
+   box.dataset.resumeExercise=draft.current;
+   window.EkabLabGuide?.show(draft.current);
+  }finally{replaying=false;}
+ }
+ function edited(event){
+  const sec=event.composedPath().find(n=>n.matches?.('.sl-ex'));
+  if(!sec)return;
+  sec.querySelector('.sl-result')?.replaceChildren();
+  sec.querySelectorAll('.sl-input-bad').forEach(n=>n.classList.remove('sl-input-bad'));
+  saveDraft();
+ }
+ box.addEventListener('input',edited);
+ box.addEventListener('click',event=>{
+  if(event.target.matches('.sl-move,.sl-point'))edited(event);
+  else saveDraft();
+ });
+ new MutationObserver(saveDraft).observe(box,{subtree:true,attributes:true,attributeFilter:['hidden'],childList:true});
+ window.addEventListener('pagehide',saveDraft);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)saveDraft()});
+ function resetDraft(){
+  owner=context();
+  try{sessionStorage.removeItem(draftKey)}catch{/* Optional tab storage. */}
+  state.right=0;state.total=0;
+  document.getElementById('sl-score').textContent='Σωστά σημεία: 0 / 0';
+  render();
+ }
+ window.addEventListener('ekab:study-context',resetDraft);
+ window.addEventListener('storage',e=>{if(e.key==='ekab.gs.context.v1'||e.key===null)resetDraft()});
+}
+
 function reportSession(){
  window.dispatchEvent(new CustomEvent('ekab:lab-progress',{detail:{tool:location.pathname.split('/').pop(),correct:state.right,total:state.total}}));
 }
@@ -22,7 +106,7 @@ function score(r){
  state.right+=r.correct;state.total+=r.total;reportSession();
  document.getElementById('sl-score').textContent=`Σωστά σημεία: ${state.right} / ${state.total}`;
 }
-function checkButton(label,onClick){const b=$('button','vs-primary sl-check',label);b.type='button';b.addEventListener('click',onClick);return b;}
+function checkButton(label,onClick){const b=$('button','vs-primary sl-check',label);b.type='button';checks.set(b,onClick);b.addEventListener('click',onClick);return b;}
 function resultBox(){const d=$('div','sl-result');d.setAttribute('aria-live','polite');return d;}
 /** Βαθμολογεί μόνο αν δόθηκε έστω μία απάντηση· αλλιώς δείχνει μια σύντομη οδηγία χωρίς βαθμό. */
 function check(box,e,answers){
@@ -34,10 +118,13 @@ function check(box,e,answers){
 }
 /** Δείχνει «Σωστά x από y», τη γραμμή κάθε στοιχείου με αιτιολόγηση και τη γενική εξήγηση της άσκησης. */
 function showResult(box,e,r,labelOf){
- box.replaceChildren();score(r);
+ box.replaceChildren();
+ if(!replaying){
+ score(r);
  (window.__ekabLearnQ||=[]).push({e:'lab_check',p:{lab_id:(location.pathname.split('/').pop()+'#'+e.id).slice(0,90),score:r.total?Math.round(100*r.correct/r.total):0}});
  // Each check is remembered on this device (ekab.labs.v1): the guide opens first what is weakest or not done.
  try{const k='ekab.labs.v1',all=JSON.parse(localStorage.getItem(k)||'{}');const id=location.pathname.split('/').pop()+'#'+e.id,o=all[id]||{n:0,best:0};all[id]={n:o.n+1,last:r.total?r.correct/r.total:0,best:Math.max(o.best,r.total?r.correct/r.total:0),at:Date.now()};localStorage.setItem(k,JSON.stringify(all));window.dispatchEvent(new Event('ekab:labs'))}catch(_){}
+ }
  const v=$('p','sl-verdict '+(r.correct===r.total?'sl-ok':r.correct?'sl-partial':'sl-bad'),`Σωστά ${r.correct} από ${r.total}.`);v.setAttribute('role','status');box.append(v);
  const ul=$('ul','sl-rows');
  r.rows.forEach((row,i)=>{
@@ -106,7 +193,12 @@ function orderList(steps,start,label){
    ol.append(li);
   });
  };
- draw();return {el:ol,ids:()=>order.map(x=>x.id),moved:()=>moved};
+ draw();return {el:ol,restore(saved){
+  if(!Array.isArray(saved)||saved.length!==order.length||new Set(saved).size!==order.length)return;
+  const sorted=saved.map(id=>steps.find(step=>step.id===id));
+  if(!sorted.every(Boolean))return;
+  order.splice(0,order.length,...sorted);moved=true;draw();
+ },ids:()=>order.map(x=>x.id),moved:()=>moved};
 }
 
 /** Σχηματικός θώρακας (όχι ανατομική εικόνα): περίγραμμα, κλείδες, στέρνο, πλευρές ή σπονδυλική στήλη και ωμοπλάτες. */
@@ -173,7 +265,8 @@ const RENDER={
   }),out);
  },
  order(e,box){
-  const list=orderList(e.steps,e.start,e.prompt);const out=resultBox();
+  const list=orderList(e.steps,e.start,e.prompt);
+  custom.set(box,{read:()=>list.moved()?list.ids():null,restore:list.restore});const out=resultBox();
   box.append(list.el,checkButton('Έλεγχος',()=>{
    if(!list.moved()){out.replaceChildren($('p','sl-empty','Βάλε πρώτα τα βήματα σε σειρά με τα ↑ και ↓ και πάτησε ξανά «Έλεγχος».'));return;}
    const r=check(out,e,list.ids());if(!r)return;
@@ -211,6 +304,13 @@ const RENDER={
    btns.forEach(b=>b.classList.toggle('sl-point-used',answers.includes(b.dataset.point)));
   };
   btns.forEach(b=>b.addEventListener('click',()=>{answers[current]=b.dataset.point;current=Math.min(e.items.length-1,current+1);draw();}));
+  custom.set(box,{read:()=>({answers,current}),restore(saved){
+   if(!Array.isArray(saved?.answers)||saved.answers.length!==answers.length)return;
+   if(!saved.answers.every(id=>id===null||points.some(p=>p.id===id)))return;
+   answers.splice(0,answers.length,...saved.answers);
+   if(Number.isInteger(saved.current)&&saved.current>=0&&saved.current<answers.length)current=saved.current;
+   draw();
+  }});
   draw();
   const out=resultBox();
   box.append($('p','vs-hint','Διάλεξε μια γραμμή της λίστας (η ενεργή είναι τονισμένη) και πάτησε το σημείο στο σχήμα.'),map,ol,checkButton('Έλεγχος',()=>{
@@ -266,6 +366,7 @@ function boot(){
  document.getElementById('sl-reset').addEventListener('click',()=>{state.right=0;state.total=0;reportSession();document.getElementById('sl-score').textContent='Σωστά σημεία: 0 / 0';render();});
  document.getElementById('sl-title').tabIndex=-1;
  render();
+ resumeSkills();
  document.body.dataset.ready='1';
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();

@@ -12,7 +12,7 @@ const LABS = {
   'mentor-equipment.html': { goal: 'Αναγνωρίζεις τον εξοπλισμό του ασθενοφόρου από φωτογραφίες και μαθαίνεις τον έλεγχο και τη χρήση του.', steps: ['Διάλεξε υποενότητα.', 'Δες κάθε φωτογραφία, διάλεξε τι είναι και πάτα «Έλεγχος».', 'Προχώρα στην επόμενη άσκηση· στο τέλος στην επόμενη υποενότητα.'] },
   'mentor-vitals.html': { goal: 'Μετράς και ερμηνεύεις ζωτικά σημεία πάνω σε εκπαιδευτικό monitor με συνθετικά δεδομένα.', steps: ['Διάλεξε ζωτικό σημείο (π.χ. Σφυγμός).', 'Λύσε την άσκηση (π.χ. μέτρα τους παλμούς στη λωρίδα) και πάτα τον έλεγχο· το monitor δείχνει τα δεδομένα.', 'Συνέχισε στο «Έλεγχος» και στην «Παράδοση».'], start: '#vs-workspace .b-stepbar' },
   'mentor-handover.html': { start: '.b-stepbar', goal: 'Διαβάζεις ένα συνθετικό περιστατικό και εξασκείσαι στη σωστή καταγραφή και παράδοση του ασθενή.', steps: ['Διάλεξε περιστατικό και υποενότητα (ξεκίνα από την 1).', 'Διάβασε την αφήγηση και συμπλήρωσε τα στοιχεία· πάτα «Έλεγχος».', 'Προχώρα στην επόμενη υποενότητα, ως τη μεταβίβαση ευθύνης.'] },
-  'anatomy-3d': { goal: 'Εξερευνάς το ανθρώπινο σώμα σε 3D και ελέγχεις τι θυμάσαι, με ελληνικές ονομασίες.', steps: ['Διάλεξε Σκελετός, Όργανα ή Συνδυασμός και σύρε πάνω στο σώμα για να το γυρίσεις· ροδέλα ή τσίμπημα για zoom, διπλό πάτημα για εστίαση.', 'Πάτα ένα σημείο ή γράψε στην αναζήτηση (π.χ. «καρδιά»): φωτίζεται και βλέπεις το όνομά του.', 'Πάτα «Αυτοέλεγχος»: σου δείχνει ένα σημείο και διαλέγεις το σωστό όνομα.'], start: '#anatomyViewport' },
+  'anatomy-3d': { goal: 'Εξερευνάς το ανθρώπινο σώμα σε 3D και ελέγχεις τι θυμάσαι, με ελληνικές ονομασίες.', steps: ['Σύρε για να γυρίσεις το σώμα και πάτα ένα μέρος: βλέπεις το όνομα και τα σημαντικά.', 'Με «Άνοιγμα» ή δύο γρήγορα πατήματα ανοίγει σε κομμάτια· με «Κατηγορίες» βρίσκεις όποιο θέλεις.', 'Η «Ξενάγηση» σου τα λέει με φωνή και η «Εξάσκηση» σε ρωτά.'], start: '#whole-body' },
   'mentor-ecg.html': { goal: 'Αναγνωρίζεις καρδιακούς ρυθμούς σε εκπαιδευτικό monitor και μετράς συχνότητα σε λωρίδα ΗΚΓ.', steps: ['Πάτα «Επόμενο περιστατικό» — εμφανίζεται ένας ρυθμός στο monitor.', 'Διάλεξε τον ρυθμό από τη λίστα και πάτα «Έλεγχος απάντησης».', 'Πιο κάτω: μέτρησε τα QRS στη λωρίδα 6 δευτερολέπτων.'], start: '#next-case,#ecg-advanced-frame' }
 };
 const cfg = LABS[page];
@@ -28,8 +28,26 @@ function intro() {
   const body = el('div', 'b-labintro-body');
   body.id = 'labGuideSteps';
   toggle.setAttribute('aria-controls', body.id);
-  body.append(el('p', 'b-labintro-goal', cfg.goal));
-  const ol = el('ol', 'b-labintro-steps'); cfg.steps.forEach(s => ol.append(el('li', '', s))); body.append(ol);
+  const goal = el('p', 'b-labintro-goal', cfg.goal);
+  const ol = el('ol', 'b-labintro-steps');
+  const paintSteps = steps => ol.replaceChildren(...steps.map(s => el('li', '', s)));
+  paintSteps(cfg.steps);
+  body.append(goal, ol);
+  // The atlas can arrive before the guide or later, after WebGL fails.
+  const atlas = () => page === 'anatomy-3d' && document.getElementById('anatomy-fallback');
+  if (page === 'anatomy-3d') {
+    const observer = new MutationObserver(syncAtlas);
+    function syncAtlas() {
+      if (!atlas()) return;
+      observer.disconnect();
+      goal.textContent = 'Μελέτησε το σώμα με τις εικόνες του άτλαντα 2D.';
+      paintSteps(['Γράψε στην αναζήτηση το όνομα μιας δομής ή δες τη λίστα.',
+        'Διάβασε πού βρίσκεται η δομή και πάτησε την εικόνα.',
+        'Πάτησε «Μεγέθυνση» για λεπτομέρειες και «Κλείσιμο» για να επιστρέψεις.']);
+    }
+    observer.observe(document.getElementById('base-anatomy') || document.body, { childList: true });
+    syncAtlas();
+  }
   const go = el('button', 'b-btn b-labintro-go', 'Ξεκίνα'); go.type = 'button'; body.append(go);
   card.append(head, body);
   (title.closest('header') || title).after(card);
@@ -38,14 +56,14 @@ function intro() {
   const set = c => {
     card.classList.toggle('collapsed', c);
     toggle.setAttribute('aria-expanded', String(!c));
-    toggle.textContent = c ? 'Πώς δουλεύει' : 'Απόκρυψη';
+    toggle.textContent = c ? (page === 'anatomy-3d' ? 'Οδηγός σε 3 βήματα' : 'Πώς δουλεύει') : 'Απόκρυψη';
     try { localStorage.setItem(INTRO_KEY, c ? 'hidden' : 'shown'); } catch { /* Optional preference. */ }
   };
   set(collapsed);
   toggle.addEventListener('click', () => set(!card.classList.contains('collapsed')));
   go.addEventListener('click', () => {
     set(true);
-    const target = (cfg.start && document.querySelector(cfg.start)) || document.querySelector('.b-labnow') || document.querySelector('#sl-exercise,#hl-exercise,#vs-workspace,.vs-content');
+    const target = (page === 'anatomy-3d' && document.querySelector('#anatomy-fallback input')) || (cfg.start && document.querySelector(cfg.start)) || document.querySelector('.b-labnow') || document.querySelector('#sl-exercise,#hl-exercise,#vs-workspace,.vs-content');
     target?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     if (!target) { toggle.focus(); return; }
     const controls = target.querySelectorAll('select,input,button:not(.b-labstep):not(.lab-report),textarea,a[href]');
@@ -93,10 +111,10 @@ function watchSkills(tries = 0) {
   const box = document.getElementById('sl-exercise');
   if (!box) { if (tries < 60 && document.querySelector('#sl-app,#sl-topic-nav,[id^="sl-"]')) setTimeout(() => watchSkills(tries + 1), 100); else if (tries < 60) setTimeout(() => watchSkills(tries + 1), 100); return; }
   if (box.dataset.guided) return; box.dataset.guided = '1';
-  let last = '';
+  let last = null;
   const sync = () => {
-    const list = exercises(); const sig = list.map(s => s.dataset.exercise).join(',');
-    if (sig && sig !== last) { last = sig; let k = want ? list.findIndex(x => x.dataset.exercise === want) : -1;
+    const list = exercises(); const sig = list[0];
+    if (sig && sig !== last) { last = sig; const requested = box.dataset.resumeExercise || want; want = ''; delete box.dataset.resumeExercise; let k = requested ? list.findIndex(x => x.dataset.exercise === requested) : -1;
       // adaptive start: the first exercise never done, else the one with the weakest last score (below 100%)
       if (k < 0) { const rec = labRecords(); const score = x => { const r = rec[page + '#' + x.dataset.exercise]; return r ? r.last : -1; };
         const order = list.map((x, i) => [i, score(x)]).filter(([, v]) => v < 1).sort((a, b) => a[1] - b[1]); k = order.length ? order[0][0] : 0; }

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { topicChoices, selectTopic, suggest, makeCode, subject, mailtoLink, TO, readDraft, readyForEmail, printSections } from './assignment.mjs';
+import { topicChoices, selectTopic, suggest, makeCode, subject, mailtoLink, TO, readDraft, readPositions, readyForEmail, printSections } from './assignment.mjs';
 
 const data = JSON.parse(fs.readFileSync(new URL('../../content/assignments/topics.json', import.meta.url), 'utf8'));
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -81,4 +81,22 @@ test('restore selection, cancel without edits, reset dispatch only after approva
   assert.equal(d.code, '');
   assert.equal(d.confirmed, false);
   assert.deepEqual(d.checks, {});
+});
+
+test('restore only valid positions matching the same draft revision and field length', () => {
+  const draft = { ...readDraft(null), revision: 'v1', text: 'abcd', refs: 'abc' };
+  const row = [1, 3, 'backward', 21, 4];
+  const raw = JSON.stringify({ revision: 'v1', positions: { text: row, refs: row, unknown: row } });
+  assert.deepEqual(readPositions(raw, draft), { text: row });
+  assert.deepEqual(readPositions(raw, { ...draft, revision: 'v2' }), {});
+  assert.deepEqual(readPositions('{', draft), {});
+  for (const bad of [[-1, 3], [3, 1], [1, 5], [0.5, 2], [1, 3, 'x'], [1, 3, 'none', -2]]) {
+    const text = [...bad, ...row.slice(bad.length)];
+    assert.deepEqual(readPositions(JSON.stringify({ revision: 'v1', positions: { text } }), draft), {});
+  }
+});
+
+test('reject damaged text instead of silently overwriting it on the next save', () => {
+  assert.throws(() => readDraft('{"text":["x"]}'), /Invalid draft/);
+  assert.equal(readDraft('{"text":"x"}').text, 'x');
 });

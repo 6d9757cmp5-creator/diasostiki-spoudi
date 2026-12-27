@@ -1,3 +1,4 @@
+import {labDraft,values,fill} from '../lab-draft.mjs?v=1';
 import {labButton} from '../../services/report/lab-button.mjs';
 /**
  * Εργαστήριο Επικοινωνίας & Παράδοσης: διεπαφή. Όλη η αξιολόγηση γίνεται στο core.mjs.
@@ -14,7 +15,10 @@ const state={topic:getTopic(params.get('topic'))?.id||'capture',case:getCase(par
 // Fixed starting orders, so the order exercises never begin already solved.
 const START_ORDER={loop:[2,0,1],transfer:[3,0,4,1,2]};
 
+const orders=new WeakMap(),checks=new WeakMap();
+let replaying=false;
 function score(result){
+ if(replaying)return;
  state.right+=result.correct;state.total+=result.total;
  window.dispatchEvent(new CustomEvent('ekab:lab-progress',{detail:{tool:'mentor-handover.html',correct:state.right,total:state.total}}));
  document.getElementById('hl-score').textContent=`Σωστά σημεία: ${state.right} / ${state.total}`;
@@ -30,7 +34,7 @@ function narrativeList(c){
  for(const n of c.narrative){const li=$('li');li.append($('time','',n.t),document.createTextNode(' '+n.text));ol.append(li);}
  return ol;
 }
-function checkButton(label,onClick){const b=$('button','vs-primary hl-check',label);b.type='button';b.addEventListener('click',()=>{
+function checkButton(label,onClick){const b=$('button','vs-primary hl-check',label);b.type='button';checks.set(b,onClick);b.addEventListener('click',()=>{
   // nothing filled in: ask for an answer first instead of giving the solution away
   const box=b.parentElement,fields=[...box.querySelectorAll('input:not([type=radio]):not([type=checkbox]),select,textarea')];
   const radios=[...box.querySelectorAll('input[type=radio],input[type=checkbox]')];
@@ -56,6 +60,11 @@ function orderList(items,start,label){
   });
  };
  draw();
+ orders.set(ol,{read:()=>order.map(x=>x.id),restore(ids){
+  if(!Array.isArray(ids)||ids.length!==items.length||new Set(ids).size!==items.length)return;
+  const restored=ids.map(id=>items.find(x=>x.id===id));
+  if(restored.every(Boolean)){order.splice(0,order.length,...restored);draw()}
+ }});
  return {el:ol,ids:()=>order.map(x=>x.id)};
 }
 function choiceGroup(name,options,legend){
@@ -181,6 +190,41 @@ function render(){
  const url=new URL(location.href);url.searchParams.set('topic',topic.id);url.searchParams.set('case',c.id);history.replaceState(null,'',url);
 }
 
+function resumeHandover(){
+ const box=document.getElementById('hl-exercise');
+ const lists=()=>Array.from(box.querySelectorAll('.hl-order'));
+ const canReview=i=>i!==0||!box.querySelector('textarea');
+ const buttons=()=>Array.from(box.querySelectorAll('.hl-check'));
+ function snapshot(){
+  const inputs=values(box);
+  const reviewed=buttons().map((b,i)=>canReview(i)&&!inputs.includes(null)&&
+   !!box.querySelectorAll('.hl-result')[i]?.querySelector('.hl-verdict'));
+  return {inputs,reviewed,orders:lists().map(ol=>orders.get(ol).read()),right:state.right,total:state.total};
+ }
+ const session=labDraft('handover',snapshot,()=>{
+  state.right=state.total=0;render();
+  document.getElementById('hl-score').textContent='Σωστά σημεία: 0 / 0';
+ });
+ const d=session.read();
+ if(d&&Number.isSafeInteger(d.right)&&Number.isSafeInteger(d.total)&&d.right>=0&&d.right<=d.total){
+  fill(box,d.inputs);
+  lists().forEach((ol,i)=>orders.get(ol).restore(d.orders?.[i]));
+  state.right=d.right;state.total=d.total;
+  document.getElementById('hl-score').textContent=`Σωστά σημεία: ${d.right} / ${d.total}`;
+  replaying=true;
+  try{buttons().forEach((b,i)=>{if(d.reviewed?.[i]===true&&canReview(i))checks.get(b)?.()})}
+  finally{replaying=false}
+ }
+ function edit(event){
+  const row=event.composedPath().find(n=>n.parentElement===box);
+  const next=buttons().findIndex(button=>row&&(row.compareDocumentPosition(button)&Node.DOCUMENT_POSITION_FOLLOWING));
+  box.querySelectorAll('.hl-result')[next]?.replaceChildren();
+  session.save();
+ }
+ box.addEventListener('input',edit);
+ document.addEventListener('click',event=>{if(event.target.matches('.hl-move'))edit(event);else session.save()});
+ document.getElementById('hl-case').addEventListener('change',session.save);
+}
 function boot(){
  const nav=document.getElementById('hl-topic-nav');
  TOPICS.forEach((t,i)=>{const b=$('button','',`${i+1}. ${t.title}`);b.type='button';b.dataset.topic=t.id;b.addEventListener('click',()=>{state.topic=t.id;render();document.getElementById('hl-title').focus?.();});nav.append(b);});
@@ -204,6 +248,6 @@ function boot(){
     const opened=await window.EkabMobileExperience.scanQr();
     if(!opened)showQrStatus('Δεν άνοιξε η κάμερα. Έλεγξε την άδεια κάμερας και ξαναδοκίμασε.');
   });
- render();
+ render();resumeHandover();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();

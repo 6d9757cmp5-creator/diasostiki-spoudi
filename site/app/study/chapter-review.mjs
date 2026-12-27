@@ -29,6 +29,17 @@ function day(value) {
   return Number.isFinite(+date) && date.toISOString().startsWith(value) ? date : null;
 }
 
+// ISO calendar dates sort chronologically after validation.
+export function latestGuidance(items, now = new Date()) {
+  let latest = '';
+  for (const item of items) {
+    if (item.status !== 'guidance') continue;
+    const date = day(item.effectiveAt);
+    if (date && date <= now && item.effectiveAt > latest) latest = item.effectiveAt;
+  }
+  return latest;
+}
+
 export function reviewStatus(record, now = new Date(), guidance = '') {
   const checked = day(record?.checkedAt);
   if (!checked || checked > now) return null;
@@ -46,4 +57,10 @@ export function newsLabel(item, status) {
   if (item.status === 'draft') return 'Σχέδιο σε διαβούλευση';
   if (item.status === 'guidance' && status?.newer) return 'Υπάρχει νεότερη οδηγία';
   return 'Σχετική ενημέρωση';
+}
+
+// No earlier check exists to compare against. Prioritize a first comparison, not a recheck.
+export function needsComparison(status, guidance, now = new Date()) {
+  const effective = day(guidance);
+  return !status && Boolean(effective && effective <= now);
 }

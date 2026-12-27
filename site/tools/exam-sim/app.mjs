@@ -69,6 +69,35 @@ function exam(){
  <nav class="sim-nums" id="simNums" aria-label="Θέματα"></nav>
  <div class="sim-actions"><button type="button" class="sim-2" id="simPrev">Προηγούμενο</button><button type="button" class="sim-2" id="simNext">Επόμενο</button><button type="button" class="sim-1" id="simEnd">Παράδοση</button></div>`;
  const area=$('#simA');
+ // Per-tab cursor coordinates only. Do not copy answers into another store.
+ const cursorKey=KEY+'.positions';
+ let positions={};
+ try{
+  const snapshot=JSON.parse(sessionStorage.getItem(cursorKey));
+  if(snapshot?.start===s.startedAt && snapshot.positions && typeof snapshot.positions==='object')positions=snapshot.positions;
+ }catch{/* Continue with an empty position map. */}
+ function remember(){
+  if(s.done||!area.isConnected)return;
+  positions[s.at]=[area.selectionStart,area.selectionEnd,area.selectionDirection,area.scrollTop,area.value.length];
+  try{sessionStorage.setItem(cursorKey,JSON.stringify({start:s.startedAt,positions}));}catch{/* Optional tab state. */}
+ }
+ function restore(){
+  const row=positions[s.at];
+  if(!Array.isArray(row)||row[4]!==area.value.length){
+   area.setSelectionRange(0,0);area.scrollTop=0;return;
+  }
+  const [start,end,direction,top]=row;
+  if(!Number.isInteger(start)||!Number.isInteger(end)||start<0||start>end||end>area.value.length)return;
+  area.setSelectionRange(start,end,direction==='backward'?'backward':'forward');
+  if(Number.isFinite(top))area.scrollTop=top;
+ }
+ area.addEventListener('blur',remember);
+ area.addEventListener('select',remember);
+ area.addEventListener('keyup',remember);
+ area.addEventListener('pointerup',remember);
+ area.addEventListener('scroll',remember);
+ window.addEventListener('pagehide',remember);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)remember()});
  const show=()=>{
   $('#simCount').textContent='Θέμα '+(s.at+1)+' από '+s.topics.length;
   $('#simQ').textContent=s.topics[s.at].question;area.value=s.answers[s.at]||'';
@@ -76,10 +105,29 @@ function exam(){
   $('#simReport').replaceChildren(reportButton(s.topics[s.at].id,s.at));
   $('#simNums').innerHTML=s.topics.map((_,i)=>`<button type="button" data-i="${i}" aria-label="Θέμα ${i+1}${s.answers[i].trim()?', απαντημένο':''}"${i===s.at?' aria-current="true"':''} class="${s.answers[i].trim()?'done':''}">${i+1}</button>`).join('');
   $('#simPrev').disabled=s.at===0;$('#simNext').disabled=s.at===s.topics.length-1;
+  restore();
  };
- area.addEventListener('input',()=>{if(expire())return;s.answers[s.at]=area.value;save(s);$('#simNums').children[s.at]?.classList.toggle('done',!!area.value.trim())});
- $('#simNums').addEventListener('click',e=>{const b=e.target.closest('button');if(b){s.at=+b.dataset.i;save(s);show();area.focus()}});
- $('#simPrev').onclick=()=>{s.at--;save(s);show()};$('#simNext').onclick=()=>{s.at++;save(s);show()};
+ area.addEventListener('input',()=>{if(expire())return;s.answers[s.at]=area.value;save(s);remember();
+  const number=$('#simNums').children[s.at],answered=!!area.value.trim();
+  number.classList.toggle('done',answered);
+  number.setAttribute('aria-label','Θέμα '+(s.at+1)+(answered?', απαντημένο':''));});
+ function move(index,numbered=false){
+  if(expire())return;
+  remember();
+  s.at=index;
+  save(s);
+  show();
+  if(numbered||area.value){
+   area.focus({preventScroll:!numbered});
+   restore();
+  }
+ }
+ $('#simNums').addEventListener('click',e=>{
+  const button=e.target.closest('button');
+  if(button)move(Number(button.dataset.i),true);
+ });
+ $('#simPrev').onclick=()=>move(s.at-1);
+ $('#simNext').onclick=()=>move(s.at+1);
  $('#simEnd').onclick=()=>{const empty=s.answers.filter(a=>!a.trim()).length;if(empty&&!confirm('Έχεις '+empty+' θέματα χωρίς απάντηση. Παράδοση;'))return;void finish()};
  const tick=()=>{const left=remaining(s.startedAt,F.minutes);$('#simTime').textContent=clock(left);if(!left)expire()};
  clearInterval(timer);timer=setInterval(tick,1000);show();tick();
@@ -95,6 +143,7 @@ function finish(){
  if(!state||state.done)return;
  clearInterval(timer);
  state.done=true;
+ try{sessionStorage.removeItem(KEY+'.positions');}catch{/* Optional tab state. */}
  state.endedAt=Math.min(Date.now(),state.startedAt+F.minutes*60000);
  save(state);
  result();

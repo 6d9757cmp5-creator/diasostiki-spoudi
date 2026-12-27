@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { validRound, readChapterIds, pickFive, record, reviewQuestion, optionFeedback } from './pentalepto.mjs';
+import { retryPrompt, critique, reviewStatus, validRound, readingDates, readChapterIds, pickFive, record, reviewQuestion, optionFeedback } from './pentalepto.mjs';
 
 import { existsSync, readFileSync } from 'node:fs';
 import { buildOptions } from './placement.mjs';
@@ -111,4 +111,92 @@ test('resume only a recent, coherent round including the current answer',()=>{
  for(const patch of [{at:undefined},{at:102},{ids:['a','a']},{ids:[]},{right:1},{index:0.5},{index:2},{answer:{choice:-1}},{retries:[true]}])
   assert.equal(validRound({...s,...patch},101),false);
  assert.equal(validRound(s,100+12*36e5+1),false);
+});
+
+import {withSelfChecks} from './pentalepto.mjs';
+test('two misses in the same chapter have independent schedules and do not replace the graded question',()=>{
+ const chapter={id:'saek-10-7',href:'saek-course-10.html#lesson-7'};
+ const a=chapter.id+'-check-1',b=chapter.id+'-check-6';
+ const day=86400000;
+ const h={[a]:{at:0,ok:false},[b]:{at:day,ok:false},[chapter.id]:{at:2*day,ok:false},
+  'saek-10-7-check-7':{},'saek-99-9-check-2':{},'../check-1':{}};
+ const questions=withSelfChecks([chapter],h);
+ assert.equal(questions.length,3);
+ assert.deepEqual(questions.slice(1).map(q=>q.check),[1,6]);
+ assert.ok(questions.every(q=>q.href===chapter.href));
+ const ids=(history,now)=>pickFive(questions,new Set(),history,{now}).map(q=>q.id);
+ assert.deepEqual(ids(h,2*day-1),[]);
+ assert.deepEqual(ids(h,2*day),[a]);
+ assert.deepEqual(ids(h,3*day),[a,b]);
+ const updated=record(h,a,true,3*day,true);
+ assert.deepEqual(ids(updated,4*day),[b,chapter.id]);
+ assert.ok(withSelfChecks([chapter],updated).some(q=>q.id===a));
+});
+
+test('reading order is local, skips invalid dates and leaves the retry window intact', () => {
+  const entries = [90, 40, 110, -1].map((at,i) =>
+    ['ekab.review.readAt.v1.01.' + (i+1), JSON.stringify({at, context:'current'})]);
+  entries.push(['ekab.review.readAt.v1.01.5','{'],['ekab.review.readAt.v1.01.6','{"at":5,"context":"previous"}']);
+  const dates = readingDates(entries, 'current', 100);
+  assert.deepEqual([...dates], [['saek-01-1',90],['saek-01-2',40]]);
+  const read = new Set(bank.slice(0,3).map(q=>q.id));
+  const order = history => pickFive(bank, read, history, {dates, now:3*864e5}).map(q=>q.id);
+  assert.deepEqual(order({}), ['saek-01-3','saek-01-2','saek-01-1']);
+  assert.deepEqual(order({'saek-01-1':{ok:false,at:1},'saek-01-2':{ok:false,at:2*864e5}}), ['saek-01-1','saek-01-3']);
+});
+
+test('home shows a resumable round only when its questions still exist',()=>{
+ const live={at:100,ids:['saek-01-1','saek-01-2'],index:1,right:1,seed:'a'};
+ const status=(row,now=200)=>reviewStatus(bank,new Set(),{},row,now);
+ assert.equal(status(live).text,'Συνέχισε · 2 από 2');
+ assert.equal(status({...live,ids:['saek-01-1','unknown']}).text,'Μετά τη μελέτη');
+ assert.equal(status(live,101+12*36e5).text,'Μετά τη μελέτη');
+});
+test('home and review agree at the exact retry boundary, including self-checks',()=>{
+ const history={'saek-01-1-check-3':{at:100,ok:false},'saek-01-2':{at:200,ok:false}};
+ const due=100+2*864e5;
+ const status=now=>reviewStatus(bank,new Set(),history,null,now);
+ assert.equal(status(due-1).refresh,due);
+ assert.equal(status(due).text,'1 ερώτηση');
+ assert.equal(status(due+100).text,'2 ερωτήσεις');
+ assert.equal(status(due+100).refresh,null);
+});
+
+test('a live review and its home label require the current study context',()=>{
+ const live={at:100,ids:['saek-01-1'],index:0,right:0,seed:'a',context:'first'};
+ assert.equal(validRound(live,101,'first'),true);
+ assert.equal(validRound(live,101,'second'),false);
+ assert.equal(validRound(live,101),false);
+ assert.equal(reviewStatus(bank,new Set(),{},live,101,'second').text,'Μετά τη μελέτη');
+ assert.equal(reviewStatus(bank,new Set(),{},live,101,'first').text,'Συνέχισε · 1 από 1');
+});
+
+test('critique keeps a single correct choice and its explanation regardless of proposal',()=>{
+ const original=[{text:'A',right:false,feedback:'why A'},{text:'B',right:true,feedback:'why B'},{text:'C',right:false,feedback:'why C'}];
+ for(const roll of [0,0.51,0.99]){
+  const {proposal,options}=critique(original,()=>roll);
+  assert.equal(proposal,roll===0?'B':'C');
+  assert.equal(options.filter(o=>o.right).length,1);
+  assert.equal(options[1].feedback,'why B');
+  assert.equal(options[1].text,roll===0?'Κρατώ την απάντηση':'Αλλάζω σε «B»');
+  assert.match(options[0].feedback,/why A.*B/);
+  assert.equal(original[0].text,'A');
+ }
+});
+
+test('each 10/7 retry uses a distinct case only for the matching lesson question', () => {
+  const page = readFileSync(new URL('../../pages/source/saek/saek-course-10.html', import.meta.url), 'utf8');
+  const lesson = page.split('id="lesson-7"')[1].split('id="lesson-8"')[0];
+  const checks = lesson.split('class="ls-check"').slice(1);
+  assert.equal(checks.length, 6);
+  const variants = checks.map((check, index) => {
+    const original = check.match(/<summary[^>]*>\d+\.\s*([^<]+)/)[1];
+    const id = 'saek-10-7-check-' + (index + 1);
+    const prompt = retryPrompt(id, original);
+    assert.notEqual(prompt, original);
+    assert.equal(retryPrompt(id, 'changed'), 'changed');
+    assert.equal(retryPrompt('saek-10-8-check-1', original), original);
+    return prompt;
+  });
+  assert.equal(new Set(variants).size, 6);
 });

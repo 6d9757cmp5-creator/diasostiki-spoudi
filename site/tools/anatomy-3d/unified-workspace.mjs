@@ -40,9 +40,6 @@ function switchTo(pane){
 }
 basicButton.addEventListener('click',()=>switchTo('base'));
 modelsButton.addEventListener('click',()=>switchTo('models'));
-// The tabs stay hidden: a small card under the body opens the detail pane, and its heading has the way back.
-document.querySelector('[data-an-detail]')?.addEventListener('click',()=>{switchTo('models');models.scrollIntoView({block:'start'})});
-document.querySelector('[data-an-whole]')?.addEventListener('click',()=>{switchTo('base');base.scrollIntoView({block:'start'})});
 for(const button of [basicButton,modelsButton]){
  button.addEventListener('keydown',event=>{
   if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
@@ -52,18 +49,6 @@ for(const button of [basicButton,modelsButton]){
   (target==='base'?basicButton:modelsButton).focus();
  });
 }
-// «Λεπτομερής εξερεύνηση» of the selected structure: same page, detail pane, that structure only.
-document.getElementById('detailExplore')?.addEventListener('click',event=>{
- const {greek='',english=''}=event.currentTarget.dataset;
- window.ATLA_EXPLORE_REQUEST={greek,english};
- window.dispatchEvent(new CustomEvent('atla:explore-structure',{detail:{greek,english}}));
- switchTo('models');
-});
-// Close-up of the selected structure in the full atlas (the structure stays selected while the pane changes).
-window.addEventListener('atla:atlas-closeup',()=>{
- switchTo('base');
- requestAnimationFrame(()=>{const focus=document.getElementById('isolateBtn');if(focus&&!focus.disabled)focus.click();document.getElementById('base-anatomy')?.scrollIntoView({behavior:'smooth',block:'start'});});
-});
 window.addEventListener('hashchange',()=>show(location.hash==='#models'?'models':'base'));
 show(location.hash==='#models'?'models':'base');
 

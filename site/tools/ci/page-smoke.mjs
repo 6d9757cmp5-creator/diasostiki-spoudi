@@ -9,9 +9,10 @@
  */
 import {readdirSync} from 'node:fs';
 import {chromium} from 'playwright';
+import { checkCancelledReturn, returnPages } from './cancelled-return.mjs';
 const base=(process.argv[2]||'http://127.0.0.1:8799').replace(/\/$/,'');
-const skip=/^(pr6-images-preview|oauth-callback)\.html$/;
-const pages=[...readdirSync('.').filter(f=>f.endsWith('.html')&&!skip.test(f)),'ui-tools/anatomy-3d/index.html'];
+const skip=/^pr6-images-preview\.html$/;
+const pages=[...readdirSync('.').filter(f=>f.endsWith('.html')&&!skip.test(f)),'ui-tools/anatomy-3d/index.html','ui-tools/anatomy-3d/exploded/index.html'];
 const viewports=[{width:390,height:844},{width:1280,height:800}];
 const jobs=pages.flatMap(page=>viewports.map(viewport=>({page,viewport})));
 const limit=Math.max(1,Number(process.env.PAGE_SMOKE_CONCURRENCY)||6);
@@ -24,15 +25,21 @@ async function worker(){
   const context=await browser.newContext({viewport,serviceWorkers:'block'});
   const tab=await context.newPage();const errors=[];
   tab.on('pageerror',e=>errors.push(e.message.split('\n')[0]));
-  try{await tab.goto(base+'/'+page,{waitUntil:'load',timeout:45000});await tab.waitForTimeout(1500)}
+  try{
+    if(returnPages.has(page)) await checkCancelledReturn(tab,base+'/'+page);
+    else {
+      await tab.goto(base+'/'+page,{waitUntil:'load',timeout:45000});
+      await tab.waitForTimeout(1500);
+    }
+  }
   catch(e){errors.push('did not load: '+e.message.split('\n')[0])}
+  finally{await context.close()}
   results[index]=errors.length?page+' ('+viewport.width+'px): '+[...new Set(errors)].join(' | '):null;
-  await context.close();
   done++;process.stdout.write('.'+(done%40?'':'\n'));
  }
 }
-await Promise.all(Array.from({length:Math.min(limit,jobs.length)},worker));
-await browser.close();
+try{await Promise.all(Array.from({length:Math.min(limit,jobs.length)},worker))}
+finally{await browser.close()}
 console.log('');
 const failures=results.filter(Boolean);
 if(failures.length){console.error(failures.length+' page(s) with errors:\n'+failures.join('\n'));process.exit(1)}

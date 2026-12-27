@@ -6,6 +6,14 @@
 const KEY = 'ekab.place.v1';
 const MAX_AGE = 12 * 36e5;
 const page = location.pathname.split('/').pop() || 'index.html';
+const course = /^saek-course-\d{2}\.html$/.test(page);
+function context() {
+  try { return window.localStorage.getItem('ekab.gs.context.v1'); } catch { return null; }
+}
+const initialContext = course ? context() : null;
+function chapterKey(hash) {
+  return course && /^#lesson-\d{1,3}$/.test(hash) ? page + hash : '';
+}
 function read(storage) {
   try {
     const data = JSON.parse(window[storage].getItem(KEY) || '{}');
@@ -19,8 +27,9 @@ const blocks = '.reader-paragraph,.ls-acs-core,.ls-acs-case,.ls-concept,.lesson-
 // An expanded explanation can be several screens taller after a rotation.
 // Keep the original block as fallback for old records and changed lessons.
 const passages = 'h3,p,li';
-function rememberPassage(place, more) {
-  const nodes = [...more.querySelectorAll(passages)];
+const mainText = '.ls-acs-core > h3,.ls-acs-core > p,.ls-acs-case > h3,.ls-acs-case > blockquote,.ls-acs-case > p,.ls-acs-case > details p';
+function rememberPassage(place, more, selector = passages) {
+  const nodes = [...more.querySelectorAll(selector)];
   let nearest = Infinity;
   for (const [index, node] of nodes.entries()) {
     const rect = node.getBoundingClientRect();
@@ -34,13 +43,13 @@ function rememberPassage(place, more) {
   }
 }
 
-function passageOffset(saved, more) {
+function passageOffset(saved, more, selector = passages) {
   if (!more?.open || !Number.isInteger(saved.passage) || saved.passage < 0 ||
       !Number.isFinite(saved.passageTop)) return null;
-  let nodes = more.querySelectorAll(passages);
+  let nodes = more.querySelectorAll(selector);
   // A chapter may have gained a single worked example since the last visit.
   // Map the previous index only when that exact insertion explains the change.
-  if (nodes.length === saved.passageCount + 3) {
+  if (selector === passages && nodes.length === saved.passageCount + 3) {
     const start = [...nodes].findIndex(node => node.matches?.('h3[data-study-example]'));
     if (start >= 0 && nodes[start + 1]?.matches?.('p[data-example-part="1"]') &&
         nodes[start + 2]?.matches?.('p[data-example-part="2"]')) {
@@ -58,7 +67,7 @@ function passageOffset(saved, more) {
 
 let restoring = false;
 function remember() {
-  if (restoring) return;
+  if (restoring || (course && initialContext !== context())) return;
   const target = document.getElementById(location.hash.slice(1));
   const open = target?.matches('details.reader-fold[open]') ? target : document.querySelector('details[id^="lesson-"][open]');
   const place = { y: Math.round(scrollY), lesson: open?.id || '', at: Date.now() };
@@ -67,6 +76,15 @@ function remember() {
     const more = open.querySelector('.lesson-more[open]');
     place.more = !!more;
     if (more) rememberPassage(place, more);
+    const example = open.querySelector('.ls-acs-case > details');
+    if (example?.open) place.caseOpen = true;
+    const main = {};
+    rememberPassage(main, open, mainText);
+    // Keep the text closest to the reading line, even with both sections open.
+    if (Number.isFinite(main.passageTop) && main.passageTop < innerHeight / 2 &&
+        (!Number.isFinite(place.passageTop) || Math.abs(main.passageTop - 100) < Math.abs(place.passageTop - 100))) {
+      place.main = main;
+    }
     const nodes = [...open.querySelectorAll(blocks)];
     const index = nodes.findIndex(node => {
       const box = node.getBoundingClientRect();
@@ -77,9 +95,13 @@ function remember() {
       place.top = Math.round(nodes[index].getBoundingClientRect().top);
     }
   }
+  if (course) place.context = initialContext;
   for (const storage of areas) {
     const all = read(storage);
     all[page] = place;
+    // Keep chapter history in this tab only. The device fallback remains one place per course.
+    const key = chapterKey('#' + place.lesson);
+    if (storage === 'sessionStorage' && key) all[key] = place;
     for (const k of Object.keys(all)) if (!Number.isFinite(all[k]?.at) || Date.now() - all[k].at > MAX_AGE) delete all[k];
     try { window[storage].setItem(KEY, JSON.stringify(all)); } catch { /* optional */ }
   }
@@ -100,6 +122,10 @@ function restore(saved, returningToParagraph) {
   const go = () => {
     if (controller.signal.aborted) return;
     const lesson = saved.lesson && document.getElementById(saved.lesson);
+    if (page==='farmaka.html' && document.querySelector('#drugResults[data-restored-point]')) {
+      restoring=false;
+      return;
+    }
     let y = saved.y;
     if (lesson?.tagName === 'DETAILS' && lesson.matches('.reader-fold')) {
       lesson.open = true;
@@ -112,9 +138,14 @@ function restore(saved, returningToParagraph) {
       }
       const more = lesson.querySelector('.lesson-more');
       if (more && saved.more === true) more.open = true;
+      if (saved.caseOpen === true) {
+        const example = lesson.querySelector('.ls-acs-case > details');
+        if (example) example.open = true;
+      }
       const anchor = Number.isInteger(saved.index) && lesson.querySelectorAll(blocks)[saved.index];
       if (anchor && anchor.offsetHeight && Number.isFinite(saved.top)) y = scrollY + anchor.getBoundingClientRect().top - saved.top;
       if (saved.more === true) y = passageOffset(saved, more) ?? y;
+      if (saved.main) y = passageOffset(saved.main, lesson, mainText) ?? y;
     }
     // A tool return restores the reading passage. Its link may be several screens below it.
     if (!returningToParagraph) scrollTo({ top: y, behavior: 'instant' });
@@ -128,13 +159,18 @@ function restore(saved, returningToParagraph) {
 
 export function watchPlace(returningToParagraph = false) {
   // These lists restore the selected result after their asynchronous search finishes.
-  if(page==='library.html'||page==='urgent.html')return;
+  if(page==='search.html'||page==='library.html'||page==='urgent.html'||page==='protocols.html'||page==='algorithms.html'||page==='practical_exam.html')return;
   const navType = performance.getEntriesByType?.('navigation')?.[0]?.type;
-  const saved = read('sessionStorage')[page] || read('localStorage')[page];
+  const tab = read('sessionStorage');
+  const key = chapterKey(location.hash);
+  const saved = [key && tab[key], tab[page], read('localStorage')[page]].find(place =>
+    Number.isFinite(place?.y) && Number.isFinite(place.at) && place.at <= Date.now() &&
+    Date.now() - place.at < MAX_AGE && (!course || (place.context ?? null) === initialContext) &&
+    (!key || '#' + place.lesson === location.hash));
   // The return chip and explicit links are new navigations and own their target.
   const resume = (navType === 'reload' || navType === 'back_forward') &&
     (!location.hash || (saved?.lesson && location.hash === '#' + saved.lesson));
-  if (resume && Number.isFinite(saved?.y) && Date.now() - saved.at < MAX_AGE) restore(saved, returningToParagraph);
+  if (resume && saved) restore(saved, returningToParagraph);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') remember(); });
   addEventListener('pagehide', remember);
 }

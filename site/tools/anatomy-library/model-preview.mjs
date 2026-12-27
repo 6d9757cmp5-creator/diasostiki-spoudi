@@ -1,7 +1,7 @@
 import {sharedRegistryAssets,safeAssetUrl} from './model-preview-catalog.mjs';
 import {audit3DLibrary,proposeBodyComposition,choose3DQuality,LIBRARY_HEADING,studyScope3D} from './central-3d-library.mjs';
 import {safeReturnHref,loadLibrary} from './nih3d-library.mjs';
-import {atlasRole,detailKeysForStructure,modelShowsStructures} from './anatomy-curation.mjs';
+import {atlasRole} from './anatomy-curation.mjs';
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
 const tool='anatomy'; // The patient simulator was removed; every viewer is the anatomy atlas.
@@ -440,28 +440,9 @@ async function loadDataset(){
   status('Δεν φορτώθηκε η λίστα μοντέλων. Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.',true);
  }
 }
-/** Opens the curated detail models of one structure selected in the whole-body atlas. */
-function applyExplore(request){
- if(!request||!allAssets.length||!inUnifiedAnatomy)return;
- if(studyFilter)studyFilter.value='all';
- $('source-query').value='';
- const keys=detailKeysForStructure(request.english);
- const byId=new Map(registry.models.map(m=>[String(m.id),m]));
- const vocabulary=registry.vocabulary?.structures||{};
- assets=allAssets.filter(item=>modelShowsStructures(byId.get(item.id),keys,vocabulary));
- renderList();
- const closeup=$('source-atlas-closeup');
- if(closeup)closeup.hidden=Boolean(assets.length);
- if(assets.length){showSelection();status('Λεπτομερή μοντέλα για «'+request.greek+'»: '+assets.length+'. Επίλεξε μοντέλο και πάτησε «Προβολή 3D». Μπορείς επίσης να δεις τη δομή από κοντά στον πλήρη άτλαντα.');if(closeup)closeup.hidden=false;return}
- showDetails({details:null});button.disabled=true;
- status('Για «'+request.greek+'» η λεπτομερής προβολή γίνεται στον πλήρη άτλαντα: πάτησε «Δες τη δομή από κοντά».');
-}
-window.addEventListener('atla:explore-structure',event=>{if(catalogState==='ready'){invalidatePreview();applyExplore(event.detail)}});
-$('source-atlas-closeup')?.addEventListener('click',()=>window.dispatchEvent(new CustomEvent('atla:atlas-closeup')));
 dataset.addEventListener('change',loadDataset);
 async function openLibrary(){
  await loadDataset();
- if(catalogState==='ready'&&window.ATLA_EXPLORE_REQUEST)applyExplore(window.ATLA_EXPLORE_REQUEST);
 }
 void openLibrary();
 window.addEventListener('pagehide',()=>{dispose();cancelAnimationFrame(raf);controls?.dispose();draco?.dispose();renderer?.dispose();renderer=null});

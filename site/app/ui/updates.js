@@ -18,10 +18,10 @@ const EKAB_UPDATES_BASE=(()=>{
 })();
 const EKAB_UPDATE_ASSETS=Object.freeze({
  globalStyle:'styles/global-tools.css?v=27.1.130',
- globalTools:'global-tools.js?v=20261224-2',
+ globalTools:'global-tools.js?v=20261224-6',
  notesStyle:'styles/notes-panel.css?v=27.1.177',
  notes:'notes-panel.js?v=27.1.129',
- activity:'app/progress/activity-time.js?v=20261223-8',
+ activity:'app/progress/activity-time.js?v=20261224-3',
  progress:'app/progress/progress.js?v=20261223-1',
  cloud:'appwrite-client.js?app=27.1.73',
  account:'account-ui.js?app=resume-27.1.490',

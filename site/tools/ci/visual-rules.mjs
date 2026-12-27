@@ -20,7 +20,7 @@ if (published.length < 93 || active.length < 68 || SPECIAL.size !== [...SPECIAL]
 }
 const variants = ['study.html?type=eoppep', 'practice.html?type=skills', 'theory.html?view=catalog',
   'theory.html?mode=exam&section=practice', 'seminar-prep.html?section=study'];
-const PAGES = process.env.ONLY ? process.env.ONLY.split(',') : [...active, 'ui-tools/anatomy-3d/index.html', ...variants];
+const PAGES = process.env.ONLY ? process.env.ONLY.split(',') : [...active, 'ui-tools/anatomy-3d/index.html', 'ui-tools/anatomy-3d/exploded/index.html', ...variants];
 const RULES = {
   A1: 'Πάνω μπάρα ημιδιάφανη με θόλωμα, χωρίς σκιά', A2: 'Αναζήτηση ως εικονίδιο, χωρίς ετικέτα έκδοσης δίπλα στο λογότυπο', B1: 'Πλαϊνό μενού στο φόντο της σελίδας, χωρίς θόλωμα',
   B3: 'Τρέχουσα ενότητα: απαλό μπλε, ίδια παντού', G1: 'Κάτω μπάρα κινητού με θόλωμα', G2: 'Πέντε ίσες καρτέλες κινητού χωρίς κενό',
@@ -158,11 +158,37 @@ const runs = await Promise.all(combos.map(async ({ scheme, vp, phone }) => {
             const r = d.getBoundingClientRect(); return r.width >= innerWidth - 1 && r.height >= innerHeight - 1;
           });
           if (!full) (findings.L1 ||= []).push('η άσκηση δεν γέμισε την οθόνη');
+          const questions = page.locator('dialog.ls-exercise-dialog[open] .ls-acs-quiz .ls-check');
+          await questions.first().locator('summary').click({timeout:5000});
+          const choice = questions.first().locator('label').first();
+          await choice.click({timeout:5000});
+          const size = await choice.boundingBox();
+          await questions.nth(1).locator('summary').click({timeout:5000});
+          const grouped = await questions.evaluateAll(items =>
+            items.length === 6 && items[1].open && items.filter(item => item.open).length === 1 &&
+            items[0].querySelector('input').checked);
+          if (!grouped || !size || size.height < 52) (findings.L1 ||= []).push('αυτοέλεγχος: μία ανοιχτή ερώτηση, διατήρηση επιλογής και ύψος απάντησης');
+
           await page.goBack({ waitUntil: 'domcontentloaded' });
           await page.locator('dialog.ls-exercise-dialog[open]').waitFor({ state: 'detached', timeout: 6000 });
           await page.waitForTimeout(550);
           const after = await page.evaluate(() => ({ y: scrollY, restored: !!document.querySelector('details.reader-fold[open] .b-group .knowledge-check') }));
           if (!after.restored || Math.abs(after.y - before) > 8) (findings.L1 ||= []).push('το Πίσω δεν επέστρεψε στην ίδια θέση');
+          // A delayed history correction must not undo new reading input.
+          await summary.dispatchEvent('click');
+          await page.locator('.ls-exercise-back').click();
+          await page.waitForFunction(() => !history.state?.__lessonExercise);
+          const chosen = await page.evaluate(() => {
+            const deltaY = scrollY > 200 ? -160 : 160;
+            dispatchEvent(new WheelEvent('wheel', { deltaY }));
+            scrollBy({ top: deltaY, behavior: 'instant' });
+            return scrollY;
+          });
+          await page.waitForTimeout(550);
+          const finalY = await page.evaluate(() => scrollY);
+          if (Math.abs(chosen - after.y) < 80 || Math.abs(finalY - chosen) > 8) {
+            (findings.L1 ||= []).push('η επιστροφή από άσκηση ακύρωσε τη νέα κύλιση');
+          }
         } else {
           const aside = page.locator('details.reader-fold[open] .ls-exercise-aside').first();
           await aside.waitFor({ state: 'attached', timeout: 6000 });

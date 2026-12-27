@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { readPageRoutes } from '../../tools/ci/page-layout.mjs';
 import assert from 'node:assert/strict';
-import { changes, newsLabel, reviewStatus, reviews } from './chapter-review.mjs';
+import { changes, latestGuidance, needsComparison, newsLabel, reviewStatus, reviews } from './chapter-review.mjs';
 
 test('the 10/7 source record stays distinct from a clinical review', () => {
   const record = reviews['10:7'];
@@ -52,6 +52,17 @@ test('review windows clamp to month end', () => {
   assert.equal(reviewStatus(checked, now).due, false);
   assert.equal(reviewStatus({ checkedAt: '2024-02-29' }, now).next.toISOString().slice(0, 10), '2025-02-28');
 });
+test('the latest effective guidance survives reordering and excludes drafts and future dates', () => {
+  const today = new Date('2026-03-01T00:00:00Z');
+  const items = ['2026-03-01', '2025-11-30', '2026-03-02', '2026-02-30']
+    .map(effectiveAt => ({ status: 'guidance', effectiveAt }));
+  const draft = { status: 'draft', effectiveAt: '2026-03-01' };
+  assert.equal(latestGuidance(items, today), '2026-03-01');
+  assert.equal(latestGuidance(items.reverse(), today), '2026-03-01');
+  assert.equal(latestGuidance([draft, ...items.slice(0, 2)], today), '');
+  assert.equal(latestGuidance([draft, { status: 'guidance', effectiveAt: '2026-02-30' }], new Date('2026-05-01')), '');
+});
+
 test('new guidance triggers immediate review, drafts remain distinct', () => {
   const update = reviewStatus(checked, now, '2026-02-02');
   assert.equal(update.due, true);
@@ -128,4 +139,17 @@ test('Semester B takeaways are unique and searchable in the corresponding chapte
     }
   }
   assert.equal(seen.size,61);
+});
+
+test('an unchecked chapter with effective guidance needs comparison without claiming a review', () => {
+  const today = new Date('2026-03-01T00:00:00Z');
+  const current = { status: 'guidance', effectiveAt: '2026-03-01' };
+  const missing = reviewStatus(undefined, today, current.effectiveAt);
+  assert.equal(missing, null);
+  assert.equal(needsComparison(missing, latestGuidance([current], today), today), true);
+  assert.equal(needsComparison(reviewStatus(checked, today), current.effectiveAt, today), false);
+  assert.equal(needsComparison(missing, latestGuidance([{ ...current, status: 'draft' }], today), today), false);
+  for (const date of ['2026-03-02', '2026-02-29', '', undefined]) {
+    assert.equal(needsComparison(missing, date, today), false);
+  }
 });

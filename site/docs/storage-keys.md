@@ -58,12 +58,12 @@
 | `ekab.mentor.next-v1` | — | `atla/student/practice.mjs` | — | `atla/student/practice.mjs` |
 | `ekab.mentor.preferences.v1` | `mentor/core/study-goals.mjs` | `mentor/core/study-goals.mjs` | — | `mentor/core/study-goals.mjs` |
 | `ekab.mobile.low-data.v1` | — | `app/ui/mobile-experience.js` | — | `app/ui/mobile-experience.js` |
-| `ekab.motion.v1` | `tools/anatomy-3d/hires-anatomy.js`, `app/ui/shell.js` | `app/ui/shell.js` | — | `app/ui/shell.js` |
+| `ekab.motion.v1` | `app/ui/shell.js` | `app/ui/shell.js` | — | `app/ui/shell.js` |
 | `ekab.notes.fab.hidden.v1` | `services/notes/notes-position.js` | `services/notes/notes-position.js` | `services/notes/notes-position.js` | `services/notes/notes-position.js` |
 | `ekab.onboarding.seen.v1` | `app/home/ekab-first-run.js`, `app/ui/ui-guide.js` | `app/home/ekab-first-run.js`, `app/ui/ui-guide.js` | — | `app/home/ekab-first-run.js` |
 | `ekab.pdf.page.` | `services/sync/sync-local.js`, `tools/pdf-library/app/pdf-library.js` | `tools/pdf-library/app/pdf-library.js`, `services/sync/sync-local.js` | `services/sync/sync-local.js` | `tools/pdf-library/app/pdf-library.js` |
 | `ekab.pentalepto.live.v1` | `pages/source/study/pentalepto.html` | `pages/source/study/pentalepto.html` | `pages/source/study/pentalepto.html` | `pages/source/study/pentalepto.html` |
-| `ekab.pentalepto.v1` | `app/exams/saek-exams.js` | `app/exams/saek-exams.js` | — | `app/exams/saek-exams.js` |
+| `ekab.pentalepto.v1` | `app/exams/saek-exams.js`, `app/study/lesson-quiz.mjs`, `pages/source/study/pentalepto.html` | `app/exams/saek-exams.js`, `app/study/lesson-quiz.mjs`, `pages/source/study/pentalepto.html` | — | `app/exams/saek-exams.js` |
 | `ekab.personal-notes.v1` | `services/notes/notes-store.js` | `app/progress/progress.js`, `services/notes/notes-store.js` | `services/notes/notes-store.js` | `services/notes/notes-store.js` |
 | `ekab.pharma.round.v1.quiz`, `ekab.pharma.round.v1.cases` | `tools/pharmacology/farmaka-round.js` | ίδια καρτέλα, έως 12 ώρες, κωδικοί ερωτήσεων και αριθμοί επιλογών | — | νέα επίσκεψη ή αλλαγή λογαριασμού |
 | `ekab.pharma.adaptive.v1` | `tools/pharmacology/farmaka-cases.js` | `tools/pharmacology/farmaka-cases.js` | — | `tools/pharmacology/farmaka-cases.js` |
@@ -140,3 +140,22 @@
 `ekab-ai-queue` είναι Background Sync tag· `ekab-all-progress-v22` είναι σχήμα αρχείου αντιγράφου· `ekab-is-dragging` και `ekab-notice-center-ready` είναι CSS classes· `ekab:cloud-applied`, `ekab:home-ready` και `ekab:labs` είναι συμβάντα· `ekabNotesEditStatus` είναι DOM ID· `spoudi-tests` είναι όνομα έργου Hetzner. Αυτά δεν είναι κλειδιά browser storage.
 
 Η σάρωση είναι στατική και δεν εκτελεί όλες τις οθόνες. Οι λειτουργικές ροές και η απουσία απώλειας προόδου επαληθεύονται στα επόμενα βήματα με τον δοκιμαστικό χρήστη.
+
+Στο `ekab.pentalepto.v1` το αναγνωριστικό `saek-10-7-check-1` αντιστοιχεί στην πρώτη ερώτηση αυτοελέγχου του 10/7. Η εγγραφή κεφαλαίου `saek-10-7` παραμένει χωριστή. Οι εγγραφές δεν περιέχουν κείμενο ερωτήσεων ή απαντήσεων.
+
+### Φαρμακολογία · θέση στον κατάλογο
+Το `ekab.pharma.reader.v1` στο sessionStorage κρατά ανά καρτέλα την τελευταία αναζήτηση με αποτελέσματα, τα φίλτρα, κωδικούς ανοιχτών καρτών, δείκτες ενοτήτων και θέση ανάγνωσης. Χρησιμοποιείται σε επαναφόρτωση ή επιστροφή στην ίδια εγγραφή ιστορικού για έως 12 ώρες. Καθαρίζεται όταν αλλάζει ο χρήστης. Δεν αποστέλλεται στον διακομιστή.
+
+### Εργαστήρια δεξιοτήτων
+Το `ekab.skills.draft.v1.<lab>` στο sessionStorage διατηρεί την τελευταία υποενότητα ανά εργαστήριο για επαναφορά στην ίδια καρτέλα έως 12 ώρες. Αποθηκεύονται κωδικοί ασκήσεων, επιλογές, αριθμητικές απαντήσεις, θέσεις, σειρά βημάτων και προσωρινό σκορ. Η επαναφορά της εξήγησης δεν καταγράφει νέα προσπάθεια. Η αλλαγή χρήστη καθαρίζει το πρόχειρο.
+
+### Ζωτικά σημεία και Παράδοση περιστατικού
+Τα `ekab.lab.draft.v1.vitals` και `ekab.lab.draft.v1.handover` διατηρούν στο sessionStorage την τελευταία προσπάθεια για επιστροφή ή επαναφόρτωση μέσα σε 12 ώρες. Κρατούν αριθμητικές τιμές, επιλογές, βήματα, σειρά και προσωρινή επίδοση. Εξαιρείται το ελεύθερο κείμενο. Η αλλαγή χρήστη καθαρίζει την προσπάθεια.
+
+### Θέση γραπτής απάντησης
+
+`ekab.examsim.{saek,eoppep}.v1.positions` στο sessionStorage. Χρόνος έναρξης, αριθμός θέματος, όρια και φορά επιλογής, μήκος και θέση κύλισης. Δεν αντιγράφεται κείμενο. Αγνοείται σε νέα προσπάθεια και αφαιρείται στην παράδοση.
+
+### Θέση μέσα στην εργασία
+
+Το `ekab.assignment.v1.positions` στο sessionStorage κρατά για την ίδια καρτέλα τα όρια και τη φορά επιλογής, την κύλιση και το μήκος κάθε πεδίου, χωρίς αντίγραφο κειμένου. Ο τυχαίος αριθμός έκδοσης `revision` αλλάζει με κάθε αποθήκευση του τοπικού προχείρου. Οι θέσεις άλλης έκδοσης αγνοούνται. Με τη διαγραφή του προχείρου αφαιρούνται και οι θέσεις της καρτέλας. Αν το παλιό πρόχειρο δεν διαβάζεται, ο χρήστης μπορεί να κατεβάσει το αρχικό περιεχόμενο σε τοπικό αρχείο κειμένου και να επιβεβαιώσει ξεχωριστά την αντικατάστασή του.

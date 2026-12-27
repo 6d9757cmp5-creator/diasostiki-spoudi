@@ -20,7 +20,7 @@ function clock(page, options = {}) {
     performance: { now: () => now }, Date: { now: () => now },
     setInterval(fn) { tick = fn; },
   });
-  return { elements, document, events,
+  return { elements, document, events, storage,
     advance(ms) { now += ms; tick(); },
     value(suffix) {
       events.pagehide();
@@ -282,4 +282,94 @@ test('navigation and settings pause learning without blocking a docked sidebar',
  assert.equal(c.seconds(),5);
  options=false;c.advance(5000);
  assert.equal(c.seconds(),10);
+});
+
+test('algorithm reading follows the selected tab and stops off screen or under a dialog',()=>{
+ const c=clock('algorithms.html',{hash:'#bls'});
+ const tab={dataset:{id:'bls'}};
+ let covered=false,top=90;
+ const flow={getClientRects:()=>[1],getBoundingClientRect:()=>({top,bottom:top+600})};
+ c.document.querySelector=s=>s.startsWith('#algSeg')?tab:s==='#alg .alg-flow'?flow:covered;
+ for(const id of ['bls','pbls','ils','phtls','als']){
+  tab.dataset.id=id;c.advance(5000);assert.equal(c.value(id+'.study'),5);
+ }
+ covered=true;c.advance(5000);covered=false;top=830;c.advance(5000);
+ assert.equal(c.value('als.study'),5);
+});
+test('practical EOPPEP counts visible reading and loaded pages, not video containers or missing images',()=>{
+ const c=clock('practical_exam.html');
+ let lists=[];
+ c.document.querySelectorAll=()=>lists;
+ c.advance(5000);assert.equal(c.seconds(),0);
+ const visible={getClientRects:()=>[1],getBoundingClientRect:()=>({top:100,bottom:700})};
+ lists=[visible,visible];c.advance(5000);assert.equal(c.value('eoppep.study'),5);
+ c.elements['practical-image-dialog']={open:true};
+ c.elements['practical-dialog-image']={...visible,naturalWidth:0};
+ c.advance(5000);assert.equal(c.value('eoppep.study'),5);
+ c.elements['practical-dialog-image'].naturalWidth=500;
+ c.advance(5000);assert.equal(c.value('eoppep.study'),10);
+ assert.equal(c.value('eoppep.exam'),0);
+});
+
+test('the practical page viewer records just the two original pages',()=>{
+ const c=clock('practical_exam.html');
+ const image={src:'https://example.org/media/other.webp',naturalWidth:480,getClientRects:()=>[1],
+  getBoundingClientRect:()=>({top:120,bottom:690})};
+ c.document.querySelector=s=>s==='dialog.b-viewer[open] img'?image:null;
+ c.advance(5000);assert.equal(c.seconds(),0);
+ for(const page of [17,18]){
+  image.src='https://example.org/media/eoppep-page-'+page+'.webp';c.advance(5000);
+ }
+ assert.equal(c.value('eoppep.study'),10);
+});
+
+for(const page of ['protocols.html','pdf-library.html']){
+ test(page+' counts only an unanswered visible quiz outside reporting',()=>{
+  const c=clock(page);
+  let current=null,report=false,enabled=true,visible=true;
+  c.document.querySelector=selector=>selector.includes('ekab-ai-quiz')?current:null;
+  c.advance(5000);
+  current={
+   querySelector:q=>q.includes('quiz-issue')?report:{querySelector:()=>enabled},
+   getClientRects:()=>visible?[{}]:[],
+   getBoundingClientRect:()=>({top:100,bottom:400})
+  };
+  c.advance(5000);
+  report=true;c.advance(5000);
+  report=false;visible=false;c.advance(5000);
+  visible=true;enabled=false;c.advance(5000);
+  assert.equal(c.value('labs.exam'),5);
+ });
+}
+
+test('pending seconds and review detail cannot cross a study context change before flush',()=>{
+ for(const key of ['ekab.gs.context.v1','ekab.sync.owner.v1']){
+  const c=clock('pentalepto.html');
+  c.elements['pl-question']={hidden:false,getClientRects:()=>[1]};
+  c.advance(5000);
+  c.storage.set(key,'changed');
+  assert.equal(c.value('saek.study'),0);
+  assert.equal(c.value('saek.review'),0);
+  c.advance(5000);
+  assert.equal(c.seconds(),0);
+  c.events.pointerdown({});
+  c.advance(5000);
+  assert.equal(c.value('saek.study'),5);
+  assert.equal(c.value('saek.review'),5);
+ }
+});
+test('a device reset discards the old batch and cannot recreate deleted counters',()=>{
+ const c=clock('saek-exams.html');
+ c.elements.examLive={hidden:false};
+ c.advance(5000);
+ c.storage.clear();
+ c.events.pagehide();
+ assert.equal(c.storage.size,0);
+ c.storage.set('ekab.sync.device.v1','b'.repeat(32));
+ c.advance(5000);
+ c.events.keydown({});
+ c.advance(5000);
+ c.events.pagehide();
+ assert.equal(c.value('saek.exam'),0);
+ assert.equal(c.storage.get('ekab.activity.v1.'+'b'.repeat(32)+'.saek.exam'),'5');
 });

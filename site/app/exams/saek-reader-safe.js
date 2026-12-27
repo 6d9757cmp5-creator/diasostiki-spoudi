@@ -82,6 +82,14 @@
         if (localStorage.getItem(key) === '1') localStorage.removeItem(key);
         else localStorage.setItem(key, '1');
       } catch { storageUnavailable(); return; }
+      // Optional local ordering hint. The synced read flag remains exactly '1'.
+      try {
+        const dateKey = 'ekab.review.readAt.v1.' + courseId + '.' + button.dataset.lesson;
+        if (localStorage.getItem(key) === '1') {
+          const context = localStorage.getItem('ekab.gs.context.v1');
+          localStorage.setItem(dateKey, JSON.stringify({ at: Date.now(), context }));
+        } else localStorage.removeItem(dateKey);
+      } catch { /* Missing dates use the original book order. */ }
       paint();
       window.dispatchEvent(new Event('ekab:progress-changed'));
     });

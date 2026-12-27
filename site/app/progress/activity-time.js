@@ -17,6 +17,31 @@ try{
   localStorage.setItem(DEVICE,device);
  }
 }catch{return}
+const EPOCH='ekab.gs.context.v1',OWNER='ekab.sync.owner.v1';
+let context,owner,awaitInput=false;
+try{context=localStorage.getItem(EPOCH);owner=localStorage.getItem(OWNER)}catch{return}
+function sameSession(){
+ let nextDevice,nextContext,nextOwner;
+ try{
+  nextDevice=localStorage.getItem(DEVICE);
+  nextContext=localStorage.getItem(EPOCH);
+  nextOwner=localStorage.getItem(OWNER);
+ }catch{pending.clear();awaitInput=true;return false}
+ if(device===nextDevice&&context===nextContext&&owner===nextOwner)return Boolean(device);
+ // Another tab can clear or replace the account before its storage event arrives.
+ pending.clear();
+ reviewing=false;
+ exercise=null;
+ previousResults.clear();
+ pharmaTask=null;
+ last=performance.now();
+ lastPersist=Date.now();
+ awaitInput=true;
+ context=nextContext;
+ owner=nextOwner;
+ device=/^[a-f0-9]{32}$/.test(nextDevice||'')?nextDevice:null;
+ return false;
+}
 const page=location.pathname.split('/').pop()||'index.html';
 function seminarScope(){
  const panel=document.getElementById('seminarCourse');
@@ -45,6 +70,7 @@ function simulationScope(){
 function assessmentScope(){
  const panel=document.getElementById('pl-question');
  if(!panel||panel.hidden||!panel.getClientRects().length)return null;
+ if(page==='protocols.html'||page==='pdf-library.html')return generatedQuizScope();
  if(page==='pentalepto.html')return ['saek','study','review'];
  const subject=panel.dataset.subject;
  return subject==='saek'||subject==='eoppep'?[subject,'exam']:null;
@@ -131,6 +157,40 @@ function exerciseScope(){
  if(!exercise.querySelector('button:enabled:not(.lab-report),input:enabled,select:enabled,textarea:enabled'))return null;
  return ['labs','exam'];
 }
+function inReadingArea(el){
+ if(!el?.getClientRects().length)return false;
+ const rect=el.getBoundingClientRect();
+ return Math.min(rect.bottom,window.innerHeight-64)-Math.max(rect.top,64)>=40;
+}
+function algorithmScope(){
+ if(document.querySelector('dialog[open]'))return null;
+ const tab=document.querySelector('#algSeg [role="tab"][aria-selected="true"]');
+ const id=tab?.dataset.id;
+ if(!['bls','pbls','ils','phtls','als'].includes(id))return null;
+ const flow=document.querySelector('#alg .alg-flow');
+ return inReadingArea(flow)?[id,'study']:null;
+}
+function practicalScope(){
+ const viewer=document.querySelector('dialog.b-viewer[open] img');
+ if(viewer){
+  const original=/\/eoppep-page-1[78]\.webp$/.test(viewer.src);
+  return original&&viewer.naturalWidth&&inReadingArea(viewer)?['eoppep','study']:null;
+ }
+ const image=document.getElementById('practical-dialog-image');
+ if(document.getElementById('practical-image-dialog')?.open){
+  return image?.naturalWidth&&inReadingArea(image)?['eoppep','study']:null;
+ }
+ if(document.querySelector('dialog[open]'))return null;
+ // An open video card alone does not establish that playback has started.
+ const lists=document.querySelectorAll('.practical-verified[open] .practical-verified-list');
+ return [...lists].some(inReadingArea)?['eoppep','study']:null;
+}
+function generatedQuizScope(){
+ const current=document.querySelector('dialog.ekab-ai-quiz[open] .ekab-ai-q:not([hidden])');
+ if(!current||current.querySelector('.quiz-issue[open]'))return null;
+ const choices=current.querySelector('.ekab-ai-options');
+ return choices?.querySelector('button:enabled')&&inReadingArea(current)?['labs','exam']:null;
+}
 function locationScope(){
  // The docked sidebar leaves the lesson usable. The mobile drawer covers it.
  const root=document.documentElement;
@@ -142,6 +202,7 @@ function locationScope(){
  if(radio&&!radio.hidden)return null;
  // Reporting is not study, even when a lesson or an exam stays open underneath.
  if(document.getElementById('reportSheet')?.open)return null;
+ if(page==='protocols.html'||page==='pdf-library.html')return generatedQuizScope();
  if(page==='pentalepto.html'||page==='placement.html')return assessmentScope();
  const review=document.getElementById('atlas-recall-window');
  if(!review || review.hidden)reviewing=false;
@@ -168,11 +229,21 @@ function locationScope(){
  if(practicePage)return exerciseScope();
  if(page==='global-standard.html')return standardScope();
  if(page==='farmaka.html')return pharmaScope();
+ if(page==='algorithms.html')return algorithmScope();
+ if(page==='practical_exam.html')return practicalScope();
  if(page==='seminar-prep.html')return seminarScope();
  if(page==='exam-sim.html')return simulationScope();
  return null;
 }
+window.addEventListener('ekab:study-context',sameSession);
+window.addEventListener('storage',event=>{
+ if([null,DEVICE,EPOCH,OWNER].includes(event.key))sameSession();
+});
 function mark(event){
+ if(event&&event.type!=='scroll'){
+  sameSession();
+  if(awaitInput){last=performance.now();awaitInput=false}
+ }
  if(event)reviewing=Boolean(event.target?.closest?.('#atlas-recall-window'));
  const now=Date.now();
  if(now-activity>IDLE_MS)last=performance.now();
@@ -184,7 +255,7 @@ document.addEventListener('visibilitychange',()=>{last=performance.now();if(docu
 window.addEventListener('blur',()=>{last=performance.now();flush()});
 window.addEventListener('pagehide',flush);
 function flush(){
- if(!pending.size)return;
+ if(!sameSession()||!pending.size)return;
  let changed=false;
  for(const [key,seconds] of pending){
   try{
@@ -197,6 +268,7 @@ function flush(){
  if(changed)window.dispatchEvent(new Event('ekab:progress-changed'));
 }
 function tick(){
+ if(!sameSession()||awaitInput)return;
  const now=performance.now(),elapsed=now-last;last=now;
  if(elapsed>PERIOD+1000)return; // A suspended tab is not study time.
  if(document.visibilityState!=='visible'||!document.hasFocus()||Date.now()-activity>IDLE_MS)return;

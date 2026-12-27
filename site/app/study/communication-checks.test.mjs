@@ -54,7 +54,7 @@ for (const [course, count] of [['01', 14], ['02', 13], ['03', 10], ['04', 10], [
           names.add(name);
           assert.equal(item.match(/<strong>Σωστά\.<\/strong>/g)?.length, 1);
           const plain = item.replaceAll('<span lang="en">', '').replaceAll('</span>', '');
-          assert.equal(plain.match(/<\/label><p class="ls-reason" aria-live="polite"><strong>[^<]+<\/strong> [^<]+<\/p>/g)?.length, choices.length);
+          assert.equal(plain.match(/<\/label><p class="ls-reason"(?: data-retry)? aria-live="polite"><strong>[^<]+<\/strong> [^<]+<\/p>/g)?.length, choices.length);
         }
       }
     }

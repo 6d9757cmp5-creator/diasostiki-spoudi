@@ -4,10 +4,19 @@
  * any other way removes it again. Nothing is stored.
  */
 const click = (sel) => () => document.querySelector(sel)?.click();
+// An issue on a different question can stay expanded while its section is hidden.
+function closeQuizIssue(dialog) {
+  if (!dialog.matches?.('dialog.ekab-ai-quiz[open]')) return false;
+  const issue = dialog.querySelector('.ekab-ai-q:not([hidden]) .quiz-issue[open]');
+  if (!issue) return false;
+  issue.open = false;
+  issue.querySelector('summary')?.focus({ preventScroll: true });
+  return true;
+}
 const LAYERS = [
   { open: () => 'showPopover' in HTMLElement.prototype && document.querySelector('.ls-touch-actions:popover-open'), close: (p) => p.hidePopover() },
   // The lesson exercise already pushes its own entry. Only track the layers above it.
-  { open: () => [...document.querySelectorAll('dialog[open]:not(.ls-exercise-dialog)')].pop(), close: (d) => d.close() },
+  { open: () => [...document.querySelectorAll('dialog[open]:not(.ls-exercise-dialog)')].pop(), close: (d) => { if (!closeQuizIssue(d)) d.close(); } },
   { open: () => document.querySelector('.ekab-term-pop:not([hidden])'), close: p => p.dispatchEvent(new Event('ekab:dismiss')) },
   { open: () => document.querySelector('.ekab-image-viewer:not([hidden])'), close: click('.ekab-image-toolbar button[data-close-image]') },
   { open: () => document.querySelector('#atlas-recall-window:not([hidden])'), close: click('#atlas-recall-window .atlas-recall-close') },
@@ -16,16 +25,23 @@ const LAYERS = [
   { open: () => document.getElementById('ekab-tour'), close: click('#ekab-tour .tour-skip') },
   // The full news route already has its own #enimerosi history entry. Pushing a
   // second one makes Close/Back return to the same hash and reopen the feed.
-  { open: () => document.querySelector('.b-aa[aria-expanded="true"]'), close: click('.b-aa[aria-expanded="true"]') },
-  { open: () => document.querySelector('.b-top.b-searching'), close: click('.b-search-cancel') },
-  { open: () => document.documentElement.classList.contains('b-open') && document.querySelector('.b-menu'), close: click('.b-menu') }
+  { open: () => document.querySelector('.b-aa[aria-expanded="true"]'), close: click('.b-aa[aria-expanded="true"]'), launcher: '.b-aa' },
+  { open: () => document.querySelector('.b-top.b-searching'), close: click('.b-search-cancel'), launcher: '.b-search-btn' },
+  { open: () => document.documentElement.classList.contains('b-open') && document.querySelector('.b-menu'), close: click('.b-menu'), launcher: '.b-menu' }
 ];
 const anyOpen = () => LAYERS.some((l) => l.open());
 let pushed = false, ignore = 0, queued = false, pendingHref = '';
 
 function closeTop() {
   const l = LAYERS.find((x) => x.open());
-  if (l) l.close(l.open());
+  if (!l) return;
+  const top = window.scrollY;
+  l.close(l.open());
+  if (l.launcher) {
+    const button = document.querySelector(l.launcher);
+    button?.focus({ preventScroll: true });
+    keepLauncherFocus(button, top);
+  } else keepLauncherFocus();
 }
 function pushLayer() {
   const state = { ekabLayer: 1 };
@@ -45,13 +61,12 @@ function sync() {
 const schedule = () => { if (!queued) { queued = true; requestAnimationFrame(sync); } };
 
 // History traversal to a chapter fragment can clear the focus set by
-// minimise(). Restore it after traversal unless the user has moved on.
-function keepLauncherFocus() {
-  const button = document.getElementById('radioLaunch');
+// the toolbar. Restore it after traversal unless the user has moved on.
+function keepLauncherFocus(button = document.getElementById('radioLaunch'), top = window.scrollY) {
   if (!button || document.activeElement !== button) return;
-  const top = window.scrollY;
   requestAnimationFrame(() => {
-    if (button.getAttribute('aria-expanded') !== 'false') return;
+    if (!button.isConnected || button.getAttribute('aria-expanded') === 'true' ||
+        button.closest('.b-searching')) return;
     if (document.activeElement === document.body) {
       button.focus({ preventScroll: true });
     }
@@ -64,6 +79,9 @@ let started = false;
 export function watchLayers() {
   if (started) return;
   started = true;
+  document.addEventListener('cancel', (event) => {
+    if (event.cancelable && closeQuizIssue(event.target)) event.preventDefault();
+  }, true);
   if (history.state?.ekabLayer) history.replaceState(null, '');
   addEventListener('pageshow', (e) => { if (e.persisted && history.state?.ekabLayer) history.replaceState(null, ''); });
   addEventListener('popstate', () => {
@@ -79,7 +97,6 @@ export function watchLayers() {
     if (pushed) {
       pushed = false;
       closeTop();
-      keepLauncherFocus();
       // If more than one layer was open, keep going: the next one gets its own entry.
       if (anyOpen()) { pushLayer(); }
     }

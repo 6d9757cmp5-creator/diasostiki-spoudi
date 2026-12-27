@@ -54,7 +54,7 @@ test('new lesson links match actual reading passages and cover five labs, pharma
    assert.ok(paragraphs.some(text=>link.topic.test(text)),key+' → '+link.href);
   }
  }
- assert.deepEqual([...tools].sort(),['algorithms.html','cases.html','farmaka.html','mentor-airway.html','mentor-auscultation.html','mentor-equipment.html','mentor-handover.html','mentor-vitals.html','protocols.html']);
+ assert.deepEqual([...tools].sort(),['algorithms.html','cases.html','farmaka.html','mentor-airway.html','mentor-auscultation.html','mentor-equipment.html','mentor-handover.html','mentor-vitals.html','profession-law.html','protocols.html']);
 });
 
 test('the park case is available only in the three relevant chapters and keeps the airway lab',()=>{
@@ -89,4 +89,14 @@ test('each emergency link opens a unique topic for the chapter, including obstet
   if(target==='obstetric')assert.ok(['saek-course-10.html#lesson-5','saek-course-17.html#lesson-13'].includes(key));
  }
  assert.ok(links.length>=24 && targets.size>=10 && targets.has('obstetric'));
+});
+
+test('professional guide links open the specific entry named on each chapter card',()=>{
+ const guide=sources.get('profession-law.html');
+ for(const [course,id,topic] of [['03',1,'workplaces'],['03',2,'privacy'],['03',6,'privacy'],['08',3,'privacy']]){
+  const [link]=SAEK_LABS['saek-course-'+course+'.html#lesson-'+id];
+  assert.equal(link.href,'profession-law.html#law-'+topic);
+  const marker='<details class="law-item" id="law-'+topic+'"><summary><span class="law-title">'+link.title+'</span>';
+  assert.equal(guide.split(marker).length,2,link.href);
+ }
 });

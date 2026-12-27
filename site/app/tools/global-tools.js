@@ -431,6 +431,12 @@ function installGlossary(){
  const retry=el('button','medical-glossary-more','Δοκίμασε ξανά');
  retry.type='button';
  retry.addEventListener('click',()=>{search.focus();refreshGlossary()});
+ function focusTerm(index){
+  const button=results.querySelectorAll('.medical-glossary-term')[index];
+  if(!button)return;
+  button.focus({preventScroll:true});
+  button.scrollIntoView({block:'nearest',behavior:'instant'});
+ }
  function render(){
   if(loading||!terms.length)return;
   const matched=findGlossary(search.value,terms,choice.value);results.replaceChildren();
@@ -463,7 +469,12 @@ function installGlossary(){
     }
     card.append(detail);
    }
-   toggle.addEventListener('click',()=>{openId=expanded?null:id;render()});
+   const position=results.childElementCount;
+   toggle.addEventListener('click',()=>{
+    openId=expanded?null:id;
+    render();
+    focusTerm(position);
+   });
    results.append(card);
   }
   more.hidden=matched.length<=limit;
@@ -510,7 +521,7 @@ function installGlossary(){
  });
  search.addEventListener('input',()=>{openId=null;limit=40;render()});
  choice.addEventListener('change',()=>{openId=null;limit=40;render()});
- more.addEventListener('click',()=>{limit+=40;render()});
+ more.addEventListener('click',()=>{const firstNew=limit;limit+=40;render();focusTerm(firstNew)});
  const incoming=new URLSearchParams(location.search).get('medicalTerm');if(incoming)open(incoming);
  // Εργαλεία › Ιατρικό λεξικό, and any link marked data-open-glossary.
  document.addEventListener('click',e=>{const a=e.target.closest?.('[data-open-glossary]');if(a){e.preventDefault();open()}});
@@ -576,31 +587,117 @@ function showSearchPage(){
  if(heading)heading.textContent=query?'Αποτελέσματα για: '+query:'Αναζήτηση στην Διασωστική Σπουδή';
  if(field){field.value=query;if(!query)field.focus()}
  if(!query){results.replaceChildren(el('p',null,'Γράψε έναν όρο και πάτησε «Αναζήτηση».'));return}
+ // Keep expansion and the selected hit on this history entry only.
+ const saved=history.state?.searchReturn;
+ const expanded=new Set(Array.isArray(saved?.groups)?saved.groups:[]);
+ const navigation=performance.getEntriesByType('navigation')[0]?.type;
+ let returning=['back_forward','reload'].includes(navigation)?saved?.hit:null;
+ let captured=false;
+ function remember(link){
+  const section=link?.closest('.global-search-category');
+  const hit=section?{group:section.dataset.group,index:Array.from(section.querySelectorAll('a')).indexOf(link),href:link.getAttribute('href')}:null;
+  try{history.replaceState({...history.state,searchReturn:{groups:[...expanded],hit}},'')}catch{/* History may be unavailable. */}
+ }
+ function reveal(link){
+  link.focus({preventScroll:true});
+  link.scrollIntoView({block:'center',behavior:'instant'});
+ }
+ function capturePlace(){
+  if(captured||!results.querySelector('.global-search-category'))return;
+  const box=results.getBoundingClientRect();
+  const x=Math.max(0,Math.min(innerWidth-1,box.left+box.width/2));
+  for(const fraction of [.5,.4,.6,.3,.7]){
+   const link=document.elementFromPoint(x,innerHeight*fraction)?.closest('a.saek-result-item');
+   if(link&&results.contains(link)){remember(link);captured=true;return}
+  }
+  remember(null);
+  captured=true;
+ }
+ // A reload can snapshot history before pagehide. Record the settled list too.
+ let scrollTimer;
+ window.addEventListener('scroll',()=>{
+  clearTimeout(scrollTimer);
+  scrollTimer=setTimeout(()=>{
+   if(captured||document.hidden||returning)return;
+   capturePlace();
+   captured=false;
+  },150);
+ },{passive:true});
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)capturePlace();else captured=false;
+ });
+ window.addEventListener('pagehide',capturePlace);
+ window.addEventListener('pageshow',()=>{captured=false});
+ results.addEventListener('click',event=>{
+  const link=event.target.closest('a.saek-result-item');
+  if(!link||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  remember(link);
+  captured=true;
+ });
+ function showGroup(group,title,matches){
+  const section=el('section','global-search-category');
+  section.dataset.group=group;
+  section.append(el('h2',null,title+' ('+matches.length+')'));
+  const visible=expanded.has(group)?matches:matches.slice(0,30);
+  for(const item of visible)section.append(resultLink(item));
+  if(visible.length<matches.length){
+   const more=el('button','btn compact secondary','Εμφάνιση υπολοίπων ('+(matches.length-visible.length)+')');
+   more.type='button';
+   more.addEventListener('click',()=>{
+    expanded.add(group);
+    remember(null);
+    const rest=matches.slice(visible.length).map(resultLink);
+    more.replaceWith(...rest);
+    reveal(rest[0]);
+   });
+   section.append(more);
+  }
+  results.append(section);
+  if(returning?.group!==group)return;
+  const links=Array.from(section.querySelectorAll('a'));
+  const target=links[returning.index];
+  const hit=target?.getAttribute('href')===returning.href?target:links.find(link=>link.getAttribute('href')===returning.href);
+  if(!hit)return;
+  returning=null;
+  const restore=()=>requestAnimationFrame(()=>{
+   if(hit.isConnected&&document.activeElement===document.body)reveal(hit);
+  });
+  if(document.readyState==='complete')restore();
+  else window.addEventListener('pageshow',restore,{once:true});
+ }
  function renderResults(){
- loadSearch().then(data=>{
-  const found=find(query,kind==='all'?data:data.filter(item=>item.kind===kind));results.replaceChildren();
+ const withTerms=kind==='all'||kind==='lexicon';
+ const terms=withTerms?loadGlossary().catch(()=>null):Promise.resolve([]);
+ Promise.all([kind==='lexicon'?[]:loadSearch(),terms]).then(([data,dictionary])=>{
+  const items=data.map(item=>String(item.href||'').startsWith('farmaka.html')?{...item,kind:'drug'}:item);
+  const found=find(query,kind==='all'?items:items.filter(item=>item.kind===kind));
+  if(dictionary?.length){
+   for(const hit of findGlossary(query,dictionary).filter(h=>h.score>=110)){
+    const term=hit.term;
+    found.push({kind:'lexicon',title:term.term,subtitle:term.en&&term.en!==term.term?term.en:'Ιατρικό λεξικό',
+     href:'tools.html?medicalTerm='+encodeURIComponent(term.term)});
+   }
+  }
+  results.replaceChildren();
+  const warning=[kind==='lexicon'?'':notice,withTerms&&!dictionary?.length?'Το Ιατρικό λεξικό δεν φορτώθηκε.':''].filter(Boolean).join(' ');
   const summary=el('p','global-search-summary',found.length+(found.length===1?' αποτέλεσμα':' αποτελέσματα')+' στο δημόσιο εκπαιδευτικό περιεχόμενο της εφαρμογής.');
-  if(notice){
+  if(warning){
    const retry=el('button','btn compact secondary','Δοκίμασε ξανά');
    retry.type='button';
    retry.addEventListener('click',()=>{
     retry.disabled=true;retry.textContent='Αναζήτηση…';
+    if(!dictionary?.length)glossaryCache=null;
     retryMissing();renderResults();
    });
-   results.append(el('p',null,notice),retry);
+   results.append(el('p',null,warning),retry);
   }
-  if(!found.length&&notice)return;
+  if(!found.length&&warning)return;
   results.append(summary);
   if(!found.length){results.append(el('p','saek-result-empty','Δεν βρέθηκε αποτέλεσμα. Δοκίμασε διαφορετική λέξη ή όρο από τα μαθήματα.'));return}
-  const kinds=[['eoppep','Ερωτήσεις ΕΟΠΠΕΠ'],['saek','Κατάρτιση ΣΑΕΚ'],['check','Αυτοέλεγχος ΣΑΕΚ'],['seminar','Σεμινάρια'],['practical','Πρακτικό ΕΟΠΠΕΠ'],['practice','Συμπληρωματικές ασκήσεις'],['page','Ενότητες και σελίδες'],['news','Ενημέρωση']];
+  const kinds=[['eoppep','Ερωτήσεις ΕΟΠΠΕΠ'],['saek','Κατάρτιση ΣΑΕΚ'],['check','Αυτοέλεγχος ΣΑΕΚ'],['seminar','Σεμινάρια'],['practical','Πρακτικό ΕΟΠΠΕΠ'],['practice','Συμπληρωματικές ασκήσεις'],['drug','Φάρμακα'],['lexicon','Ιατρικό λεξικό'],['page','Ενότητες και εργαλεία'],['news','Ενημέρωση']];
   for(const [kind,title] of kinds){
    const matches=found.filter(x=>x.kind===kind);if(!matches.length)continue;
-   const section=el('section','global-search-category'),h=el('h2',null,title+' ('+matches.length+')');
-   section.append(h);
-   for(const item of matches.slice(0,30))section.append(resultLink(item));
-   if(matches.length>30){const more=el('button','btn compact secondary','Εμφάνιση υπολοίπων ('+(matches.length-30)+')');more.type='button';
-    more.addEventListener('click',()=>{for(const x of matches.slice(30))section.insertBefore(resultLink(x),more);more.remove()});section.append(more)}
-   results.append(section);
+   showGroup(kind,title,matches);
   }
  }).catch(()=>results.replaceChildren(el('p','saek-result-empty','Δεν φορτώθηκε η αναζήτηση. Έλεγξε τη σύνδεσή σου.')));
  }

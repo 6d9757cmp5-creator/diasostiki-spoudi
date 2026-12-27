@@ -26,17 +26,28 @@ const R={
  8:[['Καρδιά','organs','cardiac','heart']],
  9:[['Πνεύμονες','organs','respiratory','lungs']],
  10:[['Πνεύμονες','organs','respiratory','lungs']],
+ 12:[['Αεραγωγοί','organs','respiratory','airways']],
+ 14:[['Εγκεφαλικές δομές','organs','nervous','brain']],
  16:[['Κοιλιακές δομές','organs','all','abdomen']],
  17:[['Νεφροί','organs','urinary','kidneys']]
 },
 '14':{
- 3:[['Θωρακικός κλωβός','skeleton','skeletal','thorax'],['Οστά κρανίου','skeleton','skeletal','skull']],
+ 2:[['Αρτηρίες','organs','all','arteries']],
+ 3:[['Θωρακικός κλωβός','skeleton','skeletal','thorax'],['Οστά κρανίου','skeleton','skeletal','skull'],['Σπονδυλική στήλη','skeleton','skeletal','spine']],
  4:[['Μηριαία οστά','skeleton','skeletal','femora']],
  7:[['Πλευρές','skeleton','skeletal','ribs'],['Πνεύμονες','organs','respiratory','lungs']],
  8:[['Οστά πυέλου','skeleton','skeletal','pelvis'],['Κοιλιακές δομές','organs','all','abdomen']],
  9:[['Οστά κρανίου','skeleton','skeletal','skull'],['Εγκεφαλικές δομές','organs','nervous','brain']],
- 10:[['Σπονδυλική στήλη','skeleton','skeletal','spine']],
- 11:[['Μηριαία οστά','skeleton','skeletal','femora'],['Βραχιόνια οστά','skeleton','skeletal','humeri']]
+ 10:[['Σπονδυλική στήλη','skeleton','skeletal','spine'],['Νωτιαίος μυελός','organs','nervous','cord']],
+ 11:[['Μηριαία οστά','skeleton','skeletal','femora'],['Βραχιόνια οστά','skeleton','skeletal','humeri']],
+ 12:[['Αεραγωγοί','organs','respiratory','airways']]
+},
+'16':{
+ 6:[['Εγκεφαλικές δομές','organs','nervous','brain']],
+ 7:[['Καρδιά','organs','cardiac','heart']],
+ 8:[['Πνεύμονες','organs','respiratory','lungs']],
+ 9:[['Αεραγωγοί','organs','respiratory','airways']],
+ 10:[['Εγκεφαλικές δομές','organs','nervous','brain']]
 },
 '17':{
  2:[['Αεραγωγοί','organs','respiratory','airways']],
@@ -77,6 +88,7 @@ const R={
  7:[['Καρδιά','organs','cardiac','heart']],
  8:[['Αρτηρίες','organs','all','arteries']],
  9:[['Πνεύμονες','organs','respiratory','lungs']],
+ 10:[['Πνεύμονες','organs','respiratory','lungs'],['Νεφροί','organs','urinary','kidneys']],
  11:[['Νεφροί','organs','urinary','kidneys']],
  12:[['Πεπτικό σύστημα','organs','digestive','digestive']],
  13:[['Πάγκρεας — ανατομική αναφορά','organs','digestive','pancreas']]
@@ -88,6 +100,18 @@ const R={
 }
 };
 const rows=R[course];if(!rows)return;
+// «Στο σώμα, μόνο αυτά»: όπου το κεφάλαιο λέει περισσότερα από τους συνδέσμους του (νεύρα, μύες, όλα τα αγγεία κτλ.).
+const ONLY={
+ '01':{3:'thorax,airways,heart',4:'abdomen',5:'nervous,circulation',7:'spine,spinalnerves',9:'muscular,skeletal,ligaments',12:'digestive',13:'urogenital',14:'abdomen'},
+ '02':{2:'airways',3:'heart,aorta,lungs',4:'nervous',6:'nervous',8:'circulation'},
+ '05':{9:'circulation'},
+ '06':{5:'skeletal',6:'airways'},
+ '10':{3:'airways,heart,aorta',8:'heart,lungs',9:'airways',10:'lungs,heart,aorta',12:'airways,heart,aorta',16:'abdomen',17:'urinary'},
+ '14':{2:'circulation',3:'thorax,lungs,heart,skull,brain,spine,cord',4:'limbs',8:'pelvis,abdomen',10:'spine,spinalnerves',11:'limbnv'},
+ '16':{7:'heart,lungs,thorax',8:'airways,thorax',9:'airways,heart,aorta'},
+ '17':{2:'airways,heart',8:'airways',9:'heart,lungs,thorax',10:'airways,thorax'},
+ '18':{2:'limbnv',5:'circulation',6:'limbnv',8:'spine,spinalnerves',10:'pelvis,abdomen'}
+};
 function link(item,chapter){const [label,mode,system,focus,sex]=item;
  const url=new URL('ui-tools/anatomy-3d/index.html',location.href);
  url.searchParams.set('mode',mode);if(system)url.searchParams.set('system',system);
@@ -181,6 +205,14 @@ for(const [chapterNumber,items] of Object.entries(rows)){
  summary.textContent='3D ανατομία ('+items.length+')';aside.append(summary);
  const buttons=document.createElement('div');buttons.className='saek-anatomy-jump-actions';
  for(const item of items)buttons.append(link(item,Number(chapterNumber)));
+ // Όλα τα μέρη του κεφαλαίου μαζί, στη θέση τους μέσα στο σώμα.
+ const only=ONLY[course]?.[chapterNumber]?.split(',')||[...new Set(items.filter(item=>item[4]!=='female'&&(item[3]||item[2]==='skeletal')).map(item=>item[3]||item[2]))];
+ if(only.length){
+  const sex=only.includes('urogenital')&&items.some(item=>item[3]==='uterus')?'female':undefined;
+  const all=link(['Στο σώμα, μόνο αυτά','organs','','',sex],Number(chapterNumber));
+  const url=new URL(all.href);url.searchParams.set('only',only.join(','));all.href=url.pathname+url.search;
+  buttons.append(all);
+ }
  aside.append(buttons);
  // Put next to the chapter explanation, never inside the read-completion controls.
  const firstParagraph=host.querySelector(':scope > .reader-paragraph, :scope > p');

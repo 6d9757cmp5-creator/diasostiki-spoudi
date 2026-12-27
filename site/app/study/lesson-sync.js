@@ -4,7 +4,7 @@
  * Small screens keep the existing single column (figure under the paragraph). The ungraded self-check can resume in the current tab.
  * Applies to every chapter of every SAEK course page, after the first page (course 02, chapter 7) was checked against the sample.
  */
-import {watchQuiz} from './lesson-quiz.mjs';
+import {watchQuiz} from './lesson-quiz.mjs?v=6';
 import {SAEK_ECG} from '../../atla/practice/ecg-links.mjs';
 const WIDE=matchMedia('(min-width:1200px)');
 const PHONE=matchMedia('(max-width:720px)');
@@ -220,17 +220,42 @@ function sync(){
 }
 function installMobileExercise(){
  const chapters=document.querySelector('.reader-chapters');if(!chapters)return;
- let active=null,pendingScroll=null,savedRestoration=null;
+ let active=null,returnFrame=null,cancelReturn=null,savedRestoration=null;
+ // Give history time to restore its scroll, but never override the next
+ // gesture, keyboard action, navigation or newly opened exercise.
+ function returnToExercise(summary,scroll,theory){
+  const controller=new AbortController();
+  const {signal}=controller;
+  const finish=()=>{
+   if(signal.aborted)return;
+   controller.abort();
+   clearTimeout(timer);
+   returnFrame=null;cancelReturn=null;
+   history.scrollRestoration=savedRestoration??'auto';savedRestoration=null;
+  };
+  const reset=()=>{
+   if(signal.aborted)return;
+   if(theory)theory.scrollIntoView({block:'center',behavior:'instant'});
+   else scrollTo({top:scroll,behavior:'instant'});
+  };
+  const timer=setTimeout(()=>{reset();finish()},500);
+  cancelReturn=finish;
+  returnFrame=()=>requestAnimationFrame(reset);
+  for(const event of ['pointerdown','wheel','touchstart','keydown','hashchange','pagehide','ekab:study-context']){
+   addEventListener(event,finish,{capture:true,passive:true,signal});
+  }
+  requestAnimationFrame(()=>{
+   if(signal.aborted)return;
+   reset();(theory||summary).focus({preventScroll:true});
+  });
+ }
  const restore=()=>{
   if(!active)return;
-  const {dialog,exercise,marker,wasOpen,scroll,summary}=active;active=null;
+  const {dialog,exercise,marker,wasOpen,scroll,summary,theory}=active;active=null;
   if(dialog.open)dialog.close();exercise.classList.remove('ls-modal-exercise');exercise.open=wasOpen;
   marker.replaceWith(exercise);dialog.remove();
   exercise.closest('.b-group')?.removeAttribute('hidden');
-  pendingScroll=scroll;
-  requestAnimationFrame(()=>{scrollTo(0,scroll);summary.focus({preventScroll:true})});
-  // Browser history can restore its own scroll after the dialog closes.
-  setTimeout(()=>{if(active)return;scrollTo(0,scroll);pendingScroll=null;history.scrollRestoration=savedRestoration??'auto';savedRestoration=null},500);
+  returnToExercise(summary,scroll,theory);
  };
  const goBack=()=>{if(!active)return;const token=active.token;restore();setTimeout(()=>{if(history.state?.__lessonExercise===token)history.back()},0)};
  chapters.addEventListener('click',event=>{
@@ -241,6 +266,7 @@ function installMobileExercise(){
  },true);
  function openExercise(summary,previous){
   const exercise=summary?.parentElement,chapter=exercise?.closest('details.reader-fold');if(!chapter||active)return;
+  cancelReturn?.();
   const marker=document.createComment('exercise-return');exercise.before(marker);
   const wasOpen=exercise.open,scroll=previous?.y??scrollY,token=previous?history.state.__lessonExercise:crypto.randomUUID();
   if(savedRestoration===null)savedRestoration=history.scrollRestoration;
@@ -252,6 +278,11 @@ function installMobileExercise(){
   dialog.append(head,exercise);chapter.append(dialog);
   exercise.classList.add('ls-modal-exercise');exercise.open=true;
   active={dialog,exercise,marker,wasOpen,scroll,summary,token};
+  dialog.addEventListener('lesson:theory',event=>{
+   if(active?.dialog!==dialog)return;
+   active.theory=event.detail;
+   goBack();
+  });
   back.addEventListener('click',goBack);
   dialog.addEventListener('cancel',e=>{e.preventDefault();goBack()});
   // Chromium may consume browser Back to close a modal before emitting popstate.
@@ -259,7 +290,10 @@ function installMobileExercise(){
   dialog.showModal();if(!previous)history.pushState({...((history.state&&typeof history.state==='object')?history.state:{}),__lessonExercise:token},'',location.href);
   back.focus();
  }
- addEventListener('popstate',()=>{if(active&&history.state?.__lessonExercise!==active.token)restore();if(pendingScroll!==null){const y=pendingScroll;pendingScroll=null;requestAnimationFrame(()=>scrollTo(0,y))}});
+ addEventListener('popstate',()=>{
+  if(active&&history.state?.__lessonExercise!==active.token)restore();
+  returnFrame?.();
+ });
  return openExercise;
 }
 function resumeChecks(lesson,saved,reopen){
@@ -282,15 +316,23 @@ function resumeChecks(lesson,saved,reopen){
  const align=()=>{
   if(controller.signal.aborted||!lesson.open)return;
   const dialog=exercise.closest('.ls-exercise-dialog[open]');
-  if(dialog){dialog.scrollTop=saved.scroll;return}
-  if(modal)return;
+  if(modal&&!dialog)return;
   const state=wideState.get(body);
-  if(state?.exercise===exercise&&body.querySelector('.ls-layout')?.value==='wide'){
+  const aside=!dialog&&state?.exercise===exercise&&body.querySelector('.ls-layout')?.value==='wide';
+  if(dialog)dialog.scrollTop=saved.scroll;
+  else if(aside){
    state.selected='exercise';
    showAside(body,'exercise');
    state.aside.scrollTop=saved.scroll;
   }else if(saved.panel==='inline'){
    scrollTo({top:saved.y,behavior:'instant'});
+  }
+  // Old pixel offsets refer to the former column or dialog. Only follow a
+  // question that was actually in view when the student left.
+  const panel=dialog?'dialog':aside?'aside':'inline';
+  if(saved.visible===true&&(saved.width!==innerWidth||saved.panel!==panel)){
+   const prompt=exercise.querySelector('.ls-acs-quiz .ls-check[open] > summary');
+   if(prompt?.getClientRects().length)prompt.scrollIntoView({block:'center',behavior:'instant'});
   }
  };
  align();
@@ -423,7 +465,7 @@ function installDiagramZoom(){
  }
 }
 if(isCourse){
- const css=el('link');css.rel='stylesheet';css.href=new URL('../../styles/lesson-sync.css?v=27',import.meta.url).href;document.head.append(css);
+ const css=el('link');css.rel='stylesheet';css.href=new URL('../../styles/lesson-sync.css?v=29',import.meta.url).href;document.head.append(css);
  const run=()=>{spaceLessonText();sync();const reopen=installMobileExercise();installDiagramZoom();
   watchQuiz(file,(lesson,saved)=>resumeChecks(lesson,saved,reopen));
   if(document.readyState==='complete')requestAnimationFrame(openReviewPoint);

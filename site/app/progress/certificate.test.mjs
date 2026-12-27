@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { seminarRecords, finishedLevels, simulationRecords, completionDate, passedKeys, certificateText } from './certificate.mjs';
+import { displayRecord, seminarRecords, finishedLevels, simulationRecords, completionDate, passedKeys, certificateText } from './certificate.mjs';
 
 test('only levels whose exam was passed give a certificate', () => {
   const log = { 'done.exam-1': { ev: [[1, 0], [2, 1]] }, 'done.exam-2': { ev: [[3, 0]] }, 'done.exam-final': { ev: [[4, 1]] } };
@@ -106,4 +106,16 @@ test('SAEK semester, all and legacy are distinct even after reading 247 chapters
   assert.equal(simulationRecords([results[5]],read).some(r=>r.type==='saek'),false);
   const partial=simulationRecords(results,k=>k.endsWith('.01.1')?null:'1');
   assert.deepEqual(partial.map(r=>r.earned),[false,true,true,true,false,false]);
+});
+
+test('printed headings identify the learning path and separate preparation from qualifications', () => {
+  for (const key of ['1','final','saek','saek-legacy','eoppep','eoppep-practice','seminar-bls','seminar-all']) {
+    const simulation = ['1','final'].includes(key) ? null : {label:'Δοκιμή',date:'1 Φεβρουαρίου 2025'};
+    const {t} = displayRecord(key,'Δοκιμή','Δείγμα',simulation,{},false);
+    assert.equal(t.head,'Βεβαίωση ολοκλήρωσης εκπαιδευτικής διαδρομής');
+    if (key.startsWith('eoppep')) assert.match(t.line,/Προετοιμασία για τις εξετάσεις πιστοποίησης ΕΟΠΠΕΠ/);
+    if (key === 'eoppep-practice') assert.match(t.line,/δεν πιστοποιεί πρακτική επάρκεια/);
+    if (key === 'saek-legacy') assert.match(t.line,/Δεν καταγράφηκε το εξάμηνο/);
+    assert.doesNotMatch(t.head+' '+t.line,/πτυχίο|δίπλωμα|άδεια|κωδικός γνησιότητας/i);
+  }
 });

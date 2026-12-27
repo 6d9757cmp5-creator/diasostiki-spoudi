@@ -124,3 +124,17 @@ test('study summary counts distinct questions and never prints answer text',()=>
     ['ΕΟΠΠΕΠ','2 / 314 ερωτήσεις','1 / 314']
   ]);
 });
+
+test('practice hours stay separate and damaged records never expose private fields',()=>{
+  const entry={date:'2024-02-29',minutes:'45',skill:'ΗΚΓ',note:'do not export',verified:true};
+  const item=learningRecord(storage({'ekab.practicelog.v1':JSON.stringify([entry,entry,null])}),courses);
+  assert.equal(item.logState,'damaged');
+  assert.equal(item.logMinutes,90);
+  assert.equal(item.totals.seconds,0);
+  assert.equal(item.log.length,2);
+  assert.doesNotMatch(JSON.stringify(item),/do not export|verified/);
+  const broken=learningRecord(storage({'ekab.practicelog.v1':'{'}),courses);
+  assert.equal(broken.logState,'damaged');
+  assert.equal(broken.logMinutes,0);
+  assert.equal(learningRecord(storage({}),courses).logState,'ok');
+});

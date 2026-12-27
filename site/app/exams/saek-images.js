@@ -15,21 +15,18 @@
   if(className)node.className=className;
   return node;
  }
- function sourceLink(container,entry){
-  if(entry.asset.originalArtwork===true)return;
-  container.append(document.createTextNode('Δημιουργός: '+(entry.asset.author||'Άγνωστος')+' · '+(entry.asset.license||'Άδεια μη καταγεγραμμένη')));
-  const url=entry.asset.page;
-  if(typeof url==='string'&&/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/.test(url)){
-   const link=el('a',' · Πηγή εικόνας');
-   link.href=url;link.rel='noopener noreferrer';link.target='_blank';
-   container.append(link);
-  }
-  const license=entry.asset.licenseUrl;
-  if(typeof license==='string'&&/^https:\/\/creativecommons\.org\//.test(license)){
-   const link=el('a',' · Όροι άδειας');link.href=license;link.target='_blank';link.rel='noopener noreferrer';
-   container.append(link);
-  }
+ const credits=$('imageCredits');
+ function syncCredits(){
+  credits.parentElement.hidden=!loaded;
+  if(!loaded)credits.open=false;
+  const body=credits.querySelector('.compact-sources-body');
+  body.replaceChildren();
+  if(!credits.open||!window.saekImageCredits)return;
+  body.append(window.saekImageCredits(matched.slice(0,loaded).map(entry=>({
+   asset:entry.asset,context:entry.courseName+' · Κεφάλαιο '+entry.chapter
+  }))));
  }
+ credits.addEventListener('toggle',syncCredits);
  function openLarge(entry){
   large.src=entry.asset.localPath;
   large.alt=entry.asset.title||'Εκπαιδευτική εικόνα';
@@ -61,6 +58,7 @@
   for(const entry of slice)fragment.append(card(entry));
   grid.append(fragment);loaded+=slice.length;
   more.hidden=loaded>=matched.length;
+  syncCredits();
   status.textContent=matched.length?loaded+' από '+matched.length+' τοποθετήσεις · '+new Set(entries.map(e=>e.assetId)).size+' διαφορετικές εικόνες στα μαθήματα':'Δεν βρέθηκαν εικόνες με αυτά τα φίλτρα.';
  }
  function updateCourses(){
@@ -112,7 +110,7 @@
    if(selected){course.value=String(selected.course);search.value=selected.asset.title}
    filter({selected});
   }catch(error){
-   grid.replaceChildren();more.hidden=true;
+   grid.replaceChildren();more.hidden=true;loaded=0;syncCredits();
    status.textContent='Δεν κατέστη δυνατή η προβολή των εικόνων.';
    retry.hidden=false;console.error('SAEK image gallery:',error);
   }

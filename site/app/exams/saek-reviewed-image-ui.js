@@ -4,12 +4,6 @@
 */
 (function(){
 'use strict';
-const licenseLinks={
- 'CC BY-SA 3.0':'https://creativecommons.org/licenses/by-sa/3.0/',
- 'CC0 1.0':'https://creativecommons.org/publicdomain/zero/1.0/',
- 'CC BY 4.0':'https://creativecommons.org/licenses/by/4.0/',
- 'Public domain':'https://creativecommons.org/publicdomain/mark/1.0/'
-};
 function el(tag,cls,txt){
  const node=document.createElement(tag);
  if(cls)node.className=cls;
@@ -102,26 +96,10 @@ function render(asset,lessonId,items,position){
  });
  figureActions.append(bigger,chapter);
  const caption=el('figcaption','saek-source-caption',asset.caption);
- const attribution=el('p','saek-source-credit');
- attribution.append(document.createTextNode('Πηγή: '+asset.author+' · '));
- // A source link is not independent medical validation of an original diagram.
- const genericEms=/^https:\/\/www\.ems\.gov\/what-is-ems\.html(?:[?#].*)?$/i.test(asset.page||'');
- const pageHost=(String(asset.page||'').match(/^https:\/\/([^\/?#]+)/)||[])[1]||'';
- const hostLabels={'openstax.org':'Εκπαιδευτικό βιβλίο','www.cdc.gov':'Επίσημη οδηγία','www.who.int':'Επίσημη οδηγία','www.ekab.gr':'ΕΚΑΒ — πηγή θεματικής αναφοράς','commons.wikimedia.org':'Πηγή εικόνας'};
- const sourceLabel=asset.originalArtwork
-  ?(genericEms?'Γενική πηγή πλαισίου — όχι τεκμηρίωση σχήματος':'Πηγή θεματικής αναφοράς')
-  :(hostLabels[pageHost]||'Πηγή');
- const src=el('a','',sourceLabel);
- src.href=asset.page;src.target='_blank';src.rel='noopener noreferrer';
- const space=document.createTextNode(' · Άδεια: ');
- const lic=el('a','',asset.license);
- lic.href=asset.licenseUrl||licenseLinks[asset.license]||asset.page;
- lic.target='_blank';lic.rel='noopener noreferrer';
- attribution.append(src,space,lic);
  // A failed lazy/offline image must be recoverable without losing lesson state.
  const problem=el('div','saek-source-fallback');
  problem.hidden=true;
- const explanation=el('p','','Η εικόνα δεν φορτώθηκε. Δοκιμάστε ξανά ή ανοίξτε την παραπομπή της πηγής.');
+ const explanation=el('p','','Η εικόνα δεν φορτώθηκε. Δοκιμάστε ξανά.');
  const retry=el('button','saek-source-action','Επανάληψη φόρτωσης εικόνας');
  retry.type='button';
  retry.addEventListener('click',()=>{
@@ -138,9 +116,20 @@ function render(asset,lessonId,items,position){
  });
  // Attach handlers before setting src, including for locally cached images.
  image.src=sourceUrl(asset);
- // The source credit is embedded in the image itself; full attribution stays in content/saek/image-review-2026.json.
  fig.append(label,image,figureActions,caption,problem);
  return fig;
+}
+function addCredits(lesson,id,assets){
+ const panel=document.querySelector('.course-sources .compact-sources-body');
+ if(!panel||!window.saekImageCredits)return;
+ const group=el('div','saek-chapter-credits');
+ group.dataset.chapter=id;
+ group.append(el('h3','','Κεφάλαιο '+id+' · Εικόνες και δικαιώματα'),
+  window.saekImageCredits(assets.map(asset=>({asset}))));
+ const sync=()=>{group.hidden=!lesson.open;};
+ lesson.addEventListener('toggle',sync);
+ sync();
+ panel.append(group);
 }
 async function start(){
  const match=location.pathname.match(/saek-course-(\d{2})\.html$/);
@@ -174,6 +163,7 @@ async function start(){
     }
     continue;
    }
+   addCredits(details,id.slice(7),assets);
    const wrap=el('details','saek-source-section');
    const summary=el('summary','saek-source-summary','Εικόνες κεφαλαίου ('+assets.length+')');
    wrap.append(summary);

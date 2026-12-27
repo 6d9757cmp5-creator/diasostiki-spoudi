@@ -2183,7 +2183,7 @@
         "date": "2026-10-29",
         "scope": "Exact current asset rasterized at 1100 px wide and individually re-inspected on 2026-10-29. Checked title/topic correspondence, direction of flow/arrows where present, visible labels, clipping and overlap. Local CairoSVG raster render (1140×720) visually inspected: Greek labels, three cell morphologies, no overlap and no misplaced callouts; real-app browser/mobile/zoom/offline and independent medical review pending This is a visual review only; it does not constitute independent scientific/clinical approval or real-app browser/mobile/offline verification."
       },
-      "sha256": "7fb44308ce946304fdc5b833931dfcbb934a46aacea86064e61d5671c1e61f62"
+      "sha256": "973c4ad618a70fd9d0fe7b97aa5e879ebaf73ea5e99458658127e937201ff7b6"
     },
     "sem_a_1_1_concept": {
       "filename": "semester-a-01-01-concept-el.svg",

@@ -1,9 +1,7 @@
 import { validAttempt, shouldResume, practicalMinutes as MINUTES } from './resume.mjs?v=1';
 import { storeAttempt, saveProgress } from './history.mjs?v=4';
-/* Practical exam of EOPPEP (exam-sim.html?type=practical). Real format: the candidate describes in
-   writing the sequence of actions for a scenario, about 2 hours, judged ΕΠΙΤΥΧΩΝ / ΑΠΟΤΥΧΩΝ by examiners.
-   Here: one of the 6 official scenarios is drawn, the student writes the actions, then checks the answer
-   against the grading sheet (the reviewed steps of practical_exam.html). Answers stay on this device. */
+/* Practice mode. The learner writes an answer to a drawn scenario and
+   checks it against the steps of practical_exam.html. */
 import {remaining,clock} from './core.mjs';
 import {shareButton} from './share.mjs?v=1';
 const $=s=>document.querySelector(s);
@@ -22,7 +20,7 @@ function setup(){
  clearInterval(timer);
  root.innerHTML=`<div class="sim-card">
   <div class="sim-row"><span>Σενάριο</span><b>1 με κλήρωση από τα 6</b></div>
-  <div class="sim-row"><span>Χρόνος</span><b>2 ώρες</b></div>
+  <div class="sim-row"><span>Χρόνος</span><b>${MINUTES/60} ώρες</b></div>
   <div class="sim-row"><span>Αποτέλεσμα</span><b>Επιτυχών ή Αποτυχών</b></div>
  </div>
  <div class="sim-actions">${state&&!state.done?'<button type="button" class="sim-2" id="simResume">Συνέχεια</button>':''}<button type="button" class="sim-1" id="simStart">Έναρξη</button></div>`;
@@ -127,8 +125,8 @@ function result(){
 export function start(){
  $('#simTitle').textContent='Προσομοίωση πρακτικής εξέτασης ΕΟΠΠΕΠ';
  document.title='Προσομοίωση πρακτικής εξέτασης ΕΟΠΠΕΠ — Διασωστική Σπουδή';
- const info=document.querySelector('p.sim-info');
- if(info)info.textContent='Όπως στην πρακτική εξέταση ΕΟΠΠΕΠ: περιγράφεις γραπτά τη σειρά των ενεργειών σου σε ένα σενάριο, σε 2 ώρες. Στην πραγματική εξέταση κρίνουν τρεις εξεταστές και περνάς με δύο «Επιτυχών». Εδώ ελέγχεις μόνος σου την απάντηση με το φύλλο βαθμολόγησης, που βγαίνει από τα 6 επίσημα σενάρια.';
+ const info=document.getElementById('simGuidance');
+ if(info)info.textContent='Γράψε τις ενέργειές σου με τη σειρά. Μετά την παράδοση, σύγκρινέ τες με το φύλλο αυτοαξιολόγησης.';
  if(state?.done)sheet();
  else{
   if(state&&!validAttempt(state,'practical')){unreadable=true;state=null;}

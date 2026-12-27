@@ -1,7 +1,7 @@
 import { validAttempt, shouldResume } from './resume.mjs?v=1';
 import { chapterReview, reviewDestination, scheduleReviews } from './review.mjs';
 import { storeAttempt, saveProgress } from './history.mjs?v=4';
-/* Exam simulation page (exam-sim.html?type=eoppep|saek). Real exam format: all topics at once,
+/* Exam simulation page (exam-sim.html?type=eoppep|saek). Practice format: all topics at once,
    move freely between them, change answers until «Παράδοση» or until time runs out.
    Answers, grade and AI feedback appear only at the end. Answers are kept on this device. */
 import {FORMATS,drawEoppep,drawSaek,grade,remaining,clock} from './core.mjs';
@@ -31,7 +31,7 @@ function setup(){
  const total=type==='eoppep'?F.groups.A+F.groups.B:F.count;
  root.innerHTML=`<div class="sim-card">
   ${type==='saek'?`<div class="sim-row"><span>Εξάμηνο</span>${seg()}</div>`:''}
-  <div class="sim-row"><span>Θέματα</span><b>${total}${type==='eoppep'?' · 3 γενικά, 7 ειδικά':''}</b></div>
+  <div class="sim-row"><span>Θέματα</span><b>${total}${type==='eoppep'?' · '+F.groups.A+' γενικά (Α), '+F.groups.B+' ειδικά (Β)':''}</b></div>
   <div class="sim-row"><span>Χρόνος</span><b>${F.minutes/60} ώρες</b></div>
   <div class="sim-row"><span>Βαθμός</span><b>1–20 · βάση ${F.pass}</b></div>
  </div>
@@ -193,7 +193,7 @@ function result(){
  const verdicts=s.topics.map(t=>assessed(t)?res[t.id].verdict:'incorrect');
  const graded=s.topics.filter(assessed).length,answered=s.answers.filter(a=>a.trim().length>=3).length;
  const tooShort=s.answers.some(a=>a.trim().length>0&&a.trim().length<3);
- const complete=!tooShort&&answered>0&&graded===answered,g=grade(verdicts,s.topics.length);
+ const complete=!tooShort&&answered>0&&graded===answered,g=grade(verdicts,s.topics.length,F.pass);
  const shouldReport=!s.saved;
  if(complete&&!s.saved){s.saved=storeAttempt({type:s.type,semester:s.semester,date:s.endedAt,grade:g.grade});save(s);}
  if(complete&&s.saved&&!s.reported&&shouldReport){s.reported=true;save(s);
@@ -237,7 +237,7 @@ function result(){
  });
 }
 // The practical exam has its own flow (practical.mjs).
-if(new URLSearchParams(location.search).get('type')==='practical')void import('./practical.mjs?v=grade-499').then(m=>m.start());
+if(new URLSearchParams(location.search).get('type')==='practical')void import('./practical.mjs?v=rules-628').then(m=>m.start());
 else{
  document.querySelector('#simTitle').textContent='Προσομοίωση εξέτασης '+F.label;
  document.title='Προσομοίωση εξέτασης '+F.label+' — Διασωστική Σπουδή';

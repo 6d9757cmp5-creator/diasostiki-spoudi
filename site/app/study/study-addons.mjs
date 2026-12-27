@@ -10,6 +10,14 @@ const page = location.pathname.split('/').pop() || '';
 const saekCourse = /^saek-course-(?:0[1-9]|1[0-9]|20)\.html$/.test(page);
 
 if (saekCourse) {
+  // A disclosure opened for one chapter should not expose the next one's references.
+  // Only watch chapter folds, never quizzes or other disclosures inside a lesson.
+  for (const chapter of document.querySelectorAll('details.reader-fold[id^="lesson-"]')) {
+    chapter.addEventListener('toggle', () => {
+      if (chapter.open) document.querySelector('.course-sources details.compact-sources[open]')?.removeAttribute('open');
+    });
+  }
+
   const css = document.createElement('link');
   css.rel = 'stylesheet';
   css.href = new URL('./atla/practice/saek-practice.css', import.meta.url).href;

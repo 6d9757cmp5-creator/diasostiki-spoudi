@@ -1,0 +1,78 @@
+import { exerciseButton } from '../../services/report/lab-button.mjs?v=4';
+import { noteButton } from './lesson-report.js?v=11';
+import { noteScope, revealNote, takeReturn } from './note-return.mjs?v=1';
+
+const groups = [
+  ['U', '.gs-sub', 'Στόχος'],
+  ['T', '.gs-subsection > p', 'Θεωρία'],
+  ['B', '[data-section="B"]', 'Σύνοψη πρωτοκόλλου'],
+  ['P', 'ol.gs-steps > li', 'Βήμα'],
+  ['M', '.gs-pharm > li', 'Φαρμακολογία'],
+  ['R', '[data-section="R"] > li', 'Κρίσιμο σημείο'],
+  ['E', '[data-section="E"]', 'Σύνδεση με ΕΟΠΠΕΠ / ΣΑΕΚ'],
+  ['K', '.gs-skill-list > li', 'Δεξιότητα'],
+  ['O', '[data-section="O"]', 'Σταθμός'],
+  ['S', '[data-section="S"]', 'Σενάριο'],
+  ['C', '[data-section="C"] > li', 'Κριτήριο']
+];
+
+function unavailable(row) {
+  if (row.querySelector('[role=status]')) return;
+  const message = document.createElement('span');
+  message.setAttribute('role','status');
+  message.textContent = 'Η ενέργεια δεν φορτώθηκε. Δοκίμασε ξανά.';
+  row.append(message);
+}
+
+function snapshot() {
+  return import('./lesson-notes.mjs?v=7').then(mod => mod.readPointNotes('global')).catch(() => null);
+}
+
+export function studyPoint(row, point, label, returning, notes = snapshot()) {
+  const scope = noteScope();
+  const wrapper = document.createElement(row.querySelector('div') ? 'div' : 'span');
+  wrapper.className = 'gs-passage';
+  wrapper.append(...row.childNodes);
+  row.append(wrapper);
+  const report = exerciseButton(wrapper, point, label);
+  if (!report) return;
+  row.dataset.studyPoint = point;
+  const chapter = 'Διεθνές πρότυπο · ' + point + ' · ' + label;
+  const info = {course:'global', lesson:point, para:1, chapter};
+  const {n, paint, menu} = noteButton(wrapper, info, () => unavailable(row), report);
+  const buttons = document.createElement('span');
+  buttons.className = 'gs-actions';
+  buttons.append(n, report);
+  if (HTMLElement.prototype.showPopover) {
+    const more = document.createElement('button');
+    more.type = 'button';
+    more.className = 'gs-more';
+    more.setAttribute('aria-label','Σημείωση, επισήμανση ή αναφορά · ' + label);
+    more.textContent = '⋯';
+    more.onclick = menu;
+    buttons.append(more);
+    buttons.classList.add('gs-compact');
+  }
+  row.prepend(buttons);
+  // Only lesson text is included in the note, never the buttons or the answer controls.
+  const text = wrapper.textContent;
+  notes.then(async read => {
+    if (!read || scope !== noteScope()) return;
+    const saved = await read(point, text);
+    if (!saved || !row.isConnected || scope !== noteScope() || wrapper.textContent !== text) return;
+    paint(true, saved.marked, saved.phrase);
+    if (returning && returning === saved.returnId) revealNote(wrapper);
+  }).catch(() => {}); // The report remains usable when notes are unavailable.
+}
+
+export function studyPassages(article, lesson) {
+  const notes = snapshot();
+  const returning = takeReturn('global-standard.html#' + lesson);
+  for (const [group, selector, label] of groups) {
+    const items = article.querySelectorAll(selector);
+    items.forEach((row, i) => {
+      const where = label + (items.length > 1 ? ' ' + (i + 1) : '');
+      studyPoint(row, 'G-' + lesson + '-' + group + (i + 1), where, returning, notes);
+    });
+  }
+}

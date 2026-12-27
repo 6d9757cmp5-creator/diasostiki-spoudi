@@ -14,7 +14,8 @@ permalink: /global-standard.html
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="styles/shell.css?v=78">
-<link rel="stylesheet" href="styles/global-standard.css?v=11">
+<link rel="stylesheet" href="styles/lesson-sync.css?v=32">
+<link rel="stylesheet" href="styles/global-standard.css?v=12">
 <link rel="stylesheet" href="styles/sources-ui.css?v=27.1.635">
 </head>
 <body>
@@ -39,7 +40,7 @@ permalink: /global-standard.html
 <script src="app/ui/sources-ui.js?v=27.1.75" defer></script>
 <script type="module">
 import {attempt,captureAnswer,restoreAnswer,protectAttemptView} from './app/study/standard-attempt.mjs';
-import {exerciseButton} from './services/report/lab-button.mjs?v=2';
+import {studyPoint, studyPassages} from './app/study/standard-actions.mjs?v=1';
 import {shell} from './shell.js?v=20261227-7';
 shell();
 protectAttemptView(()=>{
@@ -278,7 +279,7 @@ function runQuiz(root,questions,opts){
   const count=document.createElement('span');count.className='gs-count';count.textContent=`${st.i+1} από ${questions.length}`;
   const bw=document.createElement('div');bw.style.display='flex';bw.style.gap='8px';
   nav.append(count,bw);
-  exerciseButton(card.querySelector('.gs-q'),'G-'+q.id,opts.group+' · Ερώτηση '+(st.i+1));
+  studyPoint(card.querySelector('.gs-q'),'G-'+q.id,opts.group+' · Ερώτηση '+(st.i+1));
   renderQuestion(card,q,passFn=>{
    const nx=document.createElement('button');nx.type='button';nx.className='b-btn';
    nx.textContent=st.i<questions.length-1?'Επόμενη':'Τέλος';
@@ -474,17 +475,18 @@ function renderReader(id){
  else if(l.theory&&l.theory.length){html+=`<details class="gs-subsection" open><summary>Παθοφυσιολογία και θεωρία</summary>`+l.theory.map(p=>`<p>${esc(p)}</p>`).join('')+`</details>`;}
  if(l.protocol){
   html+=`<details class="gs-subsection" open><summary>${l.sections?'Εφαρμογή στην προσομοίωση':'Κλινικό πρωτόκολλο'}</summary><div class="gs-card">`;
-  if(l.protocol.summary)html+=`<p>${esc(l.protocol.summary)}</p>`;
+  if(l.protocol.summary)html+=`<p data-section="B">${esc(l.protocol.summary)}</p>`;
   if(l.protocol.steps&&l.protocol.steps.length)html+=`<ol class="gs-steps">${l.protocol.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`;
   if(l.protocol.pharmacology&&l.protocol.pharmacology.length)html+=`<p class="gs-h3">Φαρμακολογία</p><ul class="gs-pharm">${l.protocol.pharmacology.map(renderPharmacologyItem).join('')}</ul>`;
   html+=`</div></details>`;
-  if(l.protocol.redFlags&&l.protocol.redFlags.length)html+=`<p class="gs-h3 gs-red-h">Κρίσιμα σημεία</p><ul class="gs-red">${l.protocol.redFlags.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`;
+  if(l.protocol.redFlags&&l.protocol.redFlags.length)html+=`<p class="gs-h3 gs-red-h">Κρίσιμα σημεία</p><ul class="gs-red" data-section="R">${l.protocol.redFlags.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`;
  }
- if(l.eoppep)html+=`<p class="gs-h3">Σύνδεση με ΕΟΠΠΕΠ / ΣΑΕΚ</p><div class="gs-card"><p>${esc(l.eoppep)}</p></div>`;
+ if(l.eoppep)html+=`<p class="gs-h3">Σύνδεση με ΕΟΠΠΕΠ / ΣΑΕΚ</p><div class="gs-card"><p data-section="E">${esc(l.eoppep)}</p></div>`;
   if(l.skills&&l.skills.length)html+=`<details class="gs-subsection"><summary>Πρακτικές δεξιότητες και portfolio</summary><div class="gs-card"><ul class="gs-steps gs-skill-list">${l.skills.map((s,i)=>`<li><label><input type="checkbox" data-skill-id="${esc(`${l.id}-skill-${i+1}`)}"><span>${esc(s)}</span></label></li>`).join('')}</ul><p class="gs-visual-note">Τσέκαρε μια δεξιότητα μόνο όταν την έχεις εξασκήσει ή αξιολογήσει με εκπαιδευτή.</p></div></details>`;
-  if(l.osce){html+=`<details class="gs-subsection"><summary>${l.sections?'Πρακτική αξιολόγηση (OSCE)':'OSCE station'}</summary><div class="gs-card"><p><strong>${esc(l.osce.station||'Σταθμός αξιολόγησης')}</strong></p>${l.osce.scenario?`<p>${esc(l.osce.scenario)}</p>`:''}${l.osce.critical&&l.osce.critical.length?`<ul class="gs-red">${l.osce.critical.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:''}</div></details>`;}
+  if(l.osce){html+=`<details class="gs-subsection"><summary>${l.sections?'Πρακτική αξιολόγηση (OSCE)':'OSCE station'}</summary><div class="gs-card"><p data-section="O"><strong>${esc(l.osce.station||'Σταθμός αξιολόγησης')}</strong></p>${l.osce.scenario?`<p data-section="S">${esc(l.osce.scenario)}</p>`:''}${l.osce.critical&&l.osce.critical.length?`<ul class="gs-red" data-section="C">${l.osce.critical.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:''}</div></details>`;}
  art.innerHTML=html;
  wireSkillPortfolio(art,l);
+ studyPassages(art,l.id);
  if(l.quiz&&l.quiz.length){
   const qh=document.createElement('p');qh.className='gs-h3';qh.textContent='Έλεγξε τον εαυτό σου';art.append(qh);
   const qroot=document.createElement('div');qroot.id=`gs-assessment-${l.id}`;art.append(qroot);

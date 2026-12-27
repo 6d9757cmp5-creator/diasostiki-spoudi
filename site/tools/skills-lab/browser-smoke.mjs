@@ -6,6 +6,17 @@ import assert from 'node:assert/strict';
 import {chromium,webkit} from 'playwright';
 import {readFileSync} from 'node:fs';
 const base=(process.argv[2]||'http://127.0.0.1:8799').replace(/\/$/,'');
+// The shell loads the news badge after the document is ready. Navigating away
+// mid-request can cause WebKit to reject the pending fetch on the old page.
+// Wait for the real local response and keep all page-error assertions intact.
+async function openLab(page,url){
+ const [request]=await Promise.all([
+  page.waitForEvent('requestfinished',{predicate:r=>r.url()===base+'/content/enimerosi/posts.json',timeout:45000}),
+  page.goto(url,{waitUntil:'load',timeout:45000})
+ ]);
+ const response=await request.response();
+ assert.ok(response?.ok(),url+': news feed loaded');
+}
 const lab=id=>JSON.parse(readFileSync(new URL(`./labs/${id}.json`,import.meta.url),'utf8'));
 // Optional second argument "webkit": the Safari engine. WEBKIT_MOBILE=1 adds iPhone touch emulation; it passes
 // on Windows WebKit, but headless WebKit on Linux then keeps the first scroll height after the page grows.
@@ -49,10 +60,8 @@ try{
   for(const id of ['airway','equipment','auscultation']){
    const L=lab(id);
    for(const t of L.topics){
-    await page.goto(`${base}/mentor-${id}.html?topic=${t.id}`,{waitUntil:'load',timeout:45000});
+    await openLab(page,`${base}/mentor-${id}.html?topic=${t.id}`);
     await page.waitForSelector('body[data-ready]',{state:'attached',timeout:30000});
-    // The app shell keeps the page hidden until its styles are in; act only on the visible page.
-    await page.waitForFunction(()=>getComputedStyle(document.body).visibility!=='hidden',null,{timeout:15000});
     // The app shell keeps the page hidden until its styles are in; act only on the visible page.
     await page.waitForFunction(()=>getComputedStyle(document.body).visibility!=='hidden',null,{timeout:15000});
     assert.equal(await page.locator('#sl-title').textContent(),t.title);
@@ -75,11 +84,11 @@ try{
   }
 
   // Licences live on their own page.
-  await page.goto(`${base}/mentor-media-credits.html`,{waitUntil:'load'});await page.waitForSelector('body[data-ready]',{state:'attached'});
+  await openLab(page,`${base}/mentor-media-credits.html`);await page.waitForSelector('body[data-ready]',{state:'attached'});
   assert.ok((await page.locator('#credits li').count())>=30,'licences listed');
 
   // A wrong answer is reported with the right one.
-  await page.goto(`${base}/mentor-airway.html?topic=oxygen`,{waitUntil:'load'});await page.waitForSelector('body[data-ready]',{state:'attached'});
+  await openLab(page,`${base}/mentor-airway.html?topic=oxygen`);await page.waitForSelector('body[data-ready]',{state:'attached'});
   const tf=page.locator('.sl-ex[data-exercise="o2-safety"]');
   await page.waitForFunction(()=>window.EkabLabGuide,null,{timeout:10000}).catch(()=>{});await page.evaluate(id=>window.EkabLabGuide?.show(id),'o2-safety');
   await tf.locator('input[name="o2-safety-2"][value="true"]').check();await press(tf.locator('.sl-check'));
@@ -87,7 +96,7 @@ try{
   assert.match(await tf.locator('.sl-rows').textContent(),/καύση/);
 
   // Sound: graph computed from the file, saturation measured, audio plays and the marker moves.
-  await page.goto(`${base}/mentor-auscultation.html?topic=technical`,{waitUntil:'load'});await page.waitForSelector('body[data-ready]',{state:'attached'});
+  await openLab(page,`${base}/mentor-auscultation.html?topic=technical`);await page.waitForSelector('body[data-ready]',{state:'attached'});
   const first=page.locator('.sl-sound:has(audio[data-file$="noisy-1.wav"])');await page.waitForFunction(()=>window.EkabLabGuide,null,{timeout:10000}).catch(()=>{});await page.evaluate(id=>window.EkabLabGuide?.show(id),await first.evaluate(e=>e.closest('.sl-ex')?.dataset.exercise||''));await first.scrollIntoViewIfNeeded();
   await first.locator('.sl-sound-info[data-clipped]').waitFor({state:'attached',timeout:20000});
   assert.ok(Number(await first.locator('.sl-sound-info').getAttribute('data-clipped'))>0.001,'noisy recording shows saturation');

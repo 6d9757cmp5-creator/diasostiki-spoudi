@@ -16,6 +16,18 @@ function collectReferences(body, note) {
     }
     if (refs.length > 1) note.append(...refs);
   }
+  // Keep the names and telephone number in the prose. The source URL is
+  // available from the active chapter, even when it also supports a quiz item.
+  for (const link of body.querySelectorAll('a[data-chapter-reference]')) {
+    const caption = link.closest('figcaption');
+    link.replaceWith(caption ? '' : link.textContent);
+    const duplicate = Array.from(note.querySelectorAll('a[href]')).some(a => a.href === link.href);
+    if (!duplicate) {
+      const row = document.createElement('p');
+      row.append(link);
+      note.append(row);
+    }
+  }
   const details = body.querySelector('.lesson-info');
   if (!details) return;
   for (const link of body.querySelectorAll('.ls-concept figcaption a[aria-label^="Πηγή για"]')) {
@@ -136,13 +148,6 @@ function related(info, item, post) {
 
 async function setup(course) {
   const chapters = new Map();
-  const heading = document.querySelector('.course-sources .compact-sources > summary h2');
-  if (heading) {
-    const icon = document.createElement('span');
-    icon.setAttribute('aria-hidden', 'true');
-    icon.textContent = 'ⓘ ';
-    heading.prepend(icon);
-  }
   for (const lesson of document.querySelectorAll('details.reader-fold[id^="lesson-"]')) {
     const body = lesson.querySelector(':scope>.body');
     if (!body || body.querySelector('.ls-change')) continue;

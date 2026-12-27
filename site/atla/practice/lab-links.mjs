@@ -9,11 +9,11 @@ const VITALS={topic:/ζωτικ|παρακολούθησ|respiratory rate|ανα
  note:'Δες τις μετρήσεις στην οθόνη και εξήγησε τι παρατηρείς.'};
 const HANDOVER={topic:/παράδοσ|αναφορά|μεταβίβασ|handover|επικοινωνία|δελτίο διακομιδής/iu,lab:'Εργαστήριο παράδοσης ασθενή',href:'mentor-handover.html',title:'Εξάσκηση στην παράδοση ασθενή',
  note:'Οργάνωσε την αναφορά σου για την ομάδα που παραλαμβάνει τον ασθενή.'};
-const AIRWAY={topic:/αεραγωγ|φάρυγγ|απόφραξ|ασκό|οξυγόν/iu,lab:'Αεραγωγός',href:'mentor-airway.html',title:'Αναγνώρισε τον αεραγωγό',
+const AIRWAY={topic:/αεραγωγ|φάρυγγ|απόφραξ|ασκό|οξυγόν/iu,lab:'Αεραγωγός',href:'mentor-airway.html?topic=anatomy',title:'Αναγνώρισε τον αεραγωγό',
  note:'Δες τις εικόνες και ξεχώρισε τις ανατομικές δομές και τα βοηθήματα.'};
-const SOUNDS={topic:/αναπν|πνευμ|αερισ|δύσπν/iu,lab:'Ακρόαση',href:'mentor-auscultation.html',title:'Άκου τους ήχους της αναπνοής',
+const SOUNDS={topic:/αναπν|πνευμ|αερισ|δύσπν/iu,lab:'Ακρόαση',href:'mentor-auscultation.html?topic=lung',title:'Άκου τους ήχους της αναπνοής',
  note:'Σύγκρινε αυτό που ακούς με την κυματομορφή της ηχογράφησης.'};
-const EQUIPMENT={topic:/εξοπλ|φορεί|μετακίν|συσκευ|βοηθήμα|φρένων/iu,lab:'Εξοπλισμός',href:'mentor-equipment.html',title:'Αναγνώρισε τον εξοπλισμό',
+const EQUIPMENT={topic:/εξοπλ|φορεί|μετακίν|συσκευ|βοηθήμα|φρένων/iu,lab:'Εξοπλισμός',href:'mentor-equipment.html?topic=devices',title:'Αναγνώρισε τον εξοπλισμό',
  note:'Δες τις φωτογραφίες και ταίριαξε κάθε μέσο με τη χρήση του.'};
 const PARK={topic:/δεν ανταποκρίνεται|ανταπόκριση|αναζωογόνηση|υποστήριξη αναπνοής/iu,lab:'Περιστατικό στο πάρκο',href:'cases.html',
  title:'Περιστατικό στο πάρκο',note:'Ένας άνδρας έχει πέσει δίπλα σε ένα παγκάκι. Τι κάνεις πρώτα;'};
@@ -35,8 +35,12 @@ const PRIVACY={topic:/ιδιωτικότητα|πληροφορίες υγεία
  href:'profession-law.html#law-privacy',title:'Επαγγελματικό απόρρητο και δεοντολογία',
  note:'Διάβασε την καταχώριση και σύγκρινέ τη με το παράδειγμα του μαθήματος.'};
 function exercise(lab,id,title,note,topic=lab.topic){
- return {...lab,topic,title,note,href:lab.href.split('#')[0]+'?topic='+id};
+ return {...lab,topic,title,note,href:lab.href.split(/[?#]/)[0]+'?topic='+id};
 }
+const RESP=exercise(VITALS,'resp','Μέτρησε τις αναπνοές','Βρες τον όρο «respiratory rate» στο μάθημα και δοκίμασε την καταμέτρηση.',/respiratory rate/iu);
+const TEMP=exercise(VITALS,'temp','Καταγραφή θερμοκρασίας','Έλεγξε τη μονάδα και τη μέθοδο μέτρησης.',/θερμοκρασία/iu);
+const OXIMETER=exercise(VITALS,'spo2','Ένδειξη παλμικού οξυμέτρου','Σύγκρινε την ένδειξη με την ποιότητα του σήματος.',/οξυμέτρ/iu);
+const LOOP=exercise(HANDOVER,'dispatch','Κλειστός κύκλος επικοινωνίας','Επανάλαβε το μήνυμα του Κέντρου και επιβεβαίωσε ότι το κατάλαβες.',/κλειστή επικοινωνία/iu);
 const PRESSURE=exercise(VITALS,'bp','Μέτρηση αρτηριακής πίεσης','Εξέτασε τη θέση του βραχίονα και διάλεξε τη σωστή τεχνική.',/αρτηριακή πίεση/iu);
 const PULSE=exercise(VITALS,'pulse','Μέτρησε τον σφυγμό','Μέτρησε τους παλμούς στο δείγμα και σύγκρινε το αποτέλεσμα με την ένδειξη.',/σφυγμό/iu);
 const TREND=exercise(VITALS,'trend','Σύγκρινε διαδοχικές μετρήσεις','Δες τις τιμές με τη σειρά και περιέγραψε τι άλλαξε.');
@@ -112,7 +116,7 @@ export const SAEK_LABS=Object.freeze({
  'saek-course-05.html#lesson-8':[ASSESS],
  'saek-course-11.html#lesson-6':[OXYGEN],
  'saek-course-12.html#lesson-10':[OXYGEN],
- 'saek-course-17.html#lesson-2':[AIRWAY,PARK],
+ 'saek-course-17.html#lesson-2':[ASSESS,PARK],
  'saek-course-17.html#lesson-8':[ASSESS],
  'saek-course-17.html#lesson-10':[BAG],
  'saek-course-06.html#lesson-6':[AIRWAY],
@@ -128,16 +132,16 @@ export const SAEK_LABS=Object.freeze({
  'saek-course-18.html#lesson-3':[STRETCHERS],
  'saek-course-19.html#lesson-7':[EQUIPMENT],
  'saek-course-20.html#lesson-8':[STRETCHERS],
- 'saek-course-11.html#lesson-3':[HANDOVER],
+ 'saek-course-11.html#lesson-3':[TRANSFER],
  'saek-course-11.html#lesson-8':[STRUCTURE],
- 'saek-course-11.html#lesson-5':[VITALS],
+ 'saek-course-11.html#lesson-5':[RESP],
 
- 'saek-course-05.html#lesson-3':[VITALS],'saek-course-05.html#lesson-11':[VITALS],
- 'saek-course-06.html#lesson-1':[VITALS],'saek-course-17.html#lesson-7':[VITALS],
- 'saek-course-03.html#lesson-9':[HANDOVER],'saek-course-06.html#lesson-10':[STRUCTURE],
+ 'saek-course-05.html#lesson-3':[TREND],'saek-course-05.html#lesson-11':[TEMP],
+ 'saek-course-06.html#lesson-1':[PULSE],'saek-course-17.html#lesson-7':[OXIMETER],
+ 'saek-course-03.html#lesson-9':[LOOP],'saek-course-06.html#lesson-10':[STRUCTURE],
  'saek-course-18.html#lesson-12':[STRUCTURE],'saek-course-19.html#lesson-3':[TRANSFER],
  'saek-course-19.html#lesson-2':[TREND],'saek-course-19.html#lesson-8':[TREND],
- 'saek-course-19.html#lesson-13':[RECORD],'saek-course-20.html#lesson-3':[HANDOVER],
+ 'saek-course-19.html#lesson-13':[RECORD],'saek-course-20.html#lesson-3':[STRUCTURE],
  'saek-course-20.html#lesson-12':[TRANSFER],
  'saek-course-19.html#lesson-12':[TRANSFER],'saek-course-20.html#lesson-7':[STRUCTURE]
 });

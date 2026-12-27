@@ -65,7 +65,7 @@ test('the park case is available only in the three relevant chapters and keeps t
   'saek-course-16.html#lesson-7','saek-course-17.html#lesson-2','saek-course-17.html#lesson-9'
  ]);
  const links=SAEK_LABS['saek-course-17.html#lesson-2'];
- assert.deepEqual(links.map(l=>l.href),['mentor-airway.html','cases.html']);
+ assert.deepEqual(links.map(l=>l.href),['mentor-airway.html?topic=assessment','cases.html']);
  assert.equal(sources.get('cases.html').includes('content/cases/cases.json'),true);
 });
 
@@ -111,12 +111,15 @@ test('chapter practice routes point to real subsections of each lab',()=>{
  const selected=new Map();
  for(const [key,links] of Object.entries(SAEK_LABS))for(const link of links){
   const u=new URL(link.href,'https://study.invalid/');
-  if(!u.pathname.startsWith('/mentor-')||!u.searchParams.has('topic'))continue;
+  if(!u.pathname.startsWith('/mentor-'))continue;
+  assert.equal(u.searchParams.getAll('topic').length,1,key+' '+link.href);
   const id=u.searchParams.get('topic');
   assert.ok(topics[u.pathname.slice(8,-5)].some(t=>t.id===id),key+' '+id);
   selected.set(key,id);
  }
- for(const [chapter,id] of [['02/8','bp'],['05/9','pulse'],['07/9','dispatch'],['09/1','shift'],['13/11','prealert'],['17/10','bvm'],['19/8','trend'],['20/8','stretchers']]){
+ for(const [chapter,id] of [['01/3','lung'],['06/6','anatomy'],['20/6','devices'],['03/9','dispatch'],['11/3','transfer'],['20/3','structure'],
+  ['11/5','resp'],['05/3','trend'],['05/11','temp'],['06/1','pulse'],['17/7','spo2'],['17/2','assessment'],
+  ['02/8','bp'],['05/9','pulse'],['07/9','dispatch'],['09/1','shift'],['13/11','prealert'],['17/10','bvm'],['19/8','trend'],['20/8','stretchers']]){
   assert.equal(selected.get('saek-course-'+chapter.replace('/','.html#lesson-')),id);
  }
 });

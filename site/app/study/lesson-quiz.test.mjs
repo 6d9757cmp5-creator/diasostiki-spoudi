@@ -2,6 +2,7 @@ import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {validQuiz,queueChapter,readQuiz} from './lesson-quiz.mjs';
+import {projected, transition, initial, elapsed} from './classroom-state.mjs';
 import {clearAttempts} from './standard-attempt.mjs';
 const groups=[{count:3,rev:20},{count:2,rev:35}];
 const row={at:100,context:'test',panel:'dialog',scroll:800,y:90,answers:[{rev:20,open:true,index:2},{rev:35,open:false,index:-1}]};
@@ -80,4 +81,48 @@ test('chapter attempts survive another chapter and respect account and expiry',(
   data.set(key+'#lesson-7',JSON.stringify({...seven,...change}));
   assert.equal(get('lesson-7'),null);
  }
+});
+
+// D4. Classroom mode does not read or record a personal attempt.
+const item = {
+  prompt:'Ποια επιλογή ταιριάζει;', choices:['Α','Β'], answer:'Β', explanation:'Δοκιμή λύσης',
+  privateNote:'private', answered:true, learner:'student', progress:5
+};
+const start = transition(transition(initial(),'ready',500),'start',1000);
+
+test('the projected view receives only the public prompt and clock by default',()=>{
+  assert.deepEqual(projected(start,item,3500),{prompt:item.prompt,seconds:2});
+  const options=transition(start,'choices',2000);
+  assert.deepEqual(projected(options,item,3500),{prompt:item.prompt,seconds:2,choices:['Α','Β']});
+  assert.equal(transition(options,'reveal',3000).mode,'solution');
+  assert.deepEqual(projected(transition(options,'reveal',3000),item,9000),
+    {prompt:item.prompt,seconds:2,answer:'Β',explanation:'Δοκιμή λύσης'});
+});
+
+test('pause clears the screen, freezes the clock and never reveals again on resume',()=>{
+  for(const previous of [start,transition(start,'choices',1100),transition(start,'reveal',2500)]) {
+    const paused=transition(previous,'pause',3000);
+    assert.deepEqual(projected(paused,item,5000),{});
+    const held=elapsed(previous,3000);
+    assert.equal(elapsed(paused,5000),held);
+    const active=transition(paused,'start',6000);
+    assert.deepEqual(projected(active,item,7000),{prompt:item.prompt,seconds:Math.floor(held/1000)+1});
+  }
+});
+
+test('a new question always needs an explicit start and has a fresh clock',()=>{
+  const ready=transition(transition(start,'reveal',1500),'change',2500);
+  assert.deepEqual(projected(ready,item,3700),{});
+  assert.equal(elapsed(ready,3800),0);
+  assert.equal(transition(ready,'reveal',3800).mode,'ready');
+  assert.equal(transition(initial(),'change',2000).mode,'disconnected');
+});
+
+test('disconnect, timeout and exit remove the solution immediately',()=>{
+  for(const action of ['disconnect','timeout','exit']) {
+    const state=transition(transition(start,'reveal',2000),action,3000);
+    assert.deepEqual(projected(state,item,4000),{});
+    assert.deepEqual(projected(transition(state,'reveal',5000),item,6000),{});
+    if(action!=='timeout')assert.deepEqual(projected(transition(state,'start',6000),item,7000),{});
+  }
 });

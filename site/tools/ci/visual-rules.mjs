@@ -180,6 +180,21 @@ const runs = await Promise.all(combos.map(async ({ scheme, vp, phone }) => {
             icon.width === '14px' && icon.height === '14px' && getComputedStyle(s).overflow === 'hidden';
         });
         if (!discreet) (findings.L1 ||= []).push('το κλειστό ⓘ χρειάζεται σύμβολο 14 px και περιοχή αφής 44 × 44 px');
+        const compactTitle = await page.locator('.course-sources details.compact-sources').first().evaluate(panel => {
+          const label = panel.querySelector(':scope > summary');
+          const heading = label.querySelector('h2');
+          const wasOpen = panel.open;
+          try {
+            panel.open = true;
+            const size = parseFloat(getComputedStyle(label).fontSize);
+            const target = Math.max(13, .8 * parseFloat(getComputedStyle(document.documentElement).fontSize));
+            return Math.abs(size - target) < .1 && label.offsetHeight >= 44 &&
+              (!heading || Math.abs(parseFloat(getComputedStyle(heading).fontSize) - size) < .1);
+          } finally {
+            panel.open = wasOpen;
+          }
+        });
+        if (!compactTitle) (findings.L1 ||= []).push('ο τίτλος των πηγών πρέπει να ακολουθεί το μικρό κείμενο και να κλείνει με πάτημα 44 px');
         if (!await sources.locator('a[href]').count() || await chapter.locator('.ls-acs-quiz a[href]').count()) {
           (findings.L1 ||= []).push('οι πηγές της άσκησης λείπουν από το τέλος του μαθήματος ή εμφανίζονται στις απαντήσεις');
         }

@@ -1,9 +1,9 @@
 {
   "schemaVersion": 4,
-  "checkedAt": "2026-12-27T23:41:03.079Z",
+  "checkedAt": "2026-12-27T23:41:52.159Z",
   "routeCounts": {
-    "ok": 105,
-    "error": 0,
+    "ok": 104,
+    "error": 1,
     "unverified": 0
   },
   "inventoryVerified": true,
@@ -47,7 +47,7 @@
     },
     "hygiene": {
       "conclusion": "success",
-      "at": "2026-12-27T23:11:21.000Z"
+      "at": "2026-12-27T23:41:10.000Z"
     },
     "graderDeploy": {
       "conclusion": "success",

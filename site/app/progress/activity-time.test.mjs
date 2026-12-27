@@ -35,7 +35,7 @@ function clock(page, options = {}) {
 
 test('SAEK counts the live exam only, excluding setup, results, sleep, and hidden windows', () => {
   const c = clock('saek-exams.html');
-  c.elements.examLive = { hidden: true };
+  c.elements.examLive = { hidden: true, querySelector:()=>({}) };
   c.advance(5000);
   assert.equal(c.seconds(), 0);
   c.elements.examLive.hidden = false;
@@ -51,7 +51,7 @@ test('SAEK counts the live exam only, excluding setup, results, sleep, and hidde
 
 test('EOPPEP requires both the exam and a visible question', () => {
   const c = clock('theory.html');
-  const view = hidden => ({ classList: { contains: () => hidden } });
+  const view = hidden => ({ dataset:{}, querySelector:()=>({}), classList: { contains: () => hidden } });
   c.elements.examView = view(false);
   c.elements.study = view(true);
   c.advance(5000);
@@ -140,6 +140,9 @@ test('placement and daily review count only active questions in their own route'
     const panel = { hidden:false, getClientRects:()=>[{}], dataset:{subject} };
     c.elements['pl-question'] = panel;
     c.advance(5000);
+    c.elements['pl-next'] = {hidden:false};
+    c.advance(5000);
+    c.elements['pl-next'].hidden = true;
     panel.hidden = true;
     c.advance(5000);
     panel.hidden = false;
@@ -215,7 +218,7 @@ test('pharmacology separates visible exercises from reading and counts cases onc
 test('reporting pauses both a live exam and a lesson until the sheet closes', () => {
  for (const [page, metric] of [['saek-course-10.html','study'], ['saek-exams.html','exam']]) {
   const c = clock(page);
-  c.elements.examLive = {hidden:false};
+  c.elements.examLive = {hidden:false,querySelector:()=>({})};
   c.elements.reportSheet = {open:false};
   c.advance(5000);
   c.elements.reportSheet.open = true;
@@ -360,7 +363,7 @@ test('pending seconds and review detail cannot cross a study context change befo
 });
 test('a device reset discards the old batch and cannot recreate deleted counters',()=>{
  const c=clock('saek-exams.html');
- c.elements.examLive={hidden:false};
+ c.elements.examLive={hidden:false,querySelector:()=>({})};
  c.advance(5000);
  c.storage.clear();
  c.events.pagehide();
@@ -413,4 +416,33 @@ test('the text action menu and note controls never count as answering a question
  c.elements.lsNoteSheet.open=false;
  c.advance(5000);
  assert.equal(c.value('gs.exam'),10);
+});
+
+test('SAEK excludes locked choices, revealed answers and open dialogs',()=>{
+ const c=clock('saek-exams.html');
+ let editable=false;
+ c.elements.examLive={hidden:false,querySelector:s=>editable&&s.includes('button:enabled')&&s.includes('#examDraft:enabled:not([readonly])')};
+ c.advance(5000);
+ editable=true;
+ c.advance(5000);
+ c.document.querySelector=s=>s==='dialog[open]';
+ c.advance(5000);
+ assert.equal(c.value('saek.exam'),5);
+});
+
+test('EOPPEP counts only the active format even when the previous input stays enabled',()=>{
+ const c=clock('theory.html');
+ c.elements.examView={classList:{contains:()=>false}};
+ let draft=true, choices=false;
+ const panel=c.elements.study={...c.elements.examView,dataset:{},
+  querySelector:s=>s.includes('.supplementary-mixed-options button:enabled')?choices:draft};
+ c.advance(5000);
+ panel.dataset.supplementary='true';
+ c.advance(5000);
+ choices=true;
+ c.advance(5000);
+ draft=false;
+ delete panel.dataset.supplementary;
+ c.advance(5000);
+ assert.equal(c.value('eoppep.exam'),10);
 });

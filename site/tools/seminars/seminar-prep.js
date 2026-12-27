@@ -340,7 +340,11 @@ function renderTheory(){
  $('seminarUnitCase').textContent=u[4];
  const visit=++theoryVisit,course=selected.id;
  import('../../app/study/standard-actions.mjs?v=2').then(({seminarPassages})=>{
-  if(visit===theoryVisit&&selected?.id===course&&view==='theory')seminarPassages(course,unit);
+  if(visit!==theoryVisit||selected?.id!==course||view!=='theory')return;
+  seminarPassages(course,unit);
+  return import('../../app/study/study-reading.mjs?v=1').then(({watchStudyReading})=>{
+   if(visit===theoryVisit&&selected?.id===course&&view==='theory')watchStudyReading($('seminarTheory'),course+'-'+unit);
+  });
  }).catch(()=>{});
  $('seminarMarkStudied').textContent=p.studied.includes(unit)?'✓ Μελετημένη':'Σημείωσε ως μελετημένη';
  $('seminarPrevUnit').disabled=unit===0;$('seminarNextUnit').disabled=unit===11;

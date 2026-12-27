@@ -77,7 +77,7 @@ function simulationScope(){
 function assessmentScope(){
  const panel=document.getElementById('pl-question');
  if(!panel||panel.hidden||!panel.getClientRects().length)return null;
- if(page==='protocols.html'||page==='pdf-library.html')return generatedQuizScope();
+ if(document.getElementById('pl-next')?.hidden===false)return null;
  if(page==='pentalepto.html')return ['saek','study','review'];
  const subject=panel.dataset.subject;
  return subject==='saek'||subject==='eoppep'?[subject,'exam']:null;
@@ -198,6 +198,24 @@ function generatedQuizScope(){
  const choices=current.querySelector('.ekab-ai-options');
  return choices?.querySelector('button:enabled')&&inReadingArea(current)?['labs','exam']:null;
 }
+function saekExamScope(){
+ const live=document.getElementById('examLive');
+ if(!live||live.hidden||document.querySelector('dialog[open]'))return null;
+ const input=live.querySelector('#examOptions:not([hidden]) button:enabled, #examWritten:not([hidden]) #examDraft:enabled:not([readonly])');
+ return input?['saek','exam']:null;
+}
+function eoppepScope(){
+ if(document.querySelector('dialog[open]'))return null;
+ const catalog=document.getElementById('catalogReaderContent');
+ if(catalog&&!catalog.hidden&&catalog.getClientRects().length)return ['eoppep','study'];
+ const exam=document.getElementById('examView');
+ const question=document.getElementById('study');
+ if(!exam||!question||exam.classList.contains('hidden')||question.classList.contains('hidden'))return null;
+ // Supplementary items share the panel with a hidden, sometimes still editable, draft.
+ const selector=question.dataset.supplementary==='true'?
+  '#supplementaryPanel:not([hidden]) .supplementary-mixed-options button:enabled':'#draft:enabled:not([readonly])';
+ return question.querySelector(selector)?['eoppep','exam']:null;
+}
 function locationScope(){
  // The docked sidebar leaves the lesson usable. The mobile drawer covers it.
  const root=document.documentElement;
@@ -221,18 +239,8 @@ function locationScope(){
   return null;
  }
  if(/^saek-course-(0[1-9]|1\d|20)\.html$/.test(page))return courseScope();
- if(page==='saek-exams.html'){
-  const live=document.getElementById('examLive');
-  return live&&!live.hidden?['saek','exam']:null;
- }
- if(page==='theory.html'){
-  const exam=document.getElementById('examView');
-  const catalog=document.getElementById('catalogReaderContent');
-  if(catalog&&!catalog.hidden&&catalog.getClientRects().length)return ['eoppep','study'];
-  const question=document.getElementById('study');
-  if(!exam||!question||exam.classList.contains('hidden')||question.classList.contains('hidden'))return null;
-  return ['eoppep','exam'];
- }
+ if(page==='saek-exams.html')return saekExamScope();
+ if(page==='theory.html')return eoppepScope();
  if(page==='eoppep.html')return null;
  if(practicePage)return exerciseScope();
  if(page==='global-standard.html')return standardScope();

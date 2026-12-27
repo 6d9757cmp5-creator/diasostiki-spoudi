@@ -38,6 +38,7 @@
 | `ekab.groups.v1` | `services/community/community.mjs` | — | — | `services/community/community.mjs` |
 | `ekab.gs.answers.v1` | — | `pages/source/study/global-standard.html` | — | `pages/source/study/global-standard.html` |
 | `ekab.gs.master` | `pages/source/study/global-standard.html` | `pages/source/study/global-standard.html` | `pages/source/study/global-standard.html` | `pages/source/study/global-standard.html` |
+| `ekab.study.reading.v1` (sessionStorage, έως 6 θέσεις στην ίδια καρτέλα για 2 ώρες, με αναγνωριστικό παραγράφου και κατάσταση υποενοτήτων) | `app/study/study-reading.mjs` | `app/study/study-reading.mjs` | — | `app/study/standard-attempt.mjs` |
 | `ekab.gs.attempt.v1.<set>` (sessionStorage, πρόχειρη απάντηση στην ίδια καρτέλα, επαναφορά έως 12 ώρες) | `app/study/standard-attempt.mjs` | `app/study/standard-attempt.mjs` | — | `app/study/standard-attempt.mjs` |
 | `ekab.gs.context.v1` (τυχαία τιμή που αλλάζει στη σύνδεση, αποσύνδεση και πλήρη μηδενισμό) | `app/study/standard-attempt.mjs` | `app/study/standard-attempt.mjs` | — | `app/account/account-ui.js` |
 | `ekab.gs.scores.v1` | `pages/source/study/global-standard.html` | `app/progress/overall-result.mjs` | — | `pages/source/study/global-standard.html` |

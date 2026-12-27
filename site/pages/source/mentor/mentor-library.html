@@ -10,6 +10,7 @@ permalink: /mentor-library.html
 <title>Βιβλιογραφία · Διασωστική Σπουδή</title>
 <script src="theme-apply.js?v=20261222-10"></script>
 <link rel="stylesheet" href="mentor/styles/mentor-lab.css">
+<link rel="stylesheet" href="styles/sources-ui.css?v=27.1.635">
 <style>
 .sources-wrap{max-width:1000px;margin:0 auto;padding:18px}
 .sources-summary{display:flex;gap:12px;flex-wrap:wrap}
@@ -23,11 +24,12 @@ permalink: /mentor-library.html
 .sources-filters input,.sources-filters select{width:100%;border:1px solid var(--border);border-radius:10px;background:var(--surface2);color:var(--ink);font:inherit;padding:12px;min-height:46px}
 .sources-filters input:focus-visible,.sources-filters select:focus-visible{outline:3px solid var(--brand2);outline-offset:2px}
 #sources-visible{font-weight:750}
-.source-card details{margin-top:12px}
-.source-card summary{cursor:pointer;line-height:1.5}
+#catalog-details[hidden]{display:none!important}
+#catalog-metadata li{margin-block:1em}
+#catalog-metadata p{margin-block:.2em}
 @media(max-width:610px){.sources-filters{grid-template-columns:1fr}}
 </style>
-<script type="module" src="mentor/app/library-entry.js?v=1"></script>
+<script type="module" src="mentor/app/library-entry.js?v=2"></script>
 <link rel="stylesheet" href="styles/navigation.css?v=4"><script src="navigation.js?v=20261208-2" defer data-ekab-navigation data-ekab-back-only></script><meta name="description" content="Βιβλιογραφία Paramedic · Διασωστική Σπουδή — Διασωστική Σπουδή, εκπαιδευτική εφαρμογή για Διασώστη – Πλήρωμα Ασθενοφόρου.">
 <link rel="icon" href="media/icon.svg" type="image/svg+xml">
 <style>.sources-start{padding:12px 14px;border-left:4px solid #2e703f;background:#edf5f0;border-radius:8px}html[data-theme="dark"] .sources-start{background:#203b27}</style>
@@ -39,7 +41,6 @@ permalink: /mentor-library.html
 <p class="sources-start">Ξεκίνα από το <a href="study_map.html">επίσημο εγχειρίδιο ανά μάθημα</a>.</p>
 <h2>Περαιτέρω διάβασμα</h2>
 <p>Διεθνείς πηγές για διασώστες, κυρίως στα αγγλικά. Οι σύνδεσμοι οδηγούν στον εκδότη.</p>
-<div id="source-counts" class="sources-summary" aria-live="polite"></div>
 <section class="sources-filters" role="search" aria-label="Αναζήτηση βιβλιογραφίας">
   <label for="source-search">Αναζήτηση πηγής ή φορέα</label>
   <input id="source-search" type="search" autocomplete="off" placeholder="π.χ. WHO, Nursing, ERC" maxlength="120">
@@ -53,7 +54,7 @@ permalink: /mentor-library.html
 <p id="sources-visible" role="status" aria-live="polite">Προετοιμασία αναζήτησης…</p>
 <p role="status" id="library-status">Φόρτωση καταλόγου…</p>
 <ul id="sources-list" class="sources-list" aria-label="Πηγές βιβλιογραφίας"></ul>
-<p class="muted small">Η εξαγωγή κειμένου για εσωτερικό έλεγχο δεν ισοδυναμεί με άδεια δημοσίευσης ή ανεξάρτητη επιστημονική έγκριση. Δεν εμφανίζεται κλινικό κείμενο από τις υπό εξέταση πηγές.</p>
+
 
 <section aria-labelledby="research-title" hidden>
 <h2 id="research-title">Νέα επιστημονική βιβλιογραφία — υπό αξιολόγηση</h2>
@@ -63,6 +64,14 @@ permalink: /mentor-library.html
 <p id="research-status" role="status" aria-live="polite">Επαλήθευση ερευνητικών εγγραφών…</p>
 <ul id="research-list" class="sources-list" aria-label="Επιστημονικές δημοσιεύσεις προς αξιολόγηση"></ul>
 </section>
+<details class="compact-sources" id="catalog-details" hidden>
+<summary>Στοιχεία και δικαιώματα των αποτελεσμάτων</summary>
+<div class="compact-sources-body">
+<div id="source-counts" class="sources-summary"></div>
+<p class="muted small">Η εξαγωγή κειμένου για εσωτερικό έλεγχο δεν ισοδυναμεί με άδεια δημοσίευσης ή ανεξάρτητη επιστημονική έγκριση. Δεν εμφανίζεται κλινικό κείμενο από τις υπό εξέταση πηγές.</p>
+<ol id="catalog-metadata"></ol>
+</div>
+</details>
 </main>
 <script type="module" src="study-addons.mjs?v=20261224-1"></script></body>
 </html>

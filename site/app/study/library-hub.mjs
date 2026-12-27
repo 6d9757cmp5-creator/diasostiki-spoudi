@@ -63,11 +63,11 @@ async function handbookText(chapters) {
 }
 
 async function bibliography() {
-  const {assertPublicCatalog}=await import('../../mentor/library/catalog-search.mjs');
+  const {assertPublicCatalog,catalogTerms}=await import('../../mentor/library/catalog-search.mjs?v=2');
   const response=await fetchIndex('./mentor/library/source-index.json');
   if (!response.ok) throw Error('Source index unavailable');
   return assertPublicCatalog(await response.json()).filter(s=>s.learning_tracks.includes('paramedic'))
-    .map(s=>({kind:'Βιβλιογραφία',name:s.title,caption:s.curriculum_topics?.join(' '),
+    .map(s=>({kind:'Βιβλιογραφία',name:s.title,caption:catalogTerms(s),
       note:s.publisher+' · Αναφορά χωρίς κλινική επαλήθευση · Νέα καρτέλα',href:s.source_url,external:true}));
 }
 // Keep successful sources when a different index is temporarily unavailable.

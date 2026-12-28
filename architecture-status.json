@@ -1,10 +1,10 @@
 {
   "schemaVersion": 4,
-  "checkedAt": "2026-12-28T21:42:07.408Z",
+  "checkedAt": "2026-12-28T21:43:38.590Z",
   "routeCounts": {
-    "ok": 105,
+    "ok": 104,
     "error": 0,
-    "unverified": 0
+    "unverified": 1
   },
   "inventoryVerified": true,
   "grading": {
@@ -47,7 +47,7 @@
     },
     "hygiene": {
       "conclusion": "success",
-      "at": "2026-12-28T21:38:54.000Z"
+      "at": "2026-12-28T21:42:46.000Z"
     },
     "graderDeploy": {
       "conclusion": "success",

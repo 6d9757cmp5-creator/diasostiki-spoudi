@@ -141,7 +141,7 @@ export async function openNote(info) {
   text.value = mine?.body || '';
   mark.checked = !!mine?.title.startsWith(MARK);
   del.hidden = !mine;
-  d.querySelector('[data-where]').textContent = locationLabel;
+  d.querySelector('[data-where]').textContent = info.displayLabel || locationLabel;
   msg.textContent = '';
   const previous = phraseOf(mine, info.snippet);
   const tooLong = info.selection?.quote?.length > 180;

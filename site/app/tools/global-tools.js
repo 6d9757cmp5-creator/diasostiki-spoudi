@@ -447,7 +447,7 @@ function termSources(term,withImage){
 function installGlossary(){
  const util=document.querySelector('header.top .utility');if(document.getElementById('medicalGlossaryDialog'))return;
  // Apple palette for the dialog and the term popup (docs/design-rules.md); the pages without the old header get it too.
- for(const path of ['styles/glossary.css?v=2','styles/sources-ui.css?v=27.1.635']){
+ for(const path of ['styles/glossary.css?v=3','styles/sources-ui.css?v=27.1.635']){
   if(document.querySelector('link[href*="'+path.split('?')[0]+'"]'))continue;
   const sheet=el('link');sheet.rel='stylesheet';sheet.href=new URL(path,ekabToolRoot).href;document.head.append(sheet);
  }
@@ -478,7 +478,12 @@ function installGlossary(){
  const count=el('p','medical-glossary-count');count.setAttribute('role','status');count.setAttribute('aria-live','polite');
  const results=el('div','medical-glossary-results');
  const more=el('button','medical-glossary-more','Περισσότεροι όροι');more.type='button';more.hidden=true;
- inner.append(head,help,search,choice,count,results,more);dialog.append(inner);document.body.append(dialog);
+ const filters=el('details','medical-glossary-options');
+ const options=el('summary',null,'Περισσότερα');
+ const fields=el('div','medical-glossary-fields');
+ filters.append(options,choice,help);
+ fields.append(search,filters);
+ inner.append(head,fields,count,results,more);dialog.append(inner);document.body.append(dialog);
  let terms=[],openId=null,limit=40,returnFocus=null,loading=false;
  const retry=el('button','medical-glossary-more','Δοκίμασε ξανά');
  retry.type='button';
@@ -491,6 +496,7 @@ function installGlossary(){
  }
  function render(){
   if(loading||!terms.length)return;
+  options.textContent=choice.value?'Περισσότερα · '+choice.value:'Περισσότερα';
   const matched=findGlossary(search.value,terms,choice.value);results.replaceChildren();
   count.textContent=matched.length+' αποτελέσματα · '+terms.length+' λήμματα';
   if(!matched.length){results.append(el('p','medical-no-results','Δεν βρέθηκε όρος. Δοκίμασε συνώνυμο, αγγλική ονομασία ή σύμβολο.'));more.hidden=true;return}
@@ -532,6 +538,7 @@ function installGlossary(){
  function open(value){
   returnFocus=document.activeElement;
   if(typeof dialog.showModal==='function'){if(!dialog.open)dialog.showModal()}else dialog.setAttribute('open','');
+  filters.open=false;options.textContent='Περισσότερα';
   if(value)search.value=value;
   refreshGlossary();
   search.focus();

@@ -467,13 +467,13 @@ function features(legacy){
  const css=href=>{if(document.querySelector(`link[href^="${href.split('?')[0]}"]`))return;const l=document.createElement('link');l.rel='stylesheet';l.href=href;document.head.append(l)};
  // Standalone labs use theme-apply without the usual search loader.
  if(!document.querySelector('link[href*="styles/global-tools.css"]'))css(at('styles/global-tools.css?v=27.1.130'));
- if(!window.EkabGlobalSearch&&!document.querySelector('script[src*="global-tools.js"]'))add(at('global-tools.js?v=20261228-7'));
+ if(!window.EkabGlobalSearch&&!document.querySelector('script[src*="global-tools.js"]'))add(at('global-tools.js?v=20261228-14'));
  if(legacy)return;
  add('services/learning-model/model.js?v=4');      // memory model that sets the review dates
  add('app/study/study-scheduler.js');              // dated retrieval practice used by reminders and the plan
  add('app/study/study-resume.js?v=27.1.552');      // "continue where you left off" history
  add('services/recall/popup.mjs',true);  // review reminders from chapters already read
- add('updates.js?v=20261228-7');           // offline updates; loads the account and device sync
+ add('updates.js?v=20261228-14');           // offline updates; loads the account and device sync
 }
 
 /* SAEK lesson pages: one chapter at a time with its own video (EKAB_LESSON_VIDEOS) above the text.

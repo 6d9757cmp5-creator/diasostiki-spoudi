@@ -243,6 +243,22 @@ function exerciseNotes(lesson, course, lessonNo, title) {
   });
   attach(null, lesson.querySelector('.atlas-chapter-practice-inner > p:first-child'), 90,
     'Ανάκληση γνώσης', () => 'Ανάκληση γνώσης · Κεφάλαιο ' + lessonNo);
+  // A caption is authored study text. Keep its controls out of the selected
+  // text, the enlarged diagram and the numbered paragraph notes.
+  const caption = lesson.querySelector('figure.ls-concept > figcaption');
+  if (caption) {
+    const prompt = document.createElement('span');
+    prompt.className = 'ls-figure-text';
+    prompt.append(...[...caption.childNodes].filter(node => !node.matches?.('.ls-zoom')));
+    const chapter = title + ' · Σχήμα και λεζάντα';
+    const {tools, b, unavailable} = reportTools(lesson, () => chapter, 88);
+    b.setAttribute('aria-label', 'Λάθος εδώ; Αναφορά λάθους στο σχήμα ή τη λεζάντα');
+    const para = 'diagram-caption';
+    const {n, paint} = noteButton(prompt, {course, lesson:lessonNo, para, chapter, locationLabel:chapter}, unavailable, b);
+    tools.prepend(n);
+    caption.prepend(prompt, tools);
+    targets.push({prompt, para, paint});
+  }
   return targets;
 }
 
@@ -267,6 +283,19 @@ async function restoreLesson(mod, lesson, scope, course, number, passages, exerc
   }
 }
 
+// A report contains no text, so a positional key reused by an inserted example
+// would make an old correction appear on a different passage. Keep the legacy
+// numbers before the insertion and reserve 111–180 for displaced originals.
+export function reportSlots(parts) {
+  let original = 0;
+  return parts.map((part, i) => {
+    if (part === '1') return 86;
+    if (part === '2') return 87;
+    original++;
+    return original === i + 1 ? original : 110 + original;
+  });
+}
+
 function decorate(lesson) {
   if (!lesson || lesson.dataset[KEY]) return;
   lesson.dataset[KEY] = '1';
@@ -274,7 +303,7 @@ function decorate(lesson) {
   const heading = lesson.querySelector(':scope>summary .chapter-heading');
   const name = clean([...(heading?.childNodes || [])].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(' '));
   const title = clean(`Κεφάλαιο ${index} ${name}`).slice(0, 80);
-  const paragraphs = [...lesson.querySelectorAll('.reader-paragraph, .lesson-more>p, .check-question')];
+  const paragraphs = [...lesson.querySelectorAll('.reader-paragraph, .lesson-more>p:not(.review-source), .check-question')];
   // Append new note targets, keeping the original paragraph numbers stable.
   paragraphs.push(...lesson.querySelectorAll('.ls-acs-core > p, .ls-acs-case > p, .ls-acs-case > details > p'));
   const m = /saek-course-(\d\d)\.html/.exec(location.pathname), lessonNo = /lesson-(\d+)/.exec(lesson.id);
@@ -310,11 +339,12 @@ function decorate(lesson) {
   const badges = [];
   const snippets = paragraphs.map(p => p.textContent);
   const parts = paragraphs.map(p => p.dataset.examplePart);
+  const slots = reportSlots(parts);
   const layout = parts.some(Boolean) ? {snippets, parts} : null;
   paragraphs.forEach((p, i) => {
-    const extra = extraPoints.get(p);
+    const extra = extraPoints.get(p) || (parts[i] && {label:'Παράδειγμα · μέρος ' + parts[i]});
     const where = () => extra ? title + ' · ' + extra.label : `${title} · ${p.classList.contains('check-question') ? 'ερώτηση' : 'παράγραφος'} ${i + 1}: «${clean(p.textContent).slice(0, 60)}»`;
-    const {tools, b, unavailable} = reportTools(lesson, where, extra?.slot ?? i+1);
+    const {tools, b, unavailable} = reportTools(lesson, where, extra?.slot ?? slots[i]);
     if (extra) b.setAttribute('aria-label', 'Λάθος εδώ; Αναφορά λάθους · ' + extra.label);
     const {n, paint} = noteButton(p, {course: m[1], lesson: lessonNo[1], para: i + 1, chapter: title, layout}, unavailable, b);
     badges.push({prompt:p, paint});

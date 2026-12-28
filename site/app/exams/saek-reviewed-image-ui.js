@@ -169,7 +169,7 @@ async function start(){
    const wrap=el('details','saek-source-section');
    const summary=el('summary','saek-source-summary','Εικόνες κεφαλαίου ('+assets.length+')');
    wrap.append(summary);
-   const note=el('p','saek-source-note','Η επιλογή εικόνας δεν σημαίνει πλήρη κάλυψη του κεφαλαίου ή ανεξάρτητη επιστημονική έγκριση. Οι εικόνες δεν υποκαθιστούν επίσημες οδηγίες. Στην Ανατομία τα πρόχειρα εικονίδια δεν εμφανίζονται ως ανατομικές πλάκες.');
+   const note=el('p','saek-source-note','Οι εικόνες είναι σε επιστημονικό έλεγχο και δεν υποκαθιστούν τις επίσημες οδηγίες.');
    wrap.append(note);
    const gallery=assets.map(asset=>({url:sourceUrl(asset),alt:asset.title+'. '+asset.caption}));
    // Published positions belong to registry keys, not to the current gallery order.

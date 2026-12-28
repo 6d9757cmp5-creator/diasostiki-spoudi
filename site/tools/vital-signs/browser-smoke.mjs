@@ -107,6 +107,24 @@ try{
    assert.equal(await page.locator('a[href="mentor-ecg.html"]').count()>0,true,'existing ECG link');
    assert.equal(await page.locator('a[href="mentor-oral.html?practice=handover"]').count()>0,true,'handover link');
    assert.equal(errors.length,0,'no uncaught JavaScript errors: '+errors.join('; '));
+   // Direct links choose the exact question, never an answer.
+   await page.goto(base+'/mentor-vitals.html?topic=bp#L-bp-position');
+   const question=page.locator('#vs-question');
+   await question.locator('.gs-more').waitFor();
+   assert.equal(await question.getAttribute('data-study-point'),'L-bp-position');
+   assert.equal(await page.locator('#vs-choices button:disabled').count(),0);
+   await page.locator('#vs-choices button').first().click();
+   const grade=await page.locator('#vs-score').textContent();
+   await page.reload();
+   await page.locator('#vs-feedback [data-study-point="L-x-bp-position"]').waitFor();
+   assert.equal(await page.locator('#vs-score').textContent(),grade);
+   await page.locator('#vs-next-question').click();
+   assert.equal(new URL(page.url()).hash,'');
+   assert.equal(await question.getAttribute('data-study-point'),'L-bp-cuff');
+   await page.goto(base+'/mentor-vitals.html?topic=spo2#L-vt-o11');
+   await page.locator('[data-study-point="L-vt-o11"] .gs-more').waitFor();
+   assert.equal(await page.locator('#vs-wave-warning').isVisible(),true);
+   assert.equal(await page.locator('label .gs-actions,.gs-passage input').count(),0);
    // Verify the existing canonical ECG monitor really moves and pause works.
    const ecgPage=await context.newPage();
    const ecgErrors=[];ecgPage.on('pageerror',e=>ecgErrors.push(e.message));

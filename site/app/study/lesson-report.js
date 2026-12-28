@@ -50,7 +50,7 @@ function onHold(paragraph, actions, signal) {
   if (!HTMLElement.prototype.showPopover) return;
   paragraph.addEventListener('pointerdown', start => {
     // Some exercises attach the control to its label or button after construction.
-    const disclosure = paragraph.closest('.ls-check > summary, .comprehension-q > summary, .exam-review-item > summary, .sim-sheet label, .sl-reading label, .sl-locate-item');
+    const disclosure = paragraph.closest('.ls-check > summary, .comprehension-q > summary, .exam-review-item > summary, .sim-sheet label, .sl-reading label, .training-text label, .sl-locate-item');
     const control = start.target.closest('a,button,input,label,select,textarea,summary,[contenteditable]');
     if (!start.isPrimary || start.pointerType === 'mouse' || start.button !== 0 ||
         (control && control !== disclosure)) return;

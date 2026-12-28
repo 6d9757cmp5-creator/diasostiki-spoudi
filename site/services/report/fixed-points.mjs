@@ -1,3 +1,4 @@
+import { trainingLocation } from './training-points.mjs';
 import { skillLocation } from './skill-points.mjs';
 // Public IDs stay on their original elements when the page is reordered.
 // Generated quizzes, drug scenarios and fixed paragraphs have separate registries.
@@ -79,5 +80,5 @@ export const monitorLocation = id => monitorById.get(id);
 export const monitorPoints = () => [...monitorById.keys()];
 
 export const fixedPoints = () => [...locations.keys()];
-export const fixedLocation = id => locations.get(id) || skillLocation(id) || monitorLocation(id) || medicineLocation(id);
+export const fixedLocation = id => locations.get(id) || trainingLocation(id) || skillLocation(id) || monitorLocation(id) || medicineLocation(id);
 export const isFixedPoint = (id, page) => typeof page === 'string' && fixedLocation(id)?.page === page;

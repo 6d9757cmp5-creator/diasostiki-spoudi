@@ -836,3 +836,10 @@ html[data-page-family] main :is(#protocol-categories button.category,.b-sem-topi
 html[data-page-family] main :is(#protocol-categories button.category,.b-sem-topics)::after{
   content:"";position:absolute;inset-inline:0;top:50%;height:max(100%,44px);transform:translateY(-50%);
 }
+
+/* An explicit dark selection also activates older, page-specific colour rules. */
+html[data-page-family][data-theme="dark"] main :is(
+  .hub-study-title p, .intro-note, .seminar-fineprint, .seminar-save-status, .seminar-mcq-instruction, footer, #footerAppVersion
+){color:var(--muted)}
+html[data-page-family="page-saek-courses"][data-theme="dark"] .knowledge-check details > summary{color:var(--ink)}
+html[data-page-family="page-labs"][data-theme="dark"] .ecg-panel .ecg-chart{background-color:var(--raise);border-color:var(--line)}

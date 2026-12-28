@@ -1,6 +1,6 @@
-import { exerciseButton } from '../../services/report/lab-button.mjs?v=8';
+import { exerciseButton } from '../../services/report/lab-button.mjs?v=9';
 import { noteButton } from './lesson-report.js?v=21';
-import { noteScope, revealNote, takeReturn } from './note-return.mjs?v=1';
+import { noteScope, revealNote, takeReturn } from './note-return.mjs?v=2';
 
 const groups = [
   ['U', '.gs-sub', 'Στόχος'],

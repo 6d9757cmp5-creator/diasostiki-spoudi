@@ -79,7 +79,11 @@ function alignNote(target) {
   if (!rect.height) return;
   const tall = rect.height > innerHeight - 190;
   target.scrollIntoView({behavior:'instant', block:tall ? 'start' : 'center', inline:'nearest'});
-  if (tall && target.getBoundingClientRect().top < 85) scrollBy({top:-100,behavior:'instant'});
+  // A sticky search can cover the first lines of a long passage on narrow screens.
+  const inset = parseFloat(getComputedStyle(target).getPropertyValue('--reading-inset'));
+  const top = target.getBoundingClientRect().top;
+  if (inset > 0 && top < inset) scrollBy({top:top - inset,behavior:'instant'});
+  else if (tall && top < 85) scrollBy({top:-100,behavior:'instant'});
 }
 
 // Yield to the first gesture. A late layout change may reparent the exercise,

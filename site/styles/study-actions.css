@@ -4,7 +4,7 @@
   overflow-wrap:anywhere
 }
 .gs-actions { position:absolute;inset:0 0 auto auto;display:flex;align-items:center }
-:is(#learn,#exam,#seminarTheory,#alg,#protocol-list,#actLookup,#lawArchive,#comprehension,.ph-lessons) .gs-actions button {
+:is(#learn,#exam,#seminarTheory,#alg,#protocol-list,#actLookup,#lawArchive,#comprehension,.ph-lessons,#drugResults) .gs-actions button {
   display:grid!important;place-items:center;min-width:44px;min-height:44px;
   width:44px;height:44px;border:0!important;background:transparent!important;
   box-shadow:none!important;padding:0!important;margin:0!important;
@@ -15,10 +15,10 @@
   mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 16 16 4q2-2 4 0t0 4L8 20l-5 1Z M14 6l4 4' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat
 }
 .gs-actions .lab-report svg {width:15px;height:15px}
-:is(#learn,#exam,#seminarTheory,#alg,#protocol-list,#actLookup,#lawArchive,#comprehension,.ph-lessons) .gs-actions button:is(:hover,:focus-visible,.has-note),
-:is(#learn,#exam,#seminarTheory,#alg,#protocol-list,#actLookup,#lawArchive,#comprehension,.ph-lessons) .gs-actions:has(.has-note) .gs-more {color:var(--accent)!important}
+:is(#learn,#exam,#seminarTheory,#alg,#protocol-list,#actLookup,#lawArchive,#comprehension,.ph-lessons,#drugResults) .gs-actions button:is(:hover,:focus-visible,.has-note),
+:is(#learn,#exam,#seminarTheory,#alg,#protocol-list,#actLookup,#lawArchive,#comprehension,.ph-lessons,#drugResults) .gs-actions:has(.has-note) .gs-more {color:var(--accent)!important}
 .gs-actions button:focus-visible {outline:3px solid var(--focus);outline-offset:-3px}
-:is(#learn,#exam,#seminarTheory,#alg,#protocol-list,#actLookup,#lawArchive,#comprehension,.ph-lessons) .gs-actions .gs-more {display:none!important;font-size:20px;line-height:1}
+:is(#learn,#exam,#seminarTheory,#alg,#protocol-list,#actLookup,#lawArchive,#comprehension,.ph-lessons,#drugResults) .gs-actions .gs-more {display:none!important;font-size:20px;line-height:1}
 .gs-passage.ls-marked,.gs-passage mark.ls-phrase {background:#ffe294!important;color:#242115!important}
 .gs-passage.ls-marked .gs-pharm-detail {color:inherit}
 #protocol-list .actions button.b-topic-link {
@@ -27,10 +27,10 @@
 }
 #protocol-list .actions button.b-topic-link:focus-visible {outline:3px solid var(--focus);outline-offset:2px}
 /* Keep a single contact target next to each paragraph on the urgent pages. */
-:is(#alg,#protocol-list,#actLookup,#lawArchive,#comprehension,.ph-lessons) [data-study-point] {display:flow-root;overflow-wrap:anywhere}
-:is(#alg,#protocol-list,#actLookup,#lawArchive,#comprehension,.ph-lessons) .gs-actions {position:static;float:right;margin-inline-start:4px}
-:is(#alg,#protocol-list,#actLookup,#lawArchive,#comprehension,.ph-lessons) .gs-compact button:not(.gs-more) {display:none!important}
-:is(#alg,#protocol-list,#actLookup,#lawArchive,#comprehension,.ph-lessons) .gs-compact button.gs-more {display:grid!important}
+:is(#alg,#protocol-list,#actLookup,#lawArchive,#comprehension,.ph-lessons,#drugResults) [data-study-point] {display:flow-root;overflow-wrap:anywhere}
+:is(#alg,#protocol-list,#actLookup,#lawArchive,#comprehension,.ph-lessons,#drugResults) .gs-actions {position:static;float:right;margin-inline-start:4px}
+:is(#alg,#protocol-list,#actLookup,#lawArchive,#comprehension,.ph-lessons,#drugResults) .gs-compact button:not(.gs-more) {display:none!important}
+:is(#alg,#protocol-list,#actLookup,#lawArchive,#comprehension,.ph-lessons,#drugResults) .gs-compact button.gs-more {display:grid!important}
 @media (max-width:760px) {
   :is(#learn,#exam,#seminarTheory) [data-study-point]:has(.gs-compact) {padding-inline-end:0}
   .gs-actions.gs-compact {position:static;float:right;margin-inline-start:4px}
@@ -46,3 +46,6 @@
 #comprehension .comprehension-q>summary[data-study-point] {display:block;align-content:center}
 #comprehension .cq-group {display:block;width:fit-content}
 #basics .ph-lesson li[data-study-point] {display:list-item flow-root}
+
+#drugResults .ph-card-body .gs-passage {display:flow-root;overflow-wrap:anywhere}
+#drugResults :is(.gs-passage, mark.ls-phrase) {scroll-margin-block:var(--reading-inset, 190px) 76px}

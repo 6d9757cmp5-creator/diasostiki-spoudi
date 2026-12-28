@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {TOPICS} from '../../app/study/protocols-data.mjs';
-import {fixedLocation, fixedPoints, isFixedPoint} from './fixed-points.mjs';
+import vm from 'node:vm';
+import {medicineLocation, medicinePoint, medicinePoints, fixedLocation, fixedPoints, isFixedPoint} from './fixed-points.mjs';
 import {isExercisePoint, practicalStep, practicalSteps} from './lab-points.mjs';
 import {projectReport,reportPage,telegramReportInput} from './report-fields.mjs';
 test('exact public routes only, never URL parameters',()=>{
@@ -176,5 +177,40 @@ test('unpublished, malformed and cross-page fixed points are rejected', () => {
       assert.ok(!isFixedPoint(question,page));
       assert.equal(projectReport({category:'content',page,question},knownFixed),null);
     }
+  }
+});
+
+test('medicine passages use the original card and field even when the catalogue is filtered', () => {
+  const ctx = {window:{}};
+  for (const file of ['farmaka-catalog.js','farmaka-clinical-2026.js']) {
+    vm.runInNewContext(readFileSync(new URL('../../tools/pharmacology/' + file,import.meta.url),'utf8'),ctx);
+  }
+  const known = new Set(medicinePoints());
+  const seen = new Set();
+  const ui = readFileSync(new URL('../../tools/pharmacology/farmaka-ui.js',import.meta.url),'utf8');
+  const fields = [...ui.matchAll(/addPoint\((?:body|detailBody),[^;]+?,\s*(m|info), '([A-Za-z]+)'/g)];
+  assert.equal(fields.length,17);
+  for (const medicine of ctx.window.EKAB_PHARMA.medicines) {
+    for (const [,source,field] of fields) {
+      const row = source === 'm' ? medicine : medicine.clinical;
+      assert.ok(row[field]);
+      const question = medicinePoint(medicine.id,field);
+      assert.ok(!seen.has(question));
+      seen.add(question);
+      const target = medicineLocation(question);
+      assert.equal(target.medicine,medicine.id);
+      assert.equal(target.field,field);
+      const report = {category:'content', page:'farmaka.html',question};
+      assert.ok(projectReport(report,known).body.includes(target.href));
+      assert.equal(projectReport({...report,page:'protocols.html'},known),null);
+      assert.equal(projectReport({...report,search:'private'},known),null);
+      assert.equal(projectReport(report,new Set()),null);
+    }
+  }
+  assert.equal(known.size,1292);
+  assert.deepEqual(seen,known);
+  for (const id of ['L-ph-m0-1','L-ph-m01-1','L-ph-m77-1','L-ph-m1-18','L-ph-m1-2?name=value',['L-ph-m1-1']]) {
+    assert.equal(medicineLocation(id),undefined);
+    assert.equal(projectReport({category:'content',page:'farmaka.html',question:id},known),null);
   }
 });

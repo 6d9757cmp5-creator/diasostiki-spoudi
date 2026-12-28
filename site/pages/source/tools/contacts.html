@@ -6,28 +6,51 @@ permalink: /contacts.html
 <script src="app/ui/sources-ui.js?v=27.1.73" defer></script>
 <link rel="stylesheet" href="styles/contacts-aed.css?v=20261203-1"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous"><meta name="description" content="Χρήσιμα τηλέφωνα — Διασωστική Σπουδή, εκπαιδευτική εφαρμογή για Διασώστη – Πλήρωμα Ασθενοφόρου.">
 <style id="preview-compact-layout">main :is(.pagehead,.page-head,.hero,.tool-hero,.lab-hero,.mentor-hero,.ecg-head){padding-block:clamp(.75rem,2vw,1.1rem);margin-block:.65rem;min-height:0}main :is(.pagehead,.page-head,.hero,.tool-hero,.lab-hero,.mentor-hero,.ecg-head) h1{font-size:clamp(1.4rem,3vw,1.85rem);line-height:1.2;margin-block:0 .3rem}main :is(.pagehead,.page-head,.hero,.tool-hero,.lab-hero,.mentor-hero,.ecg-head) p{margin-block:.3rem 0;max-width:72ch}.ecg-head{background:none;border:0;padding-inline:0}.ecg-training-note{color:#c1ccc3;font-size:.88rem;margin:.35rem 0}.ecg-panel#ecg-monitor-training{margin-top:.6rem;padding:clamp(.5rem,2vw,.85rem)}</style><script defer src="app/ui/arrow-navigation.js"></script><link rel="stylesheet" href="styles/spoudi-theme.css"><style>
+.hospital-directory {min-width:0}
+main.main>.contact-emergency .contact-grid {margin:12px 0 0}
+main.main>.contact-emergency .contact-call {justify-content:center;min-height:64px}
+main.main:has(#areaSelect)>.contact-emergency .contact-call strong {font-variant-numeric:tabular-nums;font-size:1.75rem!important}
+.hospital-directory #areaSelect {max-width:100%;min-width:0}
+.hospital-directory #areaTitle {margin-bottom:6px}
+.hospital-directory #areaHint {margin:4px 0 0}
 #hospitalResults {min-width:0;overflow-wrap:anywhere}
 #hospitalResults [hidden] {display:none!important}
 #hospitalFilter {width:100%;min-height:48px;box-sizing:border-box;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;color:var(--ink);background:var(--raise);margin:6px 0}
 #hospitalCount {margin:0 0 12px}
 #hospitalResults .contact-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr))}
-#hospitalResults .contact-call {min-height:48px}
+#hospitalResults .contact-call {min-width:0;min-height:48px;justify-content:center;padding:12px}
+main.main #hospitalResults .contact-grid .contact-call strong {font-size:1.0625rem!important;line-height:1.35!important;color:var(--ink)!important}
+main.main #hospitalResults .contact-grid .contact-call small {font-size:1rem!important;font-weight:600;font-variant-numeric:tabular-nums;color:var(--link)!important}
+#hospitalResults .contact-grid {margin-bottom:0}
+@media(max-width:1099px){
+ .hospital-directory {display:grid;grid-template-columns:minmax(0,1fr);gap:16px;grid-column:1/-1}
+ .hospital-directory>.panel,#hospitalResults>.panel {margin:0}
+}
+@media(max-width:540px){
+ main.main>.contact-emergency .contact-call {padding:10px 6px;overflow-wrap:anywhere}
+ main.main>.contact-emergency .contact-call span {line-height:1.35}
+ main.main>.contact-emergency .contact-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 @media(min-width:1100px){
- main.main:has(#areaSelect)>section:first-child {grid-column:1/-1}
+ main.main:has(#areaSelect)>.b-page-title,main.main>.contact-emergency,main.main>.hospital-directory,main.main:has(#areaSelect)>details.compact-sources {grid-column:1/-1}
+ .hospital-directory {display:grid;grid-template-columns:minmax(16rem,32%) minmax(0,1fr);align-items:start;gap:16px}
+ .hospital-directory>.panel {margin:0;min-width:0}
  #hospitalResults>.panel {margin:0}
 }
 </style></head><body><nav class="style-preview-nav" aria-label="Κύριες ενότητες"><strong class="preview-brand"><span>✚</span> Διασωστική Σπουδή</strong><svg aria-hidden="true" width="0" height="0" style="position:absolute"><symbol id="beta-nav-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v12h14V9M9 21v-7h6v7"/></symbol><symbol id="beta-nav-book" viewBox="0 0 24 24"><path d="M3 5.5A2.5 2.5 0 0 1 5.5 3H20v17H5.5A2.5 2.5 0 0 0 3 22zM3 5.5v14A2.5 2.5 0 0 1 5.5 17H20M8 7h8M8 10h7"/></symbol><symbol id="beta-nav-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4"/></symbol><symbol id="beta-nav-tools" viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h7"/><circle cx="18" cy="12" r="2"/><circle cx="15" cy="17" r="2"/></symbol><symbol id="beta-nav-chart" viewBox="0 0 24 24"><path d="M4 19V5M4 19h17M7 15l4-4 3 2 6-7M16 6h4v4"/></symbol></svg><a href="index.html#/home"><svg class="preview-section-icon" aria-hidden="true"><use href="#beta-nav-home"></use></svg>Αρχική</a><a href="study.html"><svg class="preview-section-icon" aria-hidden="true"><use href="#beta-nav-book"></use></svg>Μελέτη</a><a href="practice.html"><svg class="preview-section-icon" aria-hidden="true"><use href="#beta-nav-target"></use></svg>Εξάσκηση</a><a href="tools.html"><svg class="preview-section-icon" aria-hidden="true"><use href="#beta-nav-tools"></use></svg>Εργαλεία</a><a href="progress-v6.html"><svg class="preview-section-icon" aria-hidden="true"><use href="#beta-nav-chart"></use></svg>Πρόοδος</a></nav>
 <header class="top"><div class="container"><div class="header-row"><div class="brand"><div class="logo">✚</div><div><h1>Διασωστική Σπουδή</h1><p>Διασώστης – Πλήρωμα Ασθενοφόρου</p></div></div><div class="utility" role="group" aria-label="Γρήγορες ρυθμίσεις"><button id="themeToggle" type="button" class="utility-button" aria-label="Ενεργοποίηση σκοτεινού θέματος" title="Σκούρο θέμα" aria-pressed="false"><svg class="ui-icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.7 8.7 0 0 1 9.5 3.5 8.8 8.8 0 1 0 20.5 14.5Z"/></svg><svg class="ui-icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button><a class="utility-button" href="contacts.html" aria-label="Επαφές και τηλέφωνα ΕΚΑΒ" title="Επαφές και τηλέφωνα ΕΚΑΒ"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 3.09 5.18 2 2 0 0 1 5.08 3h3a2 2 0 0 1 2 1.72l.53 3.11a2 2 0 0 1-.57 1.72L8.5 11.1a16 16 0 0 0 4.4 4.4l1.55-1.54a2 2 0 0 1 1.72-.57l3.11.53A2 2 0 0 1 22 16.92Z"/></svg></a></div></div><nav class="nav" aria-label="Κύριες ενότητες"><a href="index.html">Θεωρία ΕΟΠΠΕΠ</a><a href="practical_exam.html">Πρακτικό ΕΟΠΠΕΠ</a><a href="saek.html">Κατάρτιση ΣΑΕΚ</a></nav></div></header><aside id="updateBanner" class="update-banner" hidden aria-live="polite"><div class="update-inner"><div><strong>Ενημέρωση εφαρμογής</strong><p id="updateDescription">Υπάρχει διαθέσιμη νέα έκδοση.</p></div><div class="update-actions"><button id="applyUpdate" class="btn compact" type="button">Ενημέρωση τώρα</button><button id="dismissUpdate" class="btn compact ghost" type="button" aria-label="Κλείσιμο ειδοποίησης">Αργότερα</button></div></div></aside><div id="recoveryBanner" class="recovery-banner" hidden>Βρέθηκε τοπικό αντίγραφο προόδου. <button class="btn compact secondary" type="button">Επαναφορά προόδου</button></div>
-<main class="main"><section class="panel"><p class="eyebrow">Άμεση βοήθεια</p><h2>Επείγοντα τηλέφωνα</h2><p class="small muted">Στην Ελλάδα: κάλεσε το 112 ή το 166 για επείγουσα βοήθεια.</p><div class="contact-grid"><a href="tel:112" class="contact-call"><strong>112</strong><span>Ευρωπαϊκός αριθμός έκτακτης ανάγκης</span><small>Πάτησε για κλήση</small></a><a href="tel:166" class="contact-call"><strong>166</strong><span>ΕΚΑΒ — επείγουσα βοήθεια</span><small>Πάτησε για κλήση</small></a></div></section>
-<section class="panel" aria-labelledby="areaTitle"><h2 id="areaTitle">Η περιοχή μου</h2><label class="small" for="areaSelect">Διάλεξε περιοχή για τα τηλέφωνα νοσοκομείων</label><select disabled id="areaSelect" style="display:block;width:100%;min-height:48px;margin:8px 0;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--raise);color:var(--ink);font:inherit;font-size:16px"><optgroup label="Αττική"><option value="attiki">Αττική · 1η ΥΠΕ</option></optgroup>
+<main class="main"><section class="panel contact-emergency"><p class="eyebrow">Άμεση βοήθεια</p><h2>Επείγοντα τηλέφωνα</h2><p class="small muted">Στην Ελλάδα: κάλεσε το 112 ή το 166 για επείγουσα βοήθεια.</p><div class="contact-grid"><a href="tel:112" class="contact-call"><strong>112</strong><span>Ευρωπαϊκός αριθμός έκτακτης ανάγκης</span><small>Πάτησε για κλήση</small></a><a href="tel:166" class="contact-call"><strong>166</strong><span>ΕΚΑΒ — επείγουσα βοήθεια</span><small>Πάτησε για κλήση</small></a></div></section>
+<div class="hospital-directory">
+<section class="panel" aria-labelledby="areaTitle"><h2 id="areaTitle"><label for="areaSelect">Διάλεξε περιοχή</label></h2><select disabled id="areaSelect" aria-controls="hospitalResults" aria-describedby="areaHint" style="display:block;width:100%;min-height:48px;margin:8px 0;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--raise);color:var(--ink);font:inherit;font-size:16px"><optgroup label="Αττική"><option value="attiki">Αττική · 1η ΥΠΕ</option></optgroup>
 <optgroup label="Αιγαίο"><option value="syros">Σύρος · 2η ΥΠΕ</option><option value="chios">Χίος · 2η ΥΠΕ</option></optgroup>
 <optgroup label="Δυτική Ελλάδα και Πελοπόννησος"><option value="kalamata">Καλαμάτα · 6η ΥΠΕ</option><option value="patra">Πάτρα · 6η ΥΠΕ</option></optgroup>
 <optgroup label="Ήπειρος και Ιόνιο"><option value="ioannina">Ιωάννινα · 6η ΥΠΕ</option><option value="kerkyra">Κέρκυρα · 6η ΥΠΕ</option></optgroup>
-<optgroup label="Θεσσαλία"><option value="trikala">Τρίκαλα · 5η ΥΠΕ</option></optgroup>
+<optgroup label="Θεσσαλία"><option value="volos">Βόλος · 5η ΥΠΕ</option><option value="karditsa">Καρδίτσα · 5η ΥΠΕ</option><option value="larisa">Λάρισα · 5η ΥΠΕ</option><option value="trikala">Τρίκαλα · 5η ΥΠΕ</option></optgroup>
+<optgroup label="Στερεά Ελλάδα"><option value="amfissa">Άμφισσα · 5η ΥΠΕ</option><option value="thiva">Θήβα · 5η ΥΠΕ</option><option value="karystos">Κάρυστος · 5η ΥΠΕ</option><option value="karpenisi">Καρπενήσι · 5η ΥΠΕ</option><option value="lamia">Λαμία · 5η ΥΠΕ</option><option value="livadeia">Λιβαδειά · 5η ΥΠΕ</option><option value="chalkida">Χαλκίδα · 5η ΥΠΕ</option></optgroup>
 <optgroup label="Θράκη"><option value="evros">Έβρος · 4η ΥΠΕ</option><option value="xanthi">Ξάνθη · 4η ΥΠΕ</option><option value="rodopi">Ροδόπη · 4η ΥΠΕ</option></optgroup>
 <optgroup label="Κρήτη"><option value="heraklion" selected>Ηράκλειο</option><option value="lasithi">Λασίθι</option><option value="rethymno">Ρέθυμνο</option><option value="chania">Χανιά</option></optgroup>
 <optgroup label="Μακεδονία"><option value="grevena">Γρεβενά · 3η ΥΠΕ</option><option value="drama">Δράμα · 4η ΥΠΕ</option><option value="imathia">Ημαθία · 3η ΥΠΕ</option><option value="thessaloniki">Θεσσαλονίκη · 3η ΥΠΕ</option><option value="thessaloniki4">Θεσσαλονίκη · 4η ΥΠΕ</option><option value="kavala">Καβάλα · 4η ΥΠΕ</option><option value="kastoria">Καστοριά · 3η ΥΠΕ</option><option value="kilkis">Κιλκίς · 4η ΥΠΕ</option><option value="kozani">Κοζάνη · 3η ΥΠΕ</option><option value="pella">Πέλλα · 3η ΥΠΕ</option><option value="pieria">Πιερία · 3η ΥΠΕ</option><option value="serres">Σέρρες · 4η ΥΠΕ</option><option value="florina">Φλώρινα · 3η ΥΠΕ</option><option value="chalkidiki">Χαλκιδική · 4η ΥΠΕ</option></optgroup>
-</select><p class="small muted">Επιλεγμένα νοσοκομεία ανά περιοχή. Για Θεσσαλονίκη υπάρχουν δύο κατάλογοι (3η και 4η ΥΠΕ). Τα 112 και 166 ισχύουν παντού.</p></section>
+</select><p id="areaHint" class="small muted">Τηλέφωνα επιλεγμένων νοσοκομείων. Η Θεσσαλονίκη έχει δύο καταλόγους (3η και 4η ΥΠΕ).</p></section>
 <div id="hospitalResults">
 <section data-hospital-area="heraklion" class="panel" aria-labelledby="hospitalDutyTitle"><p class="eyebrow">Εφημερία και τηλέφωνα</p><h2 id="hospitalDutyTitle">Νοσοκομεία Ηρακλείου</h2><div data-heraklion-duty><p data-duty-status role="status" aria-live="polite">Δες το επίσημο πρόγραμμα της 7ης ΥΠΕ.</p><h3 data-duty-name>Εφημερίες Ηρακλείου</h3><p data-duty-window>Η γενική εφημερία αλλάζει στις 08:00.</p><a class="btn compact" data-duty-phone href="tel:166" hidden>Κλήση εφημερεύοντος</a><p><a class="link-inline" data-duty-roster href="https://www.7ype.gov.gr/on-duty-now/" target="_blank" rel="noopener noreferrer">Επίσημο πρόγραμμα 7ης ΥΠΕ ↗</a> · <a class="link-inline" data-duty-live href="https://www.pagni.gr/index.php/eservices/efimeries" target="_blank" rel="noopener noreferrer">Εφημερεύουν τώρα ↗</a></p></div><div class="contact-grid"><a href="tel:+302813402111" class="contact-call"><strong>ΠΑΓΝΗ</strong><span>Τηλεφωνικό κέντρο</span><small>2813 402111 · Κλήση</small></a><a href="tel:+302813408000" class="contact-call"><strong>Βενιζέλειο – Πανάνειο</strong><span>Τηλεφωνικό κέντρο</span><small>2813 408000 · Κλήση</small></a></div><p class="small muted">Η γενική εφημερία είναι 08:00–08:00. Ορισμένες ειδικότητες εφημερεύουν καθημερινά ή με ξεχωριστούς κανόνες· επιβεβαίωσε την ειδικότητα από την επίσημη πηγή. Για επείγον περιστατικό κάλεσε 112 ή 166.</p></section>
 <section class="panel" data-hospital-area="chania" aria-labelledby="chaniaTitle">
@@ -261,6 +284,77 @@ permalink: /contacts.html
 </div>
 
 </section>
+<section class="panel" data-hospital-area="volos" aria-labelledby="volosTitle">
+<h2 id="volosTitle">Βόλος · 5η ΥΠΕ</h2>
+<p class="small muted">Τα τηλέφωνα επικοινωνίας δεν δείχνουν ποιο νοσοκομείο εφημερεύει.</p>
+<div class="contact-grid">
+<a class="contact-call" href="tel:+302421351000"><strong>Γενικό Νοσοκομείο Βόλου «Αχιλλοπούλειο»</strong><span>Τηλεφωνικό κέντρο</span><small>24213 51000 · Κλήση</small></a>
+</div>
+</section>
+<section class="panel" data-hospital-area="karditsa" aria-labelledby="karditsaTitle">
+<h2 id="karditsaTitle">Καρδίτσα · 5η ΥΠΕ</h2>
+<p class="small muted">Τα τηλέφωνα επικοινωνίας δεν δείχνουν ποιο νοσοκομείο εφημερεύει.</p>
+<div class="contact-grid">
+<a class="contact-call" href="tel:+302441351557"><strong>Γενικό Νοσοκομείο Καρδίτσας</strong><span>Τηλεφωνικό κέντρο</span><small>24413 51557 · Κλήση</small></a>
+</div>
+</section>
+<section class="panel" data-hospital-area="larisa" aria-labelledby="larisaTitle">
+<h2 id="larisaTitle">Λάρισα · 5η ΥΠΕ</h2>
+<p class="small muted">Τα τηλέφωνα επικοινωνίας δεν δείχνουν ποιο νοσοκομείο εφημερεύει.</p>
+<div class="contact-grid">
+<a class="contact-call" href="tel:+302413501000"><strong>Πανεπιστημιακό Γενικό Νοσοκομείο Λάρισας</strong><span>Επικοινωνία</span><small>24135 01000 · Κλήση</small></a>
+<a class="contact-call" href="tel:+302413504100"><strong>Γενικό Νοσοκομείο Λάρισας «Κουτλιμπάνειο και Τριανταφύλλειο»</strong><span>Επικοινωνία</span><small>24135 04100 · Κλήση</small></a>
+</div>
+</section>
+<section class="panel" data-hospital-area="amfissa" aria-labelledby="amfissaTitle">
+<h2 id="amfissaTitle">Άμφισσα · 5η ΥΠΕ</h2>
+<p class="small muted">Τα τηλέφωνα επικοινωνίας δεν δείχνουν ποιο νοσοκομείο εφημερεύει.</p>
+<div class="contact-grid">
+<a class="contact-call" href="tel:+302265022222"><strong>Γενικό Νοσοκομείο Άμφισσας</strong><span>Τηλεφωνικό κέντρο</span><small>22650 22222 · Κλήση</small></a>
+</div>
+</section>
+<section class="panel" data-hospital-area="thiva" aria-labelledby="thivaTitle">
+<h2 id="thivaTitle">Θήβα · 5η ΥΠΕ</h2>
+<p class="small muted">Τα τηλέφωνα επικοινωνίας δεν δείχνουν ποιο νοσοκομείο εφημερεύει.</p>
+<div class="contact-grid">
+<a class="contact-call" href="tel:+302262350100"><strong>Γενικό Νοσοκομείο Θήβας</strong><span>Τηλεφωνικό κέντρο</span><small>22623 50100 · Κλήση</small></a>
+</div>
+</section>
+<section class="panel" data-hospital-area="karystos" aria-labelledby="karystosTitle">
+<h2 id="karystosTitle">Κάρυστος · 5η ΥΠΕ</h2>
+<p class="small muted">Τα τηλέφωνα επικοινωνίας δεν δείχνουν ποιο νοσοκομείο εφημερεύει.</p>
+<div class="contact-grid">
+<a class="contact-call" href="tel:+302224350100"><strong>Διόκλειον Γενικό Νοσοκομείο Καρύστου</strong><span>Τηλεφωνικό κέντρο</span><small>22243 50100 · Κλήση</small></a>
+</div>
+</section>
+<section class="panel" data-hospital-area="karpenisi" aria-labelledby="karpenisiTitle">
+<h2 id="karpenisiTitle">Καρπενήσι · 5η ΥΠΕ</h2>
+<p class="small muted">Τα τηλέφωνα επικοινωνίας δεν δείχνουν ποιο νοσοκομείο εφημερεύει.</p>
+<div class="contact-grid">
+<a class="contact-call" href="tel:+302237350100"><strong>Γενικό Νοσοκομείο Καρπενησίου</strong><span>Τηλεφωνικό κέντρο</span><small>22373 50100 · Κλήση</small></a>
+</div>
+</section>
+<section class="panel" data-hospital-area="lamia" aria-labelledby="lamiaTitle">
+<h2 id="lamiaTitle">Λαμία · 5η ΥΠΕ</h2>
+<p class="small muted">Τα τηλέφωνα επικοινωνίας δεν δείχνουν ποιο νοσοκομείο εφημερεύει.</p>
+<div class="contact-grid">
+<a class="contact-call" href="tel:+302231356000"><strong>Γενικό Νοσοκομείο Λαμίας</strong><span>Τηλεφωνικό κέντρο</span><small>22313 56000 · Κλήση</small></a>
+</div>
+</section>
+<section class="panel" data-hospital-area="livadeia" aria-labelledby="livadeiaTitle">
+<h2 id="livadeiaTitle">Λιβαδειά · 5η ΥΠΕ</h2>
+<p class="small muted">Τα τηλέφωνα επικοινωνίας δεν δείχνουν ποιο νοσοκομείο εφημερεύει.</p>
+<div class="contact-grid">
+<a class="contact-call" href="tel:+302261350400"><strong>Γενικό Νοσοκομείο Λιβαδειάς</strong><span>Επικοινωνία</span><small>22613 50400 · Κλήση</small></a>
+</div>
+</section>
+<section class="panel" data-hospital-area="chalkida" aria-labelledby="chalkidaTitle">
+<h2 id="chalkidaTitle">Χαλκίδα · 5η ΥΠΕ</h2>
+<p class="small muted">Τα τηλέφωνα επικοινωνίας δεν δείχνουν ποιο νοσοκομείο εφημερεύει.</p>
+<div class="contact-grid">
+<a class="contact-call" href="tel:+302221355700"><strong>Γενικό Νοσοκομείο Χαλκίδας</strong><span>Τηλεφωνικό κέντρο</span><small>22213 55700 · Κλήση</small></a>
+</div>
+</section>
 <section class="panel" data-hospital-area="trikala" aria-labelledby="trikalaTitle">
 <p class="eyebrow">Τηλέφωνα επικοινωνίας</p><h2 id="trikalaTitle">Τρίκαλα · 5η ΥΠΕ</h2>
 <p class="small muted">Τα τηλέφωνα επικοινωνίας δεν δείχνουν ποιο νοσοκομείο εφημερεύει.</p>
@@ -302,6 +396,7 @@ permalink: /contacts.html
 </div>
 
 </section>
+</div>
 </div>
 <section class="panel aed-minimal-panel" aria-labelledby="aedGuideTitle">
 <h2 id="aedGuideTitle" class="aed-section-title">Πρώτες βοήθειες · AED</h2>
@@ -349,6 +444,37 @@ permalink: /contacts.html
 <div data-area-sources="evros"><h3>Έβρος · 4η ΥΠΕ</h3><p class="small muted"><a class="link-inline" href="https://www.4ype.gr/e-s-y/stoicheia-epikoinonias-nosokomeion/" target="_blank" rel="noopener noreferrer">Κατάλογος 4ης ΥΠΕ ↗</a> · Έλεγχος τηλεφώνων <time datetime="2026-12-24">24/12/2026</time></p></div>
 <div data-area-sources="chios"><h3>Χίος · 2η ΥΠΕ</h3><p class="small muted"><a class="link-inline" href="https://www.xioshosp.gr/index.php/chresima-telephona" target="_blank" rel="noopener noreferrer">Επίσημη σελίδα νοσοκομείου ↗</a> · Έλεγχος τηλεφώνων <time datetime="2026-12-24">24/12/2026</time></p></div>
 <div data-area-sources="syros"><h3>Σύρος · 2η ΥΠΕ</h3><p class="small muted"><a class="link-inline" href="https://vardakeio.gov.gr/contact/" target="_blank" rel="noopener noreferrer">Επίσημη σελίδα νοσοκομείου ↗</a> · Έλεγχος τηλεφώνων <time datetime="2026-12-24">24/12/2026</time></p></div>
+<div data-area-sources="volos"><h3>Βόλος · 5η ΥΠΕ</h3>
+<p class="small muted"><a class="link-inline" href="https://ghv.gr/thlefona_emails.shtml" target="_blank" rel="noopener noreferrer">Γενικό Νοσοκομείο Βόλου «Αχιλλοπούλειο» ↗</a> · Έλεγχος τηλεφώνων <time datetime="2026-12-28">28/12/2026</time></p>
+</div>
+<div data-area-sources="karditsa"><h3>Καρδίτσα · 5η ΥΠΕ</h3>
+<p class="small muted"><a class="link-inline" href="https://noskard.gr/chrisima-tilefona/" target="_blank" rel="noopener noreferrer">Γενικό Νοσοκομείο Καρδίτσας ↗</a> · Έλεγχος τηλεφώνων <time datetime="2026-12-28">28/12/2026</time></p>
+</div>
+<div data-area-sources="larisa"><h3>Λάρισα · 5η ΥΠΕ</h3>
+<p class="small muted"><a class="link-inline" href="https://www.uhl.gr/" target="_blank" rel="noopener noreferrer">Πανεπιστημιακό Γενικό Νοσοκομείο Λάρισας ↗</a> · Έλεγχος τηλεφώνων <time datetime="2026-12-28">28/12/2026</time></p>
+<p class="small muted"><a class="link-inline" href="https://www.eopyy.gov.gr/el/parohoi/panepistimiako-geniko-nosokomeio-larisas-geniko-nosokomeio-larisas-koutlimpaneio-triantafylleio-apokentromeni-organiki-monadakoutlimpaneio-triantafylleio/" target="_blank" rel="noopener noreferrer">Γενικό Νοσοκομείο Λάρισας «Κουτλιμπάνειο και Τριανταφύλλειο» · ΕΟΠΥΥ ↗</a> · Έλεγχος τηλεφώνων <time datetime="2026-12-28">28/12/2026</time></p>
+</div>
+<div data-area-sources="amfissa"><h3>Άμφισσα · 5η ΥΠΕ</h3>
+<p class="small muted"><a class="link-inline" href="https://www.gnamfissas.gr/epikoinwnia.php" target="_blank" rel="noopener noreferrer">Γενικό Νοσοκομείο Άμφισσας ↗</a> · Έλεγχος τηλεφώνων <time datetime="2026-12-28">28/12/2026</time></p>
+</div>
+<div data-area-sources="thiva"><h3>Θήβα · 5η ΥΠΕ</h3>
+<p class="small muted"><a class="link-inline" href="https://thebeshospital.eu/information/communication/" target="_blank" rel="noopener noreferrer">Γενικό Νοσοκομείο Θήβας ↗</a> · Έλεγχος τηλεφώνων <time datetime="2026-12-28">28/12/2026</time></p>
+</div>
+<div data-area-sources="karystos"><h3>Κάρυστος · 5η ΥΠΕ</h3>
+<p class="small muted"><a class="link-inline" href="https://www.karystoshospital.gr/epikoinonia/tilefonikos-katalogos" target="_blank" rel="noopener noreferrer">Διόκλειον Γενικό Νοσοκομείο Καρύστου ↗</a> · Έλεγχος τηλεφώνων <time datetime="2026-12-28">28/12/2026</time></p>
+</div>
+<div data-area-sources="karpenisi"><h3>Καρπενήσι · 5η ΥΠΕ</h3>
+<p class="small muted"><a class="link-inline" href="https://www.karpenisihospital.gr/index.php?page=1&amp;tmima=4" target="_blank" rel="noopener noreferrer">Γενικό Νοσοκομείο Καρπενησίου ↗</a> · Έλεγχος τηλεφώνων <time datetime="2026-12-28">28/12/2026</time></p>
+</div>
+<div data-area-sources="lamia"><h3>Λαμία · 5η ΥΠΕ</h3>
+<p class="small muted"><a class="link-inline" href="https://www.lamiahospital.gr/pages/gr/contact.php" target="_blank" rel="noopener noreferrer">Γενικό Νοσοκομείο Λαμίας ↗</a> · Έλεγχος τηλεφώνων <time datetime="2026-12-28">28/12/2026</time></p>
+</div>
+<div data-area-sources="livadeia"><h3>Λιβαδειά · 5η ΥΠΕ</h3>
+<p class="small muted"><a class="link-inline" href="https://levadiahospital.gr/" target="_blank" rel="noopener noreferrer">Γενικό Νοσοκομείο Λιβαδειάς ↗</a> · Έλεγχος τηλεφώνων <time datetime="2026-12-28">28/12/2026</time></p>
+</div>
+<div data-area-sources="chalkida"><h3>Χαλκίδα · 5η ΥΠΕ</h3>
+<p class="small muted"><a class="link-inline" href="https://chalkidahospital.gr/epikoinonia/" target="_blank" rel="noopener noreferrer">Γενικό Νοσοκομείο Χαλκίδας ↗</a> · Έλεγχος τηλεφώνων <time datetime="2026-12-28">28/12/2026</time></p>
+</div>
 <div data-area-sources="trikala"><h3>Τρίκαλα · 5η ΥΠΕ</h3><p class="small muted"><a class="link-inline" href="https://trikalahospital.gr/stoicheia-epikoinonias/" target="_blank" rel="noopener noreferrer">Επίσημη σελίδα νοσοκομείου ↗</a> · Έλεγχος τηλεφώνων <time datetime="2026-12-24">24/12/2026</time></p></div>
 <div data-area-sources="patra"><h3>Πάτρα · 6η ΥΠΕ</h3><p class="small muted"><a class="link-inline" href="https://www.pgnp.gr/%CE%B5%CF%80%CE%B9%CE%BA%CE%BF%CE%B9%CE%BD%CF%89%CE%BD%CE%AF%CE%B1" target="_blank" rel="noopener noreferrer">Επίσημη σελίδα νοσοκομείου ↗</a> · Έλεγχος τηλεφώνων <time datetime="2026-12-24">24/12/2026</time></p></div>
 <div data-area-sources="ioannina"><h3>Ιωάννινα · 6η ΥΠΕ</h3><p class="small muted"><a class="link-inline" href="https://uhi.gr/contact/" target="_blank" rel="noopener noreferrer">Επίσημη σελίδα νοσοκομείου ↗</a> · Έλεγχος τηλεφώνων <time datetime="2026-12-24">24/12/2026</time></p></div>

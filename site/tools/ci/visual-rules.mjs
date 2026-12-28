@@ -32,6 +32,7 @@ const RULES = {
   E1: 'Κάρτες συμπαγείς #fff / #1c1c1e', E2: 'Χωρίς γυαλάδα, διαβαθμίσεις, λάμψη, θόλωμα σε κάρτες',
   Z1: 'Κύριο κουμπί απλό μπλε χωρίς λάμψη', Z3: 'Κουμπιά ≥ 44 px', H1: 'Χωρίς emoji', H2: 'Χωρίς ΚΕΦΑΛΑΙΑ', H3: 'Αντίθεση κειμένου ≥ 3:1',
   H4: 'Χωρίς παλιά πράσινα/navy επιφάνειες', H5: 'Μεγάλοι αριθμοί 26px και βοηθητικό κείμενο 13,5px', F1: 'Στην Αρχική φαίνεται μόνο η προεπισκόπηση της Ενημέρωσης',
+  F4: 'Επείγοντα τηλέφωνα, κατάλογοι νοσοκομείων και πηγές ανά περιοχή',
   F3: 'Αναζήτηση φαρμάκων, ενδείξεις και φίλτρα',
   F2: 'Συνέχεια, πλάνο, διαδρομές μελέτης και αγαπημένα εργαλεία',
   S1: 'Μία ενότητα πηγών στο τέλος, χωριστά από τις σημειώσεις και την πλοήγηση',
@@ -52,6 +53,45 @@ async function openRoute(page, url) {
   }
   if (!response?.ok()) throw Error('Αποτυχία φόρτωσης ' + (response?.status() ?? url));
   await page.waitForLoadState('domcontentloaded', {timeout:30000});
+}
+
+async function checkDirectory(page, phone) {
+  await page.evaluate(isPhone => {
+    const picker = document.querySelector('#areaSelect');
+    const emergency = document.querySelector('.contact-emergency');
+    const contacts = document.querySelector('#hospitalResults');
+    const keys = Array.from(picker.options, option => option.value);
+    const numbers = Array.from(emergency.querySelectorAll('a[href^="tel:"]'));
+    const rect = element => element.getBoundingClientRect();
+    const fits = element => rect(element).height >= 44 && rect(element).width >= 44;
+    if (numbers.map(a => a.href).join() !== 'tel:112,tel:166' || !numbers.every(fits)
+        || rect(emergency).bottom > rect(picker).top) throw Error('Επείγοντα τηλέφωνα');
+    const positioned = isPhone ? rect(picker).bottom <= rect(contacts).top : rect(picker).right <= rect(contacts).left;
+    if (picker.disabled || !fits(picker) || !positioned) throw Error('Επιλογή περιοχής');
+    const panels = [...contacts.querySelectorAll('[data-hospital-area]')];
+    const refs = [...document.querySelectorAll('[data-area-sources]')];
+    if (!keys.length || keys.length !== new Set(keys).size || keys.length !== panels.length
+        || keys.length !== refs.length) throw Error('Πλήθος καταλόγων');
+    const initial = picker.value;
+    const select = key => {
+      picker.value = key;
+      picker.dispatchEvent(new Event('change', {bubbles:true}));
+    };
+    function verify(key) {
+      select(key);
+      const shown = panels.filter(p => !p.hidden);
+      const sources = refs.filter(r => !r.hidden);
+      if (shown.length !== 1 || shown[0].dataset.hospitalArea !== key
+          || sources.length !== 1 || sources[0].dataset.areaSources !== key) throw Error('Περιοχή ' + key);
+      const calls = [...shown[0].querySelectorAll('a.contact-call')];
+      const valid = a => /^tel:\+30\d{10}$/.test(a.href) && a.href.slice(7) === a.querySelector('small').textContent.replace(/\D/g, '') && fits(a);
+      if (!calls.length || !calls.every(valid)) throw Error('Τηλέφωνα ' + key);
+      const date = sources[0].querySelector('time')?.dateTime;
+      if (!sources[0].querySelector('a[href^="https://"]') || !/^\d{4}-\d{2}-\d{2}$/.test(date)
+          || !Number.isFinite(Date.parse(date))) throw Error('Πηγή ή ημερομηνία ' + key);
+    }
+    try { keys.forEach(verify); } finally { select(initial); }
+  }, phone);
 }
 
 async function checkPassageMenu(page) {
@@ -503,6 +543,10 @@ const runs = await Promise.all(combos.map(async ({ scheme, vp, phone }) => {
     if (p === 'seminar-prep.html?section=study&unit=1#bls' && !findings.ERR) {
       try { await checkPassageMenu(page); }
       catch (e) { (findings.S1 ||= []).push(String(e).slice(0,120)); }
+    }
+    if (p === 'contacts.html' && !findings.ERR) {
+      try { await checkDirectory(page, phone); }
+      catch (e) { (findings.F4 ||= []).push(String(e).slice(0,120)); }
     }
     if (p === 'search.html' && !findings.ERR) {
       try { await checkSearchForm(page, phone); }

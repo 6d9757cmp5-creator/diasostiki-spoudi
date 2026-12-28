@@ -1,4 +1,4 @@
-import { exerciseButton } from '../../services/report/lab-button.mjs?v=6';
+import { exerciseButton } from '../../services/report/lab-button.mjs?v=7';
 import { noteButton } from './lesson-report.js?v=18';
 import { noteScope, revealNote, takeReturn } from './note-return.mjs?v=1';
 
@@ -37,7 +37,7 @@ export function studyPoint(row, point, label, returning, notes = snapshot(), sem
   const report = exerciseButton(wrapper, point, label);
   if (!report) return;
   row.dataset.studyPoint = point;
-  const section = point.startsWith('L-t-') ? 'Επείγοντα' : 'Διεθνές πρότυπο';
+  const section = point.startsWith('L-law-') ? 'Νομοθεσία' : point.startsWith('L-t-') ? 'Επείγοντα' : 'Διεθνές πρότυπο';
   const chapter = (seminar ? 'Σεμινάριο' : section) + ' · ' + point + ' · ' + label;
   const info = {course:seminar ? 'seminar' : 'global', lesson:point, para:1, chapter, seminar};
   const {n, paint, menu} = noteButton(wrapper, info, () => unavailable(row), report, {signal});

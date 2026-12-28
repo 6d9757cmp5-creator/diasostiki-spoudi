@@ -1,6 +1,7 @@
 // Public exercise identifiers only. Never infer the exercise from a URL or student input.
 import { isAtlasPoint } from './atlas-points.mjs';
 import { isGlobalPoint } from './global-points.mjs';
+import { lawLocation } from './law-points.mjs';
 import { isTopicPoint } from './urgent-points.mjs';
 const routes = new Map();
 function register(page, names) {
@@ -51,5 +52,5 @@ for (const pair of pairs) for (let variant=1;variant<=4;variant++) pharma.add('P
 export const pharmaPoints = () => [...pharma];
 export const isPharmaPoint = id => pharma.has(id);
 export const labPoints = () => [...routes.keys()];
-export const isExercisePoint = (id, page) => (page === 'protocols.html' && isTopicPoint(id)) || (practicalPage(page) && practice.has(id)) || (page === 'cases.html' && parkPoints.has(id)) || isAtlasPoint(id, page) || (page === 'farmaka.html' && isPharmaPoint(id)) || isGlobalPoint(id, page) || (routes.has(id) && routes.get(id) === page);
+export const isExercisePoint = (id, page) => (page === 'profession-law.html' && !!lawLocation(id)) || (page === 'protocols.html' && isTopicPoint(id)) || (practicalPage(page) && practice.has(id)) || (page === 'cases.html' && parkPoints.has(id)) || isAtlasPoint(id, page) || (page === 'farmaka.html' && isPharmaPoint(id)) || isGlobalPoint(id, page) || (routes.has(id) && routes.get(id) === page);
 export const isLabPoint = isExercisePoint;

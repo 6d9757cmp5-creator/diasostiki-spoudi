@@ -1,3 +1,4 @@
+import { lawLocation } from './law-points.mjs';
 import { quizPosition } from './quiz-positions.mjs';
 import { isGlobalPassage } from './global-points.mjs';
 import { isAlgorithmPoint, isTopicPoint } from './urgent-points.mjs';
@@ -33,6 +34,8 @@ export function projectReport(input,knownQuestions=new Set(),now=new Date(),sour
      Object.keys(input).some(k=>k!=='category'&&k!=='page'&&k!=='question')||
      (Object.hasOwn(input,'question')&&!position))return null;
  }else if(typeof input.question==='string'&&input.question.startsWith('Q-'))return null;
+ const law=page==='profession-law.html'&&lawLocation(input.question);
+ if(page==='profession-law.html'&&input.question&&!law)return null;
  const algorithm=page==='algorithms.html'&&isAlgorithmPoint(input.question);
  if(page==='algorithms.html'&&input.question&&!algorithm)return null;
  if(!generated&&page==='protocols.html'&&input.question&&!isTopicPoint(input.question))return null;
@@ -56,7 +59,8 @@ export function projectReport(input,knownQuestions=new Set(),now=new Date(),sour
   if(position.page==='protocols.html')parts.push('**Δημόσιο θέμα:** `'+position.href+'`');
   parts.push('Η θέση αφορά τη δημιουργία ερωτήσεων. Η προσωρινή διατύπωση δεν αποθηκεύεται στην αναφορά.');
  }else if(page&&typeof input.question==='string'&&knownQuestions.has(input.question)) {
-  const label=(algorithm||isTopicPoint(input.question)||isGlobalPassage(input.question))?'Σημείο μαθήματος':'Ερώτηση';
+  const label=(law||algorithm||isTopicPoint(input.question)||isGlobalPassage(input.question))?'Σημείο μαθήματος':'Ερώτηση';
+  if(law)parts.push('**Άνοιγμα:** `'+law.href+'`');
   parts.push('**'+label+':** `'+input.question+'`');
  }
  parts.push('','_Δομημένη αναφορά '+(source==='telegram'?'Telegram':'εφαρμογής')+'. Χωρίς ελεύθερο κείμενο ή στοιχεία λογαριασμού._');

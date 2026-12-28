@@ -7,12 +7,12 @@ window.__ekabGlobalToolsLoaded=true;
 const ekabToolRoot=new URL('./',document.currentScript?.src||document.baseURI);
 if(!document.querySelector('[data-ekab-notice-css]')){
  const css=document.createElement('link');css.rel='stylesheet';
- css.href=new URL('ui-components/notification-center.css?v=1',ekabToolRoot).href;
+ css.href=new URL('ui-components/notification-center.css?v=2',ekabToolRoot).href;
  css.dataset.ekabNoticeCss='1';document.head.append(css);
 }
 if(!document.querySelector('[data-ekab-notice-js]')){
  const script=document.createElement('script');
- script.src=new URL('ui-components/notification-center.js?v=1',ekabToolRoot).href;
+ script.src=new URL('ui-components/notification-center.js?v=2',ekabToolRoot).href;
  script.dataset.ekabNoticeJs='1';script.defer=true;document.head.append(script);
 }
 

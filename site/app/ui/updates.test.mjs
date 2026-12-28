@@ -7,7 +7,7 @@ const source = new URL('./updates.js', import.meta.url);
 const published = new URL('../../updates.js', import.meta.url);
 const script = readFileSync(existsSync(source) ? source : published, 'utf8');
 
-function loadAssets(page, scriptSrc, baseURI = page) {
+function loadAssets(page, scriptSrc, baseURI = page, fetch) {
   const elements = [];
   const handlers = new Map();
   const append = element => elements.push(element);
@@ -26,19 +26,20 @@ function loadAssets(page, scriptSrc, baseURI = page) {
     body: { append },
     scripts: []
   };
-  runInNewContext(script, { URL, location: new URL(page), document, window: {} });
-  return { elements, handlers, document };
+  const window = {};
+  runInNewContext(script, { URL, location: new URL(page), document, window, fetch });
+  return { elements, handlers, document, updates:window.EkabUpdates };
 }
 
 test('published entry loads the same assets under the Pages subdirectory', () => {
   const base = 'https://example.test/ekab-spoudi/';
   const { elements } = loadAssets(base + 'index.html', base + 'updates.js?v=3');
   assert.deepEqual(elements.filter(e => e.tag === 'script').map(e => e.src), [
-    base + 'global-tools.js?v=20261228-6',
+    base + 'global-tools.js?v=20261228-7',
     base + 'notes-panel.js?v=27.1.129',
     base + 'app/progress/activity-time.js?v=20261227-3',
     base + 'app/progress/progress.js?v=20261223-1',
-    base + 'app/ui/install-controls.js?v=1',
+    base + 'app/ui/install-controls.js?v=2',
     base + 'app/ui/mobile-experience.js?v=2',
     base + 'app/home/ekab-first-run.js',
     base + 'navigation.js?v=20261208-2',
@@ -94,4 +95,37 @@ test('direct and auto-loaded SAEK media use the offline versions', () => {
     if(direct) for(const path of media) assert.ok(html.includes('"'+path+'"'),page+' '+path);
     else assert.match(html,/src="updates\.js\?v=[^"]+"/);
   }
+});
+
+test('manual update messages describe the next step without exposing build numbers or errors', async () => {
+  const elements = new Map(['updateBanner','updateDescription','applyUpdate','applyAccountUpdate','updateCheckStatus'].map(id => [
+    id, { hidden:true, dataset:{}, setAttribute(name) { if (name === 'hidden') this.hidden=true; } }
+  ]));
+  const page = new URL('https://example.test/ekab-spoudi/index.html');
+  let release;
+  const fetch = async () => ({ok:true, json:async () => ({version:release})});
+  const { updates, document } = loadAssets(page.href, new URL('updates.js', page).href, page.href, fetch);
+  document.getElementById = id => elements.get(id);
+  const status = elements.get('updateCheckStatus');
+  const banner = elements.get('updateBanner');
+  release = '999999.0.0';
+  await updates.check();
+  assert.equal(banner.hidden, false);
+  assert.equal(banner.dataset.release, release);
+  assert.equal(elements.get('applyAccountUpdate').hidden, false);
+  assert.equal(elements.get('applyUpdate').hidden, false);
+  assert.match(elements.get('updateDescription').textContent, /Ενημέρωση τώρα/);
+  assert.match(status.textContent, /διαθέσιμη ενημέρωση/);
+  assert.doesNotMatch(status.textContent + elements.get('updateDescription').textContent, /\d+\.\d+\.\d+/);
+  for (release of [updates.version, '0.1.0']) {
+    await updates.check();
+    assert.equal(banner.hidden, true);
+    assert.equal(elements.get('applyAccountUpdate').hidden, true);
+    assert.equal(status.textContent, 'Η εφαρμογή είναι ενημερωμένη.');
+  }
+  release = 'invalid version';
+  await updates.check();
+  assert.equal(banner.hidden, true);
+  assert.match(status.textContent, /δοκίμασε ξανά/);
+  assert.doesNotMatch(status.textContent, /invalid|HTTP|\d+\.\d+\.\d+/);
 });

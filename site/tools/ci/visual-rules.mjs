@@ -235,6 +235,9 @@ function audit([scheme, phone]) {
   const top = document.querySelector('.b-top');
   if (top) { const s = getComputedStyle(top); if (!/blur/.test(s.backdropFilter || s.webkitBackdropFilter || '')) bad('A1', 'χωρίς θόλωμα'); if (alpha(s.backgroundColor) > 0.95) bad('A1', 'αδιαφανής'); if (s.boxShadow !== 'none') bad('A1', 'σκιά ' + s.boxShadow.slice(0, 40)); } else bad('A1', 'λείπει');
   if (top) { const icon=top.querySelector('.b-search-btn'), field=top.querySelector('.b-search'), version=top.querySelector('.b-ver'); if (!icon || !vis(icon)) bad('A2', 'λείπει το εικονίδιο αναζήτησης'); if (field && vis(field)) bad('A2', 'μόνιμο πεδίο αναζήτησης'); if (version && vis(version)) bad('A2', 'ετικέτα έκδοσης δίπλα στο λογότυπο'); }
+  for (const e of document.querySelectorAll('.b-menu-version,.brand-version,#currentAppVersion,#footerAppVersion')) {
+    if (vis(e) && e.textContent.trim()) bad('A2', 'αριθμός έκδοσης δίπλα στο περιεχόμενο');
+  }
   // B1/B3 side menu (desktop)
   const side = document.querySelector('.b-side');
   if (!phone && side) {

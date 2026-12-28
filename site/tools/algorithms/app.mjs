@@ -1,3 +1,4 @@
+import {watchNoteScope} from '../../app/study/note-return.mjs?v=1';
 import {watchReadingFolds} from '../../app/ui/reading-folds.mjs?v=1';
 /* Αλγόριθμοι ERC 2025 (algorithms.html): the seminar steps of tools/seminars/seminar-tracks.js as one vertical
    flow per seminar. Each step shows what to do; «Γιατί» and «Πρόσεξε» open on tap. Educational order of the
@@ -29,11 +30,18 @@ function showSources(track){
   :{label:source});
  window.EkabSourcesFold?.(items,group);
 }
+let actions;
 function show(id,focus,step=0){
  const t=tracks.find(x=>x.id===id)||tracks[0];if(!t)return;
  for(const b of seg.querySelectorAll('[role=tab]')){const on=b.dataset.id===t.id;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;if(on&&focus)b.focus()}
  showSources(t);
  root.innerHTML=flow(t);root.setAttribute('aria-labelledby','alg-tab-'+t.id);
+ actions?.abort();
+ actions=new AbortController();
+ const {signal}=actions;
+ void import('../../app/study/urgent-actions.mjs?v=1').then(m=>{
+  if(!signal.aborted)m.algorithmActions(root,t.id,signal);
+ }).catch(()=>{});
  try{localStorage.setItem(KEY,t.id)}catch{}
  const u=new URL(location.href);u.hash=t.id;
  const item=Number.isSafeInteger(step)&&step>0&&root.querySelectorAll('.alg-step')[step-1];
@@ -78,6 +86,7 @@ else{
  let start=location.hash.slice(1);
  const step=tracks.some(t=>t.id===start)?Number(new URL(location.href).searchParams.get('step')):0;
  try{if(!tracks.some(t=>t.id===start))start=localStorage.getItem(KEY)||''}catch{}
+ watchNoteScope(()=>show(location.hash.slice(1),false,Number(new URL(location.href).searchParams.get('step'))));
  const linked=show(start,false,step);
  if(!watchReadingFolds()&&linked)revealStep(linked);
  addEventListener('hashchange',()=>{

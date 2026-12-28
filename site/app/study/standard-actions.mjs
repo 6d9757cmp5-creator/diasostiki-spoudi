@@ -1,4 +1,4 @@
-import { exerciseButton } from '../../services/report/lab-button.mjs?v=5';
+import { exerciseButton } from '../../services/report/lab-button.mjs?v=6';
 import { noteButton } from './lesson-report.js?v=18';
 import { noteScope, revealNote, takeReturn } from './note-return.mjs?v=1';
 
@@ -24,11 +24,11 @@ function unavailable(row) {
   row.append(message);
 }
 
-function snapshot(course = 'global') {
+export function snapshot(course = 'global') {
   return import('./lesson-notes.mjs?v=12').then(mod => mod.readPointNotes(course)).catch(() => null);
 }
 
-export function studyPoint(row, point, label, returning, notes = snapshot(), seminar) {
+export function studyPoint(row, point, label, returning, notes = snapshot(), seminar, signal) {
   const scope = noteScope();
   const wrapper = document.createElement(row.querySelector('div') ? 'div' : 'span');
   wrapper.className = 'gs-passage';
@@ -37,9 +37,10 @@ export function studyPoint(row, point, label, returning, notes = snapshot(), sem
   const report = exerciseButton(wrapper, point, label);
   if (!report) return;
   row.dataset.studyPoint = point;
-  const chapter = (seminar ? 'Σεμινάριο' : 'Διεθνές πρότυπο') + ' · ' + point + ' · ' + label;
+  const section = point.startsWith('L-t-') ? 'Επείγοντα' : 'Διεθνές πρότυπο';
+  const chapter = (seminar ? 'Σεμινάριο' : section) + ' · ' + point + ' · ' + label;
   const info = {course:seminar ? 'seminar' : 'global', lesson:point, para:1, chapter, seminar};
-  const {n, paint, menu} = noteButton(wrapper, info, () => unavailable(row), report);
+  const {n, paint, menu} = noteButton(wrapper, info, () => unavailable(row), report, {signal});
   const buttons = document.createElement('span');
   buttons.className = 'gs-actions';
   buttons.append(n, report);

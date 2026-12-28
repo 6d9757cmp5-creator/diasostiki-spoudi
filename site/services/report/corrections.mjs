@@ -57,35 +57,73 @@ export function nextCorrection(fixes = published) {
     if (fix && fix.revision > revision) return {point, revision, text:fix.text};
   }
 }
-export function dismissCorrection({point, revision}) {
+export function dismissCorrection({point, revision}, fixes = published) {
   const rows = points();
   if (rows.get(point) !== revision) return;
   rows.delete(point);
+  // One published correction may cover both a paragraph and a bank question.
+  // Match by shared entry, never by similar wording, URL or chapter.
+  const fix = fixes.get(point);
+  if (fix) {
+    for (const [other, seen] of rows) {
+      if (fixes.get(other) === fix && seen < fix.revision) rows.delete(other);
+    }
+  }
   save(rows);
 }
-export function showCorrection(fixes = published) {
-  const anchor = document.querySelector('main section[aria-labelledby="cont-h"]');
-  if (!anchor || document.getElementById('report-correction')) return;
-  const current = nextCorrection(fixes);
-  if (!current) return;
+
+function correctionBox(current, fixes) {
   const box = document.createElement('section');
   box.id = 'report-correction';
   box.className = 'b-section b-weekly';
   box.setAttribute('aria-labelledby', 'report-correction-title');
-  box.innerHTML = '<div class="b-weekly-card"><h2 id="report-correction-title">Διορθώθηκε κάτι στο σημείο που ανέφερες</h2><p></p><button type="button" class="b-btn ghost">Το είδα</button></div>';
+  box.innerHTML = '<div class="b-weekly-card"><h2 id="report-correction-title" tabindex="-1" aria-describedby="report-correction-text">Διορθώθηκε κάτι στο σημείο που ανέφερες</h2><p id="report-correction-text"></p><div class="b-weekly-act"><button type="button" class="b-btn ghost">Το είδα</button></div></div>';
   box.querySelector('p').textContent = current.text;
   const href = fixes.get(current.point)?.href;
+  const button = box.querySelector('button');
   if (href) {
     const link = document.createElement('a');
     link.className = 'b-btn';
     link.href = href;
     link.textContent = 'Δες την αλλαγή';
-    box.querySelector('button').before(link, ' ');
+    button.before(link);
   }
-  box.querySelector('button').onclick = () => {
-    dismissCorrection(current);
-    box.remove();
-    if (!points().has(current.point)) showCorrection(fixes);
+  button.onclick = () => {
+    dismissCorrection(current, fixes);
+    showCorrection(fixes, true);
   };
-  anchor.after(box);
+  return box;
+}
+
+const displayed = new WeakMap();
+export function showCorrection(fixes = published, acknowledged = false) {
+  const anchor = document.querySelector('main section[aria-labelledby="cont-h"]');
+  if (!anchor) return;
+  const previous = document.getElementById('report-correction');
+  const current = nextCorrection(fixes);
+  const old = displayed.get(previous);
+  const unchanged = old && current && old.point === current.point && old.revision === current.revision;
+  if (unchanged && !acknowledged) return;
+  const moveFocus = acknowledged || previous?.contains(document.activeElement);
+  previous?.remove();
+  // If the device refused to save the acknowledgement, do not loop on the same notice.
+  if (current && !unchanged) {
+    const box = correctionBox(current, fixes);
+    displayed.set(box, current);
+    anchor.after(box);
+    if (moveFocus) box.querySelector('h2').focus();
+  } else if (moveFocus) {
+    const links = [...anchor.querySelectorAll('a[href]')].filter(link => link.getClientRects().length);
+    links.at(-1)?.focus();
+  }
+}
+
+export function watchCorrections() {
+  showCorrection();
+  window.addEventListener('storage', event => {
+    if (event.key === key || event.key === null) showCorrection();
+  });
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) showCorrection();
+  });
 }

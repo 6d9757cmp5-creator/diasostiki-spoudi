@@ -122,12 +122,17 @@ async function checkPracticeNotes(page) {
     return r.width >= 44 && r.height >= 44 && flag.width >= 44 && flag.height >= 44
       && r.right <= flag.left && Math.abs(r.top - flag.top) < 2;
   });
-  if (!first || !compact || await page.locator('#solutionTextNote').count()) throw Error('Ενέργειες ερώτησης');
+  if (!first || !compact || await page.locator('#solutionTextNote,#solutionTextReport').count()) throw Error('Ενέργειες ερώτησης');
   await page.locator('#showAnswer').evaluate(button => button.click());
   await page.locator('#solutionTextNote').waitFor({state:'visible', timeout:6000});
+  await page.locator('#solutionTextReport').waitFor({state:'visible', timeout:6000});
+  const answerKey = 'L-e-' + first.slice(4).replace('-', '') + '-a';
+  if (await page.locator('#solutionText').getAttribute('data-catalog-point') !== answerKey) {
+    throw Error('Η ενδεικτική απάντηση χρειάζεται ξεχωριστή αναφορά');
+  }
   await page.locator('#next').evaluate(button => button.click());
   await note.waitFor({state:'visible', timeout:6000});
-  if (await title.getAttribute('data-report-question') === first || await page.locator('#solutionTextNote').count()) {
+  if (await title.getAttribute('data-report-question') === first || await page.locator('#solutionTextNote,#solutionTextReport').count()) {
     throw Error('Η προηγούμενη λύση έμεινε στην επόμενη ερώτηση');
   }
   await page.locator('#end').evaluate(button => button.click());
@@ -713,6 +718,14 @@ const runs = await Promise.all(combos.map(async ({ scheme, vp, phone }) => {
         }
         const question = page.locator('#catalogReaderQuestion');
         const first = await question.getAttribute('data-report-question');
+        await page.locator('#catalogReaderReadySos .catalog-more').first().waitFor({state:'visible', timeout:6000});
+        const prefix = 'L-e-' + first.slice(4).replace('-', '') + '-';
+        const passages = await page.locator('#catalogReaderContent [data-catalog-point]').evaluateAll(nodes =>
+          nodes.map(node => node.dataset.catalogPoint));
+        if (passages[0] !== first || passages[1] !== prefix + 'a' ||
+            passages.slice(2).some((key, i) => key !== prefix + 's' + (i + 1))) {
+          throw Error('Λάθος αντιστοίχιση ενδεικτικής απάντησης ή SOS');
+        }
         await details.locator('summary').evaluate(e => e.click());
         await page.locator('#catalogReaderNext').evaluate(e => e.click());
         if (!first || await question.getAttribute('data-report-question') === first || await details.evaluate(e => e.open)) {

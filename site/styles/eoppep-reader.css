@@ -20,8 +20,72 @@ html[data-page-family] main #catalogReaderContent :is(#catalogReaderPrevious,#ca
   }
 }
 html[data-page-family] main #catalogReaderContent #catalogReaderCaution { order: 3; }
-html[data-page-family] main #catalogReaderQuestionNote { order: 2; }
-html[data-page-family] main #catalogReaderAnswerNote { order: 3; }
+html[data-page-family] main #catalogReaderContent > .catalog-actions {
+  grid-column: 3;
+  align-self: start;
+  order: 3;
+}
+html[data-page-family] main #catalogReaderQuestion + .catalog-actions { order: 2; }
+html[data-page-family] main #catalogReaderReadySos ul { padding-inline-start: 1.1em; }
+html[data-page-family] main #catalogReaderReadySos li {
+  position: relative;
+  padding-inline-end: 48px;
+  min-height: 44px;
+  overflow-wrap: anywhere;
+}
+#catalogReaderReadySos [data-sos-text] { display: block; }
+#catalogReaderReadySos .catalog-actions {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+}
+html[data-page-family] body main #catalogReaderContent .catalog-actions.catalog-compact button:not(.catalog-more) {
+  display: none !important;
+}
+html[data-page-family] body main #catalogReaderContent .catalog-actions .catalog-more,
+html[data-page-family] body main #study #solutionTextReport,
+html[data-page-family] body main #catalogReaderContent .catalog-actions .catalog-report {
+  display: inline-grid !important;
+  place-items: center;
+  width: 44px !important;
+  min-width: 44px !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  border: none !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  box-shadow: none !important;
+  background: none !important;
+  color: var(--muted) !important;
+  font: 600 20px/1 system-ui !important;
+}
+html[data-page-family] body main #study #solutionTextReport,
+html[data-page-family] body main #catalogReaderContent .catalog-actions .catalog-report { font-size: 0 !important; }
+html[data-page-family] body main #study #solutionTextReport { vertical-align: middle; cursor: pointer; }
+html[data-page-family] body main #study #solutionTextReport:focus-visible { outline: 3px solid var(--focus) !important; }
+:is(#catalogReaderContent,#study) .catalog-report::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 21V4c5-4 9 4 15 0v11c-6 4-10-4-15 0'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+@media (forced-colors:active) {
+  :is(#catalogReaderContent,#study) .catalog-report::before { forced-color-adjust:none; background:ButtonText; }
+}
+html[data-page-family] body main #catalogReaderContent .catalog-actions .catalog-more:is(:hover,:focus-visible),
+html[data-page-family] body main #catalogReaderContent .has-note ~ .catalog-more {
+  color: var(--link) !important;
+  background: var(--accent-soft) !important;
+}
+html[data-page-family] body main #catalogReaderContent .catalog-actions button:focus-visible {
+  outline: 3px solid var(--focus) !important;
+  outline-offset: -3px;
+}
+@supports not selector(:popover-open) {
+  #catalogReaderReadySos li { min-height: 92px !important; }
+  #catalogReaderReadySos .catalog-actions { width: 44px; }
+}
 html:is([data-page-family],.b-hubpage) main :is(#catalogReaderContent,#study,.wid-quiz) button.exam-note {
   grid-column: 3;
   align-self: start;
@@ -92,6 +156,8 @@ html[data-page-family] main #study .meta :is(#qmeta,#qcount) {
 }
 html[data-page-family] main #study .meta #qcount {margin-inline-start:6px!important}
 html[data-page-family] main #study button.exam-note {margin:0}
+html[data-page-family] main #catalogReaderReadySos [data-sos-text].ls-marked,
+html[data-page-family] main #catalogReaderReadySos mark.ls-phrase,
 html[data-page-family] main #study :is(#qtitle,#solutionText,#additionalQuestion,#additionalExplanation).ls-marked,
 html[data-page-family] main #study :is(#qtitle,#solutionText,#additionalQuestion,#additionalExplanation) mark.ls-phrase {
   background:#ffe294 !important;

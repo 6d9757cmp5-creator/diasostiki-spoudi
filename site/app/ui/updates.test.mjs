@@ -35,14 +35,14 @@ test('published entry loads the same assets under the Pages subdirectory', () =>
   const base = 'https://example.test/ekab-spoudi/';
   const { elements } = loadAssets(base + 'index.html', base + 'updates.js?v=3');
   assert.deepEqual(elements.filter(e => e.tag === 'script').map(e => e.src), [
-    base + 'global-tools.js?v=20261228-14',
+    base + 'global-tools.js?v=20261228-15',
     base + 'notes-panel.js?v=27.1.129',
     base + 'app/progress/activity-time.js?v=20261227-3',
     base + 'app/progress/progress.js?v=20261223-1',
     base + 'app/ui/install-controls.js?v=2',
     base + 'app/ui/mobile-experience.js?v=2',
     base + 'app/home/ekab-first-run.js',
-    base + 'navigation.js?v=20261208-2',
+    base + 'navigation.js?v=20261228-1',
     base + 'app/media/classroom-images.js?v=3'
   ]);
 });

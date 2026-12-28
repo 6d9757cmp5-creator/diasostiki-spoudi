@@ -56,6 +56,23 @@ async function openRoute(page, url) {
   await page.waitForLoadState('domcontentloaded', {timeout:30000});
 }
 
+async function checkGuide(page) {
+  const size = page.viewportSize();
+  try {
+    await page.setViewportSize({width:320,height:568});
+    await page.evaluate(() => {
+      const topics = [...document.querySelectorAll('details.man-card')];
+      if (!topics.length) throw Error('Δεν βρέθηκαν ενότητες οδηγού');
+      for (const open of [false, true]) {
+        for (const topic of topics) topic.open = open;
+        if (document.documentElement.scrollWidth > innerWidth || topics.some(t => t.scrollWidth > t.clientWidth + 1)) {
+          throw Error('Οριζόντια κύλιση στα 320 px');
+        }
+      }
+    });
+  } finally { await page.setViewportSize(size); }
+}
+
 async function checkPracticeNotes(page) {
   await page.locator('#begin').waitFor({state:'visible', timeout:7000});
   await page.evaluate(() => {
@@ -386,7 +403,7 @@ function audit([scheme, phone]) {
     if (/radial-gradient/.test(s.backgroundImage) || /0, 113, 227, 0\.[3-9]|10, 132, 255, 0\.[3-9]/.test(s.boxShadow)) bad('Z1', e);
   }
   // Z3 touch targets
-  for (const e of main.querySelectorAll('button,a.btn,a.b-btn,[role=button],select,[role=tab],[role=radio]')) {
+  for (const e of main.querySelectorAll('button,a.btn,a.b-btn,[role=button],select,[role=tab],[role=radio],:is(.man-card,.ph-basics,.ph-disclosure,.saek-visual-fold)>summary')) {
     if (!vis(e) || e.closest('.monitor,svg,.b-tip')) continue; const r = e.getBoundingClientRect();
     if (!phone) {
       if (r.height < 32 && !e.matches('.b-info,.b-finfo')) bad('Z3', e);
@@ -577,6 +594,10 @@ const runs = await Promise.all(combos.map(async ({ scheme, vp, phone }) => {
     if (p === 'theory.html?mode=exam&section=practice' && !findings.ERR) {
       try { await checkPracticeNotes(page); }
       catch (e) { (findings.F5 ||= []).push(String(e).slice(0,120)); }
+    }
+    if (phone && ['manual.html','legal.html'].includes(p) && !findings.ERR) {
+      try { await checkGuide(page); }
+      catch (e) { (findings.D4 ||= []).push(String(e).slice(0,120)); }
     }
     if (p === 'contacts.html' && !findings.ERR) {
       try { await checkDirectory(page, phone); }

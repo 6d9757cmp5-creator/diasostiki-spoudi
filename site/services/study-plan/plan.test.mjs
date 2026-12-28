@@ -4,7 +4,7 @@ import {existsSync,readFileSync} from 'node:fs';
 import {calendarDate,buildAgenda,reviewGap,buildPlan,examItems,daysUntil,parseExams,nextExam,SAEK_COURSES,PRACTICAL_ITEMS} from './plan.mjs';
 const bank=JSON.parse(readFileSync(new URL('../../official_questions.json',import.meta.url),'utf8'));
 
-test('review gap follows Cepeda et al. 2008: about 10–20% of the time left',()=>{
+test('review gap uses the calendar settings for the time left',()=>{
  assert.deepEqual(reviewGap(30),{min:3,use:5,max:6},'exam in a month: review every 3–6 days');
  assert.equal(reviewGap(100).use,15);
  assert.equal(reviewGap(2).use,1,'never less than one day');

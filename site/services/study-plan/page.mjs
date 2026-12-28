@@ -1,6 +1,8 @@
+import {planPoint} from '../report/method-points.mjs';
+import {enableMethods} from './methods.mjs?v=1';
 import {theoryBank} from './theory-bank.mjs?v=1';
 /** Exam calendar page. Reads local progress, writes only the exam list and practical ticks. */
-import {STORAGE_KEY,EXAM_TYPES,SAEK_COURSES,SOURCES,STUDY_TECHNIQUES,calendarDate,daysUntil,reviewGap,examItems,parseExams} from './plan.mjs';
+import {STORAGE_KEY,EXAM_TYPES,SAEK_COURSES,SOURCES,STUDY_TECHNIQUES,calendarDate,daysUntil,reviewGap,examItems,parseExams} from './plan.mjs?v=2';
 import {taskReturn} from './task-return.mjs?v=1';
 const $=id=>document.getElementById(id);
 import {agendaFor,completed,PRACTICAL_KEY,THEORY_KEY as EOPPEP_KEY} from './agenda.mjs';
@@ -346,16 +348,21 @@ function form(){
  });
 }
 function sources(){
- const tech=$('plan-techniques'),rate={high:'υψηλή',moderate:'μέτρια',low:'χαμηλή'};
- if(tech)for(const t of STUDY_TECHNIQUES){const li=el('li');li.append(el('strong','',`${t.title} (${rate[t.rating]}): `),document.createTextNode(t.text));tech.append(li)}
+ const tech=$('plan-techniques'),rate={high:'υψηλή',moderate:'μέτρια',low:'χαμηλή',example:'παράδειγμα'};
+ if(tech)for(const t of STUDY_TECHNIQUES){const li=el('li');li.dataset.method=t.id;li.append(el('strong','',`${t.title} (${rate[t.rating]}): `),document.createTextNode(t.text));tech.append(li)}
  const ul=$('plan-sources');
  for(const s of SOURCES){const li=el('li');const a=el('a','',s.text);a.href=s.url;a.target='_blank';a.rel='noopener noreferrer';li.append(a);
-  const related=STUDY_TECHNIQUES.filter(t=>t.source===s.id).map(t=>t.title);
+  const items=STUDY_TECHNIQUES.filter(t=>t.source===s.id);
+  li.dataset.source=s.id;
+  li.dataset.points=[s.id==='cepeda2008'?'spacing':'recall',...items.map(t=>t.id)].map(k=>planPoint(k).id).join(' ');
+  li.append(el('p','',s.id==='cepeda2008'?'Περίληψη, τελευταίες δύο προτάσεις για το διάστημα επανάληψης.':'Περίληψη, αξιολόγηση της χρησιμότητας των δέκα τεχνικών.'));
+  const related=items.map(t=>t.title);
   if(related.length)li.append(el('p','',related.join(' · ')));
   ul.append(li)}
 }
 void loadBank();
 form();sources();render();
+enableMethods(document.querySelector('.plan-method'));
 function refresh(){
  $('plan-date').min=calendarDate(1);
  exams=parseExams(read(STORAGE_KEY,'[]'));

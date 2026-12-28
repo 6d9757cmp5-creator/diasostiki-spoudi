@@ -46,6 +46,26 @@ async function checkChapterReferences(tab){
  });
  if(problem)throw Error(problem);
 }
+// A review link must never advance a graded attempt or expose exam data.
+async function checkStudyLink(tab, page) {
+ const plan=page==='study-plan.html';
+ const id=plan?'L-plan-t11':'L-qrs-4';
+ const state=()=>tab.evaluate(()=>localStorage.getItem('ekab.mentor.ecg-practice.v1'));
+ const before=await state();
+ await tab.evaluate(key=>{location.hash=key},id);
+ const row=tab.locator('[data-study-point="'+id+'"] .gs-passage');
+ await row.waitFor({timeout:8000});
+ if(plan){
+  if(await tab.locator('.plan-method[open] [data-study-point]').count()!==15)
+   throw Error('Study methods missing from the expanded panel');
+  return;
+ }
+ if(await tab.locator('#ecg-practice-marks circle').count()!==9 || await tab.locator('#ecg-practice-choices button').count())
+  throw Error('Unexpected ECG review strip or active answer');
+ await tab.locator('#ecg-practice-next').evaluate(button=>button.click());
+ await tab.locator('[data-study-point="L-strip-1"]').waitFor({timeout:8000});
+ if(await state()!==before)throw Error('ECG review changed progress');
+}
 async function worker(){
  while(next<jobs.length){
   const index=next++;const {page,viewport}=jobs[index];
@@ -57,6 +77,7 @@ async function worker(){
     else {
       await tab.goto(base+'/'+page,{waitUntil:'load',timeout:45000});
       await tab.waitForTimeout(1500);
+      if(page==='study-plan.html'||page==='mentor-ecg.html')await checkStudyLink(tab,page);
       if(/^saek-course-\d{2}\.html$/.test(page))await checkChapterReferences(tab);
     }
   }

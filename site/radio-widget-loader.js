@@ -12,7 +12,7 @@
   if (!document.querySelector('link[data-ekab-radio-channels-style]')) {
     const style = document.createElement('link');
     style.rel = 'stylesheet';
-    style.href = new URL('styles/radio-channels.css?v=20261122-1', base).href;
+    style.href = new URL('styles/radio-channels.css?v=2', base).href;
     style.dataset.ekabRadioChannelsStyle = '1';
     document.head.append(style);
   }

@@ -253,3 +253,11 @@ body:is(.dark,.dark-mode) .channel-chat-notice{color:#a8bac5}
 .radio-launch{z-index:91}
 .channel-hub{z-index:92}
 @media(max-width:610px){.radio-launch{bottom:calc(74px + env(safe-area-inset-bottom))}.channel-hub{bottom:calc(76px + env(safe-area-inset-bottom));max-height:calc(100dvh - 84px)}}
+
+/* Keep the radio usable on inner pages too, including a failed connection. */
+.channel-hub .channel-voice-actions .channel-retry,
+.channel-hub .channel-voice-setup>summary,
+.channel-hub .channel-chat>summary,
+.channel-hub .channel-chat-form :is(input,button){min-height:44px}
+.channel-hub .channel-voice-setup>summary{display:flex;align-items:center;font-size:14px;line-height:1.35;opacity:1;color:inherit}
+.channel-hub .channel-chat-form #channelChatText{font-size:16px}

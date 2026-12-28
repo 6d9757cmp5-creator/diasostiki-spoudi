@@ -42,7 +42,7 @@ permalink: /tools.html
  </div>
 </main>
 <script type="module">
-import {shell} from './shell.js?v=20261228-14';
+import {shell} from './shell.js?v=20261228-15';
 shell();
 import('./app/ui/tool-stars.mjs?v=3').then(m=>m.starTools()).catch(()=>{});
 // Open the channel list only. A search result never starts transmission.
@@ -51,6 +51,6 @@ document.querySelector('[data-radio]').addEventListener('click',e=>{e.preventDef
 if(location.hash==='#radio')openRadio();
 </script>
 <script src="./app/radio/radio-config.js?v=20261122-1" defer></script>
-<script src="./radio-widget-loader.js?v=20261223-13" defer></script>
+<script src="./radio-widget-loader.js?v=20261228-1" defer></script>
 </body>
 </html>

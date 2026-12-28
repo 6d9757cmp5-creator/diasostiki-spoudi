@@ -90,6 +90,10 @@ permalink: /case-roleplay.html
  .tpk .tpk-clockrow>span:last-child{justify-content:center;gap:4px}
  .tpk .tpk-clockrow .tpk-btn{padding:.35rem .55rem}
 }
+.tpk-room{display:flex;flex-wrap:wrap;gap:6px;margin:.5rem 0 1rem}
+.tpk-room .b-btn{min-height:44px;font-size:.94rem;padding:8px 14px;cursor:pointer}
+#deckLive{grid-area:deck;min-width:0}
+.b-wrap>[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -97,8 +101,12 @@ permalink: /case-roleplay.html
  <div class="b-wrap">
   <a class="tpk-back" href="tools.html">‹ Εργαλεία</a>
   <h1>Τράπουλα Περιστατικού</h1>
-  <p class="tpk-room"><a class="b-btn tpk-room-link" aria-label="LIVE με QR στα κινητά · Δημιουργία δωματίου" href="https://ekab-spoudi-radio.6d9757cmp5.workers.dev/deck">LIVE με QR στα κινητά</a></p>
-  <div class="tpk">
+  <div class="tpk-room" role="group" aria-label="Τρόπος άσκησης">
+   <button type="button" class="b-btn" aria-pressed="true" aria-controls="classDeck">Στην αίθουσα</button>
+   <button type="button" class="b-btn ghost tpk-room-link" aria-pressed="false" aria-controls="deckLive">LIVE με QR</button>
+  </div>
+  <div id="deckLive" hidden>Σύνδεση…</div>
+  <div class="tpk" id="classDeck">
    <div class="tpk-grid">
     <section class="tpk-panel" id="tpk-master" aria-label="Πίνακας εκπαιδευτή"></section>
     <section class="tpk-panel" id="tpk-view" aria-label="Κάρτα ρόλου"></section>
@@ -110,6 +118,40 @@ permalink: /case-roleplay.html
 <script type="module">
 import {shell} from './shell.js?v=20261210-1';
 shell();
+
+const modes=document.querySelector('.tpk-room');
+const livePanel=document.getElementById('deckLive');
+const classroom=document.getElementById('classDeck');
+const invitation=()=>/^#[a-f0-9]{16}$/i.test(location.hash);
+let liveLoaded=false;
+function showDeck(live){
+ classroom.hidden=live;
+ livePanel.hidden=!live;
+ for(const button of modes.querySelectorAll('button')){
+  const active=button.getAttribute('aria-controls')===(live?'deckLive':'classDeck');
+  button.setAttribute('aria-pressed',String(active));
+  button.classList.toggle('ghost',!active);
+ }
+ if(live&&!liveLoaded){
+  liveLoaded=true;
+  import('./app/tools/deck-live.mjs?v=1').then(({mountDeck})=>mountDeck(livePanel)).catch(()=>{
+   livePanel.textContent='Δεν φορτώθηκε η άσκηση. Έλεγξε τη σύνδεσή σου και ανανέωσε τη σελίδα.';
+  });
+ }
+}
+modes.hidden=invitation();
+showDeck(modes.hidden||new URL(location.href).searchParams.get('live')==='1');
+modes.addEventListener('click',event=>{
+ const button=event.target.closest('button');
+ if(!button)return;
+ const live=button.classList.contains('tpk-room-link');
+ const url=new URL(location.href);
+ if(live)url.searchParams.set('live','1');
+ else url.searchParams.delete('live');
+ history.replaceState(history.state,'',url);
+ showDeck(live);
+});
+window.addEventListener('hashchange',()=>{if(invitation()||modes.hidden)location.reload()});
 
 const ROLES=[
  {id:'centre',name:'Κέντρο',sub:'Δέχεται την κλήση, στέλνει το ασθενοφόρο'},

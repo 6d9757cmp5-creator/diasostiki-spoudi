@@ -2,34 +2,46 @@ import {exercise} from './deck-bank.js'
 import {initPlay,activity,extraCard,historyOf,crewOf} from './deck-play.js'
 import {ROLES,SC,GEN,seats,roster,playerCard} from './deck-greece.js'
 import qr from './deck-qr.js'
-import page from './deck-page.js'
+const site='https://6d9757cmp5-creator.github.io'
+const entry=site+'/diasostiki-spoudi/case-roleplay.html'
 const token=()=>crypto.randomUUID().replaceAll('-','')
 const reply=(data,status=200)=>Response.json(data,{status,headers:{'cache-control':'no-store'}})
 export async function deck(request,env){
- const {pathname,origin}=new URL(request.url)
- if(pathname==='/deck'&&request.method==='GET')return new Response(page,{headers:{
- 'content-type':'text/html;charset=utf-8','cache-control':'no-store','referrer-policy':'no-referrer',
- 'content-security-policy':"default-src 'self'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'"
- }})
- if(pathname!=='/deck/api'||request.method!=='POST'||request.headers.get('origin')!==origin||request.headers.get('content-type')!=='application/json')return reply({},403)
+ const {pathname}=new URL(request.url)
+ // Browsers retain an existing room fragment when following this redirect.
+ if(/^[/]deck[/]?$/.test(pathname)&&request.method==='GET'){
+  return new Response(null,{status:302,headers:{location:entry+'?live=1','cache-control':'no-store'}})
+ }
+ if(pathname!=='/deck/api'||request.headers.get('origin')!==site)return reply({},403)
+ const headers={'Access-Control-Allow-Origin':site,'Vary':'Origin',
+  'Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type',
+  'Access-Control-Max-Age':'600'}
+ if(request.method==='OPTIONS')return new Response(null,{status:204,headers})
+ const response=await handle(request,env)
+ const out=new Response(response.body,response)
+ for(const [name,value] of Object.entries(headers))out.headers.set(name,value)
+ return out
+}
+async function handle(request,env){
+ if(request.method!=='POST'||request.headers.get('content-type')!=='application/json')return reply({},403)
  if(Number(request.headers.get('content-length')||0)>4096)return reply({},413)
  try{
  const raw=await request.text()
  if(raw.length>4096)return reply({},413)
  const d=JSON.parse(raw)
- if(d.op==='config')return reply(run({},d,origin))
+ if(d.op==='config')return reply(run({},d))
  if(d.op==='create')d.id=token().slice(0,16)
  if(typeof d.id!=='string'||!/^[a-f0-9]{16}$/.test(d.id))return reply({error:'Το δωμάτιο δεν βρέθηκε.'},404)
  const room=env.CHANNELS.get(env.CHANNELS.idFromName('deck:'+d.id))
- return await room.fetch('https://deck.internal/room',{method:'POST',body:JSON.stringify({d,origin})})
+ return await room.fetch('https://deck.internal/room',{method:'POST',body:JSON.stringify({d})})
  }catch{return reply({error:'Η σύνδεση απέτυχε. Δοκίμασε ξανά.'},400)}
 }
 export async function roomRequest(instance,request){
- const {d,origin}=await request.json()
- try{return reply(run(instance,d,origin))}catch(e){return reply({error:e.message},400)}
+ const {d}=await request.json()
+ try{return reply(run(instance,d))}catch(e){return reply({error:e.message},400)}
 }
 // A separate object per random invitation. No names or messages written to storage.
-function run(instance,d,origin){
+function run(instance,d){
  let r=instance.deckRoom
  if(r&&Date.now()>=r.expires)r=instance.deckRoom=null
  const host=['config','create'].includes(d.op)||!!(r&&d.admin===r.admin)
@@ -46,7 +58,7 @@ function api(){
    s=exercise('Δικό μου',...d.custom)
   }
   check(!r&&Number.isInteger(d.index)&&s&&(!s.mass||d.roles?.length>=6)&&[0,1,2].includes(d.diff)&&Array.isArray(d.roles)&&d.roles.length>0&&new Set(d.roles).size===d.roles.length&&d.roles.every(x=>allowed(s,x)))
-  const id=d.id,url=origin+'/deck#'+id,q=qr(0,'M');q.addData(url);q.make()
+  const id=d.id,url=entry+'#'+id,q=qr(0,'M');q.addData(url);q.make()
   r={id,admin:token(),expires:Date.now()+14400000,s,diff:d.diff,url,qr:q.createDataURL(6,24),roles:roster(s).filter(x=>d.roles.includes(x.id)),players:new Map(),log:[],stage:0,ms:0,start:0,rev:0}
   initPlay(r)
   return {id,admin:r.admin}

@@ -37,5 +37,5 @@ export function beginQuestion(view) {
 export function annotate(q, passage) {
   const {signal} = annotation;
   const retry = q.check ? q.rephrased : q.retry;
-  import('./round-notes.mjs?v=2').then(m => m.roundNote(q.id, retry, passage, signal)).catch(() => {});
+  import('./round-notes.mjs?v=3').then(m => m.roundNote(q.id, retry, passage, signal)).catch(() => {});
 }

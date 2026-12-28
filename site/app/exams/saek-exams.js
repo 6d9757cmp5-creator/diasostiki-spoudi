@@ -384,7 +384,7 @@ function reviewList(a){
   const link=document.createElement('a');link.href=st.grade?reviewLink(q):q.href;link.textContent=(st.grade&&st.grade!=='correct'?'Διάβασε το σημείο στο κεφάλαιο: ':'Άνοιγμα κεφαλαίου: ')+q.chapterTitle;body.append(link);
   const tools=document.createElement('div'),report=reportButton(q);
   tools.className='review-tools';tools.append(report);body.prepend(tools);d.append(body);host.append(d);
-  import('../study/round-notes.mjs?v=2').then(m=>m.reviewNotes(q.id,d,report,signal)).catch(()=>{});
+  import('../study/round-notes.mjs?v=3').then(m=>m.reviewNotes(q.id,d,report,signal)).catch(()=>{});
  });
 
 }

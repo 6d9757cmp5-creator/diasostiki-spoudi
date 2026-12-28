@@ -195,7 +195,7 @@ function result(){
   }
   const tools=document.createElement('div'),report=reportButton(topic.id,i);
   tools.className='review-tools';tools.append(report);li.querySelector('.sim-qt').after(tools);
-  import('../../app/study/round-notes.mjs?v=2').then(m=>m.reviewNotes(topic.id,li,report,signal)).catch(()=>{});
+  import('../../app/study/round-notes.mjs?v=3').then(m=>m.reviewNotes(topic.id,li,report,signal)).catch(()=>{});
  });
  s.topics.forEach((t,i)=>{const box=root.querySelector(`[data-ai="${i}"]`);if(box&&window.EkabAIGrade?.render)try{window.EkabAIGrade.render(box,chapterReview(t)?{...res[t.id],studySource:null}:res[t.id])}catch{}});
  if(complete)shareButton($('#simShare'),`Πήρα ${g.grade}/20 στην προσομοίωση εξέτασης ${type==='saek'?'ΣΑΕΚ':'ΕΟΠΠΕΠ'} στο Διασωστική Σπουδή.`);
@@ -217,7 +217,7 @@ function result(){
  });
 }
 // The practical exam has its own flow (practical.mjs).
-if(requested==='practical')void import('./practical.mjs?v=rules-629').then(m=>m.start());
+if(requested==='practical')void import('./practical.mjs?v=rules-702').then(m=>m.start());
 else{
  state=load();
  window.addEventListener('pageshow',expire);

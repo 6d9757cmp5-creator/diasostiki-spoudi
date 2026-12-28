@@ -36,6 +36,23 @@ const RULES = {
   S1: 'Μία ενότητα πηγών στο τέλος, χωριστά από τις σημειώσεις και την πλοήγηση',
   L1: 'Αυτοέλεγχος μαθήματος στη δεξιά στήλη ή πλήρης οθόνη με επιστροφή στο κινητό' };
 
+// A previous document can interrupt navigation. Retry once from a blank document.
+// HTTP errors and a missing second response must still fail the check.
+async function openRoute(page, url) {
+  let response = await page.goto(url, {waitUntil:'commit'}).catch(error => {
+    console.warn('Interrupted navigation', url, error.message.slice(0,120));
+    return null;
+  });
+  if (!response) {
+    // Let Chromium finish committing its network error page before retrying.
+    await page.waitForTimeout(500);
+    await page.goto('about:blank');
+    response = await page.goto(url, {waitUntil:'commit', timeout:30000});
+  }
+  if (!response?.ok()) throw Error('Αποτυχία φόρτωσης ' + (response?.status() ?? url));
+  await page.waitForLoadState('domcontentloaded', {timeout:30000});
+}
+
 async function checkHome(page, phone) {
   await page.locator('.b-peek-item').first().waitFor({state:'visible', timeout:6000});
   await page.evaluate(async phone => {
@@ -273,9 +290,10 @@ const runs = await Promise.all(combos.map(async ({ scheme, vp, phone }) => {
     if (window.top === window && location.protocol !== 'about:') localStorage.setItem('ekab.theme.v1', choice);
   }, scheme);
   for (const p of PAGES) {
-    const response = await page.goto(base + '/' + p, { waitUntil: 'domcontentloaded' }).catch(() => null);
-    if (!response?.ok()) {
-      results.push([p, { ERR: ['αποτυχία φόρτωσης ' + (response?.status() ?? p)] }]);
+    try {
+      await openRoute(page, base + '/' + p);
+    } catch (error) {
+      results.push([p, { ERR: [String(error).slice(0,160)] }]);
       continue;
     }
     await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});

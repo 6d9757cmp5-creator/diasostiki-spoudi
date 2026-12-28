@@ -44,12 +44,12 @@ html[data-theme="dark"] .ecg-optional{background:#18311f;color:#e5efe8;border-co
 /* ECG paper in the dark theme: dark paper and light trace, colours otherwise kept. */
 html[data-theme="dark"] .ecg-chart svg{filter:invert(.92) hue-rotate(180deg)}
 </style>
-<script type="module" src="tools/ecg-lab/app/entry.js?v=1"></script>
+<script type="module" src="tools/ecg-lab/app/entry.js?v=2"></script>
 <link rel="stylesheet" href="styles/navigation.css?v=4"><script src="navigation.js?v=20261228-2" defer data-ekab-navigation data-ekab-back-only></script><meta name="description" content="Εργαστήριο ΗΚΓ: εξάσκηση στην ανάγνωση ηλεκτροκαρδιογραφήματος με συνθετικές κυματομορφές.">
 <link rel="icon" href="media/icon.svg" type="image/svg+xml">
 <style>html[data-theme="dark"] .ecg-chart{background:#202721;border-color:#414a43}</style><style id="preview-compact-layout">main :is(.pagehead,.page-head,.hero,.tool-hero,.lab-hero,.mentor-hero,.ecg-head){padding-block:clamp(.75rem,2vw,1.1rem);margin-block:.65rem;min-height:0}main :is(.pagehead,.page-head,.hero,.tool-hero,.lab-hero,.mentor-hero,.ecg-head) h1{font-size:clamp(1.4rem,3vw,1.85rem);line-height:1.2;margin-block:0 .3rem}main :is(.pagehead,.page-head,.hero,.tool-hero,.lab-hero,.mentor-hero,.ecg-head) p{margin-block:.3rem 0;max-width:72ch}.ecg-head{background:none;border:0;padding-inline:0}.ecg-training-note{color:#c1ccc3;font-size:.88rem;margin:.35rem 0}.ecg-panel#ecg-monitor-training{margin-top:.6rem;padding:clamp(.5rem,2vw,.85rem)}</style><style id="unified-ecg">.ecg-visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}#ecg-monitor-training.ecg-panel{padding:0;border:0;box-shadow:none;background:transparent}#ecg-advanced-frame{background:var(--preview-bg)!important;border-radius:0!important}</style><script defer src="app/ui/arrow-navigation.js"></script><link rel="stylesheet" href="styles/spoudi-theme.css"><link rel="stylesheet" href="styles/lesson-sync.css?v=33">
 <link rel="stylesheet" href="styles/sources-ui.css?v=27.1.635">
-<link rel="stylesheet" href="styles/study-actions.css?v=6">
+<link rel="stylesheet" href="tools/training-reading.css?v=2">
 <script type="module" src="app/study/fixed-actions.mjs?v=2"></script>
 </head>
 <body><nav class="style-preview-nav" aria-label="Κύριες ενότητες"><strong class="preview-brand"><span>✚</span> Διασωστική Σπουδή</strong><svg aria-hidden="true" width="0" height="0" style="position:absolute"><symbol id="beta-nav-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v12h14V9M9 21v-7h6v7"/></symbol><symbol id="beta-nav-book" viewBox="0 0 24 24"><path d="M3 5.5A2.5 2.5 0 0 1 5.5 3H20v17H5.5A2.5 2.5 0 0 0 3 22zM3 5.5v14A2.5 2.5 0 0 1 5.5 17H20M8 7h8M8 10h7"/></symbol><symbol id="beta-nav-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4"/></symbol><symbol id="beta-nav-tools" viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h7"/><circle cx="18" cy="12" r="2"/><circle cx="15" cy="17" r="2"/></symbol><symbol id="beta-nav-chart" viewBox="0 0 24 24"><path d="M4 19V5M4 19h17M7 15l4-4 3 2 6-7M16 6h4v4"/></symbol></svg><a href="index.html#/home"><svg class="preview-section-icon" aria-hidden="true"><use href="#beta-nav-home"></use></svg>Αρχική</a><a href="study.html"><svg class="preview-section-icon" aria-hidden="true"><use href="#beta-nav-book"></use></svg>Μελέτη</a><a href="practice.html"><svg class="preview-section-icon" aria-hidden="true"><use href="#beta-nav-target"></use></svg>Εξάσκηση</a><a href="tools.html"><svg class="preview-section-icon" aria-hidden="true"><use href="#beta-nav-tools"></use></svg>Εργαλεία</a><a href="progress-v6.html"><svg class="preview-section-icon" aria-hidden="true"><use href="#beta-nav-chart"></use></svg>Πρόοδος</a></nav>
@@ -161,7 +161,7 @@ html[data-theme="dark"] .ecg-chart svg{filter:invert(.92) hue-rotate(180deg)}
  </details>
  <section class="ecg-panel" aria-labelledby="ecg-practice-head" id="ecg-practice">
   <h2 id="ecg-practice-head">Άσκηση: μέτρηση ρυθμού σε λωρίδα 6 δευτερολέπτων</h2>
-  <p class="muted small">Μέτρησε πόσα συμπλέγματα QRS (οι ψηλές αιχμές) βλέπεις στη λωρίδα. Ο ρυθμός ανά λεπτό προκύπτει από: πλήθος QRS × 10. Η καμπύλη είναι συνθετική· η άσκηση δεν είναι διάγνωση ούτε επίσημη βαθμολογία.</p>
+  <p id="ecg-practice-intro" class="muted small">Μέτρησε πόσα συμπλέγματα QRS (οι ψηλές αιχμές) βλέπεις στη λωρίδα. Ο ρυθμός ανά λεπτό προκύπτει από: πλήθος QRS × 10. Η καμπύλη είναι συνθετική· η άσκηση δεν είναι διάγνωση ούτε επίσημη βαθμολογία.</p>
   <p id="ecg-practice-step" class="ecg-status" role="status" aria-live="polite"></p>
   <div class="ecg-chart"><svg id="ecg-practice-svg" viewBox="0 0 960 250" role="img" aria-label="Συνθετική λωρίδα έξι δευτερολέπτων για μέτρηση QRS">
    <rect width="960" height="250" fill="#fbfcfb"/><rect width="960" height="250" fill="url(#ecg-big-grid)"/>
@@ -183,8 +183,10 @@ html[data-theme="dark"] .ecg-chart svg{filter:invert(.92) hue-rotate(180deg)}
   </ul>
   <p>Η Διασωστική Σπουδή σχεδιάζει τα παραδείγματα με μαθηματικές συναρτήσεις. Δεν χρησιμοποιεί καταγραφές ασθενών για τα έτοιμα παραδείγματα.</p>
   <ul>
+   <li data-source="tools/ecg-lab/core/ecg-synthetic.mjs#createSyntheticEcg" data-points="L-ecg-hint L-rate-45 L-rate-50 L-rate-55 L-rate-60 L-rate-65 L-rate-70 L-rate-75 L-rate-80 L-rate-85 L-rate-90 L-rate-95 L-rate-100 L-rate-105 L-rate-110 L-rate-115 L-rate-120 L-rate-125 L-rate-130 L-rate-135">Οι επαναλήψεις στο παράδειγμα τεσσάρων δευτερολέπτων υπολογίζονται από τη συχνότητα του ρυθμιστικού και στρογγυλοποιούνται στον πλησιέστερο ακέραιο.</li>
    <li data-source="tools/ecg-lab/core/ecg-synthetic.mjs#syntheticEcgValue" data-points="L-ecg-p L-ecg-qrs L-ecg-t">Στο σχήμα P, QRS και T, η θέση και το πλάτος κάθε κορυφής ορίζονται από τον τύπο της καμπύλης.</li>
-   <li data-source="tools/ecg-lab/core/ecg-practice.mjs#stripFor">Οι πέντε λωρίδες της άσκησης μέτρησης έχουν διάρκεια έξι δευτερολέπτων η καθεμία.</li>
+   <li data-source="tools/ecg-lab/core/ecg-practice.mjs#stripFor" data-points="L-ecg-count L-strip-1 L-strip-2 L-strip-3 L-strip-4 L-strip-5">Οι πέντε λωρίδες της άσκησης μέτρησης έχουν διάρκεια έξι δευτερολέπτων η καθεμία.</li>
+   <li data-source="tools/ecg-lab/core/ecg-practice.mjs#expectedCount" data-points="L-qrs-1 L-qrs-2 L-qrs-3 L-qrs-4 L-qrs-5">Στις συνθετικές λωρίδες των έξι δευτερολέπτων το παράδειγμα πολλαπλασιάζει τον αριθμό QRS επί δέκα.</li>
    <li data-source="tools/ecg-lab/core/ecg-synthetic.mjs#educationalRhythmCases">Στο μόνιτορ κάθε παράδειγμα ρυθμού ακολουθεί το δικό του συνθετικό μοτίβο.</li>
    <li data-source="tools/ecg-lab/core/ecg-examples.mjs#createEducationalTwelveLead">Τα έτοιμα παραδείγματα των 12 απαγωγών παράγονται χωριστά από τα αρχεία που μπορείς να ανοίξεις στη συσκευή σου.</li>
   </ul>
@@ -192,7 +194,7 @@ html[data-theme="dark"] .ecg-chart svg{filter:invert(.92) hue-rotate(180deg)}
 </details>
 </main>
 
-<script type="module" src="tools/ecg-lab/app/ecg-practice.js?v=6"></script>
+<script type="module" src="tools/ecg-lab/app/ecg-practice.js?v=7"></script>
 
 <script type="module" src="study-addons.mjs?v=20261228-13"></script>
 <script type="module" src="app/study/ecg-question-return.mjs?v=1"></script>

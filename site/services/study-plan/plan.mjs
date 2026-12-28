@@ -8,8 +8,8 @@
  *      Interest 14(1):4–58. Of ten techniques, only practice testing (self-testing) and
  *      distributed practice were rated high utility; rereading and highlighting were rated low.
  *    - Cepeda, Vul, Rohrer, Wixted & Pashler (2008), Psychological Science 19(11):1095–1102,
- *      PMID 19076480. Over 1,350 learners: the best gap between study and review is about
- *      10–20% of the time left until the test. For a test in one month, that is every 3–6 days.
+ *      PMID 19076480. The relative gap varies with the retention interval.
+ *      GAP_SHARE is the calendar heuristic, not a universal optimum from this paper.
  *
  * Pure functions, no storage or network: the page and the schedulers read and write the plan.
  */
@@ -17,13 +17,13 @@ export const STORAGE_KEY='ekab.study.exams.v1';
 export const GAP_SHARE={min:.10,use:.15,max:.20};
 export const SOURCES=Object.freeze([
  {id:'cepeda2008',short:'Cepeda κ.ά., 2008',text:'Cepeda, Vul, Rohrer, Wixted & Pashler (2008). Spacing effects in learning: a temporal ridgeline of optimal retention. Psychological Science, 19(11), 1095–1102.',url:'https://pubmed.ncbi.nlm.nih.gov/19076480/'},
- {id:'dunlosky2013',short:'Dunlosky κ.ά., 2013',text:'Dunlosky, Rawson, Marsh, Nathan & Willingham (2013). Improving students’ learning with effective learning techniques. Psychological Science in the Public Interest, 14(1), 4–58.',url:'https://www.psychologicalscience.org/news/releases/which-study-strategies-make-the-grade.html'}
+ {id:'dunlosky2013',short:'Dunlosky κ.ά., 2013',text:'Dunlosky, Rawson, Marsh, Nathan & Willingham (2013). Improving students’ learning with effective learning techniques. Psychological Science in the Public Interest, 14(1), 4–58.',url:'https://pubmed.ncbi.nlm.nih.gov/26173288/'}
 ]);
-/** The ten techniques Dunlosky et al. (2013) rated, with their rating, and the spacing rule of Cepeda et al. (2008). */
+/** The ten techniques Dunlosky et al. (2013) rated, with their rating, and one example from this calendar. */
 export const STUDY_TECHNIQUES=Object.freeze([
  {id:'practice-testing',rating:'high',title:'Αυτοεξέταση',text:'Λύσε ερωτήσεις, κάρτες ή τεστ χωρίς να κοιτάς τις σημειώσεις. Στην ανασκόπηση των δέκα τεχνικών βαθμολογήθηκε ως υψηλής χρησιμότητας.',source:'dunlosky2013'},
  {id:'distributed-practice',rating:'high',title:'Κατανεμημένη μελέτη',text:'Μοίρασε τη μελέτη του ίδιου κεφαλαίου σε πολλές μέρες, αντί για ένα μεγάλο διάβασμα. Βαθμολογήθηκε ως υψηλής χρησιμότητας.',source:'dunlosky2013'},
- {id:'spacing-gap',rating:'high',title:'Πόσο αραιά η επανάληψη',text:'Το καλύτερο κενό ανάμεσα σε μελέτη και επανάληψη είναι περίπου το 10–20% του χρόνου που μένει ως την εξέταση: για εξέταση σε έναν μήνα, κάθε 3–6 μέρες.',source:'cepeda2008'},
+ {id:'spacing-gap',rating:'example',title:'Πότε να επανέλθεις',text:'Το διάστημα εξαρτάται από το πόσο καιρό θέλεις να θυμάσαι την ύλη. Αν απομένουν 30 ημέρες, το πλάνο προτείνει επανάληψη σε 5 ημέρες.',source:'cepeda2008'},
  {id:'elaborative-interrogation',rating:'moderate',title:'Ρώτα «γιατί;»',text:'Για κάθε γεγονός που διαβάζεις, ρώτα τον εαυτό σου γιατί ισχύει. Βαθμολογήθηκε ως μέτριας χρησιμότητας.',source:'dunlosky2013'},
  {id:'self-explanation',rating:'moderate',title:'Εξήγησε στον εαυτό σου',text:'Εξήγησε πώς συνδέεται το καινούργιο με όσα ήδη ξέρεις ή τι κάνεις σε κάθε βήμα. Βαθμολογήθηκε ως μέτριας χρησιμότητας.',source:'dunlosky2013'},
  {id:'interleaved-practice',rating:'moderate',title:'Ανακάτεψε τα θέματα',text:'Σε μία μελέτη, εναλλάσσε διαφορετικά είδη ερωτήσεων αντί για πολλές ίδιες στη σειρά. Βαθμολογήθηκε ως μέτριας χρησιμότητας.',source:'dunlosky2013'},
@@ -79,7 +79,7 @@ export function daysUntil(examDate,today=new Date()){
  const b=new Date(examDate+'T00:00:00');
  return Number.isFinite(b.getTime())?Math.round((b-a)/DAY):Number.NaN;
 }
-/** Review gap (days) for the time left, after Cepeda et al. (2008): about 10–20% of it. */
+/** Review gap (days) for the time left, using the calendar settings in GAP_SHARE. */
 export function reviewGap(daysLeft){
  const d=Math.max(1,Number(daysLeft)||1);
  const r=share=>Math.max(1,Math.round(d*share));
@@ -198,9 +198,8 @@ export function nextExam(exams,types,today=new Date()){
 }
 
 /** ATLA's answer when a learner asks how to study or how often to review (same two sources). */
-export const STUDY_METHOD_ANSWER='Δύο τεχνικές μελέτης έχουν την ισχυρότερη τεκμηρίωση: η αυτοεξέταση (απαντάς πρώτα και μετά βλέπεις τη λύση) και η κατανεμημένη επανάληψη σε αραιά διαστήματα. Το ξαναδιάβασμα και η υπογράμμιση βοηθούν λίγο (Dunlosky κ.ά., 2013). '+
- 'Το καλύτερο διάστημα ανάμεσα στις επαναλήψεις είναι περίπου 10–20% του χρόνου που μένει ως την εξέταση: για εξέταση σε έναν μήνα, κάθε 3–6 ημέρες (Cepeda κ.ά., 2008, πάνω από 1.350 συμμετέχοντες). '+
- 'Στο Ημερολόγιο εξετάσεων βάζεις την ημερομηνία και βλέπεις τι μελετάς και τι επαναλαμβάνεις κάθε μέρα.';
+export const STUDY_METHOD_ANSWER='Δοκίμασε να απαντήσεις χωρίς βοήθεια και μετά έλεγξε τη λύση. Μοίρασε τις επαναλήψεις σε διαφορετικές ημέρες. '+
+ 'Στο Ημερολόγιο εξετάσεων βάζεις την ημερομηνία και βλέπεις τι μελετάς κάθε μέρα. Αν απομένουν 30 ημέρες, το πλάνο προτείνει επανάληψη σε 5 ημέρες.';
 export function isStudyMethodQuestion(text){
  const n=String(text||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLocaleLowerCase('el').replace(/ς/g,'σ');
  return /(πωσ|ποτε|ποσο συχνα|καθε ποσ|με ποιο τροπο|ποια μεθοδο).{0,40}(διαβασ|μελετ|επαναλ|προετοιμ)|(πλανο|προγραμμα|ημερολογιο|σχεδιο) (μελετ|διαβασματ|εξετασ)|επαναληψ.{0,25}(διαστημ|συχνοτ)|spaced repetition|κατανεμημεν.{0,6} (μελετ|επαναλ)/.test(n);

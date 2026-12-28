@@ -185,7 +185,7 @@ test('unpublished, malformed and cross-page fixed points are rejected', () => {
   }
 });
 
-test('practical anchors and ECG shapes keep their own reading point', () => {
+test('practical anchors and ECG shapes keep their own reading point', async () => {
   const page = path => readFileSync(new URL('../../pages/source/' + path, import.meta.url),'utf8');
   const practical = page('practice/practical-exam.html');
   for (let n=1; n<=12; n++) {
@@ -204,10 +204,13 @@ test('practical anchors and ECG shapes keep their own reading point', () => {
     assert.ok(references.includes('adult-advanced-life-support'));
   }
   const refs = [...ecg.matchAll(/data-source="(tools\/ecg-lab\/core\/[a-z-]+\.mjs)#([a-zA-Z]+)"/g)];
-  assert.equal(refs.length,4);
+  assert.deepEqual(refs.map(([, ,name])=>name).sort(), [
+    'createEducationalTwelveLead', 'createSyntheticEcg', 'educationalRhythmCases',
+    'expectedCount', 'stripFor', 'syntheticEcgValue'
+  ]);
   for (const [,file,name] of refs) {
-    const source = readFileSync(new URL('../../' + file, import.meta.url),'utf8');
-    assert.ok(source.includes('export function ' + name + '(') || source.includes('export const ' + name + ' ='));
+    const source = await import(new URL('../../' + file, import.meta.url));
+    assert.ok(Object.hasOwn(source,name),name);
   }
 });
 

@@ -25,7 +25,7 @@ if (saekCourse) {
   // Both modules can load first. The reader can move the prompt into an existing self-check.
   void Promise.all([
     import('./atla/practice/saek-practice.mjs'),
-    import('./app/study/lesson-report.js?v=13')
+    import('./app/study/lesson-report.js?v=14')
   ]).then(([, reports]) => reports.recallReports()).catch(() => {});
 }
 if (saekCourse || page === 'theory.html') void import('./atla/practice/ecg-links.mjs?v=2').catch(() => {});

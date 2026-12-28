@@ -40,6 +40,22 @@ function internationalNote(note) {
   if (lesson) href = 'global-standard.html#' + (isGlobalPassage(point) ? '' : 'gs-assessment-') + lesson;
   return [{...note, href}];
 }
+let exerciseLinks;
+let loadingLinks;
+function restoreExerciseLinks(notes) {
+  const detached = notes.filter(n => n.section === 'eoppep' && !n.href);
+  if (!detached.length) return;
+  if (exerciseLinks) {
+    for (const n of detached) n.href = exerciseLinks.get(n.id) || '';
+  } else if (!loadingLinks) {
+    // The map contains only public bank identifiers. Re-read the current
+    // account after loading it rather than retaining any personal text.
+    loadingLinks = import('../study/supplementary-notes.mjs?v=1')
+      .then(module => module.supplementaryLinks())
+      .then(links => { exerciseLinks = links; renderNotes(); })
+      .catch(() => { loadingLinks = null; });
+  }
+}
 const host = document.getElementById('youNotes');
 function renderNotes() {
   const scope = noteScope();
@@ -48,6 +64,7 @@ function renderNotes() {
   let notes = {};
   try { notes = readNotes(); } catch { notes = {}; }
   const saved = Object.entries(notes).map(([id,note]) => ({...note,id}));
+  restoreExerciseLinks(saved);
   const rows = saved.filter((n) => n.section === 'saek' && n.href).sort((a, b) => b.updatedAt - a.updatedAt);
   const exam = saved.filter(n => n.section === 'eoppep' && n.href).sort((a, b) => b.updatedAt - a.updatedAt);
   exam.push(...examNotes());

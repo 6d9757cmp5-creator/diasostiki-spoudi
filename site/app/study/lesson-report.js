@@ -128,7 +128,7 @@ export function noteButton(p, info, unavailable, b, exam) {
   n.addEventListener('pointercancel', () => { pending = null; });
   const edit = (highlight = false, selection = selectedPhrase(p)) => {
     const scope = noteScope();
-    return import('./lesson-notes.mjs?v=8').then(mod => {
+    return import('./lesson-notes.mjs?v=9').then(mod => {
       if (n.isConnected && ((!info.seminar && info.course !== 'global') || p.getClientRects().length)) return mod.openNote({
         ...info, scope, snippet:p.textContent, onChange:paint, highlight, selection, whole:selection?.whole || (highlight && !selection)
       });
@@ -174,7 +174,7 @@ export async function examHighlights(id) {
     p.after(n);
     return {n, paint};
   });
-  const {notedParagraphs} = await import('./lesson-notes.mjs?v=8');
+  const {notedParagraphs} = await import('./lesson-notes.mjs?v=9');
   const saved = await notedParagraphs('eoppep', id, nodes.map(p => p.textContent));
   if (scope !== noteScope() || !buttons[0].n.isConnected || question.dataset.reportQuestion !== id) return;
   const requested = takeReturn('theory.html?question=' + id);
@@ -289,7 +289,7 @@ function decorate(lesson) {
     p.after(tools);
   });
   if (!m || !lessonNo) return;
-  import('./lesson-notes.mjs?v=8').then(mod => mod.notedParagraphs(m[1], lessonNo[1], snippets, layout)).then(set => {
+  import('./lesson-notes.mjs?v=9').then(mod => mod.notedParagraphs(m[1], lessonNo[1], snippets, layout)).then(set => {
     if (scope !== noteScope() || !lesson.isConnected) return;
     const requested = lesson.open && location.hash === '#' + lesson.id
       ? takeReturn('saek-course-' + m[1] + '.html#' + lesson.id) : null;

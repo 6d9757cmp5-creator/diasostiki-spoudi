@@ -92,8 +92,12 @@ html[data-page-family] main #study .meta :is(#qmeta,#qcount) {
 }
 html[data-page-family] main #study .meta #qcount {margin-inline-start:6px!important}
 html[data-page-family] main #study button.exam-note {margin:0}
-html[data-page-family] main #study :is(#qtitle,#solutionText).ls-marked,
-html[data-page-family] main #study :is(#qtitle,#solutionText) mark.ls-phrase {
+html[data-page-family] main #study :is(#qtitle,#solutionText,#additionalQuestion,#additionalExplanation).ls-marked,
+html[data-page-family] main #study :is(#qtitle,#solutionText,#additionalQuestion,#additionalExplanation) mark.ls-phrase {
   background:#ffe294 !important;
   color:#242115 !important;
 }
+
+#supplementaryPanel .compact-sources p {overflow-wrap:anywhere}
+#supplementaryPanel .compact-sources small {display:block;font-size:.875rem;line-height:1.55}
+#supplementaryPanel #additionalExplanation {margin-bottom:0}

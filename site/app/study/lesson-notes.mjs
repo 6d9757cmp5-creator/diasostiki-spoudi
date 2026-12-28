@@ -4,6 +4,7 @@
  * from course, chapter and paragraph, so pressing «Σημείωση» on the same paragraph edits the same note.
  * Everything the user wrote stays private and is gathered in «Εσύ» → «Τα δικά μου».
  */
+import { isSupplementary } from '../../services/report/supplementary-points.mjs';
 import { noteScope, watchNoteScope } from './note-return.mjs?v=1';
 import { readNotes, writeNotes } from '../../services/notes/notes-store.js';
 
@@ -45,7 +46,7 @@ export function phraseTitle(phrase, paragraph) {
   if (index < 0) throw Error('changed selection');
   return PHRASE + (starts.length > 1 ? `${index + 1} από ${starts.length} · ` : '');
 }
-async function noteId(course, lesson, para) {
+export async function noteId(course, lesson, para) {
   const bytes = new TextEncoder().encode(`paragraph|${course}|${lesson}|${para}`);
   const hash = await crypto.subtle.digest('SHA-256', bytes);
   return [...new Uint8Array(hash)].slice(0, 16).map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -120,6 +121,8 @@ export async function openNote(info) {
   const request = ++opening;
   const exam = info.course === 'eoppep';
   const international = info.course === 'global';
+  // Keep the existing synced note schema readable by older versions.
+  const localLink = international || (exam && isSupplementary(info.lesson));
   const seminar = info.course === 'seminar';
   const locationLabel = exam || international || seminar ? info.chapter : `${info.chapter} · παράγραφος ${info.para}`;
   const notes = read();
@@ -190,7 +193,7 @@ export async function openNote(info) {
           title: ((mark.checked ? prefix : '') + locationLabel).slice(0, 140),
           body: text.value.trim(), section: seminar ? 'seminar' : international ? 'general' : exam ? 'eoppep' : 'saek',
           context: mark.checked && phrase ? phraseContext(phrase, info.snippet) : context,
-          href: seminar ? 'seminar-prep.html#' + info.seminar : international ? '' : exam ? 'theory.html?question=' + info.lesson : `saek-course-${info.course}.html#lesson-${info.lesson}`, updatedAt: Date.now()
+          href: seminar ? 'seminar-prep.html#' + info.seminar : localLink ? '' : exam ? 'theory.html?question=' + info.lesson : `saek-course-${info.course}.html#lesson-${info.lesson}`, updatedAt: Date.now()
         };
       }
       writeNotes(all);

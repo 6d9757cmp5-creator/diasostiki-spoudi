@@ -2,6 +2,28 @@
 (() => {
   const key = 'ekab-verified-stats-v1';
   const node = (tag, text) => { const n = document.createElement(tag); if (text != null) n.textContent = text; return n; };
+  let reading;
+  function showReferences(panel, question) {
+    const refs = (question.evidence || []).filter(r => typeof r.url === 'string' && r.url.startsWith('https://'));
+    if (question.source?.startsWith('https://') && !refs.some(r => r.url === question.source)) {
+      refs.push({url:question.source});
+    }
+    if (!refs.length) return;
+    const details = node('details');
+    details.className = 'compact-sources';
+    details.append(node('summary', 'Πηγές συμπληρωματικής άσκησης'));
+    for (const ref of refs) {
+      const row = node('p');
+      const link = node('a', ref.title || new URL(ref.url).hostname);
+      link.href = ref.url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      row.append(link);
+      if (ref.location) row.append(node('small', ref.location));
+      details.append(row);
+    }
+    panel.append(details);
+  }
   window.EkabAdditionalQuestion = function (question, position, total, advance, review = {}) {
     const study = document.getElementById('study'); study.dataset.supplementary = 'true';
     let panel = document.getElementById('supplementaryPanel');
@@ -9,7 +31,14 @@
     panel.hidden = false; panel.replaceChildren(node('p', 'Συμπληρωματική άσκηση · εκτός των 314 επίσημων · ' + position + '/' + total),
       node('h2', question.question));
     const title = panel.querySelector('h2');
+    title.id = 'additionalQuestion';
     title.dataset.reportQuestion = question.id;
+    reading?.abort();
+    reading = new AbortController();
+    const {signal} = reading;
+    const addNote = passage => {
+      void import('./practice-notes.mjs?v=2').then(m => m.practiceNote(question.id, passage, signal)).catch(() => {});
+    };
     const report = node('button', 'Λάθος εδώ;');
     report.type = 'button';
     report.id = 'additionalReport';
@@ -26,7 +55,11 @@
         }
       } catch { report.dataset.reportRetry = '1'; report.textContent = 'Δοκίμασε ξανά'; }
     });
-    title.after(report);
+    const tools = node('div');
+    tools.className = 'practice-question-tools';
+    tools.append(report);
+    title.after(tools);
+    addNote(title);
     const options = node('div'); options.className = 'supplementary-mixed-options';
     const feedback = node('div'); feedback.setAttribute('aria-live', 'polite');
     let answered = false;
@@ -52,18 +85,12 @@
           option.textContent = 'Η επιλογή σου: ' + question.options[i];
         }
       }
-      feedback.append(node('strong', correct ? 'Σωστό.' : 'Λάθος.'), node('p', question.explanation));
-      if (typeof question.source === 'string' && question.source.startsWith('https://')) {
-        // The supplementary panel replaces the regular reader, including its bibliography.
-        const details = node('details');
-        details.className = 'compact-sources';
-        const link = node('a', new URL(question.source).hostname);
-        link.href = question.source;
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        details.append(node('summary', 'Πηγή συμπληρωματικής άσκησης'), link);
-        panel.append(details);
-      }
+      const explanation = node('p', question.explanation);
+      explanation.id = 'additionalExplanation';
+      const label = review.explanationOnly ? 'Εξήγηση' : (correct ? 'Σωστό.' : 'Λάθος.');
+      feedback.append(node('strong', label), explanation);
+      addNote(explanation);
+      showReferences(panel, question);
     }
     question.options.forEach((text, index) => {
       const button = node('button', text); button.type = 'button'; button.className = 'btn secondary';
@@ -75,7 +102,10 @@
     exit.addEventListener('click', () => { study.classList.add('hidden'); document.getElementById('setup').classList.remove('hidden'); });
     panel.append(options, feedback, next);
     if (new URLSearchParams(location.search).get('quick') !== '1') panel.append(exit);
-    if (Number.isInteger(review.selected) && review.selected >= 0 && review.selected < question.options.length) {
+    if (review.explanationOnly) {
+      // A note opens a read-only explanation, never a new attempt.
+      reveal(null, true);
+    } else if (Number.isInteger(review.selected) && review.selected >= 0 && review.selected < question.options.length) {
       reveal(review.selected, true);
     }
   };

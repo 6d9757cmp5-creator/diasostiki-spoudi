@@ -102,7 +102,7 @@ html[data-theme="dark"] .ecg-chart svg{filter:invert(.92) hue-rotate(180deg)}
     }
    } catch (_) { /* Use the fallback iframe height when inaccessible. */ }
   };
-  frame.addEventListener('load', function () {
+  const fitMonitor = function () {
    // The page collects the monitor references in the disclosure after the last exercise.
    frame.contentDocument?.getElementById('ecg-standalone-sources')?.remove();
    fit();
@@ -111,7 +111,12 @@ html[data-theme="dark"] .ecg-chart svg{filter:invert(.92) hue-rotate(180deg)}
     observer = new ResizeObserver(fit);
     observer.observe(frame.contentDocument.body);
    } catch (_) {}
-  });
+  };
+  frame.addEventListener('load', fitMonitor);
+  // An offline frame can finish before the parser reaches this script.
+  // Ignore the initial about:blank document.
+  const doc = frame.contentDocument;
+  if (doc?.readyState === 'complete' && doc.getElementById('ecg-standalone-sources')) fitMonitor();
  })();
  </script>
  <details class="ecg-optional" id="ecg-pqt-reference"><summary>Προαιρετικά: μελέτη κυμάτων P–QRS–T και συχνότητας</summary>

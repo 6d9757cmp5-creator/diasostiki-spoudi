@@ -286,3 +286,40 @@ test('only built-in ECG rhythms and drawings resolve to public monitor reports',
   assert.notEqual(exercisePage('/other/tools/ecg-lab/monitor.html'),page);
   assert.notEqual(exercisePage('/monitor.html'),page);
 });
+
+test('a cached ECG frame uses the host disclosure and follows later height changes', () => {
+  const html = readFileSync(new URL('../../pages/source/mentor/mentor-ecg.html',import.meta.url),'utf8');
+  const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
+    .find(([,body]) => body.includes("getElementById('ecg-advanced-frame')"))[1];
+  for (const cached of [true,false]) {
+    const body = {scrollHeight:1200};
+    let onLoad, resize, removed = false;
+    const frame = {
+      style:{}, offsetHeight:1100,
+      addEventListener(type,fn) { if (type === 'load') onLoad = fn; },
+      contentDocument:{
+        readyState:cached ? 'complete' : 'loading', body,
+        getElementById(id) {
+          if (id === 'ecg-standalone-sources' && !removed) return {remove(){ removed = true; }};
+        }
+      }
+    };
+    const document = {getElementById:id=>id==='ecg-advanced-frame'?frame:null};
+    class ResizeObserver {
+      constructor(fn){resize=fn;}
+      observe(target){assert.equal(target,body);}
+      disconnect(){}
+    }
+    vm.runInNewContext(script,{document, location:{search:''}, URLSearchParams, ResizeObserver});
+    if (!cached) {
+      assert.equal(removed,false);
+      frame.contentDocument.readyState='complete';
+      onLoad();
+    }
+    assert.equal(removed,true);
+    assert.equal(frame.style.height,'1208px');
+    body.scrollHeight=1580;
+    resize();
+    assert.equal(frame.style.height,'1588px');
+  }
+});

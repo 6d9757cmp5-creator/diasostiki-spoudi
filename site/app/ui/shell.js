@@ -196,9 +196,8 @@ export function shell(current,opts={}){
  const isCur=href=>href===sec;
  const item=([href,ic,label])=>`<a href="${at(href)}"${isCur(href)?' aria-current="page"':''}>${svg(ic)}${label}</a>`;
  side.innerHTML=NAV.map(item).join('')+
-  `<div class="b-side-sub"><a href="${at('global-standard.html')}"${here==='global-standard.html'?' aria-current="page"':''}>${svg('globe')}Διεθνές πρότυπο</a><a href="${at('study-plan.html')}"${here==='study-plan.html'?' aria-current="page"':''}>${svg('cal')}Ημερολόγιο εξετάσεων</a><button type="button" class="b-side-btn" data-account-open>${svg('user')}Λογαριασμός</button><a class="b-side-tg" href="${COMMUNITY_URL}" target="_blank" rel="noopener noreferrer">${svg('chat')}Κανάλι στο Telegram</a><small class="b-menu-version" hidden></small></div>`+
+  `<div class="b-side-sub"><a href="${at('global-standard.html')}"${here==='global-standard.html'?' aria-current="page"':''}>${svg('globe')}Διεθνές πρότυπο</a><a href="${at('study-plan.html')}"${here==='study-plan.html'?' aria-current="page"':''}>${svg('cal')}Ημερολόγιο εξετάσεων</a><button type="button" class="b-side-btn" data-account-open>${svg('user')}Λογαριασμός</button><a class="b-side-tg" href="${COMMUNITY_URL}" target="_blank" rel="noopener noreferrer">${svg('chat')}Κανάλι στο Telegram</a></div>`+
   '';
- fetch(at('version.json'),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{const v=d&&/^\d+\.\d+\.\d+$/.test(d.version||'')?d.version:'';const el=side.querySelector('.b-menu-version');if(v&&el){el.textContent='Έκδοση '+v;el.hidden=false}}).catch(()=>{});
  // Phone: the five sections as a tab bar at the bottom, within reach of the thumb.
  const tabs=document.createElement('nav');tabs.className='b-tabbar';tabs.setAttribute('aria-label','Ενότητες');
  tabs.innerHTML=NAV.filter(([,,label])=>label!=='Ενημέρωση').map(([href,ic,label])=>`<a href="${at(href)}"${isCur(href)?' aria-current="page"':''}>${svg(ic)}<span>${label}</span></a>`).join('');
@@ -468,13 +467,13 @@ function features(legacy){
  const css=href=>{if(document.querySelector(`link[href^="${href.split('?')[0]}"]`))return;const l=document.createElement('link');l.rel='stylesheet';l.href=href;document.head.append(l)};
  // Standalone labs use theme-apply without the usual search loader.
  if(!document.querySelector('link[href*="styles/global-tools.css"]'))css(at('styles/global-tools.css?v=27.1.130'));
- if(!window.EkabGlobalSearch&&!document.querySelector('script[src*="global-tools.js"]'))add(at('global-tools.js?v=20261228-6'));
+ if(!window.EkabGlobalSearch&&!document.querySelector('script[src*="global-tools.js"]'))add(at('global-tools.js?v=20261228-7'));
  if(legacy)return;
  add('services/learning-model/model.js?v=4');      // memory model that sets the review dates
  add('app/study/study-scheduler.js');              // dated retrieval practice used by reminders and the plan
  add('app/study/study-resume.js?v=27.1.552');      // "continue where you left off" history
  add('services/recall/popup.mjs',true);  // review reminders from chapters already read
- add('updates.js?v=20261228-6');           // offline updates; loads the account and device sync
+ add('updates.js?v=20261228-7');           // offline updates; loads the account and device sync
 }
 
 /* SAEK lesson pages: one chapter at a time with its own video (EKAB_LESSON_VIDEOS) above the text.
@@ -887,7 +886,10 @@ function noticeRow(x){
  row.dataset.id=String(x.id);
  li.classList.toggle('is-new',unread);
  const title=document.createElement('b'),body=document.createElement('span'),time=document.createElement('small');
- title.textContent=x.title;body.textContent=x.body||'';
+ title.textContent=x.title;
+ const release=x.kind==='update'&&/^update:\d+\.\d+\.\d+$/.test(x.id);
+ body.textContent=release?'Μπορείς να την εγκαταστήσεις από τον λογαριασμό σου.':x.body||'';
+ if(release&&x.resolved)body.textContent='';
  const d=new Date(x.at);
  const date=Number.isFinite(d.getTime())?d.toLocaleDateString('el-GR',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit'}):'';
  time.textContent=[date,x.resolved?'Ολοκληρώθηκε':unread?'Νέα':'Διαβάστηκε'].filter(Boolean).join(' · ');
@@ -933,6 +935,7 @@ function mountBell(){
  b.setAttribute('popovertarget',sheet.id);
  tools.insertBefore(b,tools.querySelector('[data-theme-toggle]'));paintBell();dispatchEvent(new Event('ekab:bell-ready'));
 }
+addEventListener('ekab:notices-changed',paintBell);
 addEventListener('storage',e=>{if(e.key===NOTICES||e.key===null)paintBell()});
 /* In-app reminders, at most one of each kind: the exam countdown 7, 3 and 1 days before and on the day
    (from the exam calendar), and in the evening a reminder to keep a study streak that would otherwise break. */

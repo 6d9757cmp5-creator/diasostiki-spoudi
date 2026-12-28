@@ -43,7 +43,7 @@ function renderRecord(record){
  speak.type="button";
  speak.addEventListener("click",()=>{
   if(!("speechSynthesis" in window)||typeof window.SpeechSynthesisUtterance==="undefined"){
-   status("Δεν υποστηρίζεται φωνητική ανάγνωση σε αυτόν τον browser.");return;
+   status("Η φωνητική ανάγνωση δεν είναι διαθέσιμη εδώ.");return;
   }
   window.speechSynthesis.cancel();
   const utterance=new SpeechSynthesisUtterance((record.title+". "+record.body).slice(0,2600));

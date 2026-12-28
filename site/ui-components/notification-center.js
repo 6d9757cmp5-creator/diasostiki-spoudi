@@ -4,6 +4,7 @@
 if(window.EkabNotificationCenter)return;
 const ROOT=new URL('../',document.currentScript?.src||location.href);
 const STORE='ekab.ui.notifications.v1',MAX=60;
+const updateText='Μπορείς να την εγκαταστήσεις όταν είσαι έτοιμος.';
 const allowed=new Set(['update','review','sync']);
 const safeText=(value,max)=>String(value||'').slice(0,max);
 function load(){
@@ -11,11 +12,26 @@ function load(){
   const data=JSON.parse(localStorage.getItem(STORE)||'[]');
   if(!Array.isArray(data))return [];
   return data.filter(x=>x&&typeof x.id==='string'&&/^(?:update|review|sync):[a-z0-9.:-]{1,55}$/i.test(x.id)&&allowed.has(x.kind)&&typeof x.title==='string')
-   .slice(0,MAX).map(x=>({id:x.id,kind:x.kind,title:safeText(x.title,100),body:safeText(x.body,260),at:Number(x.at)||Date.now(),read:Boolean(x.read),resolved:Boolean(x.resolved)}));
+   .slice(0,MAX).map(x=>({id:x.id,kind:x.kind,title:safeText(x.title,100),body:x.kind==='update'&&/^update:\d+\.\d+\.\d+$/.test(x.id)?updateText:safeText(x.body,260),at:Number(x.at)||Date.now(),read:Boolean(x.read),resolved:Boolean(x.resolved)}));
  }catch{return []}
 }
 let entries=load(),button=null,panel=null,list=null,count=null,allRead=null;
-function persist(){try{localStorage.setItem(STORE,JSON.stringify(entries.slice(0,MAX)))}catch{/* local storage can be disabled */}}
+function persist(){
+ try{
+  // The main bell shares this key and also stores study reminders and their links.
+  const stored=JSON.parse(localStorage.getItem(STORE)||'[]');
+  const current=new Map(entries.map(x=>[x.id,x]));
+  for(const previous of Array.isArray(stored)?stored:[]){
+   if(!previous||typeof previous.id!=='string')continue;
+   const next=current.get(previous.id);
+   if(!next)current.set(previous.id,previous);
+   else if(previous.href)next.href=previous.href;
+  }
+  const combined=Array.from(current.values()).sort((a,b)=>b.at-a.at).slice(0,MAX);
+  localStorage.setItem(STORE,JSON.stringify(combined));
+  window.dispatchEvent(new Event('ekab:notices-changed'));
+ }catch{/* local storage can be disabled */}
+}
 function item(id,kind,title,body){
  if(!allowed.has(kind))return;
  const old=entries.find(x=>x.id===id);
@@ -127,6 +143,13 @@ function semverNewer(a,b){
  const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);
  return x.length===3&&y.length===3&&x.every(Number.isFinite)&&y.every(Number.isFinite)&&x.some((n,i)=>n>y[i]&&x.slice(0,i).every((v,j)=>v===y[j]));
 }
+function updateNotice(version){
+ const id='update:'+version;
+ for(const entry of entries){
+  if(/^update:\d+\.\d+\.\d+$/.test(entry.id)&&entry.id!==id&&!entry.resolved)resolve(entry.id);
+ }
+ if(version)item(id,'update','Διαθέσιμη νέα έκδοση',updateText);
+}
 async function checkUpdates(){
  const current=window.EkabUpdates?.version;
  if(!/^\d+\.\d+\.\d+$/.test(current||''))return;
@@ -135,9 +158,7 @@ async function checkUpdates(){
   if(!response.ok)return;
   const version=(await response.json()).version;
   if(!/^\d+\.\d+\.\d+$/.test(version||''))return;
-  if(semverNewer(version,current)){
-   item('update:'+version,'update','Διαθέσιμη νέα έκδοση','Έκδοση v'+version+' · Μπορείς να την εγκαταστήσεις όταν είσαι έτοιμος.');
-  }else for(const x of entries.filter(x=>/^update:\d+\.\d+\.\d+$/.test(x.id)&&!x.resolved))resolve(x.id);
+  updateNotice(semverNewer(version,current)?version:'');
  }catch{/* no network: retain local alerts without inventing a successful check */}
 }
 function monitorUpdateBanner(){
@@ -152,8 +173,12 @@ function monitorUpdateBanner(){
   if(critical&&!banner.hidden){
    item('update:error','update','Πρόβλημα ενημέρωσης','Η ενημέρωση δεν ολοκληρώθηκε. Δες την προειδοποίηση στην τρέχουσα σελίδα.');
   }
-  const match=!banner.hidden&&message.match(/Νέα έκδοση v(\d+\.\d+\.\d+)/);
-  if(match)item('update:'+match[1],'update','Διαθέσιμη νέα έκδοση','Έκδοση v'+match[1]+' · Μπορείς να την εγκαταστήσεις όταν είσαι έτοιμος.');
+  if(banner.hidden&&banner.dataset.release==='')updateNotice('');
+  if(banner.hidden||critical||inProgress)return;
+  const version=banner.dataset.release||message.match(/Νέα έκδοση v(\d+\.\d+\.\d+)/)?.[1];
+  if(/^\d+\.\d+\.\d+$/.test(version||'')){
+   updateNotice(version);
+  }
  }
  const observer=new MutationObserver(update);
  observer.observe(banner,{attributes:true,attributeFilter:['hidden']});

@@ -263,7 +263,7 @@ function boot(){
     showQrStatus(`Άνοιξε το συνθετικό περιστατικό «${nextCase.title}» · ${nextTopic.title}.`);
   },{once:false});
   qrButton?.addEventListener('click',async()=>{
-    if(!window.EkabMobileExperience?.scanQr){showQrStatus('Η σάρωση QR δεν είναι διαθέσιμη σε αυτή τη συσκευή ή σε αυτόν τον browser.');return;}
+    if(!window.EkabMobileExperience?.scanQr){showQrStatus('Η σάρωση κωδικού QR δεν είναι διαθέσιμη εδώ.');return;}
     showQrStatus('Στόχευσε το QR του εκπαιδευτικού περιστατικού. Δεν χρησιμοποιούνται πραγματικά δεδομένα ασθενών.');
     const opened=await window.EkabMobileExperience.scanQr();
     if(!opened)showQrStatus('Δεν άνοιξε η κάμερα. Έλεγξε την άδεια κάμερας και ξαναδοκίμασε.');

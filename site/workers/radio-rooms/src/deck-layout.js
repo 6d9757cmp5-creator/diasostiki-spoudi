@@ -37,6 +37,34 @@ button,input,textarea,select{min-width:0}button{line-height:1.35}input,textarea,
 #feed:not(:empty){max-height:none;overflow:visible}.rolecard #past{margin:12px 0}.rolecard #past .pastList{overflow:auto;max-height:50vh}
 .rolecard h3{margin-top:15px}.rolecard .scene{margin:14px 0}.rolecard .name{display:block;font-weight:700;color:var(--faint)}
 #err:not(:empty){top:var(--head,62px)}.rolecard section p:empty{display:none}html{scroll-padding-top:calc(var(--head,62px) + 82px)}
+
+/* Keep controls and team markers distinct on both surfaces. */
+body{font-family:"Segoe UI",system-ui,Arial,sans-serif;--control:#708891;--focus:#0057b8;--selected:#006659;--on-selected:#fff}
+body.night{--control:#82a2b6;--focus:#ffd477;--selected:#72e3c9;--on-selected:#092e30}
+header b{color:#8df2d9}
+main :is(input,textarea,select),.night main :is(input,textarea,select){border-color:var(--control);accent-color:var(--selected)}
+main :is(input,textarea)::placeholder{opacity:1;color:#516875}
+.night main :is(input,textarea)::placeholder{color:#b6cddb}
+main button:not(.primary,.active),.night main button:not(.primary,.active){border-color:var(--control)}
+#tabs button[aria-selected=true],main button.primary,main button.active{background:var(--selected);color:var(--on-selected);border-color:var(--selected);font-weight:700}
+#tabs button[aria-selected=true] svg,main button.active svg{stroke-width:2.5}
+#tabs button[aria-selected=true] span,main button.active{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+#tabs button{padding-bottom:12px}
+#tabs button:focus-visible,body :is(button,input,textarea,select,summary,a):focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+header button:focus-visible,dialog button:focus-visible{outline-color:#ffd477}
+
+.night article.rolecard,.night #team>div{--night-team:color-mix(in srgb,var(--team) 58%,white)}
+.night article.rolecard{border-left-color:var(--night-team);border-top-color:var(--night-team)}
+.night #team>div{border-left-color:var(--night-team)}
+.night #timeline p,.night #log p,.night #team>div{border-bottom-color:var(--border)}
+.night .rolecard section>div{border-top-color:var(--border)}
+#map button{border-left-color:var(--mark)}
+#map button[aria-pressed=true]{font-weight:750;background:var(--soft)}
+#map button[aria-pressed=true]:focus-visible{outline-color:var(--focus)}
+#config .roles label:has(:checked){outline-color:var(--selected)}
+#config .roles label:focus-within{outline:3px solid var(--focus);outline-offset:-2px}
+#config .roles input:focus-visible{outline:none}
+@media(max-width:550px){#tabs button{padding-bottom:9px}#tabs button[aria-selected=true] span{text-underline-offset:3px}}
 @media(max-width:820px){
  .spread{grid-template-columns:minmax(0,1fr);gap:12px}main{padding:14px;max-width:680px}.surface{padding:16px}.intro{gap:10px;margin-bottom:12px}.intro details{width:100%}
  #tabs button{font-size:14px;gap:5px}#room .scene{font-size:16px;padding:13px}#navWrap{margin-bottom:12px}

@@ -255,7 +255,7 @@ for(const b of document.querySelectorAll('#pl-start [data-route]'))b.addEventLis
 $('pl-report').addEventListener('click',async e=>{
  const button=e.currentTarget,question=button.dataset.question;
  try{
-  const {openReport}=await import('./services/report/report.mjs?v=11');
+  const {openReport}=await import('./services/report/report.mjs?v=15');
   if(button.dataset.question===question&&!$('pl-question').hidden)openReport('Αρχική αξιολόγηση',{question});
  }catch{button.dataset.reportRetry='';button.textContent='Δοκίμασε ξανά'}
 });

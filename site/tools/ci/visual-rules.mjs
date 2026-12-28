@@ -32,6 +32,7 @@ const RULES = {
   E1: 'Κάρτες συμπαγείς #fff / #1c1c1e', E2: 'Χωρίς γυαλάδα, διαβαθμίσεις, λάμψη, θόλωμα σε κάρτες',
   Z1: 'Κύριο κουμπί απλό μπλε χωρίς λάμψη', Z3: 'Κουμπιά ≥ 44 px', H1: 'Χωρίς emoji', H2: 'Χωρίς ΚΕΦΑΛΑΙΑ', H3: 'Αντίθεση κειμένου ≥ 3:1',
   H4: 'Χωρίς παλιά πράσινα/navy επιφάνειες', H5: 'Μεγάλοι αριθμοί 26px και βοηθητικό κείμενο 13,5px', F1: 'Στην Αρχική φαίνεται μόνο η προεπισκόπηση της Ενημέρωσης',
+  F3: 'Αναζήτηση φαρμάκων, ενδείξεις και φίλτρα',
   F2: 'Συνέχεια, πλάνο, διαδρομές μελέτης και αγαπημένα εργαλεία',
   S1: 'Μία ενότητα πηγών στο τέλος, χωριστά από τις σημειώσεις και την πλοήγηση',
   L1: 'Αυτοέλεγχος μαθήματος στη δεξιά στήλη ή πλήρης οθόνη με επιστροφή στο κινητό' };
@@ -51,6 +52,48 @@ async function openRoute(page, url) {
   }
   if (!response?.ok()) throw Error('Αποτυχία φόρτωσης ' + (response?.status() ?? url));
   await page.waitForLoadState('domcontentloaded', {timeout:30000});
+}
+
+async function checkDrugCatalog(page, phone) {
+  const count = await page.locator('#drugResults .ph-card').count();
+  const controls = page.locator('#drugOptions > summary');
+  const search = page.locator('#drugSearch');
+  const category = page.locator('#categoryFilter');
+  if (!count || await category.isVisible()) throw new Error('Κατάλογος ή αρχική θέση φίλτρων');
+  const ready = await page.evaluate(phone => {
+    const rect = s => document.querySelector(s).getBoundingClientRect();
+    const notice = rect('.ph-study-notice');
+    const options = rect('#catalog');
+    return notice.height > 0 && rect('#drugSearch').bottom < innerHeight &&
+      (phone ? options.top >= notice.bottom : options.left >= notice.right) &&
+      Array.from(document.querySelectorAll('#drugResults .ph-tag')).every(e => e.scrollWidth <= e.clientWidth + 1);
+  }, phone);
+  if (!ready) throw new Error('Αναζήτηση, επαγγελματικά όρια ή κομμένες ενδείξεις');
+  await search.fill('epinephrine');
+  const matches = await page.locator('#drugResults .ph-card').count();
+  if (!matches || matches >= count) throw new Error('Αναζήτηση καταλόγου');
+  await controls.press('Enter');
+  await category.selectOption({index:1}, {timeout:3000});
+  if (!phone) {
+    const alongside = await page.evaluate(() => {
+      const results = document.querySelector('#drugResults').getBoundingClientRect();
+      const options = document.querySelector('#catalog').getBoundingClientRect();
+      return results.right <= options.left && results.top < options.bottom;
+    });
+    if (!alongside) throw new Error('Οι ρυθμίσεις σπρώχνουν τον κατάλογο κάτω από την πρώτη οθόνη');
+  }
+  await controls.press('Space');
+  await page.locator('#clearDrugFilters').click({timeout:4000});
+  if (await search.inputValue() !== 'epinephrine' || await page.locator('#drugResults .ph-card').count() !== matches) {
+    throw new Error('Απώλεια αναζήτησης μετά την αφαίρεση φίλτρου');
+  }
+  await search.press('Enter');
+  await page.waitForFunction(() => {
+    const heading = document.activeElement;
+    const bottom = document.querySelector('.ph-quick-search').getBoundingClientRect().bottom;
+    const rect = heading.getBoundingClientRect();
+    return heading.matches('#drugResults .ph-section h2') && rect.top >= bottom - 1 && rect.bottom < innerHeight;
+  }, null, {timeout:4000});
 }
 
 async function checkHome(page, phone) {
@@ -406,6 +449,10 @@ const runs = await Promise.all(combos.map(async ({ scheme, vp, phone }) => {
         }
       } catch (e) { (findings.S1 ||= []).push('κατάλογος ΕΟΠΠΕΠ · ' + String(e).slice(0,80)); }
       finally { await page.emulateMedia({reducedMotion:'no-preference'}); }
+    }
+    if (p === 'farmaka.html' && !findings.ERR) {
+      try { await checkDrugCatalog(page, phone); }
+      catch (e) { (findings.F3 ||= []).push(String(e).slice(0,120)); }
     }
     if ((p === 'farmaka.html' || p === 'practical_exam.html') && !findings.ERR) {
       if (await page.locator('details.compact-sources').count() !== 1) {

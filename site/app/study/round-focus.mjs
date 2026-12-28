@@ -21,3 +21,21 @@ export function showFeedback(feedback, next) {
   if (last > foot - 12) target.scrollIntoView({block:'end', behavior:'instant'});
   else if (first < head + 12) feedback.scrollIntoView({block:'start', behavior:'instant'});
 }
+
+// Each question owns its touch handlers, including a solution revealed later.
+// Discard pending imports and selections before rendering the next question.
+let annotation;
+export function beginQuestion(view) {
+  annotation?.abort();
+  if (view !== 'pl-question') return;
+  annotation = new AbortController();
+  const report = document.getElementById('pl-report');
+  delete report.dataset.reportRetry;
+  report.textContent = 'Λάθος εδώ;';
+}
+
+export function annotate(q, passage) {
+  const {signal} = annotation;
+  const retry = q.check ? q.rephrased : q.retry;
+  import('./round-notes.mjs?v=1').then(m => m.roundNote(q.id, retry, passage, signal)).catch(() => {});
+}

@@ -62,26 +62,15 @@ permalink: /pentalepto.html
  </div>
 </main>
 <script type="module">
-import {showPrompt,showFeedback} from './app/study/round-focus.mjs?v=1';
+import {showPrompt,showFeedback,beginQuestion,annotate} from './app/study/round-focus.mjs?v=2';
 import {shell} from './shell.js?v=20261228-7';
 import {buildOptions,rng} from './services/study-plan/placement.mjs?v=1';
 import {retryPrompt,critique,withSelfChecks,selfCheckContent,validRound,COUNT,HISTORY_KEY,LIVE_KEY,CONTEXT_KEY,nextRetry,retryTime,readChapterIds,readingDates,pickFive,record,reviewQuestion,optionFeedback} from './services/study-plan/pentalepto.mjs?v=9';
 shell();
 const $=id=>document.getElementById(id);
-let annotation;
-function annotate(q,passage){
- const {signal}=annotation;
- const retry=q.check?q.rephrased:q.retry;
- import('./app/study/round-notes.mjs?v=1').then(m=>m.roundNote(q.id,retry,passage,signal)).catch(()=>{});
-}
 const show=id=>{
- annotation?.abort();
- if(id==='pl-question'){
-  annotation=new AbortController();
-  delete $('pl-report').dataset.reportRetry;
-  $('pl-report').textContent='Λάθος εδώ;';
- }
-for(const n of ['pl-empty','pl-question','pl-result'])$(n).hidden=n!==id};
+ beginQuestion(id);
+ for(const n of ['pl-empty','pl-question','pl-result'])$(n).hidden=n!==id};
 const warn=()=>{$('pl-save').hidden=false};
 let unsaved={},historyReadable=true;
 function readHistory(){

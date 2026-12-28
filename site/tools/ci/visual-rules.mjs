@@ -174,8 +174,8 @@ async function checkDirectory(page, phone) {
       function search(text, expected) {
         field.value = text;
         field.dispatchEvent(new Event('input', {bubbles:true}));
-        const found = panels.filter(p => !p.hidden).map(p => p.dataset.hospitalArea).sort();
-        const linked = refs.filter(r => !r.hidden).map(r => r.dataset.areaSources).sort();
+        const found = panels.filter(p => !p.hidden).map(p => p.dataset.hospitalArea).sort((a,b) => a.localeCompare(b));
+        const linked = refs.filter(r => !r.hidden).map(r => r.dataset.areaSources).sort((a,b) => a.localeCompare(b));
         if (found.join() !== expected || linked.join() !== expected) throw Error('Αναζήτηση και πηγές ' + text);
       }
       select('attiki');

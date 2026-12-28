@@ -133,6 +133,31 @@ async function checkPracticeNotes(page) {
   await page.locator('#end').evaluate(button => button.click());
 }
 
+async function checkRoleCard(page, phone) {
+  const panel = page.locator('#tpk-master');
+  const more = panel.locator('.tpk-more');
+  const summary = more.locator('summary');
+  const view = page.locator('#tpk-view');
+  await summary.waitFor({state:'attached', timeout:5000});
+  const ready = await panel.evaluate((master, mobile) => {
+    const card = document.querySelector('#tpk-view').getBoundingClientRect();
+    const settings = master.getBoundingClientRect();
+    const fits = mobile ? settings.bottom <= card.top : settings.left >= card.right;
+    return fits && !master.querySelector('details').open &&
+      ['.tpk-room-link','#tpk-case','#tpk-level','.tpk-clockrow .pri'].every(selector => {
+        const box = document.querySelector(selector).getBoundingClientRect();
+        return box.width >= 44 && box.height >= 44 && box.bottom <= innerHeight;
+      });
+  }, phone);
+  if (!ready) throw Error('Τράπουλα · πρώτη οθόνη');
+  await summary.press('Enter');
+  const role = more.locator('.tpk-role[aria-pressed=false]:enabled').first();
+  const label = await role.locator('b').textContent({timeout:3000});
+  await role.press('Enter');
+  if (await view.locator('.tpk-card h2').textContent() !== label ||
+      await more.evaluate(e => e.open) === phone) throw Error('Τράπουλα · επιλογή ρόλου');
+}
+
 async function checkDirectory(page, phone) {
   await page.evaluate(isPhone => {
     const picker = document.querySelector('#areaSelect');
@@ -707,6 +732,10 @@ const runs = await Promise.all(combos.map(async ({ scheme, vp, phone }) => {
     if (phone && ['manual.html','legal.html'].includes(p) && !findings.ERR) {
       try { await checkGuide(page); }
       catch (e) { (findings.D4 ||= []).push(String(e).slice(0,120)); }
+    }
+    if (p === 'case-roleplay.html' && !findings.ERR) {
+      try { await checkRoleCard(page, phone); }
+      catch (e) { (findings.F4 ||= []).push(String(e).slice(0,120)); }
     }
     if (p === 'contacts.html' && !findings.ERR) {
       try { await checkDirectory(page, phone); }

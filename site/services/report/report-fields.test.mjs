@@ -187,7 +187,7 @@ test('practical anchors and ECG shapes keep their own reading point', () => {
   const practical = page('practice/practical-exam.html');
   for (let n=1; n<=12; n++) {
     const original = 'practice-P' + String(n + 6).padStart(2,'0');
-    assert.ok(practical.includes('data-fixed-point="L-ps-' + n + '" id="' + original + '"'));
+    assert.ok(practical.includes('<li id="' + original + '" tabindex="-1" data-fixed-point="L-ps-' + n + '">'));
   }
   const ecg = page('mentor/mentor-ecg.html');
   for (const wave of ['P','QRS','T']) {

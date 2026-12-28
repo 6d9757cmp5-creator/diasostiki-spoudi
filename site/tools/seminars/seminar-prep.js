@@ -339,7 +339,7 @@ function renderTheory(){
  $('seminarUnitPriority').textContent=u[2];$('seminarUnitAvoid').textContent=u[3];
  $('seminarUnitCase').textContent=u[4];
  const visit=++theoryVisit,course=selected.id;
- import('../../app/study/standard-actions.mjs?v=2').then(({seminarPassages})=>{
+ import('../../app/study/standard-actions.mjs?v=3').then(({seminarPassages})=>{
   if(visit!==theoryVisit||selected?.id!==course||view!=='theory')return;
   seminarPassages(course,unit);
   return import('../../app/study/study-reading.mjs?v=1').then(({watchStudyReading})=>{

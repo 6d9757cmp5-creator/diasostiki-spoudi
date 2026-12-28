@@ -64,12 +64,24 @@ function onHold(paragraph, actions, signal) {
     window.addEventListener('pointerup', e => {
       cancel();
       if (paragraph.isConnected && paragraph.getClientRects().length && e.pointerId === start.pointerId && !moved(e) && e.timeStamp - start.timeStamp >= 450) {
-        showActions(actions, paragraph.closest('dialog[open]') || document.body, selectedPhrase(paragraph), signal);
+        showActions(actions, paragraph.closest('dialog[open]') || document.body, selectedPhrase(paragraph), signal, true);
       }
     }, options);
   }, { signal });
 }
-function showActions(actions, host, selected, signal) {
+// A touch release can generate a second click on a menu that appeared under the finger.
+// A new press, a keyboard action or an assistive click is a separate choice.
+function guardRelease(panel) {
+  const opened = performance.now();
+  function ignoreRelease(event) {
+    if (event.detail === 0 || performance.now() - opened > 500) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }
+  panel.addEventListener('click', ignoreRelease, true);
+  panel.addEventListener('pointerdown', () => panel.removeEventListener('click', ignoreRelease, true), {once:true});
+}
+function showActions(actions, host, selected, signal, held = false) {
   const panel = document.createElement('div');
   panel.popover = 'auto';
   panel.className = 'ls-touch-actions';
@@ -93,6 +105,7 @@ function showActions(actions, host, selected, signal) {
     }
   });
   host.append(panel);
+  if (held) guardRelease(panel);
   panel.showPopover();
   // Preserve native selection handles when the OS selected a word.
   if (window.getSelection()?.isCollapsed) panel.firstElementChild.focus({preventScroll:true});

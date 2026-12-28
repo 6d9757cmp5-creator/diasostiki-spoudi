@@ -1,5 +1,5 @@
 import { exerciseButton } from '../../services/report/lab-button.mjs?v=5';
-import { noteButton } from './lesson-report.js?v=13';
+import { noteButton } from './lesson-report.js?v=14';
 import { noteScope, revealNote, takeReturn } from './note-return.mjs?v=1';
 
 const groups = [
@@ -25,7 +25,7 @@ function unavailable(row) {
 }
 
 function snapshot(course = 'global') {
-  return import('./lesson-notes.mjs?v=8').then(mod => mod.readPointNotes(course)).catch(() => null);
+  return import('./lesson-notes.mjs?v=9').then(mod => mod.readPointNotes(course)).catch(() => null);
 }
 
 export function studyPoint(row, point, label, returning, notes = snapshot(), seminar) {

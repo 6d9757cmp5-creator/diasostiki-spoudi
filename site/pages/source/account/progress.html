@@ -203,6 +203,6 @@ document.querySelector('#newsSettings').addEventListener('toggle',function openS
  tabs.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const i=PARTS.indexOf(document.activeElement.id.slice(5));if(i<0)return;const n=PARTS[(i+(e.key==='ArrowRight'?1:-1)+PARTS.length)%PARTS.length];show(n);document.getElementById('ytab-'+n).focus()})}
 </script>
 <script type="module" src="app/progress/progress-v6.mjs?v=20261227-2"></script>
-<script type="module" src="app/progress/my-notes.mjs?v=6"></script>
+<script type="module" src="app/progress/my-notes.mjs?v=7"></script>
 </body>
 </html>

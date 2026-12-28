@@ -32,7 +32,7 @@ const RULES = {
   E1: 'Κάρτες συμπαγείς #fff / #1c1c1e', E2: 'Χωρίς γυαλάδα, διαβαθμίσεις, λάμψη, θόλωμα σε κάρτες',
   Z1: 'Κύριο κουμπί απλό μπλε χωρίς λάμψη', Z3: 'Κουμπιά ≥ 44 px', H1: 'Χωρίς emoji', H2: 'Χωρίς ΚΕΦΑΛΑΙΑ', H3: 'Αντίθεση κειμένου ≥ 3:1',
   H4: 'Χωρίς παλιά πράσινα/navy επιφάνειες', H5: 'Μεγάλοι αριθμοί 26px και βοηθητικό κείμενο 13,5px', F1: 'Στην Αρχική φαίνεται μόνο η προεπισκόπηση της Ενημέρωσης',
-  F5: 'Σημειώσεις και αναφορά στις ερωτήσεις ανάπτυξης ΕΟΠΠΕΠ',
+  F5: 'Σημειώσεις και αναφορά στις ερωτήσεις ανάπτυξης και πολλαπλής επιλογής',
   F4: 'Επείγοντα τηλέφωνα, κατάλογοι νοσοκομείων και πηγές ανά περιοχή',
   F3: 'Αναζήτηση φαρμάκων, ενδείξεις και φίλτρα',
   F2: 'Συνέχεια, πλάνο, διαδρομές μελέτης και αγαπημένα εργαλεία',
@@ -73,14 +73,44 @@ async function checkGuide(page) {
   } finally { await page.setViewportSize(size); }
 }
 
-async function checkPracticeNotes(page) {
+async function startPractice(page, format) {
   await page.locator('#begin').waitFor({state:'visible', timeout:7000});
-  await page.evaluate(() => {
+  await page.evaluate(value => {
     const type = document.querySelector('#qtype');
-    type.value = 'written';
+    type.value = value;
     type.dispatchEvent(new Event('change', {bubbles:true}));
     document.querySelector('#begin').click();
+  }, format);
+}
+
+async function checkSupplementaryNotes(page) {
+  await startPractice(page, 'mcq');
+  const panel = page.locator('#supplementaryPanel');
+  const prompt = panel.locator('#additionalQuestionNote');
+  const solution = panel.locator('#additionalExplanationNote');
+  await prompt.waitFor({state:'visible', timeout:6000});
+  const question = panel.locator('#additionalQuestion');
+  const first = await question.getAttribute('data-report-question');
+  if (!first || await solution.count()) throw Error('Πρόωρη εμφάνιση εξήγησης');
+  await panel.locator('.supplementary-mixed-options button').first().evaluate(button => button.click());
+  await solution.waitFor({state:'visible', timeout:6000});
+  const references = panel.locator('details.compact-sources');
+  const valid = await references.evaluate(el => {
+    const icon = el.querySelector('summary');
+    return !el.open && icon.offsetWidth === 44 && icon.offsetHeight === 44
+      && getComputedStyle(icon, '::before').fontSize === '14px' && !!el.querySelector('p small');
   });
+  if (!valid) throw Error('Πηγές συμπληρωματικής άσκησης');
+  await panel.getByRole('button', {name:'Επόμενη ερώτηση', exact:true}).evaluate(button => button.click());
+  await prompt.waitFor({state:'visible', timeout:6000});
+  if (await question.getAttribute('data-report-question') === first || await solution.count() || await references.count()) {
+    throw Error('Η προηγούμενη άσκηση διατήρησε την εξήγηση ή τις πηγές της');
+  }
+  await panel.getByRole('button', {name:'Ρυθμίσεις εξάσκησης'}).evaluate(button => button.click());
+}
+
+async function checkPracticeNotes(page) {
+  await startPractice(page, 'written');
   const title = page.locator('#qtitle');
   const note = page.locator('#qtitleNote');
   await note.waitFor({state:'visible', timeout:6000});
@@ -604,7 +634,7 @@ const runs = await Promise.all(combos.map(async ({ scheme, vp, phone }) => {
       catch (e) { (findings.S1 ||= []).push(String(e).slice(0,120)); }
     }
     if (p === 'theory.html?mode=exam&section=practice' && !findings.ERR) {
-      try { await checkPracticeNotes(page); }
+      try { await checkPracticeNotes(page); await checkSupplementaryNotes(page); }
       catch (e) { (findings.F5 ||= []).push(String(e).slice(0,120)); }
     }
     if (phone && ['manual.html','legal.html'].includes(p) && !findings.ERR) {

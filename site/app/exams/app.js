@@ -12,7 +12,7 @@ let practiceReading;
 function attachPracticeNote(q,passage){
  const signal=practiceReading?.signal;
  if(!signal||signal.aborted||!/^EOP-[AB]-[0-9]{3}$/.test(q.id))return;
- void import('./practice-notes.mjs?v=1').then(m=>m.practiceNote(q.id,passage,signal)).catch(()=>{});
+ void import('./practice-notes.mjs?v=2').then(m=>m.practiceNote(q.id,passage,signal)).catch(()=>{});
 }
 function leaveDraft(){
  practiceReading?.abort();
@@ -499,7 +499,7 @@ function renderCatalogReader(q){
  setReportQuestion($('#catalogReaderQuestion'),q);
  $('#catalogReaderTopic').textContent=q.studyTopic||'ΕΟΠΠΕΠ · Θεωρία';
  $('#catalogReaderAnswer').textContent=q.answer||'Δεν υπάρχει καταχωρισμένη απάντηση.';
- void import('../study/lesson-report.js?v=13').then(m=>m.examHighlights(q.id)).catch(()=>{});
+ void import('../study/lesson-report.js?v=14').then(m=>m.examHighlights(q.id)).catch(()=>{});
  loadReadySos(q.id);
  const caution=$('#catalogReaderCaution');
  caution.textContent=q.answerStatus==='reviewed_educational'?'Ενδεικτική εκπαιδευτική απάντηση, όχι επίσημη λύση ΕΟΠΠΕΠ.':'ΠΡΟΣΟΧΗ: Η ενδεικτική απάντηση παραμένει σε εκπαιδευτικό/επιστημονικό έλεγχο.';
@@ -603,6 +603,7 @@ function leaveSearchResult(){
  const url=new URL(location.href);
  if(!url.searchParams.has('exercise'))return;
  url.searchParams.delete('exercise');
+ if(url.searchParams.get('view')==='explanation')url.searchParams.delete('view');
  history.replaceState(history.state,'',url);
 }
 $('#begin').onclick=()=>{
@@ -693,9 +694,10 @@ function openPracticeResult(id){
    const next=(position+1)%questions.length;
    const url=new URL(location.href);
    url.searchParams.set('exercise',questions[next].id);
+   if(url.searchParams.get('view')==='explanation')url.searchParams.delete('view');
    history.replaceState(history.state,'',url);
    render(next);
-  },review.direct(item));
+  },new URLSearchParams(location.search).get('view')==='explanation' ? {explanationOnly:true} : review.direct(item));
   const title=$('#supplementaryPanel h2');
   title.tabIndex=-1;
   title.focus({preventScroll:true});

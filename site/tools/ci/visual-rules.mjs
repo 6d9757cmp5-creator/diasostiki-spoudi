@@ -19,9 +19,12 @@ if (published.length < 93 || active.length < 68 || SPECIAL.size !== [...SPECIAL]
   throw Error(`Visual route inventory incomplete: ${published.length} public routes, ${active.length} active pages`);
 }
 const variants = ['study.html?type=eoppep', 'practice.html?type=skills', 'theory.html?view=catalog',
-  'theory.html?mode=exam&section=practice', 'seminar-prep.html?section=study'];
+  'theory.html?mode=exam&section=practice', 'seminar-prep.html?section=study&unit=1#bls',
+  'seminar-prep.html?section=practice#bls', 'study.html?type=saek', 'study.html?type=seminars',
+  'practice.html?type=seminars', 'saek-course-10.html#lesson-7', 'saek-course-16.html#lesson-7'];
 const PAGES = process.env.ONLY ? process.env.ONLY.split(',') : [...active, 'ui-tools/anatomy-3d/index.html', 'ui-tools/anatomy-3d/exploded/index.html', ...variants];
 const RULES = {
+  D4: 'Μέγεθος τίτλου και μενού, πλάτος περιεχομένου και κοινό στυλ',
   A3: 'Ειδοποιήσεις και ενημέρωση χωρίς επικάλυψη ή χαμένες εγγραφές',
   A1: 'Πάνω μπάρα ημιδιάφανη με θόλωμα, χωρίς σκιά', A2: 'Αναζήτηση ως εικονίδιο, χωρίς ετικέτα έκδοσης δίπλα στο λογότυπο', B1: 'Πλαϊνό μενού στο φόντο της σελίδας, χωρίς θόλωμα',
   B3: 'Τρέχουσα ενότητα: απαλό μπλε, ίδια παντού', G1: 'Κάτω μπάρα κινητού με θόλωμα', G2: 'Πέντε ίσες καρτέλες κινητού χωρίς κενό',
@@ -32,6 +35,23 @@ const RULES = {
   F2: 'Συνέχεια, πλάνο, διαδρομές μελέτης και αγαπημένα εργαλεία',
   S1: 'Μία ενότητα πηγών στο τέλος, χωριστά από τις σημειώσεις και την πλοήγηση',
   L1: 'Αυτοέλεγχος μαθήματος στη δεξιά στήλη ή πλήρης οθόνη με επιστροφή στο κινητό' };
+
+// A previous document can interrupt navigation. Retry once from a blank document.
+// HTTP errors and a missing second response must still fail the check.
+async function openRoute(page, url) {
+  let response = await page.goto(url, {waitUntil:'commit'}).catch(error => {
+    console.warn('Interrupted navigation', url, error.message.slice(0,120));
+    return null;
+  });
+  if (!response) {
+    // Let Chromium finish committing its network error page before retrying.
+    await page.waitForTimeout(500);
+    await page.goto('about:blank');
+    response = await page.goto(url, {waitUntil:'commit', timeout:30000});
+  }
+  if (!response?.ok()) throw Error('Αποτυχία φόρτωσης ' + (response?.status() ?? url));
+  await page.waitForLoadState('domcontentloaded', {timeout:30000});
+}
 
 async function checkHome(page, phone) {
   await page.locator('.b-peek-item').first().waitFor({state:'visible', timeout:6000});
@@ -107,6 +127,31 @@ async function checkBell(page) {
       dispatchEvent(new StorageEvent('storage',{key:k}));
     }, [key,original]);
   }
+}
+
+// Page dimensions at the default reading size. The full-screen model viewer has its own toolbar.
+function checkDimensions(phone) {
+  const issues = [];
+  if (document.documentElement.scrollWidth > innerWidth + 1) issues.push('οριζόντια κύλιση');
+  if (Array.from(document.styleSheets).some(sheet => /\/legacy\.css(?:[?#]|$)/i.test(sheet.href))) {
+    issues.push('φορτώθηκε το legacy.css');
+  }
+  if (location.pathname.endsWith('/ui-tools/anatomy-3d/exploded/index.html')) return issues;
+  const title = Array.from(document.querySelectorAll('.b-page-title')).find(e => e.checkVisibility());
+  const size = title && Number.parseFloat(getComputedStyle(title).fontSize);
+  if (!size || size < 22 || size > 26) issues.push('τίτλος ' + size + 'px');
+  for (const [selector, max] of [['.b-home .b-wrap', 960], ['main.reader-main.ls-wide', 1160]]) {
+    if (document.querySelector(selector)?.getBoundingClientRect().width > max + 1) issues.push(selector + ' πάνω από ' + max + 'px');
+  }
+  if (phone) {
+    const tabs = Array.from(document.querySelectorAll('.b-tabbar > a')).filter(a => a.getBoundingClientRect().width > 0 && a.checkVisibility({opacityProperty:true, visibilityProperty:true}));
+    if (tabs.length !== 5) issues.push(tabs.length + ' ορατές καρτέλες');
+  } else {
+    const expected = /\/saek-course-\d{2}\.html$/.test(location.pathname) ? 66 : 216;
+    const width = document.querySelector('.b-side')?.getBoundingClientRect().width;
+    if (width !== expected) issues.push('πλαϊνό μενού ' + width + 'px αντί ' + expected + 'px');
+  }
+  return issues;
 }
 
 function audit([scheme, phone]) {
@@ -240,11 +285,24 @@ const runs = await Promise.all(combos.map(async ({ scheme, vp, phone }) => {
   const ctx = await browser.newContext({ viewport: vp, colorScheme: scheme }); const page = await ctx.newPage(); const results = [];
   page.setDefaultNavigationTimeout(15000);
   try {
+  // A saved choice also triggers data-theme selectors that OS emulation alone misses.
+  await ctx.addInitScript(choice => {
+    if (window.top === window && location.protocol !== 'about:') localStorage.setItem('ekab.theme.v1', choice);
+  }, scheme);
   for (const p of PAGES) {
-    await page.goto(base + '/' + p, { waitUntil: 'networkidle' }).catch(() => {}); await page.waitForTimeout(1400);
+    try {
+      await openRoute(page, base + '/' + p);
+    } catch (error) {
+      results.push([p, { ERR: [String(error).slice(0,160)] }]);
+      continue;
+    }
+    await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(1400);
     // The title is built by script after load; on a busy runner it can take longer than the fixed wait.
     await page.waitForSelector('.b-page-title', { state: 'visible', timeout: 6000 }).catch(() => {});
     const findings = await page.evaluate(audit, [scheme, phone]).catch(e => ({ ERR: [String(e).slice(0, 80)] }));
+    const dimensions = await page.evaluate(checkDimensions, phone);
+    if (dimensions.length) findings.D4 = dimensions;
     if (p === 'saek-course-02.html' && !findings.ERR) {
       try {
         const chapter = page.locator('details.reader-fold[open]').first();
@@ -394,11 +452,11 @@ combos.forEach(({ scheme, name }, i) => {
 const lines = ['| Κανόνας | Κατάσταση |', '|---|---|'];
 let failed = 0;
 for (const [k, label] of Object.entries(RULES)) { const t = totals[k]; if (t.fail) failed++; lines.push(`| ${k} · ${label} | ${t.fail ? '✗ ' + t.fail : '✓'} |`); }
-console.log(`${PAGES.length} σελίδες × 4 (κινητό/υπολογιστής × ανοιχτό/σκούρο) = ${checks} έλεγχοι\n` + lines.join('\n'));
+console.log(`${PAGES.length} προβολές × 4 (κινητό/υπολογιστής × ανοιχτό/σκούρο) = ${checks} έλεγχοι\n` + lines.join('\n'));
 for (const [k, t] of Object.entries(totals)) if (t.fail) console.log(`\n✗ ${k} ${RULES[k]}\n  ` + t.examples.join('\n  '));
 if (write) {
   const f = 'docs/page-anatomy.md', doc = readFileSync(f, 'utf8');
-  writeFileSync(f, doc.replace(/<!-- status:start -->[\s\S]*<!-- status:end -->/, `<!-- status:start -->\n${PAGES.length} σελίδες × κινητό/υπολογιστής × ανοιχτό/σκούρο.\n\n${lines.join('\n')}\n<!-- status:end -->`));
+  writeFileSync(f, doc.replace(/<!-- status:start -->[\s\S]*<!-- status:end -->/, `<!-- status:start -->\n${PAGES.length} προβολές × κινητό/υπολογιστής × ανοιχτό/σκούρο.\n\n${lines.join('\n')}\n<!-- status:end -->`));
 }
 if (errors) console.log(`\n✗ ${errors} σελίδες δεν ελέγχθηκαν (σφάλμα ελεγκτή)`);
 process.exitCode = failed || errors ? 1 : 0;

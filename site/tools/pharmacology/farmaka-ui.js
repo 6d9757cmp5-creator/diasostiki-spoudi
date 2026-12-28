@@ -25,10 +25,11 @@
   byId('groupTotal').textContent = groups.length;
   groups.forEach(function (g) { var o = el('option', '', g); o.value = g; byId('categoryFilter').append(o); });
 
-  function addPoint(container, title, value, warn) {
+  function addPoint(container, title, record, field, warn) {
     var p = el('p', warn ? 'ph-warning' : '');
+    p.dataset.medicineField = field;
     p.append(el('strong', '', title));
-    p.append(document.createTextNode(value));
+    p.append(document.createTextNode(record[field]));
     container.append(p);
   }
   function createCard(m) {
@@ -44,11 +45,11 @@
     summary.append(heading);
     card.append(summary);
     var body = el('div', 'ph-card-body');
-    addPoint(body, 'Πώς δρα', m.mechanism);
-    addPoint(body, 'Πότε συναντάται / ένδειξη', m.indication);
-    addPoint(body, 'Κίνδυνοι, αντενδείξεις και σφάλματα', m.caution, true);
-    addPoint(body, 'Τι παρακολουθούμε', m.monitor);
-    addPoint(body, 'Εκπαιδευτική σημείωση', m.notes);
+    addPoint(body, 'Πώς δρα', m, 'mechanism');
+    addPoint(body, 'Πότε συναντάται / ένδειξη', m, 'indication');
+    addPoint(body, 'Κίνδυνοι, αντενδείξεις και σφάλματα', m, 'caution', true);
+    addPoint(body, 'Τι παρακολουθούμε', m, 'monitor');
+    addPoint(body, 'Εκπαιδευτική σημείωση', m, 'notes');
     /* Expanded clinical fields are separate from the introductory study summary.
        No record is marked clinically approved until an authorized reviewer signs off. */
     if (m.clinical) {
@@ -57,18 +58,18 @@
       var title=el('summary','','Κλινική επέκταση · Οδοί, δόσεις και ασφάλεια');
       extended.append(title);
       var detailBody=el('div','ph-extended-body');
-      addPoint(detailBody,'Δοσολογική πληροφορία ενηλίκου — μόνο για μελέτη',info.adultDose);
-      addPoint(detailBody,'Παιδιατρική αναφορά / ειδικός έλεγχος',info.paediatricDose);
-      addPoint(detailBody,'Οδός χορήγησης / περιορισμοί',info.route);
-      addPoint(detailBody,'Κρίσιμες αντενδείξεις και σφάλματα',info.contraindications,true);
-      addPoint(detailBody,'Αλληλεπιδράσεις και συγχορηγήσεις',info.interactions);
-      addPoint(detailBody,'Κύηση και γαλουχία',info.pregnancy);
-      addPoint(detailBody,'Νεφρική / ηπατική λειτουργία',info.renalLiver);
-      addPoint(detailBody,'Φύλαξη, συγκέντρωση και αραίωση',info.storage);
-      addPoint(detailBody,'Ελληνικό πλαίσιο επαγγελματικής πράξης',info.governance,true);
-      addPoint(detailBody,'Όρια της πληροφορίας',info.evidenceLevel);
-      addPoint(detailBody,'Απαραίτητη κλινική επικύρωση',info.clinicalApproval,true);
-      if(info.extraNote) addPoint(detailBody,'Σημείωση επαλήθευσης',info.extraNote);
+      addPoint(detailBody,'Δοσολογική πληροφορία ενηλίκου — μόνο για μελέτη',info, 'adultDose');
+      addPoint(detailBody,'Παιδιατρική αναφορά / ειδικός έλεγχος',info, 'paediatricDose');
+      addPoint(detailBody,'Οδός χορήγησης / περιορισμοί',info, 'route');
+      addPoint(detailBody,'Κρίσιμες αντενδείξεις και σφάλματα',info, 'contraindications',true);
+      addPoint(detailBody,'Αλληλεπιδράσεις και συγχορηγήσεις',info, 'interactions');
+      addPoint(detailBody,'Κύηση και γαλουχία',info, 'pregnancy');
+      addPoint(detailBody,'Νεφρική / ηπατική λειτουργία',info, 'renalLiver');
+      addPoint(detailBody,'Φύλαξη, συγκέντρωση και αραίωση',info, 'storage');
+      addPoint(detailBody,'Ελληνικό πλαίσιο επαγγελματικής πράξης',info, 'governance',true);
+      addPoint(detailBody,'Όρια της πληροφορίας',info, 'evidenceLevel');
+      addPoint(detailBody,'Απαραίτητη κλινική επικύρωση',info, 'clinicalApproval',true);
+      if(info.extraNote) addPoint(detailBody,'Σημείωση επαλήθευσης',info, 'extraNote');
       extended.append(detailBody);
       body.append(extended);
     }
@@ -155,6 +156,7 @@
         root.append(wrapper, grid);
       });
     }
+    root.dispatchEvent(new Event('pharma:render'));
     byId('resultCount').textContent = 'Εμφανίζονται ' + selected.length + ' από ' + list.length + ' καρτέλες.';
   }
   byId('clearDrugFilters').addEventListener('click', function () {
@@ -280,11 +282,20 @@
     render();
   });
   // A link from the app-wide search (farmaka.html#drug-N) opens that card.
+  function findCard(id) {
+    var card = byId('drug-' + id);
+    if (card) return card;
+    byId('drugSearch').value = '';
+    byId('categoryFilter').value = 'all';
+    byId('scopeFilter').value = 'all';
+    render();
+    return byId('drug-' + id);
+  }
+  import('./medicine-actions.mjs?v=1').then(m=>m.medicineActions(catalog,findCard)).catch(()=>{});
   function openFromHash() {
     var m = /^#drug-(\d+)$/.exec(location.hash);
     if (!m) return;
-    var card = document.getElementById('drug-' + m[1]);
-    if (!card) { byId('drugSearch').value = ''; byId('categoryFilter').value = 'all'; byId('scopeFilter').value = 'all'; render(); card = document.getElementById('drug-' + m[1]); }
+    var card = findCard(m[1]);
     if (card) { card.open = true; card.scrollIntoView({ block: 'start' }); setTimeout(function () { card.scrollIntoView({ block: 'start' }); }, 500); }
   }
   openFromHash();

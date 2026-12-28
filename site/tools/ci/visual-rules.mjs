@@ -32,6 +32,7 @@ const RULES = {
   E1: 'Κάρτες συμπαγείς #fff / #1c1c1e', E2: 'Χωρίς γυαλάδα, διαβαθμίσεις, λάμψη, θόλωμα σε κάρτες',
   Z1: 'Κύριο κουμπί απλό μπλε χωρίς λάμψη', Z3: 'Κουμπιά ≥ 44 px', H1: 'Χωρίς emoji', H2: 'Χωρίς ΚΕΦΑΛΑΙΑ', H3: 'Αντίθεση κειμένου ≥ 3:1',
   H4: 'Χωρίς παλιά πράσινα/navy επιφάνειες', H5: 'Μεγάλοι αριθμοί 26px και βοηθητικό κείμενο 13,5px', F1: 'Στην Αρχική φαίνεται μόνο η προεπισκόπηση της Ενημέρωσης',
+  F5: 'Σημειώσεις και αναφορά στις ερωτήσεις ανάπτυξης ΕΟΠΠΕΠ',
   F4: 'Επείγοντα τηλέφωνα, κατάλογοι νοσοκομείων και πηγές ανά περιοχή',
   F3: 'Αναζήτηση φαρμάκων, ενδείξεις και φίλτρα',
   F2: 'Συνέχεια, πλάνο, διαδρομές μελέτης και αγαπημένα εργαλεία',
@@ -53,6 +54,35 @@ async function openRoute(page, url) {
   }
   if (!response?.ok()) throw Error('Αποτυχία φόρτωσης ' + (response?.status() ?? url));
   await page.waitForLoadState('domcontentloaded', {timeout:30000});
+}
+
+async function checkPracticeNotes(page) {
+  await page.locator('#begin').waitFor({state:'visible', timeout:7000});
+  await page.evaluate(() => {
+    const type = document.querySelector('#qtype');
+    type.value = 'written';
+    type.dispatchEvent(new Event('change', {bubbles:true}));
+    document.querySelector('#begin').click();
+  });
+  const title = page.locator('#qtitle');
+  const note = page.locator('#qtitleNote');
+  await note.waitFor({state:'visible', timeout:6000});
+  const first = await title.getAttribute('data-report-question');
+  const compact = await note.evaluate(button => {
+    const r = button.getBoundingClientRect();
+    const flag = document.querySelector('#qtitleReport').getBoundingClientRect();
+    return r.width >= 44 && r.height >= 44 && flag.width >= 44 && flag.height >= 44
+      && r.right <= flag.left && Math.abs(r.top - flag.top) < 2;
+  });
+  if (!first || !compact || await page.locator('#solutionTextNote').count()) throw Error('Ενέργειες ερώτησης');
+  await page.locator('#showAnswer').evaluate(button => button.click());
+  await page.locator('#solutionTextNote').waitFor({state:'visible', timeout:6000});
+  await page.locator('#next').evaluate(button => button.click());
+  await note.waitFor({state:'visible', timeout:6000});
+  if (await title.getAttribute('data-report-question') === first || await page.locator('#solutionTextNote').count()) {
+    throw Error('Η προηγούμενη λύση έμεινε στην επόμενη ερώτηση');
+  }
+  await page.locator('#end').evaluate(button => button.click());
 }
 
 async function checkDirectory(page, phone) {
@@ -543,6 +573,10 @@ const runs = await Promise.all(combos.map(async ({ scheme, vp, phone }) => {
     if (p === 'seminar-prep.html?section=study&unit=1#bls' && !findings.ERR) {
       try { await checkPassageMenu(page); }
       catch (e) { (findings.S1 ||= []).push(String(e).slice(0,120)); }
+    }
+    if (p === 'theory.html?mode=exam&section=practice' && !findings.ERR) {
+      try { await checkPracticeNotes(page); }
+      catch (e) { (findings.F5 ||= []).push(String(e).slice(0,120)); }
     }
     if (p === 'contacts.html' && !findings.ERR) {
       try { await checkDirectory(page, phone); }

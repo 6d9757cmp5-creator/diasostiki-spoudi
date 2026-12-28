@@ -6,17 +6,36 @@
 const match=location.pathname.match(/(?:^|\/)saek-course-(\d{2})\.html$/);
 if(!match)return;
 const course=match[1];
-void import(new URL('tools/anatomy-library/nih3d-learning-surface.mjs',location.href).href).catch(()=>{});
+// The extra library is nearly a megabyte. Reading a lesson must not request it.
+// The atlas itself is loaded later, only when a specific link is activated.
+const chaptersWithModels = new Set([
+ '01/2','01/3','01/4','01/5','01/7','01/8','01/9','01/10','01/11','01/12','01/13',
+ '02/1','02/2','02/3','02/6','02/7','02/8','02/10','02/11','02/12',
+ '06/4','06/5','06/6','06/7','10/1','10/7','10/8','10/17','11/1',
+ '14/3','14/4','14/8','14/9','14/10','14/11','18/8','18/10'
+]);
+let library;
+function onExpand(event){
+ if(!event.currentTarget.open||library)return;
+ library=import(new URL('tools/anatomy-library/nih3d-learning-surface.mjs',location.href).href)
+  .catch(()=>{library=null});
+}
 // [label, mode, system, focus, optional sex]. Focus is a curated anatomical keyword.
 // No clinical protocol/condition is encoded by the link.
 const R={
 '06':{
+ 4:[['Skeleton · ανατομικές κατευθύνσεις','skeleton','skeletal']],
  5:[['Femur · μηριαίο','skeleton','skeletal','femora'],['Humerus · βραχιόνιο','skeleton','skeletal','humeri']],
  6:[['Trachea · τραχεία','organs','respiratory','trachea'],['Lungs · πνεύμονες','organs','respiratory','lungs']],
  7:[['Heart · καρδιά','organs','cardiac','heart'],['Aorta · αορτή','organs','all','aorta']]
 },
 '11':{
- 6:[['Airway · αεραγωγός','organs','respiratory','airways']]
+ 1:[['Heart · καρδιά','organs','cardiac','heart'],['Brain · εγκέφαλος','organs','nervous','brain']],
+ 6:[['Airway · αεραγωγός','organs','respiratory','airways']],
+ 7:[['Skull · κρανίο','skeleton','skeletal','skull'],['Spine · σπονδυλική στήλη','skeleton','skeletal','spine']]
+},
+'12':{
+ 5:[['Ήπαρ','organs','digestive','liver'],['Νεφροί','organs','urinary','kidneys']]
 },
 '10':{
  1:[['Καρδιά','organs','cardiac','heart']],
@@ -35,6 +54,7 @@ const R={
  2:[['Αρτηρίες','organs','all','arteries']],
  3:[['Θωρακικός κλωβός','skeleton','skeletal','thorax'],['Οστά κρανίου','skeleton','skeletal','skull'],['Σπονδυλική στήλη','skeleton','skeletal','spine']],
  4:[['Μηριαία οστά','skeleton','skeletal','femora']],
+ 5:[['Αεραγωγοί','organs','respiratory','airways'],['Σπονδυλική στήλη','skeleton','skeletal','spine']],
  7:[['Πλευρές','skeleton','skeletal','ribs'],['Πνεύμονες','organs','respiratory','lungs']],
  8:[['Οστά πυέλου','skeleton','skeletal','pelvis'],['Κοιλιακές δομές','organs','all','abdomen']],
  9:[['Οστά κρανίου','skeleton','skeletal','skull'],['Εγκεφαλικές δομές','organs','nervous','brain']],
@@ -71,6 +91,7 @@ const R={
  3:[['Πνεύμονες','organs','respiratory','lungs'],['Θωρακικός κλωβός','skeleton','skeletal','thorax']],
  4:[['Ηπατικές δομές','organs','digestive','liver'],['Στομάχι','organs','digestive','stomach']],
  5:[['Εγκεφαλικές δομές','organs','nervous','brain'],['Καρδιά','organs','cardiac','heart']],
+ 6:[['Στομάχι · θέση του οργάνου','organs','digestive','stomach']],
  7:[['Σπονδυλική στήλη','skeleton','skeletal','spine'],['Νωτιαίος μυελός','organs','nervous','cord','female']],
  8:[['Οστά κρανίου','skeleton','skeletal','skull'],['Εγκεφαλικές δομές','organs','nervous','brain']],
  9:[['Μυϊκό σύστημα','both','muscular'],['Σκελετός — ανατομική αναφορά','skeleton','skeletal']],
@@ -81,6 +102,7 @@ const R={
  14:[['Κοιλιακές δομές','organs','all','abdomen']]
 },
 '02':{
+ 1:[['Μυϊκό σύστημα','both','muscular']],
  2:[['Πνεύμονες','organs','respiratory','lungs']],
  3:[['Καρδιά','organs','cardiac','heart'],['Αορτή','organs','all','aorta']],
  4:[['Νευρικό σύστημα','organs','nervous','nervous']],
@@ -103,7 +125,7 @@ const rows=R[course];if(!rows)return;
 // «Στο σώμα, μόνο αυτά»: όπου το κεφάλαιο λέει περισσότερα από τους συνδέσμους του (νεύρα, μύες, όλα τα αγγεία κτλ.).
 const ONLY={
  '01':{3:'thorax,airways,heart',4:'abdomen',5:'nervous,circulation',7:'spine,spinalnerves',9:'muscular,skeletal,ligaments',12:'digestive',13:'urogenital',14:'abdomen'},
- '02':{2:'airways',3:'heart,aorta,lungs',4:'nervous',6:'nervous',8:'circulation'},
+ '02':{1:'muscular',2:'airways',3:'heart,aorta,lungs',4:'nervous',6:'nervous',8:'circulation'},
  '05':{9:'circulation'},
  '06':{5:'skeletal',6:'airways'},
  '10':{3:'airways,heart,aorta',8:'heart,lungs',9:'airways',10:'lungs,heart,aorta',12:'airways,heart,aorta',16:'abdomen',17:'urinary'},
@@ -202,7 +224,8 @@ for(const [chapterNumber,items] of Object.entries(rows)){
  const aside=document.createElement('details');aside.className='saek-anatomy-jump';
  aside.setAttribute('aria-label','Σχετική διαδραστική 3D ανατομία');
  const summary=document.createElement('summary');summary.className='saek-anatomy-jump-summary';
- summary.textContent='3D ανατομία ('+items.length+')';aside.append(summary);
+ summary.textContent='3D ανατομία';aside.append(summary);
+ if(chaptersWithModels.has(course+'/'+chapterNumber))aside.addEventListener('toggle',onExpand);
  const buttons=document.createElement('div');buttons.className='saek-anatomy-jump-actions';
  for(const item of items)buttons.append(link(item,Number(chapterNumber)));
  // Όλα τα μέρη του κεφαλαίου μαζί, στη θέση τους μέσα στο σώμα.

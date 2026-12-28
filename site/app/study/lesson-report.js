@@ -134,7 +134,7 @@ export function noteButton(p, info, unavailable, b, exam) {
   n.addEventListener('pointercancel', () => { pending = null; });
   const edit = (highlight = false, selection = selectedPhrase(p)) => {
     const scope = noteScope();
-    return import('./lesson-notes.mjs?v=10').then(mod => {
+    return import('./lesson-notes.mjs?v=11').then(mod => {
       if (n.isConnected && ((!info.seminar && info.course !== 'global') || p.getClientRects().length)) return mod.openNote({
         ...info, scope, snippet:p.textContent, onChange:paint, highlight, selection, whole:selection?.whole || (highlight && !selection)
       });
@@ -180,7 +180,7 @@ export async function examHighlights(id) {
     p.after(n);
     return {n, paint};
   });
-  const {notedParagraphs} = await import('./lesson-notes.mjs?v=10');
+  const {notedParagraphs} = await import('./lesson-notes.mjs?v=11');
   const saved = await notedParagraphs('eoppep', id, nodes.map(p => p.textContent));
   if (scope !== noteScope() || !buttons[0].n.isConnected || question.dataset.reportQuestion !== id) return;
   const requested = takeReturn('theory.html?question=' + id);
@@ -254,12 +254,17 @@ async function restoreLesson(mod, lesson, scope, course, number, passages, exerc
   if (scope !== noteScope() || !lesson.isConnected) return;
   const requested = lesson.open && location.hash === '#' + lesson.id
     ? takeReturn('saek-course-' + course + '.html#' + lesson.id) : null;
+  let found = false;
   function show({prompt, paint}, row) {
     paint(!!row, row?.marked, row?.phrase);
-    if (requested && requested === row?.returnId) revealNote(prompt);
+    if (requested && requested === row?.returnId) { found = true; revealNote(prompt); }
   }
   passages.badges.forEach((entry, i) => show(entry, saved.get(i + 1)));
   exercises.forEach((entry, i) => show(entry, practice.get(i + 1)));
+  if (requested && !found) {
+    const {returnRound} = await import('./round-notes.mjs?v=1');
+    await returnRound(requested, lesson, course, number, scope);
+  }
 }
 
 function decorate(lesson) {
@@ -316,11 +321,11 @@ function decorate(lesson) {
     tools.prepend(n);
     p.after(tools);
   });
-  import('./lesson-notes.mjs?v=10').then(mod =>
+  import('./lesson-notes.mjs?v=11').then(mod =>
     restoreLesson(mod, lesson, scope, m[1], lessonNo[1], {snippets, layout, badges}, exercises)
   ).catch(() => {});
 }
-watchNoteScope(() => {
+if (typeof window !== 'undefined') watchNoteScope(() => {
   for (const mark of document.querySelectorAll('mark.ls-phrase')) mark.replaceWith(...mark.childNodes);
   for (const p of document.querySelectorAll('.ls-marked')) p.classList.remove('ls-marked');
   for (const button of document.querySelectorAll('.ls-note.has-note,.exam-note.has-note')) {

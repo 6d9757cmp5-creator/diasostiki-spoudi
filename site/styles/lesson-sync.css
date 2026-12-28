@@ -189,6 +189,8 @@ html[data-page-family] main.reader-main .reader-fold :is(#_,.saek-reader-nav) .b
 html[data-page-family] main.reader-main .reader-fold :is(#_,.saek-anatomy-jump-actions) .saek-anatomy-link{justify-content:flex-start!important;text-align:left!important}
 
 /* Paragraph highlights retain the reader's text colour and line breaks. */
+html[data-page-family] main.reader-main .reader-fold :is(#_,.b-group,.ls-exercise-aside,.ls-exercise-dialog) .ls-check > summary.ls-marked,
+html[data-page-family] .ls-exercise-dialog .ls-check > summary.ls-marked,
 html[data-page-family] main.reader-main .reader-fold p.ls-marked,
 html[data-page-family] .ls-exercise-dialog p.ls-marked{background-color:rgba(255,191,0,.24)!important;box-shadow:inset 3px 0 #b77c00!important;padding-inline:10px!important;box-sizing:border-box}
 #lsNoteSheet .ls-mark-choice{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}

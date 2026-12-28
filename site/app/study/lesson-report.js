@@ -159,47 +159,6 @@ export function noteButton(p, info, unavailable, b, exam) {
   return {n, paint, menu};
 }
 
-let reading;
-export async function examHighlights(id) {
-  const question = document.getElementById('catalogReaderQuestion');
-  const answer = document.getElementById('catalogReaderAnswer');
-  if (!/^EOP-[AB]-[0-9]{3}$/.test(id) || !answer || question?.dataset.reportQuestion !== id) return;
-  const scope = noteScope();
-  reading?.abort();
-  reading = new AbortController();
-  const exam = { report:document.getElementById('catalogReaderQuestionReport'), signal:reading.signal };
-  const nodes = [question, answer];
-  const info = 'ΕΟΠΠΕΠ · ' + (id[4] === 'A' ? 'Α' : 'Β') + ' · Ερώτηση ' + Number(id.slice(6));
-  const buttons = nodes.map((p, index) => {
-    document.getElementById(p.id + 'Note')?.remove();
-    p.classList.remove('ls-marked');
-    const chapter = info + (index ? ' · Ενδεικτική απάντηση' : '');
-    const {n, paint} = noteButton(p, {course:'eoppep', lesson:id, para:index + 1, chapter},
-      () => {
-        n.title = 'Η σημείωση δεν φορτώθηκε. Δοκίμασε ξανά.';
-        n.setAttribute('aria-label', n.title);
-      }, null, exam);
-    n.id = p.id + 'Note';
-    p.after(n);
-    return {n, paint};
-  });
-  const {notedParagraphs} = await import('./lesson-notes.mjs?v=13');
-  const saved = await notedParagraphs('eoppep', id, nodes.map(p => p.textContent));
-  if (scope !== noteScope() || !buttons[0].n.isConnected || question.dataset.reportQuestion !== id) return;
-  const requested = takeReturn('theory.html?question=' + id);
-  buttons.forEach(({n, paint}, i) => {
-    if (n.isConnected && question.dataset.reportQuestion === id) {
-      const row = saved.get(i + 1);
-      paint(!!row, row?.marked, row?.phrase);
-      if (requested && requested === row?.returnId) revealNote(nodes[i]);
-    }
-  });
-  const field = requested === 'readerNotes' ? 'catalogReaderPersonalNotes' : requested === 'sosNotes' ? 'catalogReaderSosNotes' : null;
-  if (field) {
-    const control = document.getElementById(field);
-    if (control?.value.trim()) revealNote(control);
-  }
-}
 function reportTools(lesson, where, point) {
   const tools = document.createElement('div');
   tools.className = 'ls-tools';

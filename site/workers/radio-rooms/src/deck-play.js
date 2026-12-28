@@ -89,7 +89,7 @@ export function extraCard(r,id,card){
  }
  if(!r.s.mass&&r.s.privateFact&&id==='relative')card.who='Είσαι ο συνοδός. Άφησε τους διασώστες να κάνουν τις ερωτήσεις.'
  if(!r.s.mass&&r.s.privateFact&&id==='patient')card.who='Υποδύσου το πρόσωπο της σκηνής. Για βρέφος ή άτομο χωρίς επαφή μίλησε ως συνοδός.'
- if(pt&&r.s.privateFact)card.secret={h:'Μόνο αν ερωτηθείς',lines:[r.s.privateFact]}
+ if(pt&&!r.s.mass&&r.s.privateFact)card.secret={h:'Μόνο αν ερωτηθείς',lines:[r.s.privateFact]}
  if(r.s.id==='arrest'&&r.stage<2&&id==='patient')card.parts=[{h:'Προσομοίωση',lines:['Μείνε χωρίς λεκτική ανταπόκριση. Οι πράξεις γίνονται μόνο σε πρόπλασμα.']}]
  const team=crewOf(id)
  for(const x of r.cases){

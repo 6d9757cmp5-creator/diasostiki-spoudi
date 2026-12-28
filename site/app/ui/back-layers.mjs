@@ -13,8 +13,15 @@ function closeQuizIssue(dialog) {
   issue.querySelector('summary')?.focus({ preventScroll: true });
   return true;
 }
+const popovers = '.ls-touch-actions, .b-tip[popover]';
+function closePopover(panel) {
+  panel.hidePopover();
+  if (!panel.id || !panel.classList.contains('b-tip')) return;
+  const launcher = document.querySelector('[popovertarget="' + CSS.escape(panel.id) + '"]');
+  launcher?.focus({ preventScroll: true });
+}
 const LAYERS = [
-  { open: () => 'showPopover' in HTMLElement.prototype && document.querySelector('.ls-touch-actions:popover-open'), close: (p) => p.hidePopover() },
+  { open: () => 'showPopover' in HTMLElement.prototype && document.querySelector(':is(' + popovers + '):popover-open'), close: closePopover },
   // The lesson exercise already pushes its own entry. Only track the layers above it.
   { open: () => [...document.querySelectorAll('dialog[open]:not(.ls-exercise-dialog)')].pop(), close: (d) => { if (!closeQuizIssue(d)) d.close(); } },
   { open: () => document.querySelector('.ekab-term-pop:not([hidden])'), close: p => p.dispatchEvent(new Event('ekab:dismiss')) },
@@ -137,14 +144,16 @@ export function watchLayers() {
     const u = new URL(a.href, location.href);
     if (u.origin !== location.origin || a.hasAttribute('data-lex')) return;
     // Search shortcuts can lead to another section of this very page.
-    if (u.pathname === location.pathname && u.search === location.search && !a.closest('#b-finder')) return;
+    if (u.pathname === location.pathname && u.search === location.search && !a.closest('#b-finder, .b-tip[popover]')) return;
     if (!history.state?.ekabLayer) return;
     e.preventDefault();
+    const tip = a.closest('.b-tip[popover]');
+    tip?.hidePopover?.();
     pushed = false; pendingHref = u.href; ignore++;
     history.back();
   }, true);
   document.addEventListener('toggle', e => {
-    if (e.target.matches?.('.ls-touch-actions')) schedule();
+    if (e.target.matches?.(popovers)) schedule();
   }, true);
   // The tour mounts directly on body, including pages without a highlighted tab.
   new MutationObserver(schedule).observe(document.body, { childList: true });

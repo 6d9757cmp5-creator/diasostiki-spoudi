@@ -1,3 +1,4 @@
+import { answerPosition, clearPosition } from './answer-position.mjs?v=1';
 import { validAttempt, shouldResume, practicalMinutes as MINUTES } from './resume.mjs?v=1';
 import { storeAttempt, saveProgress } from './history.mjs?v=4';
 /* Practice mode. The learner writes an answer to a drawn scenario and
@@ -10,7 +11,7 @@ let unreadable=false;
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch{unreadable=true;return null}};
 const save=s=>saveProgress(KEY,s);
 const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let state=load(),timer=null;
+let state=load(),timer=null,cursor;
 const root=$('#sim');
 
 export function verdict(checked,total){return {covered:checked,total,passed:total>0&&checked===total}}
@@ -56,7 +57,9 @@ function exam(){
  <div class="sim-actions"><button type="button" class="sim-1" id="simEnd">Παράδοση</button></div>`;
  addScenarioReport(s.scenario);
  const area=$('#simA');area.value=s.answer||'';
- area.addEventListener('input',()=>{if(expire())return;s.answer=area.value;save(s)});
+ cursor=answerPosition(KEY,s,area);
+ cursor.restore();
+ area.addEventListener('input',()=>{if(expire())return;s.answer=area.value;save(s);cursor.remember()});
  $('#simEnd').onclick=()=>{if(!area.value.trim()&&!confirm('Δεν έγραψες τίποτα. Παράδοση;'))return;finish()};
  const tick=()=>{const left=remaining(s.startedAt,MINUTES);$('#simTime').textContent=clock(left);if(!left)finish()};
  clearInterval(timer);timer=setInterval(tick,1000);tick();
@@ -68,7 +71,16 @@ function expire(){
 }
 window.addEventListener('pageshow',expire);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)expire();});
-function finish(){if(!state||state.done)return;clearInterval(timer);state.done=true;state.endedAt=Math.min(Date.now(),state.startedAt+MINUTES*60000);save(state);sheet()}
+function finish(){
+ if(!state||state.done)return;
+ clearInterval(timer);
+ state.done=true;
+ cursor?.stop();
+ clearPosition(KEY);
+ state.endedAt=Math.min(Date.now(),state.startedAt+MINUTES*60000);
+ save(state);
+ sheet();
+}
 // Grading sheet: the student marks each reviewed step their answer covers; then the verdict.
 function sheet(){
  const s=state,steps=s.scenario.steps;

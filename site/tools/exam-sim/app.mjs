@@ -1,3 +1,4 @@
+import { answerPosition, clearPosition } from './answer-position.mjs?v=1';
 import { validAttempt, shouldResume } from './resume.mjs?v=1';
 import { chapterReview, reviewDestination, scheduleReviews } from './review.mjs';
 import { storeAttempt, saveProgress } from './history.mjs?v=4';
@@ -7,13 +8,14 @@ import { storeAttempt, saveProgress } from './history.mjs?v=4';
 import {FORMATS,drawEoppep,drawSaek,grade,remaining,clock} from './core.mjs';
 import {shareButton} from './share.mjs?v=1';
 const $=s=>document.querySelector(s);
-const type=new URLSearchParams(location.search).get('type')==='saek'?'saek':'eoppep';
+const requested=new URLSearchParams(location.search).get('type');
+const type=requested==='saek'?'saek':'eoppep';
 const F=FORMATS[type],KEY='ekab.examsim.'+type+'.v1';
 let unreadable=false;
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch{unreadable=true;return null}};
 const save=s=>saveProgress(KEY,s);
 const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let state=load(),timer=null,semester='';
+let state=null,timer=null,semester='',cursor;
 const root=$('#sim');
 const LABEL={correct:'Σωστή',partial:'Μερικώς σωστή',incorrect:'Λάθος',uncertain:'Χωρίς βαθμό'};
 
@@ -72,35 +74,8 @@ function exam(){
  <nav class="sim-nums" id="simNums" aria-label="Θέματα"></nav>
  <div class="sim-actions"><button type="button" class="sim-2" id="simPrev">Προηγούμενο</button><button type="button" class="sim-2" id="simNext">Επόμενο</button><button type="button" class="sim-1" id="simEnd">Παράδοση</button></div>`;
  const area=$('#simA');
- // Per-tab cursor coordinates only. Do not copy answers into another store.
- const cursorKey=KEY+'.positions';
- let positions={};
- try{
-  const snapshot=JSON.parse(sessionStorage.getItem(cursorKey));
-  if(snapshot?.start===s.startedAt && snapshot.positions && typeof snapshot.positions==='object')positions=snapshot.positions;
- }catch{/* Continue with an empty position map. */}
- function remember(){
-  if(s.done||!area.isConnected)return;
-  positions[s.at]=[area.selectionStart,area.selectionEnd,area.selectionDirection,area.scrollTop,area.value.length];
-  try{sessionStorage.setItem(cursorKey,JSON.stringify({start:s.startedAt,positions}));}catch{/* Optional tab state. */}
- }
- function restore(){
-  const row=positions[s.at];
-  if(!Array.isArray(row)||row[4]!==area.value.length){
-   area.setSelectionRange(0,0);area.scrollTop=0;return;
-  }
-  const [start,end,direction,top]=row;
-  if(!Number.isInteger(start)||!Number.isInteger(end)||start<0||start>end||end>area.value.length)return;
-  area.setSelectionRange(start,end,direction==='backward'?'backward':'forward');
-  if(Number.isFinite(top))area.scrollTop=top;
- }
- area.addEventListener('blur',remember);
- area.addEventListener('select',remember);
- area.addEventListener('keyup',remember);
- area.addEventListener('pointerup',remember);
- area.addEventListener('scroll',remember);
- window.addEventListener('pagehide',remember);
- document.addEventListener('visibilitychange',()=>{if(document.hidden)remember()});
+ cursor=answerPosition(KEY,s,area);
+ const {remember,restore}=cursor;
  const show=()=>{
   $('#simCount').textContent='Θέμα '+(s.at+1)+' από '+s.topics.length;
   $('#simQ').textContent=s.topics[s.at].question;area.value=s.answers[s.at]||'';
@@ -140,13 +115,12 @@ function expire(){
  finish();
  return true;
 }
-window.addEventListener('pageshow',expire);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)expire();});
 function finish(){
  if(!state||state.done)return;
  clearInterval(timer);
  state.done=true;
- try{sessionStorage.removeItem(KEY+'.positions');}catch{/* Optional tab state. */}
+ cursor?.stop();
+ clearPosition(KEY);
  state.endedAt=Math.min(Date.now(),state.startedAt+F.minutes*60000);
  save(state);
  result();
@@ -237,8 +211,11 @@ function result(){
  });
 }
 // The practical exam has its own flow (practical.mjs).
-if(new URLSearchParams(location.search).get('type')==='practical')void import('./practical.mjs?v=rules-628').then(m=>m.start());
+if(requested==='practical')void import('./practical.mjs?v=rules-629').then(m=>m.start());
 else{
+ state=load();
+ window.addEventListener('pageshow',expire);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)expire();});
  document.querySelector('#simTitle').textContent='Προσομοίωση εξέτασης '+F.label;
  document.title='Προσομοίωση εξέτασης '+F.label+' — Διασωστική Σπουδή';
  // A finished exam opens on its results; an exam in progress continues (its time keeps running).

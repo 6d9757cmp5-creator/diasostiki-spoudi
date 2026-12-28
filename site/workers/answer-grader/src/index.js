@@ -455,21 +455,21 @@ async fetch(request,env){
   if (!env.TELEGRAM_WEBHOOK_SECRET || !sameSecret(request.headers.get('X-Telegram-Bot-Api-Secret-Token'), env.TELEGRAM_WEBHOOK_SECRET)) return reply(null, 403);
   if (!env.TELEGRAM_BOT_TOKEN) return reply(null, 503);
   let update; try { update = await request.json(); } catch { return reply(null, 400); }
-  console.log('telegram-bot update: ' + JSON.stringify(update && update.message ? { text: update.message.text, chat: update.message.chat && update.message.chat.id, thread: update.message.message_thread_id, from_bot: !!(update.message.from && update.message.from.is_bot) } : Object.keys(update || {})));
+  // Only log the operation and HTTP status. Requests, responses and errors can contain private data.
   /* An answer to a command is addressed to the person who asked (see privately), so it is never seen by
      the rest of the group and cannot pile up in a topic. Everything else the bot sends here — a welcome,
      a moderation warning — is meant for everyone and stays. */
   const tgSend = async payload => {
-   if (!payload) { console.log('telegram-bot: no reply for this update'); return; }
+   if (!payload) return;
    try {
     const r = await fetch('https://api.telegram.org/bot' + env.TELEGRAM_BOT_TOKEN.trim() + '/sendMessage', {
      method: 'POST', signal: AbortSignal.timeout(8000), headers: { 'content-type': 'application/json' },
      body: JSON.stringify(payload),
     });
-    console.log('telegram-bot: sendMessage HTTP ' + r.status + ' ' + (await r.text()).slice(0, 300));
-   } catch (e) {
+    console.log('telegram-bot: sendMessage HTTP ' + r.status);
+   } catch {
     // Telegram retries a webhook that does not answer 200; a dropped reply is not fatal, but it is logged.
-    console.log('telegram-bot: sendMessage failed: ' + String(e && e.message || e).slice(0, 300));
+    console.log('telegram-bot: sendMessage failed');
    }
   };
 
@@ -480,9 +480,9 @@ async fetch(request,env){
    });
    try {
     const r = await tg('deleteMessage', { chat_id: del.chat_id, message_id: del.message_id });
-    console.log('telegram-bot: deleteMessage HTTP ' + r.status + ' message ' + del.message_id);
-   } catch (e) {
-    console.log('telegram-bot: deleteMessage failed: ' + String(e && e.message || e).slice(0, 300));
+    console.log('telegram-bot: deleteMessage HTTP ' + r.status);
+   } catch {
+    console.log('telegram-bot: deleteMessage failed');
    }
    // Counts offences per person (a number only, no text), kept 30 days. Without KV every offence is a first one.
    let strikes = 1;
@@ -498,10 +498,10 @@ async fetch(request,env){
     } else {
      const until = Math.floor(Date.now() / 1000) + penalty.seconds;
      const r = await tg('restrictChatMember', { chat_id: del.chat_id, user_id: del.user_id, until_date: until, permissions: { can_send_messages: false } });
-     console.log('telegram-bot: restrictChatMember HTTP ' + r.status + ' strike ' + strikes + ' for ' + penalty.seconds + 's');
+     console.log('telegram-bot: restrictChatMember HTTP ' + r.status);
     }
-   } catch (e) {
-    console.log('telegram-bot: penalty failed: ' + String(e && e.message || e).slice(0, 300));
+   } catch {
+    console.log('telegram-bot: penalty failed');
    }
   }
   // Inline search: the student types @ekab_spoudi_bot and a word anywhere. Telegram shows the results only
@@ -514,8 +514,8 @@ async fetch(request,env){
      body: JSON.stringify({ inline_query_id: update.inline_query.id, results, cache_time: INLINE_CACHE_SECONDS, is_personal: false }),
     });
     console.log('telegram-bot: answerInlineQuery HTTP ' + r.status);
-   } catch (e) {
-    console.log('telegram-bot: answerInlineQuery failed: ' + String(e && e.message || e).slice(0, 200));
+   } catch {
+    console.log('telegram-bot: answerInlineQuery failed');
    }
    return reply(null, 200);
   }
@@ -528,7 +528,7 @@ async fetch(request,env){
    if (msg.is_topic_message && msg.message_thread_id) payload.message_thread_id = msg.message_thread_id;
    await tgSend(privately(payload, msg));
   }
-  // /lathos files a mistake report in the private reports repository, or joins an earlier one that says the same.
+  // /lathos accepts only structured fields. Free text gets usage guidance.
   const reported = msg && !(msg.from && msg.from.is_bot && msg.from.id !== GROUP_ANONYMOUS_BOT_ID) ? reportQuery(msg.text) : null;
   if (reported !== null && reported !== undefined) {
    const payload = { chat_id: msg.chat.id, text: await telegramReport(env, msg, reported), reply_to_message_id: msg.message_id };
@@ -545,8 +545,8 @@ async fetch(request,env){
      method: 'POST', signal: AbortSignal.timeout(8000), headers: { 'content-type': 'application/json' }, body: JSON.stringify(tidy),
     });
     console.log('telegram-bot: command tidied HTTP ' + r.status);
-   } catch (e) {
-    console.log('telegram-bot: tidy failed: ' + String(e && e.message || e).slice(0, 300));
+   } catch {
+    console.log('telegram-bot: tidy failed');
    }
   }
   return reply({ ok: true }, 200);

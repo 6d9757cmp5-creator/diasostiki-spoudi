@@ -68,14 +68,25 @@ html[data-theme="dark"] .act-card-body{border-color:#557d60}html[data-theme="dar
 @media(max-width:480px){.act-lookup{padding:12px}.act-card{padding:0}.act-card summary{padding:12px}.law-archive-content{padding:0 9px 9px}}
 #actLookupTitle{font-size:1rem;margin:0 0 8px;line-height:1.4}
 .act-context .law-note{margin:4px 0 12px}
-.act-query-box,.act-results{min-width:0}
+.act-query-box,.act-results,.act-options{min-width:0}
+.act-options{margin:4px 0 10px}
+.act-options>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;cursor:pointer;list-style:none;font-weight:650;font-size:.92rem;color:var(--ink)}
+.act-options>summary::-webkit-details-marker{display:none}
+.act-options>summary::after{content:"";width:8px;height:8px;flex:none;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 8px 4px 0}
+.act-options[open]>summary::after{transform:rotate(225deg);margin-block:4px 0}
+.act-options>summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:8px}
+.act-options .act-examples{margin:4px 0 12px}
+.act-options button{min-height:44px;overflow-wrap:anywhere;white-space:normal;max-width:100%}
+.act-lookup .act-disclaimer{margin:0 0 12px}
+.act-lookup .act-count{margin:4px 0 12px}
 @media(min-width:1000px){
  .act-lookup{display:grid;grid-template-columns:minmax(0,1fr) 12rem;column-gap:20px;align-items:start}
  .act-lookup>*{grid-column:1}
- .act-lookup .act-examples{grid-column:2;grid-row:1/5;display:grid;grid-template-columns:minmax(0,1fr);margin:0}
- .act-examples button{min-height:44px;overflow-wrap:anywhere}
+ .act-lookup .act-options{grid-column:2;grid-row:1/6;margin:0}
+ .act-options .act-examples{display:grid;grid-template-columns:minmax(0,1fr)}
+ .act-options .act-show-all{width:100%}
  .act-context{margin-top:12px}
- .act-lookup .act-disclaimer{grid-column:1/-1}
+ .act-lookup{grid-template-rows:repeat(4,max-content) minmax(0,1fr)}
 }
 </style><meta name="description" content="Επάγγελμα &amp; Νομοθεσία — Διασωστική Σπουδή, εκπαιδευτική εφαρμογή για Διασώστη – Πλήρωμα Ασθενοφόρου.">
 <style id="preview-compact-layout">main :is(.pagehead,.page-head,.hero,.tool-hero,.lab-hero,.mentor-hero,.ecg-head){padding-block:clamp(.75rem,2vw,1.1rem);margin-block:.65rem;min-height:0}main :is(.pagehead,.page-head,.hero,.tool-hero,.lab-hero,.mentor-hero,.ecg-head) h1{font-size:clamp(1.4rem,3vw,1.85rem);line-height:1.2;margin-block:0 .3rem}main :is(.pagehead,.page-head,.hero,.tool-hero,.lab-hero,.mentor-hero,.ecg-head) p{margin-block:.3rem 0;max-width:72ch}.ecg-head{background:none;border:0;padding-inline:0}.ecg-training-note{color:#c1ccc3;font-size:.88rem;margin:.35rem 0}.ecg-panel#ecg-monitor-training{margin-top:.6rem;padding:clamp(.5rem,2vw,.85rem)}</style><style id="preview-compact-section">body .law-hero{padding-block:clamp(.65rem,2vw,1rem);margin-block:.65rem;min-height:0}body .law-hero h1{font-size:clamp(1.35rem,3vw,1.8rem);line-height:1.2;margin-block:0 .3rem}body .law-hero p{margin-block:.35rem;max-width:72ch}</style><script defer src="app/ui/arrow-navigation.js"></script><link rel="stylesheet" href="styles/spoudi-theme.css"><link rel="stylesheet" href="styles/sources-ui.css?v=27.1.635">
@@ -94,11 +105,15 @@ html[data-theme="dark"] .act-card-body{border-color:#557d60}html[data-theme="dar
 <h2 id="actLookupTitle"><label for="actQuery">Αναζήτηση πράξης, άρθρου ή ΦΕΚ</label></h2>
 <input id="actQuery" class="law-search" type="search" autocomplete="off" spellcheck="false" placeholder="π.χ. ΗΚΓ ή άρθρο 4" aria-controls="actResults">
 </div>
+<details class="act-options" id="actOptions">
+<summary>Περισσότερα</summary>
 <div class="act-examples" role="group" aria-label="Γρήγορες αναζητήσεις"><button type="button" data-act="ΗΚΓ" aria-pressed="false">ΗΚΓ</button><button type="button" data-act="οξυγόνο" aria-pressed="false">Οξυγόνο</button><button type="button" data-act="ΚΑΡΠΑ" aria-pressed="false">ΚΑΡΠΑ</button><button type="button" data-act="φλέβα" aria-pressed="false">Φλεβική γραμμή</button><button type="button" data-act="φάρμακα" aria-pressed="false">Φάρμακα</button><button type="button" data-act="διασωλήνωση" aria-pressed="false">Διασωλήνωση</button></div>
+<button type="button" id="actShowAll" class="act-show-all" aria-expanded="false" aria-controls="actResults">Προβολή 27 πράξεων</button>
+</details>
 <div class="act-context"><span class="act-eyebrow">Ενημερωτικός οδηγός</span><p class="law-note">Οι περιλήψεις δεν αντικαθιστούν το πρωτότυπο ή τα ισχύοντα υπηρεσιακά πρωτόκολλα.</p></div>
-<div class="act-toolbar"><p class="act-count" id="actCount" role="status" aria-live="polite">27 πράξεις και 12 θέματα νομοθεσίας</p><button type="button" id="actShowAll" class="act-show-all" aria-expanded="false" aria-controls="actResults">Προβολή 27 πράξεων</button></div>
-<div class="act-results" id="actResults"></div>
+<div class="act-toolbar"><p class="act-count" id="actCount" role="status" aria-live="polite">27 πράξεις και 12 θέματα νομοθεσίας</p></div>
 <p class="act-disclaimer"><strong>Προσοχή:</strong> Η καταχώριση δηλώνει τι αναφέρεται στο Π.Δ. 62/2007, όχι ότι η πράξη επιτρέπεται αυτοτελώς σε κάθε περίπτωση. Η νομοθεσία, η εκπαίδευση, οι αρμοδιότητες και τα πρωτόκολλα υπηρεσίας εξετάζονται μαζί. Εάν μια πράξη δεν εμφανίζεται, αυτό δεν αποτελεί συμπέρασμα για τη νομιμότητά της.</p>
+<div class="act-results" id="actResults"></div>
 </section>
 <details class="law-archive" id="lawArchive"><summary><span><strong>Άλλα θέματα νομοθεσίας</strong><small>12 επιλεγμένες ενότητες · άδεια άσκησης, δικαιώματα, νεότερα ΦΕΚ</small></span><span class="law-archive-chevron" aria-hidden="true">⌄</span></summary><div class="law-archive-content"><p class="law-count" id="lawCount" aria-live="polite">12 επιλεγμένα θέματα</p>
 <section class="law-group"><h2>Επαγγελματικά δικαιώματα &amp; καθήκοντα</h2><details class="law-item" data-reference="law-reference-1" id="law-workplaces"><summary><span class="law-title">Πού μπορεί να εργάζεται ο διασώστης</span></summary><div class="law-content"><p>Το Π.Δ. απαριθμεί ενδεικτικά ασθενοφόρα, κινητές ιατρικές μονάδες, συντονιστικά κέντρα μαζικών καταστροφών και άλλα προνοσοκομειακά μέσα.</p></div></details>

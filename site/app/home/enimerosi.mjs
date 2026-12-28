@@ -1,4 +1,5 @@
-import { newsSource, reviewedSummary } from './enimerosi-display.mjs?v=1';
+import { cardPhoto, createNewsFigure, newsSource } from './enimerosi-media.mjs?v=1';
+import { reviewedSummary } from './enimerosi-display.mjs?v=1';
 import { TOPIC_GROUPS, priorityPosts, isActiveSos, deadlineLabel, filterPosts, forHome, iconForPost, rankPosts, relativeTime, validateFeed } from './enimerosi-core.mjs?v=11';
 
 /* News cards keep original source links, available visuals, and anonymous reactions. */
@@ -84,41 +85,6 @@ function textWithSource(post) {
   return paragraph;
 }
 
-// A replacement from the matching source is eligible for display.
-const unconfirmedImages = new Map([
-  ['ekab-era-oloklirosi-2026', 'https://www.ekab.gr/files/2026/11/1.jpg'],
-  ['ekab-erasmus-era-2026', 'https://www.ekab.gr/files/2026/11/3.jpg'],
-  ['ifrc-mali-ekklisi-2026', 'content/enimerosi/images/ifrc-mali-ekklisi-2026.jpg']
-]);
-
-// The original alternatives were cut at 160 characters. Leave revised files and descriptions alone.
-export function diagramDescription({ id, image }) {
-  const { url, alt } = image;
-  if (url !== 'content/enimerosi/images/' + id + '.png' || alt.length !== 160) return alt;
-  if (id === 'who-score-2026' && alt.endsWith('Καταγραφή 202')) {
-    return 'SCORE ΠΟΥ, 145 χώρες. Καταγραφή 54% το 2020 και 74% το 2025. Βιώσιμη αξιοποίηση δεδομένων 5%, πλήρη ηλεκτρονικά αρχεία 23%.';
-  }
-  if (id === 'ec-talzenna-prostatis-2026' && alt.endsWith('Χωρίς εξέλιξη στα 4 έτη ')) {
-    return 'TALAPRO-3, 599 ασθενείς. Χωρίς εξέλιξη στα 4 έτη, 69% με Talzenna και 47% στην ομάδα σύγκρισης. Απόφαση C(2026) 9334 στις 9/12/2026.';
-  }
-  return alt;
-}
-
-export function createNewsFigure(post, doc = globalThis.document) {
-  if (!post.image || unconfirmedImages.get(post.id) === post.image.url) return null;
-  const figure = doc.createElement('figure');
-  figure.className = 'enimerosi-figure';
-  const img = doc.createElement('img');
-  const caption = doc.createElement('figcaption');
-  img.alt = diagramDescription(post);
-  img.loading = 'lazy'; img.decoding = 'async'; img.width = 1120; img.height = 760;
-  caption.textContent = post.image.caption;
-  img.addEventListener('error', () => figure.remove(), { once: true });
-  figure.append(img, caption);
-  img.src = post.image.url;
-  return figure;
-}
-
 const chapterLinks = new Map();
 
 function card(post, { liked }) {
@@ -140,8 +106,8 @@ function card(post, { liked }) {
   title.textContent = post.title;
   article.append(top, title, textWithSource(post));
 
-  const figure = createNewsFigure(post);
-  if (figure) article.append(figure);
+  const photo = cardPhoto(post);
+  if (photo) article.append(createNewsFigure({ id: post.id, image: photo }));
 
   if (post.detail) {
     const detail = document.createElement('p');
@@ -189,7 +155,7 @@ function card(post, { liked }) {
   summary.setAttribute('aria-label', `Σύνοψη: ${post.title}`);
   summary.addEventListener('click', () => {
     article.querySelector('.news-source').open = false;
-    import('./enimerosi-reader.mjs?v=6').then((m) => {
+    import('./enimerosi-reader.mjs?v=7').then((m) => {
       if (location.hash !== '#enimerosi') return;
       m.openReader(post, { focus: () => document.querySelector(
         `[data-post="${CSS.escape(post.id)}"] .enimerosi-summary`

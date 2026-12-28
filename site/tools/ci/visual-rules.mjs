@@ -133,6 +133,20 @@ async function checkPracticeNotes(page) {
   await page.locator('#end').evaluate(button => button.click());
 }
 
+async function checkChapterMenu(page) {
+  const menu = page.locator('.b-menu');
+  await menu.press('Enter', {timeout:4000});
+  await page.waitForFunction(() => history.state?.ekabLayer &&
+    document.querySelector('#b-side').contains(document.activeElement), null, {timeout:4000});
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !history.state?.ekabLayer, null, {timeout:4000});
+  // A chapter fragment can clear the focus after popstate.
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  if (!await menu.evaluate(b => b === document.activeElement && b.getAttribute('aria-expanded') === 'false')) {
+    throw Error('Η εστίαση δεν επέστρεψε στο κουμπί του μενού');
+  }
+}
+
 async function checkRoleCard(page, phone) {
   const panel = page.locator('#tpk-master');
   const more = panel.locator('.tpk-more');
@@ -732,6 +746,10 @@ const runs = await Promise.all(combos.map(async ({ scheme, vp, phone }) => {
     if (phone && ['manual.html','legal.html'].includes(p) && !findings.ERR) {
       try { await checkGuide(page); }
       catch (e) { (findings.D4 ||= []).push(String(e).slice(0,120)); }
+    }
+    if (phone && p === 'saek-course-10.html#lesson-7' && !findings.ERR) {
+      try { await checkChapterMenu(page); }
+      catch (e) { (findings.F4 ||= []).push(String(e).slice(0,120)); }
     }
     if (p === 'case-roleplay.html' && !findings.ERR) {
       try { await checkRoleCard(page, phone); }

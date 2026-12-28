@@ -190,7 +190,7 @@ body:is(.dark,.dark-mode) .channel-head-tools .channel-exit-btn{background:#352C
 .channel-talk>span{font-size:20px}
 .channel-voice-meta{min-height:21px;gap:4px 8px;font-size:10px}
 .channel-voice-meta #channelCurrentCount{font-size:10px}
-.channel-voice-setup:not([open]){display:none}
+.channel-voice-setup .channel-voxal-frame[hidden]{display:none}
 .channel-voice-setup[open]{margin:5px 0;padding-top:5px;border-top:1px solid #D5E6E2}
 .channel-voice-setup[open] .channel-voxal-frame{width:min(100%,175px);height:104px;margin:4px 0}
 .channel-chat{margin-top:5px;padding:0 9px;border-radius:9px}

@@ -9,6 +9,28 @@ const state=(()=>{try{const raw=localStorage.getItem(KEY),saved=JSON.parse(raw||
  return{history:saved.history&&typeof saved.history==='object'&&!Array.isArray(saved.history)?saved.history:{},runs:Array.isArray(saved.runs)?saved.runs.slice(-30):[],active:saved.active&&typeof saved.active==='object'?saved.active:null,lastReview:saved.lastReview&&Array.isArray(saved.lastReview.steps)?saved.lastReview:null};}catch{return{history:{},runs:[],active:null}}})();
 let bank=[],byId=new Map(),requestPending=false;
 const help=$('examStorageStatus');
+const positionTools=import('../../tools/exam-sim/answer-position.mjs?v=1').catch(()=>null);
+let positions=null,cursor=null;
+function leaveField(){
+ cursor?.remember();
+ cursor?.stop();
+ cursor=null;
+}
+function restoreField(attempt,mcq){
+ if(!positions||mcq)return;
+ // Bind to this question, even when the next question has already been selected.
+ const point={startedAt:attempt.startedAt,at:attempt.index,topics:attempt.steps};
+ cursor=positions.answerPosition(KEY,point,$('examDraft'));
+ cursor.restore();
+ const area=$('examDraft'),active=cursor;
+ const {selectionStart:start,selectionEnd:end,selectionDirection:direction,scrollTop:top}=area;
+ // Moving focus to the prompt can clear the range at the end of the click.
+ requestAnimationFrame(()=>{
+  if(cursor!==active||document.activeElement===area||area.disabled)return;
+  area.setSelectionRange(start,end,direction);
+  area.scrollTop=top;
+ });
+}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));help.textContent='Η πρόοδος εξετάσεων αποθηκεύτηκε.';}catch{help.textContent='Δεν ήταν δυνατή η αποθήκευση προόδου στη συσκευή.';}}
 function scope(semester,courseId){return E.scoped(bank,semester,courseId);}
 function coursesMenu(){
@@ -34,6 +56,14 @@ function updateSetup(){
  $('examResume').hidden=!validSession();
 }
 function openView(name){
+ if(name!=='examLive')leaveField();
+ // A fresh course link opens the course picker. Only this visit can resume its own question.
+ const id=name==='examLive'?state.active?.id:null;
+ try{
+  const url=new URL(location.href);
+  if(name==='examLive')url.searchParams.delete('review');
+  history.replaceState({...history.state,saekAttempt:id},'',url);
+ }catch{/* Optional navigation state. */}
  for(const id of ['examSetup','examLive','examResults'])$(id).hidden=id!==name;
  window.scrollTo({top:0,behavior:'instant'});
 }
@@ -120,6 +150,7 @@ function reportButton(q){
 }
 const reviewLink=q=>q.href.replace('#lesson-','?review=answer#lesson-');
 function renderQuestion(){
+ leaveField();
  if(!validSession()){state.active=null;save();updateSetup();openView('examSetup');return}
  const a=state.active,step=current(),q=byId.get(step.id);
  const graded=a.steps.filter(s=>s.grade).length;
@@ -137,6 +168,7 @@ function renderQuestion(){
    if(step.grade){btn.disabled=true;if(o.right)btn.classList.add('correct');else if(i===step.choice)btn.classList.add('wrong')}
    btn.addEventListener('click',()=>answerOption(i));box.append(btn)});}
  $('examDraft').value=step.draft||'';$('examDraft').disabled=Boolean(step.grade||step.revealed||requestPending);
+ restoreField(a,mcq);
  $('examCheckAI').hidden=true;
  $('examCheckAI').disabled=requestPending||Boolean(step.revealed);
  $('examCheckAI').textContent=requestPending?'Γίνεται αξιολόγηση…':'Υποβολή αξιολόγησης';
@@ -371,6 +403,7 @@ async function finalize(){
   run.expected=a.steps.reduce((sum,s)=>sum+s.predicted,0)/a.total;
  }
  state.runs.push(run);state.runs=state.runs.slice(-30);
+ leaveField();positions?.clearPosition(KEY);
  state.active=null;save();window.dispatchEvent(new Event('ekab:progress-changed'));
  $('examResultsStats').replaceChildren();
  const figures=[['Ερωτήσεις',run.count],['Αξιολογήθηκαν',run.answered],['Σωστές',run.correct],['Μερικώς σωστές',run.partial],['Για επανάληψη',run.incorrect]];
@@ -409,7 +442,7 @@ function bind(){
   $('examCourse').focus({preventScroll:true});
   $('examCourse').scrollIntoView({block:'center',behavior:'instant'});
  });
- $('examDraft').addEventListener('input',e=>{const st=current();if(st&&!st.grade&&!st.revealed&&!requestPending){st.draft=e.target.value.slice(0,3500);save()}});
+ $('examDraft').addEventListener('input',e=>{const st=current();if(st&&!st.grade&&!st.revealed&&!requestPending){st.draft=e.target.value.slice(0,3500);save();cursor?.remember()}});
  $('examReveal').addEventListener('click',manualReveal);
  $('examCheckAI').addEventListener('click',gradeAI);
  $('examMarkCorrect').addEventListener('click',()=>recordGrade('correct','self'));
@@ -424,10 +457,16 @@ function canAutoStart(){
  // The bank can finish loading after a different tab has saved an attempt.
  try{return initial===localStorage.getItem(KEY)}catch{return false}
 }
+function sameVisit(route,restored){
+ if(route.has('review'))return false;
+ const visit=history.state?.saekAttempt;
+ if(restored&&visit!==undefined)return Boolean(visit&&visit===state.active?.id);
+ return !route.has('course');
+}
 function openAttempt(route){
- if(route.has('course')||route.has('review'))return;
  const nav=performance.getEntriesByType?.('navigation')?.[0]?.type;
  const restored=nav==='reload'||nav==='back_forward';
+ if(!sameVisit(route,restored))return;
  const resume=route.get('resume')==='1';
  const quick=route.get('quick')==='1'&&!resume;
  if(!quick&&!resume&&!restored)return;
@@ -452,6 +491,7 @@ async function init(){
    if(!/^saek-\d{2}-\d+$/.test(q.id)||idSet.has(q.id)||!q.question||!q.answer||!q.href||!['Α','Β','Γ','Δ'].includes(q.semester))throw Error('Ασυμφωνία ερωτήσεων');
    idSet.add(q.id);
   }
+  positions=await positionTools;
   bank=data.items;byId=new Map(bank.map(q=>[q.id,q]));
   coursesMenu();
   const requestedCourse=new URLSearchParams(location.search).get('course');

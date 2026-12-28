@@ -44,8 +44,8 @@ export function labDraft(name,snapshot,reset){
   try{sessionStorage.removeItem(key)}catch{/* Optional storage. */}
   reset();
  }
- function read(){
-  if(!['reload','back_forward'].includes(performance.getEntriesByType('navigation')[0]?.type))return;
+ function read(returning=false){
+  if(returning!==true&&!['reload','back_forward'].includes(performance.getEntriesByType('navigation')[0]?.type))return;
   try{
    const d=JSON.parse(sessionStorage.getItem(key)),age=Date.now()-d.at;
    if(age>=0&&age<43200000&&d.owner===owner&&d.query===scope())return d.data;

@@ -1,5 +1,6 @@
+import { trainingLocation } from '../../services/report/training-points.mjs';
 import { skillLocation } from '../../services/report/skill-points.mjs';
-import { fixedLocation } from '../../services/report/fixed-points.mjs?v=5';
+import { fixedLocation } from '../../services/report/fixed-points.mjs?v=6';
 import { lawLocation } from '../../services/report/law-points.mjs';
 import { topicHref } from '../../services/report/urgent-points.mjs';
 import { seminarPassage } from '../study/seminar-passage.mjs?v=1';
@@ -37,7 +38,8 @@ function seminarNote(note) {
 }
 function skillNote(note) {
   if (note.section !== 'general' || note.href) return [];
-  const point = skillLocation(/Δεξιότητες · (L-[a-z0-9-]+) · /.exec(note.title)?.[1]);
+  const id = /Δεξιότητες · (L-[a-z0-9-]+) · /.exec(note.title)?.[1];
+  const point = skillLocation(id) || trainingLocation(id);
   return point ? [{...note, title:note.title.replace('Δεξιότητες · ' + point.id + ' · ',''), href:point.href}] : [];
 }
 function lawNote(note) {

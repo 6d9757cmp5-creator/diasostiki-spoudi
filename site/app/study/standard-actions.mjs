@@ -1,5 +1,5 @@
-import { exerciseButton } from '../../services/report/lab-button.mjs?v=11';
-import { noteButton } from './lesson-report.js?v=22';
+import { exerciseButton } from '../../services/report/lab-button.mjs?v=12';
+import { noteButton } from './lesson-report.js?v=23';
 import { noteScope, revealNote, takeReturn } from './note-return.mjs?v=2';
 
 const groups = [
@@ -25,7 +25,7 @@ function unavailable(row) {
 }
 
 export function snapshot(course = 'global') {
-  return import('./lesson-notes.mjs?v=12').then(mod => mod.readPointNotes(course)).catch(() => null);
+  return import('./lesson-notes.mjs?v=13').then(mod => mod.readPointNotes(course)).catch(() => null);
 }
 
 function sectionName(point, seminar) {
@@ -38,7 +38,12 @@ function sectionName(point, seminar) {
   return 'Διεθνές πρότυπο';
 }
 
-export function studyPoint(row, point, label, returning, notes = snapshot(), seminar, signal) {
+export function studyPoint(row, point, label, returning, notes, seminar, signal) {
+  attachStudyPoint(row, point, label, {returning, notes, seminar, signal});
+}
+
+export function attachStudyPoint(row, point, label, options) {
+  const {returning, notes = snapshot(), seminar, signal, section, actionsHost = row} = options;
   const scope = noteScope();
   const wrapper = document.createElement(row.querySelector('div') ? 'div' : 'span');
   wrapper.className = 'gs-passage';
@@ -47,8 +52,8 @@ export function studyPoint(row, point, label, returning, notes = snapshot(), sem
   const report = exerciseButton(wrapper, point, label);
   if (!report) return;
   row.dataset.studyPoint = point;
-  const chapter = sectionName(point, seminar) + ' · ' + point + ' · ' + label;
-  const info = {course:seminar ? 'seminar' : 'global', lesson:point, para:1, chapter, seminar};
+  const chapter = (section || sectionName(point, seminar)) + ' · ' + point + ' · ' + label;
+  const info = {course:seminar ? 'seminar' : 'global', lesson:point, para:1, chapter, seminar, displayLabel:section ? label : undefined};
   const {n, paint, menu} = noteButton(wrapper, info, () => unavailable(row), report, {signal});
   const buttons = document.createElement('span');
   buttons.className = 'gs-actions';
@@ -63,7 +68,7 @@ export function studyPoint(row, point, label, returning, notes = snapshot(), sem
     buttons.append(more);
     buttons.classList.add('gs-compact');
   }
-  row.prepend(buttons);
+  actionsHost.prepend(buttons);
   // Only lesson text is included in the note, never the buttons or the answer controls.
   const text = wrapper.textContent;
   notes.then(async read => {

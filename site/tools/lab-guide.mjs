@@ -66,7 +66,7 @@ function intro() {
     const target = (page === 'anatomy-3d' && document.querySelector('#anatomy-fallback input')) || (cfg.start && document.querySelector(cfg.start)) || document.querySelector('.b-labnow') || document.querySelector('#sl-exercise,#hl-exercise,#vs-workspace,.vs-content');
     target?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     if (!target) { toggle.focus(); return; }
-    const controls = target.querySelectorAll('select,input,button:not(.b-labstep):not(.lab-report),textarea,a[href]');
+    const controls = target.querySelectorAll('select,input,button:not(.b-labstep):not(.lab-report):not(.gs-more):not(.ls-note),textarea,a[href]');
     const first = Array.from(controls).find(e => !e.disabled && e.getClientRects().length && getComputedStyle(e).visibility === 'visible');
     if (!first && target.tabIndex < 0 && !target.hasAttribute('tabindex')) target.tabIndex = -1;
     (first || target).focus({ preventScroll: true });
@@ -131,7 +131,9 @@ function renderBar() {
     dots.append(tab);
   });
   const now = el('p', 'b-labnow-do'); now.append(el('b', '', 'Τώρα: '), document.createTextNode(done ? 'δες την εξήγηση και πάτα «Επόμενη».' : (h ? h.textContent.replace(/^\d+\.\s*/, '') : 'λύσε την άσκηση') + ' Μετά πάτα «Έλεγχος».'));
-  top.append(line, dots, now);
+  top.append(line, dots);
+  // The skills reader keeps a selectable prompt with each exercise.
+  if (done || !h?.closest('.sl-reading')) top.append(now);
   bottom.replaceChildren();
   const prev = el('button', 'b-labnav-prev', '‹ Προηγούμενη'); prev.type = 'button'; prev.disabled = current === 0; prev.addEventListener('click', () => selectStep(current - 1));
   let next;

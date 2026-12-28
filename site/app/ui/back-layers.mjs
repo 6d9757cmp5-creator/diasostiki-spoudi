@@ -43,7 +43,13 @@ function closeTop() {
   } else keepLauncherFocus();
 }
 function pushLayer() {
-  const state = { ekabLayer: 1 };
+  // Preserve the visit when the tab reloads with a menu or dialog open.
+  const state = { ...history.state, ekabLayer: 1 };
+  if (state.saekAttempt) {
+    if (document.querySelector('#b-finder[open]')) state.examPanel = 'search';
+    else if (document.querySelector('.b-aa[aria-expanded="true"]')) state.examPanel = 'appearance';
+    else if (document.documentElement.classList.contains('b-open')) state.examPanel = 'menu';
+  }
   if (document.querySelector('dialog.enimerosi-reader[open]')) state.newsReader = true;
   history.pushState(state, '');
   pushed = true;
@@ -74,6 +80,29 @@ function keepLauncherFocus(button = document.getElementById('radioLaunch'), top 
     }
   });
 }
+function reopenExamPanel(panel) {
+  if (anyOpen()) return false;
+  let selector;
+  if (panel === 'search') selector = '.b-search-btn';
+  if (panel === 'appearance') selector = '.b-aa';
+  if (panel === 'menu' && matchMedia('(max-width:720px)').matches) selector = '.b-menu';
+  if (!selector) return false;
+  document.querySelector(selector)?.click();
+  return anyOpen();
+}
+function restoreVisit() {
+  if (!history.state?.ekabLayer) return;
+  // Reuse the panel's entry. Back closes it without adding a second stop.
+  if (history.state.saekAttempt && reopenExamPanel(history.state.examPanel)) {
+    pushed = true;
+    return;
+  }
+  const visit = { ...history.state };
+  delete visit.examPanel;
+  delete visit.ekabLayer;
+  delete visit.newsReader;
+  history.replaceState(Object.keys(visit).length ? visit : null, '');
+}
 let started = false;
 export function watchLayers() {
   if (started) return;
@@ -81,8 +110,8 @@ export function watchLayers() {
   document.addEventListener('cancel', (event) => {
     if (event.cancelable && closeQuizIssue(event.target)) event.preventDefault();
   }, true);
-  if (history.state?.ekabLayer) history.replaceState(null, '');
-  addEventListener('pageshow', (e) => { if (e.persisted && history.state?.ekabLayer) history.replaceState(null, ''); });
+  restoreVisit();
+  addEventListener('pageshow', (e) => { if (e.persisted) restoreVisit(); });
   addEventListener('popstate', () => {
     if (ignore) { keepLauncherFocus(); ignore--; if (pendingHref && !ignore) { const h = pendingHref; pendingHref = ''; location.assign(h); } else if (!ignore) schedule(); return; }
     // Forward can revisit a closed summary at exactly the same hash.

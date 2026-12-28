@@ -149,7 +149,7 @@ function skipNavigation(){
 }
 export function shell(current,opts={}){
  applyBranding();
- import('./app/ui/back-layers.mjs?v=10').then(m=>m.watchLayers()).catch(()=>{});
+ import('./app/ui/back-layers.mjs?v=11').then(m=>m.watchLayers()).catch(()=>{});
  const returningToParagraph=watchReturn();
  {const l=document.createElement('link');l.rel='stylesheet';l.href=at('styles/lite-mode.css?v=2');document.head.append(l);watchLite();}
  {const l=document.createElement('link');l.rel='stylesheet';l.href=at('styles/offline-choice.css?v=2');document.head.append(l);import('./app/ui/offline-choice.mjs').then(m=>m.watchOffline()).catch(()=>{});}
@@ -399,6 +399,10 @@ export function shell(current,opts={}){
   finder.style.setProperty('--finder-height',viewport.height+'px');
   finder.style.setProperty('--finder-top',viewport.offsetTop+'px');
  }
+ function scheduleSearch(){
+  reset();
+  if(shortcuts.hidden)timer=setTimeout(run,120);
+ }
  function openSearch(){
   if(!finder.open){
    if(document.querySelector('dialog:modal'))return;
@@ -407,7 +411,7 @@ export function shell(current,opts={}){
    finder.showModal();
    viewport?.addEventListener('resize',resizeFinder);
    viewport?.addEventListener('scroll',resizeFinder);
-   reset();if(shortcuts.hidden)void run();
+   scheduleSearch();
   }
   q.focus({preventScroll:true});q.select();
  }
@@ -441,7 +445,7 @@ export function shell(current,opts={}){
    e.preventDefault();openSearch();
   }
  });
- q.addEventListener('input',()=>{reset();if(shortcuts.hidden)timer=setTimeout(run,120)});
+ q.addEventListener('input',scheduleSearch);
  q.addEventListener('keydown',e=>{
   if(e.isComposing)return;
   if(e.key==='Escape'){e.preventDefault();finder.close();return}

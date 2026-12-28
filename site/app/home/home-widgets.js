@@ -6,8 +6,8 @@ import { agendaFor } from '../../services/study-plan/agenda.mjs';
 import { heraklionOnDuty } from '../../services/on-duty/heraklion.mjs';
 import { weakestStudyArea } from '../../services/progress/study-pulse.mjs';
 import { STORAGE_KEY, EXAM_TYPES, SAEK_COURSES, parseExams, daysUntil, nextExam as nextStudyExam } from '../../services/study-plan/plan.mjs';
-import { store, esc } from '../../shell.js?v=20261228-1';
-import { TOOLS } from './home-tools.js?v=20261227-6';
+import { store, esc } from '../../shell.js?v=20261228-2';
+import { TOOLS } from './home-tools.js?v=20261228-2';
 import { points } from '../../services/community/community.mjs?v=3';
 
 const $ = (s, r = document) => r.querySelector(s);

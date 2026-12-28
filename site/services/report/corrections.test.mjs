@@ -181,3 +181,33 @@ test('keep a new report against the same fix and distinct corrections with match
   dismissCorrection(nextCorrection(fixes),fixes);
   assert.deepEqual(JSON.parse(data.get('ekab.report.points.v1')),[['saek-17-9',2]]);
 });
+
+test('a later generation fix matches only the reported public topic and quiz step', t => {
+  const data = storage(t);
+  const fixes = new Map();
+  const key = 'ekab.report.points.v1';
+  const page = 'protocols.html';
+  const category = 'generated';
+  const question = 'Q-consciousness-3';
+  for (const body of [
+    {page,category}, {page,category,question:'Q-pdf-3'}, {category,page:'pdf-library.html',question},
+    {page,category,question:'Q-unknown-1'}, {page,category:'answer',question}
+  ]) rememberPoint(body,fixes);
+  assert.equal(data.size,0);
+  rememberPoint({page,category,question},fixes);
+  assert.deepEqual(JSON.parse(data.get(key)),[[question,0]]);
+  for (const other of ['Q-pdf-3','Q-consciousness-2','Q-airway-3','L-t-consciousness']) {
+    fixes.set(other,{revision:1,text:'other'});
+  }
+  assert.equal(nextCorrection(fixes),undefined);
+  fixes.set(question,{revision:1,text:'step changed'});
+  const notice = nextCorrection(fixes);
+  assert.equal(notice.point,question);
+  dismissCorrection(notice,fixes);
+  assert.equal(data.size,0);
+  rememberPoint({page:'pdf-library.html',category,question:'Q-pdf-3'},fixes);
+  assert.deepEqual(JSON.parse(data.get(key)),[['Q-pdf-3',1]]);
+  assert.equal(nextCorrection(fixes),undefined);
+  fixes.set('Q-pdf-3',{revision:2,text:'next change'});
+  assert.equal(nextCorrection(fixes).point,'Q-pdf-3');
+});

@@ -368,7 +368,7 @@ html[data-page-family] main.seminar-main #seminarTheory.b-topics-open :is(#_,#se
 html[data-page-family] main.seminar-main :is(#_,.seminar-unit){width:100%;min-height:44px;margin:0!important;border:0!important;border-radius:10px!important;background:transparent!important;color:var(--ink)!important;text-align:left;font-weight:400!important}
 html[data-page-family] main.seminar-main :is(#_,.seminar-unit.active){background:var(--accent-soft)!important;color:var(--ink)!important;font-weight:600!important}
 html[data-page-family] main.seminar-main :is(#_,.seminar-lesson){margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
-html[data-page-family] main.seminar-main #seminarUnitTitle{font-size:clamp(26px,3.4vw,34px)!important;line-height:1.15;font-weight:700!important;letter-spacing:-.02em;margin:0 0 16px!important;color:var(--ink)!important}
+html[data-page-family] main.seminar-main #seminarUnitTitle{line-height:1.15;font-weight:700!important;letter-spacing:-.02em;margin:0 0 16px!important;color:var(--ink)!important}
 html[data-page-family] main.seminar-main .seminar-lesson p{font-size:17px!important;line-height:1.6;color:var(--ink)!important}
 html[data-page-family] main.seminar-main .seminar-lesson h4{color:var(--ink)!important;font-size:15px!important;font-weight:600!important;margin:20px 0 4px!important}
 html[data-page-family="page-eoppep"] main.seminar-main .seminar-next-prev{display:flex;justify-content:space-between;margin-top:12px}

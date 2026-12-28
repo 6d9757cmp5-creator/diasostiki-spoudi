@@ -86,6 +86,8 @@ export function watchPracticalTarget(restored){
   }
   function focus(){
    if(controller.signal.aborted||!section.open)return;
+   // The personal list can already have focused a specific step or phrase.
+   if(section.querySelector('[data-practical-slot][tabindex], [data-practical-slot] mark[tabindex]'))return;
    point.focus({preventScroll:true});
    point.scrollIntoView({block:'start',behavior:'instant'});
    if(document.activeElement===point)stop();

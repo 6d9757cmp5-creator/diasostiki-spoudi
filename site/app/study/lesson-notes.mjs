@@ -123,7 +123,7 @@ export async function openNote(info) {
   const exam = info.course === 'eoppep';
   const international = info.course === 'global';
   // Keep the existing synced note schema readable by older versions.
-  const localLink = international || (exam && isSupplementary(info.lesson));
+  const localLink = international || (exam && (isSupplementary(info.lesson) || /^eoppep-practical-[1-6]$/.test(info.lesson)));
   const seminar = info.course === 'seminar';
   const locationLabel = info.locationLabel || (exam || international || seminar || info.exercise ? info.chapter : `${info.chapter} · παράγραφος ${info.para}`);
   const notes = read();

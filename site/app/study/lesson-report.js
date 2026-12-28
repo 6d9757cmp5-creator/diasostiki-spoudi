@@ -48,7 +48,7 @@ function paintPhrase(p, phrase) {
 // Wait for release so a drag, pinch or cancelled touch never opens the menu.
 function onHold(paragraph, actions, signal) {
   if (!HTMLElement.prototype.showPopover) return;
-  const disclosure = paragraph.closest('.ls-check > summary, .exam-review-item > summary');
+  const disclosure = paragraph.closest('.ls-check > summary, .exam-review-item > summary, .sim-sheet label');
   paragraph.addEventListener('pointerdown', start => {
     const control = start.target.closest('a,button,input,label,select,textarea,summary,[contenteditable]');
     if (!start.isPrimary || start.pointerType === 'mouse' || start.button !== 0 ||
@@ -134,7 +134,7 @@ export function noteButton(p, info, unavailable, b, exam) {
   n.addEventListener('pointercancel', () => { pending = null; });
   const edit = (highlight = false, selection = selectedPhrase(p)) => {
     const scope = noteScope();
-    return import('./lesson-notes.mjs?v=11').then(mod => {
+    return import('./lesson-notes.mjs?v=12').then(mod => {
       if (n.isConnected && ((!info.seminar && info.course !== 'global') || p.getClientRects().length)) return mod.openNote({
         ...info, scope, snippet:p.textContent, onChange:paint, highlight, selection, whole:selection?.whole || (highlight && !selection)
       });
@@ -180,7 +180,7 @@ export async function examHighlights(id) {
     p.after(n);
     return {n, paint};
   });
-  const {notedParagraphs} = await import('./lesson-notes.mjs?v=11');
+  const {notedParagraphs} = await import('./lesson-notes.mjs?v=12');
   const saved = await notedParagraphs('eoppep', id, nodes.map(p => p.textContent));
   if (scope !== noteScope() || !buttons[0].n.isConnected || question.dataset.reportQuestion !== id) return;
   const requested = takeReturn('theory.html?question=' + id);
@@ -262,7 +262,7 @@ async function restoreLesson(mod, lesson, scope, course, number, passages, exerc
   passages.badges.forEach((entry, i) => show(entry, saved.get(i + 1)));
   exercises.forEach((entry, i) => show(entry, practice.get(i + 1)));
   if (requested && !found) {
-    const {returnRound} = await import('./round-notes.mjs?v=2');
+    const {returnRound} = await import('./round-notes.mjs?v=3');
     await returnRound(requested, lesson, course, number, scope);
   }
 }
@@ -321,7 +321,7 @@ function decorate(lesson) {
     tools.prepend(n);
     p.after(tools);
   });
-  import('./lesson-notes.mjs?v=11').then(mod =>
+  import('./lesson-notes.mjs?v=12').then(mod =>
     restoreLesson(mod, lesson, scope, m[1], lessonNo[1], {snippets, layout, badges}, exercises)
   ).catch(() => {});
 }

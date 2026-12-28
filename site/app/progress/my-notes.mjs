@@ -50,8 +50,8 @@ function restoreExerciseLinks(notes) {
   } else if (!loadingLinks) {
     // The map contains only public bank identifiers. Re-read the current
     // account after loading it rather than retaining any personal text.
-    loadingLinks = import('../study/supplementary-notes.mjs?v=3')
-      .then(module => module.supplementaryLinks())
+    loadingLinks = import('../study/supplementary-notes.mjs?v=4')
+      .then(module => module.allExerciseLinks())
       .then(links => { exerciseLinks = links; renderNotes(); })
       .catch(() => { loadingLinks = null; });
   }

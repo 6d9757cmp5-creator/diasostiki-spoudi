@@ -1,6 +1,6 @@
 // Bind notes to published text only. Never read a choice, response or score.
-import {noteButton} from './lesson-report.js?v=17';
-import {noteId, notedParagraphs} from './lesson-notes.mjs?v=11';
+import {noteButton} from './lesson-report.js?v=18';
+import {noteId, notedParagraphs} from './lesson-notes.mjs?v=12';
 import {noteScope, revealNote} from './note-return.mjs?v=1';
 
 function saekPoint(course, lesson, slot) {
@@ -54,7 +54,7 @@ export function reviewNotes(id, item, report, signal) {
   ]);
 }
 
-async function attachNote(info, passage, report, signal, insert) {
+export async function attachNote(info, passage, report, signal, insert) {
   if (!info || signal.aborted || !passage?.isConnected || !report?.isConnected) return;
   const scope = noteScope();
   const unavailable = () => {
@@ -69,7 +69,9 @@ async function attachNote(info, passage, report, signal, insert) {
     for (const mark of passage.querySelectorAll('mark.ls-phrase')) mark.replaceWith(...mark.childNodes);
   }, {once:true});
   const row = await savedNote(info, passage.textContent);
-  if (!signal.aborted && scope === noteScope() && n.isConnected) paint(!!row, row?.marked, row?.phrase);
+  if (signal.aborted || scope !== noteScope() || !n.isConnected) return;
+  paint(!!row, row?.marked, row?.phrase);
+  return row;
 }
 
 // Resolve only a requested return in the current chapter. Never start, replay or

@@ -60,7 +60,7 @@ function display(el, q, signal) {
   explanation.replaceChildren();
   next.hidden = true;
   const addNote = passage => {
-    void import('../exams/practice-notes.mjs?v=6').then(m =>
+    void import('../exams/practice-notes.mjs?v=7').then(m =>
       m.practiceNote(q.id, passage, signal, {title, report})
     ).catch(() => {});
   };

@@ -34,3 +34,22 @@ html[data-page-family] main #supplementaryPanel .supplementary-mixed-options > b
   white-space: normal;
   overflow-wrap: anywhere;
 }
+
+/* Feedback stays legible when the completed choices no longer accept taps. */
+html[data-page-family] main #study #supplementaryPanel .supplementary-mixed-options > button:disabled {
+  opacity: 1 !important;
+  cursor: default;
+  -webkit-text-fill-color: currentColor;
+}
+html[data-page-family] main #study :is(#showAnswer, #eoppepGradeAI)[hidden] {
+  display: none !important;
+}
+
+html[data-page-family] main #examView #study #supplementaryPanel button.is-correct:disabled {
+  background: var(--ok) !important;
+  border-color: var(--ok-ink) !important;
+}
+html[data-page-family] main #examView #study #supplementaryPanel button.is-incorrect:disabled {
+  background: var(--bad) !important;
+  border-color: var(--bad-ink) !important;
+}

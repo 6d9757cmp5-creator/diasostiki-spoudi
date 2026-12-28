@@ -4,6 +4,15 @@ const $=selector=>document.querySelector(selector);
 let bank=[], state={}, pool=[], index=-1, shownAnswer=false;
 const additionalIds=new Set();
 const lockedThisRun=new Set(), gradedFeedback=new Map();
+const review=window.EkabTheoryReview;
+const selectedChoices=new Map();
+let storedRun=null;
+function resetReview(){
+ lockedThisRun.clear();
+ gradedFeedback.clear();
+ selectedChoices.clear();
+ storedRun=null;
+}
 let gradingPending=false;
 const scheduler=window.EkabStudyScheduler;
 if(!scheduler)throw new Error('Δεν φορτώθηκε ο προγραμματισμός επαναλήψεων. Ενημέρωσε την εφαρμογή.');
@@ -172,7 +181,7 @@ function sourceModal(q){
  $('#sourceDialog').showModal();
 }
 function showHome(){if(pool[index]&&$('#draft'))st(pool[index]).draft=$('#draft').value;save();if(new URLSearchParams(location.search).get('section')==='practice'||new URLSearchParams(location.search).get('mode')==='exam'){showExam();return;}$('#homeView').classList.remove('hidden');$('#examView').classList.add('hidden');updateMetrics();window.scrollTo({top:0,behavior:'smooth'})}
-function showExam(){offerSession();lockedThisRun.clear();gradedFeedback.clear();$('#homeView').classList.add('hidden');$('#examView').classList.remove('hidden');$('#setup').classList.remove('hidden');$('#study').classList.add('hidden');updateMatches();window.scrollTo({top:0,behavior:'smooth'})}
+function showExam(){offerSession();resetReview();$('#homeView').classList.add('hidden');$('#examView').classList.remove('hidden');$('#setup').classList.remove('hidden');$('#study').classList.add('hidden');updateMatches();window.scrollTo({top:0,behavior:'smooth'})}
 function offerTopicChange(container){
  const route=new URLSearchParams(location.search);
  if(route.get('quick')!=='1'&&route.get('resume')!=='1')return;
@@ -198,26 +207,31 @@ function resetQuestionSources(){
  $('#sourceDialogContent').replaceChildren();
  $('#supplementaryPanel details.compact-sources')?.remove();
 }
-function present(){
+function present(resuming=false){
  resetQuestionSources();
  if(!pool.length){$('#study').classList.add('hidden');$('#setup').classList.remove('hidden');return}
  const q=pool[index];
  if(q.supplementary){
-  rememberSession();
-  window.EkabAdditionalQuestion(q,index+1,pool.length,advance);
+  if(!resuming)rememberSession();
+  window.EkabAdditionalQuestion(q,index+1,pool.length,advance,{
+   selected:selectedChoices.get(q.id),
+   onAnswer(value){selectedChoices.set(q.id,value);saveReview()}
+  });
   offerTopicChange($('#supplementaryPanel'));
   $('#study').scrollIntoView({block:'start'});
   return;
  }
  offerTopicChange($('#study'));
  delete $('#study').dataset.supplementary;const extraPanel=$('#supplementaryPanel');if(extraPanel)extraPanel.hidden=true;
- const s=st(q);s.seen=(s.seen||0)+1;save();updateMetrics();shownAnswer=false;
+ const s=st(q);
+ if(!resuming){s.seen=(s.seen||0)+1;save()}
+ updateMetrics();shownAnswer=false;
  $('#eoppepAIResult').hidden=true;$('#eoppepGradeAI').disabled=false;$('#eoppepGradeAI').hidden=false;$('#showAnswer').hidden=false;$('#showAnswer').disabled=false;$('#eoppepGradeAI').textContent='Υποβολή αξιολόγησης';
  $('#qmeta').textContent=`Ομάδα ${groupLetter(q.group)} · Θέμα ${q.number}`;
  $('#reviewFeedback').textContent='';
  $('#qOriginal').href=qSourceLink(q);
  $('#qcount').textContent=`${index+1} / ${pool.length}`;
- rememberSession();
+ if(!resuming)rememberSession();
  $('#qstatus').textContent=labelStatus(q);
  $('#qstatus').classList.toggle('review',q.answerStatus==='editorial_review_needed');
  setReportQuestion($('#qtitle'),q);
@@ -259,22 +273,39 @@ function openScheduledQuestion(questionId){
 }
 // R4-66: the practice run (which questions, which one) is kept for 12 hours so a reload after a phone call puts the user back on the same question.
 const SESSION_KEY='ekab.eoppep.session.v1';
-function rememberSession(){try{localStorage.setItem(SESSION_KEY,JSON.stringify({ids:pool.map(q=>q.id),i:index,at:Date.now(),group:$('#group').value,qtype:$('#qtype')?.value,topic:$('#topic').value,status:$('#statusFilter').value,order:$('#order').value}))}catch{/* optional */}}
+function persistRun(data){
+ const raw=JSON.stringify({...data,at:Date.now(),context:review.context(),
+  review:review.snapshot(pool,selectedChoices,lockedThisRun,gradedFeedback)});
+ localStorage.setItem(SESSION_KEY,raw);
+ storedRun=raw;
+}
+function rememberSession(){
+ try{
+  // A second tab may have started a different run while this one was open.
+  if(storedRun&&(localStorage.getItem(SESSION_KEY)!==storedRun||!review.current(JSON.parse(storedRun))))return;
+  persistRun({ids:pool.map(q=>q.id),i:index,group:$('#group').value,qtype:$('#qtype')?.value,
+   topic:$('#topic').value,status:$('#statusFilter').value,order:$('#order').value});
+ }catch{/* Optional device storage. */}
+}
+function saveReview(){
+ if(storedRun)rememberSession();
+}
 function hasStoredSession(){
  try{return Boolean(localStorage.getItem(SESSION_KEY))}catch{return false}
 }
 function savedSession(){
  try{
-  const sv=JSON.parse(localStorage.getItem(SESSION_KEY)||'null');
-  if(!sv||!Array.isArray(sv.ids)||!Number.isFinite(sv.at)||Date.now()-sv.at>12*36e5||sv.at>Date.now())return null;
+  const raw=localStorage.getItem(SESSION_KEY);
+  const sv=JSON.parse(raw||'null');
+  if(!sv||!Array.isArray(sv.ids)||!review.current(sv))return null;
   if(!Number.isInteger(sv.i)||sv.i<0||sv.i>=sv.ids.length||sv.ids.length>bank.length)return null;
   const byId=new Map(bank.map(q=>[q.id,q])),list=sv.ids.map(id=>byId.get(id));
-  if(list.some(q=>!q))return null;
+  if(list.some(q=>!q)||new Set(sv.ids).size!==list.length)return null;
   const groups=new Set(list.filter(q=>!q.supplementary).map(q=>q.group));
   const group=['A','B','all'].includes(sv.group)?sv.group:groups.size===1?[...groups][0]:'all';
   const qtype=['written','mixed','mcq'].includes(sv.qtype)?sv.qtype:!groups.size?'mcq':list.some(q=>q.supplementary)?'mixed':'written';
   const choice=(id,value,fallback)=>[...$(id).options].some(o=>o.value===value)?value:fallback;
-  return {list,index:sv.i,at:sv.at,group,qtype,
+  return {list,index:sv.i,raw,review:sv.review,group,qtype,
    topic:choice('#topic',sv.topic,'all'),status:choice('#statusFilter',sv.status,'all'),order:choice('#order',sv.order,'smart')};
  }catch{return null}
 }
@@ -288,7 +319,7 @@ function offerSession(){
  button.textContent='Συνέχισε · ερώτηση '+(session.index+1)+' από '+session.list.length;
  button.onclick=()=>{
   const latest=savedSession();
-  if(latest?.at!==session.at){offerSession();return}
+  if(latest?.raw!==session.raw){offerSession();return}
   resumeSession(latest);
  };
 }
@@ -306,7 +337,13 @@ function resumeSession(session){
   const input=$('#'+id);
   if(input){input.value=value;input.dispatchEvent(new Event('change'))}
  }
- showExam();$('#setup').classList.add('hidden');$('#study').classList.remove('hidden');present();return true;
+ showExam();
+ leaveSearchResult();
+ storedRun=session.raw;
+ review.restore(pool,session.review,selectedChoices,lockedThisRun,gradedFeedback);
+ $('#setup').classList.add('hidden');$('#study').classList.remove('hidden');
+ present(true);
+ return true;
 }
 function advance(n){
  index+=n;
@@ -314,6 +351,7 @@ function advance(n){
   // Reorder only the active set. Rebuilding from the form loses searches after reload.
   const active=new Set(pool.map(q=>q.id));
   pool=makePool(bank.filter(q=>active.has(q.id)));
+  selectedChoices.clear();
   index=0;
  }
  if(index<0)index=0;
@@ -506,8 +544,33 @@ if(allQuestionsPanel&&allQuestionsToggle){
  syncCatalogLayout();
 }
 $('#openExam').onclick=showExam;$('#goHome').onclick=showHome;
-$('#begin').onclick=()=>{clearEstimate();pool=makePool();if(!pool.length)return updateMatches();index=0;$('#setup').classList.add('hidden');$('#study').classList.remove('hidden');present()};
-$('#end').onclick=()=>{try{localStorage.removeItem(SESSION_KEY)}catch{/* optional */}$('#resumeTheory')?.remove();$('#study').classList.add('hidden');$('#setup').classList.remove('hidden');updateMatches()};
+function leaveSearchResult(){
+ const url=new URL(location.href);
+ if(!url.searchParams.has('exercise'))return;
+ url.searchParams.delete('exercise');
+ history.replaceState(history.state,'',url);
+}
+$('#begin').onclick=()=>{
+ if(gradingPending)return;
+ clearEstimate();
+ pool=makePool();
+ if(!pool.length)return updateMatches();
+ leaveSearchResult();
+ resetReview();
+ index=0;
+ $('#setup').classList.add('hidden');
+ $('#study').classList.remove('hidden');
+ present();
+};
+$('#end').onclick=()=>{
+ if(gradingPending)return;
+ try{if(localStorage.getItem(SESSION_KEY)===storedRun)localStorage.removeItem(SESSION_KEY)}catch{/* optional */}
+ resetReview();
+ offerSession();
+ $('#study').classList.add('hidden');
+ $('#setup').classList.remove('hidden');
+ updateMatches();
+};
 $('#resetFilters').onclick=()=>{$('#group').value='all';$('#statusFilter').value='all';$('#topic').value='all';$('#order').value='smart';$('#search').value='';updateMatches()};
 for(const el of ['#group','#qtype','#topic','#order','#statusFilter','#search']){
  $(el)?.addEventListener('input',updateMatches);
@@ -535,7 +598,7 @@ $('#eoppepGradeAI').onclick=async ()=>{
   else if(result.verdict==='partial')assess('assisted');
   else if(result.verdict==='incorrect')assess('incorrect');
   // Even an uncertain response ends this attempt without a grade.
-  lockedThisRun.add(qid);gradedFeedback.set(qid,result);
+  lockedThisRun.add(qid);gradedFeedback.set(qid,result);saveReview();
   service.render(output,result);
   lockExamAnswer();
  }catch(err){
@@ -553,7 +616,7 @@ $('#eoppepGradeAI').onclick=async ()=>{
 };
 $('#showAnswer').onclick=()=>{
  const q=pool[index];if(!q||gradingPending||lockedThisRun.has(q.id))return;
- showAnswer();lockedThisRun.add(q.id);lockExamAnswer();
+ showAnswer();lockedThisRun.add(q.id);lockExamAnswer();saveReview();
 };$('#markReview').onclick=()=>{const q=pool[index];if(!q)return;const s=st(q);scheduler.markReview(s);save();updateMetrics();$('#reviewFeedback').textContent='Σημειώθηκε για επανάληψη.'};
 $('#selfCorrect').onclick=()=>{};$('#selfAssisted').onclick=()=>{};$('#selfIncorrect').onclick=()=>{};
 $('#next').onclick=()=>advance(1);$('#prev').onclick=()=>advance(-1);
@@ -576,7 +639,7 @@ function openPracticeResult(id){
    url.searchParams.set('exercise',questions[next].id);
    history.replaceState(history.state,'',url);
    render(next);
-  });
+  },review.direct(item));
   const title=$('#supplementaryPanel h2');
   title.tabIndex=-1;
   title.focus({preventScroll:true});
@@ -702,7 +765,7 @@ function clearEstimate(){
  }
  function commit(batch){
   batch.items.forEach((item,i)=>apply(item,batch.results[i]));
-  save();updateMetrics();
+  save();updateMetrics();saveReview();
  }
  async function evaluate(job){
   const {evaluateSaek,splitBatch}=await import('../grading/saek-batch.mjs');
@@ -779,12 +842,13 @@ function clearEstimate(){
  }
  function applyReady(id,item,result){
   const q=bank.find(x=>x.id===item.questionId);
-  if(!q||!matches(item)||lockedThisRun.has(q.id))return false;
+  if(!q||!matches(item))return false;
   if(st(q).lastBatch===id){
    lockedThisRun.add(q.id);gradedFeedback.set(q.id,result);
    if(pool[index]===q){showAnswer();lockExamAnswer();ai.render($('#eoppepAIResult'),result)}
    return false;
   }
+  if(lockedThisRun.has(q.id))return false;
   apply(item,result);
   st(q).lastBatch=id;
   return true;
@@ -814,7 +878,7 @@ function clearEstimate(){
    button.onclick=()=>dismiss(id,job,details);
    details.append(button);list.append(details);
   }
-  if(changed){save();updateMetrics()}
+  if(changed){save();updateMetrics();saveReview()}
  }
  async function restore(){
   await bankReady;

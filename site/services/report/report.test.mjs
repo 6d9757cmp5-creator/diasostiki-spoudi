@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { postReport } from './report.mjs';
+import { postReport, reportLocation } from './report.mjs';
 
 test('only explicit confirmation is success, including for weekly feedback', async t => {
   const prior = globalThis.window;
@@ -75,4 +75,16 @@ test('home quiz uses the canonical practice page for the same public question', 
     await postReport(input);
     assert.deepEqual(sent, input);
   }
+});
+
+test('form labels describe the selection without revealing bank keys or the answer', () => {
+  assert.equal(reportLocation('ΕΟΠΠΕΠ', '', 'EOP-A-007'), 'ΕΟΠΠΕΠ · Ερώτηση Α 7');
+  assert.equal(reportLocation('ΕΟΠΠΕΠ', '', 'EOP-B-209'), 'ΕΟΠΠΕΠ · Ερώτηση Β 209');
+  assert.equal(reportLocation('Πεντάλεπτο', 'Αυτοέλεγχος 5', 'saek-07-4'),
+    'Πεντάλεπτο · Αυτοέλεγχος 5 · Μάθημα 7, κεφάλαιο 4');
+  assert.equal(reportLocation('Ανατομία', 'Αυτοέλεγχος', 'A-m-01'), 'Ανατομία · Αυτοέλεγχος');
+  assert.equal(reportLocation('Αλγόριθμοι', '', 'S1-bls-W01', true), 'Αλγόριθμοι · Επιλεγμένο σημείο');
+  assert.equal(reportLocation('Σεμινάριο', '', 'S1-bls-M02'), 'Σεμινάριο · Επιλεγμένη ερώτηση');
+  assert.equal(reportLocation('Μελέτη', 'Κεφάλαιο 2 · Παράγραφος 4', ''), 'Μελέτη · Κεφάλαιο 2 · Παράγραφος 4');
+  assert.equal(reportLocation('Μελέτη', '', ''), 'Μελέτη');
 });

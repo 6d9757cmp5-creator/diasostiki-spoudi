@@ -49,6 +49,21 @@ function questionInView(){
 function pageTitle(){
  const h=[...document.querySelectorAll('h1,h2')].find(n=>!n.closest('header,.b-top,nav,dialog,.brand')&&n.getClientRects().length);
  return ((h?.textContent)||(t=>{const i=t.search(/[—·-]\s*Διασωστική Σπουδή/);return i<0?t:t.slice(0,i)})(document.title)||'').trim().replace(/\s+/g,' ').slice(0,120)}
+// The form describes the public location. The exact key stays in the structured submission.
+export function reportLocation(title, where, question, passage) {
+ const parts = [title, where].filter(Boolean);
+ if (!question) return parts.join(' · ');
+ const exam = /^EOP-([AB])-(\d{3})$/.exec(question);
+ const chapter = /^saek-(\d{2})-(\d{1,3})$/.exec(question);
+ if (exam) {
+   parts.push('Ερώτηση ' + (exam[1] === 'A' ? 'Α' : 'Β') + ' ' + Number(exam[2]));
+ } else if (chapter) {
+   parts.push('Μάθημα ' + Number(chapter[1]) + ', κεφάλαιο ' + Number(chapter[2]));
+ } else if (!where) {
+   parts.push(passage ? 'Επιλεγμένο σημείο' : 'Επιλεγμένη ερώτηση');
+ }
+ return parts.join(' · ');
+}
 export function openReport(where='',point={}){
  let d=document.getElementById('reportSheet');
  if(!d){
@@ -99,7 +114,7 @@ export function openReport(where='',point={}){
  d.dataset.where=where;
  d.dataset.lesson=point.lesson||location.hash.match(/^#lesson-(\d+)$/)?.[1]||'';
  d.dataset.paragraph=point.paragraph||'';
- d.querySelector('[data-where]').textContent='Σελίδα: '+pageTitle()+(where?' · '+where:'')+(q?(passage?' · σημείο ':' · ερώτηση ')+q:'');
+ d.querySelector('[data-where]').textContent=reportLocation(pageTitle(),where,q,passage);
  d.querySelector('[data-msg]').textContent='';
  d.showModal?.();d.querySelector('#reportCategory').focus();
 }

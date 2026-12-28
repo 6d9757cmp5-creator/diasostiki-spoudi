@@ -8,7 +8,14 @@ const review=window.EkabTheoryReview;
 const selectedChoices=new Map();
 const positionTools=import('../../tools/exam-sim/answer-position.mjs?v=1').catch(()=>null);
 let storedRun=null,runStart=Date.now(),positions=null,draftCursor=null;
+let practiceReading;
+function attachPracticeNote(q,passage){
+ const signal=practiceReading?.signal;
+ if(!signal||signal.aborted||!/^EOP-[AB]-[0-9]{3}$/.test(q.id))return;
+ void import('./practice-notes.mjs?v=1').then(m=>m.practiceNote(q.id,passage,signal)).catch(()=>{});
+}
 function leaveDraft(){
+ practiceReading?.abort();
  draftCursor?.remember();
  draftCursor?.stop();
  draftCursor=null;
@@ -61,7 +68,12 @@ function setReportQuestion(heading,q){
   });
   const meta=heading.id==='qtitle'?$('#qcount'):$('#catalogReaderTopic');
   if(heading.id==='catalogReaderQuestion')meta.parentElement.style.alignItems='center';
-  meta.after(button);
+  if(heading.id==='qtitle'){
+   const tools=document.createElement('span');
+   tools.className='practice-question-tools';
+   tools.append(button);
+   meta.after(tools);
+  }else meta.after(button);
  }
  button.setAttribute('aria-label','Λάθος εδώ; Αναφορά για την ερώτηση '+q.id);
 }
@@ -253,6 +265,9 @@ function present(resuming=false){
  $('#qstatus').textContent=labelStatus(q);
  $('#qstatus').classList.toggle('review',q.answerStatus==='editorial_review_needed');
  setReportQuestion($('#qtitle'),q);
+ practiceReading=new AbortController();
+ attachPracticeNote(q,$('#qtitle'));
+ $('#solution').replaceChildren();
  $('#qtopic').textContent=q.studyTopic+' · βοηθητική θεματική';
  $('#draft').value=s.draft||'';$('#draft').readOnly=lockedThisRun.has(q.id);
  restoreDraft(q);
@@ -270,7 +285,27 @@ function lockExamAnswer(){
  $('#showAnswer').disabled=true;$('#showAnswer').hidden=true;
  $('#assessment').classList.add('hidden');
 }
-function showAnswer(){const q=pool[index];shownAnswer=true;$('#answerPanel').classList.remove('hidden');const known=q.answerStatus==='reviewed_educational',draft=q.answerStatus==='editorial_review_needed';$('#solution').classList.toggle('hidden',!(known||draft));$('#solution').classList.toggle('review',!known);$('#nosolution').classList.toggle('hidden',known||draft);$('#assessment').classList.toggle('hidden',!known);$('#solution').textContent=(known?'Ενδεικτική εκπαιδευτική απάντηση — όχι επίσημη λύση:\n\n':'ΠΡΟΣΧΕΔΙΟ — σε ειδικό έλεγχο, χωρίς βαθμολογία:\n\n')+(q.answer||'');const p=$('#sourceLine');p.replaceChildren();if(!addLink(p,q.sourceUrl,'Βιβλιογραφική πηγή'))p.textContent='Πηγή μη διαθέσιμη'}
+function showAnswer(){
+ const q=pool[index];
+ shownAnswer=true;
+ $('#answerPanel').classList.remove('hidden');
+ const known=q.answerStatus==='reviewed_educational',draft=q.answerStatus==='editorial_review_needed';
+ const solution=$('#solution');
+ solution.classList.toggle('hidden',!(known||draft));
+ solution.classList.toggle('review',!known);
+ $('#nosolution').classList.toggle('hidden',known||draft);
+ $('#assessment').classList.toggle('hidden',!known);
+ if((known||draft)&&!solution.firstChild){
+  const passage=document.createElement('span');
+  passage.id='solutionText';
+  passage.textContent=q.answer||'';
+  solution.replaceChildren((known?'Ενδεικτική εκπαιδευτική απάντηση — όχι επίσημη λύση:\n\n':'ΠΡΟΣΧΕΔΙΟ — σε ειδικό έλεγχο, χωρίς βαθμολογία:\n\n'),passage);
+  if(q.answer)attachPracticeNote(q,passage);
+ }
+ const p=$('#sourceLine');
+ p.replaceChildren();
+ if(!addLink(p,q.sourceUrl,'Βιβλιογραφική πηγή'))p.textContent='Πηγή μη διαθέσιμη';
+}
 function assess(result){
  const q=pool[index];if(!q||!shownAnswer||q.answerStatus!=='reviewed_educational')return;
  const s=st(q),outcome=scheduler.record(s,result);

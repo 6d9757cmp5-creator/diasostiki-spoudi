@@ -37,7 +37,20 @@ a.b-btn[aria-disabled=true]{opacity:.5}
 .as-find li a{display:flex;align-items:center;color:var(--link);min-height:44px;text-decoration:underline;text-underline-offset:3px}
 .as-find li small{display:block;color:var(--muted);font-size:.875rem}
 .as-find :focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.as-feedback{min-width:0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.as-feedback summary{min-height:44px;display:flex;align-items:center;color:var(--link);cursor:pointer;font-weight:600;gap:.6rem}
+.as-feedback summary::after{content:"＋";margin-inline-start:auto}
+.as-feedback[open] summary::after{content:"−"}
+.as-feedback p{margin:.5rem 0;font-size:.9375rem;line-height:1.55}
+.as-feedback p:empty,.as-feedback div:empty{display:none}
+.as-feedback label{display:inline-flex;position:relative;align-items:center;min-height:46px;padding:0 1rem;margin:.5rem 0;border:1px solid var(--line);border-radius:var(--radius-in);color:var(--link);background:var(--raise);overflow:hidden;cursor:pointer;font-weight:600}
+.as-feedback input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.as-feedback div{border-inline-start:3px solid var(--link);padding:.5rem 1rem}
+.as-feedback div h3{margin:0 0 .4rem;font-size:1.125rem}
+.as-feedback div p{white-space:pre-wrap}
+.as-feedback label:focus-within,.as-feedback :focus-visible{outline:2px solid var(--link);outline-offset:2px}
 @media print{
+  .as-feedback{display:none!important}
   @page{size:A4;margin:20mm}
   html:has(.as-paper),body:has(.as-paper){display:block!important;background:white!important;margin:0!important;padding:0!important;height:auto!important;overflow:visible!important}
   body:has(.as-paper)>:not(.as-paper){display:none!important}

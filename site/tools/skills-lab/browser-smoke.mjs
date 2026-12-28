@@ -168,6 +168,15 @@ try{
    assert.equal(await licences.isVisible(),true,id+': credits still available');
    await page.locator('#sl-topic-nav button').first().evaluate(e=>e.click());
    assert.equal(await refs.evaluate(e=>e.open),false,id+': new topic starts closed');
+   if(id==='auscultation'){
+    // Switching back starts lazy WAV requests. Leaving mid-fetch can abort
+    // them in WebKit. Verify the actual graph on the new topic before leaving.
+    const sound=page.locator('.sl-sound:has(audio[data-file$="lung-wheeze-1.wav"])').first();
+    await sound.scrollIntoViewIfNeeded({timeout:10000});
+    const status=sound.locator('.sl-sound-info[data-clipped]');
+    await status.waitFor({state:'attached',timeout:20000});
+    assert.ok(Number.isFinite(Number(await status.getAttribute('data-clipped'))),'lung recording decoded on return');
+   }
   }
 
   // Licences live on their own page.

@@ -151,3 +151,33 @@ test('reject inconsistent daily review coordinates', t => {
   rememberPoint(fields);
   assert.deepEqual(JSON.parse(data.get('ekab.report.points.v1')), [['01/2/101',0]]);
 });
+
+test('a single acknowledgement clears the same published fix from the lesson and the exam', t => {
+  const data = storage(t);
+  for (const n of [2,9]) {
+    const paragraph = {category:'content',page:'saek-course-17.html',lesson:n,paragraph:6};
+    const bank = {category:'answer',page:'exam-sim.html',question:'saek-17-'+n};
+    for (const order of [[paragraph,bank], [bank,paragraph]]) {
+      for (const item of order) rememberPoint(item,new Map());
+      assert.equal(JSON.parse(data.get('ekab.report.points.v1')).length,2);
+      dismissCorrection(nextCorrection());
+      assert.equal(nextCorrection(),undefined);
+      assert.equal(data.size,0);
+    }
+  }
+});
+
+test('keep a new report against the same fix and distinct corrections with matching text', t => {
+  const data = storage(t);
+  const fields = {category:'content',page:'saek-course-17.html',lesson:9};
+  const bank = {category:'answer',page:'exam-sim.html',question:'saek-17-9'};
+  const shared = {revision:2,text:'A'};
+  const fixes = new Map([['17/9/6',shared],['saek-17-9',shared],['17/9/105',{...shared}]]);
+  for (const item of [{...fields,paragraph:6},bank,{...fields,paragraph:105}]) rememberPoint(item,new Map());
+  const notice = nextCorrection(fixes);
+  rememberPoint(bank,fixes);
+  dismissCorrection(notice,fixes);
+  assert.equal(nextCorrection(fixes).point,'17/9/105');
+  dismissCorrection(nextCorrection(fixes),fixes);
+  assert.deepEqual(JSON.parse(data.get('ekab.report.points.v1')),[['saek-17-9',2]]);
+});

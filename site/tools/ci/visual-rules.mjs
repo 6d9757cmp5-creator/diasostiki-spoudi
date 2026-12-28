@@ -214,7 +214,9 @@ async function checkSearchForm(page, phone) {
     const rect = s => document.querySelector(s).getBoundingClientRect();
     const button = rect('#globalSearchForm button');
     const choices = rect('#searchOptions > summary');
-    return button.height >= 44 && choices.height >= 44 &&
+    const reachable = innerWidth > 540 || innerHeight < 600 || innerWidth >= innerHeight ||
+        (button.bottom >= innerHeight / 2 && button.bottom < innerHeight);
+      return reachable && button.height >= 44 && choices.height >= 44 &&
       (phone ? choices.top >= button.bottom : choices.left >= button.right);
   }, phone);
   if (!ready || await selector.isVisible()) throw new Error('Θέση επιλογών στην αναζήτηση');

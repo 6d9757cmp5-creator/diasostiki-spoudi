@@ -1,18 +1,21 @@
 // The same EOP question and published answer use the same note slots in both views.
 // The student's own text is never a note target.
-import {noteButton} from '../study/lesson-report.js?v=18';
-import {notedParagraphs} from '../study/lesson-notes.mjs?v=12';
+import {noteButton} from '../study/lesson-report.js?v=25';
+import {notedParagraphs} from '../study/lesson-notes.mjs?v=13';
 import {exerciseLink} from '../study/supplementary-notes.mjs?v=4';
 import {noteScope, takeReturn, revealNote} from '../study/note-return.mjs?v=1';
 
 export async function practiceNote(id, passage, signal, widget) {
   const extra = !!exerciseLink(id, 1);
   const title = widget?.title || document.getElementById(extra ? 'additionalQuestion' : 'qtitle');
-  const report = widget?.report || document.getElementById(extra ? 'additionalReport' : 'qtitleReport');
+  const answer = passage !== title;
+  const solution = !widget && !extra && answer;
+  const report = solution
+    ? (await import('../study/catalog-actions.mjs?v=1')).solutionReport(passage,id,signal)
+    : widget?.report || document.getElementById(extra ? 'additionalReport' : 'qtitleReport');
   const current = () => (widget ? title.dataset.quizId : title?.dataset.reportQuestion) === id;
   if (signal.aborted || !current() || !passage.isConnected || !report) return;
   const scope = noteScope();
-  const answer = passage !== title;
   const para = answer ? 2 : 1;
   const chapter = extra ? 'Συμπληρωματική άσκηση · ' + id + (answer ? ' · Εξήγηση' : ' · Εκφώνηση')
     : 'ΕΟΠΠΕΠ · ' + (id[4] === 'A' ? 'Α' : 'Β') + ' · Ερώτηση ' + Number(id.slice(6))

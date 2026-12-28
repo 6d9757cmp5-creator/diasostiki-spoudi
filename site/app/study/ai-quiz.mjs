@@ -1,3 +1,4 @@
+import { quizPosition } from '../../services/report/quiz-positions.mjs';
 /* Small, user-triggered AI quiz surface for reviewed educational text. */
 async function config(signal){
  if(!window.EkabAIConfig){
@@ -24,32 +25,41 @@ function close(){
  dialog.remove();
  dialog = null;
 }
-function addQuestionReport(section, index, page){
+function addQuestionReport(section, index, page, topic){
+ const number=index+1;
+ const pdf=page==='pdf-library.html';
+ const position=quizPosition(page,'Q-'+(pdf?'pdf':topic)+'-'+number);
+ const report={page,category:'generated'};
+ if(position)report.question=position.id;
  const box=document.createElement('details');
  box.className='quiz-issue';
  const title=document.createElement('summary');
  title.textContent='Αναφορά λάθους';
  title.setAttribute('aria-label','Αναφορά λάθους στην ερώτηση '+(index+1));
  const hint=document.createElement('p');
- hint.textContent='Η ερώτηση δημιουργήθηκε για αυτή τη δοκιμή. Μπορείς να την παραλείψεις. Η αναφορά περιλαμβάνει μόνο τη σελίδα και την κατηγορία «Ερώτηση τεχνητής νοημοσύνης». Δεν στέλνει κείμενο, αρχείο ή απάντηση.';
+ const where=pdf?'Βιβλιοθήκη PDF':'Πρωτόκολλα';
+ const locationHint=position
+  ? where+' · Ερώτηση '+number+' από 3 · '+position.step
+  : where+' · Γενική αναφορά';
+ hint.textContent=locationHint+'. '+(position&&!pdf?'Στέλνεται και το δημόσιο θέμα. ':'')+'Δεν στέλνονται το αρχείο, το κείμενο της ερώτησης ή η απάντησή σου.';
  const send=document.createElement('button');
  send.type='button';
- send.textContent='Αποστολή γενικής αναφοράς';
+ send.textContent='Αποστολή αναφοράς';
  const status=document.createElement('p');
  status.setAttribute('role','status');
  send.addEventListener('click',async()=>{
   send.disabled=true;
   status.textContent='Αποστολή…';
   try{
-   const module=await import('../../services/report/report.mjs?v=9').catch(()=>null);
+   const module=await import('../../services/report/report.mjs?v=16').catch(()=>null);
    if(!module){
     status.textContent='Δεν φορτώθηκε η αναφορά. Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.';
     send.disabled=false;
     return;
    }
    if (!box.isConnected) return;
-   await module.postReport({page,category:'generated'});
-   status.textContent='Η γενική αναφορά στάλθηκε.';
+   await module.postReport(report);
+   status.textContent='Η αναφορά στάλθηκε.';
   }catch(error){
    status.textContent=error.message||'Δεν επιβεβαιώθηκε η αποστολή.';
    send.disabled=false;
@@ -87,7 +97,7 @@ function answerOptions(question){
  return [answers,feedback];
 }
 
-function showQuiz(panel,data,sourceType){
+function showQuiz(panel,data,sourceType,topic){
  const body=panel.querySelector('[data-quiz-body]');
  const sections=data.questions.map((question,index)=>{
   const section=document.createElement('section');
@@ -100,7 +110,7 @@ function showQuiz(panel,data,sourceType){
   count.textContent='Ερώτηση '+(index+1)+' από '+data.questions.length;
   heading.setAttribute('aria-label',count.textContent+'. '+question.question);
   section.append(count,heading,...answerOptions(question));
-  addQuestionReport(section,index,sourceType==='pdf'?'pdf-library.html':'protocols.html');
+  addQuestionReport(section,index,sourceType==='pdf'?'pdf-library.html':'protocols.html',topic);
   return section;
  });
  const controls=document.createElement('div');
@@ -219,14 +229,14 @@ export async function oneAttempt(operation,closed,timeout=45000){
  finally{clearTimeout(timer);closed.removeEventListener('abort',stop);}
 }
 
-async function generate(panel,input,signal){
+async function generate(panel,input,signal,topic){
  const status=panel.querySelector('[data-quiz-status]');
  const body=panel.querySelector('[data-quiz-body]');
  status.textContent='Δημιουργία ερωτήσεων…';
  try{
   const data=await oneAttempt(attempt=>requestQuiz(input,attempt,panel),signal);
   if(!panel.open||signal.aborted)return;
-  showQuiz(panel,data,input.sourceType);
+  showQuiz(panel,data,input.sourceType,topic);
   status.textContent='';
  }catch(error){
   if(!panel.open||signal.aborted)return;
@@ -238,13 +248,13 @@ async function generate(panel,input,signal){
   retry.addEventListener('click',()=>{
    if(!panel.open||!retry.isConnected)return;
    retry.remove();
-   void generate(panel,input,signal);
+   void generate(panel,input,signal,topic);
   },{once:true});
   body.replaceChildren(retry);
  }
 }
 
-export async function openAiQuiz({title,text,sourceType='protocol'}){
+export async function openAiQuiz({title,text,sourceType='protocol',topic}){
  close();
  const panel=document.createElement('dialog');
  dialog=panel;
@@ -261,7 +271,7 @@ export async function openAiQuiz({title,text,sourceType='protocol'}){
  },{once:true});
  document.body.append(panel);
  panel.showModal();
- const start=source=>generate(panel,{title:heading,text:source,sourceType},controller.signal);
+ const start=source=>generate(panel,{title:heading,text:source,sourceType},controller.signal,topic);
  if(sourceType==='pdf')reviewExcerpt(panel,text,start);
  else await start(text);
 }

@@ -127,7 +127,7 @@ async function aiQuizPdf(x){
    status.textContent='Το PDF δεν περιέχει αρκετό αναγνώσιμο κείμενο.';
    return;
   }
-  const {openAiQuiz}=await import(new URL('app/study/ai-quiz.mjs?v=6',location.href));
+  const {openAiQuiz}=await import(new URL('app/study/ai-quiz.mjs?v=7',location.href));
   await openAiQuiz({title:'Επανάληψη από PDF',text,sourceType:'pdf'});
   status.textContent='';
  }catch{

@@ -752,7 +752,11 @@ html[data-page-family][data-page-family][data-page-family] body :is(.b-glist>a,.
 html[data-page-family][data-page-family][data-page-family] body .b-top{background:var(--lg-bg)!important;-webkit-backdrop-filter:blur(20px) saturate(180%)!important;backdrop-filter:blur(20px) saturate(180%)!important;border-bottom:1px solid var(--lg-line)!important;box-shadow:none!important}
 html[data-page-family][data-page-family][data-page-family] body .b-side{background:var(--bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-right:1px solid var(--lg-line)!important}
 html[data-page-family][data-page-family][data-page-family] body .b-side a[aria-current="page"]{background:rgba(0,113,227,.12)!important}
+/* Keep labels readable even over a white document or a dark image. */
 html[data-page-family][data-page-family][data-page-family] body .b-tabbar{background:var(--lg-bg)!important}
+html .b-tabbar{--lg-bg:rgba(255,255,255,.93);--muted:#606065;--link:#005ebd}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"]) .b-tabbar{--lg-bg:rgba(0,0,0,.86);--muted:#aeaeb2;--link:#4da3ff}}
+html[data-theme="dark"] .b-tabbar{--lg-bg:rgba(0,0,0,.86);--muted:#aeaeb2;--link:#4da3ff}
 html[data-page-family][data-page-family][data-page-family] body main .b-page-title{font-size:clamp(22px,2.2vw,26px)!important;line-height:1.15!important;font-weight:700!important;letter-spacing:-.02em!important;color:var(--ink)!important;margin-top:0!important}
 html[data-page-family][data-page-family][data-page-family] body main :is(h1,h2):not(.b-page-title):not(.ecg-visually-hidden){font-size:16px!important;line-height:1.25!important}
 html[data-page-family][data-page-family][data-page-family] body main :is(.vs-eyebrow,#sl-eyebrow,#hl-eyebrow){display:none!important}

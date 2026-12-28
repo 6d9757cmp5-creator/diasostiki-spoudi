@@ -32,7 +32,10 @@ import { seminarPoints } from './seminar-points.mjs';
 import { quizSteps } from '../../../services/report/quiz-positions.mjs';
 import { projectReport, telegramReportInput } from '../../../services/report/report-fields.mjs';
 const knownReportQuestions=new Set([...eoppepRubrics,...saekRubrics.items,...EXTRA_GRADING_REFERENCES,...practicalScenarios].map(q=>q.id).filter(id=>typeof id==='string'));
-for(const point of [...seminarPoints(),...supplementaryPoints(),...labPoints(),...practicalSteps(),...topicPoints(),...fixedPoints(),...medicinePoints(),...lawPoints(),...casePoints(),...globalPoints(),...globalPassagePoints(),...pharmaPoints(),...atlasPoints()])knownReportQuestions.add(point);
+for(const point of [...seminarPoints(),...supplementaryPoints(),...labPoints(),...practicalSteps(),...topicPoints(),...lawPoints(),...casePoints(),...globalPoints(),...globalPassagePoints(),...pharmaPoints(),...atlasPoints()])knownReportQuestions.add(point);
+// These IDs cover individual reading points, including practical skills and ECG explanations.
+for(const point of fixedPoints())knownReportQuestions.add(point);
+for(const point of medicinePoints())knownReportQuestions.add(point);
 
 const gradingSamples = {
   saek: { section:'saek', questionId:saekRubrics.items[0]?.id },

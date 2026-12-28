@@ -1,6 +1,6 @@
-import { snapshot, studyPoint } from './standard-actions.mjs?v=11';
-import { watchNoteScope, revealNote, takeReturn } from './note-return.mjs?v=1';
-import { fixedLocation } from '../../services/report/fixed-points.mjs';
+import { snapshot, studyPoint } from './standard-actions.mjs?v=13';
+import { watchNoteScope, revealNote, takeReturn } from './note-return.mjs?v=2';
+import { fixedLocation } from '../../services/report/fixed-points.mjs?v=3';
 
 const rows = new Map();
 for (const row of document.querySelectorAll('[data-fixed-point]')) {
@@ -8,13 +8,17 @@ for (const row of document.querySelectorAll('[data-fixed-point]')) {
   if (!point || !location.pathname.endsWith('/' + point.page) || rows.has(point.id)) continue;
   const title = row.closest('.ph-lesson')?.querySelector('h3')?.textContent;
   const label = title ? title + ' · ' + point.label : point.label;
-  row.id = point.id;
+  // Preserve links to the original practical skill anchors.
+  row.id ||= point.id;
   rows.set(point.id, {row, label, href:point.href, original:row.cloneNode(true)});
 }
 
 function follow() {
   const entry = rows.get(location.hash.slice(1));
-  if (entry) revealNote(entry.row.querySelector('.gs-passage') || entry.row);
+  if (!entry) return;
+  const key = entry.row.closest('#ecg-key');
+  if (key?.hidden) document.getElementById('ecg-toggle-key')?.click();
+  revealNote(entry.row.querySelector('.gs-passage') || entry.row);
 }
 let current;
 function paint() {

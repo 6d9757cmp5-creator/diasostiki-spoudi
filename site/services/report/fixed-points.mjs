@@ -21,6 +21,10 @@ for (let n=1; n<=3; n++) {
 }
 
 
+for (let n=1; n<=24; n++) add('practical_exam.html', 'L-pe-' + n, 'Εξοπλισμός ' + n);
+for (let n=1; n<=12; n++) add('practical_exam.html', 'L-ps-' + n, 'Δεξιότητα ' + n);
+for (const wave of ['P','QRS','T']) add('mentor-ecg.html', 'L-ecg-' + wave.toLowerCase(), wave);
+
 // Preserve each published field number. Search results and headings may be reordered.
 const fields = [
   'mechanism','indication','caution','monitor','notes',

@@ -125,7 +125,7 @@ export async function openNote(info) {
   // Keep the existing synced note schema readable by older versions.
   const localLink = international || (exam && isSupplementary(info.lesson));
   const seminar = info.course === 'seminar';
-  const locationLabel = exam || international || seminar || info.exercise ? info.chapter : `${info.chapter} · παράγραφος ${info.para}`;
+  const locationLabel = info.locationLabel || (exam || international || seminar || info.exercise ? info.chapter : `${info.chapter} · παράγραφος ${info.para}`);
   const notes = read();
   const id = info.layout ? (await keysFor(info.course, info.lesson, info.layout, notes))[info.para - 1]
     : await noteId(info.course, info.lesson, info.para);

@@ -14,7 +14,8 @@ permalink: /pentalepto.html
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="styles/shell.css?v=80">
-<link rel="stylesheet" href="styles/placement-pentalepto.css?v=2">
+<link rel="stylesheet" href="styles/lesson-sync.css?v=33">
+<link rel="stylesheet" href="styles/placement-pentalepto.css?v=3">
 <style>
 .pl-why{margin:0 0 12px}
 #main .pl-row [hidden],#pl-recover[hidden]{display:none!important}
@@ -32,13 +33,13 @@ permalink: /pentalepto.html
    <div class="pl-row"><a class="b-btn" href="study.html">Πήγαινε στη Μελέτη</a></div>
   </section>
   <section id="pl-question" class="b-section" aria-live="polite" hidden>
-   <p class="pl-count" id="pl-count"></p>
+   <div class="pl-head"><p class="pl-count" id="pl-count"></p><div class="pl-actions"><button type="button" title="Αναφορά λάθους" id="pl-report" aria-label="Λάθος εδώ; Αναφορά για την τρέχουσα ερώτηση">Λάθος εδώ;</button></div></div>
    <h2 class="pl-q" id="pl-q" tabindex="-1"></h2>
    <div id="pl-review" hidden><p>Προτεινόμενη απάντηση</p><strong id="pl-proposal"></strong><p>Την κρατάς ή τη διορθώνεις;</p></div>
    <div class="pl-opts" id="pl-opts"></div>
    <p class="pl-feedback" id="pl-feedback" role="status" tabindex="-1"></p>
    <p class="pl-why" id="pl-why" hidden><a id="pl-lesson" href="#">Δες το σημείο στο μάθημα</a></p>
-   <div class="pl-row"><button type="button" class="b-btn" id="pl-next" hidden>Επόμενη</button><button type="button" class="btn compact ghost" id="pl-report" aria-label="Λάθος εδώ; Αναφορά για την τρέχουσα ερώτηση">Λάθος εδώ;</button></div>
+   <div class="pl-row"><button type="button" class="b-btn" id="pl-next" hidden>Επόμενη</button></div>
   </section>
   <section id="pl-result" class="b-section" hidden>
    <h2 id="pl-score" tabindex="-1"></h2>
@@ -67,7 +68,20 @@ import {buildOptions,rng} from './services/study-plan/placement.mjs?v=1';
 import {retryPrompt,critique,withSelfChecks,selfCheckContent,validRound,COUNT,HISTORY_KEY,LIVE_KEY,CONTEXT_KEY,nextRetry,retryTime,readChapterIds,readingDates,pickFive,record,reviewQuestion,optionFeedback} from './services/study-plan/pentalepto.mjs?v=9';
 shell();
 const $=id=>document.getElementById(id);
-const show=id=>{for(const n of ['pl-empty','pl-question','pl-result'])$(n).hidden=n!==id};
+let annotation;
+function annotate(q,passage){
+ const {signal}=annotation;
+ const retry=q.check?q.rephrased:q.retry;
+ import('./app/study/round-notes.mjs?v=1').then(m=>m.roundNote(q.id,retry,passage,signal)).catch(()=>{});
+}
+const show=id=>{
+ annotation?.abort();
+ if(id==='pl-question'){
+  annotation=new AbortController();
+  delete $('pl-report').dataset.reportRetry;
+  $('pl-report').textContent='Λάθος εδώ;';
+ }
+for(const n of ['pl-empty','pl-question','pl-result'])$(n).hidden=n!==id};
 const warn=()=>{$('pl-save').hidden=false};
 let unsaved={},historyReadable=true;
 function readHistory(){
@@ -174,7 +188,7 @@ $('pl-report').addEventListener('click',async()=>{
    if(q.check)openReport('Αυτοέλεγχος '+q.check,{question:q.id.split('-check-')[0],lesson:Number(q.href.split('#lesson-')[1]),paragraph:100+q.check});
    else openReport('',{question:q.id});
   }
- }catch{$('pl-report').textContent='Δεν φορτώθηκε. Δοκίμασε ξανά.'}
+ }catch{$('pl-report').dataset.reportRetry='';$('pl-report').textContent='Δεν φορτώθηκε. Δοκίμασε ξανά.'}
 });
 const courses=new Map();
 async function fetchResource(file,format){
@@ -223,6 +237,7 @@ async function loadCheck(q){
   [options[i],options[j]]=[options[j],options[i]];
  }
  q.question=newPrompts?retryPrompt(q.id,question):question;
+ q.rephrased=q.question!==question;
  const variant=critiqueMode?critique(options,random):null;
  q.proposal=variant?.proposal;
  q.options=variant?.options||options;
@@ -241,10 +256,10 @@ async function ask(saved=null,resuming=false){
  }
  if(!currentRound())return;
  show('pl-question');
- $('pl-count').textContent='Ερώτηση '+(index+1)+' από '+list.length+(q.retry?' · Επανάληψη':'')+(q.check?' · ΣΑΕΚ '+q.id.split('-').slice(1,3).join('/'):'');
+ $('pl-count').textContent='Ερώτηση '+(index+1)+' από '+list.length+(q.retry?' · Επανάληψη':'')+(q.check?' · ΣΑΕΚ\u00a0'+q.id.split('-').slice(1,3).join('/'):'');
  $('pl-review').hidden=!q.proposal;
  $('pl-proposal').textContent=q.proposal||'';
- $('pl-q').textContent=q.question;$('pl-feedback').textContent='';$('pl-why').hidden=true;$('pl-next').hidden=true;
+ $('pl-q').textContent=q.question;annotate(q,$('pl-q'));$('pl-feedback').textContent='';$('pl-why').hidden=true;$('pl-next').hidden=true;
  const box=$('pl-opts');box.replaceChildren();delete box.dataset.done;
  const done=(ok,text,answer,replaying)=>{
   if(!currentRound())return;
@@ -280,11 +295,11 @@ async function ask(saved=null,resuming=false){
  }else{
   function revealAnswer(){
    box.replaceChildren();
-   const p=document.createElement('p');p.textContent=q.answer;p.tabIndex=-1;box.append(p);
+   const p=document.createElement('p');p.textContent=q.answer;p.tabIndex=-1;box.append(p);annotate(q,p);
    function assess(ok,replaying=false){
     if(box.dataset.done)return;
     box.dataset.done='1';
-    for(const x of box.querySelectorAll('button'))x.setAttribute('aria-disabled','true');
+    for(const x of box.querySelectorAll('button:not(.exam-note)'))x.setAttribute('aria-disabled','true');
     done(ok,ok?'Καλά.':'Θα το δεις στην ύλη.',{revealed:true,ok},replaying);
    }
    for(const [label,ok] of [['Το ήξερα',true],['Δεν το ήξερα',false]]){

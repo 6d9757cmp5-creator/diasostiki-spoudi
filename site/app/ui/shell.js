@@ -116,7 +116,7 @@ export function legacy(current){
   photoViewer(cards.map(card=>{
    const img=card.querySelector('img'),chapter=card.querySelector('.saek-gallery-card-body a');
    return {
-    src:img.currentSrc||img.src,title:card.querySelector('h2')?.textContent.trim()||'',
+    card,src:img.currentSrc||img.src,title:card.querySelector('h2')?.textContent.trim()||'',
     caption:[card.querySelector('p')?.textContent.trim(),(img.alt||'').split('. ').slice(1).join('. ')].filter(Boolean).join(' · '),
     alt:img.alt||'',link:chapter?{href:chapter.href,text:chapter.textContent.trim()}:null
    };
@@ -587,7 +587,11 @@ export function photoViewer(items,start=0){
   }else{vid.removeAttribute('src');img.src=it.src;img.alt=it.alt||it.title}
   d.querySelector('.bv-title b').textContent=it.title;
   d.querySelector('.bv-title span').textContent=items.length>1?`${i+1} από ${items.length}`:'';
-  const cap=d.querySelector('.bv-caption');cap.textContent=it.caption;if(it.link){const a=document.createElement('a');a.href=it.link.href;a.textContent=it.link.text;cap.append(cap.textContent?' · ':'',a)}
+  const cap=d.querySelector('.bv-caption');
+  // Replacing a focused caption control otherwise leaves the next arrow key on the page.
+  if(cap.contains(document.activeElement))d.querySelector('.bv-close').focus({preventScroll:true});
+  cap.textContent=it.caption;if(it.link){const a=document.createElement('a');a.href=it.link.href;a.textContent=it.link.text;cap.append(cap.textContent?' · ':'',a)}
+  it.card?.dispatchEvent(new CustomEvent('saek:caption',{bubbles:true,detail:cap}));
   d.querySelector('.bv-prev').hidden=d.querySelector('.bv-next').hidden=items.length<2;
  };
  const close=()=>d.close();

@@ -1,4 +1,4 @@
-import {galleryVisit} from './saek-gallery-visit.mjs?v=1';
+import {galleryMaterial, galleryVisit} from './saek-gallery-visit.mjs?v=2';
 /* EΚΑΒ Σπουδή — local chapter-image gallery. Read-only; no publication/clinical approvals. */
 (function(){
  'use strict';
@@ -28,12 +28,76 @@ import {galleryVisit} from './saek-gallery-visit.mjs?v=1';
   }))));
  }
  credits.addEventListener('toggle',syncCredits);
+ const label=entry=>'Μάθημα '+entry.course+' · Κεφάλαιο '+entry.chapter+' · Εικόνα '+(entry.point-180)+' και λεζάντα';
+ function unavailable(host){
+  if(host.querySelector('[role=status]'))return;
+  const message=el('span','Η ενέργεια δεν φορτώθηκε. Δοκίμασε ξανά.');
+  message.setAttribute('role','status');
+  host.append(message);
+ }
+ function reportButton(entry){
+  const button=el('button','Λάθος εδώ;','gallery-report');
+  button.type='button';
+  button.dataset.reportPoint=String(entry.point);
+  button.setAttribute('aria-label','Λάθος εδώ; Αναφορά λάθους · '+label(entry));
+  button.title='Αναφορά λάθους';
+  button.addEventListener('click',async ()=>{
+   try{
+    const {openReport}=await import('../../services/report/report.mjs?v=18');
+    if(button.isConnected&&button.getClientRects().length)openReport(label(entry),{imageCourse:entry.courseNo,lesson:entry.chapter,paragraph:entry.point});
+   }catch{if(button.isConnected)unavailable(button.parentElement)}
+  });
+  return button;
+ }
+
+ let active;
+ async function captionActions(entry,host){
+  active?.abort();
+  const controller=new AbortController();
+  active=controller;
+  const {signal}=controller;
+  const viewer=host.closest('dialog');
+  const stop=()=>controller.abort();
+  viewer.addEventListener('close',stop,{once:true,signal});
+  const prompt=el('span',entry.asset.caption,'gallery-caption-text');
+  const tools=el('span',null,'gallery-actions');
+  const report=reportButton(entry);
+  tools.append(report);
+  const link=host.querySelector('a');
+  const context=el('span',entry.courseName+' · Κεφάλαιο '+entry.chapter,'gallery-caption-place');
+  host.replaceChildren(context,prompt);
+  if(link)tools.prepend(link);
+  host.append(tools);
+  try{
+   const [{noteButton},{notedParagraphs},{noteScope}]=await Promise.all([
+    import('../study/lesson-report.js?v=20'),import('../study/lesson-notes.mjs?v=12'),
+    import('../study/note-return.mjs?v=1')
+   ]);
+   if(signal.aborted||!prompt.isConnected)return;
+   const scope=noteScope();
+   const info={course:entry.courseNo,lesson:String(entry.chapter),para:'material-'+entry.point,
+    chapter:label(entry),locationLabel:label(entry),subject:'λεζάντας'};
+   const {n,paint}=noteButton(prompt,info,()=>unavailable(host),report,{signal});
+   tools.insertBefore(n,report);
+   const saved=await notedParagraphs(info.course,info.lesson,[prompt.textContent],{points:[info.para]});
+   if(signal.aborted||scope!==noteScope()||!prompt.isConnected)return;
+   const row=saved.get(1);
+   paint(!!row,row?.marked,row?.phrase);
+  }catch{if(!signal.aborted)unavailable(host)}
+ }
  function openLarge(entry){
   large.src=entry.asset.localPath;
   large.alt=entry.asset.title||'Εκπαιδευτική εικόνα';
   $('imageLargeTitle').textContent=entry.asset.title||entry.assetId;
+  const link=$('imageChapterLink');
   $('imageLargeCaption').textContent=entry.asset.caption||'';
-  $('imageChapterLink').href='saek-course-'+entry.courseNo+'.html#lesson-'+entry.chapter;
+  dialog.append(link);
+  $('imageChapterLink').href=entry.href;
+  if(entry.point){
+   const host=$('imageLargeCaption');
+   host.append($('imageChapterLink'));
+   void captionActions(entry,host);
+  }
   if(typeof dialog.showModal==='function')dialog.showModal();
   else window.location.href=large.src;
  }
@@ -48,9 +112,15 @@ import {galleryVisit} from './saek-gallery-visit.mjs?v=1';
   const body=el('div',null,'saek-gallery-card-body');
   body.append(el('h2',entry.asset.title||entry.assetId));
   body.append(el('p',entry.courseName+' · Κεφάλαιο '+entry.chapter));
-  const chapter=el('a','Άνοιγμα κεφαλαίου');
-  chapter.href='saek-course-'+entry.courseNo+'.html#lesson-'+entry.chapter;
-  body.append(chapter);
+  const chapter=el('a',entry.point?'Στο μάθημα':'Άνοιγμα κεφαλαίου');
+  chapter.href=entry.href;
+  const actions=el('div',null,'gallery-actions');
+  actions.append(chapter);
+  if(entry.point){
+   actions.append(reportButton(entry));
+   item.addEventListener('saek:caption',event=>captionActions(entry,event.detail));
+  }
+  body.append(actions);
   item.append(imageButton,body);
   return item;
  }
@@ -97,7 +167,7 @@ import {galleryVisit} from './saek-gallery-visit.mjs?v=1';
       const a=data.assets[id];
       if(!a||!safePath(a.localPath)||chapterKeys.has(id))throw new Error('Μη έγκυρη ή διπλή εικόνα στο κεφάλαιο: '+id);
       chapterKeys.add(id);
-      result.push({assetId:id,asset:a,course:c.course,courseNo,courseName:c.title,semester:c.semester,chapter:i+1,
+      result.push({...galleryMaterial(data.placements,courseNo,i+1,id),assetId:id,asset:a,course:c.course,courseNo,courseName:c.title,semester:c.semester,chapter:i+1,
        searchText:norm(id+' '+a.title+' '+a.caption+' '+c.title)});
      }
     }

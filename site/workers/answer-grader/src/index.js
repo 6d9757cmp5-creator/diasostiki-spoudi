@@ -23,6 +23,7 @@ import { termQuery, termReply, feedQuery, feedReply, FEED_URL, inlineResults, IN
 import { reportQuery, REPORT_REPLIES } from '../telegram-bot.mjs';
 import { atlasPoints } from '../../../services/report/atlas-points.mjs';
 import { globalPoints, globalPassagePoints } from '../../../services/report/global-points.mjs';
+import { fixedPoints } from '../../../services/report/fixed-points.mjs';
 import { lawPoints } from '../../../services/report/law-points.mjs';
 import { topicPoints } from '../../../services/report/urgent-points.mjs';
 import { labPoints, pharmaPoints, casePoints, practicalSteps } from '../../../services/report/lab-points.mjs';
@@ -31,7 +32,7 @@ import { seminarPoints } from './seminar-points.mjs';
 import { quizSteps } from '../../../services/report/quiz-positions.mjs';
 import { projectReport, telegramReportInput } from '../../../services/report/report-fields.mjs';
 const knownReportQuestions=new Set([...eoppepRubrics,...saekRubrics.items,...EXTRA_GRADING_REFERENCES,...practicalScenarios].map(q=>q.id).filter(id=>typeof id==='string'));
-for(const point of [...seminarPoints(),...supplementaryPoints(),...labPoints(),...practicalSteps(),...topicPoints(),...lawPoints(),...casePoints(),...globalPoints(),...globalPassagePoints(),...pharmaPoints(),...atlasPoints()])knownReportQuestions.add(point);
+for(const point of [...seminarPoints(),...supplementaryPoints(),...labPoints(),...practicalSteps(),...topicPoints(),...fixedPoints(),...lawPoints(),...casePoints(),...globalPoints(),...globalPassagePoints(),...pharmaPoints(),...atlasPoints()])knownReportQuestions.add(point);
 
 const gradingSamples = {
   saek: { section:'saek', questionId:saekRubrics.items[0]?.id },

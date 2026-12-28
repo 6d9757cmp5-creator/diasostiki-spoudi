@@ -1,5 +1,5 @@
-import { exerciseButton } from '../../services/report/lab-button.mjs?v=7';
-import { noteButton } from './lesson-report.js?v=18';
+import { exerciseButton } from '../../services/report/lab-button.mjs?v=8';
+import { noteButton } from './lesson-report.js?v=21';
 import { noteScope, revealNote, takeReturn } from './note-return.mjs?v=1';
 
 const groups = [
@@ -28,6 +28,14 @@ export function snapshot(course = 'global') {
   return import('./lesson-notes.mjs?v=12').then(mod => mod.readPointNotes(course)).catch(() => null);
 }
 
+function sectionName(point, seminar) {
+  if (seminar) return 'Σεμινάριο';
+  if (point.startsWith('L-law-')) return 'Νομοθεσία';
+  if (point.startsWith('L-ph-')) return 'Φάρμακα';
+  if (point.startsWith('L-cq-') || point.startsWith('L-t-')) return 'Επείγοντα';
+  return 'Διεθνές πρότυπο';
+}
+
 export function studyPoint(row, point, label, returning, notes = snapshot(), seminar, signal) {
   const scope = noteScope();
   const wrapper = document.createElement(row.querySelector('div') ? 'div' : 'span');
@@ -37,8 +45,7 @@ export function studyPoint(row, point, label, returning, notes = snapshot(), sem
   const report = exerciseButton(wrapper, point, label);
   if (!report) return;
   row.dataset.studyPoint = point;
-  const section = point.startsWith('L-law-') ? 'Νομοθεσία' : point.startsWith('L-t-') ? 'Επείγοντα' : 'Διεθνές πρότυπο';
-  const chapter = (seminar ? 'Σεμινάριο' : section) + ' · ' + point + ' · ' + label;
+  const chapter = sectionName(point, seminar) + ' · ' + point + ' · ' + label;
   const info = {course:seminar ? 'seminar' : 'global', lesson:point, para:1, chapter, seminar};
   const {n, paint, menu} = noteButton(wrapper, info, () => unavailable(row), report, {signal});
   const buttons = document.createElement('span');

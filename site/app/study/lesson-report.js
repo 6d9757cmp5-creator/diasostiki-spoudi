@@ -48,7 +48,7 @@ function paintPhrase(p, phrase) {
 // Wait for release so a drag, pinch or cancelled touch never opens the menu.
 function onHold(paragraph, actions, signal) {
   if (!HTMLElement.prototype.showPopover) return;
-  const disclosure = paragraph.closest('.ls-check > summary, .exam-review-item > summary, .sim-sheet label');
+  const disclosure = paragraph.closest('.ls-check > summary, .comprehension-q > summary, .exam-review-item > summary, .sim-sheet label');
   paragraph.addEventListener('pointerdown', start => {
     const control = start.target.closest('a,button,input,label,select,textarea,summary,[contenteditable]');
     if (!start.isPrimary || start.pointerType === 'mouse' || start.button !== 0 ||

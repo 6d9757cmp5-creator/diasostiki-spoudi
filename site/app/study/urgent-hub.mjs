@@ -30,7 +30,7 @@ const label = (id) => CATEGORIES.find((c) => c.id === id)?.label || '';
 export function urgentItems() {
   return [
     ...TRACKS.map(([id, name, note]) => ({ kind: ALGO, name, note, href: `algorithms.html#${id}` })),
-    ...TOPICS.map((t) => ({ kind: TOPIC, name: t.name, note: label(t.category), href: `protocols.html?category=${t.category}&topic=${t.id}` })),
+    ...TOPICS.map((t) => ({ kind: TOPIC, name: t.name, note: label(t.category), caption: [t.scenario, t.focus].join(' '), href: `protocols.html?category=${t.category}&topic=${t.id}` })),
     ...READINGS.map(([name,course,chapter]) => ({
       kind: LESSON, name, note: `ΣΑΕΚ · Μάθημα ${course}, κεφάλαιο ${chapter}`,
       href: `saek-course-${course}.html#lesson-${chapter}`

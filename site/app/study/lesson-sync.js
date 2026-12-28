@@ -420,7 +420,7 @@ function openDiagram(svg,caption,button){
  holder.style.aspectRatio=view.width+'/'+view.height;
  svg.replaceWith(holder);
  pane.append(svg);
- dialog.append(controls,pane,el('p','ls-diagram-caption',caption.textContent));
+ dialog.append(controls,pane,el('p','ls-diagram-caption',(caption.querySelector('.ls-figure-text')||caption).textContent));
  document.body.append(dialog);
  let zoom=100;
  const size=()=>{

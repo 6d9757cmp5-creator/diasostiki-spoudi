@@ -23,7 +23,7 @@ import { termQuery, termReply, feedQuery, feedReply, FEED_URL, inlineResults, IN
 import { reportQuery, REPORT_REPLIES } from '../telegram-bot.mjs';
 import { atlasPoints } from '../../../services/report/atlas-points.mjs';
 import { globalPoints, globalPassagePoints } from '../../../services/report/global-points.mjs';
-import { fixedPoints, medicinePoints } from '../../../services/report/fixed-points.mjs';
+import { fixedPoints, medicinePoints, monitorPoints } from '../../../services/report/fixed-points.mjs';
 import { lawPoints } from '../../../services/report/law-points.mjs';
 import { topicPoints } from '../../../services/report/urgent-points.mjs';
 import { labPoints, pharmaPoints, casePoints, practicalSteps } from '../../../services/report/lab-points.mjs';
@@ -36,6 +36,7 @@ for(const point of [...seminarPoints(),...supplementaryPoints(),...labPoints(),.
 // These IDs cover individual reading points, including practical skills and ECG explanations.
 for(const point of fixedPoints())knownReportQuestions.add(point);
 for(const point of medicinePoints())knownReportQuestions.add(point);
+for(const point of monitorPoints())knownReportQuestions.add(point);
 
 const gradingSamples = {
   saek: { section:'saek', questionId:saekRubrics.items[0]?.id },

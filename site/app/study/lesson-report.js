@@ -7,7 +7,7 @@ const KEY = 'lsReportDone';
 const clean = (t) => String(t || '').replace(/\s+/g, ' ').trim();
 // Read the selection before opening the dialog, including selections crossing inline elements.
 function selectedPhrase(p) {
-  const selection = window.getSelection();
+  const selection = p.ownerDocument.defaultView?.getSelection();
   if (selection?.rangeCount !== 1 || selection.isCollapsed) return null;
   const range = selection.getRangeAt(0);
   if (!p.contains(range.commonAncestorContainer)) {
@@ -26,7 +26,7 @@ function paintPhrase(p, phrase) {
   for (const mark of p.querySelectorAll('mark.ls-phrase')) mark.replaceWith(...mark.childNodes);
   p.normalize();
   if (!phrase || p.textContent.slice(phrase.start, phrase.start + phrase.quote.length) !== phrase.quote) return;
-  const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+  const walker = p.ownerDocument.createTreeWalker(p, NodeFilter.SHOW_TEXT);
   const chunks = [];
   let base = 0;
   while (walker.nextNode()) {
@@ -37,10 +37,10 @@ function paintPhrase(p, phrase) {
     base += node.length;
   }
   for (const {node, start, end} of chunks) {
-    const range = document.createRange();
+    const range = p.ownerDocument.createRange();
     range.setStart(node, start);
     range.setEnd(node, end);
-    const mark = document.createElement('mark');
+    const mark = p.ownerDocument.createElement('mark');
     mark.className = 'ls-phrase';
     range.surroundContents(mark);
   }
@@ -54,16 +54,18 @@ function onHold(paragraph, actions, signal) {
     if (!start.isPrimary || start.pointerType === 'mouse' || start.button !== 0 ||
         (control && control !== disclosure)) return;
     const controller = new AbortController();
+    const view = paragraph.ownerDocument.defaultView;
     const options = {signal: controller.signal, capture: true};
     // The question reader reuses the same nodes when switching questions.
     signal?.addEventListener('abort', () => controller.abort(), { signal: controller.signal });
     const cancel = () => controller.abort();
     const moved = e => Math.hypot(e.clientX - start.clientX, e.clientY - start.clientY) > 10;
     for (const type of ['pointercancel','pointerdown','scroll','pagehide','visibilitychange']) {
-      window.addEventListener(type, cancel, options);
+      view.addEventListener(type, cancel, options);
     }
-    window.addEventListener('pointermove', e => { if (moved(e)) cancel(); }, options);
-    window.addEventListener('pointerup', e => {
+    if (view !== window) window.addEventListener('scroll', cancel, options);
+    view.addEventListener('pointermove', e => { if (moved(e)) cancel(); }, options);
+    view.addEventListener('pointerup', e => {
       cancel();
       if (paragraph.isConnected && paragraph.getClientRects().length && e.pointerId === start.pointerId && !moved(e) && e.timeStamp - start.timeStamp >= 450) {
         if (disclosure) guardRelease(disclosure);

@@ -51,6 +51,32 @@ export function medicinePoints() {
   return ids;
 }
 
+// Append new keys without renumbering existing links. Only public, synthetic
+// examples and explanations belong here. Never derive an ID from an import.
+const monitorById = new Map();
+const monitorByKey = new Map();
+function registerMonitor(prefix, keys) {
+  const rhythm = prefix === 'r';
+  keys.forEach((key,i) => {
+    const id = 'L-ecg-' + prefix + (i+1);
+    const page = 'mentor-ecg.html';
+    const label = (rhythm ? 'Ρυθμός ' : 'Παράδειγμα 12 απαγωγών ') + (i+1);
+    const point = Object.freeze({id, key, rhythm, page, label, href:page + '#' + id});
+    monitorById.set(id,point);
+    monitorByKey.set(key,point);
+  });
+}
+registerMonitor('r', [
+  'sinus','brady','tachy','af','flutter','svt','pvc','vt','vf','asystole','artifact',
+  'av1','wenckebach','mobitz2','complete-block','junctional','paced','polymorphic-vt'
+]);
+registerMonitor('d', [
+  'sinus72','brady46','tachy122','af-irregular','paced64','stemi-anterior','stemi-inferior','stemi-lateral'
+]);
+export const monitorPoint = key => monitorByKey.get(key);
+export const monitorLocation = id => monitorById.get(id);
+export const monitorPoints = () => [...monitorById.keys()];
+
 export const fixedPoints = () => [...locations.keys()];
-export const fixedLocation = id => locations.get(id) || medicineLocation(id);
+export const fixedLocation = id => locations.get(id) || monitorLocation(id) || medicineLocation(id);
 export const isFixedPoint = (id, page) => typeof page === 'string' && fixedLocation(id)?.page === page;

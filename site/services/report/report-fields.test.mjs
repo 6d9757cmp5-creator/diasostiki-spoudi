@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {TOPICS} from '../../app/study/protocols-data.mjs';
 import vm from 'node:vm';
-import {medicineLocation, medicinePoint, medicinePoints, fixedLocation, fixedPoints, isFixedPoint} from './fixed-points.mjs';
+import {educationalRhythmCases} from '../../tools/ecg-lab/core/ecg-synthetic.mjs';
+import {ECG_EXAMPLE_CASES} from '../../tools/ecg-lab/core/ecg-examples.mjs';
+import {exercisePage} from './atlas-points.mjs';
+import {monitorLocation, monitorPoint, monitorPoints, medicineLocation, medicinePoint, medicinePoints, fixedLocation, fixedPoints, isFixedPoint} from './fixed-points.mjs';
 import {isExercisePoint, practicalStep, practicalSteps} from './lab-points.mjs';
 import {projectReport,reportPage,telegramReportInput} from './report-fields.mjs';
 test('exact public routes only, never URL parameters',()=>{
@@ -241,4 +244,45 @@ test('medicine passages use the original card and field even when the catalogue 
     assert.equal(medicineLocation(id),undefined);
     assert.equal(projectReport({category:'content',page:'farmaka.html',question:id},known),null);
   }
+});
+
+test('only built-in ECG rhythms and drawings resolve to public monitor reports', () => {
+  const page = 'mentor-ecg.html';
+  const known = new Set(monitorPoints());
+  const seen = new Set();
+  for (const [cases, prefix] of [[educationalRhythmCases,'r'],[ECG_EXAMPLE_CASES,'d']]) {
+    for (const item of [...cases].reverse()) {
+      const point = monitorPoint(item.id);
+      assert.equal(point.rhythm,prefix==='r');
+      assert.ok(point.id.startsWith('L-ecg-'+prefix));
+      assert.ok(!seen.has(point.id));
+      seen.add(point.id);
+      assert.equal(monitorLocation(point.id),point);
+      assert.equal(fixedLocation(point.id),point);
+      assert.equal(point.href,page+'#'+point.id);
+      assert.ok(isExercisePoint(point.id,page));
+      const report = {category:'content', page, question:point.id};
+      const issue = projectReport(report,known);
+      assert.ok(issue.body.includes(point.href));
+      assert.ok(!issue.body.includes(item.id+' ·'));
+      assert.equal(projectReport(report,new Set()),null);
+      assert.equal(projectReport({...report,page:'practical_exam.html'},known),null);
+      assert.equal(projectReport({...report,filename:'example.json'},known),null);
+      assert.equal(projectReport({...report,recording:{}},known),null);
+    }
+  }
+  assert.equal(known.size,26);
+  assert.deepEqual(seen,known);
+  assert.equal(monitorPoint('sinus').id,'L-ecg-r1');
+  assert.equal(monitorPoint('polymorphic-vt').id,'L-ecg-r18');
+  assert.equal(monitorPoint('sinus72').id,'L-ecg-d1');
+  assert.equal(monitorPoint('stemi-lateral').id,'L-ecg-d8');
+  for (const key of ['external','sinus72.json','SINUS',undefined,['sinus']]) assert.equal(monitorPoint(key),undefined);
+  for (const question of ['L-ecg-r0','L-ecg-r19','L-ecg-r01','L-ecg-d9','L-ecg-d1?x=y',['L-ecg-r1']]) {
+    assert.equal(monitorLocation(question),undefined);
+    assert.equal(projectReport({category:'content',page,question},known),null);
+  }
+  for (const root of ['/','/diasostiki-spoudi/']) assert.equal(exercisePage(root+'tools/ecg-lab/monitor.html'),page);
+  assert.notEqual(exercisePage('/other/tools/ecg-lab/monitor.html'),page);
+  assert.notEqual(exercisePage('/monitor.html'),page);
 });

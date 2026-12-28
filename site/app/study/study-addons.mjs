@@ -25,8 +25,8 @@ if (saekCourse) {
   // Both modules can load first. The reader can move the prompt into an existing self-check.
   void Promise.all([
     import('./atla/practice/saek-practice.mjs').catch(() => null),
-    import('./app/study/lesson-sync.js?v=40').catch(() => null),
-    import('./app/study/lesson-report.js?v=19')
+    import('./app/study/lesson-sync.js?v=41').catch(() => null),
+    import('./app/study/lesson-report.js?v=20')
   ]).then(([,, reports]) => reports.initLessonReports()).catch(() => {});
 }
 if (saekCourse || page === 'theory.html') void import('./atla/practice/ecg-links.mjs?v=2').catch(() => {});

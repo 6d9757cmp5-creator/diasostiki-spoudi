@@ -78,5 +78,6 @@ export const isAtlasPoint = (point, page) => page === atlasPage && points.has(po
 export function exercisePage(path) {
   if (typeof path !== 'string') return '';
   if (/(?:^|\/)ui-tools\/anatomy-3d\/(?:index\.html)?$/.test(path)) return atlasPage;
+  if (/^(?:\/diasostiki-spoudi)?\/tools\/ecg-lab\/monitor\.html$/.test(path)) return 'mentor-ecg.html';
   return path.split('/').pop();
 }

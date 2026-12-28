@@ -1,8 +1,9 @@
+import { fixedLocation } from './fixed-points.mjs?v=4';
 import { lawLocation } from './law-points.mjs';
 import { isTopicPoint } from './urgent-points.mjs';
 import { isGlobalPassage } from './global-points.mjs';
-import { exercisePage, atlasPage } from './atlas-points.mjs';
-import { isExercisePoint } from './lab-points.mjs?v=4';
+import { exercisePage, atlasPage } from './atlas-points.mjs?v=2';
+import { isExercisePoint } from './lab-points.mjs?v=8';
 import { isSupplementary } from './supplementary-points.mjs';
 /* Structured report; detailed descriptions are sent separately through support. */
 const WORKER=()=>(window.EkabAIConfig?.workerUrl||'https://ekab-spoudi-answer-grader.6d9757cmp5.workers.dev/').replace(/\/$/,'')+'/report';
@@ -36,7 +37,7 @@ export async function postReport(body){
  if(data?.ok!==true)throw new Error('Δεν επιβεβαιώθηκε η αποστολή.');
  if (body.kind !== 'feedback') {
   // A slow or offline receipt module must never delay submission confirmation.
-  void import('./corrections.mjs?v=13').then(m => m.rememberPoint(body)).catch(() => {});
+  void import('./corrections.mjs?v=17').then(m => m.rememberPoint(body)).catch(() => {});
  }
  return data;
 }
@@ -65,6 +66,12 @@ export function reportLocation(title, where, question, passage) {
  }
  return parts.join(' · ');
 }
+export function galleryReportPage(path, {imageCourse,lesson,paragraph}) {
+ if(!/(?:^|\/)saek-images[.]html$/.test(path) || typeof imageCourse!=='string' ||
+    !/^(?:0[1-9]|1\d|20)$/.test(imageCourse) || !Number.isInteger(lesson) || lesson<1 || lesson>100 ||
+    !Number.isInteger(paragraph) || paragraph<181 || paragraph>190) return '';
+ return 'saek-course-'+imageCourse+'.html';
+}
 export function openReport(where='',point={}){
  let d=document.getElementById('reportSheet');
  if(!d){
@@ -89,7 +96,8 @@ export function openReport(where='',point={}){
    if(!category){msg.textContent='Επίλεξε κατηγορία.';return}
    send.disabled=true;d.querySelector('#reportCategory').disabled=true;msg.textContent='Αποστολή…';
    try{
-    const page=exercisePage(location.pathname)===atlasPage?atlasPage:location.pathname;
+    const route=exercisePage(location.pathname);
+    const page=d.reportVisit.imagePage || (route===atlasPage||route==='mentor-ecg.html'?route:location.pathname);
     await postReport({category,page,lesson:Number(d.dataset.lesson)||undefined,paragraph:Number(d.dataset.paragraph)||undefined,question:d.dataset.question});
     if(!active())return;
     msg.textContent='Ευχαριστούμε. Η αναφορά στάλθηκε.';d.querySelector('#reportCategory').value='';
@@ -104,13 +112,16 @@ export function openReport(where='',point={}){
  }
  // A page may load more than one versioned entry point. Keep the guard on the shared dialog.
  clearTimeout(d.reportClose);
- d.reportVisit={};
+ // A gallery receipt belongs to the same chapter as the original caption.
+ // Never copy the search query, registry key or full URL into the payload.
+ const imagePage=galleryReportPage(location.pathname,point);
+ d.reportVisit={imagePage};
  d.querySelector('#reportCategory').disabled=false;
  d.querySelector('.b-report-send').disabled=false;
  const id=point.question||questionInView();
  const q=isExercisePoint(id,exercisePage(location.pathname))||isSupplementary(id)||/^(?:eoppep-practical-[1-6]|EOP-[AB]-[0-9]{3}|saek-[0-9]{2}-[0-9]{1,3}|S1-(?:bls|pbls|ils|phtls|als)-[MWCP][0-9]{2})$/.test(id)?id:'';
  d.dataset.question=q;
- const passage=!!lawLocation(q) || isTopicPoint(q) || isGlobalPassage(q) || (point.passage === true && q.startsWith('S1-'));
+ const passage=!!imagePage || !!fixedLocation(q) || !!lawLocation(q) || isTopicPoint(q) || isGlobalPassage(q) || (point.passage === true && q.startsWith('S1-'));
  d.querySelector('#reportCategory').value=passage?'content':point.question&&q?'answer':'';
  d.dataset.where=where;
  d.dataset.lesson=point.lesson||location.hash.match(/^#lesson-(\d+)$/)?.[1]||'';

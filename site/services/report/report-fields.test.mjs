@@ -2,7 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {TOPICS} from '../../app/study/protocols-data.mjs';
-import {practicalStep, practicalSteps} from './lab-points.mjs';
+import vm from 'node:vm';
+import {educationalRhythmCases} from '../../tools/ecg-lab/core/ecg-synthetic.mjs';
+import {ECG_EXAMPLE_CASES} from '../../tools/ecg-lab/core/ecg-examples.mjs';
+import {exercisePage} from './atlas-points.mjs';
+import {monitorLocation, monitorPoint, monitorPoints, medicineLocation, medicinePoint, medicinePoints, fixedLocation, fixedPoints, isFixedPoint} from './fixed-points.mjs';
+import {isExercisePoint, practicalStep, practicalSteps} from './lab-points.mjs';
 import {projectReport,reportPage,telegramReportInput} from './report-fields.mjs';
 test('exact public routes only, never URL parameters',()=>{
  assert.equal(reportPage('/diasostiki-spoudi/saek-course-10.html'),'saek-course-10.html');
@@ -128,4 +133,156 @@ test('generated quizzes report a fixed teaching position, never a document or at
    assert.equal(projectReport({category:'generated',page,question}),null);
   }
  }
+});
+
+test('material links contain only a public lesson route and numeric positions',()=>{
+ const input={category:'content',page:'saek-course-06.html',lesson:1};
+ for(const [paragraph,label] of [[181,'Εικόνα και λεζάντα'],[192,'Αγγλικός όρος']]){
+  const body=projectReport({...input,paragraph}).body;
+  assert.ok(body.includes('**'+label+':** `saek-course-06.html?review=material-'+paragraph+'#lesson-1`'));
+ }
+ for(const change of [{paragraph:180},{paragraph:'192'},{paragraph:201},{paragraph:181,lesson:0},
+  {paragraph:192,page:'saek-course-06.html?value=other'},{paragraph:181,page:'theory.html'}]){
+  assert.ok(!projectReport({...input,...change})?.body.includes('?review=material-'));
+ }
+});
+
+const knownFixed = new Set(fixedPoints());
+test('fixed questions, medicine basics, practical lists and ECG explanations have distinct permanent return links', () => {
+  const seen = new Set();
+  for (const [section,page,total,other,file=page] of [
+    ['tools','protocols.html',45,'farmaka.html'], ['study','farmaka.html',10,'protocols.html'],
+    ['practice','practical_exam.html',36,'mentor-ecg.html','practical-exam.html'],
+    ['mentor','mentor-ecg.html',3,'practical_exam.html']
+  ]) {
+    const source = readFileSync(new URL('../../pages/source/' + section + '/' + file, import.meta.url),'utf8');
+    const ids = [...source.matchAll(/data-fixed-point="([^"]+)"/g)].map(m=>m[1]);
+    assert.equal(ids.length,total);
+    for (const question of ids) {
+      const row = {category:'content',page,question};
+      assert.ok(!seen.has(question));
+      seen.add(question);
+      assert.ok(isFixedPoint(question,page));
+      assert.ok(isExercisePoint(question,page));
+      assert.ok(!isExercisePoint(question,other));
+      assert.equal(fixedLocation(question).href,page+'#'+question);
+      assert.ok(projectReport(row,knownFixed).body.includes(page+'#'+question+'`'));
+      assert.equal(projectReport({...row,page:other},knownFixed),null);
+      assert.equal(projectReport({...row,text:'private'},knownFixed),null);
+      assert.equal(projectReport({...row,category:'generated'},knownFixed),null);
+      assert.equal(projectReport(row,new Set()),null);
+    }
+  }
+  assert.deepEqual(seen,knownFixed);
+});
+test('unpublished, malformed and cross-page fixed points are rejected', () => {
+  for (const question of ['L-cq-10-a','L-cq-01-q','L-cq-2-c','L-ph-3','L-ph-3-4','L-ph-9','L-ph-1?x=y','L-pe-25','L-ps-13','L-ps-01','L-ecg-QRS','L-ecg-qr',['L-cq-2-a']]) {
+    assert.equal(fixedLocation(question),undefined);
+    for (const page of ['protocols.html','farmaka.html']) {
+      assert.ok(!isFixedPoint(question,page));
+      assert.equal(projectReport({category:'content',page,question},knownFixed),null);
+    }
+  }
+});
+
+test('practical anchors and ECG shapes keep their own reading point', () => {
+  const page = path => readFileSync(new URL('../../pages/source/' + path, import.meta.url),'utf8');
+  const practical = page('practice/practical-exam.html');
+  for (let n=1; n<=12; n++) {
+    const original = 'practice-P' + String(n + 6).padStart(2,'0');
+    assert.ok(practical.includes('<li id="' + original + '" tabindex="-1" data-fixed-point="L-ps-' + n + '">'));
+  }
+  const ecg = page('mentor/mentor-ecg.html');
+  for (const wave of ['P','QRS','T']) {
+    assert.ok(ecg.includes('<strong>' + wave + '</strong><p data-fixed-point="L-ecg-' + wave.toLowerCase() + '">'));
+  }
+  const monitor = readFileSync(new URL('../../tools/ecg-lab/monitor.html', import.meta.url),'utf8');
+  assert.match(monitor, /data-source-id="ecg-pea-source">Προσοχή:[^<]+<\/p>/);
+  for (const html of [monitor,ecg]) {
+    const references = html.slice(html.indexOf('<details class="compact-sources"')).split('</details>')[0];
+    assert.match(references, /id="ecg-pea-source".+NBK513349/);
+    assert.ok(references.includes('adult-advanced-life-support'));
+  }
+  const refs = [...ecg.matchAll(/data-source="(tools\/ecg-lab\/core\/[a-z-]+\.mjs)#([a-zA-Z]+)"/g)];
+  assert.equal(refs.length,4);
+  for (const [,file,name] of refs) {
+    const source = readFileSync(new URL('../../' + file, import.meta.url),'utf8');
+    assert.ok(source.includes('export function ' + name + '(') || source.includes('export const ' + name + ' ='));
+  }
+});
+
+test('medicine passages use the original card and field even when the catalogue is filtered', () => {
+  const ctx = {window:{}};
+  for (const file of ['farmaka-catalog.js','farmaka-clinical-2026.js']) {
+    vm.runInNewContext(readFileSync(new URL('../../tools/pharmacology/' + file,import.meta.url),'utf8'),ctx);
+  }
+  const known = new Set(medicinePoints());
+  const seen = new Set();
+  const ui = readFileSync(new URL('../../tools/pharmacology/farmaka-ui.js',import.meta.url),'utf8');
+  const fields = [...ui.matchAll(/addPoint\((?:body|detailBody),[^;]+?,\s*(m|info), '([A-Za-z]+)'/g)];
+  assert.equal(fields.length,17);
+  for (const medicine of ctx.window.EKAB_PHARMA.medicines) {
+    for (const [,source,field] of fields) {
+      const row = source === 'm' ? medicine : medicine.clinical;
+      assert.ok(row[field]);
+      const question = medicinePoint(medicine.id,field);
+      assert.ok(!seen.has(question));
+      seen.add(question);
+      const target = medicineLocation(question);
+      assert.equal(target.medicine,medicine.id);
+      assert.equal(target.field,field);
+      const report = {category:'content', page:'farmaka.html',question};
+      assert.ok(projectReport(report,known).body.includes(target.href));
+      assert.equal(projectReport({...report,page:'protocols.html'},known),null);
+      assert.equal(projectReport({...report,search:'private'},known),null);
+      assert.equal(projectReport(report,new Set()),null);
+    }
+  }
+  assert.equal(known.size,1292);
+  assert.deepEqual(seen,known);
+  for (const id of ['L-ph-m0-1','L-ph-m01-1','L-ph-m77-1','L-ph-m1-18','L-ph-m1-2?name=value',['L-ph-m1-1']]) {
+    assert.equal(medicineLocation(id),undefined);
+    assert.equal(projectReport({category:'content',page:'farmaka.html',question:id},known),null);
+  }
+});
+
+test('only built-in ECG rhythms and drawings resolve to public monitor reports', () => {
+  const page = 'mentor-ecg.html';
+  const known = new Set(monitorPoints());
+  const seen = new Set();
+  for (const [cases, prefix] of [[educationalRhythmCases,'r'],[ECG_EXAMPLE_CASES,'d']]) {
+    for (const item of [...cases].reverse()) {
+      const point = monitorPoint(item.id);
+      assert.equal(point.rhythm,prefix==='r');
+      assert.ok(point.id.startsWith('L-ecg-'+prefix));
+      assert.ok(!seen.has(point.id));
+      seen.add(point.id);
+      assert.equal(monitorLocation(point.id),point);
+      assert.equal(fixedLocation(point.id),point);
+      assert.equal(point.href,page+'#'+point.id);
+      assert.ok(isExercisePoint(point.id,page));
+      const report = {category:'content', page, question:point.id};
+      const issue = projectReport(report,known);
+      assert.ok(issue.body.includes(point.href));
+      assert.ok(!issue.body.includes(item.id+' ·'));
+      assert.equal(projectReport(report,new Set()),null);
+      assert.equal(projectReport({...report,page:'practical_exam.html'},known),null);
+      assert.equal(projectReport({...report,filename:'example.json'},known),null);
+      assert.equal(projectReport({...report,recording:{}},known),null);
+    }
+  }
+  assert.equal(known.size,26);
+  assert.deepEqual(seen,known);
+  assert.equal(monitorPoint('sinus').id,'L-ecg-r1');
+  assert.equal(monitorPoint('polymorphic-vt').id,'L-ecg-r18');
+  assert.equal(monitorPoint('sinus72').id,'L-ecg-d1');
+  assert.equal(monitorPoint('stemi-lateral').id,'L-ecg-d8');
+  for (const key of ['external','sinus72.json','SINUS',undefined,['sinus']]) assert.equal(monitorPoint(key),undefined);
+  for (const question of ['L-ecg-r0','L-ecg-r19','L-ecg-r01','L-ecg-d9','L-ecg-d1?x=y',['L-ecg-r1']]) {
+    assert.equal(monitorLocation(question),undefined);
+    assert.equal(projectReport({category:'content',page,question},known),null);
+  }
+  for (const root of ['/','/diasostiki-spoudi/']) assert.equal(exercisePage(root+'tools/ecg-lab/monitor.html'),page);
+  assert.notEqual(exercisePage('/other/tools/ecg-lab/monitor.html'),page);
+  assert.notEqual(exercisePage('/monitor.html'),page);
 });

@@ -55,3 +55,61 @@ test('Gallery and library include the same placements as the lesson reader', () 
   assert.ok(placements['01-02'].includes('spine'));
   assert.ok(placements['01-08'].includes('brain_medial'));
 });
+
+test('SAEK captions and term pairs retain separate public correction addresses', () => {
+  // Review existing receipt mappings before accepting a new placement snapshot.
+  // Never reuse a retired slot for a different illustration.
+  const snapshot = createHash('sha256').update(JSON.stringify(Object.entries(placements).sort())).digest('hex');
+  assert.equal(snapshot, 'b952ab51874ce92fba6fe3203210473741b7c008307667856d27373677a49324');
+  const seen = new Set();
+  for (const {course, chapters} of courses) {
+    const code = String(course).padStart(2, '0');
+    const page = readFileSync(new URL('pages/source/saek/saek-course-' + code + '.html', root), 'utf8');
+    const parts = page.split(/<details[^>]+id="lesson-\d+"/).slice(1);
+    assert.equal(parts.length, chapters.length);
+    for (const [i, chapter] of chapters.entries()) {
+      const pairs = Array.from(parts[i].matchAll(/data-term-point="(\d+)"><dt lang="en">/g), m => Number(m[1]));
+      assert.equal(pairs.length, parts[i].match(/<dt lang="en">/g)?.length || 0);
+      assert.deepEqual(pairs.sort(), ['06','11'].includes(code) ? [191,192,193] : []);
+      assert.ok(chapter.images.length <= 10);
+      const positions = placements[code + '-' + String(i + 1).padStart(2, '0')];
+      const captions = chapter.images.map(id => 181 + positions.indexOf(id));
+      assert.ok(captions.every(p => p > 180 && p <= 190));
+      for (const point of [...pairs, ...captions]) {
+        const key = [code, i + 1, point].join('/');
+        assert.ok(!seen.has(key), key);
+        seen.add(key);
+      }
+    }
+  }
+  assert.equal(seen.size, 517);
+});
+
+test('gallery links and reports follow the published chapter placement, even after filtering', async () => {
+  const {galleryMaterial} = await import('../../app/exams/saek-gallery-visit.mjs');
+  const {galleryReportPage} = await import('../../services/report/report.mjs');
+  const {projectReport} = await import('../../services/report/report-fields.mjs');
+  const seen = new Set();
+  for (const [key, ids] of Object.entries(placements)) {
+    const [imageCourse, number] = key.split('-');
+    const lesson = Number(number);
+    for (const asset of [...ids].reverse()) {
+      const {point, href} = galleryMaterial(placements, imageCourse, lesson, asset);
+      assert.equal(point,181 + ids.indexOf(asset));
+      const page = galleryReportPage('/diasostiki-spoudi/saek-images.html',{imageCourse, lesson, paragraph:point});
+      assert.equal(page,'saek-course-' + imageCourse + '.html');
+      assert.equal(href,page + '?review=material-' + point + '#lesson-' + lesson);
+      const report = projectReport({page, lesson, paragraph:point, category:'content'});
+      assert.ok(report.body.includes(href));
+      seen.add(href);
+    }
+  }
+  assert.equal(seen.size,454);
+  assert.deepEqual(galleryMaterial(placements, '01', 1, 'missing'), {point:null, href:'saek-course-01.html#lesson-1'});
+  const valid = {imageCourse:'11', lesson:2, paragraph:181};
+  for (const change of [{imageCourse:'21'},{imageCourse:['11']},{imageCourse:'11?query'},{lesson:0},
+    {lesson:2.1},{paragraph:180},{paragraph:191},{paragraph:'181'}]) {
+    assert.equal(galleryReportPage('saek-images.html',{...valid,...change}),'');
+  }
+  assert.equal(galleryReportPage('theory.html',valid),'');
+});

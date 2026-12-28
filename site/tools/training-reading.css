@@ -1,0 +1,29 @@
+@import url("../styles/lesson-sync.css?v=33");
+@import url("../styles/study-actions.css?v=9");
+
+.training-text {
+ position:relative;
+ min-width:0;
+ min-height:44px;
+ box-sizing:border-box;
+ padding-inline-end:48px;
+ overflow-wrap:anywhere;
+}
+.training-text:has(>.gs-actions:not(.gs-compact)){padding-inline-end:90px}
+main .training-text>.gs-actions {position:absolute;inset:0 0 auto auto;float:none;margin:0}
+main .training-text>.gs-actions .gs-more {font-size:20px!important}
+main .training-text>.gs-actions button:focus-visible {outline:2px solid currentColor;outline-offset:-3px}
+main .training-text .gs-passage:focus-visible {outline:2px solid var(--accent,currentColor);outline-offset:2px}
+main .training-text>.gs-passage {overflow-wrap:anywhere}
+main .training-text:not([hidden]):is(span,pre), .hl-review {display:block}
+main .hl-reason,main .hl-review {white-space:pre-wrap;line-height:1.55}
+main .hl-review {border-inline-start:3px solid currentColor;padding:10px;margin-block:12px}
+main .hl-order li>.training-text {min-width:0;flex:1}
+main .hl-order li>.training-text>.gs-actions {flex:none}
+main .hl-checklist .training-text label,main .vs-task .training-text label {min-height:44px}
+main .training-text:has(>label) {padding-inline-end:48px}
+main .training-text label {min-width:0}
+main .hl-narrative li.training-text {margin-block:5px}
+main .training-text .gs-passage,main .training-text .gs-actions {font-family:inherit}
+main .hl-reading .training-text label {gap:4px}
+main .hl-reading .training-text input {max-width:100%}

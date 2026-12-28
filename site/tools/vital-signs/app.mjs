@@ -1,6 +1,8 @@
 import {showPrompt} from '../../app/study/round-focus.mjs?v=1';
-import {labDraft,values,fill} from '../lab-draft.mjs?v=2';
-import {labButton} from '../../services/report/lab-button.mjs';
+import {labDraft,values,fill} from '../lab-draft.mjs?v=3';
+import {vitalPoint} from '../../services/report/training-points.mjs';
+import {trainingReader,requestedTraining,visitTraining,forgetTraining,fromNote} from '../training-reading.mjs?v=1';
+const quizReader=trainingReader(),practiceReader=trainingReader(),hintReader=trainingReader();
 /** Interactive first-release vital signs skill drills. Synthetic records only.
  * No personal data, diagnostic thresholds, external calls, or remote progress storage.
  */
@@ -139,6 +141,7 @@ function renderNavigation(){
   const btn=create('button','',topic.name);
   btn.type='button';btn.setAttribute('aria-current',String(i===topicIndex));
   btn.addEventListener('click',()=>{
+   forgetTraining();
    topicIndex=i;
    const url=new URL(location.href);
    url.searchParams.set('topic',topic.id);
@@ -191,7 +194,7 @@ function renderCountTask(topic,root){
   status.hidden=false;
   if(inp.value.trim()&&Number.isInteger(val)&&val>=0)return [Number(val===expected),1];
  });
- next.addEventListener('click',()=>{stripIndex.set(topic,(index+1)%strips.length);renderTask()});
+ next.addEventListener('click',()=>{forgetTraining();stripIndex.set(topic,(index+1)%strips.length);renderTask()});
  row.append(inp,check,next);task.append(row,status);root.append(task);
 }
 function renderBPTask(root){
@@ -270,13 +273,13 @@ function renderSimpleTask(topic,root){
    const btn=create('button','',val);btn.type='button';btn.setAttribute('aria-label','Επιλογή '+val+' κατά AVPU');
    taskAction(btn,()=>{
     const ans=gradeAvpu(caseItem.id,val);
-    status.textContent=(ans.correct?'Σωστά. ':'Χρειάζεται διόρθωση. ')+ans.explain;status.hidden=false;
+    observationReason(status,(ans.correct?'Σωστά. ':'Χρειάζεται διόρθωση. '),ans.explain);
     return [Number(ans.correct),1];
    });row.append(btn);
   }
   task.append(row,status);
   const next=create('button','','Άλλη παρατήρηση');next.type='button';
-  next.addEventListener('click',()=>{avpuIndex=(avpuIndex+1)%AVPU_EXERCISES.length;renderTask()});
+  next.addEventListener('click',()=>{forgetTraining();avpuIndex=(avpuIndex+1)%AVPU_EXERCISES.length;renderTask()});
   task.append(next,create('p','vs-hint','Μόνο αναγνώριση περιγραφών· όχι εφαρμογή επώδυνων ερεθισμάτων.'));
  }
  if(topic==='trend'){
@@ -321,13 +324,16 @@ function taskAction(button,handler){
   if(points)reportCheck(points);
  });
 }
+// Draft button indices predate the study actions. Keep the original numbering.
+const taskButtons=root=>Array.from(root.querySelectorAll('button')).filter(b=>!b.closest('.gs-actions'));
 function snapshot(){
  const root=$('vs-interaction');
  return {topicIndex,exampleIndex,recordIndex,avpuIndex,step:$('vs-workspace').dataset.step,
   answers:Object.fromEntries(answers),questions:Object.fromEntries(questionIndex),strips:Object.fromEntries(stripIndex),
-  inputs:values(root),action:Array.from(root.querySelectorAll('button')).indexOf(lastAction)};
+  inputs:values(root),action:taskButtons(root).indexOf(lastAction)};
 }
 function resetSession(){
+ forgetTraining();
  answers.clear();questionIndex.clear();stripIndex.set('pulse',0);stripIndex.set('resp',0);
  exampleIndex=recordIndex=avpuIndex=0;
  renderMonitor();renderTopic();updateScore();
@@ -345,19 +351,42 @@ function restoreSession(d){
  for(const t of TOPICS)questionIndex.set(t.id,indexOfItem(d.questions?.[t.id],topicQuestions(t.id)));
  for(const t of ['pulse','resp'])stripIndex.set(t,indexOfItem(d.strips?.[t],STRIPS[t]));
 }
+function observationReason(status,prefix,text){
+ const reason=create('span','',text);
+ status.replaceChildren(prefix,reason);
+ status.hidden=false;
+ practiceReader.attach(reason,vitalPoint('conscious','w'+avpuIndex),'AVPU · Επεξήγηση '+(avpuIndex+1));
+}
+function practiceCode(topic){
+ if(topic==='bp')return 'cuff';
+ if(topic==='conscious')return 'a'+avpuIndex;
+ if(topic==='temp')return 't'+exampleIndex;
+ if(topic==='trend')return 'd'+exampleIndex;
+ if(topic==='spo2')return 'o'+exampleIndex+recordIndex;
+ return STRIPS[topic][stripIndex.get(topic)||0].id;
+}
 function renderTask(){
+ practiceReader.reset();
  lastAction=null;
  const topic=TOPICS[topicIndex],root=$('vs-interaction');clear(root);
  if(topic.id==='pulse'||topic.id==='resp')renderCountTask(topic.id,root);
  else if(topic.id==='bp')renderBPTask(root);
  else if(topic.id==='spo2')renderSpo2Task(root);
  else renderSimpleTask(topic.id,root);
+ const key=practiceCode(topic.id);
+ const point=vitalPoint(topic.id,key);
+ practiceReader.attach(root.querySelector('.vs-task > p'),point,topic.name+' · Άσκηση');
+ if(topic.id==='bp')root.querySelectorAll('.vs-task > label').forEach((label,i)=>{
+  practiceReader.field(label,vitalPoint('bp','cuff'+(i+1)),topic.name+' · Επιλογή '+(i+1));
+ });
 }
 function renderQuestion(){
  const topic=TOPICS[topicIndex],items=topicQuestions(topic.id);
  const offset=questionIndex.get(topic.id)||0,q=items[offset%items.length];
  $('vs-question').textContent=q.question;
- labButton($('vs-question'),q.id,topic.name+' · Ερώτηση '+(offset%items.length+1));
+ quizReader.reset();
+ const title=topic.name+' · Ερώτηση '+(offset%items.length+1);
+ quizReader.attach($('vs-question'),vitalPoint(topic.id,q.id),title);
  const choices=$('vs-choices'),feedback=$('vs-feedback');clear(choices);clear(feedback);
  const existing=answers.get(q.id);
  q.choices.forEach((label,i)=>{
@@ -371,11 +400,14 @@ function renderQuestion(){
   });
   choices.append(button);
  });
- if(existing!==undefined){
-  const result=grade(q.id,existing);
+ const review=requestedTraining()?.key==='why-'+q.id;
+ if(existing!==undefined||review){
+  const prefix=existing===undefined?'Επεξήγηση. ':grade(q.id,existing).correct?'Σωστή απάντηση. ':'Χρειάζεται επανάληψη. ';
+  const reason=create('span','',q.explain);
   feedback.className='vs-feedback';
-  feedback.textContent=(result.correct?'Σωστή απάντηση. ':'Χρειάζεται επανάληψη. ')+result.explain;
- }
+  feedback.append(prefix,reason);
+  quizReader.attach(reason,vitalPoint(topic.id,'why-'+q.id),title+' · Επεξήγηση');
+ }else feedback.className='';
  $('vs-next-question').disabled=items.length<2;
 }
 function renderTopic(){
@@ -391,6 +423,8 @@ function renderTopic(){
  setStep('practice');
  $('vs-exercise-heading').textContent=t.name;
  $('vs-topic-hint').textContent=t.hint;
+ hintReader.reset();
+ hintReader.attach($('vs-topic-hint'),vitalPoint(t.id,'goal'),t.name+' · Στόχος');
  $('vs-topic-number').textContent=(topicIndex+1)+' / '+TOPICS.length;
  renderTask();renderQuestion();
 }
@@ -406,14 +440,18 @@ function renderSourceList(topic){
  a.href=overview;li.append(a);ul.append(li);
 }
 $('vs-example').addEventListener('change',e=>{
+ forgetTraining();
  const next=EXAMPLES.findIndex(x=>x.id===e.target.value);
  if(next<0)return;exampleIndex=next;recordIndex=0;renderMonitor();
  if(['spo2','temp','trend'].includes(TOPICS[topicIndex].id))renderTask();
 });
-$('vs-prev-record').addEventListener('click',()=>{recordIndex=Math.max(0,recordIndex-1);renderMonitor();if(['spo2','temp','trend'].includes(TOPICS[topicIndex].id))renderTask()});
-$('vs-next-record').addEventListener('click',()=>{recordIndex=Math.min(example().records.length-1,recordIndex+1);renderMonitor();if(['spo2','temp','trend'].includes(TOPICS[topicIndex].id))renderTask()});
+$('vs-prev-record').addEventListener('click',()=>{
+ forgetTraining();recordIndex=Math.max(0,recordIndex-1);renderMonitor();if(['spo2','temp','trend'].includes(TOPICS[topicIndex].id))renderTask()});
+$('vs-next-record').addEventListener('click',()=>{
+ forgetTraining();recordIndex=Math.min(example().records.length-1,recordIndex+1);renderMonitor();if(['spo2','temp','trend'].includes(TOPICS[topicIndex].id))renderTask()});
 $('vs-compare').addEventListener('click',renderComparison);
 $('vs-next-question').addEventListener('click',()=>{
+ forgetTraining();
  const t=TOPICS[topicIndex].id;
  questionIndex.set(t,((questionIndex.get(t)||0)+1)%topicQuestions(t).length);
  $('vs-question').tabIndex=-1;
@@ -426,21 +464,61 @@ $('vs-copy').addEventListener('click',async()=>{
  try{if(!navigator.clipboard?.writeText)throw Error('clipboard unavailable');await navigator.clipboard.writeText(content);status.textContent='Η εκπαιδευτική καταγραφή αντιγράφηκε.';}
  catch{status.textContent='Η αντιγραφή δεν υποστηρίζεται εδώ. Επίλεξε το κείμενο της καταγραφής και αντέγραψέ το χειροκίνητα.';}
 });
-document.querySelectorAll('[data-vs-step]').forEach(btn=>btn.addEventListener('click',()=>setStep(btn.dataset.vsStep)));
+document.querySelectorAll('[data-vs-step]').forEach(btn=>btn.addEventListener('click',()=>{forgetTraining();setStep(btn.dataset.vsStep)}));
 $('vs-animation-toggle').addEventListener('click',()=>setTraceActive(!traceActive));
 $('vs-bp-start').addEventListener('click',runBpDemo);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)setTraceActive(false);});
+if(!new URLSearchParams(location.search).has('topic')){
+ const url=new URL(location.href);
+ url.searchParams.set('topic',TOPICS[topicIndex].id);
+ history.replaceState(history.state,'',url);
+}
 const session=labDraft('vitals',snapshot,resetSession);
-const saved=session.read();
+const firstPoint=requestedTraining();
+const saved=session.read(fromNote());
 if(saved)restoreSession(saved);
+function targetSelection(point){
+ const topic=TOPICS[topicIndex].id;
+ if(!point||point.topic!==topic)return;
+ if(point.step==='quiz'){
+  const pos=topicQuestions(topic).findIndex(q=>q.id===point.exercise);
+  if(pos>=0)questionIndex.set(topic,pos);
+ }else if(point.strip)stripIndex.set(topic,STRIPS[topic].findIndex(x=>x.id===point.strip));
+ else if(point.observation)avpuIndex=AVPU_EXERCISES.findIndex(x=>x.id===point.observation);
+ else if(point.example){
+  exampleIndex=EXAMPLES.findIndex(x=>x.id===point.example);
+  recordIndex=point.record??0;
+ }
+}
+const draftKey=()=>[topicIndex,practiceCode(TOPICS[topicIndex].id)].join('/');
+const previous=draftKey();
+targetSelection(firstPoint);
 renderNavigation();renderMonitor();renderTopic();updateScore();setTraceActive(traceActive);
-if(saved){
+if(saved&&previous===draftKey()){
  const root=$('vs-interaction');
  fill(root,saved.inputs);
- const button=root.querySelectorAll('button')[saved.action];
+ const button=taskButtons(root)[saved.action];
  if(actions.has(button)){lastAction=button;actions.get(button)()}
  setStep(saved.step);
 }
+function showPoint(point){
+ if(!point||point.topic!==TOPICS[topicIndex].id)return;
+ setStep(point.step);
+ if(point.observation&&point.explanation){
+  const status=$('vs-interaction').querySelector('.vs-task-status');
+  if(status.hidden)observationReason(status,'Επεξήγηση. ',AVPU_EXERCISES[avpuIndex].explain);
+ }
+ visitTraining(point);
+}
+showPoint(firstPoint);
+window.addEventListener('hashchange',()=>{
+ const point=requestedTraining();
+ const before=draftKey();
+ targetSelection(point);
+ if(draftKey()!==before){renderMonitor();renderTask();}
+ renderQuestion();
+ showPoint(point);
+});
 $('vs-interaction').addEventListener('input',()=>{lastAction=null;session.save()});
 document.addEventListener('click',session.save);
 $('vs-example').addEventListener('change',session.save);

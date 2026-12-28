@@ -1,5 +1,5 @@
-import { exerciseButton } from '../../services/report/lab-button.mjs?v=12';
-import { noteButton } from './lesson-report.js?v=23';
+import { exerciseButton } from '../../services/report/lab-button.mjs?v=13';
+import { noteButton } from './lesson-report.js?v=24';
 import { noteScope, revealNote, takeReturn } from './note-return.mjs?v=2';
 
 const groups = [

@@ -110,6 +110,17 @@ try{
   await page.locator('#hl-topic-nav button[data-topic="dispatch"]').evaluate(e=>e.click());
   assert.equal(await refs.evaluate(e=>e.open),false,'new handover topic starts closed');
   assert.equal(await refs.locator('#hl-source-list a').getAttribute('href'),'saek-course-07.html#lesson-9');
+  await page.goto(base+'/mentor-handover.html?topic=prealert&case=breath#L-hbp-b3');
+  const label=page.locator('[data-study-point="L-hbp-b3"]');
+  await label.waitFor();
+  assert.equal(await page.locator('#hl-case').inputValue(),'breath');
+  assert.equal(await page.locator('label .gs-actions,.gs-passage input').count(),0);
+  assert.equal(await page.locator('.hl-checklist :checked').count(),0);
+  await page.locator('#hl-case').selectOption('fall');
+  assert.equal(new URL(page.url()).hash,'');
+  assert.equal(await label.count(),0);
+  assert.equal(await page.locator('[data-study-point="L-hfp-s3"]').count(),1);
+  assert.equal(await page.locator('#hl-exercise .hl-verdict').count(),0);
   assert.deepEqual(errors,[],width+': no page errors');
   await context.close();
   console.log('handover lab ok at',width+'px');

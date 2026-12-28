@@ -21,7 +21,10 @@ html body #main .b-you .b-you-tabs {
   background:var(--bg,#f5f5f7)!important;
   border:1px solid var(--line,#d2d2d7);
 }
-#main .b-you :is(.b-pass,.b-fseg,.b-you-tabs) button {min-height:44px!important}
+#main .b-you :is(.b-pass,.b-fseg,.b-you-tabs) button, #main .b-you #remHour {min-height:44px!important}
+@media(max-width:720px){
+  #main .b-you .b-frow:has(.b-finfo) :is(#remHour,.b-fseg) {margin-block-start:8px!important}
+}
 #main .b-you :is(a,button,select,summary) {scroll-margin-block-start:calc(var(--top,56px) + 72px)}
 </style>
 </head>

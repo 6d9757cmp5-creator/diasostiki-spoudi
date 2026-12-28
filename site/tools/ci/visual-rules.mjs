@@ -144,20 +144,32 @@ async function checkDirectory(page, phone) {
 async function checkPassageMenu(page) {
   const passage = page.locator('#seminarUnitAvoid .gs-passage');
   await passage.waitFor({state:'visible', timeout:6000});
-  await passage.evaluate(e => e.scrollIntoView({block:'center', behavior:'instant'}));
-  await page.waitForTimeout(200);
-  const stayed = await passage.evaluate(async e => {
-    const touch = {bubbles:true, isPrimary:true, pointerType:'touch', pointerId:41, button:0};
-    e.dispatchEvent(new PointerEvent('pointerdown', touch));
-    await new Promise(resolve => setTimeout(resolve, 520));
-    e.dispatchEvent(new PointerEvent('pointerup', touch));
-    const menu = document.querySelector('.ls-touch-actions:popover-open');
-    if (!menu) return false;
-    // Simulate the release landing on the last option before a new press.
-    menu.lastElementChild.dispatchEvent(new MouseEvent('click', {bubbles:true, cancelable:true, detail:1}));
-    return menu.matches(':popover-open');
-  });
-  if (!stayed) throw new Error('Η παρατεταμένη αφή ενεργοποίησε επιλογή του μενού');
+  await page.evaluate(() => document.fonts.ready.then(() => true));
+  const hold = async () => {
+    await passage.evaluate(e => e.scrollIntoView({block:'center', behavior:'instant'}));
+    await passage.scrollIntoViewIfNeeded({timeout:4000});
+    return passage.evaluate(async e => {
+      // A scroll during a hold is intentionally treated as a cancelled gesture.
+      let moved = false;
+      const onScroll = () => { moved = true; };
+      const touch = {bubbles:true, isPrimary:true, pointerType:'touch', pointerId:41, button:0};
+      window.addEventListener('scroll', onScroll, true);
+      try {
+        e.dispatchEvent(new PointerEvent('pointerdown', touch));
+        await new Promise(resolve => setTimeout(resolve, 520));
+        e.dispatchEvent(new PointerEvent('pointerup', touch));
+      } finally { window.removeEventListener('scroll', onScroll, true); }
+      const menu = document.querySelector('.ls-touch-actions:popover-open');
+      if (!menu) return moved ? 'scroll' : 'missing';
+      // Simulate the release landing on the last option before a new press.
+      menu.lastElementChild.dispatchEvent(new MouseEvent('click', {bubbles:true, cancelable:true, detail:1}));
+      return menu.matches(':popover-open') ? 'open' : 'activated';
+    });
+  };
+  const first = await hold();
+  const result = first === 'scroll' ? await hold() : first;
+  if (result === 'activated') throw new Error('Η παρατεταμένη αφή ενεργοποίησε επιλογή του μενού');
+  if (result !== 'open') throw new Error('Δεν άνοιξε το μενού κειμένου · ' + result);
   const menu = page.locator('.ls-touch-actions:popover-open');
   await menu.getByRole('button', {name:'Κλείσιμο'}).click({timeout:4000});
   if (await menu.count()) throw new Error('Η νέα επιλογή δεν έκλεισε το μενού');

@@ -1,3 +1,4 @@
+import {deck,roomRequest} from './deck.js';
 const CHANNELS = new Set(["voxal", "walkielazy", "walkie", "radio1", "private"]);
 const ACTIONS = new Set(["state", "presence", "messages", "auth"]);
 
@@ -19,6 +20,7 @@ function corsHeaders(origin, env) {
 
 export default {
   async fetch(request, env) {
+    if (new URL(request.url).pathname.startsWith('/deck')) return deck(request,env);
     const origin = request.headers.get("origin") || "";
     const headers = corsHeaders(origin, env);
     if (!headers) return json({ error: "Η προέλευση δεν επιτρέπεται." }, 403);
@@ -68,6 +70,7 @@ export class RadioChannel {
   }
 
   async fetch(request) {
+    if (new URL(request.url).hostname === 'deck.internal') return roomRequest(this,request);
     const [, channel, action] = new URL(request.url).pathname.split("/");
     if (!new Set(["state", "presence", "messages", "auth"]).has(action)) return json({ error: "Not found." }, 404);
 

@@ -1,6 +1,7 @@
 // Public exercise identifiers only. Never infer the exercise from a URL or student input.
 import { isAtlasPoint } from './atlas-points.mjs';
 import { isGlobalPoint } from './global-points.mjs';
+import { isTopicPoint } from './urgent-points.mjs';
 const routes = new Map();
 function register(page, names) {
   for (const name of names.split(' ')) routes.set('L-' + name, page + '.html');
@@ -22,6 +23,20 @@ export const casePoint = (id, step) => id === 'adult-collapse-park' ? park.get(s
 const parkPoints = new Set(park.values());
 export const casePoints = () => [...parkPoints];
 
+// The filtered list of missed actions must refer to the original published step.
+const practice = new Set();
+export const practicalCounts = Object.freeze([6, 7, 6, 6, 6, 6]);
+export function practicalStep(n, index) {
+  if (!Number.isInteger(n) || n < 1 || n > practicalCounts.length) return;
+  if (!Number.isInteger(index) || index < 1 || index > practicalCounts[n - 1]) return;
+  return 'L-practice-' + n + '-' + index;
+}
+for (const [offset, count] of practicalCounts.entries()) {
+  for (let step = 1; step <= count; step++) practice.add(practicalStep(offset + 1, step));
+}
+export const practicalSteps = () => [...practice];
+export const practicalPage = page => page === 'practical_exam.html' || page === 'exam-sim.html';
+
 // The adaptive quiz reorders cases. Only the original case ID determines the report.
 const pharma = new Set();
 for (let i=1;i<=76;i++) pharma.add('P-single-' + String(i).padStart(2,'0'));
@@ -36,5 +51,5 @@ for (const pair of pairs) for (let variant=1;variant<=4;variant++) pharma.add('P
 export const pharmaPoints = () => [...pharma];
 export const isPharmaPoint = id => pharma.has(id);
 export const labPoints = () => [...routes.keys()];
-export const isExercisePoint = (id, page) => (page === 'cases.html' && parkPoints.has(id)) || isAtlasPoint(id, page) || (page === 'farmaka.html' && isPharmaPoint(id)) || isGlobalPoint(id, page) || (routes.has(id) && routes.get(id) === page);
+export const isExercisePoint = (id, page) => (page === 'protocols.html' && isTopicPoint(id)) || (practicalPage(page) && practice.has(id)) || (page === 'cases.html' && parkPoints.has(id)) || isAtlasPoint(id, page) || (page === 'farmaka.html' && isPharmaPoint(id)) || isGlobalPoint(id, page) || (routes.has(id) && routes.get(id) === page);
 export const isLabPoint = isExercisePoint;

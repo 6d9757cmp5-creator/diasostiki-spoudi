@@ -149,22 +149,41 @@ function skipNavigation(){
 }
 export function shell(current,opts={}){
  applyBranding();
- import('./app/ui/back-layers.mjs?v=9').then(m=>m.watchLayers()).catch(()=>{});
+ import('./app/ui/back-layers.mjs?v=12').then(m=>m.watchLayers()).catch(()=>{});
  const returningToParagraph=watchReturn();
  {const l=document.createElement('link');l.rel='stylesheet';l.href=at('styles/lite-mode.css?v=2');document.head.append(l);watchLite();}
  {const l=document.createElement('link');l.rel='stylesheet';l.href=at('styles/offline-choice.css?v=2');document.head.append(l);import('./app/ui/offline-choice.mjs').then(m=>m.watchOffline()).catch(()=>{});}
  import('./app/ui/resume-place.mjs?v=14').then(m=>m.watchPlace(returningToParagraph)).catch(()=>{});
- if(/^(study|practice)\.html$/.test(location.pathname.split('/').pop()||''))import('./app/ui/section-start.mjs?v=4').then(m=>m.sectionStart(location.pathname.split('/').pop(),COURSES)).catch(()=>{});
+ if(/^(study|practice)\.html$/.test(location.pathname.split('/').pop()||''))import('./app/ui/section-start.mjs?v=6').then(m=>m.sectionStart(location.pathname.split('/').pop(),COURSES)).catch(()=>{});
  {const l=document.createElement('link');l.rel='stylesheet';l.href=at('styles/news-dot.css?v=3');document.head.append(l);import('./app/ui/news-dot.mjs?v=4').then(m=>m.watchNewsDot(at(''))).catch(()=>{});}
  applyTheme(store.get('ekab.theme.v1'));
  const here=relPath();
  const top=document.createElement('header');top.className='b-top';
  top.innerHTML=`<button class="b-icon b-menu" type="button" aria-label="Άνοιγμα μενού" aria-expanded="false" aria-controls="b-side">${svg('menu')}</button>
  <a class="b-brand" href="${at('index.html')}" aria-label="${BRAND.name}, αρχική"><img src="${at('media/icon.svg')}" alt=""><span data-brand-name>${BRAND.name}</span></a>
- <div class="b-search" role="search">${svg('search')}<label class="sr-only" for="b-q">Αναζήτηση σε όλη την εφαρμογή</label>
-  <input id="b-q" type="search" role="combobox" aria-autocomplete="list" placeholder="Αναζήτηση σε όλη την εφαρμογή" autocomplete="off" aria-controls="b-res" aria-expanded="false">
-  <kbd class="b-kbd" aria-hidden="true">Ctrl K</kbd><button class="b-search-cancel" type="button">Άκυρο</button><ul class="b-results" id="b-res" role="listbox" hidden></ul></div>
- <div class="b-tools"><button class="b-icon b-search-btn" type="button" aria-label="Αναζήτηση">${svg('search')}</button><button class="b-icon" type="button" data-theme-toggle></button><a class="b-icon b-group" data-community href="${COMMUNITY_URL}" target="_blank" rel="noopener noreferrer" aria-label="Το κανάλι ${BRAND.name} στο Telegram" title="Κανάλι στο Telegram">${svg('chat')}</a></div>`;
+ <dialog id="b-finder" class="b-search" aria-labelledby="b-search-name">
+  <div class="b-search-bar" role="search">
+   <label for="b-q">${svg('search')}<span id="b-search-name" class="sr-only">Αναζήτηση σε όλη την εφαρμογή</span></label>
+   <input id="b-q" type="search" role="combobox" aria-autocomplete="list" placeholder="Αναζήτηση παντού" autocomplete="off" enterkeyhint="search" aria-controls="b-res" aria-expanded="false" autofocus>
+   <button class="b-search-cancel" type="button">Άκυρο</button>
+  </div>
+  <div class="b-search-body">
+   <nav class="b-shortcuts" aria-label="Γρήγορη πρόσβαση">
+    <strong>Γρήγορη πρόσβαση</strong>
+    <a href="${at('saek.html')}">${svg('book')}Μαθήματα ΣΑΕΚ</a>
+    <a href="${at('theory.html?view=catalog')}">${svg('exam')}Ερωτήσεις ΕΟΠΠΕΠ</a>
+    <a href="${at('farmaka.html')}">${svg('pill')}Φάρμακα</a>
+    <button type="button" data-lexicon>${svg('lexicon')}Ιατρικό λεξικό</button>
+    <a href="${at('tools.html')}">${svg('tools')}Εργαλεία</a>
+    <a href="${at('index.html#enimerosi')}">${svg('news')}Ενημέρωση</a>
+   </nav>
+   <div role="status" class="b-search-status"></div>
+   <button type="button" data-search-retry hidden>Δοκίμασε ξανά</button>
+   <ul class="b-results" id="b-res" aria-label="Αποτελέσματα αναζήτησης" role="listbox" hidden></ul>
+   <button type="button" data-lexicon hidden>${svg('lexicon')}Ιατρικό λεξικό</button>
+  </div>
+ </dialog>
+ <div class="b-tools"><button class="b-icon b-search-btn" aria-haspopup="dialog" aria-controls="b-finder" type="button" aria-label="Αναζήτηση">${svg('search')}</button><button class="b-icon" type="button" data-theme-toggle></button><a class="b-icon b-group" data-community href="${COMMUNITY_URL}" target="_blank" rel="noopener noreferrer" aria-label="Το κανάλι ${BRAND.name} στο Telegram" title="Κανάλι στο Telegram">${svg('chat')}</a></div>`;
  const side=document.createElement('nav');side.className='b-side';side.id='b-side';side.setAttribute('aria-label','Κύριο μενού');
  const sec=current||((here==='theory.html'&&/mode=exam/.test(location.search))||(here==='seminar-prep.html'&&/section=practice/.test(location.search))?'practice.html':SECTION[here])||(/^saek-course-\d\d\.html$/.test(here)?'study.html':here);
  // The five section pages need no back button (the menu and tab bar are there).
@@ -177,9 +196,8 @@ export function shell(current,opts={}){
  const isCur=href=>href===sec;
  const item=([href,ic,label])=>`<a href="${at(href)}"${isCur(href)?' aria-current="page"':''}>${svg(ic)}${label}</a>`;
  side.innerHTML=NAV.map(item).join('')+
-  `<div class="b-side-sub"><a href="${at('global-standard.html')}"${here==='global-standard.html'?' aria-current="page"':''}>${svg('globe')}Διεθνές πρότυπο</a><a href="${at('study-plan.html')}"${here==='study-plan.html'?' aria-current="page"':''}>${svg('cal')}Ημερολόγιο εξετάσεων</a><button type="button" class="b-side-btn" data-account-open>${svg('user')}Λογαριασμός</button><a class="b-side-tg" href="${COMMUNITY_URL}" target="_blank" rel="noopener noreferrer">${svg('chat')}Κανάλι στο Telegram</a><small class="b-menu-version" hidden></small></div>`+
+  `<div class="b-side-sub"><a href="${at('global-standard.html')}"${here==='global-standard.html'?' aria-current="page"':''}>${svg('globe')}Διεθνές πρότυπο</a><a href="${at('study-plan.html')}"${here==='study-plan.html'?' aria-current="page"':''}>${svg('cal')}Ημερολόγιο εξετάσεων</a><button type="button" class="b-side-btn" data-account-open>${svg('user')}Λογαριασμός</button><a class="b-side-tg" href="${COMMUNITY_URL}" target="_blank" rel="noopener noreferrer">${svg('chat')}Κανάλι στο Telegram</a></div>`+
   '';
- fetch(at('version.json'),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{const v=d&&/^\d+\.\d+\.\d+$/.test(d.version||'')?d.version:'';const el=side.querySelector('.b-menu-version');if(v&&el){el.textContent='Έκδοση '+v;el.hidden=false}}).catch(()=>{});
  // Phone: the five sections as a tab bar at the bottom, within reach of the thumb.
  const tabs=document.createElement('nav');tabs.className='b-tabbar';tabs.setAttribute('aria-label','Ενότητες');
  tabs.innerHTML=NAV.filter(([,,label])=>label!=='Ενημέρωση').map(([href,ic,label])=>`<a href="${at(href)}"${isCur(href)?' aria-current="page"':''}>${svg(ic)}<span>${label}</span></a>`).join('');
@@ -252,10 +270,10 @@ export function shell(current,opts={}){
  };
  mountRadio();
  window.addEventListener('ekab-radio-ready',mountRadio,{once:true});
- if(!opts.legacy)features();
+ features(opts.legacy);
  // Some standalone practice pages use theme-apply without the shared updates loader.
  if(/\/mentor-(ecg|vitals|airway|equipment|auscultation|handover)\.html$/.test(location.pathname)&&!window.EkabActivityTimer){
-  import('./app/progress/activity-time.js?v=20261224-3').catch(()=>{});
+  import('./app/progress/activity-time.js?v=20261227-3').catch(()=>{});
  }
 
  // Phone drawer
@@ -343,58 +361,126 @@ export function shell(current,opts={}){
 
  // Search
  const q=top.querySelector('#b-q'),res=top.querySelector('#b-res');let sel=-1,timer,request=0;
- const close=()=>{clearTimeout(timer);request++;res.hidden=true;q.setAttribute('aria-expanded','false');sel=-1};
+ const finder=top.querySelector('#b-finder'),launcher=top.querySelector('.b-search-btn');
+ const body=finder.querySelector('.b-search-body'),shortcuts=body.querySelector('nav');
+ const status=body.querySelector('[role=status]'),retry=body.querySelector('[data-search-retry]'),glossary=body.querySelector(':scope > [data-lexicon]');
+ const reset=()=>{
+  clearTimeout(timer);request++;sel=-1;
+  q.removeAttribute('aria-activedescendant');q.setAttribute('aria-expanded','false');
+  res.hidden=retry.hidden=glossary.hidden=true;res.replaceChildren();
+  status.textContent='';shortcuts.hidden=q.value.trim().length>=2;body.scrollTop=0;
+ };
  const ready=()=>new Promise(ok=>{const t0=Date.now();const w=()=>window.EkabGlobalSearch||Date.now()-t0>8000?ok(window.EkabGlobalSearch):setTimeout(w,100);w()});
  const target=href=>at(href||'index.html');
  const kinds={check:'Αυτοέλεγχος ΣΑΕΚ',lexicon:'Λεξικό',saek:'ΣΑΕΚ',eoppep:'ΕΟΠΠΕΠ',seminar:'Σεμινάριο',practical:'Πρακτικό',practice:'Εξάσκηση',page:'Σελίδα'};
  const run=async()=>{
-  const token=++request,v=q.value.trim();if(v.length<2){close();return}
-  res.innerHTML='<li class="empty">Αναζήτηση…</li>';res.hidden=false;q.setAttribute('aria-expanded','true');
-  const api=await ready();let groups=[],failed=!api;
+  const token=++request,v=q.value.trim();if(!finder.open||v.length<2)return;
+  status.textContent='Αναζήτηση…';
+  const api=await ready();if(token!==request||!finder.open)return;
+  let groups=[],failed=!api;
   try{groups=api?(api.groups?await api.groups(v,3):[{name:'',items:(await api.query(v,'Όλα')).slice(0,10)}]):[]}catch(_){failed=true}
   if(token!==request||q.value.trim()!==v)return;
   const notice=failed?'Δεν φορτώθηκε η αναζήτηση. Έλεγξε τη σύνδεσή σου.':api.notice?.();
   const all=at(`search.html?q=${encodeURIComponent(v)}`);let n=0;
-  // Grouped: Μαθήματα, Ερωτήσεις, Φάρμακα, Εργαλεία, three each; the full list is one tap away.
-  const empty=notice?'':'<li class="empty">Δεν βρέθηκε κάτι. Δοκίμασε άλλη λέξη.</li>';
-  const warning=notice?'<li class="b-res-foot empty">'+esc(notice)+'<button type="button" data-search-retry>Δοκίμασε ξανά</button></li>':'';
-  res.innerHTML=warning+(groups.length?groups.map(g=>(g.name?`<li class="b-res-h" role="presentation">${esc(g.name)}<span>${g.total}</span></li>`:'')+g.items.map(it=>`<li><a role="option" id="b-opt-${n++}" href="${it.lexicon?'#':esc(target(it.href))}"${it.lexicon?` data-lex="${esc(it.lexicon)}"`:''}><b>${esc(it.title)}</b><span>${esc(String(it.href||'').startsWith('farmaka.html')?'':kinds[it.kind]||'')}${it.subtitle?(String(it.href||'').startsWith('farmaka.html')?'':' · ')+esc(it.subtitle):''}</span></a></li>`).join('')).join(''):empty)+
-   `<li class="b-res-foot"><a role="option" id="b-opt-all" href="${all}">Όλα τα αποτελέσματα για «${esc(v)}»</a><button type="button" data-lexicon>${svg('lexicon')}Ιατρικό λεξικό</button></li>`;
-  sel=-1;
+  status.textContent=notice||(groups.length?'':'Δεν βρέθηκε κάτι. Δοκίμασε άλλη λέξη.');
+  retry.hidden=!notice;
+  const option=(id,href,content,extra='')=>
+   `<li role="presentation"><a role="option" tabindex="-1" aria-selected="false" id="b-opt-${id}" href="${esc(href)}"${extra}>${content}</a></li>`;
+  const result=it=>{
+   const label=String(it.href||'').startsWith('farmaka.html')?'':kinds[it.kind];
+   const subtitle=it.subtitle||'';
+   const detail=[label&&!subtitle.startsWith(label)?label:'',subtitle].filter(Boolean).join(' · ');
+   return option(n++,it.lexicon?'#':target(it.href),`<b>${esc(it.title)}</b><span>${esc(detail)}</span>`,
+    it.lexicon?` data-lex="${esc(it.lexicon)}"`:'');
+  };
+  res.innerHTML=groups.map(g=>{
+   const head=g.name?`<li class="b-res-h" role="presentation">${esc(g.name)}<span>${esc(g.total)}</span></li>`:'';
+   return head+g.items.map(result).join('');
+  }).join('')+option('all',all,`Όλα τα αποτελέσματα για «${esc(v)}»`);
+  res.hidden=glossary.hidden=false;q.setAttribute('aria-expanded','true');
  };
- res.addEventListener('click',e=>{
-  if(e.target.closest('[data-search-retry]')){window.EkabGlobalSearch?.retryMissing?.();if(document.activeElement===q)void run();else q.focus();return}
-  const lex=e.target.closest('[data-lex]');if(lex){e.preventDefault();close();window.EkabOpenMedicalGlossary?.(lex.dataset.lex);return}if(e.target.closest('[data-lexicon]')){close();window.EkabOpenMedicalGlossary?.()}});
- document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openSearch()}});
- // Phones: a search icon opens the field across the whole bar; "Άκυρο" closes it.
- const openSearch=()=>{top.classList.add('b-searching');q.focus();q.select()};
- const closeSearch=()=>{top.classList.remove('b-searching');close();q.blur()};
- top.querySelector('.b-search-btn').addEventListener('click',openSearch);
- top.querySelector('.b-search-cancel').addEventListener('click',closeSearch);
- q.addEventListener('keydown',e=>{if(e.key==='Escape')closeSearch()});
- q.addEventListener('input',()=>{request++;clearTimeout(timer);timer=setTimeout(run,120)});
- q.addEventListener('focus',()=>{if(q.value.trim().length>1)void run()});
+ const viewport=window.visualViewport;
+ function resizeFinder(){
+  if(!viewport)return;
+  finder.style.setProperty('--finder-height',viewport.height+'px');
+  finder.style.setProperty('--finder-top',viewport.offsetTop+'px');
+ }
+ function scheduleSearch(){
+  reset();
+  if(shortcuts.hidden)timer=setTimeout(run,120);
+ }
+ function openSearch(){
+  if(!finder.open){
+   if(document.querySelector('dialog:modal'))return;
+   if(document.activeElement===document.body)launcher.focus({preventScroll:true});
+   resizeFinder();
+   finder.showModal();
+   viewport?.addEventListener('resize',resizeFinder);
+   viewport?.addEventListener('scroll',resizeFinder);
+   scheduleSearch();
+  }
+  q.focus({preventScroll:true});q.select();
+ }
+ launcher.addEventListener('click',openSearch);
+ finder.querySelector('.b-search-cancel').addEventListener('click',()=>finder.close());
+ finder.addEventListener('close',()=>{
+  if(finder.open)return;
+  viewport?.removeEventListener('resize',resizeFinder);
+  viewport?.removeEventListener('scroll',resizeFinder);
+  reset();
+  // Traversing back to the original page fragment may briefly clear focus.
+  requestAnimationFrame(()=>{
+   if(!finder.open&&document.activeElement===document.body)launcher.focus({preventScroll:true});
+  });
+ });
+ finder.addEventListener('click',e=>{
+  if(e.target===finder){
+   const r=finder.getBoundingClientRect();
+   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)finder.close();
+   return;
+  }
+  if(e.target.closest('[data-search-retry]')){
+   window.EkabGlobalSearch?.retryMissing?.();reset();q.focus();void run();return;
+  }
+  const lex=e.target.closest('[data-lex],[data-lexicon]');
+  if(lex){e.preventDefault();finder.close();window.EkabOpenMedicalGlossary?.(lex.dataset.lex);return}
+  if(e.target.closest('a')&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey)finder.close();
+ });
+ document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&(e.code==='KeyK'||e.key.toLowerCase()==='k')){
+   e.preventDefault();openSearch();
+  }
+ });
+ q.addEventListener('input',scheduleSearch);
  q.addEventListener('keydown',e=>{
+  if(e.isComposing)return;
+  if(e.key==='Escape'){e.preventDefault();finder.close();return}
   const opts=[...res.querySelectorAll('a')];
-  if(e.key==='Escape'){close();return}
   if(!opts.length||res.hidden)return;
-  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:-1)+opts.length)%opts.length;opts.forEach((o,i)=>o.setAttribute('aria-selected',String(i===sel)));q.setAttribute('aria-activedescendant',opts[sel].id)}
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+   e.preventDefault();
+   sel=e.key==='ArrowDown'?(sel+1)%opts.length:(sel<=0?opts.length:sel)-1;
+   opts.forEach((o,i)=>o.setAttribute('aria-selected',String(i===sel)));
+   q.setAttribute('aria-activedescendant',opts[sel].id);
+   opts[sel].scrollIntoView({block:'nearest',behavior:'instant'});
+  }
   if(e.key==='Enter'){e.preventDefault();(opts[sel]||opts[0]).click()}
  });
- document.addEventListener('pointerdown',e=>{if(!top.querySelector('.b-search').contains(e.target))close()});
 }
 
 // The same app features the older pages load through theme-init.js; each file loads once.
-function features(){
+function features(legacy){
  const add=(src,module)=>{if(document.querySelector(`script[src^="${src.split('?')[0]}"],script[data-src="${src}"]`))return;const n=document.createElement('script');n.src=src;n.dataset.src=src;if(module)n.type='module';else n.defer=true;document.body.append(n)};
  const css=href=>{if(document.querySelector(`link[href^="${href.split('?')[0]}"]`))return;const l=document.createElement('link');l.rel='stylesheet';l.href=href;document.head.append(l)};
- css('styles/global-tools.css?v=27.1.129');
- add('global-tools.js?v=20261224-6');      // app-wide search index, medical lexicon, notifications
+ // Standalone labs use theme-apply without the usual search loader.
+ if(!document.querySelector('link[href*="styles/global-tools.css"]'))css(at('styles/global-tools.css?v=27.1.130'));
+ if(!window.EkabGlobalSearch&&!document.querySelector('script[src*="global-tools.js"]'))add(at('global-tools.js?v=20261228-16'));
+ if(legacy)return;
  add('services/learning-model/model.js?v=4');      // memory model that sets the review dates
  add('app/study/study-scheduler.js');              // dated retrieval practice used by reminders and the plan
  add('app/study/study-resume.js?v=27.1.552');      // "continue where you left off" history
  add('services/recall/popup.mjs',true);  // review reminders from chapters already read
- add('updates.js?v=20261224-2');           // offline updates; loads the account and device sync
+ add('updates.js?v=20261228-16');           // offline updates; loads the account and device sync
 }
 
 /* SAEK lesson pages: one chapter at a time with its own video (EKAB_LESSON_VIDEOS) above the text.
@@ -807,7 +893,10 @@ function noticeRow(x){
  row.dataset.id=String(x.id);
  li.classList.toggle('is-new',unread);
  const title=document.createElement('b'),body=document.createElement('span'),time=document.createElement('small');
- title.textContent=x.title;body.textContent=x.body||'';
+ title.textContent=x.title;
+ const release=x.kind==='update'&&/^update:\d+\.\d+\.\d+$/.test(x.id);
+ body.textContent=release?'Μπορείς να την εγκαταστήσεις από τον λογαριασμό σου.':x.body||'';
+ if(release&&x.resolved)body.textContent='';
  const d=new Date(x.at);
  const date=Number.isFinite(d.getTime())?d.toLocaleDateString('el-GR',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit'}):'';
  time.textContent=[date,x.resolved?'Ολοκληρώθηκε':unread?'Νέα':'Διαβάστηκε'].filter(Boolean).join(' · ');
@@ -853,6 +942,7 @@ function mountBell(){
  b.setAttribute('popovertarget',sheet.id);
  tools.insertBefore(b,tools.querySelector('[data-theme-toggle]'));paintBell();dispatchEvent(new Event('ekab:bell-ready'));
 }
+addEventListener('ekab:notices-changed',paintBell);
 addEventListener('storage',e=>{if(e.key===NOTICES||e.key===null)paintBell()});
 /* In-app reminders, at most one of each kind: the exam countdown 7, 3 and 1 days before and on the day
    (from the exam calendar), and in the evening a reminder to keep a study streak that would otherwise break. */

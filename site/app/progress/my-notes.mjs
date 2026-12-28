@@ -1,5 +1,9 @@
-/** R4-16: «Τα δικά μου» in «Εσύ» lists the user's notes on lesson paragraphs, each with a link back to its chapter. */
-import { readNotes } from '../../services/notes/notes-store.js';
+import { topicHref } from '../../services/report/urgent-points.mjs';
+import { seminarPassage } from '../study/seminar-passage.mjs?v=1';
+import { isGlobalPoint, isGlobalPassage } from '../../services/report/global-points.mjs';
+/** R4-16: «Τα δικά μου» in «Εσύ» lists the user's notes on lesson paragraphs, each with a link back to its paragraph. */
+import { rememberReturn, watchNoteScope, noteScope } from '../study/note-return.mjs?v=1';
+import { readNotes, NOTES_KEY } from '../../services/notes/notes-store.js';
 
 // R4-67: keeps the three «Εσύ» tabs in view on the long page.
 document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('../../styles/sticky-search-topics.css?v=2', import.meta.url).href }));
@@ -15,21 +19,66 @@ function examNotes() {
       const body = item[field];
       if (typeof body !== 'string' || !body.trim()) continue;
       const group = id[4] === 'A' ? 'Α' : 'Β';
-      rows.push({ title: `ΕΟΠΠΕΠ · Ομάδα ${group} · Ερώτηση ${Number(id.slice(6))}`, context, body, href: 'theory.html?question=' + id });
+      rows.push({ id:field, title: `ΕΟΠΠΕΠ · Ομάδα ${group} · Ερώτηση ${Number(id.slice(6))}`, context, body, href: 'theory.html?question=' + id });
     }
   }
   return rows;
 }
+// Keep the synced note schema readable on older clients. Resolve only known
+// public codes here, never a URL supplied in the text of a personal note.
+function seminarNote(note) {
+  if (note.section !== 'seminar') return [];
+  const point = /Σεμινάριο · (S1-[a-z]+-W[0-9]{2}) · /.exec(note.title)?.[1];
+  const target = seminarPassage(point);
+  return target && note.href === 'seminar-prep.html#' + target.course ? [{...note, href:target.href}] : [];
+}
+function urgentNote(note) {
+  if (note.section !== 'general' || note.href) return [];
+  const href = topicHref(/Επείγοντα · (L-t-[a-z]+) · /.exec(note.title)?.[1]);
+  return href ? [{...note, href}] : [];
+}
+function internationalNote(note) {
+  if (note.section !== 'general' || note.href) return [];
+  const point = /Διεθνές πρότυπο · (G-[A-Z0-9-]{1,16}) · /.exec(note.title)?.[1];
+  if (!isGlobalPoint(point, 'global-standard.html')) return [];
+  const lesson = /^G-((?:L[1-5]|SP)-[0-9]{2})-/.exec(point)?.[1];
+  let href = 'global-standard.html?view=exam';
+  if (lesson) href = 'global-standard.html#' + (isGlobalPassage(point) ? '' : 'gs-assessment-') + lesson;
+  return [{...note, href}];
+}
+let exerciseLinks;
+let loadingLinks;
+function restoreExerciseLinks(notes) {
+  const detached = notes.filter(n => n.section === 'eoppep' && !n.href);
+  if (!detached.length) return;
+  if (exerciseLinks) {
+    for (const n of detached) n.href = exerciseLinks.get(n.id) || '';
+  } else if (!loadingLinks) {
+    // The map contains only public bank identifiers. Re-read the current
+    // account after loading it rather than retaining any personal text.
+    loadingLinks = import('../study/supplementary-notes.mjs?v=4')
+      .then(module => module.allExerciseLinks())
+      .then(links => { exerciseLinks = links; renderNotes(); })
+      .catch(() => { loadingLinks = null; });
+  }
+}
 const host = document.getElementById('youNotes');
-if (host) {
+function renderNotes() {
+  const scope = noteScope();
+  const list = host.querySelector('[data-notes-list]');
+  list.replaceChildren();
   let notes = {};
   try { notes = readNotes(); } catch { notes = {}; }
-  const rows = Object.values(notes).filter((n) => n.section === 'saek' && n.href).sort((a, b) => b.updatedAt - a.updatedAt);
-  const exam = Object.values(notes).filter(n => n.section === 'eoppep' && n.href).sort((a, b) => b.updatedAt - a.updatedAt);
+  const saved = Object.entries(notes).map(([id,note]) => ({...note,id}));
+  restoreExerciseLinks(saved);
+  const rows = saved.filter((n) => n.section === 'saek' && n.href).sort((a, b) => b.updatedAt - a.updatedAt);
+  const exam = saved.filter(n => n.section === 'eoppep' && n.href).sort((a, b) => b.updatedAt - a.updatedAt);
   exam.push(...examNotes());
-  const list = host.querySelector('[data-notes-list]');
+  const seminars = saved.flatMap(seminarNote).sort((a,b) => b.updatedAt - a.updatedAt);
+  const urgent = saved.flatMap(urgentNote).sort((a,b) => b.updatedAt - a.updatedAt);
+  const international = saved.flatMap(internationalNote).sort((a,b) => b.updatedAt - a.updatedAt);
   host.hidden = false;
-  if (!rows.length && !exam.length) {
+  if (!rows.length && !exam.length && !seminars.length && !urgent.length && !international.length) {
     list.append(Object.assign(document.createElement('p'), { className: 'b-you-empty', textContent: 'Στο ΣΑΕΚ πάτησε «Σημείωση» για να γράψεις ή να επισημάνεις μια παράγραφο. Εδώ θα βρεις και τις σημειώσεις σου από τις ερωτήσεις ΕΟΠΠΕΠ.' }));
   }
   function renderGroup(title, entries) {
@@ -43,6 +92,10 @@ if (host) {
       for (const n of page) {
         const a = document.createElement('a');
         a.className = 'b-you-note'; a.href = n.href;
+        a.addEventListener('click', event => {
+          if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          if (scope === noteScope()) rememberReturn(n.id,n.href);
+        });
         for (const [tag, value] of [['strong', n.title], ['small', n.context], ['span', n.body.length > 160 ? n.body.slice(0, 160) + '…' : n.body]]) {
           if (value) a.append(Object.assign(document.createElement(tag), {textContent: value}));
         }
@@ -59,4 +112,17 @@ if (host) {
   }
   renderGroup('ΣΑΕΚ', rows);
   renderGroup('ΕΟΠΠΕΠ', exam);
+  renderGroup('Διεθνές πρότυπο', international);
+  renderGroup('Σεμινάρια', seminars);
+  renderGroup('Επείγοντα', urgent);
+}
+
+if (host) {
+  renderNotes();
+  watchNoteScope(renderNotes);
+  window.addEventListener('pageshow', event => { if (event.persisted) renderNotes(); });
+  window.addEventListener('ekab:cloud-applied', renderNotes);
+  window.addEventListener('storage', event => {
+    if (!event.key || event.key === NOTES_KEY || event.key === 'ekab-eoppep-official-v15') renderNotes();
+  });
 }

@@ -3,12 +3,12 @@ layout: null
 permalink: /certificate.html
 ---
 <!doctype html>
-<html lang="el"><head><meta charset="utf-8">
+<html lang="el" data-lite><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Βεβαιώσεις — Διασωστική Σπουδή</title>
-<meta name="description" content="Βεβαίωση ολοκλήρωσης για κάθε επίπεδο που ολοκλήρωσες και για την τελική εξέταση.">
+<meta name="description" content="Βεβαιώσεις ολοκλήρωσης εκπαιδευτικής διαδρομής στη Διασωστική Σπουδή.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="./media/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles/shell.css?v=76"><link rel="stylesheet" href="styles/certificate.css?v=4">
+<link rel="stylesheet" href="styles/shell.css?v=80"><link rel="stylesheet" href="styles/certificate.css?v=5">
 </head>
 <body>
 <main class="b-main" id="main">
@@ -19,9 +19,9 @@ permalink: /certificate.html
  </div>
 </main>
 <script type="module">
-import {shell} from './shell.js?v=20261227-5';
+import {shell} from './shell.js?v=20261228-16';
 shell();
-import('./app/progress/certificate.mjs?v=7').then(m=>m.mountCertificates(document.getElementById('certRoot'),'global-standard/global-standard.json')).catch(()=>{document.getElementById('certRoot').textContent='Δεν φορτώθηκαν οι βεβαιώσεις. Ανανέωσε τη σελίδα για να δοκιμάσεις ξανά.';});
+import('./app/progress/certificate.mjs?v=9').then(m=>m.mountCertificates(document.getElementById('certRoot'),'global-standard/global-standard.json')).catch(()=>{document.getElementById('certRoot').textContent='Δεν φορτώθηκαν οι βεβαιώσεις. Ανανέωσε τη σελίδα για να δοκιμάσεις ξανά.';});
 </script>
-<script src="./app/radio/radio-config.js?v=20261122-1" defer></script><script src="./radio-widget-loader.js?v=20261223-13" defer></script>
+<script src="./app/radio/radio-config.js?v=20261122-1" defer></script><script src="./radio-widget-loader.js?v=20261228-2" defer></script>
 </body></html>

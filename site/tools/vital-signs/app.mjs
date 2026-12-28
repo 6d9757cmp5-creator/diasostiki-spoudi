@@ -1,4 +1,5 @@
-import {labDraft,values,fill} from '../lab-draft.mjs?v=1';
+import {showPrompt} from '../../app/study/round-focus.mjs?v=1';
+import {labDraft,values,fill} from '../lab-draft.mjs?v=2';
 import {labButton} from '../../services/report/lab-button.mjs';
 /** Interactive first-release vital signs skill drills. Synthetic records only.
  * No personal data, diagnostic thresholds, external calls, or remote progress storage.
@@ -137,7 +138,17 @@ function renderNavigation(){
  TOPICS.forEach((topic,i)=>{
   const btn=create('button','',topic.name);
   btn.type='button';btn.setAttribute('aria-current',String(i===topicIndex));
-  btn.addEventListener('click',()=>{topicIndex=i;renderNavigation();renderTopic();});
+  btn.addEventListener('click',()=>{
+   topicIndex=i;
+   const url=new URL(location.href);
+   url.searchParams.set('topic',topic.id);
+   history.replaceState(history.state,'',url);
+   // Keep the focused control and the horizontal scroll position.
+   for(const topicButton of nav.querySelectorAll('button')){
+    topicButton.setAttribute('aria-current',String(topicButton===btn));
+   }
+   renderTopic();
+  });
   nav.append(btn);
  });
  const ecg=create('a','','〽️ Ηλεκτροκαρδιογράφημα');
@@ -355,6 +366,8 @@ function renderQuestion(){
   if(existing!==undefined){button.disabled=true;if(i===q.correct)button.classList.add('vs-right');else if(i===existing)button.classList.add('vs-wrong');}
   else button.addEventListener('click',()=>{
    answers.set(q.id,i);updateScore();reportCheck([Number(i===q.correct),1]);renderQuestion();
+   feedback.tabIndex=-1;
+   showPrompt(feedback);
   });
   choices.append(button);
  });
@@ -367,6 +380,11 @@ function renderQuestion(){
 }
 function renderTopic(){
  const t=TOPICS[topicIndex];
+ const link=$('vs-source-list').querySelector('a');
+ link.closest('details').open=false;
+ link.href=t.chapter;
+ link.textContent=t.name+' · '+t.chapter.match(/\d+/g).join('/');
+ renderSourceList(t);
  $('vs-workspace').dataset.topic=t.id;
  $('vs-monitor').dataset.focus=t.id;
  $('vs-bp-demo').hidden=t.id!=='bp';
@@ -376,14 +394,16 @@ function renderTopic(){
  $('vs-topic-number').textContent=(topicIndex+1)+' / '+TOPICS.length;
  renderTask();renderQuestion();
 }
-function renderSourceList(){
- const ul=$('vs-source-list');clear(ul);
+function renderSourceList(topic){
+ const ul=$('vs-common-sources');clear(ul);
  for(const s of SOURCES){
   const li=create('li'),a=create('a','',s.name);a.href=s.url;a.target='_blank';a.rel='noopener noreferrer';
   li.append(a);ul.append(li);
  }
- const li=create('li'),a=create('a','','Α΄ εξάμηνο · Ζωτικά σημεία (ΣΑΕΚ)');
- a.href='saek-course-05.html#lesson-11';li.append(a);ul.append(li);
+ const overview='saek-course-05.html#lesson-11';
+ if(topic.chapter===overview)return;
+ const li=create('li'),a=create('a','','ΣΑΕΚ 05/11 · Ζωτικά σημεία');
+ a.href=overview;li.append(a);ul.append(li);
 }
 $('vs-example').addEventListener('change',e=>{
  const next=EXAMPLES.findIndex(x=>x.id===e.target.value);
@@ -393,7 +413,13 @@ $('vs-example').addEventListener('change',e=>{
 $('vs-prev-record').addEventListener('click',()=>{recordIndex=Math.max(0,recordIndex-1);renderMonitor();if(['spo2','temp','trend'].includes(TOPICS[topicIndex].id))renderTask()});
 $('vs-next-record').addEventListener('click',()=>{recordIndex=Math.min(example().records.length-1,recordIndex+1);renderMonitor();if(['spo2','temp','trend'].includes(TOPICS[topicIndex].id))renderTask()});
 $('vs-compare').addEventListener('click',renderComparison);
-$('vs-next-question').addEventListener('click',()=>{const t=TOPICS[topicIndex].id;questionIndex.set(t,((questionIndex.get(t)||0)+1)%topicQuestions(t).length);renderQuestion()});
+$('vs-next-question').addEventListener('click',()=>{
+ const t=TOPICS[topicIndex].id;
+ questionIndex.set(t,((questionIndex.get(t)||0)+1)%topicQuestions(t).length);
+ $('vs-question').tabIndex=-1;
+ renderQuestion();
+ showPrompt($('vs-question'));
+});
 $('vs-reset').addEventListener('click',()=>{resetSession();window.dispatchEvent(new CustomEvent('ekab:lab-progress',{detail:{tool:'mentor-vitals.html',reset:true}}))});
 $('vs-copy').addEventListener('click',async()=>{
  const content=handoverText(example()),status=$('vs-copy-status');
@@ -407,7 +433,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)setTraceAct
 const session=labDraft('vitals',snapshot,resetSession);
 const saved=session.read();
 if(saved)restoreSession(saved);
-renderNavigation();renderMonitor();renderTopic();renderSourceList();updateScore();setTraceActive(traceActive);
+renderNavigation();renderMonitor();renderTopic();updateScore();setTraceActive(traceActive);
 if(saved){
  const root=$('vs-interaction');
  fill(root,saved.inputs);

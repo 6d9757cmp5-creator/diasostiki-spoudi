@@ -38,3 +38,46 @@
  :root:not([data-theme="light"]) :is(.medical-glossary-help,.medical-glossary-count,.medical-glossary-titles small,.medical-glossary-symbols,.medical-glossary-arrow,.medical-glossary-category,.medical-glossary-aliases,.ekab-term-pop small){color:#98989d!important}
  :root:not([data-theme="light"]) :is(.medical-glossary-source,.ekab-term-pop button){color:#0a84ff!important}
 }
+.medical-glossary-detail .compact-sources-body a.medical-glossary-source{
+ display:inline-flex;align-items:center;min-height:44px;margin:0;
+ color:var(--link,#0066c8)!important;font-size:inherit!important;text-decoration:underline!important
+}
+
+/* Keep the search and active specialty visible when the extra controls close. */
+.medical-glossary-fields {
+ display:grid;
+ grid-template-columns:minmax(0,1fr);
+ align-items:start;
+ gap:4px;
+ margin-top:12px;
+}
+.medical-glossary-fields :is(.medical-glossary-search,.medical-glossary-select) {
+ min-width:0;
+ width:100%;
+ min-height:44px;
+ margin:0;
+}
+.medical-glossary-options {
+ min-width:0;
+ overflow-wrap:anywhere;
+}
+.medical-glossary-options > summary {
+ box-sizing:border-box;
+ min-height:44px;
+ cursor:pointer;
+ font:inherit;
+ font-size:15px;
+ line-height:22px;
+ padding:11px 4px;
+ color:inherit;
+}
+.medical-glossary-fields :is(input,summary,select):focus-visible {
+ outline:2px solid currentColor;
+ outline-offset:2px;
+}
+@media(min-width:1000px) {
+ .medical-glossary-fields {
+  grid-template-columns:minmax(0,1fr) minmax(0,40%);
+  gap:16px;
+ }
+}

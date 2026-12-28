@@ -41,3 +41,31 @@ test('practical ticks stay within the official list and invalid storage leaves t
  assert.deepEqual([...b.done],[id]);
  assert.ok(!ids(b.today).includes(id));
 });
+
+test('every postponed chapter appears exactly once, including tasks outside today’s quota',()=>{
+ const postponed={'01:1':'2027-01-12','01:2':'2027-01-12','01:3':'2027-01-12','01:6':'2027-01-12'};
+ const later={...exam,postponed};
+ const a=agendaFor(later,[],()=>null,today);
+ assert.deepEqual(ids(a.today),[]);
+ assert.deepEqual(ids(a.dayAt(1)),ids(a.next[0]));
+ assert.equal(a.dayAt(7),null);
+ for(const key of Object.keys(postponed)){
+  assert.ok(ids(a.next[0]).includes(key));
+  assert.ok(!a.next[0].review.some(x=>x.item.id===key));
+ }
+ const all=a.plan.days.flatMap(d=>d.add.map(x=>x.id));
+ assert.equal(all.length,14);
+ assert.equal(new Set(all).size,14);
+ const tomorrow=agendaFor(later,[],()=>null,new Date('2027-01-12T12:00:00'));
+ assert.deepEqual(ids(tomorrow.today),Object.keys(postponed));
+ const read=k=>k==='ekab.saek.read.v1.01.6'?'1':null;
+ const studied=agendaFor(later,[],read,new Date('2027-01-12T12:00:00'));
+ assert.ok(!ids(studied.today).includes('01:6'));
+});
+
+test('the last available study day cannot lose tasks to the exam date',()=>{
+ const last={...exam,date:'2027-01-12',postponed:{'01:1':'2027-01-12'}};
+ const a=agendaFor(last,[],()=>null,today);
+ assert.equal(a.today.add.length,14);
+ assert.equal(a.overdue[0].postponedTo,null);
+});

@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {practicalStep, practicalSteps} from './lab-points.mjs';
 import {projectReport,reportPage,telegramReportInput} from './report-fields.mjs';
 test('exact public routes only, never URL parameters',()=>{
  assert.equal(reportPage('/diasostiki-spoudi/saek-course-10.html'),'saek-course-10.html');
@@ -58,4 +60,40 @@ test('all 121 additional practice questions match the public bank and only the p
  for(const question of ['officialpilot-007','officialpilot-009','study-028','erc25-09','gcs-edu-11','ekab25-045']){
   assert.equal(projectReport({...payload,question},known),null);
  }
+});
+
+const bank = JSON.parse(readFileSync(new URL('../../tools/exam-sim/practical.json', import.meta.url), 'utf8'));
+const knownPractical = new Set([...bank.map(s => s.id), ...practicalSteps()]);
+
+test('reader and simulation accept only the public scenario and its original numbered steps', () => {
+  const seen = new Set();
+  for (const scenario of bank) {
+    const n = Number(scenario.id.split('-').pop());
+    for (let i = 0; i <= scenario.steps.length; i++) {
+      const question = i ? practicalStep(n, i) : scenario.id;
+      assert.equal(question, i ? 'L-practice-' + n + '-' + i : scenario.id);
+      assert.ok(question.length <= 18);
+      seen.add(question);
+      for (const path of ['practical_exam.html','exam-sim.html']) {
+        const input = {page:'/diasostiki-spoudi/' + path, category:'answer', question};
+        assert.ok(projectReport(input, knownPractical)?.body.includes('`' + question + '`'));
+        assert.equal(projectReport(input, new Set()), null);
+        assert.equal(projectReport({...input, page:'index.html'}, knownPractical), null);
+        for (const field of ['answer','score','checked','note']) {
+          assert.equal(projectReport({...input, [field]:'synthetic'}, knownPractical), null);
+        }
+      }
+    }
+  }
+  assert.equal(seen.size, 43);
+  assert.deepEqual(seen, knownPractical);
+});
+
+test('invalid practice slots cannot point to another step or a generic exercise', () => {
+  for (const [n,i] of [[0,1],[7,1],[1,0],[1,7],[2,8],[2,1.5],['2',1],[1,'1']]) {
+    assert.equal(practicalStep(n,i), undefined);
+  }
+  for (const question of ['L-practice-2-7x','L-practice-1-7','L-practice-02-1','L-practice-6-0']) {
+    assert.equal(projectReport({category:'content', page:'practical_exam.html', question}, new Set([question])), null);
+  }
 });

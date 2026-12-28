@@ -3,12 +3,13 @@ layout: null
 permalink: /cases.html
 ---
 <!doctype html>
-<html lang="el"><head><meta charset="utf-8">
+<html lang="el" data-lite><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Περιστατικά — Διασωστική Σπουδή</title>
 <meta name="description" content="Διακλαδιζόμενο περιστατικό εξάσκησης με ασφαλές τέλος, κρίσιμο λάθος και απολογισμό.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="./media/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles/shell.css?v=76"><link rel="stylesheet" href="styles/cases.css?v=2">
+<link rel="stylesheet" href="styles/shell.css?v=80"><link rel="stylesheet" href="styles/cases.css?v=3">
+<link rel="stylesheet" href="styles/sources-ui.css?v=27.1.635">
 </head>
 <body>
 <main class="b-main" id="main">
@@ -19,9 +20,9 @@ permalink: /cases.html
  </div>
 </main>
 <script type="module">
-import {shell} from './shell.js?v=20261227-5';
+import {shell} from './shell.js?v=20261228-16';
 shell();
-import('./app/exams/case-engine.mjs?v=3').then(m=>m.mountCases(document.getElementById('caseRoot'),'content/cases/cases.json')).catch(()=>{});
+import('./app/exams/case-engine.mjs?v=4').then(m=>m.mountCases(document.getElementById('caseRoot'),'content/cases/cases.json')).catch(()=>{});
 </script>
-<script src="./app/radio/radio-config.js?v=20261122-1" defer></script><script src="./radio-widget-loader.js?v=20261223-13" defer></script>
+<script src="./app/radio/radio-config.js?v=20261122-1" defer></script><script src="./radio-widget-loader.js?v=20261228-2" defer></script>
 </body></html>

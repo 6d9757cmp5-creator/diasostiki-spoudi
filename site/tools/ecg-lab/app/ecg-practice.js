@@ -87,7 +87,7 @@ function showFeedback(item,saved){
  const count=entry.count;
  mark(item.bpm);
  $('ecg-practice-feedback').textContent=(entry.correct?'Σωστά. ':'Όχι ακριβώς. ')+'Η λωρίδα έχει '+expectedCount(item.bpm)+' QRS (κόκκινοι αριθμοί)· εσύ μέτρησες '+count+'. Ρυθμός = '+expectedCount(item.bpm)+' × 10 = '+item.bpm+' /λεπτό· η εκτίμησή σου: '+entry.estimate+' /λεπτό.';
- $('ecg-practice-storage').textContent=saved?'Η πρόοδος αυτής της άσκησης αποθηκεύτηκε μόνο στη συσκευή σου.':'Ο browser δεν επιτρέπει αποθήκευση· μπορείς να συνεχίσεις μέχρι να κλείσεις τη σελίδα.';
+ $('ecg-practice-storage').textContent=saved?'Η πρόοδος αυτής της άσκησης αποθηκεύτηκε μόνο στη συσκευή σου.':'Η πρόοδος δεν αποθηκεύτηκε. Μπορείς να συνεχίσεις μέχρι να κλείσεις τη σελίδα.';
  for(const b of $('ecg-practice-choices').children)b.disabled=true;
  $('ecg-practice-next').textContent=state.completed?'Δες την ανασκόπηση':'Επόμενη λωρίδα';
  $('ecg-practice-next').hidden=false;

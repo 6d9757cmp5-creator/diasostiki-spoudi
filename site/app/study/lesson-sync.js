@@ -4,6 +4,7 @@
  * Small screens keep the existing single column (figure under the paragraph). The ungraded self-check can resume in the current tab.
  * Applies to every chapter of every SAEK course page, after the first page (course 02, chapter 7) was checked against the sample.
  */
+import {watchReadingLine} from './reading-anchor.mjs?v=1';
 import {watchQuiz} from './lesson-quiz.mjs?v=6';
 import {SAEK_ECG} from '../../atla/practice/ecg-links.mjs?v=2';
 const WIDE=matchMedia('(min-width:1200px)');
@@ -24,14 +25,14 @@ function recommendedLayout(lesson){
 }
 
 function sections(body){
- const nodes=body.querySelectorAll('.reader-paragraph,.ls-concept,.ls-acs-case,.lesson-more h3,.knowledge-check>summary,.atlas-chapter-practice>summary,.atlas-chapter-practice h3');
+ const nodes=body.querySelectorAll('.ls-focus,.reader-paragraph,.ls-concept,.ls-acs-case,.study-dialogue,.lesson-more h3,.knowledge-check>summary,.atlas-chapter-practice>summary,.atlas-chapter-practice h3');
  const seen=new Set();
  const sections=[];
  for(const node of nodes){
   let label=node.textContent.replace(/\s+/g,' ').trim();
-  if(node.matches('.reader-paragraph'))label='Θεωρία';
+  if(node.matches('.ls-focus,.reader-paragraph'))label='Θεωρία';
   if(node.matches('.ls-concept'))label='Σχήμα';
-  if(node.matches('.ls-acs-case'))label='Παράδειγμα';
+  if(node.matches('.ls-acs-case,.study-dialogue'))label='Παράδειγμα';
   if(!label||seen.has(label))continue;
   seen.add(label);
   sections.push({id:'s'+sections.length,label,node});
@@ -465,8 +466,8 @@ function installDiagramZoom(){
  }
 }
 if(isCourse){
- const css=el('link');css.rel='stylesheet';css.href=new URL('../../styles/lesson-sync.css?v=30',import.meta.url).href;document.head.append(css);
- const run=()=>{spaceLessonText();sync();const reopen=installMobileExercise();installDiagramZoom();
+ const css=el('link');css.rel='stylesheet';css.href=new URL('../../styles/lesson-sync.css?v=33',import.meta.url).href;document.head.append(css);
+ const run=()=>{spaceLessonText();sync();const reopen=installMobileExercise();installDiagramZoom();watchReadingLine();
   void import('./classroom.mjs?v=1').then(m=>m.mountClassroom()).catch(()=>{});
   watchQuiz(file,(lesson,saved)=>resumeChecks(lesson,saved,reopen));
   if(document.readyState==='complete')requestAnimationFrame(openReviewPoint);

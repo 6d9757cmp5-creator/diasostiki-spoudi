@@ -3,7 +3,7 @@ layout: null
 permalink: /index.html
 ---
 <!doctype html>
-<html lang="el">
+<html lang="el" data-lite>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -38,11 +38,12 @@ if(location.hash&&!/^#\/?(home)?$/.test(location.hash)&&!/(^|[&?])tgWebApp/.test
    button. In an ordinary browser nothing of this runs. */
 import("./telegram-miniapp.mjs?v=2").then(m=>m.setUpMiniApp()).catch(()=>{});</script>
 <link rel="stylesheet" href="./styles/radio.css?v=20261122-1">
-<link rel="stylesheet" href="./styles/radio-channels.css?v=20261122-1">
-<link rel="stylesheet" href="styles/shell.css?v=76">
+<link rel="stylesheet" href="./styles/radio-channels.css?v=3">
+<link rel="stylesheet" href="styles/shell.css?v=80">
 <link rel="stylesheet" href="styles/shell-radio.css?v=1">
-<link rel="stylesheet" href="styles/home-enimerosi.css?v=16">
-<link rel="stylesheet" href="styles/enimerosi-reader.css?v=2">
+<link rel="stylesheet" href="styles/sources-ui.css?v=27.1.635">
+<link rel="stylesheet" href="styles/home-enimerosi.css?v=18">
+<link rel="stylesheet" href="styles/enimerosi-reader.css?v=3">
 <link rel="stylesheet" href="styles/home-trace.css?v=3">
 </head>
 <body class="b-home">
@@ -76,8 +77,14 @@ import("./telegram-miniapp.mjs?v=2").then(m=>m.setUpMiniApp()).catch(()=>{});</s
     <span class="b-continue-txt"><b>Πεντάλεπτο της ημέρας</b><span id="five-status">Έως 5 ερωτήσεις</span></span>
    </a>
    <div class="b-today"></div>
-   <p class="b-lead" id="place-link" hidden><a href="placement.html">Δες πού βρίσκεσαι · λίγα λεπτά</a></p>
+   <p class="b-lead" id="place-link" hidden><a style="display:inline-flex;align-items:center;min-height:44px" href="placement.html">Αρχική αξιολόγηση · προαιρετική</a></p>
    <a class="b-nextbest" id="next-best" href="#" hidden><span>Πιο χρήσιμο τώρα: <b id="nb-name"></b></span><span class="b-nextbest-gain"><b id="nb-gain"></b> εκτίμηση ΣΑΕΚ</span></a>
+   <nav class="b-home-routes" aria-label="Διαδρομές μελέτης">
+    <a href="saek.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>ΣΑΕΚ</a>
+    <a href="eoppep.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H5v17h14V4h-3M8 2h8v4H8zM8 13l3 3 5-6"/></svg>ΕΟΠΠΕΠ</a>
+    <a href="study.html?type=seminars"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H3zM12 17v4M8 21h8M10 8l5 2.5-5 2.5z"/></svg>Σεμινάρια</a>
+    <a href="global-standard.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M3 12h18"/></svg>Διεθνές πρότυπο</a>
+   </nav>
   </section>
   <div class="b-toast" role="status" aria-live="polite" hidden></div>
   <aside class="enimerosi" data-enimerosi aria-labelledby="enimerosi-h">
@@ -89,7 +96,6 @@ import("./telegram-miniapp.mjs?v=2").then(m=>m.setUpMiniApp()).catch(()=>{});</s
    <div class="enimerosi-list" data-enimerosi-list>
     <p class="enimerosi-state">Φόρτωση ενημερώσεων…</p>
    </div>
-   <!-- Mobile home: section selection + menu only; no feed/preview/weather here. -->
    <p class="enimerosi-note" data-enimerosi-note role="status" hidden></p>
   </aside>
   <div class="b-home-right">
@@ -104,6 +110,7 @@ import("./telegram-miniapp.mjs?v=2").then(m=>m.setUpMiniApp()).catch(()=>{});</s
   </div>
   <dialog class="b-sheet" id="widgets-sheet" aria-labelledby="ws-h">
    <div class="ws-head"><h2 id="ws-h">Κάρτες αρχικής</h2><button class="b-btn" type="button" data-close>Τέλος</button></div>
+   <div role="alert"></div>
    <h3>Στην αρχική</h3>
    <ul class="ws-list ws-on"></ul>
    <h3>Πρόσθεσε</h3>
@@ -121,8 +128,8 @@ import("./telegram-miniapp.mjs?v=2").then(m=>m.setUpMiniApp()).catch(()=>{});</s
  </div>
 </main>
 <script type="module">
-import {COURSES,shell,readCount,isRead,store} from './shell.js?v=20261227-5';
-import {chooseFocus,otherStudyRoute} from './services/study-navigation/home-focus.mjs?v=3';
+import {COURSES,shell,readCount,isRead,store} from './shell.js?v=20261228-16';
+import {chooseFocus,studyDestination} from './services/study-navigation/home-focus.mjs?v=4';
 import {parseExams,nextExam,daysUntil,EXAM_TYPES,STORAGE_KEY} from './services/study-plan/plan.mjs';
 shell();
 import('./app/ui/tour.mjs').then(m=>m.startTourOnce()).catch(()=>{});
@@ -166,25 +173,33 @@ addEventListener('ekab:study-context',paintFive);
 addEventListener('ekab:cloud-applied',paintFive);
 paintFive();
 }).catch(()=>{/* The static link stays available offline. */});
-let traceStop=null,paintVersion=0;
+let traceStop=null,paintVersion=0,assessment=null;
+function placementStatus(starting){
+ const p=document.getElementById('place-link'),link=p.querySelector('a');
+ p.hidden=!starting;
+ if(!assessment)return null;
+ const {STORAGE_KEY,CONTEXT_KEY,readAssessments,activeRoutes,assessmentLink}=assessment;
+ const runs=readAssessments(store.get(STORAGE_KEY),store.get(CONTEXT_KEY));
+ const pending=activeRoutes(runs),route=pending[0]||Object.keys(runs)[0];
+ const action=assessmentLink(runs,route);
+ link.href=action.href;link.textContent=route?'Αξιολόγηση · '+action.text:action.text;
+ p.hidden=!starting&&!pending.length;
+ return runs.saek?.next||null;
+}
 const paint=()=>{
  const version=++paintVersion;
  const done=COURSES.reduce((n,c)=>n+readCount(c),0);
  lead(done?`Έχεις διαβάσει ${done} από ${total} κεφάλαια ΣΑΕΚ.`:`ΣΑΕΚ: ${COURSES.length} μαθήματα, ${total} κεφάλαια.`);
 
- // Last chapter opened here; otherwise the first unread chapter of a started course; otherwise the very first.
- let c=null,ch=1,kind='Συνέχισε από εκεί που έμεινες';
- let other=null,last=null;try{const r=JSON.parse(store.get('ekab.study.resume.v1')||'null');other=otherStudyRoute(r);if(r?.kind==='saek')last=[null,String(r.course),String(r.chapter)]}catch(_){}
- if(!last||!COURSES.some(x=>x.id===last[1]&&Number.isInteger(+last[2])&&+last[2]>=1&&+last[2]<=x.chapters))last=/^(\d{2}):(\d+)$/.exec(store.get('ekab.beta.last')||'');
- if(last){c=COURSES.find(x=>x.id===last[1]&&Number.isInteger(+last[2])&&+last[2]>=1&&+last[2]<=x.chapters);if(c)ch=+last[2]}
- if(!c){c=COURSES.find(x=>{const n=readCount(x);return n>0&&n<x.chapters});if(c){ch=1;while(ch<c.chapters&&isRead(c.id,ch))ch++}}
- let place=null;try{place=JSON.parse(store.get('ekab.placement.v1')||'null')?.next||null}catch(_){}
- const starting=!c&&!other;
- if(!c&&place){const m=/^saek-course-(\d\d)\.html#lesson-(\d+)$/.exec(place.href||'');const pc=m&&COURSES.find(x=>x.id===m[1]);if(pc&&+m[2]>=1&&+m[2]<=pc.chapters){c=pc;ch=+m[2];kind='Ξεκίνα από εδώ'}}
+ const saved=studyDestination(COURSES,store.get);
+ const other=saved&&!saved.course?saved:null;
+ let c=saved?.course,ch=saved?.chapter||1,kind='Συνέχισε από εκεί που έμεινες';
+ const starting=!saved;
+ const place=placementStatus(starting);
+ if(starting&&place){const m=/^saek-course-(\d\d)\.html#lesson-(\d+)$/.exec(place.href||'');const pc=m&&COURSES.find(x=>x.id===m[1]);if(pc&&+m[2]>=1&&+m[2]<=pc.chapters){c=pc;ch=+m[2];kind='Ξεκίνα από εδώ'}}
  if(!c){c=COURSES[0];ch=1;kind='Ξεκίνα την ύλη';}
- document.getElementById('place-link').hidden=!starting||!!place;
  const resume=other?{...other,kind:'Συνέχισε από εκεί που έμεινες'}:{kind,title:`${c.title} · Κεφάλαιο ${ch}`,href:`saek-course-${c.id}.html#lesson-${ch}`};
- const doneN=readCount(c);document.getElementById('cont-trace').hidden=!!other;document.getElementById('cont-prog').textContent=other?'':doneN?`${c.title}: ${doneN} από ${c.chapters} κεφάλαια`:`${c.chapters} κεφάλαια`;
+ const doneN=readCount(c);document.getElementById('cont-trace').hidden=!!other;document.getElementById('cont-prog').textContent=other?'':doneN?`${doneN} από ${c.chapters} κεφάλαια`:`${c.chapters} κεφάλαια`;
  import('./app/home/home-trace.mjs?v=1').then(m=>{if(version!==paintVersion)return;traceStop?.();if(other)return;traceStop=m.mountTrace(document.getElementById('cont-trace'),{done:doneN,all:c.chapters})}).catch(()=>{});
  // The lesson stays usable even when the optional recommendation loads slowly.
  const go=document.getElementById('cont-go');
@@ -213,17 +228,18 @@ async function focusData(){
  return out;
 }
 paint();
+import('./services/study-plan/placement.mjs?v=2').then(m=>{assessment=m;paint()}).catch(()=>{});
 addEventListener('ekab:cloud-applied',paint);addEventListener('storage',paint);addEventListener('pageshow',paint);
 
 </script>
-<script type="module" src="app/home/home-widgets.js?v=20261227-5"></script>
-<script type="module" src="app/home/home-tools.mjs?v=1"></script>
-<script type="module" src="app/home/enimerosi.mjs?v=19"></script>
+<script type="module" src="app/home/home-widgets.js?v=20261228-16"></script>
+<script type="module" src="app/home/home-tools.mjs?v=2"></script>
+<script type="module" src="app/home/enimerosi.mjs?v=24"></script>
 <script type="module" src="services/report/weekly.mjs?v=2"></script>
-<script type="module">import {showCorrection} from './services/report/corrections.mjs?v=8'; showCorrection();</script>
+<script type="module">import {showCorrection} from './services/report/corrections.mjs?v=10'; showCorrection();</script>
 <script type="module" src="app/home/site-rating.mjs?v=20261208-2"></script>
 <script src="./app/radio/shift-presence.js?v=20261204-1" defer></script>
 <script src="./app/radio/radio-config.js?v=20261122-1" defer></script>
-<script src="./radio-widget-loader.js?v=20261223-13" defer></script>
+<script src="./radio-widget-loader.js?v=20261228-2" defer></script>
 <script src="services/learning-model/model.js?v=4"></script><script type="module" src="services/learning-model/next-best.mjs?v=2"></script></body>
 </html>

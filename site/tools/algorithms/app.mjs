@@ -1,3 +1,4 @@
+import {watchNoteScope} from '../../app/study/note-return.mjs?v=1';
 import {watchReadingFolds} from '../../app/ui/reading-folds.mjs?v=1';
 /* Αλγόριθμοι ERC 2025 (algorithms.html): the seminar steps of tools/seminars/seminar-tracks.js as one vertical
    flow per seminar. Each step shows what to do; «Γιατί» and «Πρόσεξε» open on tap. Educational order of the
@@ -17,10 +18,30 @@ function flow(t){
  </li>`).join('')}</ol>
  <div class="alg-actions"><a class="sim-link" href="seminar-prep.html?section=study#${esc(t.id)}">Μελέτη ${esc(t.name)}</a><a class="sim-link" href="seminar-prep.html?section=practice#${esc(t.id)}">Ερωτήσεις ${esc(t.name)}</a></div>`;
 }
+function showSources(track){
+ const group='Πηγές αλγορίθμου';
+ const list=$('.compact-sources-body [data-fold="'+group+'"]');
+ if(list){
+  list.closest('details').open=false;
+  list.replaceChildren();
+ }
+ const items=(track.sources||[]).map(source=>source.startsWith('https://')
+  ?{href:source,label:track.name+' · '+new URL(source).hostname}
+  :{label:source});
+ window.EkabSourcesFold?.(items,group);
+}
+let actions;
 function show(id,focus,step=0){
  const t=tracks.find(x=>x.id===id)||tracks[0];if(!t)return;
  for(const b of seg.querySelectorAll('[role=tab]')){const on=b.dataset.id===t.id;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;if(on&&focus)b.focus()}
+ showSources(t);
  root.innerHTML=flow(t);root.setAttribute('aria-labelledby','alg-tab-'+t.id);
+ actions?.abort();
+ actions=new AbortController();
+ const {signal}=actions;
+ void import('../../app/study/urgent-actions.mjs?v=1').then(m=>{
+  if(!signal.aborted)m.algorithmActions(root,t.id,signal);
+ }).catch(()=>{});
  try{localStorage.setItem(KEY,t.id)}catch{}
  const u=new URL(location.href);u.hash=t.id;
  const item=Number.isSafeInteger(step)&&step>0&&root.querySelectorAll('.alg-step')[step-1];
@@ -35,8 +56,13 @@ function revealStep(item){
  const reveal=()=>{
   if(controller.signal.aborted||!item.isConnected)return;
   const title=item.querySelector('b').getBoundingClientRect();
-  if(title.top<64||title.bottom>innerHeight-100){
-   item.querySelector('b').scrollIntoView({block:'center',behavior:'instant'});
+  const summary=item.querySelector('summary').getBoundingClientRect();
+  const top=(document.querySelector('.b-top')?.getBoundingClientRect().bottom || 56)+16;
+  const bottom=innerHeight-(document.querySelector('.b-tabbar')?.getBoundingClientRect().height || 0)-16;
+  // A title can be visible while the focused explanation is below the screen.
+  if(title.top<top||summary.bottom>bottom){
+   const start=Math.max(title.top,summary.bottom-(bottom-top));
+   window.scrollBy({top:start-top,behavior:'instant'});
   }
  };
  // Do not wait for unrelated images or fonts to finish downloading.
@@ -60,6 +86,7 @@ else{
  let start=location.hash.slice(1);
  const step=tracks.some(t=>t.id===start)?Number(new URL(location.href).searchParams.get('step')):0;
  try{if(!tracks.some(t=>t.id===start))start=localStorage.getItem(KEY)||''}catch{}
+ watchNoteScope(()=>show(location.hash.slice(1),false,Number(new URL(location.href).searchParams.get('step'))));
  const linked=show(start,false,step);
  if(!watchReadingFolds()&&linked)revealStep(linked);
  addEventListener('hashchange',()=>{
@@ -68,6 +95,4 @@ else{
   const item=show(id,false,Number(new URL(location.href).searchParams.get('step')));
   if(item)revealStep(item);
  });
- // Sources of every algorithm: only in the closing fold of the page.
- window.EkabSourcesFold?.(tracks.flatMap(t=>(t.sources||[]).map(s=>/^https:\/\//.test(s)?{href:s,label:t.name+' · '+new URL(s).hostname}:{label:s})),'Πηγές αλγορίθμων');
 }

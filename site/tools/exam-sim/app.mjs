@@ -1,3 +1,4 @@
+import { answerPosition, clearPosition } from './answer-position.mjs?v=1';
 import { validAttempt, shouldResume } from './resume.mjs?v=1';
 import { chapterReview, reviewDestination, scheduleReviews } from './review.mjs';
 import { storeAttempt, saveProgress } from './history.mjs?v=4';
@@ -7,13 +8,14 @@ import { storeAttempt, saveProgress } from './history.mjs?v=4';
 import {FORMATS,drawEoppep,drawSaek,grade,remaining,clock} from './core.mjs';
 import {shareButton} from './share.mjs?v=1';
 const $=s=>document.querySelector(s);
-const type=new URLSearchParams(location.search).get('type')==='saek'?'saek':'eoppep';
+const requested=new URLSearchParams(location.search).get('type');
+const type=requested==='saek'?'saek':'eoppep';
 const F=FORMATS[type],KEY='ekab.examsim.'+type+'.v1';
 let unreadable=false;
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch{unreadable=true;return null}};
 const save=s=>saveProgress(KEY,s);
 const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let state=load(),timer=null,semester='';
+let state=null,timer=null,semester='',cursor;
 const root=$('#sim');
 const LABEL={correct:'Σωστή',partial:'Μερικώς σωστή',incorrect:'Λάθος',uncertain:'Χωρίς βαθμό'};
 
@@ -26,7 +28,9 @@ function seg(){
  return '<div class="sim-seg" role="radiogroup" aria-label="Εξάμηνο">'+sems.map(v=>
   `<button type="button" role="radio" data-sem="${v}" aria-checked="${v===semester}">${v||'Όλα'}</button>`).join('')+'</div>';
 }
+let reviewController;
 function setup(){
+ reviewController?.abort();
  clearInterval(timer);
  const total=type==='eoppep'?F.groups.A+F.groups.B:F.count;
  root.innerHTML=`<div class="sim-card">
@@ -51,14 +55,14 @@ function setup(){
 function reportButton(question,index){
  const b=document.createElement('button');
  b.type='button';
- b.className='sim-link btn compact ghost sim-report';
- b.textContent='Λάθος εδώ;';
+ b.className='sim-report';
+ b.textContent='Λάθος εδώ;';b.title='Αναφορά λάθους';
  b.setAttribute('aria-label','Λάθος εδώ; Αναφορά για το θέμα '+(index+1));
  b.onclick=async()=>{
   try{
    const {openReport}=await import('../../services/report/report.mjs?v=4');
    if(b.isConnected&&b.getClientRects().length)openReport('Θέμα '+(index+1),{question});
-  }catch{b.textContent='Δεν φορτώθηκε. Δοκίμασε ξανά.'}
+  }catch{b.dataset.reportRetry='';b.textContent='Δεν φορτώθηκε. Δοκίμασε ξανά.'}
  };
  return b;
 }
@@ -72,35 +76,8 @@ function exam(){
  <nav class="sim-nums" id="simNums" aria-label="Θέματα"></nav>
  <div class="sim-actions"><button type="button" class="sim-2" id="simPrev">Προηγούμενο</button><button type="button" class="sim-2" id="simNext">Επόμενο</button><button type="button" class="sim-1" id="simEnd">Παράδοση</button></div>`;
  const area=$('#simA');
- // Per-tab cursor coordinates only. Do not copy answers into another store.
- const cursorKey=KEY+'.positions';
- let positions={};
- try{
-  const snapshot=JSON.parse(sessionStorage.getItem(cursorKey));
-  if(snapshot?.start===s.startedAt && snapshot.positions && typeof snapshot.positions==='object')positions=snapshot.positions;
- }catch{/* Continue with an empty position map. */}
- function remember(){
-  if(s.done||!area.isConnected)return;
-  positions[s.at]=[area.selectionStart,area.selectionEnd,area.selectionDirection,area.scrollTop,area.value.length];
-  try{sessionStorage.setItem(cursorKey,JSON.stringify({start:s.startedAt,positions}));}catch{/* Optional tab state. */}
- }
- function restore(){
-  const row=positions[s.at];
-  if(!Array.isArray(row)||row[4]!==area.value.length){
-   area.setSelectionRange(0,0);area.scrollTop=0;return;
-  }
-  const [start,end,direction,top]=row;
-  if(!Number.isInteger(start)||!Number.isInteger(end)||start<0||start>end||end>area.value.length)return;
-  area.setSelectionRange(start,end,direction==='backward'?'backward':'forward');
-  if(Number.isFinite(top))area.scrollTop=top;
- }
- area.addEventListener('blur',remember);
- area.addEventListener('select',remember);
- area.addEventListener('keyup',remember);
- area.addEventListener('pointerup',remember);
- area.addEventListener('scroll',remember);
- window.addEventListener('pagehide',remember);
- document.addEventListener('visibilitychange',()=>{if(document.hidden)remember()});
+ cursor=answerPosition(KEY,s,area);
+ const {remember,restore}=cursor;
  const show=()=>{
   $('#simCount').textContent='Θέμα '+(s.at+1)+' από '+s.topics.length;
   $('#simQ').textContent=s.topics[s.at].question;area.value=s.answers[s.at]||'';
@@ -140,13 +117,12 @@ function expire(){
  finish();
  return true;
 }
-window.addEventListener('pageshow',expire);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)expire();});
 function finish(){
  if(!state||state.done)return;
  clearInterval(timer);
  state.done=true;
- try{sessionStorage.removeItem(KEY+'.positions');}catch{/* Optional tab state. */}
+ cursor?.stop();
+ clearPosition(KEY);
  state.endedAt=Math.min(Date.now(),state.startedAt+F.minutes*60000);
  save(state);
  result();
@@ -188,6 +164,8 @@ function assessmentMessage(s,answered,tooShort){
  return 'Η εξέταση έκλεισε. Σύγκρινε τις απαντήσεις σου με τις λύσεις ή επίλεξε βαθμολόγηση με AI.';
 }
 function result(){
+ reviewController?.abort();reviewController=new AbortController();
+ const {signal}=reviewController;
  const s=state,res=s.results||{};
  const assessed=t=>hasMark(res[t.id]);
  const verdicts=s.topics.map(t=>assessed(t)?res[t.id].verdict:'incorrect');
@@ -202,10 +180,10 @@ function result(){
  const why=assessmentMessage(s,answered,tooShort);
  root.innerHTML=`${complete&&!s.saved?'<p role="status">Το αποτέλεσμα δεν αποθηκεύτηκε στο ιστορικό αυτής της συσκευής.</p>':''}<div class="sim-card sim-score">${complete?`<b class="sim-grade">${g.grade}<small>/20</small></b><span>${g.passed?'Πέρασες':'Δεν πέρασες'} · βάση ${F.pass}</span>`:`<span>${why||'Δεν απάντησες σε κανένα θέμα.'}</span>`}</div>
  <div class="sim-actions">${!complete&&answered&&graded<answered?'<button type="button" class="sim-2" id="simRetry">'+(graded?'Αξιολόγηση μόνο των εκκρεμών απαντήσεων':'Αποστολή για βαθμολόγηση AI')+'</button>':''}${complete?'<button type="button" class="sim-2" id="simShare">Κοινοποίηση</button><button type="button" class="sim-2" id="simDebrief">Λήψη αναφοράς</button>':''}<button type="button" class="sim-1" id="simNew">Νέα εξέταση</button></div>
- <ol class="sim-review">${s.topics.map((t,i)=>{const r=res[t.id],none=!(s.answers[i]||'').trim(),v=none?'none':r?.ok&&r.verdict!=='uncertain'?r.verdict:'';return `<li class="sim-card"${v?` data-v="${v}"`:''}><p class="sim-qt">${i+1}. ${esc(t.question)}</p>
+ <ol class="sim-review">${s.topics.map((t,i)=>{const r=res[t.id],none=!(s.answers[i]||'').trim(),v=none?'none':r?.ok&&r.verdict!=='uncertain'?r.verdict:'';return `<li class="sim-card"${v?` data-v="${v}"`:''}><p class="sim-qt">${i+1}. <span data-review-prompt>${esc(t.question)}</span></p>
   <p class="sim-lbl">Η απάντησή σου${none?' · <b>Χωρίς απάντηση · Λάθος</b>':r?.ok?' · <b>'+LABEL[r.verdict]+'</b>':''}</p>${none?'':`<p class="sim-ans">${esc(s.answers[i])}</p>`}
   ${r?.ok?`<div class="sim-ai" data-ai="${i}"></div>`:''}
-  <details class="sim-ref"><summary>Σωστή απάντηση</summary><p>${esc(t.answer)}</p></details></li>`}).join('')}</ol>`;
+  <details class="sim-ref"><summary>Σωστή απάντηση</summary><p><span data-review-solution>${esc(t.answer)}</span></p></details></li>`}).join('')}</ol>`;
  root.querySelectorAll('.sim-review > li').forEach((li,i)=>{
   const topic=s.topics[i],review=reviewDestination(topic);
   if(review){
@@ -215,7 +193,9 @@ function result(){
    link.textContent=review.label;
    li.append(link);
   }
-  li.append(reportButton(topic.id,i));
+  const tools=document.createElement('div'),report=reportButton(topic.id,i);
+  tools.className='review-tools';tools.append(report);li.querySelector('.sim-qt').after(tools);
+  import('../../app/study/round-notes.mjs?v=3').then(m=>m.reviewNotes(topic.id,li,report,signal)).catch(()=>{});
  });
  s.topics.forEach((t,i)=>{const box=root.querySelector(`[data-ai="${i}"]`);if(box&&window.EkabAIGrade?.render)try{window.EkabAIGrade.render(box,chapterReview(t)?{...res[t.id],studySource:null}:res[t.id])}catch{}});
  if(complete)shareButton($('#simShare'),`Πήρα ${g.grade}/20 στην προσομοίωση εξέτασης ${type==='saek'?'ΣΑΕΚ':'ΕΟΠΠΕΠ'} στο Διασωστική Σπουδή.`);
@@ -237,8 +217,11 @@ function result(){
  });
 }
 // The practical exam has its own flow (practical.mjs).
-if(new URLSearchParams(location.search).get('type')==='practical')void import('./practical.mjs?v=rules-628').then(m=>m.start());
+if(requested==='practical')void import('./practical.mjs?v=rules-704').then(m=>m.start());
 else{
+ state=load();
+ window.addEventListener('pageshow',expire);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)expire();});
  document.querySelector('#simTitle').textContent='Προσομοίωση εξέτασης '+F.label;
  document.title='Προσομοίωση εξέτασης '+F.label+' — Διασωστική Σπουδή';
  // A finished exam opens on its results; an exam in progress continues (its time keeps running).

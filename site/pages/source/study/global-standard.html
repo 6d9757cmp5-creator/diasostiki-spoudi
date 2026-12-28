@@ -3,7 +3,7 @@ layout: null
 permalink: /global-standard.html
 ---
 <!doctype html>
-<html lang="el">
+<html lang="el" data-lite>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -13,8 +13,10 @@ permalink: /global-standard.html
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="styles/shell.css?v=76">
-<link rel="stylesheet" href="styles/global-standard.css?v=12">
+<link rel="stylesheet" href="styles/shell.css?v=80">
+<link rel="stylesheet" href="styles/lesson-sync.css?v=33">
+<link rel="stylesheet" href="styles/global-standard.css?v=16">
+<link rel="stylesheet" href="styles/study-actions.css?v=1">
 <link rel="stylesheet" href="styles/sources-ui.css?v=27.1.635">
 </head>
 <body>
@@ -23,6 +25,7 @@ permalink: /global-standard.html
   <h1 id="gsTitle">Διεθνές πρότυπο</h1>
   <p class="gs-info">Διεθνές εκπαιδευτικό πρόγραμμα paramedic — μαθήματα, κλινικά πρωτόκολλα και ερωτήσεις οργανωμένα σύμφωνα με διεθνή πρότυπα (NREMT, JRCALC, ERC, AMLS/PHTLS).</p>
   <p class="gs-info">Εύρος αρμοδιοτήτων: αντικατοπτρίζει τον διεθνή ρόλο του paramedic. Πολλές πράξεις (RSI, χειρουργική κρικοθυρεοτομή, θωρακοστομία, εγχύσεις αγγειοσυσπαστικών, προϊόντα αίματος) ξεπερνούν τις αρμοδιότητες του Έλληνα διασώστη ΕΚΑΒ. Είναι για γνώση, όχι για εφαρμογή εκτός ορίων.</p>
+  <p class="gs-scope">Μόνο για εκπαίδευση. Ορισμένες πράξεις ξεπερνούν τις αρμοδιότητες του διασώστη στην Ελλάδα.</p>
   <div class="b-seg" role="tablist" aria-label="Ενότητες">
    <button type="button" role="tab" id="tab-learn" aria-controls="learn" aria-selected="true">Μαθήματα</button>
    <button type="button" role="tab" id="tab-exam" aria-controls="exam" aria-selected="false">Ερωτήσεις</button>
@@ -30,13 +33,19 @@ permalink: /global-standard.html
 
   <section id="learn" role="tabpanel" aria-labelledby="tab-learn"></section>
   <section id="exam" role="tabpanel" aria-labelledby="tab-exam" hidden></section>
+  <details id="gs-references" class="compact-sources">
+   <summary>Πηγές και τεκμηρίωση</summary>
+   <div id="gs-references-body" class="compact-sources-body"></div>
+  </details>
  </div>
 </main>
 <script src="app/ui/sources-ui.js?v=27.1.75" defer></script>
 <script type="module">
 import {attempt,captureAnswer,restoreAnswer,protectAttemptView} from './app/study/standard-attempt.mjs';
-import {exerciseButton} from './services/report/lab-button.mjs?v=2';
-import {shell} from './shell.js?v=20261227-5';
+import {studyPoint, studyPassages} from './app/study/standard-actions.mjs?v=8';
+import {studyPlan} from './app/study/standard-workload.mjs?v=1';
+import {watchStudyReading} from './app/study/study-reading.mjs?v=1';
+import {shell} from './shell.js?v=20261228-16';
 shell();
 protectAttemptView(()=>{
  for(const id of ['learn','exam'])document.getElementById(id)?.replaceChildren();
@@ -60,12 +69,19 @@ function gsMaster(){try{return localStorage.getItem('ekab.gs.master')==='1'}catc
 const isNum=k=>/^[0-9]+$/.test(String(k));
 function gsStore(){try{const s=JSON.parse(localStorage.getItem('ekab.gs.answers.v1')||'{}');return s&&typeof s==='object'&&!Array.isArray(s)?s:{}}catch(e){return {}}}
 function gsPassed(id,s){const ev=(s||gsStore())['done.'+id]?.ev;return Array.isArray(ev)&&ev.some(e=>Array.isArray(e)&&e[1]===1)}
-function gsUnlocked(){
- if(gsMaster())return DATA.levels.length-1;
- let u=0;try{u=+(localStorage.getItem('ekab.gs.unlocked')||0)||0}catch(e){}
- const s=gsStore();for(const ex of DATA.exams)if(isNum(ex.key)&&gsPassed('exam-'+ex.key,s))u=Math.max(u,+ex.key);
- return Math.min(u,DATA.levels.length-1);
+// Keep levels already open on this device. A later test can be taken early,
+// but its result unlocks lessons only once the earlier tests have passed.
+function earnedLevel(){
+ const last=DATA.levels.length-1,log=gsStore();
+ let level=0;
+ try{
+  const saved=Number(localStorage.getItem('ekab.gs.unlocked'));
+  if(Number.isInteger(saved)&&saved>0&&saved<=last)level=saved;
+ }catch{/* use the answer history */}
+ while(level<last&&gsPassed('exam-'+(level+1),log))level++;
+ return level;
 }
+function gsUnlocked(){return gsMaster()?DATA.levels.length-1:earnedLevel()}
 function lessonNo(lv,i){return (isNum(lv.key)?lv.key:'Ε')+'.'+(i+1)}
 function examOf(key){return DATA.exams.find(e=>String(e.key)===String(key))}
 /* The first step not done yet, in order: lessons of each level, then its set; after level 5 the final set,
@@ -92,6 +108,7 @@ function stepLink(st){
 }
 
 function showTab(id,push){
+ resetReferences();
  for(const t of TABS){const on=t===id;$('tab-'+t).setAttribute('aria-selected',String(on));$('tab-'+t).tabIndex=on?0:-1;$(t).hidden=!on}
  if(push){const u=new URL(location.href);u.searchParams.set('view',id);if(id==='exam'&&$('exam').dataset.set)u.searchParams.set('set',$('exam').dataset.set);else u.searchParams.delete('set');if(id!=='learn')u.hash='';history.replaceState(null,'',u)}
 }
@@ -242,6 +259,7 @@ function runQuiz(root,questions,opts){
   return Array.isArray(events)?events.at(-1)?.[0]||0:0;
  };
  function step(restarted=false){
+  resetReferences();
   root.innerHTML='';const q=questions[st.i];
   if(q.ctx&&(q.ctx.chief||q.ctx.ageSex||q.ctx.vitals))root.append(ctxEl(q));
   const card=document.createElement('div');card.className='gs-card';
@@ -265,7 +283,7 @@ function runQuiz(root,questions,opts){
   const count=document.createElement('span');count.className='gs-count';count.textContent=`${st.i+1} από ${questions.length}`;
   const bw=document.createElement('div');bw.style.display='flex';bw.style.gap='8px';
   nav.append(count,bw);
-  exerciseButton(card.querySelector('.gs-q'),'G-'+q.id,opts.group+' · Ερώτηση '+(st.i+1));
+  studyPoint(card.querySelector('.gs-q'),'G-'+q.id,opts.group+' · Ερώτηση '+(st.i+1));
   renderQuestion(card,q,passFn=>{
    const nx=document.createElement('button');nx.type='button';nx.className='b-btn';
    nx.textContent=st.i<questions.length-1?'Επόμενη':'Τέλος';
@@ -300,6 +318,7 @@ function runQuiz(root,questions,opts){
   if(opts.scrollTop!==false)window.scrollTo(0,0);
  }
  function finish(){
+  resetReferences();
   root.innerHTML='';const pass=st.results.filter(Boolean).length,total=questions.length,pct=pass*100/total,ok=pass*100>=70*total;
   const shown=pct.toLocaleString('el-GR',{maximumFractionDigits:2});
   const c=document.createElement('div');c.className='gs-card';
@@ -315,6 +334,8 @@ function runQuiz(root,questions,opts){
 
 /* ---- Μαθήματα: level list + lesson reader (hash #L1-01) ---- */
 function renderLearnList(){
+ delete $('learn').dataset.lesson;
+ if(!$('learn').hidden)resetReferences();
  const root=$('learn');root.innerHTML='';
  const unlocked=gsUnlocked(),s=gsStore();
  /* Η πορεία σου: one bar and one button to the next step, so the student always knows where to go. */
@@ -326,7 +347,9 @@ function renderLearnList(){
  if(st)path.append(stepLink(st));else{const f=document.createElement('p');f.className='gs-path-n';f.textContent='Ολοκλήρωσες όλη τη διαδρομή.';path.append(f);}
  const how=document.createElement('p');how.className='gs-path-how';
  how.textContent='Σειρά: διάβασε το μάθημα → λύσε το κουίζ του (70%) → στο τέλος του επιπέδου κάνε το τεστ (70%) → ανοίγει το επόμενο επίπεδο.';
- path.append(how);root.append(path);
+ path.append(how);
+ if(st?.kind==='lesson')path.append(studyPlan(st.l));
+ root.append(path);
  const examCard=(ex,label,passed)=>{
   const a=document.createElement('a');a.href='#';a.className='gs-exam-card'+(passed?' gs-done':'');
   a.innerHTML=`<b>${esc(label)}</b><span>${ex.questions.length} ερωτήσεις${passed?' · Πέρασες':''}</span>`;
@@ -440,6 +463,7 @@ function wireSkillPortfolio(root,l){
 function renderReader(id){
  const hit=findLesson(id);if(!hit){location.hash='';return}
  const {l,lv}=hit,root=$('learn');
+ resetReferences();root.dataset.lesson=id;
  const unlocked=gsUnlocked();
  if(DATA.levels.indexOf(lv)>unlocked){location.hash='';renderLearnList();return}
  root.innerHTML='';
@@ -447,7 +471,7 @@ function renderReader(id){
  back.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span>Μαθήματα</span>';
  back.addEventListener('click',e=>{e.preventDefault();location.hash=''});
  const art=document.createElement('article');art.className='gs-reader';
- const chips=[l.minutes?`<span class="gs-min">${l.minutes} λεπτά</span>`:'',...(l.key||[]).map(k=>`<span>${esc(k)}</span>`)].filter(Boolean).join('');
+ const chips=(l.key||[]).map(k=>`<span>${esc(k)}</span>`).join('');
  const li=lv.lessons.indexOf(l);
  let html=`<p class="gs-eyebrow">${esc(lv.code)} · Μάθημα ${li+1} από ${lv.lessons.length}</p><h2>${esc(l.title)}</h2>`+(l.subtitle?`<p class="gs-sub">${esc(l.subtitle)}</p>`:'');
  if(chips)html+=`<div class="gs-chips">${chips}</div>`;
@@ -457,17 +481,18 @@ function renderReader(id){
  else if(l.theory&&l.theory.length){html+=`<details class="gs-subsection" open><summary>Παθοφυσιολογία και θεωρία</summary>`+l.theory.map(p=>`<p>${esc(p)}</p>`).join('')+`</details>`;}
  if(l.protocol){
   html+=`<details class="gs-subsection" open><summary>${l.sections?'Εφαρμογή στην προσομοίωση':'Κλινικό πρωτόκολλο'}</summary><div class="gs-card">`;
-  if(l.protocol.summary)html+=`<p>${esc(l.protocol.summary)}</p>`;
+  if(l.protocol.summary)html+=`<p data-section="B">${esc(l.protocol.summary)}</p>`;
   if(l.protocol.steps&&l.protocol.steps.length)html+=`<ol class="gs-steps">${l.protocol.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`;
   if(l.protocol.pharmacology&&l.protocol.pharmacology.length)html+=`<p class="gs-h3">Φαρμακολογία</p><ul class="gs-pharm">${l.protocol.pharmacology.map(renderPharmacologyItem).join('')}</ul>`;
   html+=`</div></details>`;
-  if(l.protocol.redFlags&&l.protocol.redFlags.length)html+=`<p class="gs-h3 gs-red-h">Κρίσιμα σημεία</p><ul class="gs-red">${l.protocol.redFlags.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`;
+  if(l.protocol.redFlags&&l.protocol.redFlags.length)html+=`<p class="gs-h3 gs-red-h">Κρίσιμα σημεία</p><ul class="gs-red" data-section="R">${l.protocol.redFlags.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`;
  }
- if(l.eoppep)html+=`<p class="gs-h3">Σύνδεση με ΕΟΠΠΕΠ / ΣΑΕΚ</p><div class="gs-card"><p>${esc(l.eoppep)}</p></div>`;
+ if(l.eoppep)html+=`<p class="gs-h3">Σύνδεση με ΕΟΠΠΕΠ / ΣΑΕΚ</p><div class="gs-card"><p data-section="E">${esc(l.eoppep)}</p></div>`;
   if(l.skills&&l.skills.length)html+=`<details class="gs-subsection"><summary>Πρακτικές δεξιότητες και portfolio</summary><div class="gs-card"><ul class="gs-steps gs-skill-list">${l.skills.map((s,i)=>`<li><label><input type="checkbox" data-skill-id="${esc(`${l.id}-skill-${i+1}`)}"><span>${esc(s)}</span></label></li>`).join('')}</ul><p class="gs-visual-note">Τσέκαρε μια δεξιότητα μόνο όταν την έχεις εξασκήσει ή αξιολογήσει με εκπαιδευτή.</p></div></details>`;
-  if(l.osce){html+=`<details class="gs-subsection"><summary>${l.sections?'Πρακτική αξιολόγηση (OSCE)':'OSCE station'}</summary><div class="gs-card"><p><strong>${esc(l.osce.station||'Σταθμός αξιολόγησης')}</strong></p>${l.osce.scenario?`<p>${esc(l.osce.scenario)}</p>`:''}${l.osce.critical&&l.osce.critical.length?`<ul class="gs-red">${l.osce.critical.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:''}</div></details>`;}
+  if(l.osce){html+=`<details class="gs-subsection"><summary>${l.sections?'Πρακτική αξιολόγηση (OSCE)':'OSCE station'}</summary><div class="gs-card"><p data-section="O"><strong>${esc(l.osce.station||'Σταθμός αξιολόγησης')}</strong></p>${l.osce.scenario?`<p data-section="S">${esc(l.osce.scenario)}</p>`:''}${l.osce.critical&&l.osce.critical.length?`<ul class="gs-red" data-section="C">${l.osce.critical.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:''}</div></details>`;}
  art.innerHTML=html;
  wireSkillPortfolio(art,l);
+ studyPassages(art,l.id);
  if(l.quiz&&l.quiz.length){
   const qh=document.createElement('p');qh.className='gs-h3';qh.textContent='Έλεγξε τον εαυτό σου';art.append(qh);
   const qroot=document.createElement('div');qroot.id=`gs-assessment-${l.id}`;art.append(qroot);
@@ -502,6 +527,7 @@ function renderReader(id){
  drawNext();
  const note=document.createElement('p');note.className='gs-note';note.textContent='Το διεθνές εύρος περιλαμβάνει πράξεις εκτός αρμοδιοτήτων Έλληνα διασώστη. Η εφαρμογή στην πράξη γίνεται μόνο σύμφωνα με τα ισχύοντα επίσημα πρωτόκολλα και τα όρια αρμοδιότητας του ΕΚΑΒ.';
  root.append(back,art,nextBox,note);window.scrollTo(0,0);
+ watchStudyReading(root,id);
 }
 function goToLessonPart(id){
  const part=document.getElementById(id);
@@ -523,9 +549,13 @@ function routeLearn(){
 /* ---- Ερωτήσεις: pick a set, then one question at a time via runQuiz ---- */
 function unlockLevel(n){try{const k='ekab.gs.unlocked',cur= +(localStorage.getItem(k)||0);if(n>cur)localStorage.setItem(k,String(n));}catch(e){}}
 function renderExamPicker(){
+ if(!$('exam').hidden)resetReferences();
  delete $('exam').dataset.set;
  const root=$('exam');root.innerHTML='';
  const p=document.createElement('p');p.className='gs-h3';p.textContent='Διάλεξε σετ ερωτήσεων';root.append(p);
+ const hint=document.createElement('p');hint.className='gs-note';
+ hint.textContent='Δοκίμασε όποιο σετ θέλεις. Τα μαθήματα ανοίγουν με τη σειρά, με τουλάχιστον 70% στο τεστ κάθε προηγούμενου επιπέδου.';
+ root.append(hint);
  const grid=document.createElement('div');grid.className='b-cards b-cards-sm';
  DATA.exams.forEach(ex=>{
   const a=document.createElement('a');a.href='#';
@@ -546,7 +576,15 @@ function examAddress(key){
  if(key==null)u.searchParams.delete('set');else u.searchParams.set('set',key);
  u.hash='';history.replaceState(history.state,'',u);
 }
+function levelResult(level,earned){
+ if(!gsPassed('exam-'+level))return 'Η επιτυχία δεν αποθηκεύτηκε σε αυτή τη συσκευή.';
+ if(gsMaster())return 'Όλα τα επίπεδα είναι διαθέσιμα με το κλειδί εκπαιδευτή.';
+ if(level>earned)return 'Η επιτυχία σου καταγράφηκε. Για να συνεχίσεις τα μαθήματα, πέρασε το τεστ επιπέδου '+(earned+1)+' με τουλάχιστον 70%.';
+ if(earned===DATA.levels.length-1)return 'Είναι διαθέσιμες η τελική εξέταση και η εξειδίκευση.';
+ return 'Μπορείς να διαβάσεις μέχρι το Επίπεδο '+(earned+1)+'.';
+}
 function startExam(ex){
+ resetReferences();
  examAddress(ex.key);$('exam').dataset.set=ex.key;
  const root=$('exam');root.innerHTML='';
  const back=document.createElement('a');back.className='b-back-in';back.href='#';
@@ -559,11 +597,106 @@ function startExam(ex){
   gsScore('exam-'+ex.key,pct);
   const card=qroot.querySelector('.gs-card'),msg=document.createElement('p');msg.className='gs-result';
   if(!ok){msg.textContent='Χρειάζεσαι 70%. Ξαναδιάβασε τα μαθήματα του επιπέδου και πάτα «Ξανά».';card?.insertBefore(msg,card.querySelector('.b-btn'));return;}
-  if(!gsPassed('exam-'+ex.key))gsRecord('done.exam-'+ex.key,true,ex.label);if(lvl!=null)unlockLevel(lvl);renderLearnList();
-  const opened=lvl!=null&&DATA.levels[lvl]?DATA.levels[lvl]:null;
-  if(opened){msg.textContent=isNum(opened.key)?`Άνοιξε το Επίπεδο ${opened.key}.`:'Άνοιξαν η τελική εξέταση και η εξειδίκευση.';card?.insertBefore(msg,card.querySelector('.b-btn'));}
+  if(!gsPassed('exam-'+ex.key))gsRecord('done.exam-'+ex.key,true,ex.label);
+  const earned=earnedLevel();
+  if(lvl!=null&&earned>0)unlockLevel(earned);
+  renderLearnList();
+  if(lvl!=null){
+   msg.textContent=levelResult(lvl,earned);
+   card?.insertBefore(msg,card.querySelector('.b-btn'));
+  }
   const st=nextStep();if(st){const box=document.createElement('div');box.className='gs-next';const a=stepLink(st);if(st.kind==='lesson')a.addEventListener('click',()=>showTab('learn',true));box.append(a);qroot.append(box);}}});
 }
+
+// The single footer follows the visible lesson or exam. Review excerpts stay out of the reader.
+let references=null;
+const fold=$('gs-references'),body=$('gs-references-body');
+function resetReferences(){
+ fold.open=false;
+ body.replaceChildren();
+}
+function referenceList(title,entries){
+ if(!entries.length)return;
+ const heading=document.createElement('h3'),list=document.createElement('ul');
+ heading.textContent=title;
+ for(const {label,url,where} of entries){
+  const row=document.createElement('li');
+  if(where)row.append(where+' · ');
+  if(url?.startsWith('https://')){
+   const link=document.createElement('a');
+   link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=label;
+   row.append(link);
+  }else row.append(label);
+  list.append(row);
+ }
+ body.append(heading,list);
+}
+function positions(units){
+ const names={T:'Θεωρία',S:'Βήματα',P:'Φαρμακολογία',R:'Κρίσιμα σημεία',Q:'Ερωτήσεις'};
+ const groups=new Map();
+ for(const key of units){
+  const name=names[key[0]];
+  if(!groups.has(name))groups.set(name,[]);
+  groups.get(name).push(key.slice(1));
+ }
+ return [...groups].map(([name,n])=>name+' '+n.join(', ')).join(' · ');
+}
+function evidence(units){
+ const byLink=new Map();
+ for(const [unit,indices] of Object.entries(units)){
+  for(const index of indices){
+   if(!byLink.has(index))byLink.set(index,[]);
+   byLink.get(index).push(unit);
+  }
+ }
+ return [...byLink].map(([i,keys])=>{
+  const [url,label]=references.links[i];
+  return {url,label,where:positions(keys)};
+ });
+}
+function questionLabels(questions){
+ return questions.flatMap((q,i)=>q.source?[{label:q.source,where:'Ερώτηση '+(i+1)}]:[]);
+}
+function lessonReferences(lesson){
+ referenceList(lesson.title,lesson.sources.map((label,i)=>({label,url:lesson.sourceUrls?.[i]})));
+ referenceList('Ερωτήσεις μαθήματος',questionLabels(lesson.quiz));
+ if(!references)return;
+ referenceList('Παραπομπές ανά σημείο',evidence(references.lessons[lesson.id]||{}));
+ for(const group of references.groups){
+  if(group.lesson!==lesson.id)continue;
+  const rows=group.refs.map(i=>{
+   const [url,label]=references.links[i];
+   return {url,label};
+  });
+  referenceList('Κοινές πηγές · '+positions(group.units),rows);
+ }
+}
+function examReferences(){
+ const selected=$('exam').dataset.set;
+ for(const exam of DATA.exams){
+  if(selected&&exam.key!==selected)continue;
+  referenceList(exam.label,questionLabels(exam.questions));
+  if(!references||!selected)continue;
+  const units={};
+  exam.questions.forEach((q,i)=>{units['Q'+(i+1)]=references.questions[q.id]||[]});
+  referenceList('Παραπομπές ανά ερώτηση',evidence(units));
+ }
+}
+function renderReferences(){
+ body.replaceChildren();
+ if(!fold.open||!DATA)return;
+ if(!$('exam').hidden)return examReferences();
+ const lesson=findLesson($('learn').dataset.lesson)?.l;
+ if(lesson)return lessonReferences(lesson);
+ for(const level of DATA.levels){
+  referenceList(level.title,(level.standards||[]).map(label=>({label})));
+ }
+}
+fold.addEventListener('toggle',renderReferences);
+fetch('./global-standard/references.json').then(r=>r.json()).then(data=>{
+ references=data;
+ if(fold.open)renderReferences();
+}).catch(()=>{/* Original lesson and question references remain available offline. */});
 
 /* ---- boot ---- */
 fetch('./global-standard/global-standard.json').then(r=>r.json()).then(d=>{
@@ -571,13 +704,6 @@ fetch('./global-standard/global-standard.json').then(r=>r.json()).then(d=>{
  /* The university structures and assessment blueprint remain in the repository data
     for audit/maintenance, but are deliberately not rendered in the student UI. */
  renderLearnList();renderExamPicker();
- // Sources of lessons and questions: only in the closing fold of the page, never beside a lesson or an answer.
- const srcs=[];for(const lv of d.levels){for(const s of lv.standards||[])srcs.push(s);}for(const lv of d.levels)for(const l of lv.lessons){for(const s of l.sources||[])srcs.push(s);for(const q of l.quiz||[])if(q.source)srcs.push(q.source);}for(const ex of d.exams)for(const q of ex.questions||[])if(q.source)srcs.push(q.source);
- const links=new Map();
- for(const lv of d.levels)for(const lesson of lv.lessons){
-  lesson.sourceUrls?.forEach((url,i)=>{if(url.startsWith('https://'))links.set(lesson.sources[i],url)});
- }
- window.EkabSourcesFold?.([...new Set(srcs)].sort((a,b)=>a.localeCompare(b,'el')).map(s=>({label:s,href:links.get(s)})),'Πηγές μαθημάτων και ερωτήσεων');
  const params=new URLSearchParams(location.search),asked=params.get('view');
  showTab(TABS.includes(asked)?asked:'learn');
  if(asked==='exam' && params.has('set')){

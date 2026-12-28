@@ -1,9 +1,32 @@
 {
-  "count": 4,
+  "count": 28,
   "pages": [
     "eclass.html",
     "farmaka.html",
-    "pdf-library.html"
+    "pdf-library.html",
+    "tools.html",
+    "ui-tools/anatomy-3d/index.html",
+    "profession-law.html",
+    "study-plan.html",
+    "case-roleplay.html",
+    "mentor-vitals.html",
+    "mentor-airway.html",
+    "mentor-auscultation.html",
+    "mentor-ecg.html",
+    "mentor-equipment.html",
+    "mentor-handover.html",
+    "practice-log.html",
+    "cases.html",
+    "ergasia.html",
+    "library.html",
+    "mentor-library.html",
+    "saek-videos.html",
+    "saek-images.html",
+    "urgent.html",
+    "algorithms.html",
+    "protocols.html",
+    "placement.html",
+    "pentalepto.html"
   ],
   "items": [
     {
@@ -37,6 +60,198 @@
       "href": "pdf-library.html#reader",
       "preview": "Προβολή PDF Κλείσιμο προβολής Αποθήκευση αντιγράφου ‹ Προηγούμενη Σελίδα — Επόμενη › Η σελίδα προσαρμόζεται αυτόματα στο πλάτος της οθόνης. Τα PDF παραμένουν στη συσκευή.",
       "searchText": "Προβολή PDF Κλείσιμο προβολής Αποθήκευση αντιγράφου ‹ Προηγούμενη Σελίδα — Επόμενη › Η σελίδα προσαρμόζεται αυτόματα στο πλάτος της οθόνης. Τα PDF παραμένουν στη συσκευή."
+    },
+    {
+      "kind": "page",
+      "title": "Ιατρικό λεξικό",
+      "subtitle": "Εργαλεία",
+      "href": "tools.html#lexicon",
+      "searchText": "Όροι στα ελληνικά και στα αγγλικά, συντομογραφίες και σύμβολα.",
+      "preview": "Όροι στα ελληνικά και στα αγγλικά, συντομογραφίες και σύμβολα."
+    },
+    {
+      "kind": "page",
+      "title": "3D Ανατομία",
+      "subtitle": "Εργαλεία",
+      "href": "ui-tools/anatomy-3d/index.html",
+      "searchText": "Σκελετός, όργανα και συστήματα στο τρισδιάστατο μοντέλο.",
+      "preview": "Σκελετός, όργανα και συστήματα στο τρισδιάστατο μοντέλο."
+    },
+    {
+      "kind": "page",
+      "title": "Επάγγελμα και νομοθεσία",
+      "subtitle": "Εργαλεία",
+      "href": "profession-law.html",
+      "searchText": "Δικαιώματα, αρμοδιότητες και ΦΕΚ.",
+      "preview": "Δικαιώματα, αρμοδιότητες και ΦΕΚ."
+    },
+    {
+      "kind": "page",
+      "title": "Ημερολόγιο εξετάσεων",
+      "subtitle": "Εργαλεία",
+      "href": "study-plan.html",
+      "searchText": "Πλάνο μελέτης και επαναλήψεις μέχρι τις εξετάσεις.",
+      "preview": "Πλάνο μελέτης και επαναλήψεις μέχρι τις εξετάσεις."
+    },
+    {
+      "kind": "page",
+      "title": "Ασύρματος",
+      "subtitle": "Εργαλεία",
+      "href": "tools.html#radio",
+      "searchText": "Κανάλια φωνής για σπουδαστές.",
+      "preview": "Κανάλια φωνής για σπουδαστές."
+    },
+    {
+      "kind": "page",
+      "title": "Τράπουλα Περιστατικού",
+      "subtitle": "Εργαλεία",
+      "href": "case-roleplay.html",
+      "searchText": "Ομαδική άσκηση με ρόλους στην αίθουσα.",
+      "preview": "Ομαδική άσκηση με ρόλους στην αίθουσα."
+    },
+    {
+      "kind": "page",
+      "title": "Ζωτικά σημεία",
+      "subtitle": "Δεξιότητες",
+      "href": "mentor-vitals.html",
+      "searchText": "Σφύξεις, πίεση, SpO₂ και αναπνοές.",
+      "preview": "Σφύξεις, πίεση, SpO₂ και αναπνοές."
+    },
+    {
+      "kind": "page",
+      "title": "Αεραγωγός",
+      "subtitle": "Δεξιότητες",
+      "href": "mentor-airway.html",
+      "searchText": "Αξιολόγηση, βοηθήματα, ασκός και οξυγόνο.",
+      "preview": "Αξιολόγηση, βοηθήματα, ασκός και οξυγόνο."
+    },
+    {
+      "kind": "page",
+      "title": "Ακρόαση",
+      "subtitle": "Δεξιότητες",
+      "href": "mentor-auscultation.html",
+      "searchText": "Ήχοι καρδιάς και πνευμόνων.",
+      "preview": "Ήχοι καρδιάς και πνευμόνων."
+    },
+    {
+      "kind": "page",
+      "title": "Εργαστήριο ΗΚΓ",
+      "subtitle": "Δεξιότητες",
+      "href": "mentor-ecg.html",
+      "searchText": "Ηλεκτροκαρδιογράφημα, ρυθμοί, κύματα P–QRS–T και μέτρηση ρυθμού.",
+      "preview": "Ηλεκτροκαρδιογράφημα, ρυθμοί, κύματα P–QRS–T και μέτρηση ρυθμού."
+    },
+    {
+      "kind": "page",
+      "title": "Εξοπλισμός",
+      "subtitle": "Δεξιότητες",
+      "href": "mentor-equipment.html",
+      "searchText": "Συσκευές, φορεία και βάρδια.",
+      "preview": "Συσκευές, φορεία και βάρδια."
+    },
+    {
+      "kind": "page",
+      "title": "Παράδοση ασθενή",
+      "subtitle": "Δεξιότητες",
+      "href": "mentor-handover.html",
+      "searchText": "Δομή, προειδοποίηση και καταγραφή.",
+      "preview": "Δομή, προειδοποίηση και καταγραφή."
+    },
+    {
+      "kind": "page",
+      "title": "Ημερολόγιο πρακτικής",
+      "subtitle": "Δεξιότητες",
+      "href": "practice-log.html",
+      "searchText": "Καταγραφή ωρών και δεξιοτήτων πρακτικής.",
+      "preview": "Καταγραφή ωρών και δεξιοτήτων πρακτικής."
+    },
+    {
+      "kind": "page",
+      "title": "Περιστατικά",
+      "subtitle": "Δεξιότητες",
+      "href": "cases.html",
+      "searchText": "Επιλογή ενέργειας και απολογισμός.",
+      "preview": "Επιλογή ενέργειας και απολογισμός."
+    },
+    {
+      "kind": "page",
+      "title": "Εργασία",
+      "subtitle": "Δεξιότητες",
+      "href": "ergasia.html",
+      "searchText": "Οδηγός από το θέμα ως την υποβολή.",
+      "preview": "Οδηγός από το θέμα ως την υποβολή."
+    },
+    {
+      "kind": "page",
+      "title": "Βιβλιοθήκη",
+      "subtitle": "Μελέτη",
+      "href": "library.html",
+      "searchText": "PDF, εικόνες, βίντεο, βιβλιογραφία και εγχειρίδιο.",
+      "preview": "PDF, εικόνες, βίντεο, βιβλιογραφία και εγχειρίδιο."
+    },
+    {
+      "kind": "page",
+      "title": "Βιβλιογραφία διασώστη",
+      "subtitle": "Μελέτη",
+      "href": "mentor-library.html",
+      "searchText": "Κατάλογος βιβλίων και εκδόσεων.",
+      "preview": "Κατάλογος βιβλίων και εκδόσεων."
+    },
+    {
+      "kind": "page",
+      "title": "Βίντεο ανά κεφάλαιο",
+      "subtitle": "Μελέτη",
+      "href": "saek-videos.html",
+      "searchText": "Συλλογή βίντεο μαθημάτων ΣΑΕΚ.",
+      "preview": "Συλλογή βίντεο μαθημάτων ΣΑΕΚ."
+    },
+    {
+      "kind": "page",
+      "title": "Εικόνες κεφαλαίων",
+      "subtitle": "Μελέτη",
+      "href": "saek-images.html",
+      "searchText": "Συλλογή εικόνων μαθημάτων ΣΑΕΚ.",
+      "preview": "Συλλογή εικόνων μαθημάτων ΣΑΕΚ."
+    },
+    {
+      "kind": "page",
+      "title": "Επείγοντα",
+      "subtitle": "Μελέτη",
+      "href": "urgent.html",
+      "searchText": "Αλγόριθμοι και θέματα επειγόντων.",
+      "preview": "Αλγόριθμοι και θέματα επειγόντων."
+    },
+    {
+      "kind": "page",
+      "title": "Αλγόριθμοι ERC 2025",
+      "subtitle": "Μελέτη",
+      "href": "algorithms.html",
+      "searchText": "Τα βήματα κάθε σεμιναρίου.",
+      "preview": "Τα βήματα κάθε σεμιναρίου."
+    },
+    {
+      "kind": "page",
+      "title": "Θέματα επειγόντων",
+      "subtitle": "Μελέτη",
+      "href": "protocols.html",
+      "searchText": "Εκπαιδευτικές ενότητες ανά κατηγορία.",
+      "preview": "Εκπαιδευτικές ενότητες ανά κατηγορία."
+    },
+    {
+      "kind": "page",
+      "title": "Αρχική αξιολόγηση",
+      "subtitle": "Μελέτη",
+      "href": "placement.html",
+      "searchText": "Έλεγχος επιπέδου για ΣΑΕΚ και ΕΟΠΠΕΠ.",
+      "preview": "Έλεγχος επιπέδου για ΣΑΕΚ και ΕΟΠΠΕΠ."
+    },
+    {
+      "kind": "page",
+      "title": "Πεντάλεπτο",
+      "subtitle": "Εξάσκηση",
+      "href": "pentalepto.html",
+      "searchText": "Σύντομη εξάσκηση με ερωτήσεις.",
+      "preview": "Σύντομη εξάσκηση με ερωτήσεις."
     }
   ]
 }

@@ -222,7 +222,7 @@ function rememberView(){
   try{sessionStorage.setItem('ekab.practice.seminar.v1',JSON.stringify(place));}catch{/* Optional shortcut. */}
  }
 }
-function initialView(id){
+function initialView(id,fromLink){
  const params=new URLSearchParams(location.search);
  const fallback=sectionMode==='practice'?'quiz':'theory';
  const place=history.state?.seminar;
@@ -230,6 +230,9 @@ function initialView(id){
   if(Number.isInteger(place.unit)&&place.unit>=0&&place.unit<12)unit=place.unit;
   if(Number.isInteger(place.oral)&&place.oral>=0&&place.oral<12)oral=place.oral;
   return place.view;
+ }
+ if(fromLink && sectionMode==='study' && /^(?:[1-9]|1[0-2])$/.test(params.get('unit')) && location.hash==='#'+id){
+  unit=Number(params.get('unit'))-1;
  }
  if(sectionMode!=='practice')return fallback;
  if(params.get('mode')==='exam')return 'exam';
@@ -293,8 +296,13 @@ function openCourse(id,updateHash=true){
    });
   }
  }
- if(updateHash)history.replaceState(null,'','#'+id);
- switchView(initialView(id));window.scrollTo({top:0,behavior:'instant'});
+ if(updateHash){
+  const destination=new URL(location.href);
+  destination.searchParams.delete('unit');
+  destination.hash=id;
+  history.replaceState(null,'',destination);
+ }
+ switchView(initialView(id,!updateHash));window.scrollTo({top:0,behavior:'instant'});
 }
 function switchView(target){
  if(sectionMode==='study')target='theory';
@@ -317,6 +325,7 @@ function switchView(target){
  else if(target==='exam')window.EkabSeminarExamUI?.open(selected);
  else renderOral();
 }
+let theoryVisit=0;
 function renderTheory(){
  rememberView();
  const list=$('seminarUnits'),p=current();list.replaceChildren();
@@ -329,6 +338,14 @@ function renderTheory(){
  $('seminarUnitTitle').textContent=u[0];$('seminarUnitTheory').textContent=u[1];
  $('seminarUnitPriority').textContent=u[2];$('seminarUnitAvoid').textContent=u[3];
  $('seminarUnitCase').textContent=u[4];
+ const visit=++theoryVisit,course=selected.id;
+ import('../../app/study/standard-actions.mjs?v=8').then(({seminarPassages})=>{
+  if(visit!==theoryVisit||selected?.id!==course||view!=='theory')return;
+  seminarPassages(course,unit);
+  return import('../../app/study/study-reading.mjs?v=1').then(({watchStudyReading})=>{
+   if(visit===theoryVisit&&selected?.id===course&&view==='theory')watchStudyReading($('seminarTheory'),course+'-'+unit);
+  });
+ }).catch(()=>{});
  $('seminarMarkStudied').textContent=p.studied.includes(unit)?'✓ Μελετημένη':'Σημείωσε ως μελετημένη';
  $('seminarPrevUnit').disabled=unit===0;$('seminarNextUnit').disabled=unit===11;
 }

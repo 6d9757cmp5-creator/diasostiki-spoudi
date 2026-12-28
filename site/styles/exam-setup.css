@@ -1,0 +1,55 @@
+/* Only the setup form scrolls between the header and the floating navigation.
+   The question and results screens keep their normal document scrolling. */
+@media (max-width: 720px) {
+  /* The shell magnifies main, while both bars stay at their original size. */
+  html[data-text="l"] { --exam-zoom: 1.12; }
+  html[data-text="xl"] { --exam-zoom: 1.25; }
+  html[data-page-family] main:has(#examSetup:not([hidden], .hidden), #examView:not([hidden], .hidden) #setup:not([hidden], .hidden)) {
+    /* 62px navigation + 10px bottom offset + 8px gap for the focus outline */
+    max-height: calc((100dvh - var(--top, 56px) - 80px - env(safe-area-inset-bottom) - env(safe-area-inset-top)) / var(--exam-zoom, 1));
+    overflow-y: auto;
+    scroll-padding-block: 10px;
+  }
+
+  html[data-page-family] main #examView #setup > h2 {
+    display: flex;
+    align-items: center;
+    margin-bottom: 12px !important;
+  }
+
+  html[data-page-family] main #setup > .b-fsearch {
+    margin-bottom: 12px !important;
+  }
+
+  html[data-page-family] main :is(#examSetup, #setup) .b-frow {
+    padding-block: clamp(6px, 10dvh - 76px - env(safe-area-inset-bottom) / 8, 12px) !important;
+    row-gap: 4px;
+  }
+}
+
+/* Keep short answer choices as easy to tap as the longer ones. */
+html[data-page-family] main #examOptions .exam-option,
+html[data-page-family] main #supplementaryPanel .supplementary-mixed-options > button {
+  min-height: 52px !important;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Feedback stays legible when the completed choices no longer accept taps. */
+html[data-page-family] main #study #supplementaryPanel .supplementary-mixed-options > button:disabled {
+  opacity: 1 !important;
+  cursor: default;
+  -webkit-text-fill-color: currentColor;
+}
+html[data-page-family] main #study :is(#showAnswer, #eoppepGradeAI)[hidden] {
+  display: none !important;
+}
+
+html[data-page-family] main #examView #study #supplementaryPanel button.is-correct:disabled {
+  background: var(--ok) !important;
+  border-color: var(--ok-ink) !important;
+}
+html[data-page-family] main #examView #study #supplementaryPanel button.is-incorrect:disabled {
+  background: var(--bad) !important;
+  border-color: var(--bad-ink) !important;
+}

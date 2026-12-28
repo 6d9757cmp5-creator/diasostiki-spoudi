@@ -26,16 +26,15 @@ html main .enimerosi[data-open="true"] .enimerosi-head h2{font-size:clamp(22px,2
   background:var(--accent-soft);border-radius:999px;padding:3px 8px}
 .enimerosi-card h3{margin:0 0 6px;font-size:17px;line-height:1.3;font-weight:650;overflow-wrap:anywhere}
 .enimerosi-text{margin:0;font-size:14.5px;line-height:1.45;color:var(--muted);overflow-wrap:anywhere}
-.enimerosi-text a{color:var(--link);text-decoration:none;font-weight:550}
 .enimerosi-detail{display:flex;flex-direction:column;justify-content:center;margin:10px 0 0;
   padding:7px 10px;border-radius:var(--radius-in);background:var(--surface);overflow:hidden}
 .enimerosi-detail b{font-size:13px;line-height:1.3;overflow-wrap:anywhere}
 .enimerosi-detail span{font-size:13px;line-height:1.3;color:var(--muted);overflow-wrap:anywhere}
 .enimerosi-actions{display:flex;align-items:center;gap:6px;margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
-.enimerosi-heart,.enimerosi-info{display:inline-flex;align-items:center;gap:5px;min-width:44px;height:44px;
+.enimerosi-heart{display:inline-flex;align-items:center;gap:5px;min-width:44px;height:44px;
   padding:0 8px;border:0;border-radius:var(--radius-in);background:none;color:var(--muted);
   font:inherit;font-size:14px;cursor:pointer}
-.enimerosi-heart svg,.enimerosi-info svg{width:21px;height:21px;fill:none;stroke:currentColor;
+.enimerosi-heart svg{width:21px;height:21px;fill:none;stroke:currentColor;
   stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .enimerosi-heart[aria-pressed="true"]{color:#ff2d55}
 .enimerosi-heart[aria-pressed="true"] svg{fill:#ff2d55;stroke:#ff2d55}
@@ -44,11 +43,8 @@ html main .enimerosi[data-open="true"] .enimerosi-head h2{font-size:clamp(22px,2
   background:var(--accent);color:var(--accent-ink);font-size:15px;font-weight:550;text-decoration:none}
 .enimerosi-go:hover{background:var(--accent-hover)}
 .enimerosi-time{margin-left:auto;font-size:13px;color:var(--muted);white-space:nowrap}
-.enimerosi-source{position:absolute;left:12px;right:12px;bottom:58px;z-index:2;padding:12px;
-  border:1px solid var(--line);border-radius:var(--radius-in);background:var(--raise);
-  box-shadow:0 10px 28px rgb(0 0 0/.14);font-size:14px;line-height:1.45}
-.enimerosi-source b{display:block;margin:0 0 2px}
-.enimerosi-source a{color:var(--link);overflow-wrap:anywhere}
+.enimerosi-actions .news-source[open]{flex-basis:100%}
+.news-source .compact-sources-body a.er-go{display:inline-flex;align-items:center;min-height:44px;color:var(--link);text-decoration:underline}
 
 /* Υπολογιστής: στήλη δεξιά, μονοκόμματη από πάνω ως κάτω, χωρίς όρια. */
 @media (min-width:1101px){
@@ -111,8 +107,6 @@ html main .enimerosi[data-open="true"] .enimerosi-head h2{font-size:clamp(22px,2
 .enimerosi-filters{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:2px}
 .enimerosi-chip{flex:0 0 auto;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--raise);color:var(--muted);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .enimerosi-chip.is-active{background:var(--blue);border-color:var(--blue);color:#fff}
-.enimerosi-source-line{margin:8px 0 0;font-size:13px;color:var(--muted)}
-.enimerosi-source-line a{color:var(--blue);font-weight:600;text-decoration:none}
 .enimerosi-share{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 8px;border:0;background:none;color:var(--muted);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .enimerosi-share svg{width:20px;height:20px}
 .enimerosi-kind-icon{display:inline-flex;flex:0 0 auto;width:34px;height:34px;align-items:center;justify-content:center;border-radius:10px;background:rgba(10,132,255,.12);color:var(--blue)}
@@ -151,7 +145,6 @@ html main .enimerosi[data-open="true"] .enimerosi-head h2{font-size:clamp(22px,2
 .enimerosi-image{margin:14px 0 0}
 .enimerosi-image img,.enimerosi-figure img{display:block;width:100%;height:auto;aspect-ratio:1120/760;object-fit:contain;background:#f8fbfe;border:1px solid var(--line);border-radius:var(--radius-in)}
 .enimerosi-image figcaption,.enimerosi-figure figcaption{margin-top:7px;font-size:12.5px;line-height:1.45;color:var(--muted)}
-.enimerosi-source-line{font-size:13px}
 @media(max-width:1100px){
 .enimerosi:not([data-open]){position:relative;inset:auto;width:auto;height:auto;overflow:visible;margin:16px;padding:16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--raise)}
 .enimerosi:not([data-open]) .enimerosi-head,.enimerosi:not([data-open]) .enimerosi-tools,.enimerosi:not([data-open]) .enimerosi-list,.enimerosi:not([data-open]) .enimerosi-preview-open,.enimerosi:not([data-open]) .enimerosi-sections,.enimerosi:not([data-open]) .enimerosi-weather,.enimerosi:not([data-open]) .enimerosi-note,.enimerosi:not([data-open]) .enimerosi-state,.enimerosi:not([data-open]) .enimerosi-close{display:none!important}
@@ -218,7 +211,31 @@ body.enimerosi-lock{overflow:hidden}
 .b-today:empty{display:none}
 .b-today>.w{width:100%;margin:16px 0 0}
 .b-home-right{display:flex;flex-direction:column;min-width:0}
-.b-home-right>.b-peek{order:2}
+/* Home study routes and the editable order of the learner's cards. */
+.b-home #summary{margin-bottom:18px}
+.b-home #place-link{margin:0;font-size:15px}
+.b-home-routes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;margin:12px 0 0}
+.b-home-routes a{display:flex;align-items:center;gap:10px;min-height:50px;border-bottom:1px solid var(--line);font-size:15px;font-weight:500;line-height:1.35;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}
+.b-home-routes svg{width:20px;height:20px;flex:none;stroke:var(--link);stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.b-home-routes a:hover,.b-home-routes a:focus-visible{color:var(--link);text-decoration:underline;text-underline-offset:3px}
+.b-home .b-tiles{grid-auto-flow:row;margin-bottom:0}
+.b-home .b-continue-sec,.b-home .b-widgets-sec,.b-home .b-peek{margin-bottom:20px}
+.b-home .b-hero .b-continue-txt b{text-wrap:balance}
+.b-home .b-hero .b-continue-go{margin-inline-start:auto}
+#widgets-sheet .ws-list li{gap:6px;overflow-wrap:anywhere}
+#widgets-sheet .ws-b{width:44px;height:44px;scroll-margin-block:82px 16px}
+#widgets-sheet [role=alert]:not(:empty){margin:0 20px 10px;color:var(--ink);font-size:15px}
+@media (max-width:380px){
+ .b-home-routes a{gap:6px}
+ #widgets-sheet .ws-list{margin-inline:8px}
+ #widgets-sheet .ws-on .ws-ic{display:none}
+ #widgets-sheet .ws-on li{gap:2px;padding-inline:6px}
+}
+@media (max-width:1100px){
+ .b-home .b-home-right .b-livebar{margin:0 0 16px}
+ .b-home .b-peek .b-row{flex-wrap:wrap;gap:6px}
+ .b-home .b-peek-item{padding-inline:0}
+}
 @media (min-width:1101px){
   .b-home .b-wrap{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);column-gap:32px;align-items:start}
   .b-home .b-wrap>*{grid-column:1/-1}

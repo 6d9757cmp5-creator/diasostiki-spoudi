@@ -3,12 +3,12 @@ layout: null
 permalink: /urgent.html
 ---
 <!doctype html>
-<html lang="el"><head><meta charset="utf-8">
+<html lang="el" data-lite><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Επείγοντα — Διασωστική Σπουδή</title>
 <meta name="description" content="Αλγόριθμοι ERC 2025 και θέματα επειγόντων σε ένα μέρος, με αναζήτηση.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="./media/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles/shell.css?v=76"><link rel="stylesheet" href="styles/library-hub.css?v=3">
+<link rel="stylesheet" href="styles/shell.css?v=80"><link rel="stylesheet" href="styles/library-hub.css?v=3">
 </head>
 <body>
 <main class="b-main b-library" id="main">
@@ -16,12 +16,31 @@ permalink: /urgent.html
   <h1>Επείγοντα</h1>
   <p class="b-lead">Αλγόριθμοι και θέματα επειγόντων. Εκπαιδευτικό υλικό, όχι επίσημο πρωτόκολλο του ΕΚΑΒ.</p>
   <div id="hubRoot"></div>
+  <div id="hubFallback">
+   <p role="status">Άνοιξε απευθείας μια ενότητα.</p>
+   <div class="b-glist lib-list">
+     <a href="algorithms.html"><span class="b-li-t"><b>Αλγόριθμοι</b></span></a>
+     <a href="protocols.html"><span class="b-li-t"><b>Θέματα επειγόντων</b></span></a>
+     <a href="saek.html"><span class="b-li-t"><b>Μαθήματα ΣΑΕΚ</b></span></a>
+    <a href="urgent.html"><span class="b-li-t"><b>Νέα προσπάθεια φόρτωσης</b></span></a>
+   </div>
+  </div>
  </div>
 </main>
 <script type="module">
-import {shell} from './shell.js?v=20261227-5';
+import {shell} from './shell.js?v=20261228-16';
 shell();
-import('./app/study/urgent-hub.mjs?v=7').then(m=>m.urgentHub()).catch(()=>{});
 </script>
-<script src="./app/radio/radio-config.js?v=20261122-1" defer></script><script src="./radio-widget-loader.js?v=20261223-13" defer></script>
+<script type="module">
+const fallback = document.getElementById('hubFallback');
+try {
+ const hub = await import('./app/study/urgent-hub.mjs?v=8');
+ hub.urgentHub();
+ fallback.remove();
+} catch {
+ document.getElementById('hubRoot').replaceChildren();
+ fallback.querySelector('[role="status"]').textContent = 'Η αναζήτηση δεν φορτώθηκε. Άνοιξε μια ενότητα ή δοκίμασε ξανά.';
+}
+</script>
+<script src="./app/radio/radio-config.js?v=20261122-1" defer></script><script src="./radio-widget-loader.js?v=20261228-2" defer></script>
 </body></html>

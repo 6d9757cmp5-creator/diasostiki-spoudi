@@ -108,3 +108,18 @@ test('search owns its result anchor without delayed pixel restoration',()=>{
   assert.deepEqual(timers,[]);
  }
 });
+
+test('return from ECG keeps the selected link instead of replaying the old scroll position', () => {
+ for (const returning of [false, true]) {
+  const timers = [], positions = [];
+  const saved = JSON.stringify({ 'theory.html': { at: Date.now(), y: 120 } });
+  const document = { addEventListener(){}, documentElement: { hasAttribute: key => returning && key === 'data-ecg-return' } };
+  runInNewContext(source + '\nwatchPlace()', {
+   window: { sessionStorage: { getItem: () => saved } }, document, AbortController,
+   location: { pathname: '/theory.html', hash: '' }, performance: { getEntriesByType: () => [{ type: 'back_forward' }] },
+   addEventListener(){}, setTimeout: fn => timers.push(fn), scrollTo: opts => positions.push(opts.top)
+  });
+  for (const fn of timers) fn();
+  assert.equal(positions.at(-1), returning ? undefined : 120);
+ }
+});

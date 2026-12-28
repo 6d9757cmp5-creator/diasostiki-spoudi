@@ -56,11 +56,22 @@ export const PRACTICAL_ITEMS=Object.freeze([
  'Εκτίμηση κυκλοφορίας και αιμορραγίας','Εκτίμηση νευρολογικής κατάστασης','Έκθεση και περιβαλλοντικοί παράγοντες',
  'Ασθενής σε ειδικές καταστάσεις','Καρδιοαναπνευστική ανακοπή','Σανίδα, φορείο και στρώμα πολυτραυματία',
  'Νάρθηκες και έλξη άκρων','Προετοιμασία ενδοφλέβιας / ενδοοστικής έγχυσης ορών','Μεταφορά τραυματία'
-].map((title,i)=>({id:'P'+String(i+1).padStart(2,'0'),title,href:'practical_exam.html'})));
+].map((title,i)=>{
+ const id='P'+String(i+1).padStart(2,'0');
+ return {id,title,href:'practical_exam.html#practice-'+id};
+}));
 
 export const EXAM_TYPES=Object.freeze({
  'eoppep-theory':'ΕΟΠΠΕΠ · Θεωρία','eoppep-practical':'ΕΟΠΠΕΠ · Πρακτικό','saek':'Εξετάσεις ΣΑΕΚ'
 });
+
+// Use the reader's calendar day even across a clock change or a date line.
+export function calendarDate(offset=0,today=new Date()){
+ const d=new Date(today);
+ d.setHours(12,0,0,0);
+ d.setDate(d.getDate()+offset);
+ return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+}
 
 /** Calendar days from `today` until the exam day (the exam day itself not counted). */
 export function daysUntil(examDate,today=new Date()){
@@ -119,33 +130,58 @@ export function buildPlan({items,done=new Set(),daysLeft}){
  * Agenda for one exam: today, the next days, and the backlog.
  * The backlog comes from the plan as it stood when the exam was added (`done0` = already studied then):
  * every new item that plan placed before today and that is still not done stays pending.
- * Postponing an item moves it only in the list the learner sees; it never leaves the backlog until it is done.
+ * Moving a task to tomorrow keeps it in the backlog until it is done.
  * Every task carries the reason it was proposed.
  */
 export function buildAgenda({exam,items,done=new Set(),today=new Date()}){
  const left=daysUntil(exam.date,today);
  if(!(left>=1))return {today:null,next:[],overdue:[]};
- const plan=buildPlan({items,done,daysLeft:left});
+ // Give yesterday's postponed tasks priority once they are due, even
+ // when the learner postponed more than one day's quota.
+ const moved=exam.postponed||{};
+ const now=calendarDate(0,today);
+ const dueFirst=items.filter(x=>moved[x.id]===now&&!done.has(x.id));
+ const dueIds=new Set(dueFirst.map(x=>x.id));
+ const ordered=dueFirst.length?[...dueFirst,...items.filter(x=>!dueIds.has(x.id))]:items;
+ const plan=buildPlan({items:ordered,done,daysLeft:left});
  const created=new Date(Number(exam.id));
  const startLeft=Number.isFinite(created.getTime())?daysUntil(exam.date,created):left;
  const elapsed=Math.max(0,Math.min(startLeft-left,startLeft));
  const base=buildPlan({items,done:new Set(exam.done0||[]),daysLeft:Math.max(startLeft,left)});
- const dateOf=d=>{const x=new Date(today);x.setHours(12,0,0,0);x.setDate(x.getDate()+d);return x.toISOString().slice(0,10)};
+ const dateOf=d=>calendarDate(d,today);
  const overdue=[];
  for(let d=0;d<elapsed&&d<base.days.length;d++)for(const it of base.days[d].add){
   if(done.has(it.id))continue;
-  const due=dateOf(d-elapsed),pp=(exam.postponed||{})[it.id];
-  overdue.push({item:it,due,postponedTo:pp&&pp>dateOf(0)?pp:null,
+  const due=dateOf(d-elapsed),pp=moved[it.id];
+  overdue.push({item:it,due,postponedTo:pp&&pp>now&&pp<exam.date?pp:null,
    why:'Εκκρεμεί από '+due+': ήταν προγραμματισμένο για εκείνη τη μέρα και δεν έχει μελετηθεί.'});
  }
- const why=(day,kind)=>day.final?'Τελική επανάληψη όλης της ύλης πριν την εξέταση.'
+ // Keep the preview in sync with the real schedule. A task may have
+ // been assigned later than tomorrow before the reader moved it.
+ const shifts=new Map();
+ for(const entry of overdue){
+  if(!entry.postponedTo)continue;
+  const offset=daysUntil(entry.postponedTo,today);
+  if(offset>0&&offset<left)shifts.set(entry.item.id,offset);
+  else entry.postponedTo=null;
+ }
+ for(const item of dueFirst)shifts.set(item.id,0);
+ if(shifts.size){
+  for(const day of plan.days){
+   day.add=day.add.filter(x=>!shifts.has(x.id));
+   day.review=day.review.filter(x=>!shifts.has(x.id)||shifts.get(x.id)<day.index);
+  }
+  plan.days[0].add.unshift(...dueFirst);
+  for(const {item,postponedTo} of overdue){
+   if(postponedTo)plan.days[shifts.get(item.id)].add.push(item);
+  }
+ }
+ const why=(day,kind)=>day.final&&kind==='review'?'Τελική επανάληψη πριν από την εξέταση.'
   :kind==='add'?'Νέα ύλη: μοιράζεται ίσα στις ημέρες πριν την τελική επανάληψη ('+plan.learnDays+' ημέρες).'
-  :'Επανάληψη με αυτοεξέταση: ιδανικό κενό ανάμεσα σε επαναλήψεις περίπου '+plan.gap.use+' ημέρες (10–20% του χρόνου που μένει).';
+  :'Δοκίμασε να απαντήσεις χωρίς βοήθεια και μετά έλεγξε τη λύση.';
  const tag=day=>({index:day.index,final:day.final,add:day.add.map(item=>({item,why:why(day,'add')})),review:day.review.map(item=>({item,why:why(day,'review')}))});
- const hiddenToday=new Set(overdue.filter(o=>o.postponedTo).map(o=>o.item.id));
- const todayTag=tag(plan.days[0]);
- todayTag.add=todayTag.add.filter(x=>!hiddenToday.has(x.item.id));
- return {today:todayTag,next:plan.days.slice(1,8).map(tag),overdue,plan};
+ const dayAt=index=>plan.days[index]?tag(plan.days[index]):null;
+ return {today:dayAt(0),next:plan.days.slice(1,8).map(tag),overdue,plan,dayAt};
 }
 
 /** Saved exams (validated). */

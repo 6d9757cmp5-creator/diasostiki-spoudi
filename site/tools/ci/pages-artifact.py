@@ -1,5 +1,6 @@
 import os, sys, json, fnmatch, shutil, html, re
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 src=Path(sys.argv[1]).resolve();out=Path(sys.argv[2]).resolve()
 assert src.is_dir() and (src/'index.html').is_file() and (src/'_config.yml').is_file()
 assert out!=src and src not in out.parents and out not in src.parents
@@ -44,6 +45,18 @@ catalog.write_text(json.dumps({'routes': routes, 'titles': titles}, ensure_ascii
 size += catalog.stat().st_size
 files += int(not catalog_existed)
 (out/'.nojekyll').touch()
-if size>1_000_000_000: raise RuntimeError('Over GitHub Pages published-site size limit')
+limit = 1_000_000_000
+if size > limit:
+    raise RuntimeError(f'Pages bundle is {size:,} bytes, {size-limit:,} bytes over the {limit:,} byte limit')
+if size > limit - 10_000_000:
+    print(f'::warning::Only {limit-size:,} bytes available before README images and statistics')
+# Check the actual published paths as well as the larger test tree.
+sw = (out/'sw.js').read_text(encoding='utf-8')
+start = sw.index('const ASSETS=') + len('const ASSETS=')
+assets, _ = json.JSONDecoder().raw_decode(sw, start)
+for asset in assets:
+    path = unquote(urlsplit(asset).path)
+    if not path.startswith('./') or '..' in Path(path).parts or not (out/path).exists():
+        raise RuntimeError(f'Offline asset excluded from Pages: {path}')
 assert (out/'.well-known/tdmrep.json').is_file()
 print(json.dumps({'bytes':size,'files':files+1,'root_html':len(list(out.glob('*.html'))),'exclusions':skips},indent=2))

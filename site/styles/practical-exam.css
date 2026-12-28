@@ -59,3 +59,23 @@ html[data-theme="dark"] .practical-verified>summary{color:#e9f4ec}
 /* Readability (2026-11-10): text at least 12px and 4.5:1 contrast on phones. */
 .practical-page-button span,.practical-video-copy>span{color:#4f6576}
 html[data-theme="dark"] .practical-page-button span,html[data-theme="dark"] .practical-video-copy>span{color:#a9c9b2}
+
+/* Keep the chosen written step in view below the top bar. */
+.practical-verified[id^="practice-"],.practical-verified>summary,
+.practical-verified-list li[id^="practice-"]{scroll-margin-block-start:90px}
+.practical-verified:target>summary,.practical-verified-list li:target{
+  background:var(--accent-soft);border-radius:8px;
+  box-shadow:inset 3px 0 var(--link);padding-inline:12px
+}
+.practical-verified-list li:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+
+/* Keep the section links and video controls usable with one hand. */
+html[data-page-family] body main.practical-main .practical-jump a,
+html body main.practical-main a.practical-external-video {
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  max-width:100%;
+  box-sizing:border-box;
+  overflow-wrap:anywhere;
+}

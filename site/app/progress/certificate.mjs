@@ -64,13 +64,19 @@ export function simulationRecords(history, readKey, now = Date.now()) {
         ({ id:'EOP-'+group+'-'+String(i+1).padStart(3,'0') })));
     const studied = completed(saek?type:'eoppep-theory',items,readKey,new Date(now));
     const at = Math.min(...successes.map(r=>r.date));
-    const date = new Date(at).toLocaleDateString('el-GR',{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Athens'});
+    const date = studyDate(at);
     const label = { eoppep:'ΕΟΠΠΕΠ · Θεωρία', all:'ΣΑΕΚ · Όλα τα εξάμηνα', legacy:'ΣΑΕΚ · Παλαιότερη προσομοίωση' };
-    records.push({type:saek && scope !== 'all' ? 'saek-'+scope : type, date, label:label[scope] || 'ΣΑΕΚ · '+scope+'΄ εξάμηνο',
+    records.push({type:saek && scope !== 'all' ? 'saek-'+scope : type, at, date, label:label[scope] || 'ΣΑΕΚ · '+scope+'΄ εξάμηνο',
       count: studied.size, total:items.length, earned:items.length>0 && studied.size===items.length});
   }
   const practice = practicalStudy(history,readKey,now);
   if (practice) records.push(practice);
+  const theory = records.find(r => r.type === 'eoppep');
+  if (theory?.earned && practice?.earned) {
+    // These are dates of qualifying attempts. The study ticks have no reliable completion time.
+    const at = Math.max(theory.at, practice.at);
+    records.push({ type:'eoppep-all', label:'ΕΟΠΠΕΠ · Θεωρία και πρακτικό μέρος', earned:true, at, date:studyDate(at) });
+  }
   return records;
 }
 
@@ -86,9 +92,10 @@ function practicalStudy(history,readKey,now) {
     return { ...practice, count, total:items.length, earned:false, href:'exam-sim.html?type=practical',
       todo:'Ολοκλήρωσες τη μελέτη. Απομένει πλήρες φύλλο αυτοαξιολόγησης σε ένα σενάριο.' };
   }
-  return { ...practice,
+  const at = Math.min(...dates);
+  return { ...practice, at,
     count, total:items.length, earned:items.length > 0 && count === items.length,
-    date:new Date(Math.min(...dates)).toLocaleDateString('el-GR',{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Athens'}),
+    date:studyDate(at),
     href:'study-plan.html', todo:'Σημείωσες '+count+' από '+items.length+' θέματα. Συνέχισε στο πλάνο μελέτης' };
 }
 
@@ -105,7 +112,7 @@ function firstPass(rows,total,scenario,now) {
   }
   return earliest;
 }
-function seminarDate(at) {
+function studyDate(at) {
   return new Date(at).toLocaleDateString('el-GR',{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Athens'});
 }
 export function seminarRecords(progress,history,now=Date.now()) {
@@ -124,33 +131,36 @@ export function seminarRecords(progress,history,now=Date.now()) {
     if (!scenario) todo.push('Σενάριο με όλα τα βήματα σωστά');
     const page = count < 12 ? 'seminar-prep.html?section=study#' : 'seminar-prep.html?section=practice&mode=exam#';
     records.push({type:'seminar-'+id, label:'Προετοιμασία '+id.toUpperCase(), at,
-      earned:todo.length===0,date:at?seminarDate(at):'',todo:todo.join(' · '),href:page+id});
+      earned:todo.length===0,date:at?studyDate(at):'',todo:todo.join(' · '),href:page+id});
   }
   if (records.filter(r=>r.earned).length===Object.keys(courses).length) {
-    const date=seminarDate(Math.max(...records.map(r=>r.at)));
+    const date=studyDate(Math.max(...records.map(r=>r.at)));
     records.push({type:'seminar-all',label:'Προετοιμασία πέντε σεμιναρίων',earned:true,date});
   }
   return records;
 }
 
+const certificateHeading = 'Βεβαίωση ολοκλήρωσης εκπαιδευτικής διαδρομής';
+const examPreparation = 'Προετοιμασία για τις εξετάσεις πιστοποίησης ΕΟΠΠΕΠ';
 export function certificateText({ kind, title, name }) {
   const who = name && name.trim() ? name.trim() : 'Το όνομά σου';
   return kind === 'final'
-    ? { head: 'Βεβαίωση ολοκλήρωσης', who, line: 'ολοκλήρωσε το Διεθνές πρότυπο και πέρασε την τελική εξέταση με βάση 70%. Η βεβαίωση αφορά μόνο τη μελέτη στη Διασωστική Σπουδή.' }
-    : { head: 'Βεβαίωση επιπέδου', who, line: 'ολοκλήρωσε το επίπεδο «' + title + '» και πέρασε την εξέταση με βάση 70%. Η βεβαίωση αφορά μόνο τη μελέτη στη Διασωστική Σπουδή.' };
+    ? { head: certificateHeading, who, line: 'ολοκλήρωσε το Διεθνές πρότυπο και πέρασε την τελική εξέταση με βάση 70%. Η βεβαίωση αφορά μόνο τη μελέτη στη Διασωστική Σπουδή.' }
+    : { head: certificateHeading, who, line: 'ολοκλήρωσε το επίπεδο «' + title + '» και πέρασε την εξέταση με βάση 70%. Η βεβαίωση αφορά μόνο τη μελέτη στη Διασωστική Σπουδή.' };
 }
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const read = (k, fb) => { try { return JSON.parse(localStorage.getItem(k)) ?? fb; } catch { return fb; } };
 
-function displayRecord(k,title,name,simulation,log,sample) {
+export function displayRecord(k,title,name,simulation,log,sample) {
   const t = certificateText({ kind: k === 'final' ? 'final' : 'level', title, name });
   if (simulation) {
-    t.head = 'Βεβαίωση μελέτης';
     t.line = 'ολοκλήρωσε τη μελέτη στην ενότητα «'+simulation.label+'» και πέρασε τη γραπτή προσομοίωση της εφαρμογής. Η βεβαίωση αφορά μόνο την εξάσκηση στη Διασωστική Σπουδή.';
   }
+  if (k === 'eoppep') {
+    t.line = 'ολοκλήρωσε τη θεωρία στην ενότητα «'+examPreparation+'» και πέρασε τη γραπτή προσομοίωση της εφαρμογής. Η βεβαίωση αφορά μόνο τη μελέτη στη Διασωστική Σπουδή.';
+  }
   if (k === 'saek-legacy') {
-    t.head = 'Βεβαίωση μελέτης';
     t.line = 'μελέτησε τα κεφάλαια ΣΑΕΚ και πέτυχε σε γραπτή προσομοίωση της Διασωστικής Σπουδής. Δεν καταγράφηκε το εξάμηνο. Η καταγραφή δεν τεκμηριώνει εξέταση σε όλη την ύλη.';
   }
   const seminar = k.startsWith('seminar-');
@@ -161,8 +171,12 @@ function displayRecord(k,title,name,simulation,log,sample) {
   const passedOn = simulation?.date || completionDate(log,k);
   let eventLabel = simulation ? 'Επιτυχία στην προσομοίωση' : 'Επιτυχία στην εξέταση';
   if (k === 'eoppep-practice') {
-    t.line = 'δήλωσε ότι μελέτησε τα 18 θέματα του πρακτικού μέρους ΕΟΠΠΕΠ και κάλυψε όλα τα βήματα ενός σεναρίου στην αυτοαξιολόγηση της εφαρμογής. Η βεβαίωση μελέτης δεν πιστοποιεί πρακτική επάρκεια.';
+    t.line = 'δήλωσε ότι μελέτησε τα 18 πρακτικά θέματα στην ενότητα «'+examPreparation+'» και κάλυψε όλα τα βήματα ενός σεναρίου αυτοαξιολόγησης. Η βεβαίωση δεν πιστοποιεί πρακτική επάρκεια.';
     eventLabel = 'Αυτοαξιολόγηση';
+  }
+  if (k === 'eoppep-all') {
+    t.line = 'ολοκλήρωσε τη θεωρία και τη γραπτή προσομοίωση με επιτυχία στην ενότητα «'+examPreparation+'». Δήλωσε μελέτη των 18 πρακτικών θεμάτων και ολοκλήρωσε μία αυτοαξιολόγηση. Η βεβαίωση δεν πιστοποιεί πρακτική επάρκεια.';
+    eventLabel = 'Ολοκλήρωση των δύο δοκιμασιών στην εφαρμογή';
   }
   if (seminar) eventLabel = 'Επίτευξη στόχων εξάσκησης';
   const date = sample ? 'Δείγμα' : passedOn ? eventLabel+' · '+passedOn : '';
@@ -246,7 +260,7 @@ export async function mountCertificates(root, dataUrl) {
     for (const k of shown) {
       const simulation = simulations.find(r=>r.type===k);
       const {t,date} = displayRecord(k,title(k),input.value,simulation,log,sample);
-      const sec = el('section', 'ct-item' + (k === 'final' || k === 'saek' || k === 'seminar-all' ? ' is-final' : '')); sec.dataset.k = k;
+      const sec = el('section', 'ct-item' + (k === 'final' || k === 'saek' || k === 'eoppep-all' || k === 'seminar-all' ? ' is-final' : '')); sec.dataset.k = k;
       const cert = el('div', 'ct-cert'); cert.setAttribute('role', 'img'); cert.setAttribute('aria-label', [t.head,t.who,t.line,date].join(' · '));
       const img = el('img'); img.src = 'media/icon.svg'; img.alt = ''; img.className = 'ct-emblem';
       cert.append(img, el('div', 'ct-brand', 'Διασωστική Σπουδή'), el('div', 'ct-head', t.head), el('div', 'ct-cert-sub', 'Βεβαιώνεται ότι'),

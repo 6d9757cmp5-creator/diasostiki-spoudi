@@ -6,6 +6,32 @@ import assert from 'node:assert/strict';
 import {chromium,webkit} from 'playwright';
 import {readFileSync} from 'node:fs';
 const base=(process.argv[2]||'http://127.0.0.1:8799').replace(/\/$/,'');
+async function checkStep(sec) {
+ const result=await sec.evaluate(panel=>{
+  const selected=document.querySelectorAll('.b-labstep[aria-selected="true"]');
+  const current=selected[0];
+  return selected.length===1 && current.tabIndex===0 &&
+   document.querySelectorAll('.sl-ex:not([hidden])').length===1 &&
+   current.dataset.exercise===panel.dataset.exercise &&
+   current.getAttribute('aria-controls')===panel.id &&
+   panel.getAttribute('aria-labelledby')===current.id;
+ });
+ assert.ok(result,'one selected exercise with its associated tab');
+}
+
+async function checkGraphFocus(page){
+ // Replay a late graph status update after the learner has reached Next.
+ const stable=await page.evaluate(async()=>{
+  const status=document.querySelector('#sl-exercise .sl-ex:not([hidden]) .sl-sound-info');
+  const next=document.querySelector('#sl-exercise .b-labnav .b-btn');
+  if(!status||!next)return false;
+  next.focus({preventScroll:true});
+  status.replaceChildren(document.createTextNode(status.textContent));
+  await new Promise(resolve=>setTimeout(resolve,100));
+  return next.isConnected && document.activeElement===next;
+ });
+ assert.ok(stable,'updating the sound graph must keep focus on Next');
+}
 // The shell loads the news badge after the document is ready. Navigating away
 // mid-request can cause WebKit to reject the pending fetch on the old page.
 // Wait for the real local response and keep all page-error assertions intact.
@@ -33,7 +59,24 @@ async function answer(sec,e){
   case 'classify':for(const [i,it] of e.items.entries())await sec.locator(`select[data-item="${i}"]`).selectOption(it.answer);break;
   case 'truefalse':for(const [i,it] of e.items.entries())await (await centre(sec.locator(`input[name="${e.id}-${i}"][value="${it.answer}"]`))).check();break;
   case 'numbers':for(const f of e.fields)await sec.locator(`input[data-field="${f.id}"]`).fill(String(f.answer));break;
-  case 'locate':for(const [i,it] of e.items.entries()){await (await centre(sec.locator('.sl-locate-item').nth(i))).click();await (await centre(sec.locator(`.sl-point[data-point="${it.answer}"]`))).click();}break;
+  case 'locate':{
+   assert(await sec.locator('.sl-point').evaluateAll(keys=>keys.length>0&&keys.every(k=>{
+    const r=k.getBoundingClientRect();
+    const m=k.labels[0].getBoundingClientRect();
+    return r.width>=44&&r.height>=44&&keys.every(other=>{
+     if(k===other)return true;
+     const n=other.labels[0].getBoundingClientRect();
+     return m.right<=n.left||m.left>=n.right||m.bottom<=n.top||m.top>=n.bottom;
+    });
+   })),'separate numbered markers and full-sized buttons');
+   for(const [i,it] of e.items.entries()){
+    await (await centre(sec.locator('.sl-locate-item').nth(i))).click();
+    const key=sec.locator(`.sl-point[data-point="${it.answer}"]`);
+    const id=await key.getAttribute('id');
+    await (await centre(i%2?key:sec.locator(`label[for="${id}"]`))).click();
+   }
+   break;
+  }
   case 'order':
    for(const [i,s] of e.steps.entries()){
     for(;;){const ids=await sec.locator('.sl-order li').evaluateAll(l=>l.map(x=>x.dataset.id));const at=ids.indexOf(s.id);if(at<=i)break;
@@ -70,6 +113,8 @@ try{
      const sec=page.locator(`.sl-ex[data-exercise="${e.id}"]`);
      // the lab guide shows one exercise at a time: open this one through it (as a student would)
      await page.waitForFunction(()=>window.EkabLabGuide,null,{timeout:10000}).catch(()=>{});await page.evaluate(id=>window.EkabLabGuide?.show(id),e.id);assert.equal(await sec.isVisible(),true,`${id}/${e.id} shown by the guide`);
+     await checkStep(sec);
+     if(id==='auscultation' && t.id==='lung' && e===t.exercises[0])await checkGraphFocus(page);
      await answer(sec,e);
      const wide=await overflow(page);assert.equal(wide,'',`${width}px ${id}/${e.id}: no horizontal overflow before checking`);
      await press(sec.locator('.sl-check'));
@@ -81,6 +126,14 @@ try{
    }
    assert.equal(await page.locator('.sl-credit,#sl-credits').count(),0,id+': no credits inside the lab');
    assert.equal(await page.locator('a[href="mentor-media-credits.html"]').count(),1,id+': one licences link');
+   const refs=page.locator('main > footer details.compact-sources');
+   const licences=refs.locator('a[href="mentor-media-credits.html"]');
+   assert.equal(await licences.count(),1,id+': licences share the final disclosure');
+   assert.equal(await licences.isVisible(),false,id+': no separate credits label');
+   await refs.locator('summary').evaluate(e=>e.click());
+   assert.equal(await licences.isVisible(),true,id+': credits still available');
+   await page.locator('#sl-topic-nav button').first().evaluate(e=>e.click());
+   assert.equal(await refs.evaluate(e=>e.open),false,id+': new topic starts closed');
   }
 
   // Licences live on their own page.

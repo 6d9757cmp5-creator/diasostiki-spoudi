@@ -38,6 +38,7 @@
 | `ekab.groups.v1` | `services/community/community.mjs` | — | — | `services/community/community.mjs` |
 | `ekab.gs.answers.v1` | — | `pages/source/study/global-standard.html` | — | `pages/source/study/global-standard.html` |
 | `ekab.gs.master` | `pages/source/study/global-standard.html` | `pages/source/study/global-standard.html` | `pages/source/study/global-standard.html` | `pages/source/study/global-standard.html` |
+| `ekab.study.reading.v1` (sessionStorage, έως 6 θέσεις στην ίδια καρτέλα για 2 ώρες, με αναγνωριστικό παραγράφου και κατάσταση υποενοτήτων) | `app/study/study-reading.mjs` | `app/study/study-reading.mjs` | — | `app/study/standard-attempt.mjs` |
 | `ekab.gs.attempt.v1.<set>` (sessionStorage, πρόχειρη απάντηση στην ίδια καρτέλα, επαναφορά έως 12 ώρες) | `app/study/standard-attempt.mjs` | `app/study/standard-attempt.mjs` | — | `app/study/standard-attempt.mjs` |
 | `ekab.gs.context.v1` (τυχαία τιμή που αλλάζει στη σύνδεση, αποσύνδεση και πλήρη μηδενισμό) | `app/study/standard-attempt.mjs` | `app/study/standard-attempt.mjs` | — | `app/account/account-ui.js` |
 | `ekab.gs.scores.v1` | `pages/source/study/global-standard.html` | `app/progress/overall-result.mjs` | — | `pages/source/study/global-standard.html` |
@@ -64,11 +65,12 @@
 | `ekab.pdf.page.` | `services/sync/sync-local.js`, `tools/pdf-library/app/pdf-library.js` | `tools/pdf-library/app/pdf-library.js`, `services/sync/sync-local.js` | `services/sync/sync-local.js` | `tools/pdf-library/app/pdf-library.js` |
 | `ekab.pentalepto.live.v1` | `pages/source/study/pentalepto.html` | `pages/source/study/pentalepto.html` | `pages/source/study/pentalepto.html` | `pages/source/study/pentalepto.html` |
 | `ekab.pentalepto.v1` | `app/exams/saek-exams.js`, `app/study/lesson-quiz.mjs`, `pages/source/study/pentalepto.html` | `app/exams/saek-exams.js`, `app/study/lesson-quiz.mjs`, `pages/source/study/pentalepto.html` | — | `app/exams/saek-exams.js` |
+| `ekab.note-return.v1` (μόνο στην καρτέλα, ισχύει για μία μετάβαση έως 60 δευτερόλεπτα, χωρίς κείμενο σημείωσης) | `app/study/note-return.mjs` | `app/progress/my-notes.mjs` | — | `app/study/note-return.mjs` |
 | `ekab.personal-notes.v1` | `services/notes/notes-store.js` | `app/progress/progress.js`, `services/notes/notes-store.js` | `services/notes/notes-store.js` | `services/notes/notes-store.js` |
 | `ekab.pharma.round.v1.quiz`, `ekab.pharma.round.v1.cases` | `tools/pharmacology/farmaka-round.js` | ίδια καρτέλα, έως 12 ώρες, κωδικοί ερωτήσεων και αριθμοί επιλογών | — | νέα επίσκεψη ή αλλαγή λογαριασμού |
 | `ekab.pharma.adaptive.v1` | `tools/pharmacology/farmaka-cases.js` | `tools/pharmacology/farmaka-cases.js` | — | `tools/pharmacology/farmaka-cases.js` |
 | `ekab.place.v1` | `app/ui/resume-place.mjs` | `app/ui/resume-place.mjs` | — | `app/ui/resume-place.mjs` |
-| `ekab.placement.v1` | `pages/source/study/placement.html` | `pages/source/home/index.html` | — | `pages/source/study/placement.html` |
+| `ekab.placement.v1` (ΣΑΕΚ και ΕΟΠΠΕΠ, τρέχουσα και δεύτερη διαδρομή `alternate`, τοπικά) | `pages/source/study/placement.html` | `services/study-plan/placement.mjs`, `pages/source/home/index.html`, `pages/source/study/study.html` | `app/account/account-ui.js` ανά διαδρομή ή συνολικά | `pages/source/study/placement.html` |
 | `ekab.practice.tab` | `pages/source/practice/practice.html` | `pages/source/practice/practice.html` | — | `pages/source/practice/practice.html` |
 | `ekab.practicelog.v1` | `app/exams/practice-log.mjs` | `app/exams/practice-log.mjs` | — | `app/exams/practice-log.mjs` |
 | `ekab.quick-access.pins.v1` | `app/ui/quick-access.js` | `app/ui/quick-access.js` | — | `app/ui/quick-access.js` |

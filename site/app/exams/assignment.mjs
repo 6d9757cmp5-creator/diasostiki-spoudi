@@ -54,7 +54,7 @@ export function selectTopic(draft, task, approve) {
   if ((draft.topic.trim() || draft.question.trim() || draft.confirmed) && !approve()) return false;
   draft.taskId = task.id;
   draft.topic = task.title;
-  draft.question = task.brief;
+  draft.question = task.group ? task.group + ' · ' + task.brief : task.brief;
   draft.code = '';
   draft.confirmed = false;
   draft.checks = {};
@@ -193,20 +193,125 @@ function editingPlaces(draft) {
   return { bind, persist, reset() { positions = {}; persist(); } };
 }
 
-async function loadGuide(url) {
+const keywords = {
+  'who-triage': 'διαλογή ΠΟΥ', 'who-bec': 'ΠΟΥ βασική επείγουσα φροντίδα',
+  'who-toolkit': 'ΠΟΥ επείγουσα φροντίδα', 'who-prehospital-pocket-2026': 'ΠΟΥ προνοσοκομειακή φροντίδα',
+  'who-ambulance-operations-2025': 'ΠΟΥ ασθενοφόρο διακομιδή προνοσοκομειακή φροντίδα',
+  'erc-2025': 'ανάνηψη αναζωογόνηση ΚΑΡΠΑ', 'ekab-saek': 'ΕΚΑΒ ΣΑΕΚ οδηγός σπουδών',
+  'phtls-10': 'τραύμα προνοσοκομειακή', 'openrn-pharm': 'φαρμακολογία',
+  'openstax-anatomy-physiology-2e': 'ανατομία φυσιολογία', 'z-anatomy-3d': 'ανατομία 3D',
+  'physionet-ptb-xl-103': 'ΗΚΓ ηλεκτροκαρδιογράφημα', 'openstax-microbiology': 'μικροβιολογία',
+  'guyton-hall-15': 'φυσιολογία', 'bates-examination-14': 'κλινική εξέταση ιστορικό',
+  'robbins-pathology-11': 'παθολογία', 'wistech-emr-2025': 'διασώστης'
+};
+const normalize = text => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('ς', 'σ').trim();
+
+function validRecord(row) {
+  if (!['id', 'title', 'publisher', 'source_url'].every(k => typeof row?.[k] === 'string' && row[k].trim())) return false;
+  try {
+    const url = new URL(row.source_url);
+    return url.protocol === 'https:' && !url.username && !url.password;
+  } catch { return false; }
+}
+
+export function searchSources(rows, query) {
+  const words = normalize(query).split(/\s+/);
+  if (!words[0]) return [];
+  return rows.filter(row => {
+    const text = normalize([row.title, row.publisher, row.id, keywords[row.id]].join(' '));
+    return words.every(word => text.includes(word));
+  });
+}
+
+export function addSource(text, row) {
+  if (!validRecord(row) || text.split(/\s+/).includes(row.source_url)) return text;
+  const separator = text && !text.endsWith('\n') ? '\n' : '';
+  return text + separator + [row.publisher, row.title, row.source_url].join(' — ');
+}
+
+function sourceResult(row, notes, status) {
+  const item = el('li');
+  const link = el('a', '', row.title);
+  link.href = row.source_url;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  const add = el('button', 'b-btn ghost', 'Προσθήκη');
+  add.type = 'button';
+  add.setAttribute('aria-label', 'Προσθήκη πηγής ' + row.title);
+  add.addEventListener('click', () => {
+    const next = addSource(notes.value, row);
+    if (next === notes.value) {
+      status.textContent = 'Η πηγή υπάρχει ήδη στο πρόχειρο.';
+      return;
+    }
+    notes.value = next;
+    notes.dispatchEvent(new Event('input', { bubbles: true }));
+    status.textContent = 'Προστέθηκε στο πρόχειρο. Συμπλήρωσε το έτος από την έκδοση που διάβασες.';
+  });
+  const label = el('div');
+  label.append(link, el('small', '', row.publisher));
+  item.append(label, add);
+  return item;
+}
+
+function sourceFinder(notes) {
+  const box = el('details', 'as-find');
+  const label = el('label', 'as-field', 'Τίτλος, φορέας ή λέξη κλειδί');
+  const query = el('input');
+  query.type = 'search';
+  query.autocomplete = 'off';
+  query.placeholder = 'π.χ. ανατομία, ERC, ΕΚΑΒ';
+  label.append(query);
+  const status = el('p', 'as-state');
+  status.setAttribute('role', 'status');
+  const list = el('ul');
+  box.append(el('summary', '', 'Αναζήτηση στη βιβλιοθήκη'), label,
+    el('p', 'as-help', 'Άνοιξε τον τίτλο σε νέα καρτέλα και έλεγξε την έκδοση. Ο κατάλογος βοηθά στην αναζήτηση. Ορισμένα έργα απαιτούν πρόσβαση.'), status, list);
+  let rows, loading = false;
+  function show() {
+    if (!rows) return;
+    const matches = searchSources(rows, query.value);
+    status.textContent = !normalize(query.value) ? '' : matches.length ? 'Αποτελέσματα · ' + matches.length : 'Δεν βρέθηκε πηγή. Δοκίμασε άλλη λέξη ή γράψε την πηγή σου παρακάτω.';
+    list.replaceChildren(...matches.map(row => sourceResult(row, notes, status)));
+  }
+  query.addEventListener('input', show);
+  box.addEventListener('toggle', async () => {
+    if (!box.open || rows || loading) return;
+    loading = true;
+    status.textContent = 'Ανοίγει η βιβλιοθήκη…';
+    const data = await loadJSON('mentor/library/source-index.json');
+    loading = false;
+    const records = Array.isArray(data?.sources) ? data.sources.filter(validRecord) : [];
+    if (!records.length) {
+      status.textContent = 'Η βιβλιοθήκη δεν φορτώθηκε. Γράψε την πηγή σου παρακάτω ή κλείσε και άνοιξε ξανά την αναζήτηση.';
+      return;
+    }
+    rows = records;
+    show();
+  });
+  return box;
+}
+
+async function loadJSON(url) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 6000);
   try {
     const response = await fetch(url, { signal: controller.signal });
     if (!response.ok) return null;
-    const data = await response.json();
-    if (!Array.isArray(data?.tasks) || !data.tasks.length || !data.tasks.every(task =>
-      task && ['id', 'difficulty', 'title', 'brief'].every(key => typeof task[key] === 'string'))
-      || !Array.isArray(data.checklist) || !data.checklist.length
-      || !data.checklist.every(item => typeof item === 'string' && item.trim())) return null;
-    return data;
+    return await response.json();
   } catch { return null; }
   finally { clearTimeout(timer); }
+}
+
+async function loadGuide(url) {
+  const data = await loadJSON(url);
+  if (!Array.isArray(data?.tasks) || !data.tasks.every(task =>
+    task && ['id', 'difficulty', 'title', 'brief'].every(key => typeof task[key] === 'string' && task[key].trim()))
+    || !Object.keys(LEVELS).every(level => data.tasks.some(t => t.difficulty === level))
+    || new Set(data.tasks.map(t => t.id)).size !== data.tasks.length
+    || !Array.isArray(data.checklist) || !data.checklist.length
+    || !data.checklist.every(item => typeof item === 'string' && item.trim())) return null;
+  return data;
 }
 
 function recoveryOptions(root, raw, replace) {
@@ -365,7 +470,7 @@ export async function mountAssignment(root, dataUrl) {
       for (const t of choices()) {
         const row = el('div', 'as-item');
         const b = el('button', 'as-card' + (d.taskId === t.id ? ' is-on' : '')); b.type = 'button';
-        b.append(el('span', 'as-diff', LEVELS[t.difficulty]), el('b', '', t.title), el('span', '', t.brief));
+        b.append(el('span', 'as-diff', LEVELS[t.difficulty] + (t.group ? ' · ' + t.group : '')), el('b', '', t.title), el('span', '', t.brief));
         b.setAttribute('aria-pressed', String(d.taskId === t.id));
         b.addEventListener('click', () => {
           const approve = () => window.confirm('Αλλαγή θέματος; Θα αντικατασταθούν ο τίτλος και το ερώτημα. Το κείμενο, οι πηγές και οι παραπομπές μένουν. Θα χρειαστεί νέος έλεγχος και νέος κωδικός.');
@@ -384,9 +489,12 @@ export async function mountAssignment(root, dataUrl) {
       const more = el('button', 'b-btn ghost', 'Άλλες προτάσεις'); more.type = 'button'; more.addEventListener('click', () => { choices(true); render(); stage.querySelector('.as-card')?.focus(); }); stage.append(more);
     },
     () => { stage.append(el('p', 'as-help', 'Το ερώτημα είναι αυτό που απαντά η εργασία. Μπορείς να το αλλάξεις με δικά σου λόγια.'), field('Θέμα', Object.assign(el('input'), { type: 'text', value: d.topic, oninput(e) { d.topic = e.target.value; changed(); } })), field('Ερώτημα', area('question', 3))); },
-    () => stage.append(el('p', 'as-help', 'Γράψε μία πηγή σε κάθε γραμμή: συγγραφέας ή φορέας, τίτλος, έτος. Προτίμησε επίσημες οδηγίες (π.χ. ERC) και αναγνωρισμένα συγγράμματα.'), area('sources', 8, 'ERC Guidelines 2025 — Basic Life Support')),
+    () => {
+      const notes = area('sources', 7, 'Συγγραφέας ή φορέας — Τίτλος — Έτος — Σύνδεσμος');
+      stage.append(sourceFinder(notes), el('p', 'as-help', 'Γράψε μία πηγή ανά γραμμή. Προτίμησε επίσημες οδηγίες και αναγνωρισμένα συγγράμματα. Έλεγξε και συμπλήρωσε το έτος.'), notes);
+    },
     () => stage.append(el('p', 'as-help', 'Γράψε το κείμενο με δικά σου λόγια. Το πρόχειρο μένει σε αυτή τη συσκευή. Απόφυγε στοιχεία ασθενών.'), area('text', 16), el('p', 'as-count', wordCount(d.text) + ' λέξεις')),
-    () => stage.append(el('p', 'as-help', 'Γράψε πού στηρίζεται κάθε ισχυρισμός, π.χ. «Συμπιέσεις 100–120 το λεπτό — ERC 2025, ενότητα BLS».'), area('refs', 8)),
+    () => stage.append(el('p', 'as-help', 'Σύνδεσε κάθε ισχυρισμό με την πηγή του. Σημείωσε τον τίτλο, το έτος και την ακριβή σελίδα ή ενότητα.'), area('refs', 8)),
     () => { stage.append(el('p', 'as-help', 'Πριν την υποβολή, έλεγξε κάθε σημείο.')); if (d.text.trim()) stage.append(pdfButton()); for (const [i, t] of data.checklist.entries()) { const l = el('label', 'as-check'); const c = el('input'); c.type = 'checkbox'; c.checked = !!d.checks[i]; c.addEventListener('change', () => { d.checks[i] = c.checked; d.confirmed = false; save(); renderBar(); }); l.append(c, el('span', '', t)); stage.append(l); } },
     () => {
       if (!d.code) { d.code = makeCode(); save(); }

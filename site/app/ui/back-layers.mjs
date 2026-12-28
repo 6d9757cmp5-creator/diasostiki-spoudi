@@ -13,8 +13,15 @@ function closeQuizIssue(dialog) {
   issue.querySelector('summary')?.focus({ preventScroll: true });
   return true;
 }
+const popovers = '.ls-touch-actions, .b-tip[popover]';
+function closePopover(panel) {
+  panel.hidePopover();
+  if (!panel.id || !panel.classList.contains('b-tip')) return;
+  const launcher = document.querySelector('[popovertarget="' + CSS.escape(panel.id) + '"]');
+  launcher?.focus({ preventScroll: true });
+}
 const LAYERS = [
-  { open: () => 'showPopover' in HTMLElement.prototype && document.querySelector('.ls-touch-actions:popover-open'), close: (p) => p.hidePopover() },
+  { open: () => 'showPopover' in HTMLElement.prototype && document.querySelector(':is(' + popovers + '):popover-open'), close: closePopover },
   // The lesson exercise already pushes its own entry. Only track the layers above it.
   { open: () => [...document.querySelectorAll('dialog[open]:not(.ls-exercise-dialog)')].pop(), close: (d) => { if (!closeQuizIssue(d)) d.close(); } },
   { open: () => document.querySelector('.ekab-term-pop:not([hidden])'), close: p => p.dispatchEvent(new Event('ekab:dismiss')) },
@@ -26,7 +33,6 @@ const LAYERS = [
   // The full news route already has its own #enimerosi history entry. Pushing a
   // second one makes Close/Back return to the same hash and reopen the feed.
   { open: () => document.querySelector('.b-aa[aria-expanded="true"]'), close: click('.b-aa[aria-expanded="true"]'), launcher: '.b-aa' },
-  { open: () => document.querySelector('.b-top.b-searching'), close: click('.b-search-cancel'), launcher: '.b-search-btn' },
   { open: () => document.documentElement.classList.contains('b-open') && document.querySelector('.b-menu'), close: click('.b-menu'), launcher: '.b-menu' }
 ];
 const anyOpen = () => LAYERS.some((l) => l.open());
@@ -44,7 +50,13 @@ function closeTop() {
   } else keepLauncherFocus();
 }
 function pushLayer() {
-  const state = { ekabLayer: 1 };
+  // Preserve the visit when the tab reloads with a menu or dialog open.
+  const state = { ...history.state, ekabLayer: 1 };
+  if (state.saekAttempt) {
+    if (document.querySelector('#b-finder[open]')) state.examPanel = 'search';
+    else if (document.querySelector('.b-aa[aria-expanded="true"]')) state.examPanel = 'appearance';
+    else if (document.documentElement.classList.contains('b-open')) state.examPanel = 'menu';
+  }
   if (document.querySelector('dialog.enimerosi-reader[open]')) state.newsReader = true;
   history.pushState(state, '');
   pushed = true;
@@ -66,7 +78,7 @@ function keepLauncherFocus(button = document.getElementById('radioLaunch'), top 
   if (!button || document.activeElement !== button) return;
   requestAnimationFrame(() => {
     if (!button.isConnected || button.getAttribute('aria-expanded') === 'true' ||
-        button.closest('.b-searching')) return;
+        document.querySelector('#b-finder[open]')) return;
     if (document.activeElement === document.body) {
       button.focus({ preventScroll: true });
     }
@@ -75,6 +87,29 @@ function keepLauncherFocus(button = document.getElementById('radioLaunch'), top 
     }
   });
 }
+function reopenExamPanel(panel) {
+  if (anyOpen()) return false;
+  let selector;
+  if (panel === 'search') selector = '.b-search-btn';
+  if (panel === 'appearance') selector = '.b-aa';
+  if (panel === 'menu' && matchMedia('(max-width:720px)').matches) selector = '.b-menu';
+  if (!selector) return false;
+  document.querySelector(selector)?.click();
+  return anyOpen();
+}
+function restoreVisit() {
+  if (!history.state?.ekabLayer) return;
+  // Reuse the panel's entry. Back closes it without adding a second stop.
+  if (history.state.saekAttempt && reopenExamPanel(history.state.examPanel)) {
+    pushed = true;
+    return;
+  }
+  const visit = { ...history.state };
+  delete visit.examPanel;
+  delete visit.ekabLayer;
+  delete visit.newsReader;
+  history.replaceState(Object.keys(visit).length ? visit : null, '');
+}
 let started = false;
 export function watchLayers() {
   if (started) return;
@@ -82,8 +117,8 @@ export function watchLayers() {
   document.addEventListener('cancel', (event) => {
     if (event.cancelable && closeQuizIssue(event.target)) event.preventDefault();
   }, true);
-  if (history.state?.ekabLayer) history.replaceState(null, '');
-  addEventListener('pageshow', (e) => { if (e.persisted && history.state?.ekabLayer) history.replaceState(null, ''); });
+  restoreVisit();
+  addEventListener('pageshow', (e) => { if (e.persisted) restoreVisit(); });
   addEventListener('popstate', () => {
     if (ignore) { keepLauncherFocus(); ignore--; if (pendingHref && !ignore) { const h = pendingHref; pendingHref = ''; location.assign(h); } else if (!ignore) schedule(); return; }
     // Forward can revisit a closed summary at exactly the same hash.
@@ -107,14 +142,18 @@ export function watchLayers() {
     const a = e.target.closest?.('a[href]');
     if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
     const u = new URL(a.href, location.href);
-    if (u.origin !== location.origin || (u.pathname === location.pathname && u.search === location.search)) return;
+    if (u.origin !== location.origin || a.hasAttribute('data-lex')) return;
+    // Search shortcuts can lead to another section of this very page.
+    if (u.pathname === location.pathname && u.search === location.search && !a.closest('#b-finder, .b-tip[popover]')) return;
     if (!history.state?.ekabLayer) return;
     e.preventDefault();
+    const tip = a.closest('.b-tip[popover]');
+    tip?.hidePopover?.();
     pushed = false; pendingHref = u.href; ignore++;
     history.back();
   }, true);
   document.addEventListener('toggle', e => {
-    if (e.target.matches?.('.ls-touch-actions')) schedule();
+    if (e.target.matches?.(popovers)) schedule();
   }, true);
   // The tour mounts directly on body, including pages without a highlighted tab.
   new MutationObserver(schedule).observe(document.body, { childList: true });

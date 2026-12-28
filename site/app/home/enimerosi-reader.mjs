@@ -1,3 +1,4 @@
+import { createNewsFigure, newsSource, readerDiagram } from './enimerosi-media.mjs?v=1';
 /**
  * R4-45: tapping «Σύνοψη» on a news card opens the summary inside the app — what happened, the date, and a
  * «Επίσημη σελίδα» button. Phone: the whole screen with «Πίσω» (the list stays where it was). Wide screen: a panel
@@ -21,9 +22,23 @@ export function impactFor(post) {
   return note.length <= 240 ? note : '';
 }
 
-export function openReader(post, opener) {
+// A native dialog must be closed before its modality can change.
+// Keep its contents, open disclosure and current control during a rotation.
+export function setReaderLayout(dialog, wide, back) {
+  const { activeElement, body } = dialog.ownerDocument;
+  const target = dialog.contains(activeElement) ? activeElement : back;
+  const offset = dialog.scrollTop;
+  if (dialog.open) dialog.close();
+  body.classList.toggle('enimerosi-reader-open', wide);
+  if (wide) dialog.show();
+  else dialog.showModal();
+  target.focus({ preventScroll: true });
+  dialog.scrollTop = offset;
+}
+
+export function openReader(post, opener, chapterLink) {
   cleanupActive?.(false);
-  restoreReader = () => openReader(post, opener);
+  restoreReader = () => openReader(post, opener, chapterLink);
   document.addEventListener('ekab:restore-news', restoreSummary);
   const dlg = make('dialog', { className: 'enimerosi-reader' });
   dlg.setAttribute('aria-labelledby', 'enimerosiReaderTitle');
@@ -41,9 +56,15 @@ export function openReader(post, opener) {
     make('p', { className: 'er-text er-impact', textContent: impact })
   );
   if (post.detail) body.append(make('p', { className: 'er-detail' }, make('b', { textContent: post.detail.value }), ` ${post.detail.label}`));
-  body.append(make('p', { className: 'er-src', textContent: `Πηγή: ${post.source?.name || ''}${post.source?.date ? ` · ${post.source.date}` : ''}` }));
-  const official = make('a', { className: 'er-go', href: post.source?.url || '#', target: '_blank', rel: 'noopener noreferrer', textContent: 'Επίσημη σελίδα' });
-  dlg.append(back, body, make('div', { className: 'er-actions' }, official));
+  if (readerDiagram(post)) body.append(createNewsFigure(post));
+  const actions = make('div', { className: 'er-actions' });
+  if (chapterLink) actions.append(chapterLink.cloneNode(true));
+  actions.append(newsSource(post));
+  dlg.append(back, body, actions);
+  const layout = matchMedia('(min-width:900px)');
+  const resize = () => {
+    if (dlg.open) setReaderLayout(dlg, layout.matches, back);
+  };
   let closed = false;
   const escape = (event) => {
     if (event.key !== 'Escape' || !dlg.open) return;
@@ -55,6 +76,7 @@ export function openReader(post, opener) {
   const cleanup = (restoreFocus = true) => {
     if (closed) return;
     closed = true;
+    layout.removeEventListener('change', resize);
     document.removeEventListener('keydown', escape, true);
     window.removeEventListener('hashchange', route);
     document.body.classList.remove('enimerosi-reader-open');
@@ -63,14 +85,12 @@ export function openReader(post, opener) {
     if (restoreFocus) opener?.focus?.();
   };
   cleanupActive = cleanup;
-  dlg.addEventListener('close', () => cleanup());
+  // A mode switch queues a close event, but reopens the same dialog immediately.
+  dlg.addEventListener('close', () => { if (!dlg.open) cleanup(); });
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
   document.body.append(dlg);
   document.addEventListener('keydown', escape, true);
   window.addEventListener('hashchange', route);
-  if (matchMedia('(min-width:900px)').matches) {
-    document.body.classList.add('enimerosi-reader-open');
-    dlg.show();
-  } else dlg.showModal();
-  back.focus();
+  layout.addEventListener('change', resize);
+  setReaderLayout(dlg, layout.matches, back);
 }

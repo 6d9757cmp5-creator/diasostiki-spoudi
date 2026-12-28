@@ -67,3 +67,35 @@ export function watchReadingFolds(){
  addEventListener('load',position,{once:true,signal:controller.signal});
  return true;
 }
+
+// Open the written checklist only. The video control is a separate sibling.
+export function watchPracticalTarget(restored){
+ function reveal(){
+  const target=document.getElementById(location.hash.slice(1));
+  if(!target?.matches('details.practical-verified[id^="practice-"],.practical-verified-list li[id^="practice-"]'))return;
+  const section=target.closest('details.practical-verified');
+  if(!section)return;
+  section.open=true;
+  const point=target===section?section.querySelector('summary'):target;
+  // The shell can keep the main content hidden during initial layout.
+  // Never steal focus after the reader has started interacting.
+  const controller=new AbortController();
+  const stop=()=>controller.abort();
+  for(const type of ['pointerdown','wheel','touchstart','keydown','hashchange','pagehide']){
+   addEventListener(type,stop,{capture:true,passive:true,signal:controller.signal});
+  }
+  function focus(){
+   if(controller.signal.aborted||!section.open)return;
+   // The personal list can already have focused a specific step or phrase.
+   if(section.querySelector('[data-practical-slot][tabindex], [data-practical-slot] mark[tabindex]'))return;
+   point.focus({preventScroll:true});
+   point.scrollIntoView({block:'start',behavior:'instant'});
+   if(document.activeElement===point)stop();
+  }
+  const ready=()=>requestAnimationFrame(()=>{focus();stop()});
+  if(document.readyState==='complete')ready();
+  else addEventListener('load',ready,{once:true,signal:controller.signal});
+ }
+ if(!restored)reveal();
+ addEventListener('hashchange',reveal);
+}

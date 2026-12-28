@@ -56,7 +56,11 @@
  background:rgba(118,118,128,.12);color:var(--ink);font-size:13px}
 :root[data-theme="dark"] .gs-chips span{background:rgba(118,118,128,.24)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .gs-chips span{background:rgba(118,118,128,.24)}}
-.gs-chips span.gs-min{color:var(--ink)}
+.gs-scope{font-size:14px;line-height:1.5;margin:6px 0 14px;color:var(--ink)}
+.gs-workload{margin-top:4px;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.gs-workload>summary{min-height:44px;box-sizing:border-box;padding:11px 0;color:var(--muted);cursor:pointer}
+.gs-workload p{margin:0 0 8px}
+.gs-workload p:first-child{font-weight:600}
 .gs-h3{font-size:13px;font-weight:600;color:var(--muted);margin:22px 0 8px}
 .gs-reader p{margin:0 0 12px}
 .gs-learning-panel{margin:4px 0 18px;padding:16px 18px;border:1px solid var(--line);border-radius:var(--radius);background:var(--raise);box-shadow:var(--shadow)}
@@ -211,3 +215,7 @@
 :root[data-theme="dark"] .gs-master-msg{color:#ff453a}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .gs-master-msg{color:#ff453a}}
 .gs-master-on{margin:26px 0 0;color:var(--muted);font-size:14px}
+
+html body main .b-seg[role="tablist"] > button[role="tab"] {
+  min-height:44px;
+}

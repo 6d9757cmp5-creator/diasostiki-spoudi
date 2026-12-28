@@ -18,21 +18,21 @@ const EKAB_UPDATES_BASE=(()=>{
 })();
 const EKAB_UPDATE_ASSETS=Object.freeze({
  globalStyle:'styles/global-tools.css?v=27.1.130',
- globalTools:'global-tools.js?v=20261224-6',
+ globalTools:'global-tools.js?v=20261228-16',
  notesStyle:'styles/notes-panel.css?v=27.1.177',
  notes:'notes-panel.js?v=27.1.129',
- activity:'app/progress/activity-time.js?v=20261224-3',
+ activity:'app/progress/activity-time.js?v=20261227-3',
  progress:'app/progress/progress.js?v=20261223-1',
  cloud:'appwrite-client.js?app=27.1.73',
- account:'account-ui.js?app=seminars-631',
+ account:'account-ui.js?app=20261228-7',
  firstRun:'app/home/ekab-first-run.js',
  courseStyle:'styles/saek-course-series.css',
  courseConfig:'app/exams/saek-videos.js',
  coursePlayer:'app/exams/saek-course-series.js?v=27.1.624',
  navigationStyle:'styles/navigation.css?v=4',
- navigation:'navigation.js?v=20261208-2',
+ navigation:'navigation.js?v=20261228-2',
  classroomImages:'app/media/classroom-images.js?v=3'
- ,installControls:'app/ui/install-controls.js?v=1'
+ ,installControls:'app/ui/install-controls.js?v=2'
  ,mobileExperience:'app/ui/mobile-experience.js?v=2'
 });
 function ekabUpdateAsset(name){
@@ -47,7 +47,7 @@ function ekabUpdateAsset(name){
 if(EKAB_UPDATES_BASE){
 (function(){'use strict';
 const CURRENT='27.1.345', $=id=>document.getElementById(id);
-let registration=null,remoteVersion=null,applying=false;
+let registration=null,applying=false;
 const CHECK_INTERVAL_MS=60000;let lastNotice='';
 
 /* Shared tools load across public pages without duplicating headers or altering saved progress. */
@@ -83,40 +83,53 @@ function show(message,actionable){const b=$('updateBanner'),d=$('updateDescripti
 function report(message){const e=$('updateCheckStatus');if(e)e.textContent=message;}
 async function remote(){const response=await fetch('./version.json?nocache='+Date.now(),{cache:'no-store'});if(!response.ok)throw Error('HTTP '+response.status);const data=await response.json();if(!/^\d+\.\d+\.\d+$/.test(data.version||''))throw Error('invalid version');return data.version;}
 function newer(a,b){const x=a.split('.').map(Number),y=b.split('.').map(Number);return x.some((v,i)=>v>y[i]&&x.slice(0,i).every((z,j)=>z===y[j]));}
-async function check(){try{if(registration)await Promise.race([registration.update(),new Promise((_,reject)=>setTimeout(()=>reject(Error('timeout')),10000))]);remoteVersion=await remote();report('Τρέχουσα έκδοση: v'+CURRENT+' · Διαθέσιμη: v'+remoteVersion);if(newer(remoteVersion,CURRENT))show('Νέα έκδοση v'+remoteVersion+' διαθέσιμη για λήψη. Πάτησε «Ενημέρωση τώρα».',true);else{$('updateBanner')?.setAttribute('hidden','');report('Έχεις την τελευταία έκδοση: v'+CURRENT+'.')}}catch(e){report('Έκδοση v'+CURRENT+' · Ο έλεγχος απέτυχε. Δοκίμασε ξανά με internet.');}}
-async function apply(){if(applying)return;applying=true;const b=$('applyUpdate'),d=$('updateDescription');b.disabled=true;d.textContent='Προετοιμασία ενημέρωσης…';try{
+async function check(){
+ try{
+  if(applying)return;
+  if(registration)await Promise.race([registration.update(),new Promise((_,reject)=>setTimeout(()=>reject(Error('timeout')),10000))]);
+  const available=await remote();
+  if(applying)return;
+  const hasUpdate=newer(available,CURRENT);
+  const banner=$('updateBanner');
+  if(banner)banner.dataset.release=hasUpdate?available:'';
+  const action=$('applyAccountUpdate');
+  if(action)action.hidden=!hasUpdate;
+  if(hasUpdate){
+   report('Υπάρχει διαθέσιμη ενημέρωση.');
+   show('Υπάρχει διαθέσιμη ενημέρωση. Πάτησε «Ενημέρωση τώρα».',true);
+  }else{
+   $('updateBanner')?.setAttribute('hidden','');
+   report('Η εφαρμογή είναι ενημερωμένη.');
+  }
+ }catch{
+  const action=$('applyAccountUpdate');
+  if(action)action.hidden=true;
+  report('Ο έλεγχος δεν ολοκληρώθηκε. Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.');
+ }
+}
+async function apply(fromAccount=false){
+ const b=$(fromAccount?'applyAccountUpdate':'applyUpdate'),d=$(fromAccount?'updateCheckStatus':'updateDescription');
+ if(applying||!b||!d)return;
+ applying=true;
+ b.disabled=true;d.textContent='Προετοιμασία ενημέρωσης…';try{
 if(!registration&&'serviceWorker'in navigator)registration=await navigator.serviceWorker.getRegistration('./');
 if(registration){await Promise.race([registration.update(),new Promise((_,reject)=>setTimeout(()=>reject(Error('timeout')),10000))]);}
 if(registration?.waiting){d.textContent='Ενεργοποίηση νέας έκδοσης…';registration.waiting.postMessage({type:'SKIP_WAITING'});await Promise.race([new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true})),new Promise(resolve=>setTimeout(resolve,4500))]);}
 d.textContent='Ανανέωση εφαρμογής…';location.replace('./index.html?refresh='+Date.now());
 }catch(e){d.textContent='Η ενημέρωση δεν ολοκληρώθηκε. Η πρόοδός σου παραμένει στη συσκευή. Δοκίμασε ξανά.';b.disabled=false;applying=false;}}
-/* Render the live app version beside the Diasostiki Spoudi brand on every page. */
-function showBrandVersion(){
- const heading=document.querySelector('header.top .brand h1');
- if(!heading)return;
- let version=heading.querySelector('.brand-version');
- if(!version){
-  version=document.createElement('span');
-  version.className='brand-version';
-  heading.append(' ',version);
- }
- version.textContent='v'+CURRENT;
- version.title='Έκδοση εφαρμογής v'+CURRENT;
- version.setAttribute('aria-label','Έκδοση εφαρμογής v'+CURRENT);
-}
 if(!document.querySelector('script[data-ekab-install-controls]')){const s=document.createElement('script');s.src=ekabUpdateAsset('installControls');s.defer=true;s.dataset.ekabInstallControls='1';document.head.append(s)}
 if(!document.querySelector('script[data-ekab-mobile-experience]')){const s=document.createElement('script');s.src=ekabUpdateAsset('mobileExperience');s.defer=true;s.dataset.ekabMobileExperience='1';document.head.append(s)}
 async function start(){
-showBrandVersion();
 const theme=$('themeToggle');if(theme){const sync=()=>{const dark=document.documentElement.dataset.theme==='dark';theme.setAttribute('aria-label',dark?'Ενεργοποίηση φωτεινού θέματος':'Ενεργοποίηση σκοτεινού θέματος');theme.setAttribute('title',dark?'Φωτεινό θέμα':'Σκούρο θέμα');theme.setAttribute('aria-pressed',String(dark));document.querySelector('meta[name="theme-color"]')?.setAttribute('content',dark?'#0c1a29':'#153c54')};theme.onclick=()=>{const next=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=next;try{localStorage.setItem('ekab.theme.v1',next);window.dispatchEvent(new Event('ekab:progress-changed'))}catch{}sync()};sync();window.addEventListener('ekab:cloud-applied',sync);}
-if($('currentAppVersion'))$('currentAppVersion').textContent='v'+CURRENT;if($('footerAppVersion'))$('footerAppVersion').textContent='v'+CURRENT;
 document.addEventListener('click',event=>{
   if(event.target.closest('#checkAppUpdates'))void check();
-});$('applyUpdate')?.addEventListener('click',apply);$('dismissUpdate')?.addEventListener('click',()=>{$('updateBanner').hidden=true});
-if(!('serviceWorker'in navigator)||location.protocol==='file:'){report('Έκδοση v'+CURRENT+' · Ο offline μηχανισμός δεν υποστηρίζεται εδώ.');return}
+  const action=event.target.closest('#applyAccountUpdate');
+  if(action&&!action.hidden)void apply(true);
+});$('applyUpdate')?.addEventListener('click',()=>void apply());$('dismissUpdate')?.addEventListener('click',()=>{$('updateBanner').hidden=true});
+if(!('serviceWorker'in navigator)||location.protocol==='file:'){report('Η χρήση χωρίς σύνδεση δεν είναι διαθέσιμη εδώ.');return}
 // A first visit gains its first worker with nothing stale to replace, so it must not reload the page.
 const hadController=!!navigator.serviceWorker.controller;
-try{registration=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(applying||!hadController)return;location.reload()});registration.addEventListener('updatefound',()=>{const worker=registration.installing;if(worker)worker.addEventListener('statechange',()=>{if(worker.state==='installed'&&navigator.serviceWorker.controller)void check()})});await check();window.addEventListener('online',check);setInterval(()=>{if(document.visibilityState==='visible')void check()},CHECK_INTERVAL_MS);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')void check()})}catch(e){report('Έκδοση v'+CURRENT+' · Αδυναμία εγγραφής ενημερώσεων.');}}
+try{registration=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(applying||!hadController)return;location.reload()});registration.addEventListener('updatefound',()=>{const worker=registration.installing;if(worker)worker.addEventListener('statechange',()=>{if(worker.state==='installed'&&navigator.serviceWorker.controller)void check()})});await check();window.addEventListener('online',check);setInterval(()=>{if(document.visibilityState==='visible')void check()},CHECK_INTERVAL_MS);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')void check()})}catch(e){report('Δεν έγινε αυτόματος έλεγχος. Δοκίμασε ξανά.');}}
 window.EkabUpdates={check,version:CURRENT};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else void start();
 })();
@@ -127,7 +140,7 @@ import(ekabUpdateAsset('cloud'))
     finally { startAppwrite(); }
   })
   .catch(() => {
-    const trigger=document.querySelector('[data-account-open]');if(trigger){trigger.disabled=false;trigger.addEventListener('click',()=>{alert('Η σύνδεση δεν φορτώθηκε. Ανανέωσε τη σελίδα με ενεργό internet. Η τοπική πρόοδος δεν επηρεάζεται.')},{once:false})}
+    const trigger=document.querySelector('[data-account-open]');if(trigger){trigger.disabled=false;trigger.addEventListener('click',()=>{alert('Η σύνδεση δεν φορτώθηκε. Συνδέσου στο διαδίκτυο και ανανέωσε τη σελίδα. Η τοπική πρόοδος δεν επηρεάζεται.')},{once:false})}
     document.querySelectorAll('[data-appwrite-status]').forEach(el => {
       el.textContent = 'Η υπηρεσία λογαριασμού δεν είναι διαθέσιμη. Η μελέτη συνεχίζεται τοπικά.';
     });

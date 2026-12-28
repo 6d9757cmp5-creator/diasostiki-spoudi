@@ -1,4 +1,6 @@
-import { TOPIC_GROUPS, priorityPosts, isPinned, deadlineLabel, filterPosts, forHome, iconForPost, rankPosts, relativeTime, validateFeed } from './enimerosi-core.mjs?v=9';
+import { cardPhoto, createNewsFigure, newsSource } from './enimerosi-media.mjs?v=1';
+import { reviewedSummary } from './enimerosi-display.mjs?v=1';
+import { TOPIC_GROUPS, priorityPosts, isActiveSos, deadlineLabel, filterPosts, forHome, iconForPost, rankPosts, relativeTime, validateFeed } from './enimerosi-core.mjs?v=11';
 
 /* News cards keep original source links, available visuals, and anonymous reactions. */
 const ICONS = {
@@ -31,7 +33,6 @@ const ICONS = {
   virus: '<circle cx="12" cy="12" r="5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5M4.9 4.9l3.6 3.6M15.5 15.5l3.6 3.6M19.1 4.9l-3.6 3.6M8.5 15.5l-3.6 3.6"/>',
 };
 const HEART = '<path d="M12 20.5S4 15.5 4 9.8A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8c0 5.7-8 10.7-8 10.7z"/>';
-const INFO = '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>';
 const SHARE = '<circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="m8.7 10.7 6.6-3.4M8.7 13.3l6.6 3.4"/>';
 const LIKES_URL = 'https://ekab-spoudi-answer-grader.6d9757cmp5.workers.dev/enimerosi/likes';
 const DEVICE_KEY = 'ekab.enimerosi.device.v1';
@@ -77,84 +78,16 @@ async function sendLike(postId, liked) {
   } catch { return null; }
 }
 
-/* The summary may end with «{source}» where the source name belongs; it
-   becomes a link, and the full source also sits on its own visible line. */
 function textWithSource(post) {
   const paragraph = document.createElement('p');
   paragraph.className = 'enimerosi-text';
-  const parts = post.text.split('{source}');
-  parts.forEach((part, index) => {
-    if (part) paragraph.append(part);
-    if (index < parts.length - 1) {
-      const link = document.createElement('a');
-      link.href = post.source.url;
-      link.target = '_blank';
-      link.rel = 'noopener';
-      link.textContent = post.source.name;
-      paragraph.append(link);
-    }
-  });
+  paragraph.textContent = post.text.split('{source}').join(post.source.name);
   return paragraph;
-}
-
-// Review only these specific post/image pairs. A replacement from the
-// matching source is eligible for display without changing the post ID.
-// Scope these corrections to the original wording until the feed is revised.
-// Keep cards, deep links and shares consistent, including when offline.
-function reviewedSummary(post) {
-  if (post.id === 'aha-asa-ich-guideline-2026' && post.text.includes('προτιμάται το πλησιέστερο νοσοκομείο')) {
-    return {
-      ...post, image: null,
-      text: 'Η οδηγία της {source} για την αυτόματη ενδοεγκεφαλική αιμορραγία δίνει έμφαση στην άμεση απεικόνιση και στη συντονισμένη νοσοκομειακή φροντίδα. Για τη μεταφορά εκτός πόλης εξετάζει δίκτυα όπου το κοντινό νοσοκομείο μπορεί να οργανώσει γρήγορη διακομιδή σε άλλο κέντρο.',
-      detail: { label: 'Επιλογή προορισμού', value: 'Η απόσταση από μόνη της δεν αρκεί.' }
-    };
-  }
-  if (post.id === 'ilcor-costr-2026' && post.text.includes('ή 10 αναπνοές ανά λεπτό, με όγκο')) {
-    return {
-      ...post, image: null,
-      text: 'Η συναίνεση του {source} για την αναζωογόνηση ενηλίκων διακρίνει δύο περιπτώσεις αερισμού στην ανακοπή. Στους κύκλους των 30 συμπιέσεων αντιστοιχούν 2 εμφυσήσεις. Η πρόταση για 10 αναπνοές ανά λεπτό αφορά τις συνεχείς συμπιέσεις. Στόχος είναι να φαίνεται ο θώρακας να ανυψώνεται.'
-    };
-  }
-  return post;
-}
-
-const unconfirmedImages = new Map([
-  ['ekab-era-oloklirosi-2026', 'https://www.ekab.gr/files/2026/11/1.jpg'],
-  ['ekab-erasmus-era-2026', 'https://www.ekab.gr/files/2026/11/3.jpg'],
-  ['ifrc-mali-ekklisi-2026', 'content/enimerosi/images/ifrc-mali-ekklisi-2026.jpg']
-]);
-
-// The original alternatives were cut at 160 characters. Leave revised files and descriptions alone.
-export function diagramDescription({ id, image }) {
-  const { url, alt } = image;
-  if (url !== 'content/enimerosi/images/' + id + '.png' || alt.length !== 160) return alt;
-  if (id === 'who-score-2026' && alt.endsWith('Καταγραφή 202')) {
-    return 'SCORE ΠΟΥ, 145 χώρες. Καταγραφή 54% το 2020 και 74% το 2025. Βιώσιμη αξιοποίηση δεδομένων 5%, πλήρη ηλεκτρονικά αρχεία 23%.';
-  }
-  if (id === 'ec-talzenna-prostatis-2026' && alt.endsWith('Χωρίς εξέλιξη στα 4 έτη ')) {
-    return 'TALAPRO-3, 599 ασθενείς. Χωρίς εξέλιξη στα 4 έτη, 69% με Talzenna και 47% στην ομάδα σύγκρισης. Απόφαση C(2026) 9334 στις 9/12/2026.';
-  }
-  return alt;
-}
-
-export function createNewsFigure(post, doc = globalThis.document) {
-  if (!post.image || unconfirmedImages.get(post.id) === post.image.url) return null;
-  const figure = doc.createElement('figure');
-  figure.className = 'enimerosi-figure';
-  const img = doc.createElement('img');
-  const caption = doc.createElement('figcaption');
-  img.alt = diagramDescription(post);
-  img.loading = 'lazy'; img.decoding = 'async'; img.width = 1120; img.height = 760;
-  caption.textContent = post.image.caption;
-  img.addEventListener('error', () => figure.remove(), { once: true });
-  figure.append(img, caption);
-  img.src = post.image.url;
-  return figure;
 }
 
 const chapterLinks = new Map();
 
-function card(post, { liked, priority }) {
+function card(post, { liked }) {
   const article = document.createElement('article');
   article.className = 'enimerosi-card';
   article.dataset.post = post.id;
@@ -173,8 +106,8 @@ function card(post, { liked, priority }) {
   title.textContent = post.title;
   article.append(top, title, textWithSource(post));
 
-  const figure = createNewsFigure(post);
-  if (figure) article.append(figure);
+  const photo = cardPhoto(post);
+  if (photo) article.append(createNewsFigure({ id: post.id, image: photo }));
 
   if (post.detail) {
     const detail = document.createElement('p');
@@ -186,16 +119,6 @@ function card(post, { liked, priority }) {
     detail.append(value, label);
     article.append(detail);
   }
-
-  const sourceLine = document.createElement('p');
-  sourceLine.className = 'enimerosi-source-line';
-  const sourceLink = document.createElement('a');
-  sourceLink.href = post.source.url;
-  sourceLink.target = '_blank';
-  sourceLink.rel = 'noopener';
-  sourceLink.textContent = post.source.name;
-  sourceLine.append('Πηγή: ', sourceLink);
-  article.append(sourceLine);
 
   const actions = document.createElement('div');
   actions.className = 'enimerosi-actions';
@@ -231,11 +154,12 @@ function card(post, { liked, priority }) {
   summary.textContent = 'Σύνοψη';
   summary.setAttribute('aria-label', `Σύνοψη: ${post.title}`);
   summary.addEventListener('click', () => {
-    import('./enimerosi-reader.mjs?v=4').then((m) => {
+    article.querySelector('.news-source').open = false;
+    import('./enimerosi-reader.mjs?v=7').then((m) => {
       if (location.hash !== '#enimerosi') return;
       m.openReader(post, { focus: () => document.querySelector(
         `[data-post="${CSS.escape(post.id)}"] .enimerosi-summary`
-      )?.focus() });
+      )?.focus() }, actions.querySelector('.enimerosi-chapter'));
     }).catch(() => {});
   });
   actions.append(summary);
@@ -252,29 +176,10 @@ function card(post, { liked, priority }) {
   time.className = 'enimerosi-time';
   time.dateTime = post.publishedAt;
   const due = deadlineLabel(post);
-  const sos = priority && post.pinReason === 'sos' && isPinned(post);
+  const sos = isActiveSos(post);
   time.textContent = (sos ? 'SOS · ' : '') + relativeTime(post.publishedAt) + (due ? ' · ' + due : '');
-  const info = document.createElement('button');
-  info.type = 'button';
-  info.className = 'enimerosi-info';
-  info.dataset.info = post.id;
-  info.setAttribute('aria-label', 'Πληροφορίες πηγής');
-  info.innerHTML = icon(INFO);
-  actions.append(time, info);
+  actions.append(time, newsSource(post));
   article.append(actions);
-
-  const panel = document.createElement('p');
-  panel.className = 'enimerosi-source';
-  panel.hidden = true;
-  const sourceDate = post.source.date ? ` · ${post.source.date}` : '';
-  panel.append(`Πηγή: ${post.source.name}${sourceDate} — `);
-  const link = document.createElement('a');
-  link.href = post.source.url;
-  link.target = '_blank';
-  link.rel = 'noopener';
-  link.textContent = 'Άνοιγμα πηγής';
-  panel.append(link);
-  article.append(panel);
   return article;
 }
 
@@ -310,6 +215,7 @@ export function bindFeedRoute(root, { document = globalThis.document, window = g
         if (el === document.body) break;
       }
     } else {
+      for (const fold of root.querySelectorAll?.('.news-source[open]') || []) fold.open = false;
       observer.disconnect();
       for (const el of background) el.inert = false;
       background.clear();
@@ -373,7 +279,7 @@ export async function bootEnimerosi() {
   const note = root.querySelector('[data-enimerosi-note]');
   if (!list) return;
   const liked = likedSet();
-  const requested = location.hash === '#enimerosi' ? new URLSearchParams(location.search).get('post') : null;
+  let requested = location.hash === '#enimerosi' ? new URLSearchParams(location.search).get('post') : null;
   let posts = [];
   let shown = 10; // R4-42: ten at a time, nothing is deleted
   let group = 'all'; // R4-44: filter with the six groups; the order inside a group stays the same
@@ -397,10 +303,11 @@ export async function bootEnimerosi() {
   markAll.setAttribute('aria-label', 'Σήμανση όλων των αναρτήσεων ως διαβασμένων');
   const priority = document.createElement('button');
   priority.type = 'button'; priority.dataset.priority = '1';
-  priority.setAttribute('aria-pressed', 'false');
+  priority.setAttribute('aria-pressed', 'true');
   priority.textContent = 'Πρώτα SOS και προθεσμίες';
   unread.after(priority, markAll);
   priority.addEventListener('click', () => {
+    requested = null;
     priority.setAttribute('aria-pressed', String(priority.getAttribute('aria-pressed') !== 'true'));
     shown = 10;
     list.scrollTop = 0;
@@ -420,6 +327,7 @@ export async function bootEnimerosi() {
   chips.addEventListener('click', (event) => {
     const chip = event.target.closest('[data-group]');
     if (!chip) return;
+    requested = null;
     group = chip.dataset.group; shown = 10;
     list.scrollTop = 0;
     if (group === 'unread') unreadSnapshot = new Set(root.unreadIds);
@@ -442,10 +350,10 @@ export async function bootEnimerosi() {
       root.dispatchEvent(new Event('ekab:feed-ready'));
       return;
     }
-    // A chapter link should reach its article even beyond the first ten.
-    const target = !prioritized && requested && chapterLinks.has(requested) ? visible.findIndex(p => p.id === requested) : -1;
+    // A direct link from a chapter or search can refer to an older item.
+    const target = requested ? visible.findIndex(p => p.id === requested) : -1;
     if (target > 0) visible.unshift(...visible.splice(target, 1));
-    const cards = visible.slice(0, shown).map((post) => card(post, { liked: liked.has(post.id), priority: prioritized }));
+    const cards = visible.slice(0, shown).map((post) => card(post, { liked: liked.has(post.id) }));
     if (visible.length > shown) {
       const more = document.createElement('button');
       more.type = 'button'; more.className = 'enimerosi-more'; more.dataset.more = '1';
@@ -465,7 +373,7 @@ export async function bootEnimerosi() {
     if (shareButton) {
       const post = posts.find((item) => item.id === shareButton.dataset.share);
       if (!post) return;
-      const url = `${location.origin}${location.pathname}#enimerosi`;
+      const url = `${location.origin}${location.pathname}?post=${encodeURIComponent(post.id)}#enimerosi`;
       const text = post.text.replace('{source}', post.source.name);
       const shareData = { title: post.title, text: `${post.title} — ${text} (Πηγή: ${post.source.name})`, url };
       try {
@@ -473,12 +381,6 @@ export async function bootEnimerosi() {
         await navigator.clipboard.writeText(`${shareData.text} ${url}`);
         if (note) note.textContent = 'Ο σύνδεσμος της κάρτας αντιγράφηκε.';
       } catch { /* share sheet closed, or copying was refused */ }
-      return;
-    }
-    const infoButton = event.target.closest('[data-info]');
-    if (infoButton) {
-      const panel = infoButton.closest('.enimerosi-card')?.querySelector('.enimerosi-source');
-      if (panel) panel.hidden = !panel.hidden;
       return;
     }
     const button = event.target.closest('[data-like]');
@@ -512,7 +414,7 @@ export async function bootEnimerosi() {
     } catch { /* optional */ }
     root.newsIds = posts.map(post => post.id);
     render();
-    if (requested && chapterLinks.has(requested) && location.hash === '#enimerosi') {
+    if (requested && posts.some(post => post.id === requested) && location.hash === '#enimerosi') {
       list.querySelector(`[data-post="${CSS.escape(requested)}"] .enimerosi-summary`)?.click();
     }
   } catch {

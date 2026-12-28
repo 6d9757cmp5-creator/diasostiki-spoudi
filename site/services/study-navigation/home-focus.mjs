@@ -36,3 +36,47 @@ export function otherStudyRoute(item) {
   const group = match[1] === 'A' ? 'Α' : 'Β';
   return {title:'ΕΟΠΠΕΠ · Ομάδα ' + group + ' · Ερώτηση ' + Number(match[2]), href:'theory.html?section=study&question=' + item.question};
 }
+
+// Resolve the same validated study destination on Home, Study and You.
+// No grade or completion is inferred from a bookmark.
+export function studyDestination(courses, get) {
+  function read(key) { try { return get(key); } catch { return null; } }
+  let saved;
+  try { saved = JSON.parse(read('ekab.study.resume.v1')); } catch { /* try older progress */ }
+  const route = otherStudyRoute(saved);
+  if (route) return route;
+  const chapter = (course, n, title) => ({
+    course, chapter: n,
+    title: typeof title === 'string' && title.trim() ? title.trim().slice(0, 90) : `Μάθημα ${Number(course.id)} · Κεφάλαιο ${n}`,
+    href: `saek-course-${course.id}.html#lesson-${n}`
+  });
+  const valid = (id, value, title) => {
+    const code = Number.isInteger(id) ? String(id).padStart(2, '0') : id;
+    const course = courses.find(c => c.id === code);
+    if (!course || !['string','number'].includes(typeof value) || !/^\d+$/.test(String(value))) return null;
+    const n = Number(value);
+    return n >= 1 && n <= course.chapters ? chapter(course, n, title) : null;
+  };
+  if (saved?.kind === 'saek') {
+    const current = valid(saved.course, saved.chapter, saved.title);
+    if (current) return current;
+  }
+  const last = /^(\d{2}):(\d+)$/.exec(read('ekab.beta.last') || '');
+  const legacy = last && valid(last[1], last[2]);
+  if (legacy) return legacy;
+
+  // A sync or an older device may have chapter flags without a last-opened entry.
+  let started = false, next = null;
+  for (const course of courses) {
+    let firstUnread = 0, anyRead = false;
+    for (let i = 1; i <= course.chapters; i++) {
+      if (read(`ekab.saek.read.v1.${course.id}.${i}`) === '1') anyRead = true;
+      else if (!firstUnread) firstUnread = i;
+    }
+    if (anyRead && firstUnread) return chapter(course, firstUnread);
+    if (anyRead) started = true;
+    else if (!next) next = course;
+  }
+  if (!started) return null;
+  return next ? chapter(next, 1) : {title:'ΣΑΕΚ · Επανάληψη μαθημάτων', href:'saek.html'};
+}

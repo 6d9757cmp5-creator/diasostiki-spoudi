@@ -3,7 +3,7 @@ layout: null
 permalink: /placement.html
 ---
 <!doctype html>
-<html lang="el">
+<html lang="el" data-lite>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -13,77 +13,118 @@ permalink: /placement.html
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="styles/shell.css?v=76">
-<link rel="stylesheet" href="styles/placement-pentalepto.css?v=1">
+<link rel="stylesheet" href="styles/shell.css?v=80">
+<link rel="stylesheet" href="styles/lesson-sync.css?v=33">
+<link rel="stylesheet" href="styles/placement-pentalepto.css?v=4">
+<link rel="stylesheet" href="styles/sources-ui.css?v=27.1.635">
 <style>
-#pl-retry[hidden],#pl-lesson[hidden],#pl-next[hidden],#pl-saved[hidden]{display:none!important}
-#pl-report{min-height:44px;text-decoration:underline;text-underline-offset:3px}
+#pl-references[hidden],#pl-retry[hidden],#pl-lesson[hidden],#pl-next[hidden]{display:none!important}
+@media (max-width:540px) and (min-height:640px) {
+  main > .b-wrap:has(#pl-start:not([hidden])) {padding-block-start:clamp(0px,calc(30dvh - 150px),112px)}
+  main #pl-start:not([hidden]) {min-height:clamp(0px,60svh - 200px,370px)}
+}
+.pl-skip{min-height:44px;display:inline-flex;align-items:center;color:var(--link)}
 </style>
+<link rel="stylesheet" href="styles/round-actions.css?v=3">
 </head>
 <body>
 <main class="b-main" id="main">
  <div class="b-wrap">
   <h1>Πού βρίσκεσαι;</h1>
-  <p class="b-lead" id="pl-lead">Διάλεξε διαδρομή και απάντησε σε λίγες ερωτήσεις.</p>
-  <section id="pl-start" class="b-section" aria-label="Διαδρομή">
+  <p class="b-lead" id="pl-lead">Δες από πού να αρχίσεις τη μελέτη και ποια θέματα χρειάζονται επανάληψη.</p>
+  <section id="pl-start" class="b-section" aria-labelledby="pl-choose">
+   <h2 id="pl-choose">Διάλεξε διαδρομή</h2>
+   <p class="pl-storage">Η αξιολόγηση είναι προαιρετική. Οι απαντήσεις σου αποθηκεύονται χωριστά για κάθε διαδρομή σε αυτή τη συσκευή.</p>
    <div class="pl-row">
     <button type="button" class="b-btn" data-route="saek">ΣΑΕΚ · 40 ερωτήσεις</button>
     <button type="button" class="b-btn" data-route="eoppep">ΕΟΠΠΕΠ · 20 ερωτήσεις</button>
    </div>
-   <p id="pl-saved" hidden><a id="pl-resume" class="b-btn ghost" href="#">Συνέχισε από εκεί που έμεινες</a></p>
-   <a class="pl-skip" href="study.html">Παράλειψη</a>
+    <a class="pl-skip" href="study.html">Παράλειψη</a>
   </section>
   <section id="pl-question" class="b-section" aria-live="polite" hidden>
-   <p class="pl-count" id="pl-count"></p>
-   <h2 class="pl-q" id="pl-q"></h2>
+   <div class="pl-head"><p class="pl-count" id="pl-count"></p><div class="pl-actions"><button type="button" title="Αναφορά λάθους" id="pl-report" aria-label="Λάθος εδώ; Αναφορά για την ερώτηση">Λάθος εδώ;</button></div></div>
+   <h2 class="pl-q" id="pl-q" tabindex="-1"></h2>
    <div class="pl-opts" id="pl-opts"></div>
-   <p class="pl-feedback" id="pl-feedback" role="status"></p>
+   <p class="pl-feedback" id="pl-feedback" role="status" tabindex="-1"></p>
    <p id="pl-lesson" hidden><a href="#">Δες το σημείο στο μάθημα</a></p>
-   <div class="pl-row"><button type="button" class="b-btn" id="pl-next" hidden>Επόμενη</button><button type="button" class="b-btn ghost" id="pl-later">Συνέχισε αργότερα</button><button type="button" class="btn compact ghost" id="pl-report" aria-label="Λάθος εδώ; Αναφορά για την ερώτηση">Λάθος εδώ;</button></div>
+   <div class="pl-row"><button type="button" class="b-btn" id="pl-next" hidden>Επόμενη</button><button type="button" class="b-btn ghost" id="pl-later">Συνέχισε αργότερα</button></div>
   </section>
   <section id="pl-result" class="b-section" hidden>
-   <h2 id="pl-score"></h2>
+   <h2 id="pl-score" tabindex="-1"></h2>
    <p id="pl-level"></p>
    <a class="pl-next" id="pl-go" href="#"><b id="pl-go-label"></b><span id="pl-go-why"></span></a>
    <details><summary>Αναλυτικά</summary><ul class="pl-list" id="pl-detail"></ul></details>
-   <div class="pl-row"><button type="button" class="b-btn ghost" id="pl-again">Νέα αξιολόγηση</button></div>
+   <div class="pl-row"><button type="button" class="b-btn ghost" id="pl-again">Νέα αξιολόγηση</button><button type="button" class="b-btn ghost" id="pl-routes">Αλλαγή διαδρομής</button></div>
   </section>
+  <p id="pl-update" role="status" hidden></p>
   <p id="pl-warning" role="status" hidden>Η θέση σου δεν αποθηκεύτηκε. Κράτησε ανοιχτή την καρτέλα.</p>
   <p id="pl-error" role="alert" hidden></p>
   <button type="button" id="pl-retry" class="b-btn ghost" hidden>Δοκίμασε ξανά</button>
+  <details id="pl-references" class="compact-sources" hidden>
+   <summary>Πηγές αξιολόγησης</summary>
+   <div class="compact-sources-body"><ol id="pl-references-list" style="list-style:none;padding-inline-start:0"></ol></div>
+  </details>
  </div>
 </main>
 <script type="module">
-import {shell} from './shell.js?v=20261227-5';
+import {showPrompt,showFeedback,beginQuestion,annotate} from './app/study/round-focus.mjs?v=4';
+import {shell} from './shell.js?v=20261228-16';
 import {optionFeedback} from './services/study-plan/pentalepto.mjs?v=9';
-import {STORAGE_KEY,ROUTES,pickQuestions,buildOptions,summarize} from './services/study-plan/placement.mjs?v=1';
+import {STORAGE_KEY,CONTEXT_KEY,ROUTES,pickQuestions,buildOptions,summarize,questionReference,refreshQuestions,assessmentSession,assessmentLink,readAssessments} from './services/study-plan/placement.mjs?v=2';
 shell();
 const $=id=>document.getElementById(id);
-let previous=null;
-function load(){
- try{
-  previous=localStorage.getItem(STORAGE_KEY);
-  const s=JSON.parse(previous);
-  if(!s||s.v!==1||!Object.hasOwn(ROUTES,s.route)||!Array.isArray(s.ids)||!s.answers||typeof s.answers!=='object'||Array.isArray(s.answers))return null;
-  if(s.ids.length<ROUTES[s.route].min||s.ids.length>50||new Set(s.ids).size!==s.ids.length)return null;
-  return s.ids.every(id=>typeof id==='string'&&(!s.answers[id]||typeof s.answers[id].ok==='boolean'))?s:null;
- }catch{return null}
+let state=null,session=null,bank=[],mcq={},reviews={};
+function saved(){
+ try{return readAssessments(localStorage.getItem(STORAGE_KEY),localStorage.getItem(CONTEXT_KEY))}
+ catch{return {}}
 }
-function save(s){
- try{
-  if(previous!==localStorage.getItem(STORAGE_KEY))throw new Error('conflict');
-  const raw=JSON.stringify(s);
-  localStorage.setItem(STORAGE_KEY,raw);
-  previous=raw;
-  $('pl-warning').hidden=true;
-  return true;
- }catch{
-  $('pl-warning').hidden=false;
-  return false;
+function displayRoutes(){
+ const runs=saved();
+ for(const button of document.querySelectorAll('#pl-start [data-route]')){
+  const route=button.dataset.route;
+  const run=runs[route];
+  button.textContent=run?assessmentLink(runs,route).text:ROUTES[route].label+' · '+ROUTES[route].count+' ερωτήσεις';
+  button.classList.toggle('ghost',!run&&Object.keys(runs).length>0);
  }
 }
-let state=load(),bank=[],mcq={},reviews={};
-const show=id=>{for(const n of ['pl-start','pl-question','pl-result'])$(n).hidden=n!==id};
+function changed(){
+ state=null;session=null;
+ $('pl-error').textContent='Η αποθηκευμένη αξιολόγηση άλλαξε. Διάλεξε ξανά διαδρομή για να δεις την τρέχουσα θέση.';
+ $('pl-error').hidden=false;
+ $('pl-warning').hidden=true;$('pl-retry').hidden=true;
+ $('pl-opts').replaceChildren();$('pl-detail').replaceChildren();
+ show('pl-start');displayRoutes();
+}
+function save(run){
+ if(!session){$('pl-warning').hidden=false;return false}
+ try{
+  if(!session.save(run)){changed();return false}
+  $('pl-warning').hidden=true;return true;
+ }catch{$('pl-warning').hidden=false;return false}
+}
+function checkCurrent(){
+ if(!state||!session){displayRoutes();return}
+ try{if(!session.current())changed()}catch{$('pl-warning').hidden=false}
+}
+const show=id=>{
+ beginQuestion(id);
+ for(const n of ['pl-start','pl-question','pl-result'])$(n).hidden=n!==id;
+ $('pl-lead').hidden=id!=='pl-start';
+ if(id==='pl-start'){$('pl-update').hidden=true;references([])}
+};
+function references(items){
+ const panel=$('pl-references'),list=$('pl-references-list');
+ panel.open=false;list.replaceChildren();
+ for(const q of items){
+  const ref=questionReference(q);if(!ref)continue;
+  const row=document.createElement('li'),link=document.createElement('a');
+  link.href=ref.href;link.target='_blank';link.rel='noopener noreferrer';
+  link.textContent=ref.label;
+  row.append('Ερώτηση '+(state.ids.indexOf(q.id)+1)+' · ',link);list.append(row);
+ }
+ panel.hidden=!list.childElementCount;
+}
+
 const banks={
  saek:()=>fetch('saek-exams-bank.json').then(r=>r.json()).then(d=>d.items||[]),
  eoppep:()=>fetch('official_questions.json').then(r=>r.json()).then(d=>Array.isArray(d)?d:d.questions||[])
@@ -96,37 +137,21 @@ async function ensure(route){
    fetch('content/saek/'+file+'.json').then(r=>r.ok?r.json():{}).catch(()=>({}))));
  }
 }
-function replaceAllowed(){
- let latest=previous;
- try{latest=localStorage.getItem(STORAGE_KEY)}catch{/* The next save will display a warning. */}
- if(latest!==previous){
-  if(!confirm('Η αξιολόγηση άλλαξε σε άλλη καρτέλα. Να αντικατασταθεί με καινούργια;'))return false;
-  previous=latest;
-  return true;
- }
- return !state||confirm('Να ξεκινήσεις νέα αξιολόγηση; Θα αντικαταστήσει τις προηγούμενες απαντήσεις σου.');
-}
-function start(route){
- const seed=String(Date.now()),ids=pickQuestions(route,bank,{seed});
- if(ids.length!==ROUTES[route].count)throw new Error('Incomplete assessment');
- if(!replaceAllowed())return;
- state={v:1,route,seed,ids,answers:{},startedAt:new Date().toISOString()};
- save(state);next();
-}
 const current=()=>state.ids.find(id=>!state.answers[id]);
 function next(){
  const id=current();
- if(!id){state.finishedAt=state.finishedAt||new Date().toISOString();save(state);return finish()}
+ if(!id)return finish();
  const q=bank.find(x=>x.id===id),n=state.ids.indexOf(id)+1;
- $('pl-lesson').hidden=true;
+ references([]);$('pl-lesson').hidden=true;
  $('pl-question').dataset.subject=state.route;
  $('pl-report').dataset.question=id;
  show('pl-question');$('pl-count').textContent='Ερώτηση '+n+' από '+state.ids.length;
- $('pl-q').textContent=q.question;$('pl-feedback').textContent='';$('pl-next').hidden=true;
+ $('pl-q').textContent=q.question;annotate(q,$('pl-q'));$('pl-feedback').textContent='';$('pl-next').hidden=true;
  const box=$('pl-opts');box.replaceChildren();
  const record=(ok,message)=>{
-  state.answers[id]={ok,at:Date.now()};save(state);
-  $('pl-feedback').textContent=message;
+  if(!state||current()!==id)return;
+  state.answers[id]={ok,at:Date.now()};save(state);if(!state)return;
+  $('pl-feedback').textContent=message;references([q]);
   if(!ok){
    const href=state.route==='saek'?q.href.replace('#lesson-','?review=answer#lesson-'):'theory.html?section=study&question='+encodeURIComponent(id);
    $('pl-lesson').firstElementChild.href=href;
@@ -134,77 +159,123 @@ function next(){
   }
   $('pl-next').hidden=false;
   $('pl-next').textContent=current()?'Επόμενη':'Δες το αποτέλεσμα';
-  $('pl-next').focus();
+  showFeedback($('pl-feedback'),$('pl-next'));
  };
  const opts=state.route==='saek'?buildOptions(q,mcq,state.seed):null;
  if(opts){
   opts.forEach(o=>{const b=document.createElement('button');b.type='button';b.textContent=o.text;
-   b.addEventListener('click',()=>{if(state.answers[id])return;
+   b.addEventListener('click',()=>{if(!state||state.answers[id])return;
     for(const x of box.children)x.setAttribute('aria-disabled','true');
     b.classList.add(o.right?'ok':'bad');if(!o.right)[...box.children][opts.findIndex(z=>z.right)].classList.add('ok');
     record(o.right,optionFeedback(q,reviews,o))});box.append(b)});
  }else{
   const show1=document.createElement('button');show1.type='button';show1.textContent='Δείξε την απάντηση';
-  show1.addEventListener('click',()=>{box.replaceChildren();const p=document.createElement('p');p.textContent=q.answer;box.append(p);
+  show1.addEventListener('click',()=>{references([q]);box.replaceChildren();const p=document.createElement('p');p.textContent=q.answer;p.tabIndex=-1;box.append(p);annotate(q,p);
    for(const [label,ok] of [['Το ήξερα',true],['Δεν το ήξερα',false]]){const b=document.createElement('button');b.type='button';b.textContent=label;
-    b.addEventListener('click',()=>{for(const x of box.querySelectorAll('button'))x.setAttribute('aria-disabled','true');if(!state.answers[id])record(ok,ok?'Καλά.':'Θα το δεις στην ύλη.')});box.append(b)}});
+    b.addEventListener('click',()=>{for(const x of box.querySelectorAll('button:not(.exam-note)'))x.setAttribute('aria-disabled','true');if(state&&!state.answers[id])record(ok,ok?'Καλά.':'Θα το δεις στην ύλη.')});box.append(b)}
+   showPrompt(p)});
   box.append(show1);
  }
+ showPrompt($('pl-q'),$('pl-count'));
 }
 function finish(){
  const r=summarize(state.route,state,bank);show('pl-result');
- $('pl-score').textContent=r.right+' από '+r.total+' σωστά';$('pl-level').textContent=r.level;
+ const questions=state.ids.map(id=>bank.find(q=>q.id===id));
+ references(questions);
+ const self=state.route==='eoppep';
+ $('pl-score').textContent=(self?'Δήλωσες ότι γνώριζες ':'')+r.right+' από '+r.total+(self?'':' σωστά');$('pl-level').textContent=r.level;
  $('pl-go').href=r.next.href;$('pl-go-label').textContent='Ξεκίνα από εδώ: '+r.next.label;$('pl-go-why').textContent=r.next.why;
  const ul=$('pl-detail');ul.replaceChildren();
  const rows=state.route==='saek'?r.courses.map(c=>[c.course,c.right+'/'+c.total]):['A','B'].map(g=>['Ομάδα '+(g==='A'?'Α':'Β'),r.groups[g].right+'/'+r.groups[g].total]);
  for(const [a,b] of rows){const li=document.createElement('li');const x=document.createElement('span');x.textContent=a;const y=document.createElement('b');y.textContent=b;li.append(x,y);ul.append(li)}
- state.next=r.next;save(state);
+ $('pl-again').textContent='Νέα αξιολόγηση '+ROUTES[state.route].label;
+ showPrompt($('pl-score'));
+ if(!state.finishedAt||!state.next){
+  state.finishedAt=new Date().toISOString();state.next=r.next;save(state);
+ }
+}
+function requireOptions(route,ids){
+ if(route==='saek'&&ids.some(id=>!Array.isArray(mcq?.[id])||mcq[id].length<3))throw new Error('Incomplete choices');
 }
 let busy=false;
-async function enter(route,resume){
- if(busy)return;
- $('pl-retry').hidden=true;
+async function enter(route,restart=false){
+ if(busy||!Object.hasOwn(ROUTES,route))return;
  busy=true;
- $('pl-error').hidden=true;
+ $('pl-retry').hidden=true;$('pl-error').hidden=true;
+ let attempt=null;
  try{
+  try{attempt=assessmentSession(localStorage,route)}catch{/* An unsaved attempt is still usable. */}
   await ensure(route);
-  if(!resume){start(route);return}
-  if(!state.ids.every(id=>bank.some(q=>q.id===id))){
-   $('pl-error').textContent='Οι ερωτήσεις άλλαξαν. Οι απαντήσεις σου παραμένουν αποθηκευμένες μέχρι να ξεκινήσεις νέα αξιολόγηση.';
+  if(attempt&&!attempt.current()){changed();return}
+  if(restart&&(!state||state.route!==route||(session&&!session.current()))){changed();return}
+  const run=attempt?.run;
+  const idsForResume=run&&!restart?refreshQuestions(run,bank):null;
+  if(run&&!restart&&!idsForResume){
+   $('pl-error').textContent='Οι ερωτήσεις άλλαξαν. Οι απαντήσεις σου μένουν αποθηκευμένες μέχρι να ξεκινήσεις νέα αξιολόγηση.';
    $('pl-error').hidden=false;
-   return;
+   $('pl-retry').textContent='Νέα αξιολόγηση '+ROUTES[route].label;
+   $('pl-retry').hidden=false;
+   $('pl-retry').onclick=()=>enter(route,true);
+   state=run;session=attempt;return;
   }
+  if(!run||restart){
+   const seed=String(Date.now()),ids=pickQuestions(route,bank,{seed});
+   if(ids.length!==ROUTES[route].count)throw new Error('Incomplete assessment');
+   requireOptions(route,ids);
+   if(run&&!confirm('Να ξεκινήσεις νέα αξιολόγηση '+ROUTES[route].label+'; Θα αντικατασταθούν μόνο οι απαντήσεις αυτής της διαδρομής.')){
+    if(!$('pl-start').hidden)$('pl-retry').hidden=false;
+    return;
+   }
+   state={v:1,route,seed,ids,answers:{},startedAt:new Date().toISOString()};
+   session=attempt;
+   save(state);if(!state)return;
+   $('pl-update').hidden=true;
+  }else{
+   requireOptions(route,idsForResume.filter(id=>!run.answers[id]));
+   state=run;session=attempt;
+   const updated=idsForResume.some((id,i)=>id!==run.ids[i]);
+   const historical=bank.some(q=>run.answers[q.id]&&!questionReference(q));
+   $('pl-update').hidden=!updated&&!historical;
+   $('pl-update').textContent=[
+    updated?'Ανανεώθηκαν αναπάντητες ερωτήσεις. Η θέση σου διατηρήθηκε.':'',
+    historical?'Το αποτέλεσμα περιλαμβάνει παλιές απαντήσεις σε ερωτήσεις που ελέγχονται ξανά.':''
+   ].filter(Boolean).join(' ');
+   if(updated){state.ids=idsForResume;save(state);if(!state)return}
+  }
+  history.replaceState(null,'','?route='+route);
   next();
  }catch{
   $('pl-error').textContent='Δεν φορτώθηκε η αξιολόγηση. Έλεγξε τη σύνδεσή σου.';
-  $('pl-error').hidden=false;
-  $('pl-retry').hidden=false;
-  $('pl-retry').onclick=()=>enter(route,resume);
- }
- finally{busy=false}
+  $('pl-error').hidden=false;$('pl-retry').hidden=false;
+  $('pl-retry').textContent='Δοκίμασε ξανά';
+  $('pl-retry').onclick=()=>enter(route,restart);
+ }finally{busy=false}
 }
-for(const b of document.querySelectorAll('[data-route]'))b.addEventListener('click',()=>enter(b.dataset.route,false));
+for(const b of document.querySelectorAll('#pl-start [data-route]'))b.addEventListener('click',()=>enter(b.dataset.route));
 $('pl-report').addEventListener('click',async e=>{
  const button=e.currentTarget,question=button.dataset.question;
  try{
-  const {openReport}=await import('./services/report/report.mjs?v=4');
+  const {openReport}=await import('./services/report/report.mjs?v=15');
   if(button.dataset.question===question&&!$('pl-question').hidden)openReport('Αρχική αξιολόγηση',{question});
- }catch{button.textContent='Δοκίμασε ξανά'}
+ }catch{button.dataset.reportRetry='';button.textContent='Δοκίμασε ξανά'}
 });
 $('pl-next').addEventListener('click',()=>{if(!$('pl-next').hidden&&!$('pl-question').hidden)next()});
 $('pl-later').addEventListener('click',()=>{
- if(save(state)||confirm('Δεν αποθηκεύτηκε η θέση σου. Θέλεις να φύγεις;'))location.href='study.html';
+ if(!state)return;
+ const route=state.route;
+ if(save(state)||(state&&confirm('Δεν αποθηκεύτηκε η θέση σου. Θέλεις να φύγεις;')))location.href='study.html?type='+route;
 });
-$('pl-again').addEventListener('click',()=>{$('pl-saved').hidden=true;show('pl-start')});
-if(state){
- const route=state.route,done=state.ids.filter(id=>state.answers[id]).length;
- if(!current())enter(route,true);
- else{
-  $('pl-saved').hidden=false;
-  $('pl-resume').textContent='Συνέχισε · '+ROUTES[route].label+' ('+done+' από '+state.ids.length+')';
-  $('pl-resume').addEventListener('click',e=>{e.preventDefault();enter(route,true)});
- }
-}
+$('pl-again').addEventListener('click',()=>{if(state)enter(state.route,true)});
+$('pl-routes').addEventListener('click',()=>{
+ history.replaceState(null,'',location.pathname);state=null;session=null;show('pl-start');displayRoutes();
+ $('pl-error').hidden=true;$('pl-retry').hidden=true;
+ document.querySelector('#pl-start [data-route]').focus();
+});
+addEventListener('pageshow',checkCurrent);
+addEventListener('storage',e=>{if(!e.key||e.key===STORAGE_KEY||e.key===CONTEXT_KEY)checkCurrent()});
+const route=new URLSearchParams(location.search).get('route');
+displayRoutes();
+if(Object.hasOwn(ROUTES,route)&&saved()[route])enter(route);
 </script>
 </body>
 </html>

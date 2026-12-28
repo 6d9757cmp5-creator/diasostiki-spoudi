@@ -28,6 +28,15 @@ a.b-btn[aria-disabled=true]{opacity:.5}
 .as-warning{color:var(--ink);border-inline-start:4px solid var(--ink);padding:10px}
 .as-stage,.as-item,.as-card,.as-sugg,.as-field{min-width:0;overflow-wrap:anywhere;grid-template-columns:minmax(0,1fr)}
 .as-stage .b-btn,.as-root>button{max-width:100%;height:auto;white-space:normal;min-height:44px}
+.as-find{min-width:0}
+.as-find summary{cursor:pointer;color:var(--link);font-weight:600;min-height:44px;padding:10px 0}
+.as-find .as-field,.as-find .as-help{margin:0 0 10px}
+.as-find ul{padding:0;margin:0;list-style:none}
+.as-find li{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 0;border-bottom:1px solid var(--line)}
+.as-find li>div{flex:1 1 16rem;min-width:0}
+.as-find li a{display:flex;align-items:center;color:var(--link);min-height:44px;text-decoration:underline;text-underline-offset:3px}
+.as-find li small{display:block;color:var(--muted);font-size:.875rem}
+.as-find :focus-visible{outline:2px solid var(--link);outline-offset:2px}
 @media print{
   @page{size:A4;margin:20mm}
   html:has(.as-paper),body:has(.as-paper){display:block!important;background:white!important;margin:0!important;padding:0!important;height:auto!important;overflow:visible!important}

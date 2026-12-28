@@ -76,7 +76,7 @@ export function initAccountUI() {
     <div class="account-dialog-heading"><h2 id="accountTitle">Ο λογαριασμός σου</h2><button class="dialog-close" type="button" aria-label="Κλείσιμο λογαριασμού">×</button></div>
     <p data-account-message></p>
     <section class="cloud-controls" data-contact-controls hidden><h3>Επαλήθευση λογαριασμού</h3>
-      <p class="small muted">Για την ολοκλήρωση της εγγραφής απαιτείται επιβεβαιωμένο email και κινητό. Το κινητό επιβεβαιώνεται με Telegram, χωρίς SMS. Τα στοιχεία διατηρούνται στο ιδιωτικό Appwrite, όχι στο GitHub. <a href="legal.html">Πολιτική απορρήτου</a></p>
+      <p class="small muted">Για την ολοκλήρωση της εγγραφής απαιτείται επιβεβαιωμένο email και κινητό. Το κινητό επιβεβαιώνεται με Telegram, χωρίς SMS. Τα στοιχεία του λογαριασμού σου αποθηκεύονται ιδιωτικά. <a href="legal.html">Πολιτική απορρήτου</a></p>
       <p data-contact-status role="status" aria-live="polite">Έλεγχος στοιχείων…</p>
       <label data-contact-email-label hidden>Email <input data-contact-email type="email" autocomplete="email" maxlength="254"></label>
       <div class="actions"><button class="btn compact" data-contact-send-email type="button" hidden>Αποστολή email επιβεβαίωσης</button><button class="btn compact" data-contact-phone type="button" hidden>Επιβεβαίωση κινητού με Telegram</button><button class="btn compact secondary" data-contact-refresh type="button">Επανέλεγχος</button></div>
@@ -99,7 +99,7 @@ export function initAccountUI() {
 <section class="backup-card"><h3>Κράτησε ένα αντίγραφο</h3><p>Κατέβασε την πρόοδο ΕΟΠΠΕΠ και ΣΑΕΚ για να τη μεταφέρεις ή να την επαναφέρεις.</p><button class="btn compact" data-export-all type="button">Λήψη αντιγράφου προόδου</button><p class="small muted backup-hint">Τα προσωπικά PDF εξάγονται ξεχωριστά από τη βιβλιοθήκη «Τα PDF μου».</p></section>
 <section class="backup-card"><h3>Επαναφορά από αντίγραφο</h3><p>Επίλεξε το αρχείο αντιγράφου που είχες αποθηκεύσει. Θα ζητηθεί επιβεβαίωση πριν αντικατασταθεί η πρόοδος.</p><div class="file-select"><input id="importEverything" data-restore-all type="file" accept=".json,application/json" aria-label="Επιλογή αρχείου αντιγράφου προόδου"><label class="btn compact secondary" for="importEverything">Επιλογή αρχείου</label><span data-file-label>Δεν έχει επιλεγεί αρχείο</span></div></section>
 </div>
-<div class="app-version-row"><div><strong>Έκδοση <span id="currentAppVersion">v27.1.73</span></strong><p id="updateCheckStatus" role="status" aria-live="polite">Έλεγχος διαθέσιμης έκδοσης…</p></div><button class="btn compact secondary" id="checkAppUpdates" type="button">Έλεγχος ενημέρωσης</button></div>
+<div class="app-version-row"><div><strong>Ενημερώσεις εφαρμογής</strong><p id="updateCheckStatus" role="status" aria-live="polite">Έλεγχος για ενημερώσεις…</p></div><button class="btn compact secondary" id="checkAppUpdates" type="button">Έλεγχος ενημέρωσης</button><button class="btn compact" id="applyAccountUpdate" type="button" hidden>Ενημέρωση τώρα</button></div>
 <details class="storage-advanced"><summary>Προχωρημένες επιλογές</summary><div class="advanced-content"><h3>Παλαιό αντίγραφο ΕΟΠΠΕΠ</h3><p class="small muted">Μόνο για παλιό αντίγραφο από την ενότητα ΕΟΠΠΕΠ. Για να κρατήσεις και τη σημερινή πρόοδο, πάτησε πρώτα «Λήψη αντιγράφου προόδου».</p><div class="file-select"><input id="restore" type="file" accept=".json,application/json" aria-label="Επιλογή παλαιού αντιγράφου ΕΟΠΠΕΠ"><label class="btn compact secondary" for="restore">Επιλογή παλαιού αντιγράφου</label><span data-file-label>Δεν έχει επιλεγεί αρχείο</span></div><p class="small muted" id="restoreNotice" role="status" aria-live="polite"></p><div class="reset-progress"><h3>Επαναφορά προόδου ανά ενότητα</h3><p>Διάλεξε τι θέλεις να μηδενίσεις. Τα προσωπικά PDF, ο λογαριασμός και οι ρυθμίσεις σύνδεσης δεν διαγράφονται.</p>
 <div class="actions"><button class="btn compact danger-button" data-reset-scope="all" type="button">Μηδενισμός όλων</button><button class="btn compact danger-button" data-reset-scope="eoppep" type="button">Μηδενισμός ΕΟΠΠΕΠ</button><button class="btn compact danger-button" data-reset-scope="saek" type="button">Μηδενισμός ΣΑΕΚ</button><button class="btn compact danger-button" data-reset-scope="seminar:bls" type="button">Μηδενισμός BLS/AED</button><button class="btn compact danger-button" data-reset-scope="seminar:pbls" type="button">Μηδενισμός PBLS</button><button class="btn compact danger-button" data-reset-scope="seminar:ils" type="button">Μηδενισμός ILS</button><button class="btn compact danger-button" data-reset-scope="seminar:phtls" type="button">Μηδενισμός PHTLS</button><button class="btn compact danger-button" data-reset-scope="seminar:als" type="button">Μηδενισμός ALS</button></div><p class="small muted" data-reset-notice role="status" aria-live="polite"></p></div></div></details>
 </div></details>
@@ -242,8 +242,6 @@ export function initAccountUI() {
   const openAccount = () => {
     paint();
     paintRecallSettings();
-    const version=window.EkabUpdates?.version;
-    if(version)dialog.querySelector('#currentAppVersion').textContent='v'+version;
     dialog.showModal();
     window.EkabProgress?.checkpoint().catch(()=>{});
     window.EkabUpdates?.check?.();
@@ -369,14 +367,27 @@ export function initAccountUI() {
     const scope=button.dataset.resetScope,label=resetLabels[scope];
     if(!label)return;
     const notice=dialog.querySelector('[data-reset-notice]');
-    let keys;
-    try{keys=scopedKeys(scope)}catch{notice.textContent='Αδυναμία ανάγνωσης της προόδου. Δεν έγινε μηδενισμός.';return}
-    if(!keys.length){notice.textContent='Δεν βρέθηκε αποθηκευμένη πρόοδος για '+label+'.';return}
-    const detail=scope.startsWith('seminar:')?' Μαζί διαγράφονται το τοπικό ιστορικό εξετάσεων και η ενεργή προσπάθεια.':'';
+    let keys,placement=null;
+    try{
+      keys=scopedKeys(scope);
+      if(scope==='saek'||scope==='eoppep'){
+        const {STORAGE_KEY,CONTEXT_KEY,withoutAssessment}=await import('./services/study-plan/placement.mjs?v=2');
+        const raw=localStorage.getItem(STORAGE_KEY);
+        const next=withoutAssessment(raw,scope,localStorage.getItem(CONTEXT_KEY));
+        if(next!==raw)placement={key:STORAGE_KEY,raw,next};
+      }
+    }catch{notice.textContent='Αδυναμία ανάγνωσης της προόδου. Δεν έγινε μηδενισμός.';return}
+    if(!keys.length&&!placement){notice.textContent='Δεν βρέθηκε αποθηκευμένη πρόοδος για '+label+'.';return}
+    const detail=placement?' Περιλαμβάνεται η αρχική αξιολόγηση αυτής της διαδρομής.':scope.startsWith('seminar:')?' Μαζί διαγράφονται το τοπικό ιστορικό εξετάσεων και η ενεργή προσπάθεια.':'';
     if(!confirm(scope==='all'?'1/2 — Να διαγραφούν ΟΛΑ τα δεδομένα μελέτης: πρόοδος, ιστορικό, σερί, σημειώσεις, εξετάσεις; Μένουν μόνο ο λογαριασμός, τα προσωπικά PDF και οι ρυθμίσεις εμφάνισης.':'1/2 — Να μηδενιστεί η πρόοδος '+label+';'+detail+' Τα προσωπικά PDF διατηρούνται.'))return;
     if(!confirm('2/2 — ΟΡΙΣΤΙΚΗ ΕΠΙΒΕΒΑΙΩΣΗ: Θα διαγραφεί η αποθηκευμένη πρόοδος '+label+'. Έχεις κρατήσει αντίγραφο ασφαλείας;'))return;
     button.disabled=true;
     try{
+      if(placement){
+        if(localStorage.getItem(placement.key)!==placement.raw)throw new Error('Assessment changed');
+        if(placement.next===null)localStorage.removeItem(placement.key);
+        else localStorage.setItem(placement.key,placement.next);
+      }
       for(const key of keys){
         if(key.startsWith('seminar:'))resetSeminar(key.slice(8));
         else localStorage.removeItem(key);

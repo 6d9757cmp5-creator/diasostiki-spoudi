@@ -19,18 +19,379 @@ if (published.length < 93 || active.length < 68 || SPECIAL.size !== [...SPECIAL]
   throw Error(`Visual route inventory incomplete: ${published.length} public routes, ${active.length} active pages`);
 }
 const variants = ['study.html?type=eoppep', 'practice.html?type=skills', 'theory.html?view=catalog',
-  'theory.html?mode=exam&section=practice', 'seminar-prep.html?section=study'];
+  'theory.html?mode=exam&section=practice', 'seminar-prep.html?section=study&unit=1#bls',
+  'seminar-prep.html?section=practice#bls', 'study.html?type=saek', 'study.html?type=seminars',
+  'practice.html?type=seminars', 'saek-course-10.html#lesson-7', 'saek-course-16.html#lesson-7'];
 const PAGES = process.env.ONLY ? process.env.ONLY.split(',') : [...active, 'ui-tools/anatomy-3d/index.html', 'ui-tools/anatomy-3d/exploded/index.html', ...variants];
 const RULES = {
+  D4: 'Μέγεθος τίτλου και μενού, πλάτος περιεχομένου και κοινό στυλ',
   A3: 'Ειδοποιήσεις και ενημέρωση χωρίς επικάλυψη ή χαμένες εγγραφές',
   A1: 'Πάνω μπάρα ημιδιάφανη με θόλωμα, χωρίς σκιά', A2: 'Αναζήτηση ως εικονίδιο, χωρίς ετικέτα έκδοσης δίπλα στο λογότυπο', B1: 'Πλαϊνό μενού στο φόντο της σελίδας, χωρίς θόλωμα',
   B3: 'Τρέχουσα ενότητα: απαλό μπλε, ίδια παντού', G1: 'Κάτω μπάρα κινητού με θόλωμα', G2: 'Πέντε ίσες καρτέλες κινητού χωρίς κενό',
   D1: 'Φόντο σελίδας #f5f5f7 / #000', D2: 'Ένας τίτλος h1, χωρίς ετικέτα από πάνω', D3: 'Όχι μακριά παράγραφος κάτω από τον τίτλο',
   E1: 'Κάρτες συμπαγείς #fff / #1c1c1e', E2: 'Χωρίς γυαλάδα, διαβαθμίσεις, λάμψη, θόλωμα σε κάρτες',
   Z1: 'Κύριο κουμπί απλό μπλε χωρίς λάμψη', Z3: 'Κουμπιά ≥ 44 px', H1: 'Χωρίς emoji', H2: 'Χωρίς ΚΕΦΑΛΑΙΑ', H3: 'Αντίθεση κειμένου ≥ 3:1',
-  H4: 'Χωρίς παλιά πράσινα/navy επιφάνειες', H5: 'Μεγάλοι αριθμοί 26px και βοηθητικό κείμενο 13,5px', F1: 'Αρχική όλες οθόνες: τίποτα Ενημέρωσης/Ροής, χωρίς επιλογή ενότητας/μενού/στήλη/κάρτες/καιρό',
+  H4: 'Χωρίς παλιά πράσινα/navy επιφάνειες', H5: 'Μεγάλοι αριθμοί 26px και βοηθητικό κείμενο 13,5px', F1: 'Στην Αρχική φαίνεται μόνο η προεπισκόπηση της Ενημέρωσης',
+  F5: 'Σημειώσεις και αναφορά στις ερωτήσεις ανάπτυξης και πολλαπλής επιλογής',
+  F4: 'Επείγοντα τηλέφωνα, κατάλογοι νοσοκομείων και πηγές ανά περιοχή',
+  F3: 'Αναζήτηση φαρμάκων, ενδείξεις και φίλτρα',
+  F2: 'Συνέχεια, πλάνο, διαδρομές μελέτης και αγαπημένα εργαλεία',
   S1: 'Μία ενότητα πηγών στο τέλος, χωριστά από τις σημειώσεις και την πλοήγηση',
   L1: 'Αυτοέλεγχος μαθήματος στη δεξιά στήλη ή πλήρης οθόνη με επιστροφή στο κινητό' };
+
+// A previous document can interrupt navigation. Retry once from a blank document.
+// HTTP errors and a missing second response must still fail the check.
+async function openRoute(page, url) {
+  let response = await page.goto(url, {waitUntil:'commit'}).catch(error => {
+    console.warn('Interrupted navigation', url, error.message.slice(0,120));
+    return null;
+  });
+  if (!response) {
+    // Let Chromium finish committing its network error page before retrying.
+    await page.waitForTimeout(500);
+    await page.goto('about:blank');
+    response = await page.goto(url, {waitUntil:'commit', timeout:30000});
+  }
+  if (!response?.ok()) throw Error('Αποτυχία φόρτωσης ' + (response?.status() ?? url));
+  await page.waitForLoadState('domcontentloaded', {timeout:30000});
+}
+
+async function checkGuide(page) {
+  const size = page.viewportSize();
+  try {
+    await page.setViewportSize({width:320,height:568});
+    await page.evaluate(() => {
+      const topics = [...document.querySelectorAll('details.man-card')];
+      if (!topics.length) throw Error('Δεν βρέθηκαν ενότητες οδηγού');
+      for (const open of [false, true]) {
+        for (const topic of topics) topic.open = open;
+        if (document.documentElement.scrollWidth > innerWidth || topics.some(t => t.scrollWidth > t.clientWidth + 1)) {
+          throw Error('Οριζόντια κύλιση στα 320 px');
+        }
+      }
+    });
+  } finally { await page.setViewportSize(size); }
+}
+
+async function startPractice(page, format) {
+  await page.locator('#begin').waitFor({state:'visible', timeout:7000});
+  await page.evaluate(value => {
+    const type = document.querySelector('#qtype');
+    type.value = value;
+    type.dispatchEvent(new Event('change', {bubbles:true}));
+    document.querySelector('#begin').click();
+  }, format);
+}
+
+async function checkSupplementaryNotes(page) {
+  await startPractice(page, 'mcq');
+  const panel = page.locator('#supplementaryPanel');
+  const prompt = panel.locator('#additionalQuestionNote');
+  const solution = panel.locator('#additionalExplanationNote');
+  await prompt.waitFor({state:'visible', timeout:6000});
+  const question = panel.locator('#additionalQuestion');
+  const first = await question.getAttribute('data-report-question');
+  if (!first || await solution.count()) throw Error('Πρόωρη εμφάνιση εξήγησης');
+  await panel.locator('.supplementary-mixed-options button').first().evaluate(button => button.click());
+  await solution.waitFor({state:'visible', timeout:6000});
+  const references = panel.locator('details.compact-sources');
+  await references.waitFor({state:'attached', timeout:6000});
+  const valid = await references.evaluate(el => {
+    const icon = el.querySelector('summary');
+    return !el.open && icon.offsetWidth === 44 && icon.offsetHeight === 44
+      && getComputedStyle(icon, '::before').fontSize === '14px' && !!el.querySelector('p small');
+  });
+  if (!valid) throw Error('Πηγές συμπληρωματικής άσκησης');
+  await panel.getByRole('button', {name:'Επόμενη ερώτηση', exact:true}).evaluate(button => button.click());
+  await prompt.waitFor({state:'visible', timeout:6000});
+  if (await question.getAttribute('data-report-question') === first || await solution.count() || await references.count()) {
+    throw Error('Η προηγούμενη άσκηση διατήρησε την εξήγηση ή τις πηγές της');
+  }
+  await panel.getByRole('button', {name:'Ρυθμίσεις εξάσκησης'}).evaluate(button => button.click());
+}
+
+async function checkPracticeNotes(page) {
+  await startPractice(page, 'written');
+  const title = page.locator('#qtitle');
+  const note = page.locator('#qtitleNote');
+  await note.waitFor({state:'visible', timeout:6000});
+  const first = await title.getAttribute('data-report-question');
+  const compact = await note.evaluate(button => {
+    const r = button.getBoundingClientRect();
+    const flag = document.querySelector('#qtitleReport').getBoundingClientRect();
+    return r.width >= 44 && r.height >= 44 && flag.width >= 44 && flag.height >= 44
+      && r.right <= flag.left && Math.abs(r.top - flag.top) < 2;
+  });
+  if (!first || !compact || await page.locator('#solutionTextNote').count()) throw Error('Ενέργειες ερώτησης');
+  await page.locator('#showAnswer').evaluate(button => button.click());
+  await page.locator('#solutionTextNote').waitFor({state:'visible', timeout:6000});
+  await page.locator('#next').evaluate(button => button.click());
+  await note.waitFor({state:'visible', timeout:6000});
+  if (await title.getAttribute('data-report-question') === first || await page.locator('#solutionTextNote').count()) {
+    throw Error('Η προηγούμενη λύση έμεινε στην επόμενη ερώτηση');
+  }
+  await page.locator('#end').evaluate(button => button.click());
+}
+
+async function checkRoleCard(page, phone) {
+  const panel = page.locator('#tpk-master');
+  const more = panel.locator('.tpk-more');
+  const summary = more.locator('summary');
+  const view = page.locator('#tpk-view');
+  await summary.waitFor({state:'attached', timeout:5000});
+  const ready = await panel.evaluate((master, mobile) => {
+    const card = document.querySelector('#tpk-view').getBoundingClientRect();
+    const settings = master.getBoundingClientRect();
+    const fits = mobile ? settings.bottom <= card.top : settings.left >= card.right;
+    return fits && !master.querySelector('details').open &&
+      ['.tpk-room-link','#tpk-case','#tpk-level','.tpk-clockrow .pri'].every(selector => {
+        const box = document.querySelector(selector).getBoundingClientRect();
+        return box.width >= 44 && box.height >= 44 && box.bottom <= innerHeight;
+      });
+  }, phone);
+  if (!ready) throw Error('Τράπουλα · πρώτη οθόνη');
+  await summary.press('Enter');
+  const role = more.locator('.tpk-role[aria-pressed=false]:enabled').first();
+  const label = await role.locator('b').textContent({timeout:3000});
+  await role.press('Enter');
+  if (await view.locator('.tpk-card h2').textContent() !== label ||
+      await more.evaluate(e => e.open) === phone) throw Error('Τράπουλα · επιλογή ρόλου');
+}
+
+async function checkDirectory(page, phone) {
+  await page.evaluate(isPhone => {
+    const picker = document.querySelector('#areaSelect');
+    const emergency = document.querySelector('.contact-emergency');
+    const contacts = document.querySelector('#hospitalResults');
+    const keys = Array.from(picker.options, option => option.value);
+    const numbers = Array.from(emergency.querySelectorAll('a[href^="tel:"]'));
+    const rect = element => element.getBoundingClientRect();
+    const fits = element => rect(element).height >= 44 && rect(element).width >= 44;
+    if (numbers.map(a => a.href).join() !== 'tel:112,tel:166' || !numbers.every(fits)
+        || rect(emergency).bottom > rect(picker).top) throw Error('Επείγοντα τηλέφωνα');
+    const positioned = isPhone ? rect(picker).bottom <= rect(contacts).top : rect(picker).right <= rect(contacts).left;
+    if (picker.disabled || !fits(picker) || !positioned) throw Error('Επιλογή περιοχής');
+    const panels = [...contacts.querySelectorAll('[data-hospital-area]')];
+    const refs = [...document.querySelectorAll('[data-area-sources]')];
+    if (!keys.length || keys.length !== new Set(keys).size || keys.length !== panels.length
+        || keys.length !== refs.length) throw Error('Πλήθος καταλόγων');
+    const initial = picker.value;
+    const select = key => {
+      picker.value = key;
+      picker.dispatchEvent(new Event('change', {bubbles:true}));
+    };
+    function verify(key) {
+      select(key);
+      const shown = panels.filter(p => !p.hidden);
+      const sources = refs.filter(r => !r.hidden);
+      if (shown.length !== 1 || shown[0].dataset.hospitalArea !== key
+          || sources.length !== 1 || sources[0].dataset.areaSources !== key) throw Error('Περιοχή ' + key);
+      const calls = [...shown[0].querySelectorAll('a.contact-call')];
+      const valid = a => /^tel:\+30\d{10}$/.test(a.href) && a.href.slice(7) === a.querySelector('small').textContent.replace(/\D/g, '') && fits(a);
+      if (!calls.length || !calls.every(valid)) throw Error('Τηλέφωνα ' + key);
+      const date = sources[0].querySelector('time')?.dateTime;
+      if (!sources[0].querySelector('a[href^="https://"]') || !/^\d{4}-\d{2}-\d{2}$/.test(date)
+          || !Number.isFinite(Date.parse(date))) throw Error('Πηγή ή ημερομηνία ' + key);
+    }
+    function checkSearch() {
+      const field = document.querySelector('#hospitalFilter');
+      if (!field || !fits(field)) throw Error('Αναζήτηση στον κατάλογο');
+      function search(text, expected) {
+        field.value = text;
+        field.dispatchEvent(new Event('input', {bubbles:true}));
+        const found = panels.filter(p => !p.hidden).map(p => p.dataset.hospitalArea).sort((a,b) => a.localeCompare(b));
+        const linked = refs.filter(r => !r.hidden).map(r => r.dataset.areaSources).sort((a,b) => a.localeCompare(b));
+        if (found.join() !== expected || linked.join() !== expected) throw Error('Αναζήτηση και πηγές ' + text);
+      }
+      select('attiki');
+      search('Ιπποκρατειο', 'attiki,kos,thessaloniki4');
+      search('ΠΑΤΡΑ καραμανδ', 'patra');
+      search('δενυπαρχειαυτο', '');
+      search('', 'attiki');
+      search('213 207 9100', 'piraeus');
+      verify('ioannina');
+      if (field.value) throw Error('Καθαρισμός αναζήτησης κατά την αλλαγή περιοχής');
+    }
+    try {
+      keys.forEach(verify);
+      checkSearch();
+    } finally { select(initial); }
+  }, phone);
+}
+
+async function checkPassageMenu(page) {
+  const passage = page.locator('#seminarUnitAvoid .gs-passage');
+  await passage.waitFor({state:'visible', timeout:6000});
+  await page.evaluate(() => document.fonts.ready.then(() => true));
+  const hold = async () => {
+    await passage.evaluate(e => e.scrollIntoView({block:'center', behavior:'instant'}));
+    await passage.scrollIntoViewIfNeeded({timeout:4000});
+    return passage.evaluate(async e => {
+      // A scroll during a hold is intentionally treated as a cancelled gesture.
+      let moved = false;
+      const onScroll = () => { moved = true; };
+      const touch = {bubbles:true, isPrimary:true, pointerType:'touch', pointerId:41, button:0};
+      window.addEventListener('scroll', onScroll, true);
+      try {
+        e.dispatchEvent(new PointerEvent('pointerdown', touch));
+        await new Promise(resolve => setTimeout(resolve, 520));
+        e.dispatchEvent(new PointerEvent('pointerup', touch));
+      } finally { window.removeEventListener('scroll', onScroll, true); }
+      const menu = document.querySelector('.ls-touch-actions:popover-open');
+      if (!menu) return moved ? 'scroll' : 'missing';
+      // Simulate the release landing on the last option before a new press.
+      menu.lastElementChild.dispatchEvent(new MouseEvent('click', {bubbles:true, cancelable:true, detail:1}));
+      return menu.matches(':popover-open') ? 'open' : 'activated';
+    });
+  };
+  const first = await hold();
+  const result = first === 'scroll' ? await hold() : first;
+  if (result === 'activated') throw new Error('Η παρατεταμένη αφή ενεργοποίησε επιλογή του μενού');
+  if (result !== 'open') throw new Error('Δεν άνοιξε το μενού κειμένου · ' + result);
+  const menu = page.locator('.ls-touch-actions:popover-open');
+  await menu.getByRole('button', {name:'Κλείσιμο'}).click({timeout:4000});
+  if (await menu.count()) throw new Error('Η νέα επιλογή δεν έκλεισε το μενού');
+}
+
+async function checkSearchForm(page, phone) {
+  const selector = page.locator('#globalSearchType');
+  const summary = page.locator('#searchOptions > summary');
+  const input = page.locator('#globalSearchPageInput');
+  const ready = await page.evaluate(phone => {
+    const rect = s => document.querySelector(s).getBoundingClientRect();
+    const button = rect('#globalSearchForm button');
+    const choices = rect('#searchOptions > summary');
+    const reachable = innerWidth > 540 || innerHeight < 600 || innerWidth >= innerHeight ||
+        (button.bottom >= innerHeight / 2 && button.bottom < innerHeight);
+      return reachable && button.height >= 44 && choices.height >= 44 &&
+      (phone ? choices.top >= button.bottom : choices.left >= button.right);
+  }, phone);
+  if (!ready || await selector.isVisible()) throw new Error('Θέση επιλογών στην αναζήτηση');
+  const initial = page.url();
+  await input.fill('ΚΑΡΠΑ');
+  await summary.press('Enter');
+  await selector.selectOption('saek');
+  await summary.press('Space');
+  if (page.url() !== initial || await selector.isVisible() ||
+      !(await summary.innerText()).includes('Μαθήματα ΣΑΕΚ') ||
+      await input.inputValue() !== 'ΚΑΡΠΑ' ||
+      await input.evaluate(e => new FormData(e.form).get('type')) !== 'saek') {
+    throw new Error('Χάθηκε η κατηγορία ή ο όρος πριν από την αναζήτηση');
+  }
+}
+
+async function checkDrugCatalog(page, phone) {
+  const count = await page.locator('#drugResults .ph-card').count();
+  const controls = page.locator('#drugOptions > summary');
+  const search = page.locator('#drugSearch');
+  const category = page.locator('#categoryFilter');
+  if (!count || await category.isVisible()) throw new Error('Κατάλογος ή αρχική θέση φίλτρων');
+  const ready = await page.evaluate(phone => {
+    const rect = s => document.querySelector(s).getBoundingClientRect();
+    const notice = rect('.ph-study-notice');
+    const options = rect('#catalog');
+    return notice.height > 0 && rect('#drugSearch').bottom < innerHeight &&
+      (phone ? options.top >= notice.bottom : options.left >= notice.right) &&
+      Array.from(document.querySelectorAll('#drugResults .ph-tag')).every(e => e.scrollWidth <= e.clientWidth + 1);
+  }, phone);
+  if (!ready) throw new Error('Αναζήτηση, επαγγελματικά όρια ή κομμένες ενδείξεις');
+  await search.fill('epinephrine');
+  const matches = await page.locator('#drugResults .ph-card').count();
+  if (!matches || matches >= count) throw new Error('Αναζήτηση καταλόγου');
+  await controls.press('Enter');
+  await category.selectOption({index:1}, {timeout:3000});
+  if (!phone) {
+    const alongside = await page.evaluate(() => {
+      const results = document.querySelector('#drugResults').getBoundingClientRect();
+      const options = document.querySelector('#catalog').getBoundingClientRect();
+      return results.right <= options.left && results.top < options.bottom;
+    });
+    if (!alongside) throw new Error('Οι ρυθμίσεις σπρώχνουν τον κατάλογο κάτω από την πρώτη οθόνη');
+  }
+  await controls.press('Space');
+  await page.locator('#clearDrugFilters').click({timeout:4000});
+  if (await search.inputValue() !== 'epinephrine' || await page.locator('#drugResults .ph-card').count() !== matches) {
+    throw new Error('Απώλεια αναζήτησης μετά την αφαίρεση φίλτρου');
+  }
+  await search.press('Enter');
+  await page.waitForFunction(() => {
+    const heading = document.activeElement;
+    const bottom = document.querySelector('.ph-quick-search').getBoundingClientRect().bottom;
+    const rect = heading.getBoundingClientRect();
+    return heading.matches('#drugResults .ph-section h2') && rect.top >= bottom - 1 && rect.bottom < innerHeight;
+  }, null, {timeout:4000});
+}
+
+async function checkHomeQuiz(page) {
+  const keys = ['ekab.home.widgets.v1','ekab.home.quiz.v1'];
+  const saved = await page.evaluate(keys => keys.map(k => localStorage.getItem(k)), keys);
+  try {
+    await page.evaluate(key => {
+      localStorage.setItem(key, JSON.stringify(['quiz']));
+      window.dispatchEvent(new Event('ekab:progress-changed'));
+    }, keys[0]);
+    const quiz = page.locator('.wid-quiz');
+    await quiz.locator('#homeQuestionNote').waitFor({state:'visible', timeout:6500});
+    const id = await quiz.locator('.w-q').getAttribute('data-quiz-id');
+    await quiz.locator('.w-opt').first().evaluate(b => b.click());
+    await quiz.locator('#homeExplanationNote').waitFor({state:'visible', timeout:6500});
+    await page.evaluate(() => window.dispatchEvent(new Event('ekab:progress-changed')));
+    const references = page.locator('main .b-wrap > details.compact-sources');
+    if (!id || await quiz.locator('.w-q').getAttribute('data-quiz-id') !== id ||
+        !await quiz.locator('.w-opt').first().isDisabled() || !await quiz.locator('[data-next]').isVisible() ||
+        !await references.evaluate(el => !el.open && !!el.querySelector('a[href]'))) {
+      throw Error('Η ανανέωση άλλαξε την απάντηση ή τις πηγές του κουίζ');
+    }
+    await quiz.locator('[data-next]').evaluate(b => b.click());
+    if (await quiz.locator('.w-q').getAttribute('data-quiz-id') === id || await references.count()) {
+      throw Error('Η επόμενη ερώτηση κράτησε στοιχεία της προηγούμενης');
+    }
+  } finally {
+    await page.evaluate(({keys, saved}) => {
+      keys.forEach((key, i) => saved[i] === null ? localStorage.removeItem(key) : localStorage.setItem(key, saved[i]));
+      window.dispatchEvent(new Event('ekab:progress-changed'));
+    }, {keys, saved});
+  }
+}
+
+async function checkHome(page, phone) {
+  await page.locator('.b-peek-item').first().waitFor({state:'visible', timeout:6000});
+  await page.evaluate(async phone => {
+    const box = selector => document.querySelector(selector).getBoundingClientRect();
+    const hero = box('#cont-go'), today = box('.b-today [data-w="today"]');
+    const routes = box('.b-home-routes'), news = box('.b-peek'), cards = box('.b-widgets-sec');
+    if (hero.bottom > today.top + 1 || today.bottom > routes.top + 1 ||
+        (phone ? routes.bottom > news.top + 1 || news.bottom > cards.top + 1 :
+          hero.right > cards.left || Math.abs(news.left - cards.left) > 1)) {
+      throw new Error('Σειρά συνέχειας, πλάνου, διαδρομών και Ενημέρωσης');
+    }
+    const links = [...document.querySelectorAll('.b-home-routes a')];
+    const expected = ['saek.html', 'eoppep.html', 'study.html?type=seminars', 'global-standard.html'];
+    if (links.length !== expected.length || links.some((a,i) =>
+      a.getAttribute('href') !== expected[i] || a.offsetHeight < 44 || a.scrollWidth > a.clientWidth + 1)) {
+      throw new Error('Οι τέσσερις διαδρομές μελέτης δεν είναι διαθέσιμες');
+    }
+    // Read the actual catalogue so a newly added tool cannot silently disappear.
+    const html = await (await fetch('tools.html')).text();
+    const tools = [...new DOMParser().parseFromString(html, 'text/html').querySelectorAll('.b-toolpage .b-glist>a')];
+    const key = 'ekab.tools.starred.v1', saved = localStorage.getItem(key);
+    const refresh = () => dispatchEvent(new StorageEvent('storage', {key}));
+    try {
+      localStorage.setItem(key, JSON.stringify(tools.map(a => a.getAttribute('href'))));
+      refresh();
+      const items = [...document.querySelectorAll('.b-mytools-list > *')];
+      if (!tools.length || items.length !== tools.length || items.some((item, i) => {
+        const tool = tools[i], path = tool.getAttribute('href');
+        return item.textContent !== tool.querySelector('b').textContent.trim() ||
+          (path.startsWith('#') ? item.tagName !== 'BUTTON' : item.getAttribute('href') !== path);
+      })) throw new Error('Δεν εμφανίστηκαν όλα τα αγαπημένα εργαλεία');
+    } finally {
+      if (saved === null) localStorage.removeItem(key);
+      else localStorage.setItem(key, saved);
+      refresh();
+    }
+  }, phone);
+}
 
 async function checkBell(page) {
   const button = page.locator('.b-top .b-bell');
@@ -69,6 +430,31 @@ async function checkBell(page) {
   }
 }
 
+// Page dimensions at the default reading size. The full-screen model viewer has its own toolbar.
+function checkDimensions(phone) {
+  const issues = [];
+  if (document.documentElement.scrollWidth > innerWidth + 1) issues.push('οριζόντια κύλιση');
+  if (Array.from(document.styleSheets).some(sheet => /\/legacy\.css(?:[?#]|$)/i.test(sheet.href))) {
+    issues.push('φορτώθηκε το legacy.css');
+  }
+  if (location.pathname.endsWith('/ui-tools/anatomy-3d/exploded/index.html')) return issues;
+  const title = Array.from(document.querySelectorAll('.b-page-title')).find(e => e.checkVisibility());
+  const size = title && Number.parseFloat(getComputedStyle(title).fontSize);
+  if (!size || size < 22 || size > 26) issues.push('τίτλος ' + size + 'px');
+  for (const [selector, max] of [['.b-home .b-wrap', 960], ['main.reader-main.ls-wide', 1160]]) {
+    if (document.querySelector(selector)?.getBoundingClientRect().width > max + 1) issues.push(selector + ' πάνω από ' + max + 'px');
+  }
+  if (phone) {
+    const tabs = Array.from(document.querySelectorAll('.b-tabbar > a')).filter(a => a.getBoundingClientRect().width > 0 && a.checkVisibility({opacityProperty:true, visibilityProperty:true}));
+    if (tabs.length !== 5) issues.push(tabs.length + ' ορατές καρτέλες');
+  } else {
+    const expected = /\/saek-course-\d{2}\.html$/.test(location.pathname) ? 66 : 216;
+    const width = document.querySelector('.b-side')?.getBoundingClientRect().width;
+    if (width !== expected) issues.push('πλαϊνό μενού ' + width + 'px αντί ' + expected + 'px');
+  }
+  return issues;
+}
+
 function audit([scheme, phone]) {
   const out = {}; const bad = (r, e) => { (out[r] ||= []).push(typeof e === 'string' ? e : describe(e)); };
   const describe = e => (e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\s+/).slice(0, 2).join('.') : '') + ' "' + (e.textContent || '').trim().slice(0, 24) + '"');
@@ -82,6 +468,9 @@ function audit([scheme, phone]) {
   const top = document.querySelector('.b-top');
   if (top) { const s = getComputedStyle(top); if (!/blur/.test(s.backdropFilter || s.webkitBackdropFilter || '')) bad('A1', 'χωρίς θόλωμα'); if (alpha(s.backgroundColor) > 0.95) bad('A1', 'αδιαφανής'); if (s.boxShadow !== 'none') bad('A1', 'σκιά ' + s.boxShadow.slice(0, 40)); } else bad('A1', 'λείπει');
   if (top) { const icon=top.querySelector('.b-search-btn'), field=top.querySelector('.b-search'), version=top.querySelector('.b-ver'); if (!icon || !vis(icon)) bad('A2', 'λείπει το εικονίδιο αναζήτησης'); if (field && vis(field)) bad('A2', 'μόνιμο πεδίο αναζήτησης'); if (version && vis(version)) bad('A2', 'ετικέτα έκδοσης δίπλα στο λογότυπο'); }
+  for (const e of document.querySelectorAll('.b-menu-version,.brand-version,#currentAppVersion,#footerAppVersion')) {
+    if (vis(e) && e.textContent.trim()) bad('A2', 'αριθμός έκδοσης δίπλα στο περιεχόμενο');
+  }
   // B1/B3 side menu (desktop)
   const side = document.querySelector('.b-side');
   if (!phone && side) {
@@ -138,7 +527,7 @@ function audit([scheme, phone]) {
     if (/radial-gradient/.test(s.backgroundImage) || /0, 113, 227, 0\.[3-9]|10, 132, 255, 0\.[3-9]/.test(s.boxShadow)) bad('Z1', e);
   }
   // Z3 touch targets
-  for (const e of main.querySelectorAll('button,a.btn,a.b-btn,[role=button],select,[role=tab],[role=radio]')) {
+  for (const e of main.querySelectorAll('button,a.btn,a.b-btn,[role=button],select,[role=tab],[role=radio],:is(.man-card,.ph-basics,.ph-disclosure,.saek-visual-fold)>summary')) {
     if (!vis(e) || e.closest('.monitor,svg,.b-tip')) continue; const r = e.getBoundingClientRect();
     if (!phone) {
       if (r.height < 32 && !e.matches('.b-info,.b-finfo')) bad('Z3', e);
@@ -200,14 +589,37 @@ const runs = await Promise.all(combos.map(async ({ scheme, vp, phone }) => {
   const ctx = await browser.newContext({ viewport: vp, colorScheme: scheme }); const page = await ctx.newPage(); const results = [];
   page.setDefaultNavigationTimeout(15000);
   try {
+  // A saved choice also triggers data-theme selectors that OS emulation alone misses.
+  await ctx.addInitScript(choice => {
+    if (window.top === window && location.protocol !== 'about:') localStorage.setItem('ekab.theme.v1', choice);
+  }, scheme);
   for (const p of PAGES) {
-    await page.goto(base + '/' + p, { waitUntil: 'networkidle' }).catch(() => {}); await page.waitForTimeout(1400);
+    try {
+      await openRoute(page, base + '/' + p);
+    } catch (error) {
+      results.push([p, { ERR: [String(error).slice(0,160)] }]);
+      continue;
+    }
+    await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(1400);
     // The title is built by script after load; on a busy runner it can take longer than the fixed wait.
     await page.waitForSelector('.b-page-title', { state: 'visible', timeout: 6000 }).catch(() => {});
     const findings = await page.evaluate(audit, [scheme, phone]).catch(e => ({ ERR: [String(e).slice(0, 80)] }));
+    const dimensions = await page.evaluate(checkDimensions, phone);
+    if (dimensions.length) findings.D4 = dimensions;
     if (p === 'saek-course-02.html' && !findings.ERR) {
       try {
         const chapter = page.locator('details.reader-fold[open]').first();
+        await chapter.locator('.ls-acs-quiz .ls-check .ls-note').first().waitFor({state:'attached', timeout:6000});
+        const prompts = await chapter.evaluate(el => [...el.querySelectorAll('.ls-acs-quiz .ls-check,.atlas-chapter-practice-inner')]
+          .map(item => {
+            const row = item.querySelector(':scope > .ls-tools');
+            if (row?.querySelectorAll('.ls-note').length !== 1) return 0;
+            return Number(row.querySelector('.ls-report')?.dataset.reportPoint);
+          }).sort((a,b) => a - b));
+        if (prompts.join(',') !== '90,101,102,103,104,105,106') {
+          (findings.L1 ||= []).push('λείπει σημείωση ή ακριβής αναφορά στην ανάκληση ή τον αυτοέλεγχο');
+        }
         const chapterId = (await chapter.getAttribute('id', {timeout: 6000})).slice(7);
         const sources = page.locator('.course-sources .compact-sources .ls-review:not([hidden])[data-chapter="' + chapterId + '"]');
         await sources.waitFor({state:'attached', timeout:6000});
@@ -309,6 +721,51 @@ const runs = await Promise.all(combos.map(async ({ scheme, vp, phone }) => {
       } catch (e) { (findings.S1 ||= []).push('κατάλογος ΕΟΠΠΕΠ · ' + String(e).slice(0,80)); }
       finally { await page.emulateMedia({reducedMotion:'no-preference'}); }
     }
+    if (p === 'seminar-prep.html?section=study&unit=1#bls' && !findings.ERR) {
+      try { await checkPassageMenu(page); }
+      catch (e) { (findings.S1 ||= []).push(String(e).slice(0,120)); }
+    }
+    if (p === 'theory.html?mode=exam&section=practice' && !findings.ERR) {
+      try { await checkPracticeNotes(page); await checkSupplementaryNotes(page); }
+      catch (e) { (findings.F5 ||= []).push(String(e).slice(0,120)); }
+    }
+    if (phone && ['manual.html','legal.html'].includes(p) && !findings.ERR) {
+      try { await checkGuide(page); }
+      catch (e) { (findings.D4 ||= []).push(String(e).slice(0,120)); }
+    }
+    if (p === 'case-roleplay.html' && !findings.ERR) {
+      try { await checkRoleCard(page, phone); }
+      catch (e) { (findings.F4 ||= []).push(String(e).slice(0,120)); }
+    }
+    if (p === 'contacts.html' && !findings.ERR) {
+      try { await checkDirectory(page, phone); }
+      catch (e) { (findings.F4 ||= []).push(String(e).slice(0,120)); }
+    }
+    if (p === 'search.html' && !findings.ERR) {
+      try { await checkSearchForm(page, phone); }
+      catch (e) { (findings.F3 ||= []).push(String(e).slice(0,120)); }
+    }
+    if (p === 'farmaka.html' && !findings.ERR) {
+      try { await checkDrugCatalog(page, phone); }
+      catch (e) { (findings.F3 ||= []).push(String(e).slice(0,120)); }
+    }
+    if (['practical_exam.html','global-standard.html','mentor-ecg.html'].includes(p) && !findings.ERR) {
+      const touch = await page.evaluate(route => {
+        const [selector, count] = {
+          'practical_exam.html':['.practical-jump a,.practical-external-video',12],
+          'global-standard.html':['#tab-learn,#tab-exam',2],
+          'mentor-ecg.html':['#ecg-rate',1]
+        }[route];
+        const targets = [...document.querySelectorAll(selector)];
+        // Check the minimum on collapsed controls without opening third-party video frames.
+        return targets.length === count && targets.every(el => {
+          const box = el.getBoundingClientRect();
+          return el.closest('details:not([open])') ? parseFloat(getComputedStyle(el).minHeight) >= 44
+            : box.width >= 44 && box.height >= 44;
+        });
+      }, p);
+      if (!touch) (findings.Z3 ||= []).push('λείπει χειριστήριο ή η περιοχή αφής του είναι μικρότερη από 44 px');
+    }
     if ((p === 'farmaka.html' || p === 'practical_exam.html') && !findings.ERR) {
       if (await page.locator('details.compact-sources').count() !== 1) {
         (findings.S1 ||= []).push('αναμένεται ένα μόνο ⓘ για τις πηγές');
@@ -319,10 +776,22 @@ const runs = await Promise.all(combos.map(async ({ scheme, vp, phone }) => {
       catch (e) { (findings.A3 ||= []).push(String(e).slice(0,120)); }
     }
     if (p === 'index.html' && !findings.ERR) {
+      try { await checkHome(page, phone); await checkHomeQuiz(page); }
+      catch (e) { (findings.F2 ||= []).push(String(e).slice(0,120)); }
       try {
         await page.locator('.b-search-btn').click();
         if (!(await page.locator('#b-q').evaluate(e => document.activeElement === e)) || !(await page.locator('.b-search').isVisible()))
           (findings.A2 ||= []).push('το εικονίδιο δεν άνοιξε την αναζήτηση');
+        const fits = await page.locator('#b-finder').evaluate(dialog => {
+          const r = dialog.getBoundingClientRect();
+          const centered = Math.abs(r.x * 2 + r.width - innerWidth) <= 2 &&
+            Math.abs(r.y * 2 + r.height - innerHeight) <= 2;
+          const mobile = Math.abs(r.height - (visualViewport?.height || innerHeight)) <= 2 &&
+            Math.abs(r.width - innerWidth) <= 2;
+          return dialog.matches(':modal') && dialog.scrollWidth <= dialog.clientWidth + 1 &&
+            (innerWidth < 900 ? mobile : centered && r.width < innerWidth);
+        });
+        if (!fits) (findings.A2 ||= []).push('η αναζήτηση δεν χωρά στο παράθυρο ή δεν είναι στο κέντρο');
         await page.locator('.b-search-cancel').click();
         if (await page.locator('.b-search').isVisible())
           (findings.A2 ||= []).push('το Άκυρο δεν έκλεισε την αναζήτηση');
@@ -342,11 +811,11 @@ combos.forEach(({ scheme, name }, i) => {
 const lines = ['| Κανόνας | Κατάσταση |', '|---|---|'];
 let failed = 0;
 for (const [k, label] of Object.entries(RULES)) { const t = totals[k]; if (t.fail) failed++; lines.push(`| ${k} · ${label} | ${t.fail ? '✗ ' + t.fail : '✓'} |`); }
-console.log(`${PAGES.length} σελίδες × 4 (κινητό/υπολογιστής × ανοιχτό/σκούρο) = ${checks} έλεγχοι\n` + lines.join('\n'));
+console.log(`${PAGES.length} προβολές × 4 (κινητό/υπολογιστής × ανοιχτό/σκούρο) = ${checks} έλεγχοι\n` + lines.join('\n'));
 for (const [k, t] of Object.entries(totals)) if (t.fail) console.log(`\n✗ ${k} ${RULES[k]}\n  ` + t.examples.join('\n  '));
 if (write) {
   const f = 'docs/page-anatomy.md', doc = readFileSync(f, 'utf8');
-  writeFileSync(f, doc.replace(/<!-- status:start -->[\s\S]*<!-- status:end -->/, `<!-- status:start -->\n${PAGES.length} σελίδες × κινητό/υπολογιστής × ανοιχτό/σκούρο.\n\n${lines.join('\n')}\n<!-- status:end -->`));
+  writeFileSync(f, doc.replace(/<!-- status:start -->[\s\S]*<!-- status:end -->/, `<!-- status:start -->\n${PAGES.length} προβολές × κινητό/υπολογιστής × ανοιχτό/σκούρο.\n\n${lines.join('\n')}\n<!-- status:end -->`));
 }
 if (errors) console.log(`\n✗ ${errors} σελίδες δεν ελέγχθηκαν (σφάλμα ελεγκτή)`);
 process.exitCode = failed || errors ? 1 : 0;

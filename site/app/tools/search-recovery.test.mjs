@@ -5,17 +5,20 @@ import vm from 'node:vm';
 
 const source=readFileSync(new URL('./global-tools.js',import.meta.url),'utf8');
 // Use the actual index loader with only a local, synthetic data source.
-function simulate(){
+function simulate(posts=[{id:'sample-test',title:'News',text:'Example'}]){
  const calls=new Map(),unavailable=new Set();
  const sandbox={
   window:{addEventListener(){}},
+  loadNewsDisplay:()=>import('../home/enimerosi-display.mjs'),
   fetchJson:async(path,valid)=>{
    calls.set(path,(calls.get(path)||0)+1);
    const answer=[{id:'one',question:'Test',answer:'Example'}];
    const rows={items:[{href:'index.html',title:'Example',chapterTitle:'Chapter'}]};
    let data=rows;
    if(path==='official_questions.json')data=answer;
-   if(path.endsWith('posts.json'))data={posts:[{title:'News',text:'Example'}]};
+   if(path==='extra-exercises-search.json')data=JSON.parse(readFileSync(new URL('../../content/search/extra-exercises-index.json',import.meta.url),'utf8'));
+   if(path==='app-pages-search-3.json')data=JSON.parse(readFileSync(new URL('../../content/search/pages-index-3.json',import.meta.url),'utf8'));
+   if(path.endsWith('posts.json'))data={posts};
    if(unavailable.has(path)||!valid(data))throw Error('offline');
    return data;
   }
@@ -68,4 +71,48 @@ test('example matches select the corresponding text without changing later searc
  assert.equal(lookup('behind').preview,'first');
  assert.equal(lookup('card'),item);
  assert.equal(lookup('course'),item);
+});
+
+test('every indexed news item opens its own summary, without overriding the section link',async()=>{
+ const {posts}=JSON.parse(readFileSync(new URL('../../content/enimerosi/posts.json',import.meta.url),'utf8'));
+ const rows=await simulate(posts).loadSearch();
+ const news=rows.filter(item=>item.kind==='news');
+ assert.equal(new Set(news.map(item=>item.href)).size,posts.length);
+ for(const post of posts){
+  const found=news.find(item=>item.href==='index.html?post='+post.id+'#enimerosi');
+  assert.equal(found?.title,post.title);
+  assert.ok(!found.preview.includes('{source}'));
+ }
+ const tracks=rows.filter(item=>item.kind==='seminar');
+ assert.equal(tracks.length,5);
+ for(const id of ['bls','pbls','ils','phtls','als']){
+  assert.ok(tracks.some(item=>item.href==='seminar-prep.html?section=study#'+id));
+ }
+});
+
+test('a malformed identifier cannot redirect a news result',async()=>{
+ const rows=await simulate(['safe-id','bad&id=2','bad#x','../other'].map(id=>({id,title:'News',text:'Example'}))).loadSearch();
+ const news=rows.filter(item=>item.kind==='news');
+ assert.equal(news.length,1);
+ assert.equal(news[0].href,'index.html?post=safe-id#enimerosi');
+});
+
+test('individual practice results lead to the matching exercise without giving away its answer',async()=>{
+ const questions=JSON.parse(readFileSync(new URL('../../content/saek/supplementary-exercises.json',import.meta.url),'utf8'));
+ const rows=(await simulate().loadSearch()).filter(item=>item.kind==='practice');
+ assert.equal(rows.length,questions.length);
+ for(const q of questions){
+  const found=rows.find(item=>item.href==='theory.html?mode=exam&section=practice&type=mcq&exercise='+q.id);
+  assert.equal(found?.title,q.question);
+  assert.ok(!found.preview);
+ }
+});
+
+test('common tools, radio, lab and material searches include the working public routes',async()=>{
+ const rows=await simulate().loadSearch();
+ for(const path of ['tools.html#radio','tools.html#lexicon','ui-tools/anatomy-3d/index.html','mentor-ecg.html',
+  'mentor-airway.html','mentor-vitals.html','mentor-auscultation.html','mentor-handover.html','mentor-equipment.html',
+  'study-plan.html','case-roleplay.html','profession-law.html','library.html','urgent.html','saek-images.html','saek-videos.html']){
+  assert.equal(rows.filter(row=>row.href===path).length,1,path);
+ }
 });

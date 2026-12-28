@@ -296,12 +296,34 @@ const RENDER={
   // Αρίθμηση κατά θέση (πάνω→κάτω, αριστερά→δεξιά), ώστε η σειρά των ερωτήσεων να μη φανερώνει την απάντηση.
   const points=[...CHEST_POINTS[e.map]].sort((a,b)=>a.y-b.y||a.x-b.x);const answers=e.items.map(()=>null);let current=0;
   const map=$('div','sl-chest');map.append(chestSvg(e.map));
-  const btns=points.map((p,i)=>{const b=$('button','sl-point',String(i+1));b.type='button';b.dataset.point=p.id;b.style.left=p.x/300*100+'%';b.style.top=p.y/300*100+'%';b.setAttribute('aria-label',`Σημείο ${i+1}`);map.append(b);return b;});
+  const keys=$('div','sl-point-keys');
+  const markers=[];
+  const btns=points.map((p,i)=>{
+   const number=String(i+1);
+   const b=$('button','sl-point',number);
+   b.type='button';
+   b.dataset.point=p.id;
+   b.id='sl-point-'+e.id+'-'+number;
+   b.setAttribute('aria-label','Σημείο '+number);
+   const marker=$('label','sl-marker',number);
+   marker.htmlFor=b.id;
+   marker.style.left=p.x/300*100+'%';
+   marker.style.top=p.y/300*100+'%';
+   markers.push(marker);
+   map.append(marker);
+   keys.append(b);
+   return b;
+  });
   const ol=$('ol','sl-locate');
   const draw=()=>{
    ol.replaceChildren();
    e.items.forEach((it,i)=>{const li=$('li');const b=$('button','sl-locate-item',`${it.text}: ${answers[i]?'σημείο '+(points.findIndex(p=>p.id===answers[i])+1):'—'}`);b.type='button';b.setAttribute('aria-pressed',String(i===current));b.addEventListener('click',()=>{current=i;draw();});li.append(b);ol.append(li);});
-   btns.forEach(b=>b.classList.toggle('sl-point-used',answers.includes(b.dataset.point)));
+   btns.forEach((b,index)=>{
+    const used=answers.includes(b.dataset.point);
+    b.classList.toggle('sl-point-used',used);
+    markers[index].classList.toggle('sl-point-used',used);
+    b.setAttribute('aria-label','Σημείο '+b.textContent+(used?', χρησιμοποιήθηκε':''));
+   });
   };
   btns.forEach(b=>b.addEventListener('click',()=>{answers[current]=b.dataset.point;current=Math.min(e.items.length-1,current+1);draw();}));
   custom.set(box,{read:()=>({answers,current}),restore(saved){
@@ -313,7 +335,7 @@ const RENDER={
   }});
   draw();
   const out=resultBox();
-  box.append($('p','vs-hint','Διάλεξε μια γραμμή της λίστας (η ενεργή είναι τονισμένη) και πάτησε το σημείο στο σχήμα.'),map,ol,checkButton('Έλεγχος',()=>{
+  box.append($('p','vs-hint','Διάλεξε μια γραμμή της λίστας (η ενεργή είναι τονισμένη) και πάτησε τον αριθμό πάνω ή κάτω από το σχήμα.'),map,keys,ol,checkButton('Έλεγχος',()=>{
    const r=check(out,e,answers);if(!r)return;showResult(out,e,r,(row,i)=>e.items[i].text);
   }),out);
  }
@@ -331,10 +353,12 @@ function render(){
   sec.append($('h3','',`${k+1}. ${e.prompt}`));RENDER[e.type](e,sec);box.append(sec);
   labButton(sec.querySelector('h3'),e.id,topic.title+' · Άσκηση '+(k+1));
  });
- const list=document.getElementById('sl-source-list');list.replaceChildren();
+ const list=document.getElementById('sl-source-list');
+ list.closest('details').open=false;
+ list.replaceChildren();
  // Handbook pages (original.pdf) stay in the data as sources but are not shown to students.
  for(const s of topic.sources.filter(s=>!/^original\.pdf/.test(s.href||''))){const li=$('li');const a=$('a','',s.label);a.href=s.href;if(/^https?:/.test(s.href)){a.rel='noopener';a.target='_blank';}li.append(a);list.append(li);}
- const srcBox=list.closest('details,section');if(srcBox&&srcBox!==list)srcBox.hidden=!list.children.length;
+ list.hidden=!list.children.length;
  for(const b of document.querySelectorAll('#sl-topic-nav button'))b.setAttribute('aria-current',b.dataset.topic===topic.id?'true':'false');
  const url=new URL(location.href);url.searchParams.set('topic',topic.id);history.replaceState(null,'',url);
 }
@@ -342,6 +366,12 @@ function render(){
 /** Ο κοινός σκελετός των τριών σελίδων· κάθε HTML κρατά μόνο τα δικά του (τίτλο, εισαγωγή, σημείωμα ασφάλειας). */
 function shell(){
  const root=document.getElementById('sl-app');
+ const disclosure=document.querySelector('footer.vs-sources details');
+ const body=$('div','compact-sources-body');
+ const list=$('ul');
+ list.id='sl-source-list';
+ body.append($('p','','Οι απαντήσεις στηρίζονται στα παρακάτω κεφάλαια ΣΑΕΚ και στα ανοιχτά συγγράμματα που αναφέρονται.'),list,disclosure.querySelector('a'));
+ disclosure.append(body);
  root.innerHTML=`<aside class="vs-aside" aria-labelledby="sl-topics-heading">
   <h2 id="sl-topics-heading">Υποενότητες</h2><nav id="sl-topic-nav" aria-label="Υποενότητες εργαστηρίου"></nav>
   <div class="vs-session"><strong>Προσωρινή πρόοδος εξάσκησης</strong><p id="sl-score" aria-live="polite">Σωστά σημεία: 0 / 0</p>
@@ -352,10 +382,6 @@ function shell(){
    <div class="vs-panel-heading"><div><p class="vs-eyebrow" id="sl-eyebrow">Υποενότητα</p><h2 id="sl-title"></h2></div><span id="sl-index" class="vs-index"></span></div>
    <p id="sl-goal" class="vs-hint"></p><div id="sl-exercise"></div>
   </section>
-  <section class="vs-panel vs-sources" aria-labelledby="sl-sources-heading"><details class="compact-sources"><summary>Πηγές και τεκμηρίωση</summary>
-   <h2 id="sl-sources-heading">Πηγές και ύλη</h2>
-   <p>Οι απαντήσεις στηρίζονται στα παρακάτω κεφάλαια ΣΑΕΚ και στα ανοιχτά συγγράμματα που αναφέρονται.</p>
-   <ul id="sl-source-list"></ul></details></section>
  </div>`;
 }
 

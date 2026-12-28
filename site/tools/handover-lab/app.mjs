@@ -1,4 +1,4 @@
-import {labDraft,values,fill} from '../lab-draft.mjs?v=1';
+import {labDraft,values,fill} from '../lab-draft.mjs?v=2';
 import {labButton} from '../../services/report/lab-button.mjs';
 /**
  * Εργαστήριο Επικοινωνίας & Παράδοσης: διεπαφή. Όλη η αξιολόγηση γίνεται στο core.mjs.
@@ -137,15 +137,27 @@ const RENDER={
  },
  record(c,box){
   box.append($('p','vs-hint','Μετάφερε τις δύο μετρήσεις της αφήγησης στο φύλλο καταγραφής και περιέγραψε αντικειμενικά τη μεταβολή.'),narrativeList(c));
-  const wrap=$('div','hl-table-wrap');const table=$('table','hl-table');const head=$('tr');head.append($('th','','Μέτρηση'));
-  for(const f of RECORD_FIELDS)head.append($('th','',f.label));
-  const thead=$('thead');thead.append(head);const tbody=$('tbody');const cells=[];
-  c.vitals.forEach((v,i)=>{
-   const tr=$('tr');tr.append($('th','',(i+1)+'η'));const row={};
-   for(const f of RECORD_FIELDS){const td=$('td');const inp=$('input');inp.autocomplete='off';inp.setAttribute('aria-label',`${i+1}η μέτρηση · ${f.label}`);inp.size=6;row[f.id]=inp;td.append(inp);tr.append(td);}
-   cells.push(row);tbody.append(tr);
+  // The saved exercise depends on the order of the two sets of inputs.
+  const wrap=$('div','hl-records');
+  const cells=c.vitals.map((_,i)=>{
+   const group=$('fieldset','hl-reading');
+   const name=(i+1)+'η μέτρηση';
+   group.append($('legend','',name));
+   const row={};
+   for(const f of RECORD_FIELDS){
+    const label=$('label','',f.label);
+    const input=$('input');
+    input.autocomplete='off';
+    input.setAttribute('aria-label',name+' · '+f.label);
+    input.size=6;
+    if(f.id==='avpu')input.dataset.draft='avpu';
+    row[f.id]=input;
+    label.append(input);
+    group.append(label);
+   }
+   wrap.append(group);
+   return row;
   });
-  table.append(thead,tbody);wrap.append(table);
   const trend=choiceGroup('hl-trend-'+c.id,c.trend.options,c.trend.question);const out=resultBox();
   box.append(wrap,trend.el,checkButton('Έλεγχος',()=>{
    const r=gradeRecord(c.id,cells.map(row=>Object.fromEntries(Object.entries(row).map(([k,i])=>[k,i.value]))),trend.value());
@@ -185,9 +197,11 @@ function render(){
  const list=document.getElementById('hl-source-list');list.replaceChildren();
  // Handbook pages (original.pdf) stay in the data as sources but are not shown to students.
  for(const s of topicSources(topic.id).filter(s=>!/^original\.pdf/.test(s.href||''))){const li=$('li');const a=$('a','',s.label);a.href=s.href;li.append(a);list.append(li);}
- const srcBox=list.closest('details,section');if(srcBox&&srcBox!==list)srcBox.hidden=!list.children.length;
+ const disclosure=list.closest('details');
+ disclosure.open=false;
+ disclosure.hidden=!list.children.length;
  for(const a of document.querySelectorAll('#hl-topic-nav button'))a.setAttribute('aria-current',a.dataset.topic===topic.id?'true':'false');
- const url=new URL(location.href);url.searchParams.set('topic',topic.id);url.searchParams.set('case',c.id);history.replaceState(null,'',url);
+ const url=new URL(location.href);url.searchParams.set('topic',topic.id);url.searchParams.set('case',c.id);history.replaceState(history.state,'',url);
 }
 
 function resumeHandover(){
@@ -228,7 +242,13 @@ function resumeHandover(){
 function boot(){
  const nav=document.getElementById('hl-topic-nav');
  TOPICS.forEach((t,i)=>{const b=$('button','',`${i+1}. ${t.title}`);b.type='button';b.dataset.topic=t.id;b.addEventListener('click',()=>{state.topic=t.id;render();document.getElementById('hl-title').focus?.();});nav.append(b);});
- const sel=document.getElementById('hl-case');for(const c of CASES)sel.append(new Option(c.title,c.id));sel.value=state.case;
+ const sel=document.getElementById('hl-case');
+ for(const c of CASES){
+  const option=new Option(c.title.replace('Περιστατικό ','').replace(' (συνθετικό)',''),c.id);
+  option.title=c.title;
+  sel.append(option);
+ }
+ sel.value=state.case;
  sel.addEventListener('change',()=>{state.case=sel.value;render();});
  document.getElementById('hl-reset').addEventListener('click',()=>{state.right=0;state.total=0;window.dispatchEvent(new CustomEvent('ekab:lab-progress',{detail:{tool:'mentor-handover.html',reset:true,correct:0,total:0}}));document.getElementById('hl-score').textContent='Σωστά σημεία: 0 / 0';render();});
  document.getElementById('hl-title').tabIndex=-1;
@@ -243,7 +263,7 @@ function boot(){
     showQrStatus(`Άνοιξε το συνθετικό περιστατικό «${nextCase.title}» · ${nextTopic.title}.`);
   },{once:false});
   qrButton?.addEventListener('click',async()=>{
-    if(!window.EkabMobileExperience?.scanQr){showQrStatus('Η σάρωση QR δεν είναι διαθέσιμη σε αυτή τη συσκευή ή σε αυτόν τον browser.');return;}
+    if(!window.EkabMobileExperience?.scanQr){showQrStatus('Η σάρωση κωδικού QR δεν είναι διαθέσιμη εδώ.');return;}
     showQrStatus('Στόχευσε το QR του εκπαιδευτικού περιστατικού. Δεν χρησιμοποιούνται πραγματικά δεδομένα ασθενών.');
     const opened=await window.EkabMobileExperience.scanQr();
     if(!opened)showQrStatus('Δεν άνοιξε η κάμερα. Έλεγξε την άδεια κάμερας και ξαναδοκίμασε.');

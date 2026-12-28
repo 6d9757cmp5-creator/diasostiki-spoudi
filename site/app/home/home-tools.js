@@ -1,6 +1,6 @@
 /* Interactive home widgets: practice (ERC quiz, review cards) and tools used on a shift.
    Formulas are the standard ones taught in the course; each widget says it is a learning aid. */
-import { store, esc } from '../../shell.js?v=20261227-5';
+import { store, esc } from '../../shell.js?v=20261228-16';
 
 const $ = (s, r = document) => r.querySelector(s);
 const svg = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -29,32 +29,16 @@ export const TOOLS = {
   /* ---- Practice ---- */
   quiz: { title: 'Γρήγορο κουίζ', group: 'study', size: 'm', icon: ICON.quiz,
     desc: 'Ερωτήσεις πολλαπλής επιλογής (ERC 2025 κ.ά.) με εξήγηση.',
-    html: () => head(ICON.quiz, 'Γρήγορο κουίζ', '<span class="w-tag w-quiz-score"></span>') + '<p class="w-q"></p><div class="w-opts" role="group"></div><p class="w-expl" hidden></p><div class="w-actions"><button class="b-btn ghost" type="button" data-next hidden>Επόμενη</button></div>',
+    html: () => head(ICON.quiz, 'Γρήγορο κουίζ', '<span class="w-tag w-quiz-score"></span>') +
+      '<p class="w-q" id="homeQuestion" tabindex="-1"></p><div class="w-quiz-tools"></div><div class="w-opts" role="group"></div>' +
+      '<p class="w-expl" aria-live="polite" hidden></p><div class="w-actions"><button class="b-btn ghost" type="button" data-next hidden>Επόμενη</button></div>',
     async paint(el) {
-      const all = (await load('./supplementary_exercises.json') || []).filter(x => Array.isArray(x.options) && Number.isInteger(x.answer));
-      if (!all.length) { $('.w-q', el).textContent = 'Οι ερωτήσεις δεν φορτώθηκαν.'; return; }
-      const score = json('ekab.home.quiz.v1', { right: 0, total: 0 });
-      const paintScore = () => { $('.w-quiz-score', el).textContent = score.total ? `${score.right}/${score.total}` : 'Νέο'; };
-      const ask = () => {
-        const q = all[Math.floor(Math.random() * all.length)];
-        $('.w-q', el).textContent = q.question;
-        const opts = $('.w-opts', el), expl = $('.w-expl', el), next = $('[data-next]', el);
-        expl.hidden = true; next.hidden = true;
-        opts.innerHTML = q.options.map((o, i) => `<button type="button" class="w-opt" data-i="${i}">${esc(o)}</button>`).join('');
-        opts.onclick = e => {
-          const b = e.target.closest('.w-opt'); if (!b || opts.dataset.done) return;
-          opts.dataset.done = '1';
-          const ok = Number(b.dataset.i) === q.answer;
-          score.total++; if (ok) score.right++; store.set('ekab.home.quiz.v1', JSON.stringify(score)); paintScore();
-          opts.querySelectorAll('.w-opt').forEach(x => { x.disabled = true; if (Number(x.dataset.i) === q.answer) x.classList.add('right'); });
-          if (!ok) b.classList.add('wrong');
-          expl.innerHTML = `<b>${ok ? 'Σωστό.' : 'Λάθος.'}</b> ${esc(q.explanation || '')}`;
-          expl.hidden = false; next.hidden = false; next.focus();
-        };
-        delete opts.dataset.done;
-      };
-      once(el, () => $('[data-next]', el).addEventListener('click', ask));
-      paintScore(); ask();
+      try {
+        const [quiz, all] = await Promise.all([import('./home-quiz.mjs?v=4'), load('./supplementary_exercises.json')]);
+        quiz.paintQuiz(el, all);
+      } catch {
+        $('.w-q', el).textContent = 'Οι ερωτήσεις δεν φορτώθηκαν.';
+      }
     } },
 
   /* ---- Shift tools ---- */
@@ -74,6 +58,10 @@ export const TOOLS = {
           if (!left) { cycle++; started = Date.now(); $('.w-cpr-cycle', el).textContent = `Κύκλος ${cycle}`; try { navigator.vibrate?.([200, 100, 200]); } catch (_) {} }
         };
         const run = on => { clearInterval(timer); timer = null; if (on) { if (!started) started = Date.now(); timer = setInterval(tick, 60000 / rate); } $('[data-cpr-go]', el).textContent = on ? 'Παύση' : 'Έναρξη'; el.classList.toggle('w-running', on); };
+        el.addEventListener('ekab:widget-removed', () => {
+          run(false);
+          if (ctx) void ctx.close().catch(() => {});
+        }, { once: true });
         $('[data-cpr-go]', el).addEventListener('click', () => run(!timer));
         el.querySelectorAll('[data-rate]').forEach(b => b.addEventListener('click', () => { rate = Number(b.dataset.rate); el.querySelectorAll('[data-rate]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); if (timer) run(true); }));
       });

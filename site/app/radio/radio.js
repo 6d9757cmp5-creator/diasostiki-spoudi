@@ -105,7 +105,7 @@
       launchLongPress = true;
       launch.classList.add("is-holding");
       if (voxalConnected()) window.EKAB_CHANNEL_HUB.transmit(true);
-      else beginTx(true);
+      else beginTx(true).catch(transmissionFailed);
     }, 260);
   });
   const releaseLauncher = (event) => {
@@ -268,6 +268,10 @@
     if (wasTx) playRadioTone(false);
     if (wasTx || wasRequested) showReceiveReady();
   };
+  const transmissionFailed = () => {
+    endTx();
+    updateStatus("Δεν ξεκίνησε η ομιλία. Δοκίμασε ξανά.", "error");
+  };
   const beginTx = async (fromLauncher = false) => {
     if (desiredTx || ptt.disabled || (panel.hidden && !fromLauncher)) return;
     if (mode !== "demo" && mode !== "online") return;
@@ -279,14 +283,16 @@
     try {
       const floor = await floorRequest("acquire", id);
       const allowed = floor.granted === true || floor.floor === "granted";
+      if (!desiredTx || sequence !== requestSequence || mode !== "online") {
+        if (allowed) releaseFloor(id);
+        return;
+      }
       if (!allowed) {
         desiredTx = false;
         setVisualState("rx", "BUSY · RX");
         updateStatus("Κατειλημμένο κανάλι. Περίμενε να τελειώσει η εκπομπή.", "error");
         return;
       }
-      // If released before the server replied, give up the floor immediately.
-      if (!desiredTx || sequence !== requestSequence || mode !== "online") { releaseFloor(id); return; }
       activeFloorId = id;
       await room.localParticipant.setMicrophoneEnabled(true, { echoCancellation: true, noiseSuppression: true });
       if (!desiredTx || sequence !== requestSequence || mode !== "online") {
@@ -298,7 +304,7 @@
       showTransmit();
     } catch {
       if (activeFloorId === id) { releaseFloor(id); activeFloorId = null; }
-      if (mode === "online") {
+      if (mode === "online" && sequence === requestSequence) {
         desiredTx = false;
         setVisualState("rx", "ΣΦΑΛΜΑ ΟΜΙΛΙΑΣ");
         updateStatus("Δεν δόθηκε δικαίωμα εκπομπής. Έλεγξε το δίκτυο/μικρόφωνο.", "error");
@@ -311,7 +317,7 @@
     event.preventDefault();
     try { ptt.setPointerCapture(event.pointerId); } catch { /* Browser may not support capture. */ }
     if (voxalConnected()) window.EKAB_CHANNEL_HUB.transmit(true);
-    else beginTx();
+    else beginTx().catch(transmissionFailed);
   });
   const releasePTT = () => {
     if (voxalConnected()) window.EKAB_CHANNEL_HUB.transmit(false);
@@ -336,7 +342,7 @@
     if (target instanceof HTMLElement && target !== ptt && target !== launch && target.closest("input,textarea,select,button,a,[contenteditable]")) return;
     if (mode !== "online" && mode !== "demo") return;
     event.preventDefault();
-    beginTx(target === launch);
+    beginTx(target === launch).catch(transmissionFailed);
   });
   document.addEventListener("keyup", (event) => {
     if (event.code === "Space" && voxalConnected()) {
@@ -373,7 +379,11 @@
     showControls();
     showReceiveReady();
   });
-  leave.addEventListener("click", () => reset());
+  const resetFailed = () => {
+    leaving = false;
+    updateStatus("Δεν ολοκληρώθηκε η αποσύνδεση. Κλείσε τη σελίδα και άνοιξέ την ξανά.", "error");
+  };
+  leave.addEventListener("click", () => reset().catch(resetFailed));
 
   const loadSdk = () => {
     if (window.LivekitClient?.Room) return Promise.resolve(window.LivekitClient);
@@ -454,7 +464,7 @@
       });
       room.on(LiveKit.RoomEvent.Reconnected, () => { if (mode === "online") showReceiveReady(); });
       room.on(LiveKit.RoomEvent.Disconnected, () => {
-        if (!leaving && mode === "online") reset("Η σύνδεση χάθηκε. Μπορείς να ξανασυνδεθείς.");
+        if (!leaving && mode === "online") reset("Η σύνδεση χάθηκε. Μπορείς να ξανασυνδεθείς.").catch(resetFailed);
       });
       await room.connect(livekitUrl, sessionToken);
       mode = "online";

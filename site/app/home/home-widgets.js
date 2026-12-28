@@ -6,8 +6,8 @@ import { agendaFor } from '../../services/study-plan/agenda.mjs';
 import { heraklionOnDuty } from '../../services/on-duty/heraklion.mjs';
 import { weakestStudyArea } from '../../services/progress/study-pulse.mjs';
 import { STORAGE_KEY, EXAM_TYPES, SAEK_COURSES, parseExams, daysUntil, nextExam as nextStudyExam } from '../../services/study-plan/plan.mjs';
-import { store, esc } from '../../shell.js?v=20261227-5';
-import { TOOLS } from './home-tools.js?v=20261227-5';
+import { store, esc } from '../../shell.js?v=20261228-16';
+import { TOOLS } from './home-tools.js?v=20261228-16';
 import { points } from '../../services/community/community.mjs?v=3';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -152,7 +152,7 @@ const W = {
       let all = 0, done = 0; const sem = {};
       for (const c of SAEK_COURSES) { for (let i = 1; i <= c.chapters; i++) { const r = isRead(c.id, i); all++; if (r) done++; (sem[c.semester] ||= [0, 0])[1]++; if (r) sem[c.semester][0]++; } }
       const pct = Math.round(done / all * 100), ring = $('.w-ring', el);
-      requestAnimationFrame(() => ring.style.setProperty('--p', pct)); $('b', ring).textContent = pct + '%';
+      requestAnimationFrame(() => ring.style.setProperty('--p', pct)); $('b', ring).textContent = done && !pct ? '<1%' : pct + '%';
       ring.setAttribute('aria-label', `${done} από ${all} κεφάλαια`);
       $('.w-sems', el).innerHTML = Object.entries(sem).map(([s, [d, t]]) => `<div class="w-sem"><span>${s}΄</span><i><b style="--w:${d / t}"></b></i><small>${d}/${t}</small></div>`).join('');
     } },
@@ -211,24 +211,60 @@ const W = {
     paint() {} }
 };
 Object.assign(W, TOOLS);
-const DEFAULT = ['today', 'streak', 'estimate', 'pulse', 'cal']; // R4-02: το σημερινό πλάνο πρώτο· όσοι έχουν δική τους επιλογή (KEY) δεν αλλάζουν
+const DEFAULT = ['today', 'progress', 'streak', 'estimate', 'pulse', 'cal']; // R4-02: το σημερινό πλάνο πρώτο· όσοι έχουν δική τους επιλογή (KEY) δεν αλλάζουν
 const KEY = 'ekab.home.widgets.v1';
-const order = () => { const v = json(KEY, null); return Array.isArray(v) ? v.filter(id => W[id]) : DEFAULT.slice(); };
-const save = list => store.set(KEY, JSON.stringify(list));
+const order = () => {
+  const saved = json(KEY, null);
+  if (!Array.isArray(saved)) return DEFAULT.slice();
+  const ids = [...new Set(saved)].filter(id => typeof id === 'string' && Object.hasOwn(W, id));
+  return saved.length && !ids.length ? DEFAULT.slice() : ids;
+};
+
+// Keep reading order and keyboard order together when the two columns stack.
+const compact = matchMedia('(max-width:1100px)');
+function arrangeHome() {
+  const right = $('.b-home-right'), peek = $('.b-peek'), live = $('.b-livebar');
+  if (!right || !peek || !live) return;
+  const active = document.activeElement;
+  if (compact.matches) right.prepend(peek, live);
+  else {
+    $('.b-continue-sec').before(live);
+    right.append(peek);
+  }
+  if (active && (live.contains(active) || peek.contains(active))) active.focus({preventScroll:true});
+}
+arrangeHome();
+compact.addEventListener('change', arrangeHome);
 
 /* ---------- Grid ---------- */
-function build() {
+let displayed = '';
+function card(id) {
+  const w = W[id], node = document.createElement(w.link ? 'a' : 'article');
+  node.className = `w w-${w.size} wid-${id}`;
+  node.dataset.w = id;
+  if (w.link) node.href = w.link;
+  node.innerHTML = w.html();
+  return node;
+}
+function build(list = order()) {
   const grid = $('.b-tiles'), today = $('.b-today'); if (!grid || !today) return;
-  const list = order();
-  const card = id => { const w = W[id]; const tag = w.link ? 'a' : 'article'; return `<${tag} class="w w-${w.size} wid-${id}" data-w="${id}"${w.link ? ` href="${w.link}"` : ''}>${w.html()}</${tag}>`; };
-  // The default plan sits beside Continue. A learner who changes the widget order
-  // keeps that choice: moving it down returns it to the ordinary widget list.
-  const pinned = list[0] === 'today';
-  today.innerHTML = pinned ? card('today') : '';
-  grid.innerHTML = list.filter(id => id !== 'today' || !pinned).map(card).join('')
-    || (list.length ? '' : '<p class="w-empty">Δεν έχεις κάρτες στην αρχική. Πάτα «Επεξεργασία» για να προσθέσεις.</p>');
+  const old = new Map([...document.querySelectorAll('.b-today [data-w], .b-tiles [data-w]')].map(el => [el.dataset.w, el]));
+  const active = document.activeElement;
+  for (const [id, el] of old) if (!list.includes(id)) el.dispatchEvent(new Event('ekab:widget-removed'));
+  // Reuse each widget when it moves. Inputs and running tools belong to that card.
+  const cards = list.map(id => old.get(id) || card(id));
+  today.replaceChildren(...(list[0] === 'today' ? [cards.shift()] : []));
+  grid.replaceChildren(...cards);
+  if (!list.length) {
+    const empty = document.createElement('p');
+    empty.className = 'w-empty';
+    empty.textContent = 'Δεν έχεις κάρτες στην αρχική. Πάτα «Επεξεργασία» για να προσθέσεις.';
+    grid.append(empty);
+  }
+  displayed = list.join(',');
   paintAll();
   void refreshEstimate();
+  if (active?.isConnected && active.closest('[data-w]')) active.focus({preventScroll:true});
 }
 // R4-58: a data widget with nothing to show yet stays out of sight (no «0» or «—»); it appears by itself once there is data,
 // and stays in the list of «Επεξεργασία».
@@ -249,21 +285,43 @@ function editor() {
     const part = (g, name) => { const ids = off.filter(id => W[id].group === g); return ids.length ? `<li class="ws-group">${name}</li>` + ids.map(row).join('') : ''; };
     $('.ws-off', dlg).innerHTML = part('study', 'Μελέτη') + part('tools', 'Εργαλεία βάρδιας') || '<li class="ws-none">Όλες οι κάρτες είναι ήδη στην αρχική.</li>';
   };
+  const message = $('[role=alert]', dlg);
+  function paintWithFocus(action, id) {
+    paint();
+    const buttons = [...dlg.querySelectorAll('button:not(:disabled)')];
+    const same = buttons.find(button => button.dataset[action] === id);
+    const nearby = buttons.find(button => id && (button.dataset.up === id || button.dataset.down === id || button.dataset.rm === id));
+    (same || nearby || $('[data-close]', dlg)).focus();
+  }
   dlg.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     const list = order(), d = b.dataset;
-    if (d.add) list.push(d.add);
-    else if (d.rm) list.splice(list.indexOf(d.rm), 1);
-    else if (d.up || d.down) { const id = d.up || d.down, i = list.indexOf(id), j = i + (d.up ? -1 : 1); if (j >= 0 && j < list.length) [list[i], list[j]] = [list[j], list[i]]; }
-    else if (d.reset !== undefined) list.splice(0, list.length, ...DEFAULT);
-    else if (d.close !== undefined) { dlg.close(); return; }
+    if (d.close !== undefined) { dlg.close(); return; }
+    const id = d.add || d.rm || d.up || d.down, i = list.indexOf(id);
+    if (d.add && i < 0 && Object.hasOwn(W, id)) list.push(id);
+    else if (d.rm && i >= 0) list.splice(i, 1);
+    else if ((d.up || d.down) && i >= 0) {
+      const j = i + (d.up ? -1 : 1);
+      if (j >= 0 && j < list.length) [list[i], list[j]] = [list[j], list[i]];
+    } else if (d.reset !== undefined) list.splice(0, list.length, ...DEFAULT);
     else return;
-    save(list); paint(); build();
-    // Keep focus on a sensible control after the list is redrawn.
-    const again = dlg.querySelector(`[data-${Object.keys(d)[0]}="${Object.values(d)[0]}"]`) || dlg.querySelector('[data-close]'); again?.focus();
+    if (!store.set(KEY, JSON.stringify(list))) {
+      message.textContent = 'Δεν αποθηκεύτηκε η αλλαγή στις κάρτες. Δοκίμασε ξανά.';
+      message.scrollIntoView({block:'center'});
+      return;
+    }
+    message.textContent = '';
+    build(list);
+    const [action, value] = Object.entries(d)[0];
+    paintWithFocus(action, d.rm ? list[i] || list[i - 1] : value);
   });
-  btn.addEventListener('click', () => { paint(); dlg.showModal(); });
+  btn.addEventListener('click', () => { message.textContent = ''; paint(); dlg.showModal(); dlg.scrollTop = 0; });
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  return () => {
+    if (!dlg.open) return;
+    const [action, value] = Object.entries(document.activeElement?.dataset || {})[0] || ['close', ''];
+    paintWithFocus(action, value);
+  };
 }
 
 /* ---------- Live bar: own position (refresh button) and hospital on call ---------- */
@@ -314,9 +372,20 @@ function duty() {
   call.href = 'tel:' + d.phone; call.setAttribute('aria-label', `Κλήση ${d.name} ${d.displayPhone}`); call.hidden = false;
 }
 
-build(); editor(); gps(); duty();
+build();
+const refreshEditor = editor();
+gps(); duty();
 setInterval(duty, 30e3);
-const refreshAll = () => { paintAll(); void refreshEstimate(); };
+const refreshAll = () => {
+  const list = order();
+  if (displayed !== list.join(',')) {
+    build(list);
+    refreshEditor?.();
+  } else {
+    paintAll();
+    void refreshEstimate();
+  }
+};
 addEventListener('storage', refreshAll);
 addEventListener('pageshow', refreshAll);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshAll(); });

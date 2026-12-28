@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { chooseFocus, otherStudyRoute } from './home-focus.mjs';
+import { chooseFocus, otherStudyRoute, studyDestination } from './home-focus.mjs';
 const resume = { kind: 'Συνέχισε από εκεί που έμεινες', title: 'Ανατομία · Κεφάλαιο 2', href: 'saek-course-01.html#lesson-2' };
 assert.equal(chooseFocus({ resume }).reason, 'resume', 'new or quiet student: the lesson');
 assert.equal(chooseFocus({ resume, rec: { source: 'historical-errors', label: 'Λάθη ΣΑΕΚ', href: 'practice.html' } }).reason, 'historical-errors');
@@ -16,3 +16,23 @@ assert.equal(otherStudyRoute({kind:'seminar',course:'bls',mode:'practice'}).href
 assert.equal(otherStudyRoute({kind:'seminar',course:'other',href:'https://example.org'}),null);
 assert.equal(otherStudyRoute({kind:'eoppep',mode:'exam',group:'all'}).href,'theory.html?section=practice&mode=exam&resume=1&group=all');
 assert.equal(otherStudyRoute({kind:'eoppep',mode:'catalog'}).href,'theory.html?section=study&view=catalog');
+
+const courses=[{id:'01',chapters:2},{id:'10',chapters:17},{id:'20',chapters:13}];
+const resolve=(saved, values={})=>studyDestination(courses,key=>key==='ekab.study.resume.v1'?JSON.stringify(saved):values[key]);
+const bookmark=(course,chapter)=>({kind:'saek',course,chapter});
+assert.equal(resolve(null),null);
+assert.equal(studyDestination(courses,()=>{throw Error('denied')}),null);
+assert.equal(resolve(bookmark('10','7')).href,'saek-course-10.html#lesson-7');
+assert.equal(resolve(bookmark(10,7)).href,'saek-course-10.html#lesson-7');
+assert.equal(resolve(bookmark(1,2)).href,'saek-course-01.html#lesson-2');
+assert.equal(resolve(bookmark(['10'],7)),null);
+for (const n of [0,-1,'',true,['1'],1.2,18,'7#x','1e1',null]) assert.equal(resolve(bookmark('10',n)),null);
+const partial={'ekab.saek.read.v1.10.1':'1','ekab.saek.read.v1.10.3':'1'};
+assert.equal(resolve(null,partial).href,'saek-course-10.html#lesson-2');
+assert.equal(resolve(bookmark('20',14),{...partial,'ekab.beta.last':'10:7'}).href,'saek-course-10.html#lesson-7');
+assert.equal(resolve(bookmark('10',99),{...partial,'ekab.beta.last':'01:3'}).href,'saek-course-10.html#lesson-2');
+assert.equal(resolve({kind:'seminar',course:'phtls'},partial).href,'seminar-prep.html?section=study#phtls');
+assert.equal(resolve({kind:'eoppep',mode:'reader',question:'EOP-B-209'},partial).href,'theory.html?section=study&question=EOP-B-209');
+assert.equal(resolve({kind:'eoppep',mode:'reader',question:'EOP-B-210',href:'other.html'}),null);
+assert.equal(resolve(null,{'ekab.saek.read.v1.01.1':'1','ekab.saek.read.v1.01.2':'1'}).href,'saek-course-10.html#lesson-1');
+assert.equal(studyDestination(courses,key=>key.startsWith('ekab.saek.read.v1.')?'1':null).href,'saek.html');

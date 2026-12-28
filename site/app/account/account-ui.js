@@ -69,7 +69,12 @@ export function initAccountUI() {
     trigger.disabled = false;
   }
   const dialog = document.createElement('dialog');
-  let syncManager = null;
+  let syncLifetime = null;
+  function detachSync() {
+    syncLifetime?.abort();
+    syncLifetime = null;
+    dialog.querySelector('[data-cloud-controls]').hidden = true;
+  }
   dialog.id = 'accountDialog';
   dialog.setAttribute('aria-labelledby', 'accountTitle');
   dialog.innerHTML = `<div class="dialog-inner account-dialog">
@@ -188,14 +193,14 @@ export function initAccountUI() {
       if(!user||user.$id!==id)return;
       contactState=data;paintContact();
       if(data.complete)void attachSync();
-      else if(syncManager){syncManager.stop();syncManager=null;dialog.querySelector('[data-cloud-controls]').hidden=true;}
+      else detachSync();
     }catch(error){
       if(!user||user.$id!==id)return;
       // Explicit server-side disablement permits a safe rollout and rollback; other failures remain closed.
       if(error?.message==='registration_disabled'&&!registrationPilot){
         registrationEnabled=false;contactState=null;paintContact();void attachSync();return;
       }
-      contactState=null;paintContact();
+      contactState=null;paintContact();detachSync();
       contactStatus.textContent='Δεν ήταν δυνατός ο έλεγχος επαλήθευσης. Η τοπική μελέτη παραμένει διαθέσιμη.';
     }finally{contactRefresh.disabled=false;}
   }
@@ -216,12 +221,21 @@ export function initAccountUI() {
     finally{contactSend.disabled=false;}
   });
   async function attachSync() {
-    if(!user||(registrationEnabled&&!contactState?.complete)||!cloudFeatures.sync||syncManager)return;
-    const panel=dialog.querySelector('[data-cloud-controls]');panel.hidden=false;
+    if(!user||logout.disabled||remove.disabled||(registrationEnabled&&!contactState?.complete)||!cloudFeatures.sync||syncLifetime)return;
+    const profile=user;
+    const lifetime=new AbortController();
+    syncLifetime=lifetime;
+    const panel=dialog.querySelector('[data-cloud-controls]');
     try {
-      const { initCloudSync }=await import('./cloud-sync.js?app=27.1.106');
-      syncManager=await initCloudSync({user,status:panel.querySelector('[data-cloud-status]'),enableButton:panel.querySelector('[data-sync-enable]'),nowButton:panel.querySelector('[data-sync-now]'),pauseButton:panel.querySelector('[data-sync-pause]'),recoverButton:panel.querySelector('[data-sync-recover]')});
-    }catch { panel.querySelector('[data-cloud-status]').textContent='Ο συγχρονισμός δεν είναι διαθέσιμος. Η τοπική αποθήκευση συνεχίζεται.'; }
+      const { initCloudSync }=await import('./cloud-sync.js?app=27.1.107');
+      if(lifetime.signal.aborted)return;
+      await initCloudSync({user:profile,signal:lifetime.signal,status:panel.querySelector('[data-cloud-status]'),enableButton:panel.querySelector('[data-sync-enable]'),nowButton:panel.querySelector('[data-sync-now]'),pauseButton:panel.querySelector('[data-sync-pause]'),recoverButton:panel.querySelector('[data-sync-recover]')});
+      if(!lifetime.signal.aborted)panel.hidden=false;
+    }catch {
+      if(lifetime.signal.aborted)return;
+      detachSync();
+      dialog.querySelector('[data-sync-summary]').textContent='Ο συγχρονισμός δεν είναι διαθέσιμος. Η τοπική αποθήκευση συνεχίζεται.';
+    }
   }
   function paint() {
     login.hidden = Boolean(user);
@@ -270,6 +284,21 @@ export function initAccountUI() {
       telegramLogin.disabled = !cloudFeatures.telegramLogin;
     }
   });
+  // The dialog may still display an earlier account after a login in another tab.
+  async function requireProfile(profile) {
+    const current=await account.get();
+    if(!profile?.$id || user!==profile || current.$id!==profile.$id || current.status===false)
+      throw new Error('account-changed');
+  }
+  async function requireTokenProfile(jwt,profile) {
+    if(!jwt)throw new Error('account-changed');
+    // Check this exact token without the cookie of another tab.
+    const response=await fetch(client.config.endpoint+'/account',{
+      credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(9000),
+      headers:{'X-Appwrite-Project':client.config.project,'X-Appwrite-JWT':jwt}
+    });
+    if(!response.ok || (await response.json()).$id!==profile.$id)throw new Error('account-changed');
+  }
   async function endSession() {
     try { await account.deleteSession({ sessionId: 'current' }); }
     catch (error) {
@@ -281,37 +310,56 @@ export function initAccountUI() {
     }
   }
   logout.addEventListener('click', async () => {
-    logout.disabled = true;
+    if(!user||logout.disabled||remove.disabled)return;
+    const profile=user;
+    logout.disabled = remove.disabled = true;
+    detachSync();
     try {
-      await endSession();
-      syncManager?.stop(); syncManager=null; sessionHint('none'); user = null;
-      dialog.querySelector('[data-cloud-controls]').hidden=true; paint();
+      try { await requireProfile(profile); await endSession(); }
+      catch(error){ if(error?.code!==401)throw error; }
+      sessionHint('none'); user = null;
+      paint();
     }
-    catch { message.textContent = 'Η αποσύνδεση δεν ολοκληρώθηκε. Έλεγξε τη σύνδεσή σου.'; }
-    finally { logout.disabled = false; }
+    catch { message.textContent = 'Η αποσύνδεση δεν ολοκληρώθηκε. Ανανέωσε τη σελίδα και έλεγξε τον ενεργό λογαριασμό.'; }
+    finally { logout.disabled = remove.disabled = false; }
   });
 
   // Account deletion: the synced copies go first, then the account itself. The worker deletes the user when it
   // holds an Appwrite server key; without one the account is blocked, so it can no longer sign in.
   remove.addEventListener('click', async () => {
-    if (!user || !confirm('Να διαγραφεί ο λογαριασμός σου; Σβήνονται τα αντίγραφα συγχρονισμού και ο λογαριασμός. Δεν αναιρείται. Η πρόοδος σε αυτή τη συσκευή μένει.')) return;
-    remove.disabled = true; message.textContent = 'Διαγραφή…';
+    if (!user || remove.disabled || logout.disabled || !confirm('Να διαγραφεί ο λογαριασμός σου; Σβήνονται τα αντίγραφα συγχρονισμού και ο λογαριασμός. Δεν αναιρείται. Η πρόοδος σε αυτή τη συσκευή μένει.')) return;
+    const profile=user;
+    logout.disabled = remove.disabled = true;
+    message.textContent = 'Έλεγχος λογαριασμού…';
+    detachSync();
     try {
-      syncManager?.stop(); syncManager = null;
-      const { deleteCloudData } = await import('./cloud-sync.js?app=27.1.106');
-      await deleteCloudData(user.$id);
+      const { deleteCloudData } = await import('./cloud-sync.js?app=27.1.107');
+      await requireProfile(profile);
+      const endpoint = String(window.EkabAIConfig?.workerUrl || '').replace(/\/+$/,'');
+      let jwt;
+      if(endpoint){
+        ({jwt}=await account.createJWT());
+        await requireTokenProfile(jwt,profile);
+      }
+      await requireProfile(profile);
+      message.textContent = 'Διαγραφή…';
+      await deleteCloudData(profile.$id);
+      await requireProfile(profile);
       let deleted = false;
-      try {
-        const { jwt } = await account.createJWT();
-        const endpoint = (url => { while (url.endsWith('/')) url = url.slice(0, -1); return url; })(String(window.EkabAIConfig?.workerUrl || ''));
-        if (endpoint) { const r = await fetch(endpoint + '/account/delete', { method: 'POST', headers: { 'X-Appwrite-JWT': jwt } }); deleted = r.ok; }
-      } catch {}
-      if (!deleted) await account.updateStatus();
-      try { await account.deleteSession({ sessionId: 'current' }); } catch {}
-      sessionHint('none'); user = null; dialog.querySelector('[data-cloud-controls]').hidden = true; paint();
-      message.textContent = 'Ο λογαριασμός διαγράφηκε.';
-    } catch { message.textContent = 'Η διαγραφή δεν ολοκληρώθηκε. Δοκίμασε ξανά με σύνδεση.'; }
-    finally { remove.disabled = false; }
+      if(endpoint){
+        const r = await fetch(endpoint + '/account/delete', {method:'POST',redirect:'error',headers:{'X-Appwrite-JWT':jwt}});
+        const result=await r.json();
+        deleted = r.ok && result?.ok===true;
+        if(!deleted && !(r.status===503 && result?.error==='unavailable'))throw new Error('unconfirmed');
+      }
+      if (!deleted) {
+        await requireProfile(profile);
+        await account.updateStatus();
+      }
+      sessionHint('none'); user = null; paint();
+      message.textContent = deleted ? 'Ο λογαριασμός διαγράφηκε.' : 'Ο λογαριασμός απενεργοποιήθηκε. Η οριστική διαγραφή δεν επιβεβαιώθηκε.';
+    } catch { message.textContent = 'Η διαγραφή δεν επιβεβαιώθηκε. Ανανέωσε τη σελίδα και έλεγξε τον ενεργό λογαριασμό.'; }
+    finally { logout.disabled = remove.disabled = false; }
   });
 
   const legacyInput=dialog.querySelector('#restore');

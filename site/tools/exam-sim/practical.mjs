@@ -1,4 +1,4 @@
-import {practicalPoint, practicalReport} from './practical-points.mjs?v=1';
+import {practicalPoint, practicalReport} from './practical-points.mjs?v=2';
 import { answerPosition, clearPosition } from './answer-position.mjs?v=1';
 import { validAttempt, shouldResume, practicalMinutes as MINUTES } from './resume.mjs?v=1';
 import { storeAttempt, saveProgress } from './history.mjs?v=4';
@@ -48,7 +48,7 @@ function addScenarioReport(scenario, submitted=false){
  if(!submitted)return;
  review=new AbortController();
  const {signal}=review;
- import('./practical-notes.mjs?v=1').then(m=>m.reviewPractical(root,point.id,report,signal)).catch(()=>{});
+ import('./practical-notes.mjs?v=2').then(m=>m.reviewPractical(root,point.id,report,signal)).catch(()=>{});
 }
 function prompt(scenario){
  return `<p class="sim-qt" data-practical-slot="0">${esc(scenario.title)}: ${esc(scenario.focus)}</p>`;

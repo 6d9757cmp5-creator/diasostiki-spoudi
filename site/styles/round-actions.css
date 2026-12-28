@@ -58,15 +58,24 @@ main :is(#examReview,#sim) :is([data-review-prompt],[data-review-solution]) {
 main :is(.practical-verified-list,.sim-sheet,.sim-missed) li:has([data-practical-slot]) {
   position:relative;
   min-height:44px;
-  padding-inline-end:46px;
+  padding-inline-end:90px;
   box-sizing:border-box;
   overflow-wrap:anywhere;
 }
-main :is(.practical-verified-list,.sim-sheet,.sim-missed) li > button.exam-note {
+main :is(.practical-verified-list,.sim-sheet,.sim-missed) li > button:is(.exam-note,.sim-report) {
   position:absolute!important;
   inset-inline-end:0;
   top:0;
 }
-main .sim-sheet li > button.exam-note { top:4px; }
+main :is(.practical-verified-list,.sim-sheet,.sim-missed) li > button.exam-note { inset-inline-end:44px; }
+main .sim-sheet li > button:is(.exam-note,.sim-report) { top:4px; }
+@media (max-width:540px) {
+  main :is(.practical-verified-list,.sim-sheet,.sim-missed) li:has([data-practical-slot]) {
+    min-height:96px;
+    padding-inline-end:46px;
+  }
+  main :is(.practical-verified-list,.sim-sheet,.sim-missed) li > button.exam-note { inset-inline-end:0; }
+  main :is(.practical-verified-list,.sim-sheet,.sim-missed) li > button.sim-report { top:48px; }
+}
 main :is(.practical-verified,.sim-q) [data-practical-slot="0"] { margin-bottom:0; }
 main .practical-verified [data-practical-slot="0"] { font-weight:600; }

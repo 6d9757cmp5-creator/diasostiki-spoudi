@@ -1,4 +1,4 @@
-import {practicalPoint, practicalNote, practicalReport} from './practical-points.mjs?v=1';
+import {practicalPoint, practicalNote, practicalReport} from './practical-points.mjs?v=2';
 import {attachNote} from '../../app/study/round-notes.mjs?v=3';
 import {takeReturn, revealNote, noteScope} from '../../app/study/note-return.mjs?v=1';
 
@@ -19,11 +19,12 @@ async function annotate(host, scenario, report, signal, requested) {
     // A resumed attempt can contain an older version of a step. Don't attach its
     // text to a new step or read anything from the student's written answer.
     if (!info || passage.textContent !== (index ? scenario.steps[index - 1] : promptText(scenario))) return;
-    const insert = button => {
-      if (index) passage.closest('li').append(button);
-      else report.before(button);
-    };
-    const row = await attachNote(info, passage, report, signal, insert);
+    const target = index ? practicalReport(point, index) : report;
+    if (index) {
+      passage.closest('li').append(target);
+      signal.addEventListener('abort', () => target.remove(), {once:true});
+    }
+    const row = await attachNote(info, passage, target, signal, button => target.before(button));
     if (requested && requested === row?.returnId && scope === noteScope() && location.hash === '#' + point.anchor) {
       revealNote(passage);
     }

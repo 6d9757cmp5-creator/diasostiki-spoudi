@@ -2,7 +2,7 @@
  * R4-33…R4-37: step-by-step guide for the final assignment. Draft saved on this device after every change
  * (`ekab.assignment.v1`). Three suggestions (easy / medium / demanding), tasks not given before first (duplicates are allowed).
  * Submission by e-mail with a ready subject and a code; the user attaches the file himself.
- * Marks and comments come from the reviewers outside the app, so only the student can declare dispatch. Opening mail never confirms receipt.
+ * The review arrives separately by email and opens locally. Only the student can declare dispatch. Opening mail never confirms receipt.
  */
 // The project's own assignments inbox (owner decision R4-36). Written in two parts so scrapers do not pick it up from the source.
 export const TO = ['diasostikii+ergasies', 'gmail.com'].join('@');
@@ -113,6 +113,41 @@ function printPaper(d) {
 }
 
 import { accountButton, checkSession, rememberStudyPage } from '../account/study-access.mjs';
+
+import { feedbackPanel } from './assignment-feedback.mjs?v=1';
+
+function reviewList(stage, d, checklist, pdfButton, save) {
+  const count = el('p', 'as-help');
+  count.setAttribute('role', 'status');
+  const update = () => {
+    const done = checklist.filter((_, i) => d.checks[i] === true).length;
+    count.textContent = 'Έλεγχος πριν την υποβολή · ' + done + ' από ' + checklist.length;
+  };
+  update();
+  stage.append(count);
+  if (d.text.trim()) stage.append(pdfButton());
+  for (const [i, text] of checklist.entries()) {
+    const label = el('label', 'as-check');
+    const box = el('input');
+    box.type = 'checkbox';
+    box.checked = d.checks[i] === true;
+    box.addEventListener('change', () => {
+      d.checks[i] = box.checked;
+      d.confirmed = false;
+      save();
+      update();
+    });
+    label.append(box, el('span', '', text));
+    stage.append(label);
+  }
+}
+
+function reviewGap(d, checklist) {
+  if (!d.topic.trim()) return [1, 'input[type=text]', 'Συμπλήρωσε το θέμα'];
+  if (!d.question.trim()) return [1, '[data-field=question]', 'Συμπλήρωσε το ερώτημα'];
+  const missing = checklist.findIndex((_, i) => d.checks[i] !== true);
+  return [5, 'input:not(:checked)', 'Συνέχισε τον έλεγχο από το σημείο ' + (missing + 1)];
+}
 
 function prepareEmail(stage,d) {
   const request = el('button','b-btn','Προετοιμασία email');
@@ -398,7 +433,13 @@ export async function mountAssignment(root, dataUrl) {
     root.append(message);
   }
   let undoDraft;
-  const changed = () => { undoDraft = null; d.confirmed = false; d.checks = {}; save(); };
+  const changed = (identity = false) => {
+    undoDraft = null;
+    if (identity) d.code = '';
+    d.confirmed = false;
+    d.checks = {};
+    save();
+  };
   const print = () => { if (!d.code) { d.code = makeCode(); save(); } printPaper(d); };
   backup.addEventListener('click', print);
   const pdfButton = () => {
@@ -412,6 +453,10 @@ export async function mountAssignment(root, dataUrl) {
     el('p', '', 'Η διαγραφή αφαιρεί την εργασία και το ιστορικό επιλογής θεμάτων από αυτόν τον φυλλομετρητή. Τα αρχεία PDF και τα email μένουν.'), pdfButton(), remove);
   options.hidden = !previous;
   root.append(nav, stage, bar, options, statusText);
+  window.addEventListener('pagehide', () => {
+    const reply = stage.querySelector('.as-feedback');
+    if (reply) reply.open = false;
+  });
   remove.addEventListener('click', () => {
     if (!previous || !window.confirm('Να διαγραφεί οριστικά το πρόχειρο μαζί με το ιστορικό θεμάτων στη συσκευή;')) return;
     try {
@@ -456,7 +501,7 @@ export async function mountAssignment(root, dataUrl) {
   };
   const field = (label, node) => { const w = el('label', 'as-field'); w.append(el('span', '', label), node); return w; };
   const area = (key, rows, ph) => { const t = el('textarea'); t.dataset.field = key; t.setAttribute('aria-label', {question:'Ερώτημα', sources:'Πηγές', text:'Κείμενο εργασίας', refs:'Παραπομπές'}[key]); t.rows = rows; t.value = d[key]; t.placeholder = ph || ''; t.addEventListener('input', () => { d[key] = t.value; changed(); const c = stage.querySelector('.as-count'); if (c) c.textContent = wordCount(d[key]) + ' λέξεις'; }); return t; };
-  const select = (key, opts) => { const s = el('select'); for (const o of opts) { const op = el('option', '', o); op.value = o; s.append(op); } s.value = d[key]; s.addEventListener('change', () => { d[key] = s.value; changed(); stage.querySelector('[data-undo-topic]')?.remove(); }); return s; };
+  const select = (key, opts) => { const s = el('select'); for (const o of opts) { const op = el('option', '', o); op.value = o; s.append(op); } s.value = d[key]; s.addEventListener('change', () => { d[key] = s.value; changed(true); stage.querySelector('[data-undo-topic]')?.remove(); }); return s; };
 
   const views = [
     () => {
@@ -488,23 +533,36 @@ export async function mountAssignment(root, dataUrl) {
       stage.append(list);
       const more = el('button', 'b-btn ghost', 'Άλλες προτάσεις'); more.type = 'button'; more.addEventListener('click', () => { choices(true); render(); stage.querySelector('.as-card')?.focus(); }); stage.append(more);
     },
-    () => { stage.append(el('p', 'as-help', 'Το ερώτημα είναι αυτό που απαντά η εργασία. Μπορείς να το αλλάξεις με δικά σου λόγια.'), field('Θέμα', Object.assign(el('input'), { type: 'text', value: d.topic, oninput(e) { d.topic = e.target.value; changed(); } })), field('Ερώτημα', area('question', 3))); },
+    () => { stage.append(el('p', 'as-help', 'Το ερώτημα είναι αυτό που απαντά η εργασία. Μπορείς να το αλλάξεις με δικά σου λόγια.'), field('Θέμα', Object.assign(el('input'), { type: 'text', value: d.topic, oninput(e) { d.topic = e.target.value; changed(true); } })), field('Ερώτημα', area('question', 3))); },
     () => {
       const notes = area('sources', 7, 'Συγγραφέας ή φορέας — Τίτλος — Έτος — Σύνδεσμος');
       stage.append(sourceFinder(notes), el('p', 'as-help', 'Γράψε μία πηγή ανά γραμμή. Προτίμησε επίσημες οδηγίες και αναγνωρισμένα συγγράμματα. Έλεγξε και συμπλήρωσε το έτος.'), notes);
     },
     () => stage.append(el('p', 'as-help', 'Γράψε το κείμενο με δικά σου λόγια. Το πρόχειρο μένει σε αυτή τη συσκευή. Απόφυγε στοιχεία ασθενών.'), area('text', 16), el('p', 'as-count', wordCount(d.text) + ' λέξεις')),
     () => stage.append(el('p', 'as-help', 'Σύνδεσε κάθε ισχυρισμό με την πηγή του. Σημείωσε τον τίτλο, το έτος και την ακριβή σελίδα ή ενότητα.'), area('refs', 8)),
-    () => { stage.append(el('p', 'as-help', 'Πριν την υποβολή, έλεγξε κάθε σημείο.')); if (d.text.trim()) stage.append(pdfButton()); for (const [i, t] of data.checklist.entries()) { const l = el('label', 'as-check'); const c = el('input'); c.type = 'checkbox'; c.checked = !!d.checks[i]; c.addEventListener('change', () => { d.checks[i] = c.checked; d.confirmed = false; save(); renderBar(); }); l.append(c, el('span', '', t)); stage.append(l); } },
+    () => reviewList(stage, d, data.checklist, pdfButton, save),
     () => {
-      if (!d.code) { d.code = makeCode(); save(); }
-      const ready = readyForEmail(d, data.checklist);
       const privacy = el('a', 'as-help', 'Πώς διαγράφω την εργασία μου;');
       privacy.href = 'legal.html#assignments';
       stage.append(privacy);
+      if (!readyForEmail(d, data.checklist)) {
+        const [step, target, label] = reviewGap(d, data.checklist);
+        const revise = el('button', 'b-btn', label);
+        revise.type = 'button';
+        revise.addEventListener('click', () => {
+          move(step - d.step);
+          const field = stage.querySelector(target);
+          field?.focus({preventScroll:true});
+          field?.scrollIntoView({block:'center'});
+        });
+        stage.append(el('p', 'as-help', 'Πριν την υποβολή χρειάζονται θέμα, ερώτημα και όλα τα σημεία του ελέγχου.'), revise);
+        if (d.text.trim()) stage.append(pdfButton());
+        return;
+      }
+      if (!d.code) { d.code = makeCode(); save(); }
       stage.append(el('p', 'as-help', 'Αποθήκευσε την εργασία σου ως PDF ή χρησιμοποίησε το δικό σου αρχείο Word ή PDF. Επισύναψε το αρχείο στο email και στείλε το από την εφαρμογή αλληλογραφίας σου.'), el('p', 'as-subject', subject(d)));
       if (d.text.trim()) stage.append(pdfButton());
-      if (ready) prepareEmail(stage,d);
+      prepareEmail(stage,d);
       const copy = el('button', 'b-btn ghost', 'Αντιγραφή θέματος');
       copy.type = 'button';
       const feedback = el('span', 'as-state');
@@ -514,21 +572,17 @@ export async function mountAssignment(root, dataUrl) {
         catch { feedback.textContent = 'Επίλεξε και αντέγραψε το θέμα από το πλαίσιο.'; }
       });
       stage.append(copy, feedback);
-      if (!ready) {
-        stage.append(el('p', 'as-help', 'Συμπλήρωσε θέμα και ερώτημα και ολοκλήρωσε τον έλεγχο για να ανοίξεις το email.'));
-        return;
-      }
       const label = el('label', 'as-check');
       const c = el('input');
       c.type = 'checkbox';
       c.checked = d.confirmed;
       const state = el('p', 'as-state');
       state.setAttribute('role', 'status');
-      const status = () => { state.textContent = d.confirmed ? 'Δική σου δήλωση αποστολής. Η παραλαβή δεν έχει επιβεβαιωθεί.' : 'Πρόχειρο. Το άνοιγμα του email δεν στέλνει την εργασία.'; };
+      const status = () => { state.textContent = d.confirmed ? 'Δική σου δήλωση αποστολής. Για επιβεβαίωση παραλαβής έλεγξε το email σου.' : 'Πρόχειρο. Το άνοιγμα του email δεν στέλνει την εργασία.'; };
       c.addEventListener('change', () => { d.confirmed = c.checked; save(); status(); });
       status();
       label.append(c, el('span', '', 'Έστειλα το email με το αρχείο'));
-      stage.append(label, state);
+      stage.append(label, state, feedbackPanel(d.code));
     },
   ];
   function move(delta) {

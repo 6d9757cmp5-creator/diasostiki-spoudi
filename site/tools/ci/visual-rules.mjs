@@ -168,7 +168,29 @@ async function checkDirectory(page, phone) {
       if (!sources[0].querySelector('a[href^="https://"]') || !/^\d{4}-\d{2}-\d{2}$/.test(date)
           || !Number.isFinite(Date.parse(date))) throw Error('Πηγή ή ημερομηνία ' + key);
     }
-    try { keys.forEach(verify); } finally { select(initial); }
+    function checkSearch() {
+      const field = document.querySelector('#hospitalFilter');
+      if (!field || !fits(field)) throw Error('Αναζήτηση στον κατάλογο');
+      function search(text, expected) {
+        field.value = text;
+        field.dispatchEvent(new Event('input', {bubbles:true}));
+        const found = panels.filter(p => !p.hidden).map(p => p.dataset.hospitalArea).sort();
+        const linked = refs.filter(r => !r.hidden).map(r => r.dataset.areaSources).sort();
+        if (found.join() !== expected || linked.join() !== expected) throw Error('Αναζήτηση και πηγές ' + text);
+      }
+      select('attiki');
+      search('Ιπποκρατειο', 'attiki,kos,thessaloniki4');
+      search('ΠΑΤΡΑ καραμανδ', 'patra');
+      search('δενυπαρχειαυτο', '');
+      search('', 'attiki');
+      search('213 207 9100', 'piraeus');
+      verify('ioannina');
+      if (field.value) throw Error('Καθαρισμός αναζήτησης κατά την αλλαγή περιοχής');
+    }
+    try {
+      keys.forEach(verify);
+      checkSearch();
+    } finally { select(initial); }
   }, phone);
 }
 

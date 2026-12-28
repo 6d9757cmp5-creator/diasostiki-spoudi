@@ -84,3 +84,32 @@ test('SAEK captions and term pairs retain separate public correction addresses',
   }
   assert.equal(seen.size, 517);
 });
+
+test('gallery links and reports follow the published chapter placement, even after filtering', async () => {
+  const {galleryMaterial} = await import('../../app/exams/saek-gallery-visit.mjs');
+  const {galleryReportPage} = await import('../../services/report/report.mjs');
+  const {projectReport} = await import('../../services/report/report-fields.mjs');
+  const seen = new Set();
+  for (const [key, ids] of Object.entries(placements)) {
+    const [imageCourse, number] = key.split('-');
+    const lesson = Number(number);
+    for (const asset of [...ids].reverse()) {
+      const {point, href} = galleryMaterial(placements, imageCourse, lesson, asset);
+      assert.equal(point,181 + ids.indexOf(asset));
+      const page = galleryReportPage('/diasostiki-spoudi/saek-images.html',{imageCourse, lesson, paragraph:point});
+      assert.equal(page,'saek-course-' + imageCourse + '.html');
+      assert.equal(href,page + '?review=material-' + point + '#lesson-' + lesson);
+      const report = projectReport({page, lesson, paragraph:point, category:'content'});
+      assert.ok(report.body.includes(href));
+      seen.add(href);
+    }
+  }
+  assert.equal(seen.size,454);
+  assert.deepEqual(galleryMaterial(placements, '01', 1, 'missing'), {point:null, href:'saek-course-01.html#lesson-1'});
+  const valid = {imageCourse:'11', lesson:2, paragraph:181};
+  for (const change of [{imageCourse:'21'},{imageCourse:['11']},{imageCourse:'11?query'},{lesson:0},
+    {lesson:2.1},{paragraph:180},{paragraph:191},{paragraph:'181'}]) {
+    assert.equal(galleryReportPage('saek-images.html',{...valid,...change}),'');
+  }
+  assert.equal(galleryReportPage('theory.html',valid),'');
+});

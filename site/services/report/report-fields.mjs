@@ -1,3 +1,4 @@
+import { quizPosition } from './quiz-positions.mjs';
 import { isGlobalPassage } from './global-points.mjs';
 import { isAlgorithmPoint, isTopicPoint } from './urgent-points.mjs';
 import { isExercisePoint, practicalPage } from './lab-points.mjs';
@@ -21,15 +22,20 @@ export function projectReport(input,knownQuestions=new Set(),now=new Date(),sour
   return {title:'Γνώμη εβδομάδας '+week+': '+rating+'/5',body:'**Βαθμός:** '+rating+'/5\n\n_Ανώνυμη αριθμητική αξιολόγηση._',labels:['γνώμη']};
  }
  if(input.kind!==undefined&&input.kind!=='mistake')return null;
- if(!Object.hasOwn(REPORT_CATEGORIES,input.category))return null;
+ if(typeof input.category!=='string'||!Object.hasOwn(REPORT_CATEGORIES,input.category))return null;
  const page=reportPage(input.page);
  if(!page&&source!=='telegram')return null;
- if(input.category==='generated'&&(
-    source!=='app'||!['pdf-library.html','protocols.html'].includes(page)||
-    Object.keys(input).some(k=>k!=='category'&&k!=='page')))return null;
+ const generated=input.category==='generated';
+ const position=generated ? quizPosition(page,input.question) : null;
+ if(generated){
+  // Installed clients may still send only the category and page.
+  if(source!=='app'||!['pdf-library.html','protocols.html'].includes(page)||
+     Object.keys(input).some(k=>k!=='category'&&k!=='page'&&k!=='question')||
+     (Object.hasOwn(input,'question')&&!position))return null;
+ }else if(typeof input.question==='string'&&input.question.startsWith('Q-'))return null;
  const algorithm=page==='algorithms.html'&&isAlgorithmPoint(input.question);
  if(page==='algorithms.html'&&input.question&&!algorithm)return null;
- if(page==='protocols.html'&&input.question&&!isTopicPoint(input.question))return null;
+ if(!generated&&page==='protocols.html'&&input.question&&!isTopicPoint(input.question))return null;
  if(typeof input.question==='string'&&/^[LGPA]-/.test(input.question)&&
     (!isExercisePoint(input.question,page)||!knownQuestions.has(input.question)))return null;
  if(typeof input.question==='string'&&input.question.startsWith('S1-')&&
@@ -45,7 +51,11 @@ export function projectReport(input,knownQuestions=new Set(),now=new Date(),sour
   if(lesson)parts.push('**Κεφάλαιο:** '+lesson);
   if(lesson&&paragraph)parts.push('**Παράγραφος/ερώτηση:** '+paragraph);
  }
- if(page&&typeof input.question==='string'&&knownQuestions.has(input.question)) {
+ if(position){
+  parts.push('**Θέση στη δοκιμή:** '+position.number+' από 3 · '+position.step+' (`'+position.id+'`)');
+  if(position.page==='protocols.html')parts.push('**Δημόσιο θέμα:** `'+position.href+'`');
+  parts.push('Η θέση αφορά τη δημιουργία ερωτήσεων. Η προσωρινή διατύπωση δεν αποθηκεύεται στην αναφορά.');
+ }else if(page&&typeof input.question==='string'&&knownQuestions.has(input.question)) {
   const label=(algorithm||isTopicPoint(input.question)||isGlobalPassage(input.question))?'Σημείο μαθήματος':'Ερώτηση';
   parts.push('**'+label+':** `'+input.question+'`');
  }

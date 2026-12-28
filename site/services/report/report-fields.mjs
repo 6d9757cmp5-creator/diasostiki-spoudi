@@ -1,3 +1,4 @@
+import { fixedLocation } from './fixed-points.mjs';
 import { lawLocation } from './law-points.mjs';
 import { quizPosition } from './quiz-positions.mjs';
 import { isGlobalPassage } from './global-points.mjs';
@@ -26,6 +27,7 @@ export function projectReport(input,knownQuestions=new Set(),now=new Date(),sour
  if(typeof input.category!=='string'||!Object.hasOwn(REPORT_CATEGORIES,input.category))return null;
  const page=reportPage(input.page);
  if(!page&&source!=='telegram')return null;
+ if(input.question!==undefined&&typeof input.question!=='string')return null;
  const generated=input.category==='generated';
  const position=generated ? quizPosition(page,input.question) : null;
  if(generated){
@@ -34,11 +36,12 @@ export function projectReport(input,knownQuestions=new Set(),now=new Date(),sour
      Object.keys(input).some(k=>k!=='category'&&k!=='page'&&k!=='question')||
      (Object.hasOwn(input,'question')&&!position))return null;
  }else if(typeof input.question==='string'&&input.question.startsWith('Q-'))return null;
+ const fixed=fixedLocation(input.question);
  const law=page==='profession-law.html'&&lawLocation(input.question);
  if(page==='profession-law.html'&&input.question&&!law)return null;
  const algorithm=page==='algorithms.html'&&isAlgorithmPoint(input.question);
  if(page==='algorithms.html'&&input.question&&!algorithm)return null;
- if(!generated&&page==='protocols.html'&&input.question&&!isTopicPoint(input.question))return null;
+ if(!generated&&page==='protocols.html'&&input.question&&!fixed&&!isTopicPoint(input.question))return null;
  if(typeof input.question==='string'&&/^[LGPA]-/.test(input.question)&&
     (!isExercisePoint(input.question,page)||!knownQuestions.has(input.question)))return null;
  if(typeof input.question==='string'&&input.question.startsWith('S1-')&&
@@ -63,7 +66,8 @@ export function projectReport(input,knownQuestions=new Set(),now=new Date(),sour
   if(position.page==='protocols.html')parts.push('**Δημόσιο θέμα:** `'+position.href+'`');
   parts.push('Η θέση αφορά τη δημιουργία ερωτήσεων. Η προσωρινή διατύπωση δεν αποθηκεύεται στην αναφορά.');
  }else if(page&&typeof input.question==='string'&&knownQuestions.has(input.question)) {
-  const label=(law||algorithm||isTopicPoint(input.question)||isGlobalPassage(input.question))?'Σημείο μαθήματος':'Ερώτηση';
+  const label=(fixed||law||algorithm||isTopicPoint(input.question)||isGlobalPassage(input.question))?'Σημείο μαθήματος':'Ερώτηση';
+  if(fixed)parts.push('**Άνοιγμα:** `'+fixed.href+'`');
   if(law)parts.push('**Άνοιγμα:** `'+law.href+'`');
   parts.push('**'+label+':** `'+input.question+'`');
  }

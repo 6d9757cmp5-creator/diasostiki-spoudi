@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {TOPICS} from '../../app/study/protocols-data.mjs';
-import {practicalStep, practicalSteps} from './lab-points.mjs';
+import {fixedLocation, fixedPoints, isFixedPoint} from './fixed-points.mjs';
+import {isExercisePoint, practicalStep, practicalSteps} from './lab-points.mjs';
 import {projectReport,reportPage,telegramReportInput} from './report-fields.mjs';
 test('exact public routes only, never URL parameters',()=>{
  assert.equal(reportPage('/diasostiki-spoudi/saek-course-10.html'),'saek-course-10.html');
@@ -140,4 +141,40 @@ test('material links contain only a public lesson route and numeric positions',(
   {paragraph:192,page:'saek-course-06.html?value=other'},{paragraph:181,page:'theory.html'}]){
   assert.ok(!projectReport({...input,...change})?.body.includes('?review=material-'));
  }
+});
+
+const knownFixed = new Set(fixedPoints());
+test('fixed questions, choices, explanations and medicine basics have distinct permanent return links', () => {
+  const seen = new Set();
+  for (const [section,page,total,other] of [
+    ['tools','protocols.html',45,'farmaka.html'], ['study','farmaka.html',10,'protocols.html']
+  ]) {
+    const source = readFileSync(new URL('../../pages/source/' + section + '/' + page, import.meta.url),'utf8');
+    const ids = [...source.matchAll(/data-fixed-point="([^"]+)"/g)].map(m=>m[1]);
+    assert.equal(ids.length,total);
+    for (const question of ids) {
+      const row = {category:'content',page,question};
+      assert.ok(!seen.has(question));
+      seen.add(question);
+      assert.ok(isFixedPoint(question,page));
+      assert.ok(isExercisePoint(question,page));
+      assert.ok(!isExercisePoint(question,other));
+      assert.equal(fixedLocation(question).href,page+'#'+question);
+      assert.ok(projectReport(row,knownFixed).body.includes(page+'#'+question+'`'));
+      assert.equal(projectReport({...row,page:other},knownFixed),null);
+      assert.equal(projectReport({...row,text:'private'},knownFixed),null);
+      assert.equal(projectReport({...row,category:'generated'},knownFixed),null);
+      assert.equal(projectReport(row,new Set()),null);
+    }
+  }
+  assert.deepEqual(seen,knownFixed);
+});
+test('unpublished, malformed and cross-page fixed points are rejected', () => {
+  for (const question of ['L-cq-10-a','L-cq-01-q','L-cq-2-c','L-ph-3','L-ph-3-4','L-ph-9','L-ph-1?x=y',['L-cq-2-a']]) {
+    assert.equal(fixedLocation(question),undefined);
+    for (const page of ['protocols.html','farmaka.html']) {
+      assert.ok(!isFixedPoint(question,page));
+      assert.equal(projectReport({category:'content',page,question},knownFixed),null);
+    }
+  }
 });

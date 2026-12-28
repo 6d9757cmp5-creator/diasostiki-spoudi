@@ -1,8 +1,9 @@
+import { fixedLocation } from './fixed-points.mjs';
 import { lawLocation } from './law-points.mjs';
 import { isTopicPoint } from './urgent-points.mjs';
 import { isGlobalPassage } from './global-points.mjs';
 import { exercisePage, atlasPage } from './atlas-points.mjs';
-import { isExercisePoint } from './lab-points.mjs?v=4';
+import { isExercisePoint } from './lab-points.mjs?v=5';
 import { isSupplementary } from './supplementary-points.mjs';
 /* Structured report; detailed descriptions are sent separately through support. */
 const WORKER=()=>(window.EkabAIConfig?.workerUrl||'https://ekab-spoudi-answer-grader.6d9757cmp5.workers.dev/').replace(/\/$/,'')+'/report';
@@ -36,7 +37,7 @@ export async function postReport(body){
  if(data?.ok!==true)throw new Error('Δεν επιβεβαιώθηκε η αποστολή.');
  if (body.kind !== 'feedback') {
   // A slow or offline receipt module must never delay submission confirmation.
-  void import('./corrections.mjs?v=13').then(m => m.rememberPoint(body)).catch(() => {});
+  void import('./corrections.mjs?v=14').then(m => m.rememberPoint(body)).catch(() => {});
  }
  return data;
 }
@@ -119,7 +120,7 @@ export function openReport(where='',point={}){
  const id=point.question||questionInView();
  const q=isExercisePoint(id,exercisePage(location.pathname))||isSupplementary(id)||/^(?:eoppep-practical-[1-6]|EOP-[AB]-[0-9]{3}|saek-[0-9]{2}-[0-9]{1,3}|S1-(?:bls|pbls|ils|phtls|als)-[MWCP][0-9]{2})$/.test(id)?id:'';
  d.dataset.question=q;
- const passage=!!imagePage || !!lawLocation(q) || isTopicPoint(q) || isGlobalPassage(q) || (point.passage === true && q.startsWith('S1-'));
+ const passage=!!imagePage || !!fixedLocation(q) || !!lawLocation(q) || isTopicPoint(q) || isGlobalPassage(q) || (point.passage === true && q.startsWith('S1-'));
  d.querySelector('#reportCategory').value=passage?'content':point.question&&q?'answer':'';
  d.dataset.where=where;
  d.dataset.lesson=point.lesson||location.hash.match(/^#lesson-(\d+)$/)?.[1]||'';

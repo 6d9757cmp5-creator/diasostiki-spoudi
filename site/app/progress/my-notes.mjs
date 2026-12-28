@@ -1,3 +1,4 @@
+import { fixedLocation } from '../../services/report/fixed-points.mjs';
 import { lawLocation } from '../../services/report/law-points.mjs';
 import { topicHref } from '../../services/report/urgent-points.mjs';
 import { seminarPassage } from '../study/seminar-passage.mjs?v=1';
@@ -38,10 +39,15 @@ function lawNote(note) {
   const point = lawLocation(/Νομοθεσία · (L-law-[0-9]+-[slt]) · /.exec(note.title)?.[1]);
   return point ? [{...note, href:point.href}] : [];
 }
+function fixedNote(note, page) {
+  if (note.section !== 'general' || note.href) return [];
+  const point = fixedLocation(/(?:Επείγοντα|Φάρμακα) · (L-(?:cq|ph)-[a-z0-9-]+) · /.exec(note.title)?.[1]);
+  return point?.page === page ? [{...note, href:point.href}] : [];
+}
 function urgentNote(note) {
   if (note.section !== 'general' || note.href) return [];
   const href = topicHref(/Επείγοντα · (L-t-[a-z]+) · /.exec(note.title)?.[1]);
-  return href ? [{...note, href}] : [];
+  return href ? [{...note, href}] : fixedNote(note, 'protocols.html');
 }
 function internationalNote(note) {
   if (note.section !== 'general' || note.href) return [];
@@ -82,10 +88,11 @@ function renderNotes() {
   exam.push(...examNotes());
   const seminars = saved.flatMap(seminarNote).sort((a,b) => b.updatedAt - a.updatedAt);
   const law = saved.flatMap(lawNote).sort((a,b) => b.updatedAt - a.updatedAt);
+  const medicines = saved.flatMap(note => fixedNote(note,'farmaka.html')).sort((a,b) => b.updatedAt - a.updatedAt);
   const urgent = saved.flatMap(urgentNote).sort((a,b) => b.updatedAt - a.updatedAt);
   const international = saved.flatMap(internationalNote).sort((a,b) => b.updatedAt - a.updatedAt);
   host.hidden = false;
-  if (!rows.length && !exam.length && !seminars.length && !law.length && !urgent.length && !international.length) {
+  if (![rows, exam, seminars, law, medicines, urgent, international].some(group => group.length)) {
     list.append(Object.assign(document.createElement('p'), { className: 'b-you-empty', textContent: 'Στο ΣΑΕΚ πάτησε «Σημείωση» για να γράψεις ή να επισημάνεις μια παράγραφο. Εδώ θα βρεις και τις σημειώσεις σου από τις ερωτήσεις ΕΟΠΠΕΠ.' }));
   }
   function renderGroup(title, entries) {
@@ -123,6 +130,7 @@ function renderNotes() {
   renderGroup('Σεμινάρια', seminars);
   renderGroup('Επείγοντα', urgent);
   renderGroup('Νομοθεσία', law);
+  renderGroup('Φάρμακα', medicines);
 }
 
 if (host) {

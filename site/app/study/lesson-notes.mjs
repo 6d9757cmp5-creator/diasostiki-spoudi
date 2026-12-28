@@ -157,6 +157,7 @@ export async function openNote(info) {
   preview.textContent = phrase ? '«' + phrase.quote + '»' : '';
   if (!phrase && changed) preview.textContent = 'Προηγούμενο απόσπασμα «' + mine.context + '»';
   d.querySelector('[data-kind]').textContent = phrase ? 'Επισήμανση φράσης' : 'Επισήμανση παραγράφου';
+  if (info.subject && !phrase) d.querySelector('[data-kind]').textContent = 'Επισήμανση ' + info.subject;
   if (info.exercise && !phrase) d.querySelector('[data-kind]').textContent = 'Επισήμανση εκφώνησης';
   if (exam && !phrase) d.querySelector('[data-kind]').textContent = 'Επισήμανση κειμένου';
   mark.checked = !!info.whole || !!phrase || (mark.checked && !changed);

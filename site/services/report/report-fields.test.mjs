@@ -129,3 +129,15 @@ test('generated quizzes report a fixed teaching position, never a document or at
   }
  }
 });
+
+test('material links contain only a public lesson route and numeric positions',()=>{
+ const input={category:'content',page:'saek-course-06.html',lesson:1};
+ for(const [paragraph,label] of [[181,'Εικόνα και λεζάντα'],[192,'Αγγλικός όρος']]){
+  const body=projectReport({...input,paragraph}).body;
+  assert.ok(body.includes('**'+label+':** `saek-course-06.html?review=material-'+paragraph+'#lesson-1`'));
+ }
+ for(const change of [{paragraph:180},{paragraph:'192'},{paragraph:201},{paragraph:181,lesson:0},
+  {paragraph:192,page:'saek-course-06.html?value=other'},{paragraph:181,page:'theory.html'}]){
+  assert.ok(!projectReport({...input,...change})?.body.includes('?review=material-'));
+ }
+});

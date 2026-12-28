@@ -145,12 +145,14 @@ test('material links contain only a public lesson route and numeric positions',(
 });
 
 const knownFixed = new Set(fixedPoints());
-test('fixed questions, choices, explanations and medicine basics have distinct permanent return links', () => {
+test('fixed questions, medicine basics, practical lists and ECG explanations have distinct permanent return links', () => {
   const seen = new Set();
-  for (const [section,page,total,other] of [
-    ['tools','protocols.html',45,'farmaka.html'], ['study','farmaka.html',10,'protocols.html']
+  for (const [section,page,total,other,file=page] of [
+    ['tools','protocols.html',45,'farmaka.html'], ['study','farmaka.html',10,'protocols.html'],
+    ['practice','practical_exam.html',36,'mentor-ecg.html','practical-exam.html'],
+    ['mentor','mentor-ecg.html',3,'practical_exam.html']
   ]) {
-    const source = readFileSync(new URL('../../pages/source/' + section + '/' + page, import.meta.url),'utf8');
+    const source = readFileSync(new URL('../../pages/source/' + section + '/' + file, import.meta.url),'utf8');
     const ids = [...source.matchAll(/data-fixed-point="([^"]+)"/g)].map(m=>m[1]);
     assert.equal(ids.length,total);
     for (const question of ids) {
@@ -171,12 +173,31 @@ test('fixed questions, choices, explanations and medicine basics have distinct p
   assert.deepEqual(seen,knownFixed);
 });
 test('unpublished, malformed and cross-page fixed points are rejected', () => {
-  for (const question of ['L-cq-10-a','L-cq-01-q','L-cq-2-c','L-ph-3','L-ph-3-4','L-ph-9','L-ph-1?x=y',['L-cq-2-a']]) {
+  for (const question of ['L-cq-10-a','L-cq-01-q','L-cq-2-c','L-ph-3','L-ph-3-4','L-ph-9','L-ph-1?x=y','L-pe-25','L-ps-13','L-ps-01','L-ecg-QRS','L-ecg-qr',['L-cq-2-a']]) {
     assert.equal(fixedLocation(question),undefined);
     for (const page of ['protocols.html','farmaka.html']) {
       assert.ok(!isFixedPoint(question,page));
       assert.equal(projectReport({category:'content',page,question},knownFixed),null);
     }
+  }
+});
+
+test('practical anchors and ECG shapes keep their own reading point', () => {
+  const page = path => readFileSync(new URL('../../pages/source/' + path, import.meta.url),'utf8');
+  const practical = page('practice/practical-exam.html');
+  for (let n=1; n<=12; n++) {
+    const original = 'practice-P' + String(n + 6).padStart(2,'0');
+    assert.ok(practical.includes('data-fixed-point="L-ps-' + n + '" id="' + original + '"'));
+  }
+  const ecg = page('mentor/mentor-ecg.html');
+  for (const wave of ['P','QRS','T']) {
+    assert.ok(ecg.includes('<strong>' + wave + '</strong><p data-fixed-point="L-ecg-' + wave.toLowerCase() + '">'));
+  }
+  const refs = [...ecg.matchAll(/data-source="(tools\/ecg-lab\/core\/[a-z-]+\.mjs)#([a-zA-Z]+)"/g)];
+  assert.equal(refs.length,4);
+  for (const [,file,name] of refs) {
+    const source = readFileSync(new URL('../../' + file, import.meta.url),'utf8');
+    assert.ok(source.includes('export function ' + name + '(') || source.includes('export const ' + name + ' ='));
   }
 });
 

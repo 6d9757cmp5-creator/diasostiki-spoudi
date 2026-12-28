@@ -1,4 +1,4 @@
-import { exerciseButton } from '../../services/report/lab-button.mjs?v=9';
+import { exerciseButton } from '../../services/report/lab-button.mjs?v=10';
 import { noteButton } from './lesson-report.js?v=21';
 import { noteScope, revealNote, takeReturn } from './note-return.mjs?v=2';
 
@@ -31,6 +31,8 @@ export function snapshot(course = 'global') {
 function sectionName(point, seminar) {
   if (seminar) return 'Σεμινάριο';
   if (point.startsWith('L-law-')) return 'Νομοθεσία';
+  if (point.startsWith('L-pe-') || point.startsWith('L-ps-')) return 'Πρακτική ΕΟΠΠΕΠ';
+  if (point.startsWith('L-ecg-')) return 'ΗΚΓ';
   if (point.startsWith('L-ph-')) return 'Φάρμακα';
   if (point.startsWith('L-cq-') || point.startsWith('L-t-')) return 'Επείγοντα';
   return 'Διεθνές πρότυπο';

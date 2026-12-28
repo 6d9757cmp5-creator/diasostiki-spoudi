@@ -272,3 +272,12 @@ body.enimerosi-lock{overflow:hidden}
 
 html main .w-cal .today{background:#005fbf!important;color:#fff!important}
 html main .w-head .w-edit[href$="study-plan.html"]{color:var(--ink)!important;text-decoration:underline;text-underline-offset:3px}
+
+/* Five ratings, each reachable at 320px. The two notice actions can wrap. */
+.b-home .b-weekly-rate{grid-template-columns:repeat(5,minmax(0,1fr))}
+.b-home .b-weekly-rate button{min-height:44px;padding-inline:0}
+.b-home .b-weekly-ends{max-width:420px;gap:8px;flex-wrap:wrap}
+.b-home .b-weekly-act{flex-wrap:wrap}
+.b-home .b-weekly :is(button,a,h2):focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.b-home .b-weekly h2{scroll-margin-block:80px}
+@media (max-width:360px){.b-home .b-weekly-card{padding:16px 12px}}

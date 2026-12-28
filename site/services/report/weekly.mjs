@@ -1,6 +1,6 @@
 /* Weekly question on the home page: «Πόσο σε βοήθησε η εφαρμογή αυτή την εβδομάδα;» 1–5. Shown once per week, only to students who studied on at least two days, until answered or put off
    with «Όχι τώρα». Sent through the same channel as «Αναφορά λάθους»; nothing about the student is sent. */
-import {postReport} from './report.mjs?v=9';
+import {postReport} from './report.mjs?v=15';
 const KEY='ekab.feedback.week.v1';
 const get=k=>{try{return localStorage.getItem(k)}catch{return null}};
 const set=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
@@ -14,7 +14,32 @@ export function isoWeek(d=new Date()){
 function due(){
  if(get(KEY)===isoWeek())return false;
  let days=[];try{days=JSON.parse(get('ekab.study.days.v1')||'[]')}catch{}
- return Array.isArray(days)&&days.length>=2;
+ return Array.isArray(days)&&new Set(days).size>=2;
+}
+function ratingControl(group, onSelect) {
+ const choices = [...group.querySelectorAll('[data-r]')];
+ function select(button) {
+  if (!button || button.disabled) return;
+  for (const option of choices) {
+   option.setAttribute('aria-checked', String(option === button));
+   option.tabIndex = option === button ? 0 : -1;
+  }
+  onSelect(Number(button.dataset.r));
+ }
+ for (const [i, button] of choices.entries()) {
+  button.tabIndex = i === 0 ? 0 : -1;
+  button.addEventListener('click', () => select(button));
+  button.addEventListener('keydown', event => {
+   if (event.altKey || event.ctrlKey || event.metaKey) return;
+   const last = choices.length - 1;
+   const next = {ArrowRight:i+1, ArrowDown:i+1, ArrowLeft:i-1, ArrowUp:i-1, Home:0, End:last};
+   if (!Object.hasOwn(next, event.key)) return;
+   event.preventDefault();
+   const target = choices[(next[event.key] + choices.length) % choices.length];
+   target.focus();
+   select(target);
+  });
+ }
 }
 function mount(){
  const after=document.querySelector('main section[aria-labelledby="cont-h"]');
@@ -33,9 +58,11 @@ function mount(){
  const controls=box.querySelectorAll('button');
  function lock(sending){for(const control of controls)control.disabled=sending}
  const msg=box.querySelector('.b-weekly-msg'),send=box.querySelector('[data-send]');
- box.querySelector('.b-weekly-rate').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||b.disabled)return;msg.textContent='';rating=+b.dataset.r;
-  for(const x of box.querySelectorAll('[data-r]'))x.setAttribute('aria-checked',String(x===b));
-  send.disabled=false});
+ ratingControl(box.querySelector('.b-weekly-rate'), value => {
+  msg.textContent='';
+  rating=value;
+  send.disabled=false;
+ });
  box.querySelector('[data-later]').onclick=()=>{set(KEY,isoWeek());box.remove()};
  send.onclick=async()=>{
   if(send.disabled||!rating||!box.isConnected)return;

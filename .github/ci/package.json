@@ -4,6 +4,6 @@
   "private": true,
   "devDependencies": {
     "playwright": "1.48.2",
-    "vnu-jar": "26.11.28"
+    "vnu-jar": "26.12.22"
   }
 }

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {TOPICS} from '../../app/study/protocols-data.mjs';
 import {practicalStep, practicalSteps} from './lab-points.mjs';
 import {projectReport,reportPage,telegramReportInput} from './report-fields.mjs';
 test('exact public routes only, never URL parameters',()=>{
@@ -96,4 +97,35 @@ test('invalid practice slots cannot point to another step or a generic exercise'
   for (const question of ['L-practice-2-7x','L-practice-1-7','L-practice-02-1','L-practice-6-0']) {
     assert.equal(projectReport({category:'content', page:'practical_exam.html', question}, new Set([question])), null);
   }
+});
+
+test('generated quizzes report a fixed teaching position, never a document or attempt',()=>{
+ const ids=new Set();
+ for(const topic of ['pdf', ...TOPICS.map(t=>t.id)]){
+  const pdf=topic==='pdf';
+  const page=pdf?'pdf-library.html':'protocols.html';
+  for(let n=1;n<=3;n++){
+   const question='Q-'+topic+'-'+n;
+   const body={page,category:'generated',question};
+   const issue=projectReport(body);
+   assert.ok(issue?.body.includes(question),question);
+   assert.ok(issue.body.includes(n+' από 3'));
+   assert.ok(issue.body.includes(['Βασική έννοια','Κατανόηση','Διάκριση'][n-1]));
+   if(!pdf)assert.ok(issue.body.includes('protocols.html?topic='+topic));
+   assert.equal(projectReport(body,new Set(),new Date(),'telegram'),null);
+   assert.equal(projectReport({...body,category:'content'}),null);
+   assert.equal(projectReport({...body,page:pdf?'protocols.html':'pdf-library.html'}),null);
+   for(const name of ['title','filename','text','answer','lesson','paragraph','week','rating','attempt','kind']){
+    assert.equal(projectReport({...body,[name]:'private'}),null);
+   }
+   ids.add(question);
+  }
+ }
+ assert.equal(ids.size,39);
+ assert.equal(projectReport({category:['generated'],page:'protocols.html'}),null);
+ for(const question of ['Q-pdf-0','Q-pdf-4','Q-pdf-01','Q-pdf-1?name=file','Q-pdf-1\n','Q-unknown-1', ['Q-pdf-1'], null, 1, {}]){
+  for(const page of ['pdf-library.html','protocols.html']){
+   assert.equal(projectReport({category:'generated',page,question}),null);
+  }
+ }
 });

@@ -18,7 +18,7 @@ const EKAB_UPDATES_BASE=(()=>{
 })();
 const EKAB_UPDATE_ASSETS=Object.freeze({
  globalStyle:'styles/global-tools.css?v=27.1.130',
- globalTools:'global-tools.js?v=20261228-15',
+ globalTools:'global-tools.js?v=20261228-16',
  notesStyle:'styles/notes-panel.css?v=27.1.177',
  notes:'notes-panel.js?v=27.1.129',
  activity:'app/progress/activity-time.js?v=20261227-3',
@@ -30,7 +30,7 @@ const EKAB_UPDATE_ASSETS=Object.freeze({
  courseConfig:'app/exams/saek-videos.js',
  coursePlayer:'app/exams/saek-course-series.js?v=27.1.624',
  navigationStyle:'styles/navigation.css?v=4',
- navigation:'navigation.js?v=20261228-1',
+ navigation:'navigation.js?v=20261228-2',
  classroomImages:'app/media/classroom-images.js?v=3'
  ,installControls:'app/ui/install-controls.js?v=2'
  ,mobileExperience:'app/ui/mobile-experience.js?v=2'

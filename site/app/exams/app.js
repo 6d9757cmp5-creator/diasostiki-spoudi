@@ -6,8 +6,24 @@ const additionalIds=new Set();
 const lockedThisRun=new Set(), gradedFeedback=new Map();
 const review=window.EkabTheoryReview;
 const selectedChoices=new Map();
-let storedRun=null;
+const positionTools=import('../../tools/exam-sim/answer-position.mjs?v=1').catch(()=>null);
+let storedRun=null,runStart=Date.now(),positions=null,draftCursor=null;
+function leaveDraft(){
+ draftCursor?.remember();
+ draftCursor?.stop();
+ draftCursor=null;
+}
+function restoreDraft(q){
+ // A filtered or shuffled run can change the order of its questions.
+ const slot=bank.indexOf(q);
+ if(!positions||slot<0)return;
+ const point={startedAt:runStart,at:slot,topics:bank};
+ draftCursor=positions.answerPosition(SESSION_KEY,point,$('#draft'));
+ draftCursor.restore();
+}
 function resetReview(){
+ leaveDraft();
+ runStart=Date.now();
  lockedThisRun.clear();
  gradedFeedback.clear();
  selectedChoices.clear();
@@ -180,7 +196,7 @@ function sourceModal(q){
  if(q.answerProvenance)text(q.answerProvenance);
  $('#sourceDialog').showModal();
 }
-function showHome(){if(pool[index]&&$('#draft'))st(pool[index]).draft=$('#draft').value;save();if(new URLSearchParams(location.search).get('section')==='practice'||new URLSearchParams(location.search).get('mode')==='exam'){showExam();return;}$('#homeView').classList.remove('hidden');$('#examView').classList.add('hidden');updateMetrics();window.scrollTo({top:0,behavior:'smooth'})}
+function showHome(){leaveDraft();if(pool[index]&&!pool[index].supplementary&&$('#draft'))st(pool[index]).draft=$('#draft').value;save();if(new URLSearchParams(location.search).get('section')==='practice'||new URLSearchParams(location.search).get('mode')==='exam'){showExam();return;}$('#homeView').classList.remove('hidden');$('#examView').classList.add('hidden');updateMetrics();window.scrollTo({top:0,behavior:'smooth'})}
 function showExam(){offerSession();resetReview();$('#homeView').classList.add('hidden');$('#examView').classList.remove('hidden');$('#setup').classList.remove('hidden');$('#study').classList.add('hidden');updateMatches();window.scrollTo({top:0,behavior:'smooth'})}
 function offerTopicChange(container){
  const route=new URLSearchParams(location.search);
@@ -190,6 +206,7 @@ function offerTopicChange(container){
  button.textContent='Αλλαγή θέματος';
  button.onclick=()=>{
   if(gradingPending)return;
+  leaveDraft();
   offerSession();
   $('#study').classList.add('hidden');
   $('#setup').classList.remove('hidden');
@@ -208,6 +225,7 @@ function resetQuestionSources(){
  $('#supplementaryPanel details.compact-sources')?.remove();
 }
 function present(resuming=false){
+ leaveDraft();
  resetQuestionSources();
  if(!pool.length){$('#study').classList.add('hidden');$('#setup').classList.remove('hidden');return}
  const q=pool[index];
@@ -237,6 +255,7 @@ function present(resuming=false){
  setReportQuestion($('#qtitle'),q);
  $('#qtopic').textContent=q.studyTopic+' · βοηθητική θεματική';
  $('#draft').value=s.draft||'';$('#draft').readOnly=lockedThisRun.has(q.id);
+ restoreDraft(q);
  $('#answerPanel').classList.add('hidden');$('#assessment').classList.add('hidden');$('#prev').disabled=index===0;
  if(lockedThisRun.has(q.id)){
   showAnswer();lockExamAnswer();
@@ -274,7 +293,7 @@ function openScheduledQuestion(questionId){
 // R4-66: the practice run (which questions, which one) is kept for 12 hours so a reload after a phone call puts the user back on the same question.
 const SESSION_KEY='ekab.eoppep.session.v1';
 function persistRun(data){
- const raw=JSON.stringify({...data,at:Date.now(),context:review.context(),
+ const raw=JSON.stringify({...data,at:Date.now(),startedAt:runStart,context:review.context(),
   review:review.snapshot(pool,selectedChoices,lockedThisRun,gradedFeedback)});
  localStorage.setItem(SESSION_KEY,raw);
  storedRun=raw;
@@ -305,7 +324,7 @@ function savedSession(){
   const group=['A','B','all'].includes(sv.group)?sv.group:groups.size===1?[...groups][0]:'all';
   const qtype=['written','mixed','mcq'].includes(sv.qtype)?sv.qtype:!groups.size?'mcq':list.some(q=>q.supplementary)?'mixed':'written';
   const choice=(id,value,fallback)=>[...$(id).options].some(o=>o.value===value)?value:fallback;
-  return {list,index:sv.i,raw,review:sv.review,group,qtype,
+  return {list,index:sv.i,raw,startedAt:Number.isSafeInteger(sv.startedAt)?sv.startedAt:sv.at,review:sv.review,group,qtype,
    topic:choice('#topic',sv.topic,'all'),status:choice('#statusFilter',sv.status,'all'),order:choice('#order',sv.order,'smart')};
  }catch{return null}
 }
@@ -340,6 +359,7 @@ function resumeSession(session){
  showExam();
  leaveSearchResult();
  storedRun=session.raw;
+ runStart=session.startedAt;
  review.restore(pool,session.review,selectedChoices,lockedThisRun,gradedFeedback);
  $('#setup').classList.add('hidden');$('#study').classList.remove('hidden');
  present(true);
@@ -566,6 +586,7 @@ $('#end').onclick=()=>{
  if(gradingPending)return;
  try{if(localStorage.getItem(SESSION_KEY)===storedRun)localStorage.removeItem(SESSION_KEY)}catch{/* optional */}
  resetReview();
+ positions?.clearPosition(SESSION_KEY);
  offerSession();
  $('#study').classList.add('hidden');
  $('#setup').classList.remove('hidden');
@@ -576,7 +597,7 @@ for(const el of ['#group','#qtype','#topic','#order','#statusFilter','#search'])
  $(el)?.addEventListener('input',updateMatches);
  $(el)?.addEventListener('change',updateMatches);
 }
-$('#draft').oninput=e=>{if(pool[index]){st(pool[index]).draft=e.target.value;save()}};
+$('#draft').oninput=e=>{if(pool[index]){st(pool[index]).draft=e.target.value;save();draftCursor?.remember()}};
 $('#qstatus').onclick=()=>{if(pool[index])sourceModal(pool[index])};
 $('#closeDialog').onclick=()=>$('#sourceDialog').close();$('#sourceDialog').onclick=e=>{if(e.target===$('#sourceDialog'))$('#sourceDialog').close()};
 $('#eoppepGradeAI').onclick=async ()=>{
@@ -648,7 +669,7 @@ function openPracticeResult(id){
  render(start);
  return true;
 }
-async function init(){state=saved();try{const response=await fetch(BANK_URL);if(!response.ok)throw Error('HTTP '+response.status);bank=await response.json();if(bank.length!==314||bank.filter(q=>q.group==='A').length!==105||bank.filter(q=>q.group==='B').length!==209)throw Error('Ασυμφωνία πλήθους επίσημων θεμάτων.')}catch(err){console.error(err);$('.intro-note').textContent='Δεν φορτώθηκε η επίσημη τράπεζα ερωτήσεων. Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.';return}const routeMode=new URLSearchParams(location.search);
+async function init(){state=saved();try{const response=await fetch(BANK_URL);if(!response.ok)throw Error('HTTP '+response.status);bank=await response.json();positions=await positionTools;if(bank.length!==314||bank.filter(q=>q.group==='A').length!==105||bank.filter(q=>q.group==='B').length!==209)throw Error('Ασυμφωνία πλήθους επίσημων θεμάτων.')}catch(err){console.error(err);$('.intro-note').textContent='Δεν φορτώθηκε η επίσημη τράπεζα ερωτήσεων. Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.';return}const routeMode=new URLSearchParams(location.search);
  if(routeMode.get('section')==='practice'&&routeMode.get('mode')==='exam'&&!routeMode.has('question')){
   try{
    const response=await fetch('supplementary_exercises.json');if(!response.ok)throw Error('Supplementary bank HTTP '+response.status);

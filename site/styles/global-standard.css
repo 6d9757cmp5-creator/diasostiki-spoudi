@@ -215,3 +215,7 @@
 :root[data-theme="dark"] .gs-master-msg{color:#ff453a}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .gs-master-msg{color:#ff453a}}
 .gs-master-on{margin:26px 0 0;color:var(--muted);font-size:14px}
+
+html body main .b-seg[role="tablist"] > button[role="tab"] {
+  min-height:44px;
+}

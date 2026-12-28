@@ -696,6 +696,23 @@ const runs = await Promise.all(combos.map(async ({ scheme, vp, phone }) => {
       try { await checkDrugCatalog(page, phone); }
       catch (e) { (findings.F3 ||= []).push(String(e).slice(0,120)); }
     }
+    if (['practical_exam.html','global-standard.html','mentor-ecg.html'].includes(p) && !findings.ERR) {
+      const touch = await page.evaluate(route => {
+        const [selector, count] = {
+          'practical_exam.html':['.practical-jump a,.practical-external-video',12],
+          'global-standard.html':['#tab-learn,#tab-exam',2],
+          'mentor-ecg.html':['#ecg-rate',1]
+        }[route];
+        const targets = [...document.querySelectorAll(selector)];
+        // Check the minimum on collapsed controls without opening third-party video frames.
+        return targets.length === count && targets.every(el => {
+          const box = el.getBoundingClientRect();
+          return el.closest('details:not([open])') ? parseFloat(getComputedStyle(el).minHeight) >= 44
+            : box.width >= 44 && box.height >= 44;
+        });
+      }, p);
+      if (!touch) (findings.Z3 ||= []).push('λείπει χειριστήριο ή η περιοχή αφής του είναι μικρότερη από 44 px');
+    }
     if ((p === 'farmaka.html' || p === 'practical_exam.html') && !findings.ERR) {
       if (await page.locator('details.compact-sources').count() !== 1) {
         (findings.S1 ||= []).push('αναμένεται ένα μόνο ⓘ για τις πηγές');

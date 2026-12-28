@@ -68,3 +68,14 @@ html[data-theme="dark"] .practical-page-button span,html[data-theme="dark"] .pra
   box-shadow:inset 3px 0 var(--link);padding-inline:12px
 }
 .practical-verified-list li:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+
+/* Keep the section links and video controls usable with one hand. */
+html[data-page-family] body main.practical-main .practical-jump a,
+html body main.practical-main a.practical-external-video {
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  max-width:100%;
+  box-sizing:border-box;
+  overflow-wrap:anywhere;
+}

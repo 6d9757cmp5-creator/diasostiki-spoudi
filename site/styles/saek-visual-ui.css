@@ -9,7 +9,7 @@
 .saek-visual-figure{margin:14px 0 4px}
 .saek-topic-svg{display:block;width:100%;height:auto;max-width:720px;margin:0 auto;border-radius:12px}
 .saek-visual-figure figcaption,.saek-diagram-caption{margin:10px 0 2px;text-align:center}
-.saek-visual-fold>summary{cursor:pointer;font-weight:700}
+.saek-visual-fold>summary{cursor:pointer;font-weight:700;min-height:44px;box-sizing:border-box}
 @media(max-width:430px){.saek-lesson-heading .reader-title{flex-basis:145px;font-size:1.18rem!important}.saek-compact-toc>summary{font-size:.78rem!important;padding:7px 9px!important}}
 
 /* Keep the chapter picker visible above the lesson card on iOS Safari. */

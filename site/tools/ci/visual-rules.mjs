@@ -56,6 +56,23 @@ async function openRoute(page, url) {
   await page.waitForLoadState('domcontentloaded', {timeout:30000});
 }
 
+async function checkGuide(page) {
+  const size = page.viewportSize();
+  try {
+    await page.setViewportSize({width:320,height:568});
+    await page.evaluate(() => {
+      const topics = [...document.querySelectorAll('details.man-card')];
+      if (!topics.length) throw Error('Δεν βρέθηκαν ενότητες οδηγού');
+      for (const open of [false, true]) {
+        for (const topic of topics) topic.open = open;
+        if (document.documentElement.scrollWidth > innerWidth || topics.some(t => t.scrollWidth > t.clientWidth + 1)) {
+          throw Error('Οριζόντια κύλιση στα 320 px');
+        }
+      }
+    });
+  } finally { await page.setViewportSize(size); }
+}
+
 async function checkPracticeNotes(page) {
   await page.locator('#begin').waitFor({state:'visible', timeout:7000});
   await page.evaluate(() => {
@@ -127,20 +144,32 @@ async function checkDirectory(page, phone) {
 async function checkPassageMenu(page) {
   const passage = page.locator('#seminarUnitAvoid .gs-passage');
   await passage.waitFor({state:'visible', timeout:6000});
-  await passage.evaluate(e => e.scrollIntoView({block:'center', behavior:'instant'}));
-  await page.waitForTimeout(200);
-  const stayed = await passage.evaluate(async e => {
-    const touch = {bubbles:true, isPrimary:true, pointerType:'touch', pointerId:41, button:0};
-    e.dispatchEvent(new PointerEvent('pointerdown', touch));
-    await new Promise(resolve => setTimeout(resolve, 520));
-    e.dispatchEvent(new PointerEvent('pointerup', touch));
-    const menu = document.querySelector('.ls-touch-actions:popover-open');
-    if (!menu) return false;
-    // Simulate the release landing on the last option before a new press.
-    menu.lastElementChild.dispatchEvent(new MouseEvent('click', {bubbles:true, cancelable:true, detail:1}));
-    return menu.matches(':popover-open');
-  });
-  if (!stayed) throw new Error('Η παρατεταμένη αφή ενεργοποίησε επιλογή του μενού');
+  await page.evaluate(() => document.fonts.ready.then(() => true));
+  const hold = async () => {
+    await passage.evaluate(e => e.scrollIntoView({block:'center', behavior:'instant'}));
+    await passage.scrollIntoViewIfNeeded({timeout:4000});
+    return passage.evaluate(async e => {
+      // A scroll during a hold is intentionally treated as a cancelled gesture.
+      let moved = false;
+      const onScroll = () => { moved = true; };
+      const touch = {bubbles:true, isPrimary:true, pointerType:'touch', pointerId:41, button:0};
+      window.addEventListener('scroll', onScroll, true);
+      try {
+        e.dispatchEvent(new PointerEvent('pointerdown', touch));
+        await new Promise(resolve => setTimeout(resolve, 520));
+        e.dispatchEvent(new PointerEvent('pointerup', touch));
+      } finally { window.removeEventListener('scroll', onScroll, true); }
+      const menu = document.querySelector('.ls-touch-actions:popover-open');
+      if (!menu) return moved ? 'scroll' : 'missing';
+      // Simulate the release landing on the last option before a new press.
+      menu.lastElementChild.dispatchEvent(new MouseEvent('click', {bubbles:true, cancelable:true, detail:1}));
+      return menu.matches(':popover-open') ? 'open' : 'activated';
+    });
+  };
+  const first = await hold();
+  const result = first === 'scroll' ? await hold() : first;
+  if (result === 'activated') throw new Error('Η παρατεταμένη αφή ενεργοποίησε επιλογή του μενού');
+  if (result !== 'open') throw new Error('Δεν άνοιξε το μενού κειμένου · ' + result);
   const menu = page.locator('.ls-touch-actions:popover-open');
   await menu.getByRole('button', {name:'Κλείσιμο'}).click({timeout:4000});
   if (await menu.count()) throw new Error('Η νέα επιλογή δεν έκλεισε το μενού');
@@ -386,7 +415,7 @@ function audit([scheme, phone]) {
     if (/radial-gradient/.test(s.backgroundImage) || /0, 113, 227, 0\.[3-9]|10, 132, 255, 0\.[3-9]/.test(s.boxShadow)) bad('Z1', e);
   }
   // Z3 touch targets
-  for (const e of main.querySelectorAll('button,a.btn,a.b-btn,[role=button],select,[role=tab],[role=radio]')) {
+  for (const e of main.querySelectorAll('button,a.btn,a.b-btn,[role=button],select,[role=tab],[role=radio],:is(.man-card,.ph-basics,.ph-disclosure,.saek-visual-fold)>summary')) {
     if (!vis(e) || e.closest('.monitor,svg,.b-tip')) continue; const r = e.getBoundingClientRect();
     if (!phone) {
       if (r.height < 32 && !e.matches('.b-info,.b-finfo')) bad('Z3', e);
@@ -577,6 +606,10 @@ const runs = await Promise.all(combos.map(async ({ scheme, vp, phone }) => {
     if (p === 'theory.html?mode=exam&section=practice' && !findings.ERR) {
       try { await checkPracticeNotes(page); }
       catch (e) { (findings.F5 ||= []).push(String(e).slice(0,120)); }
+    }
+    if (phone && ['manual.html','legal.html'].includes(p) && !findings.ERR) {
+      try { await checkGuide(page); }
+      catch (e) { (findings.D4 ||= []).push(String(e).slice(0,120)); }
     }
     if (p === 'contacts.html' && !findings.ERR) {
       try { await checkDirectory(page, phone); }

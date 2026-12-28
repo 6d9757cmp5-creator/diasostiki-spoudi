@@ -18,6 +18,10 @@ permalink: /placement.html
 <link rel="stylesheet" href="styles/sources-ui.css?v=27.1.635">
 <style>
 #pl-references[hidden],#pl-retry[hidden],#pl-lesson[hidden],#pl-next[hidden]{display:none!important}
+@media (max-width:540px) and (min-height:640px) {
+  main > .b-wrap:has(#pl-start:not([hidden])) {padding-block-start:clamp(0px,calc(30dvh - 150px),112px)}
+  main #pl-start:not([hidden]) {min-height:clamp(0px,60svh - 200px,370px)}
+}
 .pl-skip{min-height:44px;display:inline-flex;align-items:center;color:var(--link)}
 </style>
 </head>

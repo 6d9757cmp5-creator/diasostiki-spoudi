@@ -18,6 +18,20 @@ permalink: /search.html
 @media (max-width:540px) {
   .search-choices .global-search-page-row .btn {width:100%}
 }
+@media (max-width:540px) and (min-height:600px) and (orientation:portrait) {
+  /* Move the whole form together. Opening the filters must not move the field. */
+  html body main.global-search-main[data-empty-search] > .panel {
+    margin-block-start:max(0px,calc(var(--search-center,50dvh) - 238px))!important;
+  }
+}
+@media (max-width:540px) {
+  /* Make room for the open keyboard without reducing text or touch targets. */
+  html body main.global-search-main[data-short-search],
+  html body main.global-search-main[data-short-search] > .panel {padding-block-start:4px!important}
+  .global-search-main[data-short-search] #globalSearchForm > label {
+    position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+  }
+}
 @media (min-width:1000px) {
   .search-choices {grid-template-columns:minmax(0,1fr) minmax(17rem,32%)}
   .search-choices details {padding-top:1.6rem}
@@ -43,5 +57,22 @@ permalink: /search.html
 <div id="globalSearchResultsPage" aria-live="polite"><p>Γράψε έναν όρο και πάτησε «Αναζήτηση».</p></div>
 </section>
 </main>
+<script>
+if (!new URLSearchParams(location.search).get('q')) {
+  const main = document.querySelector('.global-search-main');
+  const viewport = window.visualViewport;
+  main.dataset.emptySearch = '';
+  // Some phone keyboards resize only the visual viewport. Keep pinch zoom independent.
+  if (viewport) {
+    const fit = () => {
+      if (viewport.scale !== 1) return;
+      main.toggleAttribute('data-short-search', viewport.height < 330);
+      main.style.setProperty('--search-center', viewport.height / 2 + 'px');
+    };
+    viewport.addEventListener('resize', fit);
+    fit();
+  }
+}
+</script>
 <script src="updates.js?v=20261228-7" defer></script><script type="module" src="study-addons.mjs?v=20261228-10"></script>
 </body></html>

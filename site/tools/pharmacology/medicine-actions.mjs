@@ -49,10 +49,28 @@ export function medicineActions(catalog, findCard) {
     attach(card);
     revealNote(document.getElementById(target.id)?.querySelector('.gs-passage'));
   }
+  catalog.addEventListener('focusin', keepControlVisible);
   catalog.addEventListener('toggle', e => attach(e.target), true);
   catalog.addEventListener('pharma:render', reset);
   watchNoteScope(reset);
   window.addEventListener('hashchange', follow);
   catalog.querySelectorAll('.ph-card[open]').forEach(attach);
   follow();
+}
+
+// Native Tab scrolling only sees the viewport, not the pinned search and consent notice.
+function keepControlVisible(event) {
+  const control = event.target;
+  if (!control.matches('button,summary,a')) return;
+  requestAnimationFrame(() => {
+    if (control !== document.activeElement) return;
+    const rect = control.getBoundingClientRect();
+    const search = document.querySelector('.ph-quick-search')?.getBoundingClientRect();
+    const notice = document.getElementById('consentBar')?.getBoundingClientRect();
+    const top = (search?.bottom || 0) + 10;
+    const bottom = (notice?.top ?? innerHeight) - 10;
+    if (rect.top >= top && rect.bottom <= bottom) return;
+    const middle = Math.max(top, (top + bottom - rect.height) / 2);
+    scrollBy({top:rect.top - middle, behavior:'instant'});
+  });
 }

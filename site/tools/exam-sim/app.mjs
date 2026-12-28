@@ -217,7 +217,7 @@ function result(){
  });
 }
 // The practical exam has its own flow (practical.mjs).
-if(requested==='practical')void import('./practical.mjs?v=rules-702').then(m=>m.start());
+if(requested==='practical')void import('./practical.mjs?v=rules-704').then(m=>m.start());
 else{
  state=load();
  window.addEventListener('pageshow',expire);

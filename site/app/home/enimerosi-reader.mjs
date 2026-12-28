@@ -1,4 +1,4 @@
-import { newsSource } from './enimerosi-display.mjs?v=1';
+import { createNewsFigure, newsSource, readerDiagram } from './enimerosi-media.mjs?v=1';
 /**
  * R4-45: tapping «Σύνοψη» on a news card opens the summary inside the app — what happened, the date, and a
  * «Επίσημη σελίδα» button. Phone: the whole screen with «Πίσω» (the list stays where it was). Wide screen: a panel
@@ -56,6 +56,7 @@ export function openReader(post, opener, chapterLink) {
     make('p', { className: 'er-text er-impact', textContent: impact })
   );
   if (post.detail) body.append(make('p', { className: 'er-detail' }, make('b', { textContent: post.detail.value }), ` ${post.detail.label}`));
+  if (readerDiagram(post)) body.append(createNewsFigure(post));
   const actions = make('div', { className: 'er-actions' });
   if (chapterLink) actions.append(chapterLink.cloneNode(true));
   actions.append(newsSource(post));

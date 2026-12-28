@@ -1,3 +1,4 @@
+import {theoryBank} from './theory-bank.mjs?v=1';
 /** Exam calendar page. Reads local progress, writes only the exam list and practical ticks. */
 import {STORAGE_KEY,EXAM_TYPES,SAEK_COURSES,SOURCES,STUDY_TECHNIQUES,calendarDate,daysUntil,reviewGap,examItems,parseExams} from './plan.mjs';
 import {taskReturn} from './task-return.mjs?v=1';
@@ -116,7 +117,39 @@ function calendar(exam,agenda,taskList){
  return root;
 }
 
-let exams=parseExams(read(STORAGE_KEY,'[]')),bank=[];
+let exams=parseExams(read(STORAGE_KEY,'[]')),bank=null;
+let loading=false;
+const theory='eoppep-theory';
+const retry=$('plan-retry');
+function bankState(){
+ const selected=$('plan-type').value===theory;
+ const existing=exams.some(e=>e.type===theory&&daysUntil(e.date)>0);
+ $('plan-bank').hidden=!!bank||(!selected&&!existing);
+ $('plan-bank-status').textContent=loading?'Φόρτωση ερωτήσεων ΕΟΠΠΕΠ…':'Δεν φορτώθηκαν οι ερωτήσεις θεωρίας ΕΟΠΠΕΠ.';
+ retry.hidden=loading||!!bank;
+ $('plan-form').querySelector('[type=submit]').disabled=selected&&!bank;
+}
+async function loadBank(){
+ if(loading||bank)return;
+ loading=true;
+ bankState();
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),15000);
+ try{
+  const response=await fetch('official_questions.json',{signal:controller.signal});
+  if(response.ok)bank=theoryBank(await response.json());
+ }catch{ /* The retry keeps the date and course selections. */ }
+ finally{
+  clearTimeout(timeout);
+  loading=false;
+  bankState();
+ }
+ if(bank&&exams.some(e=>e.type===theory))render();
+}
+retry.addEventListener('click',async()=>{
+ await loadBank();
+ if(document.activeElement===document.body)(bank?$('plan-type'):retry).focus();
+});
 
 function examCard(exam){
  const card=el('article','plan-exam');card.id='exam-'+exam.id;card.tabIndex=-1;
@@ -130,6 +163,10 @@ function examCard(exam){
  info.append(el('summary','','Ρυθμός μελέτης και εκτίμηση'));
  if(exam.type==='saek')info.append(el('p','muted small','Μαθήματα: '+exam.courses.join(', ')));
  if(!(left>=1)){card.append(el('p','muted','Δεν υπάρχουν ημέρες μελέτης πριν από την εξέταση.'),remove);return card}
+ if(exam.type===theory&&!bank){
+  card.append(el('p','muted','Το πρόγραμμα θα εμφανιστεί μόλις φορτωθούν οι ερωτήσεις θεωρίας.'),remove);
+  return card;
+ }
  const agenda=agendaFor(exam,bank,read),{items,done,plan}=agenda,gap=reviewGap(left);
  const stats=el('p','plan-stats');
  const days=n=>n+(n===1?' ημέρα':' ημέρες');
@@ -232,32 +269,76 @@ function saveExams(next){
 }
 function render(){
  const list=$('plan-list');list.replaceChildren();
- if(!exams.length){list.append(el('p','muted','Το πλάνο σου θα εμφανιστεί εδώ μόλις προσθέσεις την πρώτη εξέταση.'));return}
+ bankState();
+ if(!exams.length)return;
  for(const e of exams.slice().sort((a,b)=>a.date.localeCompare(b.date)))list.append(examCard(e));
  returning.painted();
+}
+function semesterOptions(sem){
+ const fold=el('details');
+ const heading=el('summary');
+ const group=el('div');
+ const all=el('button','btn compact ghost');
+ all.type='button';
+ const boxes=[];
+ function update(){
+  const count=boxes.filter(b=>b.checked).length;
+  heading.textContent=sem+'΄ εξάμηνο'+(count?' · '+count+' από '+boxes.length:'');
+  all.textContent=count===boxes.length?'Καθαρισμός επιλογών':'Όλο το εξάμηνο';
+ }
+ all.addEventListener('click',()=>{
+  const select=!boxes.every(b=>b.checked);
+  for(const box of boxes)box.checked=select;
+  update();
+ });
+ group.append(all);
+ for(const c of SAEK_COURSES.filter(x=>x.semester===sem)){
+  const label=el('label'),box=el('input');
+  box.type='checkbox';
+  box.value=c.id;
+  boxes.push(box);
+  label.append(box,' '+c.id+' · '+c.title);
+  group.append(label);
+ }
+ group.addEventListener('change',update);
+ fold.append(heading,group);
+ $('plan-courses').append(fold);
+ update();
+ return ()=>{
+  for(const box of boxes)box.checked=false;
+  fold.open=false;
+  update();
+ };
 }
 function form(){
  const type=$('plan-type'),date=$('plan-date'),courses=$('plan-courses');
  date.min=calendarDate(1);
- for(const sem of ['Α','Β','Γ','Δ']){
-  const fs=el('fieldset');fs.append(el('legend','',sem+'΄ εξάμηνο'));
-  const all=el('button','btn compact ghost','Όλο το εξάμηνο');all.type='button';
-  all.addEventListener('click',()=>fs.querySelectorAll('input').forEach(i=>{i.checked=true}));fs.append(all);
-  for(const c of SAEK_COURSES.filter(x=>x.semester===sem)){const l=el('label');const i=el('input');i.type='checkbox';i.value=c.id;l.append(i,' '+c.id+' · '+c.title);fs.append(l)}
-  courses.append(fs);
- }
- const sync=()=>{courses.hidden=type.value!=='saek'};type.addEventListener('change',sync);sync();
+ const resets=['Α','Β','Γ','Δ'].map(semesterOptions);
+ const sync=()=>{
+  courses.hidden=type.value!=='saek';
+  $('plan-msg').textContent='';
+  bankState();
+ };
+ type.addEventListener('change',sync);
+ sync();
  $('plan-form').addEventListener('submit',event=>{
   event.preventDefault();
+  if(type.value===theory&&!bank)return;
   const picked=[...courses.querySelectorAll('input:checked')].map(i=>i.value);
-  if(!date.value||daysUntil(date.value)<1){$('plan-msg').textContent='Διάλεξε ημερομηνία μετά από σήμερα.';return}
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date.value)||!(daysUntil(date.value)>=1)){$('plan-msg').textContent='Διάλεξε ημερομηνία μετά από σήμερα.';return}
   if(type.value==='saek'&&!picked.length){$('plan-msg').textContent='Διάλεξε τα μαθήματα της εξέτασης.';return}
+  const same=exams.find(e=>e.type===type.value&&e.date===date.value&&
+   (type.value!=='saek'||(e.courses.length===picked.length&&e.courses.every(c=>picked.includes(c)))));
+  if(same){
+   $('plan-msg').textContent='Έχεις ήδη προσθέσει αυτή την εξέταση.';
+   return;
+  }
   const created={id:String(Date.now()),type:type.value,date:date.value,courses:type.value==='saek'?picked:[],postponed:{}};
   created.done0=[...completed(created.type,examItems(created,bank),read)];
   const saved=saveExams([...exams,created]);
   $('plan-msg').textContent=saved?'✓ Η εξέταση προστέθηκε.':'Η αποθήκευση δεν είναι διαθέσιμη σε αυτή τη συσκευή.';
   if(saved){
-   courses.querySelectorAll('input').forEach(i=>{i.checked=false});
+   for(const reset of resets)reset();
    const card=$('exam-'+created.id);
    card?.focus({preventScroll:true});
    card?.scrollIntoView({block:'start'});
@@ -273,6 +354,7 @@ function sources(){
   if(related.length)li.append(el('p','',related.join(' · ')));
   ul.append(li)}
 }
+void loadBank();
 form();sources();render();
 function refresh(){
  $('plan-date').min=calendarDate(1);
@@ -284,4 +366,3 @@ window.addEventListener('storage',e=>{
  if(!e.key||[STORAGE_KEY,PRACTICAL_KEY,EOPPEP_KEY].includes(e.key)||e.key.startsWith('ekab.saek.read.v1.'))refresh();
 });
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
-fetch('official_questions.json').then(r=>r.json()).then(data=>{bank=Array.isArray(data)?data:data.questions||[];render()}).catch(()=>{$('plan-msg').textContent='Οι ερωτήσεις ΕΟΠΠΕΠ δεν φορτώθηκαν. Δοκίμασε ξανά με σύνδεση.'});

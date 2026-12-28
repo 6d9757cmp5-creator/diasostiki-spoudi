@@ -6,9 +6,31 @@
 .planner-workspace .plan-form :is(select,input[type=date]){width:100%;min-width:0;box-sizing:border-box}
 .study-plan-main .plan-method summary{cursor:pointer;min-height:44px;padding-block:10px;font-weight:650}
 .study-plan-main .planner-jump{display:none}
+.planner-workspace #plan-list{grid-column:1/-1}
+.planner-workspace #plan-list:empty,.planner-workspace #plan-msg:empty{display:none}
+.planner-workspace .plan-method{min-width:0;margin:0;overflow-wrap:anywhere}
+.planner-workspace #plan-form{max-width:none}
+.planner-workspace #plan-courses details{border-bottom:1px solid var(--line)}
+.planner-workspace #plan-courses summary{min-height:44px;padding-block:12px;cursor:pointer}
+.planner-workspace #plan-courses label{align-items:center;min-height:44px;overflow-wrap:anywhere}
+.planner-workspace :is(#plan-courses,#plan-list .plan-items) input[type=checkbox]{
+ flex:0 0 20px;width:20px!important;min-width:20px;max-width:20px;height:20px!important;
+ min-height:20px!important;margin:0;padding:0;accent-color:var(--link)
+}
+.planner-workspace :is(#plan-courses,#plan-list .plan-items) label{gap:10px;overflow-wrap:anywhere;cursor:pointer}
+.planner-workspace #plan-courses button{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+.planner-workspace #plan-courses button,#plan-retry{min-height:44px}
+#plan-bank:not([hidden]){display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+#plan-bank-status{flex:1 1 16rem}
+.study-plan-main :is(#plan-retry,#plan-courses summary,#plan-courses button):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .planner-workspace :is(.plan-exam,#plan-type){scroll-margin-block-start:90px}
-@media(max-width:959px){
- .study-plan-main:has(.plan-exam) .planner-jump{display:inline-flex;align-items:center;min-height:44px}
+@media(min-width:560px) and (max-height:520px){
+ .planner-workspace #plan-form{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+ #plan-form label[for=plan-date]{grid-column:2;grid-row:1}
+ #plan-form :is(#plan-msg,#plan-courses,button[type=submit]){grid-column:1/-1}
+ .study-plan-main .planner-workspace{margin-top:8px}
+ .study-plan-main .planner-settings{padding-block:10px}
+ .study-plan-main .planner-settings h2{margin-block:0}
 }
 @media(min-width:960px){
  .study-plan-main .planner-workspace{grid-template-columns:minmax(0,1fr) minmax(310px,36%)}
@@ -19,7 +41,6 @@ html body main #plan-list .plan-items a[href]{color:var(--ink)!important;text-de
 
 /* The exam itself sets the breakpoint. The side navigation and text size
    can leave different amounts of room at the same viewport width. */
-.study-plan-main:has(.plan-exam) .planner-workspace{grid-template-columns:minmax(0,1fr)}
 .study-plan-main:has(.plan-exam) .planner-jump{display:inline-flex;align-items:center;min-height:44px}
 #plan-list .plan-exam{container-type:inline-size}
 #plan-list .plan-calendar{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:18px;margin-top:12px}

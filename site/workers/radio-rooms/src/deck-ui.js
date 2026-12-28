@@ -83,6 +83,7 @@ function mountPanel(d){
  const future=$('#vitals').cloneNode(true);future.id='future';follow.append(future);$('#apply').before(follow)
  $('#apply').after(el('p',null,'followStatus'))
  $('#person').onchange=()=>{
+  for(const b of document.querySelectorAll('#map button'))b.setAttribute('aria-pressed',String(b.dataset.patient===$('#person').value))
   const x=activeRoom.patients.find(x=>x.id===$('#person').value);if(!x)return
   $('#after').value='0';future.querySelectorAll('input').forEach(v=>v.value='')
   $('.followStatus').textContent=x.follow?'Επόμενη μέτρηση · '+time(x.follow.at):''
@@ -147,7 +148,7 @@ function redraw(d){
   const area=el('div');area.append(el('b',name))
   for(const x of d.patients.filter(x=>x.zone===i)){
    const tile=btn([x.name,colors[x.color],x.crew,x.dest].filter(Boolean).join(' · '),()=>{$('#person').value=x.id;$('#person').onchange();$('#person').focus()})
-   tile.style.setProperty('--mark',['#81939a','#d11e2d','#e3b000','#18904a','#090909'][x.color]);area.append(tile)
+   tile.dataset.patient=x.id;tile.setAttribute('aria-pressed',String(x.id===$('#person').value));tile.style.setProperty('--mark',['#81939a','#d11e2d','#e3b000','#18904a','#090909'][x.color]);area.append(tile)
   }
   map.append(area)
  })

@@ -16,6 +16,9 @@ const oldItems=Array.from(archive.querySelectorAll('.law-item'));
 const lawRefs=document.getElementById('lawReferences');
 const actRefs=document.getElementById('actReferences');
 const citations=new Map(oldItems.map(item=>[item,document.getElementById(item.dataset.reference)]));
+// Keep search independent of the action menu and saved highlights.
+const archiveText=new Map(oldItems.map(item=>[item,item.textContent]));
+let actions,renderLifetime;
 const oldGroups=Array.from(archive.querySelectorAll('.law-group'));
 let showingAll=false;
 const plain=x=>(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('el-GR');
@@ -54,7 +57,7 @@ function filterArchive(q){
  let shown=0;
  oldItems.forEach(el=>{
   const citation=citations.get(el);
-  const match=!q||plain(el.textContent+' '+citation.textContent).includes(q);
+  const match=!q||plain(archiveText.get(el)+' '+citation.textContent).includes(q);
   citation.hidden=!match;
   el.hidden=!match;
   if(q)el.open=false;
@@ -71,6 +74,11 @@ function run(query){
  const matches=q?(primary.length?primary:data.filter(e=>plain([e.status,e.summary,e.limit].join(' ')).includes(q))):(showingAll?data:[]);
  result.replaceChildren();
  matches.forEach(renderCard);
+ renderLifetime?.abort();
+ if(actions){
+  renderLifetime=new AbortController();
+  actions.lawActions(result.querySelectorAll('.act-card'),renderLifetime.signal);
+ }
  renderReferences(q?matches:data);
  const older=filterArchive(q);
  if(q&&older>0)archive.open=true;
@@ -92,6 +100,19 @@ showAllButton.addEventListener('click',()=>{
  search.value='';showingAll=!showingAll;archive.open=false;run('');
 });
 function openLinkedTopic(){
+ const target=actions?.linkTarget(location.hash);
+ if(target){
+  const isAct=target.part!=='topic';
+  search.value='';showingAll=isAct;run('');
+  archive.open=!isAct;
+  const row=document.getElementById(target.id);
+  if(!row)return;
+  row.closest('details').open=true;
+  row.tabIndex=-1;
+  row.focus({preventScroll:true});
+  row.scrollIntoView({block:'center',behavior:'instant'});
+  return;
+ }
  const item=document.getElementById(location.hash.slice(1));
  if(!oldItems.includes(item))return;
  search.value='';showingAll=false;run('');
@@ -103,4 +124,13 @@ function openLinkedTopic(){
 run('');
 openLinkedTopic();
 window.addEventListener('hashchange',openLinkedTopic);
+void import('./law-actions.mjs?v=1').then(module=>{
+ actions=module;
+ actions.lawActions(oldItems);
+ if(actions.linkTarget(location.hash))openLinkedTopic();
+ else if(result.querySelector('.act-card')){
+  renderLifetime=new AbortController();
+  actions.lawActions(result.querySelectorAll('.act-card'),renderLifetime.signal);
+ }
+}).catch(()=>{ /* The directory and citations also work without the study tools. */ });
 })();

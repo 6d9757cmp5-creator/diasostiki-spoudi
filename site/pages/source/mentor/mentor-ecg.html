@@ -27,7 +27,7 @@ main:has(#return-chip){--ecg-return-space:52px}
 .ecg-chart svg{display:block;width:100%;height:auto}
 .ecg-controls{display:grid;grid-template-columns:1fr auto;gap:10px 20px;align-items:center}
 .ecg-controls label{font-weight:750}
-.ecg-controls input{width:100%;accent-color:var(--brand)}
+.ecg-controls input{width:100%;min-height:44px;box-sizing:border-box;margin:0;accent-color:var(--brand)}
 .ecg-count{font-size:1.25rem;font-weight:900;color:var(--brand);font-variant-numeric:tabular-nums;min-width:82px;text-align:right}
 .ecg-actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
 .ecg-actions button{min-height:44px;border-radius:10px;border:1px solid var(--border);padding:10px 15px;font:inherit;font-weight:750;background:var(--surface2);color:var(--ink);cursor:pointer}

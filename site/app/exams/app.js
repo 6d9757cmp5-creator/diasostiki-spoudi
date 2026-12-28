@@ -12,7 +12,7 @@ let practiceReading;
 function attachPracticeNote(q,passage){
  const signal=practiceReading?.signal;
  if(!signal||signal.aborted||!/^EOP-[AB]-[0-9]{3}$/.test(q.id))return;
- void import('./practice-notes.mjs?v=3').then(m=>m.practiceNote(q.id,passage,signal)).catch(()=>{});
+ void import('./practice-notes.mjs?v=4').then(m=>m.practiceNote(q.id,passage,signal)).catch(()=>{});
 }
 function leaveDraft(){
  practiceReading?.abort();

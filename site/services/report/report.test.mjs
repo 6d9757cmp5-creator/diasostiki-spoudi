@@ -47,3 +47,32 @@ test('daily review preserves the specific self-check in the worker report', asyn
   assert.ok(projectReport(sent[0]).body.includes('**Παράγραφος/ερώτηση:** 105'));
   assert.deepEqual(sent[1],bank);
 });
+
+test('home quiz uses the canonical practice page for the same public question', async t => {
+  const prior = globalThis.window;
+  globalThis.window = { EkabAIConfig: { workerUrl:'https://example.invalid' } };
+  t.after(() => { if(prior === undefined) delete globalThis.window; else globalThis.window = prior; });
+  const { projectReport } = await import('./report-fields.mjs');
+  const { supplementaryPoints } = await import('./supplementary-points.mjs');
+  const known = new Set(supplementaryPoints());
+  let sent;
+  t.mock.method(globalThis, 'fetch', async (_, init) => {
+    sent = JSON.parse(init.body);
+    return Response.json({ok:true});
+  });
+  for (const question of known) {
+    await postReport({page:'/diasostiki-spoudi/index.html', category:'answer', question});
+    assert.deepEqual(sent, {page:'theory.html', category:'answer', question});
+    assert.ok(projectReport(sent, known).body.includes(question));
+  }
+  await postReport({page:'/diasostiki-spoudi/',category:'answer',question:'erc25-01'});
+  assert.equal(sent.page,'theory.html');
+  for (const input of [
+    {page:'index.html',category:'content'},
+    {page:'index.html',category:'answer',question:'erc25-99'},
+    {page:'tools.html',category:'answer',question:'erc25-01'}
+  ]) {
+    await postReport(input);
+    assert.deepEqual(sent, input);
+  }
+});

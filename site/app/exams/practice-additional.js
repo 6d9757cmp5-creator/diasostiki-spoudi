@@ -3,27 +3,6 @@
   const key = 'ekab-verified-stats-v1';
   const node = (tag, text) => { const n = document.createElement(tag); if (text != null) n.textContent = text; return n; };
   let reading;
-  function showReferences(panel, question) {
-    const refs = (question.evidence || []).filter(r => typeof r.url === 'string' && r.url.startsWith('https://'));
-    if (question.source?.startsWith('https://') && !refs.some(r => r.url === question.source)) {
-      refs.push({url:question.source});
-    }
-    if (!refs.length) return;
-    const details = node('details');
-    details.className = 'compact-sources';
-    details.append(node('summary', 'Πηγές συμπληρωματικής άσκησης'));
-    for (const ref of refs) {
-      const row = node('p');
-      const link = node('a', ref.title || new URL(ref.url).hostname);
-      link.href = ref.url;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      row.append(link);
-      if (ref.location) row.append(node('small', ref.location));
-      details.append(row);
-    }
-    panel.append(details);
-  }
   window.EkabAdditionalQuestion = function (question, position, total, advance, review = {}) {
     const study = document.getElementById('study'); study.dataset.supplementary = 'true';
     let panel = document.getElementById('supplementaryPanel');
@@ -37,7 +16,7 @@
     reading = new AbortController();
     const {signal} = reading;
     const addNote = passage => {
-      void import('./practice-notes.mjs?v=3').then(m => m.practiceNote(question.id, passage, signal)).catch(() => {});
+      void import('./practice-notes.mjs?v=4').then(m => m.practiceNote(question.id, passage, signal)).catch(() => {});
     };
     const report = node('button', 'Λάθος εδώ;');
     report.type = 'button';
@@ -90,7 +69,11 @@
       const label = review.explanationOnly ? 'Εξήγηση' : (correct ? 'Σωστό.' : 'Λάθος.');
       feedback.append(node('strong', label), explanation);
       addNote(explanation);
-      showReferences(panel, question);
+      void import('./supplementary-references.mjs?v=1').then(m => {
+        if (!signal.aborted) m.showReferences(panel, question);
+      }).catch(() => {
+        if (!signal.aborted) panel.append(node('p', 'Οι πηγές δεν φορτώθηκαν. Δοκίμασε ξανά.'));
+      });
     }
     question.options.forEach((text, index) => {
       const button = node('button', text); button.type = 'button'; button.className = 'btn secondary';

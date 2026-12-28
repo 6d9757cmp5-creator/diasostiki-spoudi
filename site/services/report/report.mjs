@@ -7,6 +7,10 @@ const WORKER=()=>(window.EkabAIConfig?.workerUrl||'https://ekab-spoudi-answer-gr
 // The report worker retains paragraph numbers only on lesson routes.
 // Keep the original route for local correction receipts.
 function submittedPoint(body) {
+ // The worker only accepts supplementary bank IDs on their canonical practice page.
+ if (/(?:^|\/)(?:index[.]html)?$/.test(body.page) && isSupplementary(body.question)) {
+   return {category:body.category, page:'theory.html', question:body.question};
+ }
  if (!/(?:^|\/)pentalepto\.html$/.test(body.page) || body.paragraph == null) return body;
  const match = /^saek-(0[1-9]|1\d|20)-([1-9]\d?|100)$/.exec(body.question);
  if (!match || Number(match[2]) !== body.lesson || !Number.isInteger(body.paragraph) ||

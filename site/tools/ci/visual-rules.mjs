@@ -95,6 +95,7 @@ async function checkSupplementaryNotes(page) {
   await panel.locator('.supplementary-mixed-options button').first().evaluate(button => button.click());
   await solution.waitFor({state:'visible', timeout:6000});
   const references = panel.locator('details.compact-sources');
+  await references.waitFor({state:'attached', timeout:6000});
   const valid = await references.evaluate(el => {
     const icon = el.querySelector('summary');
     return !el.open && icon.offsetWidth === 44 && icon.offsetHeight === 44
@@ -270,6 +271,38 @@ async function checkDrugCatalog(page, phone) {
     const rect = heading.getBoundingClientRect();
     return heading.matches('#drugResults .ph-section h2') && rect.top >= bottom - 1 && rect.bottom < innerHeight;
   }, null, {timeout:4000});
+}
+
+async function checkHomeQuiz(page) {
+  const keys = ['ekab.home.widgets.v1','ekab.home.quiz.v1'];
+  const saved = await page.evaluate(keys => keys.map(k => localStorage.getItem(k)), keys);
+  try {
+    await page.evaluate(key => {
+      localStorage.setItem(key, JSON.stringify(['quiz']));
+      window.dispatchEvent(new Event('ekab:progress-changed'));
+    }, keys[0]);
+    const quiz = page.locator('.wid-quiz');
+    await quiz.locator('#homeQuestionNote').waitFor({state:'visible', timeout:6500});
+    const id = await quiz.locator('.w-q').getAttribute('data-quiz-id');
+    await quiz.locator('.w-opt').first().evaluate(b => b.click());
+    await quiz.locator('#homeExplanationNote').waitFor({state:'visible', timeout:6500});
+    await page.evaluate(() => window.dispatchEvent(new Event('ekab:progress-changed')));
+    const references = page.locator('main .b-wrap > details.compact-sources');
+    if (!id || await quiz.locator('.w-q').getAttribute('data-quiz-id') !== id ||
+        !await quiz.locator('.w-opt').first().isDisabled() || !await quiz.locator('[data-next]').isVisible() ||
+        !await references.evaluate(el => !el.open && !!el.querySelector('a[href]'))) {
+      throw Error('Η ανανέωση άλλαξε την απάντηση ή τις πηγές του κουίζ');
+    }
+    await quiz.locator('[data-next]').evaluate(b => b.click());
+    if (await quiz.locator('.w-q').getAttribute('data-quiz-id') === id || await references.count()) {
+      throw Error('Η επόμενη ερώτηση κράτησε στοιχεία της προηγούμενης');
+    }
+  } finally {
+    await page.evaluate(({keys, saved}) => {
+      keys.forEach((key, i) => saved[i] === null ? localStorage.removeItem(key) : localStorage.setItem(key, saved[i]));
+      window.dispatchEvent(new Event('ekab:progress-changed'));
+    }, {keys, saved});
+  }
 }
 
 async function checkHome(page, phone) {
@@ -673,7 +706,7 @@ const runs = await Promise.all(combos.map(async ({ scheme, vp, phone }) => {
       catch (e) { (findings.A3 ||= []).push(String(e).slice(0,120)); }
     }
     if (p === 'index.html' && !findings.ERR) {
-      try { await checkHome(page, phone); }
+      try { await checkHome(page, phone); await checkHomeQuiz(page); }
       catch (e) { (findings.F2 ||= []).push(String(e).slice(0,120)); }
       try {
         await page.locator('.b-search-btn').click();

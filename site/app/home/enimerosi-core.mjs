@@ -68,9 +68,21 @@ function allowedUrl(value) {
 const textOk = (value, min, max) =>
   typeof value === 'string' && value.trim().length >= min && value.trim().length <= max;
 
-function validImage(image) {
+// A trusted domain alone does not establish that a photo belongs to this post.
+// Keep the editorial review of the specific photo and its credit separate.
+function samePublisher(url, source) {
+  if (!allowedUrl(url) || INTERNAL_RE.test(url) || INTERNAL_RE.test(source)) return false;
+  const image = new URL(url);
+  const publisher = new URL(source);
+  if (image.username || image.password || image.port || publisher.username || publisher.password || publisher.port) return false;
+  const host = image.hostname.replace(/^www\./, '');
+  const origin = publisher.hostname.replace(/^www\./, '');
+  return host === origin || (host === 'cdn.who.int' && origin === 'who.int');
+}
+
+function validImage(image, source) {
   return typeof image?.url === 'string' &&
-    (LOCAL_IMAGE_RE.test(image.url) || (!INTERNAL_RE.test(image.url) && allowedUrl(image.url))) &&
+    (LOCAL_IMAGE_RE.test(image.url) || samePublisher(image.url, source)) &&
     textOk(image.alt, 4, 160) && textOk(image.caption, 2, 120);
 }
 
@@ -108,9 +120,9 @@ export function validateFeed(data, { forDisplay = false } = {}) {
         (!post.detail || !textOk(post.detail.label, 2, 42) || !textOk(post.detail.value, 2, 90))) {
       fail('detail label/value is invalid'); continue;
     }
-    const omitImage = post.image !== undefined && !validImage(post.image);
+    const omitImage = post.image !== undefined && !validImage(post.image, post.source.url);
     if (omitImage && !forDisplay) {
-      fail('image needs official https url, alt and caption'); continue;
+      fail('image needs a local copy or matching official publisher, alt and caption'); continue;
     }
     if (!['normal', 'high', 'sos'].includes(post.importance || 'normal')) {
       fail('invalid importance'); continue;

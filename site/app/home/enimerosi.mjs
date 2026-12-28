@@ -1,5 +1,5 @@
 import { newsSource, reviewedSummary } from './enimerosi-display.mjs?v=1';
-import { TOPIC_GROUPS, priorityPosts, isActiveSos, deadlineLabel, filterPosts, forHome, iconForPost, rankPosts, relativeTime, validateFeed } from './enimerosi-core.mjs?v=10';
+import { TOPIC_GROUPS, priorityPosts, isActiveSos, deadlineLabel, filterPosts, forHome, iconForPost, rankPosts, relativeTime, validateFeed } from './enimerosi-core.mjs?v=11';
 
 /* News cards keep original source links, available visuals, and anonymous reactions. */
 const ICONS = {

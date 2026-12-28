@@ -425,3 +425,33 @@ test('R4-44: both SOS fields use the same expiry without promoting other editori
   assert.deepEqual(priorityPosts([pin, recent, closed, flag], NOW).map(p => p.id), ['flag', 'new', 'closed', 'pin']);
   assert.equal(flag.pinReason, undefined);
 });
+
+test('R4-43: a remote image must come from the article publisher', () => {
+  const withRemote = (source, url) => post({
+    source: {name:'Δελτίο', url:source},
+    image: {url, alt:'Εικόνα δημοσίευσης', caption:'Φωτογραφία φορέα'}
+  });
+  const ekab = 'https://www.ekab.gr/';
+  for (const [source, url] of [
+    [ekab, 'https://www.who.int/sample.jpg'],
+    ['https://moh.gov.gr/', 'https://eody.gov.gr/sample.jpg'],
+    ['index.html', 'https://www.ekab.gr/sample.jpg']
+  ]) {
+    const item = withRemote(source, url);
+    const data = {posts:[item]};
+    assert.equal(validateFeed(data).errors.length, 1);
+    const display = validateFeed(data, {forDisplay:true});
+    assert.equal(display.posts.length, 1);
+    assert.equal(display.posts[0].image, undefined);
+    assert.equal(display.posts[0].source.url, source);
+    assert.equal(item.image.url, url);
+  }
+  for (const item of [
+    withRemote(ekab, 'https://ekab.gr/sample.jpg'),
+    withRemote('https://www.who.int/news/', 'https://cdn.who.int/sample.jpg')
+  ]) {
+    const data = {posts:[item]};
+    assert.deepEqual(validateFeed(data).errors, []);
+    assert.equal(validateFeed(data, {forDisplay:true}).posts[0].image.url, item.image.url);
+  }
+});

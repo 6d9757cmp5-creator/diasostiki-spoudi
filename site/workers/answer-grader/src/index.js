@@ -23,6 +23,7 @@ import { termQuery, termReply, feedQuery, feedReply, FEED_URL, inlineResults, IN
 import { reportQuery, REPORT_REPLIES } from '../telegram-bot.mjs';
 import { atlasPoints } from '../../../services/report/atlas-points.mjs';
 import { globalPoints, globalPassagePoints } from '../../../services/report/global-points.mjs';
+import { methodPoints } from '../../../services/report/method-points.mjs';
 import { trainingPoints } from '../../../services/report/training-points.mjs';
 import { skillPoints } from '../../../services/report/skill-points.mjs';
 import { fixedPoints, medicinePoints, monitorPoints } from '../../../services/report/fixed-points.mjs';
@@ -37,7 +38,7 @@ const knownReportQuestions=new Set([...eoppepRubrics,...saekRubrics.items,...EXT
 for(const point of [...seminarPoints(),...supplementaryPoints(),...labPoints(),...practicalSteps(),...topicPoints(),...lawPoints(),...casePoints(),...globalPoints(),...globalPassagePoints(),...pharmaPoints(),...atlasPoints()])knownReportQuestions.add(point);
 // These IDs cover individual reading points, including practical skills and ECG explanations.
 for(const point of [...skillPoints(),...trainingPoints()])knownReportQuestions.add(point);
-for(const point of fixedPoints())knownReportQuestions.add(point);
+for(const point of [...fixedPoints(),...methodPoints()])knownReportQuestions.add(point);
 for(const point of medicinePoints())knownReportQuestions.add(point);
 for(const point of monitorPoints())knownReportQuestions.add(point);
 

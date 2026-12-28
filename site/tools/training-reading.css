@@ -27,3 +27,12 @@ main .hl-narrative li.training-text {margin-block:5px}
 main .training-text .gs-passage,main .training-text .gs-actions {font-family:inherit}
 main .hl-reading .training-text label {gap:4px}
 main .hl-reading .training-text input {max-width:100%}
+
+main :is(.plan-method,#ecg-practice,#ecg-pqt-reference) .training-text .gs-passage {display:block}
+main .plan-method .training-text {margin-block:12px}
+main :is(#ecg-practice,#ecg-pqt-reference) .training-text:has(.gs-compact) {padding-inline-end:52px}
+
+@media (min-width:700px) {
+ #ecg-practice-marks circle {r:16px}
+ #ecg-practice-marks text {font-size:18px}
+}

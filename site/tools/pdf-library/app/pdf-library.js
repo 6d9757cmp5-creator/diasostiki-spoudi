@@ -118,9 +118,24 @@ let extractingQuiz=false;
 async function aiQuizPdf(x){
  if(extractingQuiz)return;
  extractingQuiz=true;
- let doc;
- $('pdfStatus').textContent='Εξαγωγή κειμένου από το PDF…';
- try{const engine=await loadPdfEngine();doc=await engine.getDocument({data:await x.blob.arrayBuffer(),isEvalSupported:false}).promise;let text='';for(let n=1;n<=Math.min(doc.numPages,12)&&text.length<8000;n++){const content=await (await doc.getPage(n)).getTextContent();text+=' '+content.items.map(i=>i.str||'').join(' ')};if(text.trim().length<80)throw Error('Το PDF δεν περιέχει αρκετό αναγνώσιμο κείμενο.');const {openAiQuiz}=await import(new URL('app/study/ai-quiz.mjs?v=6',location.href));await openAiQuiz({title:'Επανάληψη από PDF',text:text.trim().slice(0,8000),sourceType:'pdf'});$('pdfStatus').textContent=''}catch(e){$('pdfStatus').textContent=e.message==='Το PDF δεν περιέχει αρκετό αναγνώσιμο κείμενο.'?e.message:'Δεν δημιουργήθηκαν ερωτήσεις από αυτό το PDF.'}finally{extractingQuiz=false;await doc?.destroy().catch(()=>{});}}
+ const status=$('pdfStatus');
+ status.textContent='Εξαγωγή κειμένου από το PDF…';
+ try{
+  const {readQuizExcerpt}=await import('./pdf-excerpt.mjs?v=1');
+  const text=await readQuizExcerpt(await loadPdfEngine(),x.blob);
+  if(text.length<80){
+   status.textContent='Το PDF δεν περιέχει αρκετό αναγνώσιμο κείμενο.';
+   return;
+  }
+  const {openAiQuiz}=await import(new URL('app/study/ai-quiz.mjs?v=6',location.href));
+  await openAiQuiz({title:'Επανάληψη από PDF',text,sourceType:'pdf'});
+  status.textContent='';
+ }catch{
+  status.textContent='Δεν άνοιξε το απόσπασμα. Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.';
+ }finally{
+  extractingQuiz=false;
+ }
+}
 async function viewPdf(x){revoke();activeUrl=URL.createObjectURL(x.blob);$('readerTitle').textContent=x.name;$('downloadReader').href=activeUrl;$('downloadReader').download=x.name;$('reader').dataset.id=x.id;$('reader').hidden=false;$('closeReader').focus({preventScroll:true});$('pdfReaderStatus').textContent='Φόρτωση PDF…';$('reader').scrollIntoView({behavior:'smooth'});void window.EkabMobileExperience?.requestWakeLock?.();const url=activeUrl;
  try{
   const engine=await loadPdfEngine();

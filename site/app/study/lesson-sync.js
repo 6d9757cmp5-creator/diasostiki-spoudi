@@ -473,6 +473,7 @@ if(isCourse){
   if(document.readyState==='complete')requestAnimationFrame(openReviewPoint);
   else addEventListener('load',()=>requestAnimationFrame(openReviewPoint),{once:true});
   document.addEventListener('toggle',e=>{if(e.target.matches?.('details.reader-fold'))setTimeout(sync,60)},true);
+  document.addEventListener('saek:images-ready',e=>{if(e.target.open&&WIDE.matches)sync()});
   WIDE.addEventListener('change',sync);
   // runtime scripts add the figures and video after load: look again as they arrive
   let n=0;const t=setInterval(()=>{sync();if(++n>20)clearInterval(t)},500);

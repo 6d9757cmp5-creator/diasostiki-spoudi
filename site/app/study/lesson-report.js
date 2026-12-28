@@ -118,7 +118,7 @@ function showActions(actions, host, selected, signal, held = false) {
 export function noteButton(p, info, unavailable, b, exam) {
   const n = document.createElement('button');
   n.type = 'button'; n.className = b ? 'ls-note' : 'pill-button exam-note'; n.textContent = 'Σημείωση';
-  const subject = info.exercise ? 'εκφώνησης' : 'παραγράφου';
+  const subject = info.subject || (info.exercise ? 'εκφώνησης' : 'παραγράφου');
   const paint = (on, marked = false, phrase = null) => {
     p.classList.toggle('ls-marked', marked && !phrase);
     if (phrase || p.querySelector('mark.ls-phrase')) paintPhrase(p, phrase);
@@ -262,24 +262,128 @@ function exerciseNotes(lesson, course, lessonNo, title) {
   return targets;
 }
 
+// Keep the published text separate from controls, including when a caption
+// is copied into the photo viewer. Only the numeric position leaves the page.
+function studyTarget(lesson, context, prompt, point, label, subject) {
+  const {course, number, title} = context;
+  const chapter = title + ' · ' + label;
+  const {tools, b, unavailable} = reportTools(lesson, () => chapter, point);
+  b.setAttribute('aria-label', 'Λάθος εδώ; Αναφορά λάθους · ' + label);
+  const para = 'material-' + point;
+  const {n, paint} = noteButton(prompt, {course, lesson:number, para, chapter, locationLabel:chapter, subject}, unavailable, b);
+  tools.prepend(n);
+  prompt.after(tools);
+  return {prompt, para, paint};
+}
+
+function termNotes(lesson, context) {
+  const list = lesson.querySelector('dl.study-terms');
+  if (!list) return [];
+  const group = document.createElement('div');
+  group.className = 'study-terms';
+  group.setAttribute('role','group');
+  group.setAttribute('aria-label',list.getAttribute('aria-label'));
+  const targets = [];
+  for (const row of [...list.children]) {
+    const prompt = document.createElement('dl');
+    prompt.className = 'study-term';
+    prompt.append(...row.childNodes);
+    // Keep words separate in the plain-text note preview.
+    prompt.querySelector('dt')?.after(' ');
+    row.append(prompt);
+    group.append(row);
+    const point = Number(row.dataset.termPoint);
+    if (Number.isInteger(point) && point >= 191 && point <= 200) {
+      targets.push(studyTarget(lesson, context, prompt, point, 'Αγγλικός όρος ' + (point - 190), 'όρου'));
+    }
+  }
+  list.replaceWith(group);
+  return targets;
+}
+
+function imageNotes(lesson, context) {
+  const targets = [];
+  for (const prompt of lesson.querySelectorAll('.saek-source-caption[data-image-point]')) {
+    const point = Number(prompt.dataset.imagePoint);
+    if (Number.isInteger(point) && point >= 181 && point <= 190) {
+      targets.push(studyTarget(lesson, context, prompt, point, 'Εικόνα ' + (point - 180) + ' και λεζάντα', 'λεζάντας'));
+    }
+  }
+  return targets;
+}
+
+function readTargets(mod, course, number, targets) {
+  return mod.notedParagraphs(course, number, targets.map(t => t.prompt.textContent), {points:targets.map(t => t.para)});
+}
+
+function revealTarget(prompt) {
+  const images = prompt.closest('.saek-study-images');
+  const body = prompt.closest('.ls-grid:not(.ls-collapsed)');
+  if (body && images && !images.classList.contains('ls-aside-on')) {
+    body.querySelector('.ls-aside-tabs [data-which="images"]')?.click();
+  }
+  revealNote(prompt);
+}
+
+// Published corrections can point directly at a pair or a caption. Unlike a
+// private note return, this public link contains only the material position.
+function materialLink() {
+  const url = new URL(location.href);
+  const review = url.searchParams.get('review');
+  if (!/^material-(?:18[1-9]|19[0-9]|200)$/.test(review)) return null;
+  url.searchParams.delete('review');
+  history.replaceState(history.state, '', url);
+  return review;
+}
+
+function restoreTarget({prompt, paint, para}, row, requested) {
+  paint(!!row, row?.marked, row?.phrase);
+  if (!requested || (requested !== row?.returnId && requested !== para)) return false;
+  revealTarget(prompt);
+  return true;
+}
+
+// An offline registry retry may finish well after the lesson was opened.
+// Restore these targets independently, without delaying text or exercise notes.
+function lateImages(lesson, context, restored) {
+  const {scope, course, number} = context;
+  const controller = new AbortController();
+  const {signal} = controller;
+  for (const type of ['pointerdown','keydown','wheel','touchstart','hashchange','pagehide','ekab:study-context']) {
+    window.addEventListener(type, () => controller.abort(), {capture:true, passive:true, signal});
+  }
+  lesson.addEventListener('saek:images-ready', async () => {
+    const targets = imageNotes(lesson, context);
+    try {
+      const mod = await import('./lesson-notes.mjs?v=12');
+      const [requested, rows] = await Promise.all([restored, readTargets(mod, course, number, targets)]);
+      if (scope !== noteScope() || !lesson.isConnected) return;
+      const active = !signal.aborted && lesson.open && location.hash === '#' + lesson.id;
+      targets.forEach((entry, i) => restoreTarget(entry, rows.get(i + 1), active && requested));
+    } catch { /* The controls still work if storage is unavailable. */ }
+    finally { controller.abort(); }
+  }, {once:true});
+}
+
 async function restoreLesson(mod, lesson, scope, course, number, passages, exercises) {
   const [saved, practice] = await Promise.all([
     mod.notedParagraphs(course, number, passages.snippets, passages.layout),
-    mod.notedParagraphs(course, number, exercises.map(t => t.prompt.textContent), {points:exercises.map(t => t.para)})
+    readTargets(mod, course, number, exercises)
   ]);
   if (scope !== noteScope() || !lesson.isConnected) return;
   const requested = lesson.open && location.hash === '#' + lesson.id
-    ? takeReturn('saek-course-' + course + '.html#' + lesson.id) : null;
+    ? materialLink() || takeReturn('saek-course-' + course + '.html#' + lesson.id) : null;
   let found = false;
-  function show({prompt, paint}, row) {
-    paint(!!row, row?.marked, row?.phrase);
-    if (requested && requested === row?.returnId) { found = true; revealNote(prompt); }
+  function show(entry, row) {
+    if (restoreTarget(entry, row, requested)) found = true;
   }
   passages.badges.forEach((entry, i) => show(entry, saved.get(i + 1)));
   exercises.forEach((entry, i) => show(entry, practice.get(i + 1)));
   if (requested && !found) {
+    if (requested.startsWith('material-')) return requested;
     const {returnRound} = await import('./round-notes.mjs?v=3');
     await returnRound(requested, lesson, course, number, scope);
+    return requested;
   }
 }
 
@@ -308,7 +412,12 @@ function decorate(lesson) {
   paragraphs.push(...lesson.querySelectorAll('.ls-acs-core > p, .ls-acs-case > p, .ls-acs-case > details > p'));
   const m = /saek-course-(\d\d)\.html/.exec(location.pathname), lessonNo = /lesson-(\d+)/.exec(lesson.id);
   if (!m || !lessonNo) return;
+  const scope = noteScope();
+  const context = {scope, course:m[1], number:lessonNo[1], title};
   const exercises = exerciseNotes(lesson, m[1], lessonNo[1], title);
+  const ready = !!lesson.querySelector('.saek-source-section');
+  exercises.push(...termNotes(lesson, context));
+  if (ready) exercises.push(...imageNotes(lesson, context));
   // The original note positions and the published report numbers must not move.
   // Append extra passages in a fixed order, independently of their visual placement.
   const extraPoints = new Map();
@@ -335,7 +444,6 @@ function decorate(lesson) {
     extraPoints.set(p, {slot, label});
     paragraphs.push(p);
   }
-  const scope = noteScope();
   const badges = [];
   const snippets = paragraphs.map(p => p.textContent);
   const parts = paragraphs.map(p => p.dataset.examplePart);
@@ -351,9 +459,10 @@ function decorate(lesson) {
     tools.prepend(n);
     p.after(tools);
   });
-  import('./lesson-notes.mjs?v=12').then(mod =>
+  const restored = import('./lesson-notes.mjs?v=12').then(mod =>
     restoreLesson(mod, lesson, scope, m[1], lessonNo[1], {snippets, layout, badges}, exercises)
   ).catch(() => {});
+  if (!ready) lateImages(lesson, context, restored);
 }
 if (typeof window !== 'undefined') watchNoteScope(() => {
   for (const mark of document.querySelectorAll('mark.ls-phrase')) mark.replaceWith(...mark.childNodes);

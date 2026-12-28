@@ -53,6 +53,10 @@ export function projectReport(input,knownQuestions=new Set(),now=new Date(),sour
   const lesson=integer(input.lesson,100),paragraph=integer(input.paragraph,200);
   if(lesson)parts.push('**Κεφάλαιο:** '+lesson);
   if(lesson&&paragraph)parts.push('**Παράγραφος/ερώτηση:** '+paragraph);
+  if(lesson&&paragraph>=181&&paragraph<=200){
+   const label=paragraph<=190?'Εικόνα και λεζάντα':'Αγγλικός όρος';
+   parts.push('**'+label+':** `'+page+'?review=material-'+paragraph+'#lesson-'+lesson+'`');
+  }
  }
  if(position){
   parts.push('**Θέση στη δοκιμή:** '+position.number+' από 3 · '+position.step+' (`'+position.id+'`)');

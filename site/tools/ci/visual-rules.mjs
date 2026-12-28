@@ -54,6 +54,28 @@ async function openRoute(page, url) {
   await page.waitForLoadState('domcontentloaded', {timeout:30000});
 }
 
+async function checkPassageMenu(page) {
+  const passage = page.locator('#seminarUnitAvoid .gs-passage');
+  await passage.waitFor({state:'visible', timeout:6000});
+  await passage.evaluate(e => e.scrollIntoView({block:'center', behavior:'instant'}));
+  await page.waitForTimeout(200);
+  const stayed = await passage.evaluate(async e => {
+    const touch = {bubbles:true, isPrimary:true, pointerType:'touch', pointerId:41, button:0};
+    e.dispatchEvent(new PointerEvent('pointerdown', touch));
+    await new Promise(resolve => setTimeout(resolve, 520));
+    e.dispatchEvent(new PointerEvent('pointerup', touch));
+    const menu = document.querySelector('.ls-touch-actions:popover-open');
+    if (!menu) return false;
+    // Simulate the release landing on the last option before a new press.
+    menu.lastElementChild.dispatchEvent(new MouseEvent('click', {bubbles:true, cancelable:true, detail:1}));
+    return menu.matches(':popover-open');
+  });
+  if (!stayed) throw new Error('Η παρατεταμένη αφή ενεργοποίησε επιλογή του μενού');
+  const menu = page.locator('.ls-touch-actions:popover-open');
+  await menu.getByRole('button', {name:'Κλείσιμο'}).click({timeout:4000});
+  if (await menu.count()) throw new Error('Η νέα επιλογή δεν έκλεισε το μενού');
+}
+
 async function checkSearchForm(page, phone) {
   const selector = page.locator('#globalSearchType');
   const summary = page.locator('#searchOptions > summary');
@@ -477,6 +499,10 @@ const runs = await Promise.all(combos.map(async ({ scheme, vp, phone }) => {
         }
       } catch (e) { (findings.S1 ||= []).push('κατάλογος ΕΟΠΠΕΠ · ' + String(e).slice(0,80)); }
       finally { await page.emulateMedia({reducedMotion:'no-preference'}); }
+    }
+    if (p === 'seminar-prep.html?section=study&unit=1#bls' && !findings.ERR) {
+      try { await checkPassageMenu(page); }
+      catch (e) { (findings.S1 ||= []).push(String(e).slice(0,120)); }
     }
     if (p === 'search.html' && !findings.ERR) {
       try { await checkSearchForm(page, phone); }

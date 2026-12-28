@@ -464,7 +464,7 @@ function renderCatalogReader(q){
  setReportQuestion($('#catalogReaderQuestion'),q);
  $('#catalogReaderTopic').textContent=q.studyTopic||'ΕΟΠΠΕΠ · Θεωρία';
  $('#catalogReaderAnswer').textContent=q.answer||'Δεν υπάρχει καταχωρισμένη απάντηση.';
- void import('../study/lesson-report.js?v=10').then(m=>m.examHighlights(q.id)).catch(()=>{});
+ void import('../study/lesson-report.js?v=13').then(m=>m.examHighlights(q.id)).catch(()=>{});
  loadReadySos(q.id);
  const caution=$('#catalogReaderCaution');
  caution.textContent=q.answerStatus==='reviewed_educational'?'Ενδεικτική εκπαιδευτική απάντηση, όχι επίσημη λύση ΕΟΠΠΕΠ.':'ΠΡΟΣΟΧΗ: Η ενδεικτική απάντηση παραμένει σε εκπαιδευτικό/επιστημονικό έλεγχο.';

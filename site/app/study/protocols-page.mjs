@@ -22,6 +22,7 @@ function renderCategories(){
   nav.append(btn);
  }
 }
+let renderController;
 function renderTopics(){
  const q=safeText($('protocol-search').value.trim());
  const entries=TOPICS.filter(t=>(current==='all'||t.category===current)&&safeText(t.name+' '+t.scenario+' '+categoryFor(t.category)).includes(q));
@@ -39,6 +40,12 @@ function renderTopics(){
   if(MATERIAL[t.id])appendLink(actions,'Στην ύλη ›','search.html?q='+encodeURIComponent(MATERIAL[t.id]),'b-topic-link');
   card.append(title,category,desc,actions);list.append(card);
  }
+ renderController?.abort();
+ renderController=new AbortController();
+ const {signal}=renderController;
+ void import('./urgent-actions.mjs?v=1').then(m=>{
+  if(!signal.aborted)m.topicActions(list,signal);
+ }).catch(()=>{});
 }
 const query=new URLSearchParams(location.search);
 let selectedTopic=TOPICS.find(t=>t.id===query.get('topic'));

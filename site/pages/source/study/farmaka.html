@@ -127,7 +127,11 @@ html[data-page-family] main.ph-main #drugResults .ph-card :is(.ph-card-name,.ph-
 .ph-search-layout #drugOptions summary{min-height:44px}
 .ph-search-layout #resultCount{margin:8px 0 0}
 @media(min-width:1000px){
- .ph-search-layout{grid-template-columns:minmax(0,1fr) minmax(265px,33%);gap:22px}
+ .ph-search-layout{grid-template-columns:minmax(0,1fr) minmax(265px,33%);column-gap:22px}
+ .ph-search-layout #drugResults{grid-column:1/-1;min-width:0}
+ .ph-search-layout:has(#drugOptions[open]){grid-template-rows:auto 1fr}
+ .ph-search-layout:has(#drugOptions[open]) #catalog{grid-column:2;grid-row:1/3}
+ .ph-search-layout:has(#drugOptions[open]) #drugResults{grid-column:1;grid-row:2}
 }
 /* Search-first pharmacology layout, shared by desktop and narrow screens. */
 .ph-main h1{font-size:clamp(1.45rem,3vw,2.1rem);margin-bottom:16px}
@@ -261,8 +265,8 @@ html[data-theme="dark"] .ph-case-feedback{background:#213f29}
 <details class="ph-disclosure"><summary>Τι περιλαμβάνουν οι αναλυτικές καρτέλες</summary><p class="ph-clinical-note" id="phApprovalNotice"><strong>Αναλυτικές καρτέλες:</strong> Οι επιπρόσθετες πληροφορίες είναι προσανατολισμένες στη μελέτη, με ξεχωριστές ενδείξεις, δοσολογικό πλαίσιο, παιδιατρικούς περιορισμούς, ειδικούς πληθυσμούς, αλληλεπιδράσεις, πηγές και εκκρεμή επικύρωση. Όπου δεν έχει επαληθευθεί το συγκεκριμένο προϊόν ή SOP, η δόση δεν δίνεται ως οδηγία χορήγησης. Δεν έχει ολοκληρωθεί ανεξάρτητη κλινική έγκριση.</p></details>
 </details>
 </section>
-</div>
 <div id="drugResults" role="group" aria-label="Κατάλογος φαρμάκων"></div>
+</div>
 <details class="ph-panel ph-basics" id="basics"><summary>
 <h2 id="basicsTitle">Βασικές αρχές για διασώστη</h2></summary>
 <div class="ph-lessons">

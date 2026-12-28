@@ -74,6 +74,14 @@ async function checkDrugCatalog(page, phone) {
   if (!matches || matches >= count) throw new Error('Αναζήτηση καταλόγου');
   await controls.press('Enter');
   await category.selectOption({index:1}, {timeout:3000});
+  if (!phone) {
+    const alongside = await page.evaluate(() => {
+      const results = document.querySelector('#drugResults').getBoundingClientRect();
+      const options = document.querySelector('#catalog').getBoundingClientRect();
+      return results.right <= options.left && results.top < options.bottom;
+    });
+    if (!alongside) throw new Error('Οι ρυθμίσεις σπρώχνουν τον κατάλογο κάτω από την πρώτη οθόνη');
+  }
   await controls.press('Space');
   await page.locator('#clearDrugFilters').click({timeout:4000});
   if (await search.inputValue() !== 'epinephrine' || await page.locator('#drugResults .ph-card').count() !== matches) {

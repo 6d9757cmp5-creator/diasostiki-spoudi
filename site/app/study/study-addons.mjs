@@ -32,4 +32,4 @@ if (saekCourse) {
 if (saekCourse || page === 'theory.html') void import('./atla/practice/ecg-links.mjs?v=2').catch(() => {});
 if (saekCourse) void import('./atla/practice/lab-links.mjs?v=12').catch(() => {});
 if (saekCourse) void import('./app/study/lesson-news.mjs?v=5').catch(() => {});
-if (saekCourse) void import('./app/study/keep-progress.mjs').catch(() => {});
+if (saekCourse) void import('./app/study/keep-progress.mjs?v=2').catch(() => {});

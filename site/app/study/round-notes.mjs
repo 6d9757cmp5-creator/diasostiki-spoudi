@@ -1,5 +1,5 @@
 // Bind notes to published text only. Never read a choice, response or score.
-import {noteButton} from './lesson-report.js?v=16';
+import {noteButton} from './lesson-report.js?v=17';
 import {noteId, notedParagraphs} from './lesson-notes.mjs?v=11';
 import {noteScope, revealNote} from './note-return.mjs?v=1';
 
@@ -36,16 +36,33 @@ export async function roundNote(id, retry, passage, signal) {
   const report = document.getElementById('pl-report');
   const answer = passage !== title;
   const info = roundPoint(id, retry, answer);
-  if (!info || signal.aborted || !passage.isConnected || !report) return;
+  return attachNote(info, passage, report, signal, n => {
+    n.id = answer ? 'pl-answer-note' : 'pl-note';
+    if (answer) passage.after(n);
+    else report.before(n);
+  });
+}
+
+// In a graded exam, annotations become available on the review screen only.
+// Neither the student's answer nor grading feedback is a note target.
+export function reviewNotes(id, item, report, signal) {
+  const prompt = item.querySelector('[data-review-prompt]');
+  const solution = item.querySelector('[data-review-solution]');
+  return Promise.all([
+    attachNote(roundPoint(id), prompt, report, signal, n => report.before(n)),
+    attachNote(roundPoint(id, false, true), solution, report, signal, n => solution.parentElement.after(n))
+  ]);
+}
+
+async function attachNote(info, passage, report, signal, insert) {
+  if (!info || signal.aborted || !passage?.isConnected || !report?.isConnected) return;
   const scope = noteScope();
   const unavailable = () => {
     n.title = 'Η σημείωση δεν φορτώθηκε. Δοκίμασε ξανά.';
     n.setAttribute('aria-label', n.title);
   };
   const {n, paint} = noteButton(passage, info, unavailable, null, {report, signal});
-  n.id = answer ? 'pl-answer-note' : 'pl-note';
-  if (answer) passage.after(n);
-  else report.before(n);
+  insert(n);
   signal.addEventListener('abort', () => {
     n.remove();
     passage.classList.remove('ls-marked');

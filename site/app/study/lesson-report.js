@@ -48,11 +48,11 @@ function paintPhrase(p, phrase) {
 // Wait for release so a drag, pinch or cancelled touch never opens the menu.
 function onHold(paragraph, actions, signal) {
   if (!HTMLElement.prototype.showPopover) return;
-  const disclosure = paragraph.matches('.ls-check > summary');
+  const disclosure = paragraph.closest('.ls-check > summary, .exam-review-item > summary');
   paragraph.addEventListener('pointerdown', start => {
     const control = start.target.closest('a,button,input,label,select,textarea,summary,[contenteditable]');
     if (!start.isPrimary || start.pointerType === 'mouse' || start.button !== 0 ||
-        (control && !(disclosure && control === paragraph))) return;
+        (control && control !== disclosure)) return;
     const controller = new AbortController();
     const options = {signal: controller.signal, capture: true};
     // The question reader reuses the same nodes when switching questions.
@@ -66,7 +66,7 @@ function onHold(paragraph, actions, signal) {
     window.addEventListener('pointerup', e => {
       cancel();
       if (paragraph.isConnected && paragraph.getClientRects().length && e.pointerId === start.pointerId && !moved(e) && e.timeStamp - start.timeStamp >= 450) {
-        if (disclosure) guardRelease(paragraph);
+        if (disclosure) guardRelease(disclosure);
         showActions(actions, paragraph.closest('dialog[open]') || document.body, selectedPhrase(paragraph), signal, true);
       }
     }, options);
@@ -262,7 +262,7 @@ async function restoreLesson(mod, lesson, scope, course, number, passages, exerc
   passages.badges.forEach((entry, i) => show(entry, saved.get(i + 1)));
   exercises.forEach((entry, i) => show(entry, practice.get(i + 1)));
   if (requested && !found) {
-    const {returnRound} = await import('./round-notes.mjs?v=1');
+    const {returnRound} = await import('./round-notes.mjs?v=2');
     await returnRound(requested, lesson, course, number, scope);
   }
 }

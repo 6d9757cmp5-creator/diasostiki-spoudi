@@ -53,29 +53,4 @@ body:has(#pl-question:not([hidden])) .ekab-report-link { display: none; }
 .pl-actions { display:flex; flex:none; }
 .pl-head:has([data-report-retry]) { flex-wrap:wrap; }
 #pl-question .pl-head .pl-count { margin:0; text-wrap:balance; }
-#pl-question button:is(.exam-note,#pl-report:not([data-report-retry])) {
-  position:relative; display:inline-grid; place-items:center; box-sizing:border-box;
-  width:44px!important; min-width:44px; height:44px!important; min-height:44px!important;
-  margin:0; padding:0!important; border:0!important; color:var(--muted); box-shadow:none;
-  background:none!important; font-size:0!important; cursor:pointer; border-radius:10px;
-}
-#pl-question #pl-answer-note { justify-self:end; margin-top:-10px; }
-#pl-question button:is(.exam-note,#pl-report:not([data-report-retry]))::before {
-  content:""; display:block; width:16px; height:16px; background:currentColor;
-  mask-position:center; mask-size:contain; mask-repeat:no-repeat;
-}
-#pl-question #pl-report:not([data-report-retry])::before {
-  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 21V4c5-4 9 4 15 0v11c-6 4-10-4-15 0'/%3E%3C/svg%3E");
-}
-#pl-question button.exam-note::before { mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-8M17 4l3 3M9 15l4-1L22 5l-3-3-9 9z'/%3E%3C/svg%3E"); }
-#pl-question button:is(.exam-note,#pl-report):is(.has-note,:hover,:focus-visible)::before { background:var(--link); }
-#pl-question button.exam-note.has-note::after {
-  content:""; position:absolute; top:9px; right:9px; width:6px; height:6px; border-radius:50%; background:var(--link);
-}
-#pl-question button:is(.exam-note,#pl-report):focus-visible { outline:3px solid var(--focus); outline-offset:-2px; }
-#pl-question :is(.ls-marked,mark.ls-phrase) { background:#ffe294!important; color:#242115!important; }
-@media (forced-colors:active) {
-  #pl-question button:is(.exam-note,#pl-report)::before, #pl-question button.exam-note.has-note::after {
-    background:ButtonText; forced-color-adjust:none;
-  }
-}
+#pl-question #pl-answer-note { justify-self:end; margin-top:-10px!important; }

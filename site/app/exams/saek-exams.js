@@ -137,14 +137,16 @@ function current(){return state.active?.steps[state.active.index]}
 function reportButton(q){
  const button=document.createElement('button');
  button.type='button';
- button.className='btn compact ghost exam-report';
- button.textContent='Λάθος εδώ;';
+ button.className='exam-report';
+ button.textContent='Λάθος εδώ;';button.title='Αναφορά λάθους';
  button.setAttribute('aria-label','Λάθος εδώ; Αναφορά για την ερώτηση '+q.id);
  button.addEventListener('click',async()=>{
+  const item=button.closest('.exam-review-item');
+  if(item)item.open=true;
   try{
    const {openReport}=await import('../../services/report/report.mjs?v=4');
    if(button.isConnected&&button.getClientRects().length)openReport('',{question:q.id});
-  }catch{button.textContent='Δεν φορτώθηκε. Δοκίμασε ξανά.'}
+  }catch{button.dataset.reportRetry='';button.textContent='Δεν φορτώθηκε. Δοκίμασε ξανά.'}
  });
  return button;
 }
@@ -355,12 +357,17 @@ async function drainQueue(){
 // After the test: every question with what you answered, the right answer and the explanation (AI feedback
 // for written answers); questions still waiting for AI say so.
 const VERDICT={correct:'Σωστή',partial:'Μερικώς σωστή',incorrect:'Λάθος'};
+let reviewController;
 function reviewList(a){
+ reviewController?.abort();reviewController=new AbortController();
+ const {signal}=reviewController;
  const host=$('examReview');if(!host)return;host.replaceChildren();
  a.steps.forEach((st,i)=>{const q=byId.get(st.id);if(!q)return;
   const d=document.createElement('details');d.className='exam-review-item'+(st.grade?' is-'+st.grade:'');
   const sum=document.createElement('summary');
-  const t=document.createElement('span');t.className='exam-review-q';t.textContent=(i+1)+'. '+q.question;
+  const t=document.createElement('span');t.className='exam-review-q';const prompt=document.createElement('span');
+  prompt.dataset.reviewPrompt='';prompt.textContent=q.question;
+  t.append((i+1)+'. ',prompt);
   const v=document.createElement('span');v.className='exam-review-v';
   v.textContent=st.feedback?.verdict==='uncertain'?'Χωρίς βαθμό':st.grade?VERDICT[st.grade]:(st.form!=='mcq'&&(st.draft||'').trim().length>=3&&!st.revealed)?'Σε αναμονή':st.revealed?'Αυτοαξιολόγηση':'Χωρίς απάντηση';
   sum.append(t,v);d.append(sum);
@@ -368,12 +375,18 @@ function reviewList(a){
   const line=(label,text)=>{if(!text)return;const p=document.createElement('p');const b=document.createElement('strong');b.textContent=label+': ';p.append(b,document.createTextNode(text));body.append(p)};
   if(st.form==='mcq'&&Array.isArray(st.options)){line('Η επιλογή σου',st.options[st.choice]?.text||'—');}
   else line('Η απάντησή σου',(st.draft||'').trim()||'—');
-  line('Σωστή απάντηση',q.answer);
+  const ref=document.createElement('p'),label=document.createElement('strong'),solution=document.createElement('span');
+  label.textContent='Σωστή απάντηση: ';solution.dataset.reviewSolution='';solution.textContent=q.answer;
+  ref.append(label,solution);body.append(ref);
   explainChoice(body,st);
   if(st.grade&&st.grade!=='correct')line('Από πού προέρχεται',q.sourceSection);
   if(st.feedback&&window.EkabAIGrade?.render){const box=document.createElement('div');box.className='ai-grading-result';window.EkabAIGrade.render(box,st.feedback);body.append(box)}
   const link=document.createElement('a');link.href=st.grade?reviewLink(q):q.href;link.textContent=(st.grade&&st.grade!=='correct'?'Διάβασε το σημείο στο κεφάλαιο: ':'Άνοιγμα κεφαλαίου: ')+q.chapterTitle;body.append(link);
-  body.append(reportButton(q));d.append(body);host.append(d)});
+  const tools=document.createElement('div'),report=reportButton(q);
+  tools.className='review-tools';tools.append(report);body.prepend(tools);d.append(body);host.append(d);
+  import('../study/round-notes.mjs?v=2').then(m=>m.reviewNotes(q.id,d,report,signal)).catch(()=>{});
+ });
+
 }
 // Results graded from another page (the bell's background grading) are applied here.
 async function applyDone(){

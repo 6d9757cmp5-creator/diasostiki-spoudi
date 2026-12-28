@@ -12,7 +12,7 @@ let practiceReading;
 function attachPracticeNote(q,passage){
  const signal=practiceReading?.signal;
  if(!signal||signal.aborted||!/^EOP-[AB]-[0-9]{3}$/.test(q.id))return;
- void import('./practice-notes.mjs?v=5').then(m=>m.practiceNote(q.id,passage,signal)).catch(()=>{});
+ void import('./practice-notes.mjs?v=6').then(m=>m.practiceNote(q.id,passage,signal)).catch(()=>{});
 }
 function leaveDraft(){
  practiceReading?.abort();
@@ -499,7 +499,7 @@ function renderCatalogReader(q){
  setReportQuestion($('#catalogReaderQuestion'),q);
  $('#catalogReaderTopic').textContent=q.studyTopic||'ΕΟΠΠΕΠ · Θεωρία';
  $('#catalogReaderAnswer').textContent=q.answer||'Δεν υπάρχει καταχωρισμένη απάντηση.';
- void import('../study/lesson-report.js?v=16').then(m=>m.examHighlights(q.id)).catch(()=>{});
+ void import('../study/lesson-report.js?v=17').then(m=>m.examHighlights(q.id)).catch(()=>{});
  loadReadySos(q.id);
  const caution=$('#catalogReaderCaution');
  caution.textContent=q.answerStatus==='reviewed_educational'?'Ενδεικτική εκπαιδευτική απάντηση, όχι επίσημη λύση ΕΟΠΠΕΠ.':'ΠΡΟΣΟΧΗ: Η ενδεικτική απάντηση παραμένει σε εκπαιδευτικό/επιστημονικό έλεγχο.';

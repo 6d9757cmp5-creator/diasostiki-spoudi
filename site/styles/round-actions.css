@@ -1,0 +1,56 @@
+main :is(#pl-question,#examReview,#examReport,#sim) button:is(.exam-note,:is(#pl-report,.exam-report,.sim-report):not([data-report-retry])) {
+  position:relative; display:inline-grid; place-items:center; box-sizing:border-box;
+  width:44px!important; min-width:44px; height:44px!important; min-height:44px!important;
+  margin:0!important; padding:0!important; border:0!important; color:var(--muted)!important; box-shadow:none!important;
+  background:none!important; font-size:0!important; cursor:pointer; border-radius:10px;
+}
+main :is(#pl-question,#examReview,#examReport,#sim) button:is(.exam-note,:is(#pl-report,.exam-report,.sim-report):not([data-report-retry]))::before {
+  content:""; display:block; width:16px; height:16px; background:currentColor;
+  mask-position:center; mask-size:contain; mask-repeat:no-repeat;
+}
+main :is(#pl-question,#examReview,#examReport,#sim) :is(#pl-report,.exam-report,.sim-report):not([data-report-retry])::before {
+  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 21V4c5-4 9 4 15 0v11c-6 4-10-4-15 0'/%3E%3C/svg%3E");
+}
+main :is(#pl-question,#examReview,#examReport,#sim) button.exam-note::before { mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-8M17 4l3 3M9 15l4-1L22 5l-3-3-9 9z'/%3E%3C/svg%3E"); }
+main :is(#pl-question,#examReview,#examReport,#sim) button:is(.exam-note,:is(#pl-report,.exam-report,.sim-report)):is(.has-note,:hover,:focus-visible)::before { background:var(--link); }
+main :is(#pl-question,#examReview,#examReport,#sim) button.exam-note.has-note::after {
+  content:""; position:absolute; top:9px; right:9px; width:6px; height:6px; border-radius:50%; background:var(--link);
+}
+main :is(#pl-question,#examReview,#examReport,#sim) button:is(.exam-note,:is(#pl-report,.exam-report,.sim-report)):focus-visible { outline:3px solid var(--focus); outline-offset:-2px; }
+main :is(#pl-question,#examReview,#examReport,#sim) :is(.ls-marked,mark.ls-phrase) { background:#ffe294!important; color:#242115!important; }
+@media (forced-colors:active) {
+  main :is(#pl-question,#examReview,#examReport,#sim) button:is(.exam-note,:is(#pl-report,.exam-report,.sim-report))::before, main :is(#pl-question,#examReview,#examReport,#sim) button.exam-note.has-note::after {
+    background:ButtonText; forced-color-adjust:none;
+  }
+}
+
+main :is(#sim,#examReview) .review-tools, main :is(#examReport,#simReport) {
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  flex-wrap:wrap;
+}
+main :is(#examReview,#sim) :is(.exam-review-body,.sim-ref) > .exam-note {
+  justify-self:end;
+  display:grid!important;
+  margin-inline-start:auto!important;
+}
+@media (max-width:540px) {
+  html[data-page-family] main #examReview .exam-review-item > summary {
+    flex-direction:column;
+    align-items:flex-start;
+    gap:6px;
+  }
+  html[data-page-family] main #examReview .exam-review-q { flex:auto; }
+}
+main :is(#sim,#examReview,#examReport) button:is(.sim-report,.exam-report):not([data-report-retry]) {
+  display:inline-grid!important;
+  place-items:center;
+  border:none!important;
+  background:none!important;
+  box-shadow:none!important;
+  padding:0!important;
+}
+main :is(#examReview,#sim) :is([data-review-prompt],[data-review-solution]) {
+  overflow-wrap:anywhere;
+}

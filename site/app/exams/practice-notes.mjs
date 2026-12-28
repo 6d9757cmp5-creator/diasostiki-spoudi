@@ -1,6 +1,6 @@
 // The same EOP question and published answer use the same note slots in both views.
 // The student's own text is never a note target.
-import {noteButton} from '../study/lesson-report.js?v=16';
+import {noteButton} from '../study/lesson-report.js?v=17';
 import {notedParagraphs} from '../study/lesson-notes.mjs?v=11';
 import {exerciseLink} from '../study/supplementary-notes.mjs?v=3';
 import {noteScope, takeReturn, revealNote} from '../study/note-return.mjs?v=1';

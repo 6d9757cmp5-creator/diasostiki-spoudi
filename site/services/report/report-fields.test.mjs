@@ -193,6 +193,13 @@ test('practical anchors and ECG shapes keep their own reading point', () => {
   for (const wave of ['P','QRS','T']) {
     assert.ok(ecg.includes('<strong>' + wave + '</strong><p data-fixed-point="L-ecg-' + wave.toLowerCase() + '">'));
   }
+  const monitor = readFileSync(new URL('../../tools/ecg-lab/monitor.html', import.meta.url),'utf8');
+  assert.match(monitor, /data-source-id="ecg-pea-source">Προσοχή:[^<]+<\/p>/);
+  for (const html of [monitor,ecg]) {
+    const references = html.slice(html.indexOf('<details class="compact-sources"')).split('</details>')[0];
+    assert.match(references, /id="ecg-pea-source".+NBK513349/);
+    assert.ok(references.includes('adult-advanced-life-support'));
+  }
   const refs = [...ecg.matchAll(/data-source="(tools\/ecg-lab\/core\/[a-z-]+\.mjs)#([a-zA-Z]+)"/g)];
   assert.equal(refs.length,4);
   for (const [,file,name] of refs) {

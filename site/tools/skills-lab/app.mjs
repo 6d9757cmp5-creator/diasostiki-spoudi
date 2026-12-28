@@ -380,6 +380,24 @@ const RENDER={
  }
 };
 
+// Reference keys match the original feedback rows even if the prompts are shuffled.
+function appendReferences(list,topic){
+ topic.exercises.forEach((exercise,i)=>{
+  const groups=new Map();
+  for(const [key,source] of Object.entries(exercise.references||{})){
+   if(!groups.has(source))groups.set(source,[]);
+   groups.get(source).push(key);
+  }
+  for(const [source,points] of groups){
+   const items=points.filter(k=>k!=='0');
+   const labels=points.includes('0')?['γενική επεξήγηση']:[];
+   if(items.length)labels.push((items.length===1?'σημείο ':'σημεία ')+items.join(', '));
+   const label='Άσκηση '+(i+1)+' · '+labels.join(', ')+' — ';
+   list.append($('li','sl-reference',label+source));
+  }
+ });
+}
+
 function render(){
  const topic=getTopic(state.topic),i=LAB.topics.indexOf(topic);
  document.getElementById('sl-title').textContent=topic.title;
@@ -399,6 +417,7 @@ function render(){
  list.replaceChildren();
  // Handbook pages (original.pdf) stay in the data as sources but are not shown to students.
  for(const s of topic.sources.filter(s=>!/^original\.pdf/.test(s.href||''))){const li=$('li');const a=$('a','',s.label);a.href=s.href;if(/^https?:/.test(s.href)){a.rel='noopener';a.target='_blank';}li.append(a);list.append(li);}
+ appendReferences(list,topic);
  list.hidden=!list.children.length;
  for(const b of document.querySelectorAll('#sl-topic-nav button'))b.setAttribute('aria-current',b.dataset.topic===topic.id?'true':'false');
  const url=new URL(location.href);url.searchParams.set('topic',topic.id);history.replaceState(null,'',url);

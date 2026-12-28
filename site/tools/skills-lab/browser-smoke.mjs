@@ -146,6 +146,16 @@ try{
     }
     assert.equal(await overflow(page),'',`${width}px ${id}/${t.id}: no horizontal overflow`);
     for(const img of await page.locator('.sl-figure img').all()){await page.evaluate(id=>window.EkabLabGuide?.show(id),await img.evaluate(i=>i.closest('.sl-ex')?.dataset.exercise||''));await img.scrollIntoViewIfNeeded();assert.ok(await img.evaluate(i=>i.complete&&i.naturalWidth>0),`${id}/${t.id} image loads`);}
+    const refs=page.locator('main > footer details.compact-sources');
+    const citations=t.exercises.flatMap(e=>[...new Set(Object.values(e.references||{}))]);
+    const shown=refs.locator('.sl-reference');
+    assert.equal(await shown.count(),citations.length);
+    assert.deepEqual(await shown.allTextContents().then(lines=>lines.map(line=>line.split(' — ')[1])),citations);
+    assert.equal(await refs.evaluate(el=>el.open),false);
+    await refs.locator('summary').press('Enter');
+    if(citations.length)assert.equal(await shown.first().isVisible(),true);
+    assert.equal(await overflow(page),'',id+'/'+t.id+': no overflow in references');
+    await refs.locator('summary').press('Enter');
     assert.ok((await page.locator('#sl-source-list a').count())>=2,`${id}/${t.id} sources listed`);
    }
    assert.equal(await page.locator('.sl-credit,#sl-credits').count(),0,id+': no credits inside the lab');

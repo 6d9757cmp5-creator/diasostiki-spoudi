@@ -85,6 +85,27 @@ html[data-theme="dark"] button{background:#3d704b;color:#fff}
 </style>
 <style>html[data-theme="dark"]{color-scheme:dark}html[data-theme="dark"] #paper{background:#202721}html[data-theme="dark"] #paper svg{color:#edf5ed}html[data-theme="dark"] #paper polyline{stroke:#a1e7b4}html[data-theme="dark"] #paper text{fill:#edf5ed}html[data-theme="dark"] #paper pattern path{stroke:#70595e}</style><style id="preview-compact-layout">main :is(.pagehead,.page-head,.hero,.tool-hero,.lab-hero,.mentor-hero,.ecg-head){padding-block:clamp(.75rem,2vw,1.1rem);margin-block:.65rem;min-height:0}main :is(.pagehead,.page-head,.hero,.tool-hero,.lab-hero,.mentor-hero,.ecg-head) h1{font-size:clamp(1.4rem,3vw,1.85rem);line-height:1.2;margin-block:0 .3rem}main :is(.pagehead,.page-head,.hero,.tool-hero,.lab-hero,.mentor-hero,.ecg-head) p{margin-block:.3rem 0;max-width:72ch}.ecg-head{background:none;border:0;padding-inline:0}.ecg-training-note{color:#c1ccc3;font-size:.88rem;margin:.35rem 0}.ecg-panel#ecg-monitor-training{margin-top:.6rem;padding:clamp(.5rem,2vw,.85rem)}</style><style id="embedded-ecg-style">.embedded-ecg,.embedded-ecg body{background:#191d1a;color:#f6f8f5}.embedded-ecg main{padding:0;margin:0;max-width:none}.embedded-ecg main>header{display:none}.embedded-ecg .trainer,.embedded-ecg .example-select{padding:0;border:0;background:transparent;box-shadow:none}.embedded-ecg .trainer-heading>div{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.embedded-ecg .trainer-heading{justify-content:flex-end}.embedded-ecg .monitor{margin-top:.35rem}.embedded-ecg input,.embedded-ecg select{background:#252b28;color:#f6f8f5;border-color:#637668}.embedded-ecg button:not(#fullscreen-monitor){background:#79d59a;color:#14261a}.embedded-ecg button:disabled{opacity:.55}</style><style>.embedded-ecg :is(.monitor-heading,.monitor-readout,.controls,.quiz-controls){flex-wrap:wrap;min-width:0}.embedded-ecg :is(.controls,.quiz-controls)>*{min-width:0;max-width:100%}.embedded-ecg :is(main,.monitor,canvas){max-width:100%;min-width:0}.embedded-ecg .monitor-heading>*{min-width:0;max-width:100%;white-space:normal}.embedded-ecg .controls{grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr))}</style><style>.embedded-ecg .example-select{grid-template-columns:minmax(0,1fr)}.embedded-ecg .example-select>*{min-width:0;max-width:100%}</style><style>#example-recording{display:block;width:100%;min-width:0;max-width:100%}</style><script defer src="../../app/ui/arrow-navigation.js"></script><link rel="stylesheet" href="apple.css?v=5"><script>/* follow the app's theme (the page that embeds it, else the saved choice, else the system) */(function(){const h=document.documentElement;const pick=()=>{let t=null;try{t=parent!==window&&parent.document.documentElement.dataset.theme}catch(_){}if(!t){try{t=localStorage.getItem('ekab.theme.v1')}catch(_){}}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';h.dataset.theme=t};pick();try{if(parent!==window)new MutationObserver(pick).observe(parent.document.documentElement,{attributes:true,attributeFilter:['data-theme']})}catch(_){}matchMedia('(prefers-color-scheme: dark)').addEventListener('change',pick)})()</script><link rel="stylesheet" href="../../styles/sources-ui.css?v=27.1.635">
 <style>#ecg-standalone-sources {color:inherit;--muted:currentColor;--ink:currentColor} #ecg-standalone-sources a {color:inherit;text-decoration:underline}</style>
+<link rel="stylesheet" href="../../styles/study-actions.css?v=7">
+<link rel="stylesheet" href="../../styles/lesson-sync.css?v=33">
+<style>
+/* WebKit can paint a long native option beyond the width of the closed select. */
+.example-select label { overflow:clip; overflow-clip-margin:4px }
+#example-recording { width:100%; min-width:0 }
+#example-recording:focus-visible { outline:2px solid var(--link)!important; outline-offset:-2px }
+#recording { box-sizing:border-box; max-width:100%; min-width:0 }
+.controls label:has(#recording) { min-width:0 }
+html.embedded-ecg :is(#feedback,#example-note) .gs-actions button {
+  background:transparent!important; color:var(--muted)!important; padding:0!important; font-size:0!important
+}
+html.embedded-ecg :is(#feedback,#example-note) .gs-actions .gs-more { font-size:20px!important }
+:is(#feedback,#example-note) .gs-passage { display:block; overflow-wrap:anywhere; padding:3px; border-radius:4px }
+:is(#feedback,#example-note) .gs-passage:focus-visible { outline:2px solid var(--link); outline-offset:-2px }
+html :is(#feedback,#example-note) .gs-actions button:focus-visible { outline:2px solid var(--link)!important }
+html :is(#feedback,#example-note) .gs-actions:has(.has-note) button.gs-more { color:var(--link)!important }
+#reportSheet { max-width:min(28rem,90vw);border:0;border-radius:1rem;overflow-wrap:anywhere }
+#reportSheet select { width:100% }
+#reportSheet .b-sub-actions { display:flex;gap:.5rem;justify-content:end;flex-wrap:wrap }
+</style>
 </head>
 <body>
   <main>
@@ -210,6 +231,12 @@ const gain = document.querySelector('#gain');
 const rhythm = document.querySelector('#rhythm');
 const status = document.querySelector('#status');
 const paper = document.querySelector('#paper');
+function updatePaperFocus() {
+  // A wide tracing must be reachable with Tab and scrollable with the arrow keys.
+  if (paper.scrollWidth > paper.clientWidth) paper.tabIndex = 0;
+  else paper.removeAttribute('tabindex');
+}
+new ResizeObserver(updatePaperFocus).observe(paper);
 let recording;
 let loadNumber = 0;
 
@@ -260,9 +287,11 @@ function render() {
   }));
   paper.replaceChildren(svg);
   paper.hidden = false;
+  updatePaperFocus();
 }
 
 examples.addEventListener('change', () => {
+  exampleNote.replaceChildren();
   const attempt = ++loadNumber;
   paper.hidden = true;
   paper.replaceChildren();
@@ -278,7 +307,11 @@ examples.addEventListener('change', () => {
     if (attempt !== loadNumber) return;
     render();
     status.textContent = 'ΣΥΝΘΕΤΙΚΟ ΕΚΠΑΙΔΕΥΤΙΚΟ · ' + demo.label + ' · ' + recording.sampleRate + ' Hz · 10 s';
-    exampleNote.textContent = demo.description + ' Οποιαδήποτε ερμηνεία πραγματικού ασθενούς απαιτεί κλινικά επικυρωμένο ΗΚΓ.';
+    const description = document.createElement('span');
+    description.dataset.ecgKey = demo.id;
+    description.textContent = demo.description;
+    exampleNote.replaceChildren(description);
+    exampleNote.append(' Οποιαδήποτε ερμηνεία πραγματικού ασθενούς απαιτεί κλινικά επικυρωμένο ΗΚΓ.');
   } catch (error) {
     status.textContent = 'Δεν άνοιξε το παράδειγμα. Δοκίμασε ξανά.';
   }
@@ -466,12 +499,36 @@ submit.addEventListener('click', () => {
     }));
   }
   score.textContent = `${correct} / ${attempts} σωστά`;
-  feedback.textContent = matched ? `Σωστά: ${current.label}. ${current.explanation}` : `Λάθος. Σωστό: ${current.label}. ${current.explanation} Πάτα «Επόμενο περιστατικό».`;
+  showExplanation(current,matched ? 'Σωστά' : 'Λάθος. Σωστό');
+  if (!matched) feedback.append(' Πάτα «Επόμενο περιστατικό».');
   answer.disabled = true;
   submit.disabled = true;
 });
 
 new ResizeObserver(() => draw(performance.now())).observe(canvas);
+function showExplanation(item,result) {
+  const part = document.createElement('span');
+  part.dataset.ecgKey = item.id;
+  part.textContent = item.label + '. ' + item.explanation;
+  feedback.replaceChildren(result + ' ',part);
+}
+document.addEventListener('ecg:review', event => {
+  const item = rhythms.find(r=>r.id===event.detail);
+  if (!item) return;
+  cancelAnimationFrame(frame);
+  current = item;
+  rateReadout.textContent = rateHints[item.id] ?? '--';
+  elapsed = Math.max(1, canvas.clientWidth / speed);
+  paused = true;
+  answer.value = '';
+  answer.disabled = true;
+  submit.disabled = true;
+  pause.disabled = false;
+  pause.textContent = 'Συνέχεια';
+  next.textContent = 'Επόμενο περιστατικό';
+  showExplanation(item,'Επανάληψη');
+  draw(performance.now());
+});
 /* Existing moving ECG trace starts immediately; reduced motion stays opt-in. */
 if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) next.click();
 else feedback.textContent='Αυτόματη κίνηση απενεργοποιημένη λόγω ρύθμισης μειωμένης κίνησης. Πάτησε «Έναρξη εξάσκησης».';
@@ -487,6 +544,9 @@ document.addEventListener('visibilitychange',()=>{
  const select=document.querySelector('#example-recording');
  if(requested&&select&&[...select.options].some(o=>o.value===requested)){select.value=requested;select.dispatchEvent(new Event('change'));}
 }
+</script>
+<script type="module">
+if (window === window.top) import('./app/reading.mjs?v=1');
 </script>
 </body>
 </html>

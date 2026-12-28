@@ -1,4 +1,4 @@
-import { fixedLocation } from '../../services/report/fixed-points.mjs?v=3';
+import { fixedLocation } from '../../services/report/fixed-points.mjs?v=4';
 import { lawLocation } from '../../services/report/law-points.mjs';
 import { topicHref } from '../../services/report/urgent-points.mjs';
 import { seminarPassage } from '../study/seminar-passage.mjs?v=1';

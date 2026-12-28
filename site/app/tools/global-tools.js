@@ -615,25 +615,33 @@ function installTermPopup(open){
  document.addEventListener('pointerdown',e=>{if(!pop.contains(e.target))hide()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
 }
+function searchCategory(typeSelect,field,params,query){
+ if(!typeSelect)return 'all';
+ typeSelect.value=params.get('type')||'all';
+ if(!typeSelect.value)typeSelect.value='all';
+ const label=document.getElementById('searchSelection');
+ function reflectChoice(){
+  if(label)label.textContent=typeSelect.value==='all'?'':typeSelect.selectedOptions[0].textContent;
+ }
+ reflectChoice();
+ typeSelect.addEventListener('change',()=>{
+  reflectChoice();
+  // Keep unsubmitted search terms local until the user presses Search.
+  if(!query||field?.value!==query)return;
+  const next=new URLSearchParams(location.search);
+  if(typeSelect.value==='all')next.delete('type');else next.set('type',typeSelect.value);
+  location.search=next.toString();
+ });
+ return typeSelect.value;
+}
 function showSearchPage(){
  const results=document.getElementById('globalSearchResultsPage');
  if(!results)return;
- const params=new URLSearchParams(location.search),query=params.get('q')||'',kind=params.get('type')||'all';
+ const params=new URLSearchParams(location.search),query=params.get('q')||'';
  const field=document.getElementById('globalSearchPageInput');
- const typeSelect=document.getElementById('globalSearchType');
- if(typeSelect){
-  typeSelect.value=kind;
-  if(!typeSelect.value)typeSelect.value='all';
-  typeSelect.addEventListener('change',()=>{
-   // Keep unsubmitted search terms local until the user presses Search.
-   if(!query||field?.value!==query)return;
-   const next=new URLSearchParams(location.search);
-   if(typeSelect.value==='all')next.delete('type');else next.set('type',typeSelect.value);
-   location.search=next.toString();
-  });
- }
+ const kind=searchCategory(document.getElementById('globalSearchType'),field,params,query);
  const heading=document.getElementById('globalSearchQuery');
- if(heading)heading.textContent=query?'Αποτελέσματα για: '+query:'Αναζήτηση στην Διασωστική Σπουδή';
+ if(heading)heading.textContent=query?'Αποτελέσματα για: '+query:'Αναζήτηση στη Διασωστική Σπουδή';
  if(field){field.value=query;if(!query)field.focus()}
  if(!query){results.replaceChildren(el('p',null,'Γράψε έναν όρο και πάτησε «Αναζήτηση».'));return}
  // Keep expansion and the selected hit on this history entry only.

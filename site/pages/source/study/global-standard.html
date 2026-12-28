@@ -45,7 +45,7 @@ import {attempt,captureAnswer,restoreAnswer,protectAttemptView} from './app/stud
 import {studyPoint, studyPassages} from './app/study/standard-actions.mjs?v=2';
 import {studyPlan} from './app/study/standard-workload.mjs?v=1';
 import {watchStudyReading} from './app/study/study-reading.mjs?v=1';
-import {shell} from './shell.js?v=20261228-3';
+import {shell} from './shell.js?v=20261228-6';
 shell();
 protectAttemptView(()=>{
  for(const id of ['learn','exam'])document.getElementById(id)?.replaceChildren();

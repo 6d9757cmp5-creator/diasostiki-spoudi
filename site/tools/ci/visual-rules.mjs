@@ -54,6 +54,31 @@ async function openRoute(page, url) {
   await page.waitForLoadState('domcontentloaded', {timeout:30000});
 }
 
+async function checkSearchForm(page, phone) {
+  const selector = page.locator('#globalSearchType');
+  const summary = page.locator('#searchOptions > summary');
+  const input = page.locator('#globalSearchPageInput');
+  const ready = await page.evaluate(phone => {
+    const rect = s => document.querySelector(s).getBoundingClientRect();
+    const button = rect('#globalSearchForm button');
+    const choices = rect('#searchOptions > summary');
+    return button.height >= 44 && choices.height >= 44 &&
+      (phone ? choices.top >= button.bottom : choices.left >= button.right);
+  }, phone);
+  if (!ready || await selector.isVisible()) throw new Error('Θέση επιλογών στην αναζήτηση');
+  const initial = page.url();
+  await input.fill('ΚΑΡΠΑ');
+  await summary.press('Enter');
+  await selector.selectOption('saek');
+  await summary.press('Space');
+  if (page.url() !== initial || await selector.isVisible() ||
+      !(await summary.innerText()).includes('Μαθήματα ΣΑΕΚ') ||
+      await input.inputValue() !== 'ΚΑΡΠΑ' ||
+      await input.evaluate(e => new FormData(e.form).get('type')) !== 'saek') {
+    throw new Error('Χάθηκε η κατηγορία ή ο όρος πριν από την αναζήτηση');
+  }
+}
+
 async function checkDrugCatalog(page, phone) {
   const count = await page.locator('#drugResults .ph-card').count();
   const controls = page.locator('#drugOptions > summary');
@@ -449,6 +474,10 @@ const runs = await Promise.all(combos.map(async ({ scheme, vp, phone }) => {
         }
       } catch (e) { (findings.S1 ||= []).push('κατάλογος ΕΟΠΠΕΠ · ' + String(e).slice(0,80)); }
       finally { await page.emulateMedia({reducedMotion:'no-preference'}); }
+    }
+    if (p === 'search.html' && !findings.ERR) {
+      try { await checkSearchForm(page, phone); }
+      catch (e) { (findings.F3 ||= []).push(String(e).slice(0,120)); }
     }
     if (p === 'farmaka.html' && !findings.ERR) {
       try { await checkDrugCatalog(page, phone); }

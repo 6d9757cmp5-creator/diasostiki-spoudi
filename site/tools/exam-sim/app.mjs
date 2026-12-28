@@ -28,7 +28,9 @@ function seg(){
  return '<div class="sim-seg" role="radiogroup" aria-label="Εξάμηνο">'+sems.map(v=>
   `<button type="button" role="radio" data-sem="${v}" aria-checked="${v===semester}">${v||'Όλα'}</button>`).join('')+'</div>';
 }
+let reviewController;
 function setup(){
+ reviewController?.abort();
  clearInterval(timer);
  const total=type==='eoppep'?F.groups.A+F.groups.B:F.count;
  root.innerHTML=`<div class="sim-card">
@@ -53,14 +55,14 @@ function setup(){
 function reportButton(question,index){
  const b=document.createElement('button');
  b.type='button';
- b.className='sim-link btn compact ghost sim-report';
- b.textContent='Λάθος εδώ;';
+ b.className='sim-report';
+ b.textContent='Λάθος εδώ;';b.title='Αναφορά λάθους';
  b.setAttribute('aria-label','Λάθος εδώ; Αναφορά για το θέμα '+(index+1));
  b.onclick=async()=>{
   try{
    const {openReport}=await import('../../services/report/report.mjs?v=4');
    if(b.isConnected&&b.getClientRects().length)openReport('Θέμα '+(index+1),{question});
-  }catch{b.textContent='Δεν φορτώθηκε. Δοκίμασε ξανά.'}
+  }catch{b.dataset.reportRetry='';b.textContent='Δεν φορτώθηκε. Δοκίμασε ξανά.'}
  };
  return b;
 }
@@ -162,6 +164,8 @@ function assessmentMessage(s,answered,tooShort){
  return 'Η εξέταση έκλεισε. Σύγκρινε τις απαντήσεις σου με τις λύσεις ή επίλεξε βαθμολόγηση με AI.';
 }
 function result(){
+ reviewController?.abort();reviewController=new AbortController();
+ const {signal}=reviewController;
  const s=state,res=s.results||{};
  const assessed=t=>hasMark(res[t.id]);
  const verdicts=s.topics.map(t=>assessed(t)?res[t.id].verdict:'incorrect');
@@ -176,10 +180,10 @@ function result(){
  const why=assessmentMessage(s,answered,tooShort);
  root.innerHTML=`${complete&&!s.saved?'<p role="status">Το αποτέλεσμα δεν αποθηκεύτηκε στο ιστορικό αυτής της συσκευής.</p>':''}<div class="sim-card sim-score">${complete?`<b class="sim-grade">${g.grade}<small>/20</small></b><span>${g.passed?'Πέρασες':'Δεν πέρασες'} · βάση ${F.pass}</span>`:`<span>${why||'Δεν απάντησες σε κανένα θέμα.'}</span>`}</div>
  <div class="sim-actions">${!complete&&answered&&graded<answered?'<button type="button" class="sim-2" id="simRetry">'+(graded?'Αξιολόγηση μόνο των εκκρεμών απαντήσεων':'Αποστολή για βαθμολόγηση AI')+'</button>':''}${complete?'<button type="button" class="sim-2" id="simShare">Κοινοποίηση</button><button type="button" class="sim-2" id="simDebrief">Λήψη αναφοράς</button>':''}<button type="button" class="sim-1" id="simNew">Νέα εξέταση</button></div>
- <ol class="sim-review">${s.topics.map((t,i)=>{const r=res[t.id],none=!(s.answers[i]||'').trim(),v=none?'none':r?.ok&&r.verdict!=='uncertain'?r.verdict:'';return `<li class="sim-card"${v?` data-v="${v}"`:''}><p class="sim-qt">${i+1}. ${esc(t.question)}</p>
+ <ol class="sim-review">${s.topics.map((t,i)=>{const r=res[t.id],none=!(s.answers[i]||'').trim(),v=none?'none':r?.ok&&r.verdict!=='uncertain'?r.verdict:'';return `<li class="sim-card"${v?` data-v="${v}"`:''}><p class="sim-qt">${i+1}. <span data-review-prompt>${esc(t.question)}</span></p>
   <p class="sim-lbl">Η απάντησή σου${none?' · <b>Χωρίς απάντηση · Λάθος</b>':r?.ok?' · <b>'+LABEL[r.verdict]+'</b>':''}</p>${none?'':`<p class="sim-ans">${esc(s.answers[i])}</p>`}
   ${r?.ok?`<div class="sim-ai" data-ai="${i}"></div>`:''}
-  <details class="sim-ref"><summary>Σωστή απάντηση</summary><p>${esc(t.answer)}</p></details></li>`}).join('')}</ol>`;
+  <details class="sim-ref"><summary>Σωστή απάντηση</summary><p><span data-review-solution>${esc(t.answer)}</span></p></details></li>`}).join('')}</ol>`;
  root.querySelectorAll('.sim-review > li').forEach((li,i)=>{
   const topic=s.topics[i],review=reviewDestination(topic);
   if(review){
@@ -189,7 +193,9 @@ function result(){
    link.textContent=review.label;
    li.append(link);
   }
-  li.append(reportButton(topic.id,i));
+  const tools=document.createElement('div'),report=reportButton(topic.id,i);
+  tools.className='review-tools';tools.append(report);li.querySelector('.sim-qt').after(tools);
+  import('../../app/study/round-notes.mjs?v=2').then(m=>m.reviewNotes(topic.id,li,report,signal)).catch(()=>{});
  });
  s.topics.forEach((t,i)=>{const box=root.querySelector(`[data-ai="${i}"]`);if(box&&window.EkabAIGrade?.render)try{window.EkabAIGrade.render(box,chapterReview(t)?{...res[t.id],studySource:null}:res[t.id])}catch{}});
  if(complete)shareButton($('#simShare'),`Πήρα ${g.grade}/20 στην προσομοίωση εξέτασης ${type==='saek'?'ΣΑΕΚ':'ΕΟΠΠΕΠ'} στο Διασωστική Σπουδή.`);

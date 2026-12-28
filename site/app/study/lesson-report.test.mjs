@@ -1,0 +1,67 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { reportSlots } from './lesson-report.js';
+import { rememberPoint, nextCorrection, dismissCorrection } from '../../services/report/corrections.mjs';
+import { projectReport } from '../../services/report/report-fields.mjs';
+
+test('inserted cases and the passages they displaced never reuse a positional report', () => {
+  const ordinary = Array(9).fill(undefined);
+  assert.deepEqual(reportSlots(ordinary), [1,2,3,4,5,6,7,8,9]);
+  for (const pos of [2,3,4,5]) {
+    const parts = ordinary.slice();
+    parts.splice(pos, 0, '1', '2');
+    const slots = reportSlots(parts);
+    assert.deepEqual(slots.slice(0,pos), reportSlots(ordinary).slice(0,pos));
+    assert.deepEqual(slots.slice(pos,pos+2), [86,87]);
+    assert.deepEqual(slots.slice(pos+2), reportSlots(ordinary).slice(pos).map(n => 110+n));
+    assert.equal(new Set(slots).size, slots.length);
+  }
+});
+
+test('each authored example has two fixed report points and every chapter has one caption', () => {
+  const dir = new URL('../../pages/source/saek/', import.meta.url);
+  let count = 0, examples = 0;
+  for (const file of readdirSync(dir).filter(p => /^saek-course-\d\d\.html$/.test(p))) {
+    const source = readFileSync(new URL(file, dir), 'utf8');
+    for (const chapter of source.split(/<details[^>]+id="lesson-\d+"/).slice(1)) {
+      count++;
+      const parts = Array.from(chapter.matchAll(/data-example-part="([^"]+)"/g), m => m[1]);
+      if (parts.length) {
+        examples++;
+        assert.deepEqual(parts, ['1','2']);
+      }
+      assert.equal(chapter.match(/<figure class="ls-concept"[^>]*>[\s\S]*?<figcaption>/g)?.length, 1, file);
+    }
+  }
+  assert.equal(count,247);
+  assert.ok(examples >= 71);
+});
+
+test('the 17/9 case, figure, question and answer stay separate from an earlier question receipt', t => {
+  const store = new Map();
+  const prior = Object.getOwnPropertyDescriptor(globalThis,'localStorage');
+  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)}});
+  t.after(() => { if (prior === undefined) delete globalThis.localStorage; else Object.defineProperty(globalThis,'localStorage',prior); });
+  const point = paragraph => ({page:'saek-course-17.html',lesson:9,paragraph,category:'content'});
+  const slots = reportSlots([null,null,'1','2',null,null,null,null,null,null,null]);
+  const affected = [slots[2],slots[3],slots[5],slots[7],72,88];
+  assert.deepEqual(affected,[86,87,114,116,72,88]);
+  const fixes = new Map();
+  rememberPoint(point(6), fixes);
+  for (const id of affected) {
+    assert.ok(projectReport(point(id)).body.includes('**Παράγραφος/ερώτηση:** ' + id));
+    rememberPoint(point(id), fixes);
+  }
+  const old = nextCorrection();
+  assert.equal(old.point,'17/9/6');
+  dismissCorrection(old);
+  assert.equal(nextCorrection(),undefined);
+  for (const id of affected) {
+    const key = '17/9/' + id;
+    fixes.set(key,{revision:1,text:'Δοκιμή ' + id});
+    assert.equal(nextCorrection(fixes).point,key);
+    dismissCorrection(nextCorrection(fixes),fixes);
+    assert.equal(nextCorrection(fixes),undefined);
+  }
+});

@@ -37,7 +37,7 @@
     reading = new AbortController();
     const {signal} = reading;
     const addNote = passage => {
-      void import('./practice-notes.mjs?v=2').then(m => m.practiceNote(question.id, passage, signal)).catch(() => {});
+      void import('./practice-notes.mjs?v=3').then(m => m.practiceNote(question.id, passage, signal)).catch(() => {});
     };
     const report = node('button', 'Λάθος εδώ;');
     report.type = 'button';

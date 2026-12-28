@@ -29,7 +29,7 @@ test('the exact repeated occurrence needs unchanged surrounding words and count'
   assert.throws(() => saved(text, {start: 0, quote: 'άλλο'}), /changed selection/);
 });
 
-import { paragraphSlots } from './lesson-notes.mjs';
+import { paragraphSlots, noteId, notedParagraphs } from './lesson-notes.mjs';
 
 const passages = ['intro', 'new example', 'second part', 'previous text', 'question'];
 const parts = [null, '1', '2', null, null];
@@ -135,4 +135,20 @@ test('international notes are read once and remain attached to their own passage
   assert.deepEqual(await find(point, 'Αλλαγή'), {marked:false, phrase:null, returnId:null});
   assert.equal(await find('G-L1-01-T3', item.context), undefined);
   assert.equal(reads, 1);
+});
+
+test('exercise prompts keep separate note ids across reordered items and never capture paragraph notes', async () => {
+  const keys = ['exercise-90','exercise-101','exercise-106'];
+  const ids = await Promise.all([...keys, 1, 2, 3].map(key => noteId('10','7',key)));
+  const notes = Object.fromEntries(ids.map(id => [id, {title:'Επισήμανση · Μάθημα', context:'Ίδιο κείμενο'}]));
+  const snippets = keys.map(() => 'Ίδιο κείμενο');
+  const passages = await notedParagraphs('10','7',snippets,null,notes);
+  assert.deepEqual([...passages.values()].map(row => row.returnId), ids.slice(3));
+  const layout = {points:keys.reverse()};
+  const prompts = await notedParagraphs('10','7',snippets,layout,notes);
+  assert.deepEqual([...prompts.values()].map(row => row.returnId), ids.slice(0,3).reverse());
+  const changed = await notedParagraphs('10','7',['Άλλη ερώτηση'],{points:[keys[0]]},notes);
+  assert.equal(changed.get(1).returnId, null);
+  assert.equal(changed.get(1).marked, false);
+  assert.equal((await notedParagraphs('10','8',snippets,layout,notes)).size, 0);
 });

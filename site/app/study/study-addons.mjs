@@ -24,12 +24,12 @@ if (saekCourse) {
   document.head.append(css);
   // Both modules can load first. The reader can move the prompt into an existing self-check.
   void Promise.all([
-    import('./atla/practice/saek-practice.mjs'),
-    import('./app/study/lesson-report.js?v=14')
-  ]).then(([, reports]) => reports.recallReports()).catch(() => {});
+    import('./atla/practice/saek-practice.mjs').catch(() => null),
+    import('./app/study/lesson-sync.js?v=39').catch(() => null),
+    import('./app/study/lesson-report.js?v=15')
+  ]).then(([,, reports]) => reports.initLessonReports()).catch(() => {});
 }
 if (saekCourse || page === 'theory.html') void import('./atla/practice/ecg-links.mjs?v=2').catch(() => {});
 if (saekCourse) void import('./atla/practice/lab-links.mjs?v=12').catch(() => {});
-if (saekCourse) void import('./app/study/lesson-sync.js?v=38').catch(() => {});
 if (saekCourse) void import('./app/study/lesson-news.mjs?v=5').catch(() => {});
 if (saekCourse) void import('./app/study/keep-progress.mjs').catch(() => {});

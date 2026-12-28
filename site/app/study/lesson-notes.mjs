@@ -76,6 +76,7 @@ export function paragraphSlots(snippets, parts, saved) {
 }
 
 async function keysFor(course, lesson, layout, notes) {
+  if (layout.points) return Promise.all(layout.points.map(point => noteId(course, lesson, point)));
   const ids = await Promise.all(layout.snippets.map((_, i) => noteId(course, lesson, i + 1)));
   const slots = paragraphSlots(layout.snippets, layout.parts, ids.map(id => notes?.[id]));
   return Promise.all(slots.map(slot => typeof slot === 'number' ? ids[slot - 1] : noteId(course, lesson, slot)));
@@ -124,7 +125,7 @@ export async function openNote(info) {
   // Keep the existing synced note schema readable by older versions.
   const localLink = international || (exam && isSupplementary(info.lesson));
   const seminar = info.course === 'seminar';
-  const locationLabel = exam || international || seminar ? info.chapter : `${info.chapter} · παράγραφος ${info.para}`;
+  const locationLabel = exam || international || seminar || info.exercise ? info.chapter : `${info.chapter} · παράγραφος ${info.para}`;
   const notes = read();
   const id = info.layout ? (await keysFor(info.course, info.lesson, info.layout, notes))[info.para - 1]
     : await noteId(info.course, info.lesson, info.para);
@@ -156,6 +157,7 @@ export async function openNote(info) {
   preview.textContent = phrase ? '«' + phrase.quote + '»' : '';
   if (!phrase && changed) preview.textContent = 'Προηγούμενο απόσπασμα «' + mine.context + '»';
   d.querySelector('[data-kind]').textContent = phrase ? 'Επισήμανση φράσης' : 'Επισήμανση παραγράφου';
+  if (info.exercise && !phrase) d.querySelector('[data-kind]').textContent = 'Επισήμανση εκφώνησης';
   if (exam && !phrase) d.querySelector('[data-kind]').textContent = 'Επισήμανση κειμένου';
   mark.checked = !!info.whole || !!phrase || (mark.checked && !changed);
   if (invalid) {

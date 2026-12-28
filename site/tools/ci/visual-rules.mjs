@@ -528,6 +528,16 @@ const runs = await Promise.all(combos.map(async ({ scheme, vp, phone }) => {
     if (p === 'saek-course-02.html' && !findings.ERR) {
       try {
         const chapter = page.locator('details.reader-fold[open]').first();
+        await chapter.locator('.ls-acs-quiz .ls-check .ls-note').first().waitFor({state:'attached', timeout:6000});
+        const prompts = await chapter.evaluate(el => [...el.querySelectorAll('.ls-acs-quiz .ls-check,.atlas-chapter-practice-inner')]
+          .map(item => {
+            const row = item.querySelector(':scope > .ls-tools');
+            if (row?.querySelectorAll('.ls-note').length !== 1) return 0;
+            return Number(row.querySelector('.ls-report')?.dataset.reportPoint);
+          }).sort((a,b) => a - b));
+        if (prompts.join(',') !== '90,101,102,103,104,105,106') {
+          (findings.L1 ||= []).push('λείπει σημείωση ή ακριβής αναφορά στην ανάκληση ή τον αυτοέλεγχο');
+        }
         const chapterId = (await chapter.getAttribute('id', {timeout: 6000})).slice(7);
         const sources = page.locator('.course-sources .compact-sources .ls-review:not([hidden])[data-chapter="' + chapterId + '"]');
         await sources.waitFor({state:'attached', timeout:6000});

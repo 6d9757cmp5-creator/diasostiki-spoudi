@@ -48,9 +48,11 @@ function paintPhrase(p, phrase) {
 // Wait for release so a drag, pinch or cancelled touch never opens the menu.
 function onHold(paragraph, actions, signal) {
   if (!HTMLElement.prototype.showPopover) return;
+  const disclosure = paragraph.matches('.ls-check > summary');
   paragraph.addEventListener('pointerdown', start => {
+    const control = start.target.closest('a,button,input,label,select,textarea,summary,[contenteditable]');
     if (!start.isPrimary || start.pointerType === 'mouse' || start.button !== 0 ||
-        start.target.closest('a,button,input,label,select,textarea,summary,[contenteditable]')) return;
+        (control && !(disclosure && control === paragraph))) return;
     const controller = new AbortController();
     const options = {signal: controller.signal, capture: true};
     // The question reader reuses the same nodes when switching questions.
@@ -64,6 +66,7 @@ function onHold(paragraph, actions, signal) {
     window.addEventListener('pointerup', e => {
       cancel();
       if (paragraph.isConnected && paragraph.getClientRects().length && e.pointerId === start.pointerId && !moved(e) && e.timeStamp - start.timeStamp >= 450) {
+        if (disclosure) guardRelease(paragraph);
         showActions(actions, paragraph.closest('dialog[open]') || document.body, selectedPhrase(paragraph), signal, true);
       }
     }, options);
@@ -78,8 +81,10 @@ function guardRelease(panel) {
     event.preventDefault();
     event.stopImmediatePropagation();
   }
-  panel.addEventListener('click', ignoreRelease, true);
-  panel.addEventListener('pointerdown', () => panel.removeEventListener('click', ignoreRelease, true), {once:true});
+  const guard = new AbortController();
+  panel.addEventListener('click', ignoreRelease, {capture:true, signal:guard.signal});
+  panel.addEventListener('pointerdown', () => guard.abort(), {signal:guard.signal});
+  setTimeout(() => guard.abort(), 510);
 }
 function showActions(actions, host, selected, signal, held = false) {
   const panel = document.createElement('div');
@@ -113,13 +118,14 @@ function showActions(actions, host, selected, signal, held = false) {
 export function noteButton(p, info, unavailable, b, exam) {
   const n = document.createElement('button');
   n.type = 'button'; n.className = b ? 'ls-note' : 'pill-button exam-note'; n.textContent = 'Σημείωση';
+  const subject = info.exercise ? 'εκφώνησης' : 'παραγράφου';
   const paint = (on, marked = false, phrase = null) => {
     p.classList.toggle('ls-marked', marked && !phrase);
     if (phrase || p.querySelector('mark.ls-phrase')) paintPhrase(p, phrase);
     n.classList.toggle('has-note', on);
     n.textContent = marked ? 'Επισήμανση ✓' : on ? 'Η σημείωσή μου ✓' : 'Σημείωση';
     n.title = n.textContent;
-    n.setAttribute('aria-label', n.textContent + (b ? ' · σημείωση και επισήμανση παραγράφου' : ' · ' + info.chapter));
+    n.setAttribute('aria-label', n.textContent + (b ? ' · σημείωση και επισήμανση ' + subject : ' · ' + info.chapter));
   };
   paint(false);
 
@@ -128,7 +134,7 @@ export function noteButton(p, info, unavailable, b, exam) {
   n.addEventListener('pointercancel', () => { pending = null; });
   const edit = (highlight = false, selection = selectedPhrase(p)) => {
     const scope = noteScope();
-    return import('./lesson-notes.mjs?v=9').then(mod => {
+    return import('./lesson-notes.mjs?v=10').then(mod => {
       if (n.isConnected && ((!info.seminar && info.course !== 'global') || p.getClientRects().length)) return mod.openNote({
         ...info, scope, snippet:p.textContent, onChange:paint, highlight, selection, whole:selection?.whole || (highlight && !selection)
       });
@@ -141,7 +147,7 @@ export function noteButton(p, info, unavailable, b, exam) {
   const report = b || exam?.report;
   const actions = [
     ['Σημείωση', () => edit(false, null)],
-    ['Επισήμανση παραγράφου', selection => edit(true, selection || null)],
+    ['Επισήμανση ' + subject, selection => edit(true, selection || null)],
     ['Αναφορά λάθους', () => report.click()],
     ['Κλείσιμο', () => {}]
   ];
@@ -174,7 +180,7 @@ export async function examHighlights(id) {
     p.after(n);
     return {n, paint};
   });
-  const {notedParagraphs} = await import('./lesson-notes.mjs?v=9');
+  const {notedParagraphs} = await import('./lesson-notes.mjs?v=10');
   const saved = await notedParagraphs('eoppep', id, nodes.map(p => p.textContent));
   if (scope !== noteScope() || !buttons[0].n.isConnected || question.dataset.reportQuestion !== id) return;
   const requested = takeReturn('theory.html?question=' + id);
@@ -213,18 +219,47 @@ function reportTools(lesson, where, point) {
   return {tools, b, unavailable};
 }
 
-// The recall exercise can arrive after the chapter. Report just the prompt,
-// never the temporary answer or any words typed by the reader.
-function recallReport(practice) {
-  const lesson = practice.closest('details.reader-fold[id^="lesson-"]');
-  const prompt = practice.querySelector(':scope > p');
-  if (!lesson || !prompt || practice.querySelector('.ls-report')) return;
-  const {tools, b} = reportTools(lesson, () => 'Ανάκληση γνώσης · Κεφάλαιο ' + lesson.id.slice(7), 90);
-  b.setAttribute('aria-label', 'Αναφορά λάθους στην άσκηση ανάκλησης');
-  prompt.after(tools);
+// Exercise identifiers stay separate from paragraph numbers, including added examples.
+// Only public prompts are note targets. Never inspect a choice or a typed answer.
+function exerciseNotes(lesson, course, lessonNo, title) {
+  const targets = [];
+  function attach(item, prompt, point, label, where) {
+    if (!prompt) return;
+    const {tools, b, unavailable} = reportTools(lesson, where, point);
+    b.setAttribute('aria-label', point === 90 ? 'Αναφορά λάθους στην άσκηση ανάκλησης'
+      : 'Λάθος εδώ; Αναφορά λάθους στην ερώτηση ' + (point - 100));
+    const para = 'exercise-' + point;
+    const info = {course, lesson:lessonNo, para, chapter:title + ' · ' + label, exercise:true};
+    const {n, paint} = noteButton(prompt, info, unavailable, b);
+    tools.prepend(n);
+    if (item) item.append(tools);
+    else prompt.after(tools);
+    targets.push({prompt, para, paint});
+  }
+  lesson.querySelectorAll('.ls-acs-quiz .ls-check').forEach((item, i) => {
+    const prompt = item.querySelector(':scope > summary');
+    attach(item, prompt, 101 + i, 'Αυτοέλεγχος · Ερώτηση ' + (i + 1),
+      () => title + ' · Αυτοέλεγχος · ' + clean(prompt.textContent).slice(0, 90));
+  });
+  attach(null, lesson.querySelector('.atlas-chapter-practice-inner > p:first-child'), 90,
+    'Ανάκληση γνώσης', () => 'Ανάκληση γνώσης · Κεφάλαιο ' + lessonNo);
+  return targets;
 }
-export function recallReports() {
-  document.querySelectorAll('.atlas-chapter-practice-inner').forEach(recallReport);
+
+async function restoreLesson(mod, lesson, scope, course, number, passages, exercises) {
+  const [saved, practice] = await Promise.all([
+    mod.notedParagraphs(course, number, passages.snippets, passages.layout),
+    mod.notedParagraphs(course, number, exercises.map(t => t.prompt.textContent), {points:exercises.map(t => t.para)})
+  ]);
+  if (scope !== noteScope() || !lesson.isConnected) return;
+  const requested = lesson.open && location.hash === '#' + lesson.id
+    ? takeReturn('saek-course-' + course + '.html#' + lesson.id) : null;
+  function show({prompt, paint}, row) {
+    paint(!!row, row?.marked, row?.phrase);
+    if (requested && requested === row?.returnId) revealNote(prompt);
+  }
+  passages.badges.forEach((entry, i) => show(entry, saved.get(i + 1)));
+  exercises.forEach((entry, i) => show(entry, practice.get(i + 1)));
 }
 
 function decorate(lesson) {
@@ -238,13 +273,8 @@ function decorate(lesson) {
   // Append new note targets, keeping the original paragraph numbers stable.
   paragraphs.push(...lesson.querySelectorAll('.ls-acs-core > p, .ls-acs-case > p, .ls-acs-case > details > p'));
   const m = /saek-course-(\d\d)\.html/.exec(location.pathname), lessonNo = /lesson-(\d+)/.exec(lesson.id);
-  // 101–200 are reserved for the chapter's graded practice. Never renumber saved paragraph notes.
-  lesson.querySelectorAll('.ls-acs-quiz .ls-check').forEach((item, i) => {
-    const prompt = clean(item.querySelector(':scope > summary')?.textContent);
-    const {tools, b} = reportTools(lesson, () => `${title} · Αυτοέλεγχος · ${prompt.slice(0, 90)}`, 101+i);
-    b.setAttribute('aria-label', `Λάθος εδώ; Αναφορά λάθους στην ερώτηση ${i+1}`);
-    item.append(tools);
-  });
+  if (!m || !lessonNo) return;
+  const exercises = exerciseNotes(lesson, m[1], lessonNo[1], title);
   // The original note positions and the published report numbers must not move.
   // Append extra passages in a fixed order, independently of their visual placement.
   const extraPoints = new Map();
@@ -281,24 +311,14 @@ function decorate(lesson) {
     const where = () => extra ? title + ' · ' + extra.label : `${title} · ${p.classList.contains('check-question') ? 'ερώτηση' : 'παράγραφος'} ${i + 1}: «${clean(p.textContent).slice(0, 60)}»`;
     const {tools, b, unavailable} = reportTools(lesson, where, extra?.slot ?? i+1);
     if (extra) b.setAttribute('aria-label', 'Λάθος εδώ; Αναφορά λάθους · ' + extra.label);
-    if (m && lessonNo) {
-      const {n, paint} = noteButton(p, {course: m[1], lesson: lessonNo[1], para: i + 1, chapter: title, layout}, unavailable, b);
-      badges.push([i + 1, paint]);
-      tools.prepend(n);
-    }
+    const {n, paint} = noteButton(p, {course: m[1], lesson: lessonNo[1], para: i + 1, chapter: title, layout}, unavailable, b);
+    badges.push({prompt:p, paint});
+    tools.prepend(n);
     p.after(tools);
   });
-  if (!m || !lessonNo) return;
-  import('./lesson-notes.mjs?v=9').then(mod => mod.notedParagraphs(m[1], lessonNo[1], snippets, layout)).then(set => {
-    if (scope !== noteScope() || !lesson.isConnected) return;
-    const requested = lesson.open && location.hash === '#' + lesson.id
-      ? takeReturn('saek-course-' + m[1] + '.html#' + lesson.id) : null;
-    for (const [pos,paint] of badges) {
-      const row = set.get(pos);
-      paint(!!row,row?.marked,row?.phrase);
-      if (requested && requested === row?.returnId) revealNote(paragraphs[pos-1]);
-    }
-  }).catch(() => {});
+  import('./lesson-notes.mjs?v=10').then(mod =>
+    restoreLesson(mod, lesson, scope, m[1], lessonNo[1], {snippets, layout, badges}, exercises)
+  ).catch(() => {});
 }
 watchNoteScope(() => {
   for (const mark of document.querySelectorAll('mark.ls-phrase')) mark.replaceWith(...mark.childNodes);
@@ -309,6 +329,10 @@ watchNoteScope(() => {
     button.setAttribute('aria-label','Σημείωση και επισήμανση');
   }
 });
-const lessons = () => document.querySelectorAll('details.reader-fold[id^="lesson-"]');
-document.addEventListener('toggle', (e) => { if (e.target.matches?.('details.reader-fold[id^="lesson-"]') && e.target.open) decorate(e.target); }, true);
-lessons().forEach((l) => { if (l.open) decorate(l); });
+// Wait for the recall prompt and the mobile exercise handler before consuming a return link.
+export function initLessonReports() {
+  document.addEventListener('toggle', e => {
+    if (e.target.matches?.('details.reader-fold[id^="lesson-"]') && e.target.open) decorate(e.target);
+  }, true);
+  document.querySelectorAll('details.reader-fold[open][id^="lesson-"]').forEach(decorate);
+}

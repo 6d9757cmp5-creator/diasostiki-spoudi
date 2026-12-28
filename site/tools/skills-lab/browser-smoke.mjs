@@ -19,6 +19,25 @@ async function checkStep(sec) {
  assert.ok(result,'one selected exercise with its associated tab');
 }
 
+async function checkLocationHold(section) {
+ const result=await section.evaluate(async panel=>{
+  const buttons=panel.querySelectorAll('.sl-locate-item');
+  const text=buttons[1].querySelector('.gs-passage');
+  const fire=type=>text.dispatchEvent(new PointerEvent(type,{
+   bubbles:true,pointerType:'touch',pointerId:22,isPrimary:true,button:0
+  }));
+  fire('pointerdown');
+  await new Promise(resolve=>setTimeout(resolve,510));
+  fire('pointerup');
+  text.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:1}));
+  const menu=document.querySelector('.ls-touch-actions:popover-open');
+  const unchanged=buttons[0].getAttribute('aria-pressed')==='true';
+  menu?.hidePopover();
+  return !!menu && unchanged;
+ });
+ assert.ok(result,'holding a location opens the notes menu without selecting the location');
+}
+
 async function checkGraphFocus(page){
  // Replay a late graph status update after the learner has reached Next.
  const stable=await page.evaluate(async()=>{
@@ -114,10 +133,15 @@ try{
      // the lab guide shows one exercise at a time: open this one through it (as a student would)
      await page.waitForFunction(()=>window.EkabLabGuide,null,{timeout:10000}).catch(()=>{});await page.evaluate(id=>window.EkabLabGuide?.show(id),e.id);assert.equal(await sec.isVisible(),true,`${id}/${e.id} shown by the guide`);
      await checkStep(sec);
+     const items=Object.keys(e.items || e.steps || e.fields || e.answers).length;
+     assert.equal(await sec.locator('[data-study-point]').count(),1+items,e.id+' prompt and subquestions');
+     if(e.id==='heart-sites')await checkLocationHold(sec);
      if(id==='auscultation' && t.id==='lung' && e===t.exercises[0])await checkGraphFocus(page);
      await answer(sec,e);
      const wide=await overflow(page);assert.equal(wide,'',`${width}px ${id}/${e.id}: no horizontal overflow before checking`);
      await press(sec.locator('.sl-check'));
+     const reasons=(e.items || []).filter(it=>it.why).length + Object.keys(e.notes || {}).length + Number(!!e.why);
+     assert.equal(await sec.locator('.sl-result [data-study-point]').count(),reasons,e.id+' explanations');
      assert.match(await verdict(sec),/^Σωστά (\d+) από \1\./,`${width}px ${id}/${e.id} full marks`);
     }
     assert.equal(await overflow(page),'',`${width}px ${id}/${t.id}: no horizontal overflow`);

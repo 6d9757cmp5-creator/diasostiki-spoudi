@@ -903,6 +903,7 @@ async function main(){
  const key=new THREE.DirectionalLight(0xffffff,1.6);key.position.set(2,3,3);scene.add(key);
  const rim=new THREE.DirectionalLight(0x9fc0ff,1.1);rim.position.set(-3,1.5,-2.5);scene.add(rim);
  const camera=new THREE.PerspectiveCamera(30,1,.01,80);
+ let lens=null,eye=camera;
  const controls=new OrbitControls(camera,renderer.domElement);
  controls.zoomToCursor=true;controls.minPolarAngle=controls.maxPolarAngle=Math.PI/2;controls.minDistance=.08;controls.maxDistance=40;controls.screenSpacePanning=true;
  controls.addEventListener('start',()=>{userZoom=true;camGoal=null;setSpin(false)});
@@ -1152,12 +1153,13 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
   const{c,dist}=frame(),dir=camera.position.clone().sub(controls.target).normalize();
   camGoal={t:c,p:c.clone().addScaledVector(dir,dist)};
   if(!selected)homeDist=dist;
-  if(!userZoom)$('resetBtn').hidden=true;
+  if(!userZoom&&!lens?.active)$('resetBtn').hidden=true;
   if(snap||calm){controls.target.copy(camGoal.t);camera.position.copy(camGoal.p);controls.update();camGoal=null}
  }
  let homeDist=1;
  const front=()=>{const d=camera.position.distanceTo(controls.target);camera.position.set(controls.target.x,controls.target.y,controls.target.z+d);controls.update()};
  function face(az){
+  lens?.reset();
   userZoom=false;const{c,dist}=frame();
   camGoal=null;controls.target.copy(c);camera.position.set(c.x+Math.sin(az)*dist,c.y,c.z+Math.cos(az)*dist);controls.update();fit(true);
  }
@@ -1202,7 +1204,7 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
   quad.style.display=on?'':'none';if(!on)return;
   const four=organ||view.guide.mid!==null;
   qh.style.display=four?'':'none';qt[2].style.display=qt[3].style.display=four?'':'none';
-  const w=stage.clientWidth,h=stage.clientHeight,at=(x,y)=>{qp.set(organ&&!staged()?x*spread:x,y,0).project(camera);return[(qp.x+1)/2*w,(1-qp.y)/2*h]};
+  const w=stage.clientWidth,h=stage.clientHeight,at=(x,y)=>{qp.set(organ&&!staged()?x*spread:x,y,0).project(eye);return[(qp.x+1)/2*w,(1-qp.y)/2*h]};
   const line=(e,a,b)=>{e.setAttribute('x1',a[0]);e.setAttribute('y1',a[1]);e.setAttribute('x2',b[0]);e.setAttribute('y2',b[1])};
   if(staged()){
    const top=at(0,[2.1,1.6,1.98,1.86][phase-1]),y=Math.max(top[1]-4,66),dx=Math.min(w*.3,200),belly=phase===2;
@@ -1248,16 +1250,16 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
   }
   const grid=view.kind==='atlas'&&view.named&&view.cell,columns=named();
   let column=0;
-  if(grid){v.set(0,1,0).project(camera);const x0=v.x;v.set(view.cell,1,0).project(camera);column=Math.max(Math.abs(v.x-x0)/2*w-4,56)}
+  if(grid){v.set(0,1,0).project(eye);const x0=v.x;v.set(view.cell,1,0).project(eye);column=Math.max(Math.abs(v.x-x0)/2*w-4,56)}
   pool.forEach((t,i)=>{
    t.it=list[i];t.el.hidden=!t.it;t.line.style.display='none';
    if(!t.it)return;
    const text=t.it.short||brief(t.it.name);if(t.el.textContent!==text){t.el.textContent=text;t.el.title=t.it.name}
    t.el.classList.toggle('on',t.it===selected);t.el.classList.toggle('grid',!!grid);
    t.el.style.maxWidth=grid?column+'px':columns?margin()-6+'px':'';
-   const m=t.it.mesh,up=d=>{v.copy(m.position);v.y+=d;return(1-v.project(camera).y)/2*h};
-   v.copy(m.position).project(camera);t.x=(v.x+1)/2*w;t.y=(1-v.y)/2*h;
-   v.copy(m.position);v.x+=t.it.size.x/2;t.half=Math.abs((v.project(camera).x+1)/2*w-t.x);
+   const m=t.it.mesh,up=d=>{v.copy(m.position);v.y+=d;return(1-v.project(eye).y)/2*h};
+   v.copy(m.position).project(eye);t.x=(v.x+1)/2*w;t.y=(1-v.y)/2*h;
+   v.copy(m.position);v.x+=t.it.size.x/2;t.half=Math.abs((v.project(eye).x+1)/2*w-t.x);
    t.top=up(t.it.size.y/2);t.bot=up(-t.it.size.y/2);
    t.w=t.el.offsetWidth;t.h=t.el.offsetHeight;
    t.lx=Math.min(Math.max(t.x-t.w/2,3),w-t.w-3);t.ly=Math.min(t.bot+2,h-t.h-3);
@@ -1371,6 +1373,7 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
   panel.hidden=true;
  }
  function select(it,others=[],quiet){
+  if(it!==selected)lens?.reset();
   stop();selected=it;userZoom=false;near=others;more=false;
   if(it&&view.sub&&!view.sub.has(it))layoutPage(pageOf(it));
   solo=false;ghost=!!it;
@@ -1472,7 +1475,7 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
   view={id,items,kind:set?'atlas':'organs'};
   colourise(id,items);
   if(set){for(const it of items)scene.add(it.mesh);view.page=0;view.pages=paginate();if(view.pages)layoutPage(0);else shelves(items)}
-  selected=null;solo=false;ghost=false;hidden.clear();lesson=false;hover.it=null;userZoom=false;
+  lens?.reset();selected=null;solo=false;ghost=false;hidden.clear();lesson=false;hover.it=null;userZoom=false;
   $('title').textContent=set?set[0]:'Ολόκληρο σώμα';
   $('count').textContent=view.total=items.filter(i=>i!==shell).length+(set?' κομμάτια':' βασικά μέρη')+({bones:', με δόντια και χόνδρους',foot:', με τα σησαμοειδή',teeth:', χωρίς φρονιμίτες'}[id]||'');
   panel.hidden=true;amount=0;setTarget(0);if(!set)for(const it of items)it.mesh.position.copy(it.home);paint();
@@ -1745,7 +1748,7 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
   if(nav(e.key==='ArrowRight'?1:-1))e.preventDefault();
  });
  /* σύρσιμο: σε ανοιγμένη προβολή χωρίς ζουμ αλλάζει σελίδα ή στάδιο, πάνω στην κάρτα αλλάζει κομμάτι */
- const swiping=()=>!quiz&&!tour&&!selected&&target>.5&&!!(view.pages||view.kind==='organs'&&phase)&&camera.position.distanceTo(controls.target)>=homeDist*.93;
+ const swiping=()=>!lens?.zoomed&&!quiz&&!tour&&!selected&&target>.5&&!!(view.pages||view.kind==='organs'&&phase)&&camera.position.distanceTo(controls.target)>=homeDist*.93;
  const flick=(from,e)=>{const dx=e.clientX-from.x,dy=e.clientY-from.y;return Math.abs(dx)>55&&Math.abs(dx)>1.5*Math.abs(dy)&&performance.now()-from.t<900?(dx<0?1:-1):0};
  for(const[zone,ready]of[[stage,swiping],[panel,()=>!!(selected||tour)]]){
   let from=null;
@@ -1761,7 +1764,7 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
  const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();let down=null,lastHover=0,lastTap=null;
  function under(e){
   const r=renderer.domElement.getBoundingClientRect();
-  ray.setFromCamera(ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),camera);
+  ray.setFromCamera(ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),eye);
   const hits=ray.intersectObjects(view.items.filter(it=>it.mesh.visible&&(it!==shell||solo)).map(it=>it.mesh),false);
   const list=[...new Set(hits.map(h=>h.object.userData.item))],assembled=view.kind==='organs'&&amount<.5&&!quiz;
   let it=list[0];
@@ -1771,7 +1774,7 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
   /* μικρό κομμάτι: αρκεί το πάτημα κοντά του */
   if(!it&&!assembled){
    let best=26;
-   for(const o of view.items){if(!o.mesh.visible||o===shell)continue;const p=o.mesh.position.clone().project(camera),d=Math.hypot((p.x+1)/2*r.width+r.left-e.clientX,(1-p.y)/2*r.height+r.top-e.clientY);if(d<best){best=d;it=o}}
+   for(const o of view.items){if(!o.mesh.visible||o===shell)continue;const p=o.mesh.position.clone().project(eye),d=Math.hypot((p.x+1)/2*r.width+r.left-e.clientX,(1-p.y)/2*r.height+r.top-e.clientY);if(d<best){best=d;it=o}}
   }
   return{it,others:assembled?list.filter(o=>o!==it).slice(0,3):[]};
  }
@@ -1790,9 +1793,18 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
  });
 
  const reset=$('resetBtn');let from=null;
+ if(lessonHref){
+  try{
+   const {lessonLens}=await import('../../../app/study/lesson-lens.mjs?v=1');
+   lens=lessonLens({camera,controls,canvas:renderer.domElement,changed:()=>{
+    userZoom=true;camGoal=null;setSpin(false);reset.hidden=false;
+   }});
+   eye=lens.eye;
+  }catch{ /* Η βασική προβολή λειτουργεί και χωρίς το πρόσθετο του μαθήματος. */ }
+ }
  controls.addEventListener('start',()=>{from=[camera.position.clone(),controls.target.clone()]});
  controls.addEventListener('end',()=>{if(from&&(camera.position.distanceTo(from[0])>.02||controls.target.distanceTo(from[1])>.02))reset.hidden=false;from=null;
-  if(Math.abs(controls.getAzimuthalAngle())<.05&&camera.position.distanceTo(controls.target)>=frame(target,true).dist*.98)reset.hidden=true});
+  if(!lens?.active&&Math.abs(controls.getAzimuthalAngle())<.05&&camera.position.distanceTo(controls.target)>=frame(target,true).dist*.98)reset.hidden=true});
  reset.onclick=()=>{setSpin(false);face(view.id==='brain'?1.5708:0);reset.hidden=true};
  renderer.domElement.addEventListener('webglcontextlost',e=>{
   e.preventDefault();renderer.setAnimationLoop(null);
@@ -1808,6 +1820,10 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
  renderer.domElement.addEventListener('pointermove',e=>{
   if(!fingers.has(e.pointerId))return;const last=fingers.get(e.pointerId);fingers.set(e.pointerId,e.clientY);
   if(fingers.size!==1||controls.touches.ONE===THREE.TOUCH.PAN||e.pointerType==='mouse'&&e.buttons!==1)return;
+  if(lens){
+   if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey)lens.turn(e.clientY-last);
+   return;
+  }
   const d=camera.position.distanceTo(controls.target);if(d>frame(target,true).dist*.93)return;
   const dy=(e.clientY-last)*2*d*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))/stage.clientHeight;
   controls.target.y+=dy;camera.position.y+=dy;keepIn();
@@ -1848,7 +1864,7 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
    camera.position.copy(controls.target).add(o);
   }
   const flat=view.kind==='atlas'&&!!(view.pages||view.items.length>60)&&!selected&&target>.5;
-  controls.enableRotate=controls.enablePan=!swiping();
+  controls.enableRotate=!swiping();controls.enablePan=controls.enableRotate&&(!lens||flat);
   controls.touches.ONE=flat?THREE.TOUCH.PAN:THREE.TOUCH.ROTATE;controls.mouseButtons.LEFT=flat?THREE.MOUSE.PAN:THREE.MOUSE.ROTATE;
   controls.update();
   /* ζωντανή κίνηση: χτύπος και αναπνοή */
@@ -1860,7 +1876,7 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
     else if(it.key==='diaphragm')it.mesh.scale.y=2-breath;
    }
   }
-  showSex();renderer.render(scene,camera);drawLabels();drawGuides();
+  showSex();lens?.update();renderer.render(scene,eye);drawLabels();drawGuides();
    const busyMode=!!(quiz||tour),mainRow=$('explodeBtn').parentElement;if(mainRow.hidden!==busyMode)mainRow.hidden=busyMode;
    const inside=deeper(),back=$('backBtn'),show_=!quiz&&!tour&&(!!selected||view.id!=='organs'||phase>0),paging=!!view.pages&&target>.5&&!quiz&&!tour&&!selected,pager=$('pager');
    if(pager.hidden===paging){pager.hidden=!paging;userZoom=false;fit()}
@@ -1879,7 +1895,7 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
  }}catch{}
  if(!navigator.connection?.saveData)photoSkins(organs).then(()=>{paint();window.__photo=true}).catch(e=>console.warn(e));
 if(DESKTOP)fullDetail(organs).then(()=>{window.__full=true}).catch(e=>console.warn(e));
- window.__ready=true;window.__pick=(x,y)=>under({clientX:x,clientY:y}).it?.key||'';window.__at=key=>{const p=view.items.find(i=>i.key===key).mesh.position.clone().project(camera);return[(p.x+1)/2*stage.clientWidth,(1-p.y)/2*stage.clientHeight]};window.__open=open;window.__page=setPage;window.__view=()=>view;window.__amount=()=>amount;
+ window.__ready=true;window.__pick=(x,y)=>under({clientX:x,clientY:y}).it?.key||'';window.__at=key=>{const p=view.items.find(i=>i.key===key).mesh.position.clone().project(eye);return[(p.x+1)/2*stage.clientWidth,(1-p.y)/2*stage.clientHeight]};window.__open=open;window.__page=setPage;window.__view=()=>view;window.__amount=()=>amount;
 }
 try{await main()}catch(e){console.error(e);toHost({failed:true});msg.textContent='Το 3D μοντέλο δεν φορτώθηκε. Χρειάζεται σύνδεση και συσκευή με WebGL. Δοκίμασε να ανανεώσεις τη σελίδα.'}
 </script>

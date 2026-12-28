@@ -215,7 +215,7 @@ function mountPanel(d){
  }
  $('#person').onchange()
  $('#apply').onclick=()=>run(async()=>{
-  const args={after:+$('#after').value,then:$('#then').value,future:[...future.querySelectorAll('input')].map(v=>v.value.trim()),role:$('#person').value,condition:$('#condition').value,values:measurements.map(v=>v.value.trim()),vis:$('#vis').checked,history:$('#reveal').checked,color:+$('#color').value,zone:+$('#zone').value,crew:$('#car').value,dest:$('#dest').value,action:$('#action').value}
+  const args={after:+$('#after').value,nextCondition:$('#then').value,future:[...future.querySelectorAll('input')].map(v=>v.value.trim()),role:$('#person').value,condition:$('#condition').value,values:measurements.map(v=>v.value.trim()),vis:$('#vis').checked,history:$('#reveal').checked,color:+$('#color').value,zone:+$('#zone').value,crew:$('#car').value,dest:$('#dest').value,action:$('#action').value}
   await api('update',args);await refresh();$('#person').onchange();$('#saved').textContent=' Η κάρτα ενημερώθηκε · '+time(activeRoom.sec)
  })
  const manage=el('details')
@@ -229,7 +229,7 @@ function mountPanel(d){
  const review=el('details')
  review.innerHTML='<summary>Αξιολόγηση και ανασκόπηση</summary><label>Αξιολόγηση<select id="who"></select></label><div id="assessment"></div><label>Παράλειψη ή θέμα συζήτησης<textarea id="note" maxlength="220"></textarea></label><button id="record">Καταγραφή σημείωσης</button><h3>Τι κρατάμε; Τι αλλάζουμε στην επόμενη άσκηση;</h3><div id="timeline"></div><button id="export">Αποθήκευση ανασκόπησης</button>'
  $('#log').after(review)
- $('#record').onclick=()=>{if($('#note').value.trim())command('note',{text:$('#who').value+' · '+$('#note').value.trim()}).then(()=>$('#note').value='')}
+ $('#record').onclick=()=>{if($('#note').value.trim())return command('note',{text:$('#who').value+' · '+$('#note').value.trim()}).then(()=>$('#note').value='')}
  $('#who').onchange=()=>{
   const box=$('#assessment');box.replaceChildren()
   for(const item of ['Ασφάλεια σκηνής','Συνεννόηση και ανάθεση','Επανεκτίμηση','Παράδοση',...d.goals]){
@@ -400,8 +400,8 @@ function dashboard(d){
  if(!$('#team')){
  main.innerHTML='<div class="grid"><aside><h2>Συμμετοχή με QR</h2><small>Σάρωσε με την κάμερα ή άνοιξε τον σύνδεσμο.</small><img alt="QR δωματίου"><button id="copy">Αντιγραφή συνδέσμου</button><details><summary>Σύνδεσμος συμμετοχής</summary><p id="link"></p></details><h3 id="total"></h3><div id="team"></div><p></p><button class="danger" id="end">Κλείσιμο δωματίου</button></aside><article><small>ΠΙΝΑΚΑΣ ΑΡΧΗΓΟΥ</small><h1></h1><button id="timer" class="primary"></button><button id="present">Προβολή κοινού</button><dialog><strong></strong><p></p><img alt="QR συμμετοχής"><button id="back">Προηγούμενο</button><button id="next">Επόμενο</button><button id="exit">Έξοδος</button></dialog><div class="scene"></div><div id="stages"></div><hr><h2>Στείλε απρόοπτο</h2><label for="target">Παραλήπτης</label><select id="target"></select><div id="quick"></div><label for="txt">Μήνυμα · έτοιμο ή δικό σου</label><textarea rows="3" maxlength="400" id="txt"></textarea><button class="primary" id="send">Αποστολή</button><h3>Ιστορικό αποστολών</h3><div id="log"></div><details><summary>Στόχοι άσκησης</summary><ul></ul></details></article></div>'
  mountPanel(d);$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(d.url);$('#copy').textContent='Αντιγράφηκε ✓'}catch{$('#link').parentElement.open=true}};$('img').src=d.qr;$('#link').textContent=d.url;$('h1').textContent=d.title;d.goals.forEach(t=>$('ul').append(el('li',t)))
- $('#end').onclick=()=>{if(confirm('Να κλείσει η άσκηση για όλους;'))run(async()=>{await api('close');clearRoom();prev='';rev=-1;$('#clock').textContent='';setup()})}
- $('#timer').onclick=()=>{if(!activeRoom.running&&$('#tab1').getAttribute('aria-selected')==='true')$('#tab0').click();command('timer')}
+ $('#end').onclick=()=>{if(confirm('Να κλείσει η άσκηση για όλους;'))return run(async()=>{await api('close');clearRoom();prev='';rev=-1;$('#clock').textContent='';setup()})}
+ $('#timer').onclick=()=>{if(!activeRoom.running&&$('#tab1').getAttribute('aria-selected')==='true')$('#tab0').click();return command('timer')}
  $('#present').onclick=()=>$('dialog').showModal()
  $('#exit').onclick=()=>$('dialog').close()
  $('dialog img').src=d.qr
@@ -411,7 +411,7 @@ function dashboard(d){
  if(!role||!text){err.textContent='Επίλεξε παραλήπτη και γράψε ή διάλεξε μήνυμα.';return}
  button.disabled=true
  button.textContent='Αποστολή…'
- run(async()=>{
+ return run(async()=>{
   if($('#target').value!==role)throw Error('Ο παραλήπτης άλλαξε. Έλεγξε ξανά την επιλογή.')
   await api('send',{role,text,delay:+$('#delay').value});$('#delay').value='0'
   $('#txt').value=''
@@ -429,7 +429,7 @@ function dashboard(d){
  let sig=JSON.stringify(d.slots)
  if(prev!==sig){prev=sig;let t=$('#target'),old=t.value;$('#team').replaceChildren();t.replaceChildren();opt(t,'Επίλεξε παραλήπτη','');opt(t,'Όλοι οι συμμετέχοντες','all')
  $('#total').textContent='Ομάδα · '+d.slots.filter(s=>s.taken).length+' / '+d.slots.length
- for(let s of d.slots){let row=el('div');row.style.setProperty('--team',palette[s.crew]);row.append(el('strong',s.name),el('span',s.taken?s.user+(s.online?' · online':' · εκτός σύνδεσης'):'Διαθέσιμος','user'));if(s.taken){opt(t,s.user+' · '+s.name,s.id);row.append(el('br'),btn('Ελευθέρωση',()=>{if(confirm('Αποσύνδεση για '+s.user+';'))command('remove',{role:s.id})}))}$('#team').append(row)}
+ for(let s of d.slots){let row=el('div');row.style.setProperty('--team',palette[s.crew]);row.append(el('strong',s.name),el('span',s.taken?s.user+(s.online?' · online':' · εκτός σύνδεσης'):'Διαθέσιμος','user'));if(s.taken){opt(t,s.user+' · '+s.name,s.id);row.append(el('br'),btn('Ελευθέρωση',()=>{if(confirm('Αποσύνδεση για '+s.user+';'))return command('remove',{role:s.id})}))}$('#team').append(row)}
  rosterExtras(d,t);t.value=old;if(t.selectedIndex<0){t.value='';t.onchange()}}
  const logSig=d.log.map(m=>[m.id,m.delivered,m.read].join('/')).join(',');if($('#log').dataset.sig!==logSig){$('#log').dataset.sig=logSig;$('#log').replaceChildren(...d.log.map(m=>el('p',time(m.at)+' · '+m.to+' — '+m.text+' · Παραδόθηκε '+m.delivered+'/'+m.total+' · Διαβάστηκε '+m.read+'/'+m.total)))}
  if(rev!==d.rev){redraw(d);rev=d.rev;$('.scene').textContent=d.scene+'\n'+(d.stages[d.stage].event||'');$('#stages').replaceChildren(...d.stages.map((s,i)=>btn(s.label,()=>command('stage',{value:i}),i===d.stage?'active':'')))}
@@ -451,7 +451,7 @@ function participant(d){
  }
  simplifyMessages(d,opened);if(fresh)window.scrollTo(0,0);let c=d.card,n=$('section');if(c.who!==d.role)n.append(el('p',c.who));if(c.mood)n.append(el('p',c.mood))
  for(let part of [...c.parts,c.secret].filter(Boolean)){let box=el(part===c.secret?'details':'div');if(part===c.secret)box.open=!!open;box.append(el(part===c.secret?'summary':'h3',part.h));let ul=el('ul');part.lines.filter(Boolean).forEach(l=>ul.append(el('li',l)));box.append(ul);n.append(box)}
- n.append(btn('Αποχώρηση',()=>{if(confirm('Απελευθέρωση ρόλου;'))command('leave')},'danger'))
+ n.append(btn('Αποχώρηση',()=>{if(confirm('Απελευθέρωση ρόλου;'))return command('leave')},'danger'))
 }
 let sync
 function paintClock(){
@@ -464,7 +464,7 @@ setInterval(paintClock,250)
 async function refresh(){let d=await api('state',{known:!!$('#team'),rev:mode==='play'?rev:-1});sync=d.sec==null?null:{at:Date.now(),sec:d.sec,running:d.running};if(host)dashboard(d);else if(!d.unchanged)participant(d);paintClock()}
 async function poll(){if(!busy&&id){try{polling=refresh();await polling;if(err.textContent.startsWith('Χάθηκε'))err.textContent=''}catch(e){error(e);if(e.message.startsWith('Το δωμάτιο')){main.replaceChildren();if(host){clearRoom();setup()}else id=''}}finally{polling=null}}setTimeout(poll,document.hidden?5500:1800)}
 function clearRoom(){sync=null;id='';admin=null;sessionStorage.removeItem('deckAdmin');sessionStorage.removeItem('deckRoom')}
-async function start(){if(host){cfg=await api('config');if(!id)setup()}else if(!id)err.textContent='Σάρωσε το QR του αρχηγού.';poll()}
+async function start(){if(host){cfg=await api('config');if(!id)setup()}else if(!id)err.textContent='Σάρωσε το QR του αρχηγού.';await poll()}
 
 start().catch(e=>{error(e);main.replaceChildren(btn('Νέα προσπάθεια σύνδεσης',()=>location.reload(),'primary'))})
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "checkedAt": "2026-12-28T01:42:56.629Z",
+  "checkedAt": "2026-12-28T02:07:41.366Z",
   "routeCounts": {
     "ok": 105,
     "error": 0,
@@ -8,7 +8,7 @@
   },
   "inventoryVerified": true,
   "grading": {
-    "checkedAt": "2026-12-27T19:08:09.885Z",
+    "checkedAt": "2026-12-28T02:01:19.367Z",
     "sections": {
       "saek": "available",
       "eoppep": "available",

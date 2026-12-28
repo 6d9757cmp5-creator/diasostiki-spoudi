@@ -1,5 +1,6 @@
+import { quizPosition } from './quiz-positions.mjs';
 import { exercisePage } from './atlas-points.mjs';
-import { isExercisePoint, isPharmaPoint } from './lab-points.mjs?v=3';
+import { isExercisePoint, isPharmaPoint } from './lab-points.mjs?v=4';
 import { isSupplementary } from './supplementary-points.mjs';
 // Only published corrections belong here. Increase revision for each new fix at the same point.
 // The key is the bank question ID or course/lesson/point. Never store report text or account data.
@@ -16,6 +17,7 @@ const published = new Map([
 const key = 'ekab.report.points.v1';
 const max = 50;
 function exactPoint({category, page, lesson, paragraph, question}) {
+  if (category === 'generated') return quizPosition(page,question)?.id || '';
   if (!['content', 'answer'].includes(category)) return '';
   // The daily review sends a chapter bank ID plus the exact self-check slot.
   // Never downgrade an invalid slot to a notification about the chapter answer.
@@ -78,6 +80,9 @@ function correctionBox(current, fixes) {
   box.className = 'b-section b-weekly';
   box.setAttribute('aria-labelledby', 'report-correction-title');
   box.innerHTML = '<div class="b-weekly-card"><h2 id="report-correction-title" tabindex="-1" aria-describedby="report-correction-text">Διορθώθηκε κάτι στο σημείο που ανέφερες</h2><p id="report-correction-text"></p><div class="b-weekly-act"><button type="button" class="b-btn ghost">Το είδα</button></div></div>';
+  if (current.point.startsWith('Q-')) {
+    box.querySelector('h2').textContent = 'Διορθώθηκε η δημιουργία ερωτήσεων στο βήμα που ανέφερες';
+  }
   box.querySelector('p').textContent = current.text;
   const href = fixes.get(current.point)?.href;
   const button = box.querySelector('button');

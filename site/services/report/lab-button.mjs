@@ -1,6 +1,6 @@
 import { seminarPassage } from '../../app/study/seminar-passage.mjs?v=1';
 import { exercisePage } from './atlas-points.mjs';
-import { isExercisePoint } from './lab-points.mjs?v=3';
+import { isExercisePoint } from './lab-points.mjs?v=4';
 import { isAlgorithmPoint } from './urgent-points.mjs';
 
 // Each render replaces the previous button. A late import cannot report a different task.
@@ -23,7 +23,7 @@ export function exerciseButton(anchor, question, label) {
   button.innerHTML = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M5 22V4c6-5 9 4 15 0v10c-6 4-9-5-15 0"/></svg>';
   button.addEventListener('click', async () => {
     try {
-      const { openReport } = await import('./report.mjs?v=14');
+      const { openReport } = await import('./report.mjs?v=17');
       const visible = button.getClientRects().length || (button.closest('.gs-compact') && anchor.getClientRects().length);
       if (button.isConnected && visible) openReport(label, { question, passage });
     } catch {

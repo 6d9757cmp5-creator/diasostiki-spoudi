@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 
 const source = new URL('./service-worker.js', import.meta.url);
@@ -117,6 +118,23 @@ test('full download includes practical labs, their media, sources, assessment an
   for(const name of ['oauth-callback','telegram-callback','contact-verification']){
     assert.ok(!paths.has('/course/'+name+'.html'));
   }
+});
+
+test('full download covers every public entry page and legacy redirect except identity callbacks', async () => {
+  const root = new URL('../../', import.meta.url);
+  const routes = existsSync(new URL('pages/source', root))
+    ? (await import('../../tools/ci/page-layout.mjs')).readPageRoutes(fileURLToPath(root)).map(r => r.publicPath)
+    : readdirSync(root).filter(name => name.endsWith('.html') && name !== 'pr6-images-preview.html');
+  assert.ok(routes.includes('chapter.html') && routes.includes('index.html'));
+  const callbacks = new Set(['oauth-callback.html','telegram-callback.html','contact-verification.html']);
+  const f = fixture();
+  await f.install();
+  assert.ok(!f.calls.has(url('chapter.html')), 'legacy routes belong to the optional download');
+  assert.equal((await f.download()).type, 'done');
+  const pages = new Set([...f.calls.keys()].map(path => new URL(path).pathname));
+  const missing = routes.filter(name => !callbacks.has(name) && !pages.has('/course/' + name));
+  assert.deepEqual(missing, []);
+  for (const name of callbacks) assert.ok(!pages.has('/course/' + name), name);
 });
 
 test('return pages bypass runtime caches even on a cancellation or plain visit', () => {

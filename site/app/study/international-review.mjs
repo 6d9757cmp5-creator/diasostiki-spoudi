@@ -31,7 +31,8 @@ export function studyFields(root, q) {
     const text=label.querySelector(':scope > span');
     if (!text || text.dataset.studyPoint) return;
     const host=document.createElement('div');
-    host.className='gs-criterion';
+    // The shared training-text handler suppresses the checkbox click after a long press.
+    host.className='gs-criterion training-text';
     label.before(host);
     host.append(label);
     add(text,'C'+(i+1),host);

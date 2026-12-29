@@ -2,7 +2,7 @@
  * R4-57: a small «Λάθος εδώ;» button after every paragraph of a lesson. It opens the existing report form already
  * pointing at the exact place (chapter, paragraph number, first words). Nothing else about the user is sent.
  */
-import { reasonLocation } from '../../services/report/reason-points.mjs';
+import { reasonLocation } from '../../services/report/reason-points.mjs?v=2';
 import { noteScope, watchNoteScope, takeReturn, revealNote } from './note-return.mjs?v=1';
 const KEY = 'lsReportDone';
 const clean = (t) => String(t || '').replace(/\s+/g, ' ').trim();
@@ -180,7 +180,7 @@ function reportTools(lesson, where, point) {
   b.title = 'Αναφορά λάθους';
   b.setAttribute('aria-label', 'Λάθος εδώ; Αναφορά λάθους σε αυτό το σημείο');
   const target = reason ? {question:point} : {lesson:Number(lesson.id.slice(7)),paragraph:point};
-  b.addEventListener('click', () => import('../../services/report/report.mjs?v=28').then(r=>{
+  b.addEventListener('click', () => import('../../services/report/report.mjs?v=29').then(r=>{
     if (!reason || (b.isConnected && b.getClientRects().length)) r.openReport(where(),target);
   }).catch(unavailable));
   tools.append(b);
@@ -340,7 +340,7 @@ function revealTarget(prompt) {
 function materialLink() {
   const url = new URL(location.href);
   const review = url.searchParams.get('review');
-  if (!/^(?:material-(?:18[1-9]|19[0-9]|200)|reason-[1-6]-[1-3])$/.test(review)) return null;
+  if (!/^(?:material-(?:18[1-9]|19[0-9]|200)|reason-[1-6]-[1-3]|exam-[a1-4])$/.test(review)) return null;
   url.searchParams.delete('review');
   history.replaceState(history.state, '', url);
   return review;
@@ -392,7 +392,7 @@ async function restoreLesson(mod, lesson, scope, course, number, passages, exerc
   exercises.forEach((entry, i) => show(entry, practice.get(i + 1)));
   if (requested && !found) {
     if (requested.startsWith('material-')) return requested;
-    const {returnRound} = await import('./round-notes.mjs?v=3');
+    const {returnRound} = await import('./round-notes.mjs?v=4');
     await returnRound(requested, lesson, course, number, scope);
     return requested;
   }

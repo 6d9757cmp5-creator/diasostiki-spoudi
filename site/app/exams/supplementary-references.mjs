@@ -1,3 +1,5 @@
+import {explanationFor} from '../../services/report/explanation-points.mjs';
+
 export function showReferences(panel, question, heading = 'Πηγές συμπληρωματικής άσκησης') {
   const node = (tag, text) => { const n = document.createElement(tag); if (text != null) n.textContent = text; return n; };
   const refs = (question.evidence || []).filter(r => typeof r.url === 'string' && r.url.startsWith('https://'));
@@ -7,6 +9,8 @@ export function showReferences(panel, question, heading = 'Πηγές συμπλ
   if (!refs.length) return;
   const details = node('details');
   details.className = 'compact-sources';
+  const point = explanationFor(question.id);
+  if (point) details.dataset.points = question.id + ' ' + point.id;
   details.append(node('summary', heading));
   for (const ref of refs) {
     const row = node('p');

@@ -656,6 +656,7 @@ function leaveSearchResult(){
  const url=new URL(location.href);
  if(!url.searchParams.has('exercise'))return;
  url.searchParams.delete('exercise');
+ if(url.hash.startsWith('#L-x-'))url.hash='';
  if(url.searchParams.get('view')==='explanation')url.searchParams.delete('view');
  try{history.replaceState(history.state,'',url)}catch{ /* History may be disabled. Keep the reader usable. */ }
 }
@@ -747,6 +748,7 @@ function openPracticeResult(id){
    const next=(position+1)%questions.length;
    const url=new URL(location.href);
    url.searchParams.set('exercise',questions[next].id);
+   if(url.hash.startsWith('#L-x-'))url.hash='';
    if(url.searchParams.get('view')==='explanation')url.searchParams.delete('view');
    try{history.replaceState(history.state,'',url)}catch{ /* History may be disabled. Keep the reader usable. */ }
    render(next);

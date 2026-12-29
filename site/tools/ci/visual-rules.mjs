@@ -88,10 +88,11 @@ async function checkSupplementaryNotes(page) {
   const panel = page.locator('#supplementaryPanel');
   const prompt = panel.locator('#additionalQuestionNote');
   const solution = panel.locator('#additionalExplanationNote');
+  const flag = panel.locator('#additionalExplanationReport');
   await prompt.waitFor({state:'visible', timeout:6000});
   const question = panel.locator('#additionalQuestion');
   const first = await question.getAttribute('data-report-question');
-  if (!first || await solution.count()) throw Error('Πρόωρη εμφάνιση εξήγησης');
+  if (!first || await solution.count() || await flag.count()) throw Error('Πρόωρη εμφάνιση εξήγησης');
   await panel.locator('.supplementary-mixed-options button').first().evaluate(button => button.click());
   await solution.waitFor({state:'visible', timeout:6000});
   const references = panel.locator('details.compact-sources');
@@ -102,9 +103,14 @@ async function checkSupplementaryNotes(page) {
       && getComputedStyle(icon, '::before').fontSize === '14px' && !!el.querySelector('p small');
   });
   if (!valid) throw Error('Πηγές συμπληρωματικής άσκησης');
+  await flag.waitFor({state:'visible', timeout:6000});
+  const key = await flag.getAttribute('data-explanation-report');
+  if (!key || key === first || await references.getAttribute('data-points') !== first + ' ' + key) {
+    throw Error('Η αναφορά της εξήγησης δεν αντιστοιχεί στην τεκμηρίωσή της');
+  }
   await panel.getByRole('button', {name:'Επόμενη ερώτηση', exact:true}).evaluate(button => button.click());
   await prompt.waitFor({state:'visible', timeout:6000});
-  if (await question.getAttribute('data-report-question') === first || await solution.count() || await references.count()) {
+  if (await question.getAttribute('data-report-question') === first || await solution.count() || await flag.count() || await references.count()) {
     throw Error('Η προηγούμενη άσκηση διατήρησε την εξήγηση ή τις πηγές της');
   }
   await panel.getByRole('button', {name:'Ρυθμίσεις εξάσκησης'}).evaluate(button => button.click());

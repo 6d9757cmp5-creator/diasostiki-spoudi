@@ -16,7 +16,7 @@
     reading = new AbortController();
     const {signal} = reading;
     const addNote = passage => {
-      void import('./practice-notes.mjs?v=7').then(m => m.practiceNote(question.id, passage, signal)).catch(() => {});
+      void import('./practice-notes.mjs?v=9').then(m => m.practiceNote(question.id, passage, signal)).catch(() => {});
     };
     const report = node('button', 'Λάθος εδώ;');
     report.type = 'button';
@@ -69,7 +69,7 @@
       const label = review.explanationOnly ? 'Εξήγηση' : (correct ? 'Σωστό.' : 'Λάθος.');
       feedback.append(node('strong', label), explanation);
       addNote(explanation);
-      void import('./supplementary-references.mjs?v=1').then(m => {
+      void import('./supplementary-references.mjs?v=2').then(m => {
         if (!signal.aborted) m.showReferences(panel, question);
       }).catch(() => {
         if (!signal.aborted) panel.append(node('p', 'Οι πηγές δεν φορτώθηκαν. Δοκίμασε ξανά.'));

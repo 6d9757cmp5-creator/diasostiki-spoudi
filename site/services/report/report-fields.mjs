@@ -37,7 +37,7 @@ export function projectReport(input,knownQuestions=new Set(),now=new Date(),sour
      (Object.hasOwn(input,'question')&&!position))return null;
  }else if(typeof input.question==='string'&&input.question.startsWith('Q-'))return null;
  const fixed=fixedLocation(input.question);
- if((fixed?.reason || fixed?.safety || fixed?.page==='contacts.html') && Object.keys(input).some(k=>!['category','page','question'].includes(k)))return null;
+ if((fixed?.reason || fixed?.safety || fixed?.page==='cases.html' || fixed?.page==='contacts.html') && Object.keys(input).some(k=>!['category','page','question'].includes(k)))return null;
  const law=page==='profession-law.html'&&lawLocation(input.question);
  if(page==='profession-law.html'&&input.question&&!law&&!fixed?.safety)return null;
  const algorithm=page==='algorithms.html'&&isAlgorithmPoint(input.question);

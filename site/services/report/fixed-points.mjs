@@ -1,3 +1,4 @@
+import { caseLocation } from './case-points.mjs';
 import { examLocation, reasonLocation } from './reason-points.mjs?v=2';
 import { explanationLocation } from './explanation-points.mjs';
 import { catalogLocation } from './catalog-points.mjs';
@@ -136,5 +137,5 @@ export const monitorLocation = id => monitorById.get(id);
 export const monitorPoints = () => [...monitorById.keys()];
 
 export const fixedPoints = () => [...locations.keys()];
-export const fixedLocation = id => locations.get(id) || examLocation(id) || reasonLocation(id) || explanationLocation(id) || catalogLocation(id) || methodLocation(id) || trainingLocation(id) || skillLocation(id) || monitorLocation(id) || medicineLocation(id);
+export const fixedLocation = id => locations.get(id) || caseLocation(id) || examLocation(id) || reasonLocation(id) || explanationLocation(id) || catalogLocation(id) || methodLocation(id) || trainingLocation(id) || skillLocation(id) || monitorLocation(id) || medicineLocation(id);
 export const isFixedPoint = (id, page) => typeof page === 'string' && fixedLocation(id)?.page === page;

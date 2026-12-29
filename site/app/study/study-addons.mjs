@@ -20,13 +20,13 @@ if (saekCourse) {
 
   const css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = new URL('./atla/practice/saek-practice.css', import.meta.url).href;
+  css.href = new URL('./atla/practice/saek-practice.css?v=2', import.meta.url).href;
   document.head.append(css);
   // Both modules can load first. The reader can move the prompt into an existing self-check.
   void Promise.all([
     import('./atla/practice/saek-practice.mjs').catch(() => null),
     import('./app/study/lesson-sync.js?v=42').catch(() => null),
-    import('./app/study/lesson-report.js?v=27')
+    import('./app/study/lesson-report.js?v=28')
   ]).then(([,, reports]) => reports.initLessonReports()).catch(() => {});
 }
 if (saekCourse || page === 'theory.html') void import('./atla/practice/ecg-links.mjs?v=2').catch(() => {});

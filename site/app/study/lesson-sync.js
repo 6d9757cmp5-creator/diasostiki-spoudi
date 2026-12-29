@@ -343,11 +343,12 @@ function resumeChecks(lesson,saved,reopen){
 function openReviewPoint(){
  const url=new URL(location.href);
  const review=url.searchParams.get('review');
- if(!/^(answer|example(?:-[12])?|check-[1-6])$/.test(review)||!/^#lesson-\d+$/.test(url.hash))return;
+ if(!/^(answer|intro|example(?:-[12])?|check-[1-6])$/.test(review)||!/^#lesson-\d+$/.test(url.hash))return;
  const lesson=document.getElementById(url.hash.slice(1));
  const fromSearch=review!=='answer';
  const example=review.startsWith('example');
- const reference=example?lesson?.querySelector('.lesson-more [data-study-example]'):fromSearch
+ const intro=review==='intro';
+ const reference=intro?lesson?.querySelector('.reader-paragraph'):example?lesson?.querySelector('.lesson-more [data-study-example]'):fromSearch
   ?lesson?.querySelectorAll('.knowledge-check .ls-acs-quiz .ls-check > summary')[Number(review.slice(-1))-1]
   :lesson?.querySelector('.knowledge-check .check-answer');
  if(!reference)return;
@@ -356,6 +357,8 @@ function openReviewPoint(){
  if(!body)return;
  url.searchParams.delete('review');
  history.replaceState(history.state,'',url);
+ // Keep this tab's quiz until the student actually answers a question.
+ lesson.dataset.reasonReview='1';
  lesson.open=true;
  sync();
  if(exercise)exercise.open=true;
@@ -369,7 +372,7 @@ function openReviewPoint(){
  const paragraph=example&&review!=='example'
   ?lesson.querySelector('[data-example-part="'+review.slice(-1)+'"]'):null;
  const target=paragraph?.matches('p')?paragraph:fromSearch?reference:question||reference;
- if(example||!fromSearch)target.tabIndex=-1;
+ if(intro||example||!fromSearch)target.tabIndex=-1;
  target.focus({preventScroll:true});
  const controller=new AbortController();
  // Consent can be dismissed while the lesson images are still loading.
@@ -383,16 +386,23 @@ function openReviewPoint(){
  }
  const align=()=>{
   if(controller.signal.aborted||!lesson.open||!target.isConnected)return;
+  // A late layout change can move the same exercise and drop focus.
+  const current=wideState.get(body);
+  if(exercise&&current?.exercise===exercise&&!current.aside.classList.contains('ls-aside-on')){
+   current.selected='exercise';
+   showAside(body,'exercise');
+  }
+  if(document.activeElement===document.body)target.focus({preventScroll:true});
   const anchor=example?target:reference;
   const rect=anchor.getBoundingClientRect();
   if(rect.top<85||rect.bottom>innerHeight-100){
-   if(example&&rect.height>innerHeight-200)scrollBy({top:rect.top-100,behavior:'instant'});
+   if((intro||example)&&rect.height>innerHeight-200)scrollBy({top:rect.top-100,behavior:'instant'});
    else anchor.scrollIntoView({block:'center',behavior:'instant'});
   }
  };
  align();
  // Layout changes while the reading grid and original images load.
- for(const ms of [80,300,900,1800,3000])setTimeout(()=>{align();if(ms===3000)stop()},ms);
+ for(const ms of [80,300,900,1400,1800,3000])setTimeout(()=>{align();if(ms===3000)stop()},ms);
 }
 function openDiagram(svg,caption,button){
  const dialog=el('dialog','ls-diagram-view');

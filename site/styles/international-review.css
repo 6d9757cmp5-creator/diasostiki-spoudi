@@ -1,0 +1,28 @@
+
+/* The menu stays outside checkbox labels and text selections. */
+:is(#learn,#exam) .gs-criterion{position:relative;min-height:44px;margin-bottom:6px}
+:is(#learn,#exam) .gs-criterion>.gs-actions{float:none;position:absolute;z-index:1}
+:is(#learn,#exam) .gs-criterion .gs-chk{padding-inline-end:88px}
+:is(#learn,#exam) .gs-criterion:has(.gs-compact) .gs-chk{padding-inline-end:48px}
+:is(#learn,#exam) .gs-criterion [data-study-point]{min-height:0;padding-inline-end:0}
+:is(#learn,#exam) .gs-model>span[data-study-point]{display:block}
+:is(#learn,#exam) .gs-vitals{grid-template-columns:repeat(auto-fit,minmax(min(100%,138px),1fr))}
+:is(#learn,#exam) .gs-vit[data-study-point]{align-content:center;min-height:60px;text-align:start}
+:is(#learn,#exam) .gs-vit .gs-passage{display:block}
+:is(#learn,#exam) .gs-vit>.gs-actions{position:absolute;top:50%;transform:translateY(-50%)}
+:is(#learn,#exam) [data-study-point]:has(>.gs-compact){padding-inline-end:48px}
+:is(#learn,#exam) .gs-card .gs-actions.gs-compact,
+:is(#learn,#exam) .gs-ctx .gs-actions.gs-compact{position:absolute;float:none}
+:is(#learn,#exam) .gs-card .gs-compact button:not(.gs-more),
+:is(#learn,#exam) .gs-ctx .gs-compact button:not(.gs-more){display:none!important}
+:is(#learn,#exam) .gs-card .gs-compact button.gs-more,
+:is(#learn,#exam) .gs-ctx .gs-compact button.gs-more{display:grid!important}
+:is(#learn,#exam) .gs-formula>.gs-passage{display:block;overflow-x:auto}
+.gs-review .gs-why,.gs-review .gs-model,.gs-review-criterion{margin-block:20px}
+
+.gs-review .gs-ctx{padding:0 0 16px;box-shadow:none;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0}
+.gs-review .gs-h3{margin:0 0 16px;color:var(--ink);font-size:clamp(18px,1.8vw,22px)}
+.gs-review .gs-passage{display:block;line-height:1.55}
+.gs-review .gs-result-name{margin:16px 0 6px;font-size:14px;color:var(--muted)}
+.gs-review .gs-result-name + p{margin-top:0}
+.gs-review .gs-passage:focus-visible{outline-offset:3px;border-radius:4px}

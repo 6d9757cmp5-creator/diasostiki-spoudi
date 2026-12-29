@@ -89,6 +89,38 @@ async function checkIntroLink(tab, url) {
  await tab.goto(url,{waitUntil:'load',timeout:45000});
  if(await tab.evaluate(k=>sessionStorage.getItem(k),key)!==saved)throw Error('Correction replaced a quiz');
 }
+// A long press on the assessment text must not change a student's score.
+async function checkCriterion(tab,url){
+ const point='G-E5-OPEN-2-C4';
+ const key='ekab.gs.attempt.v1.exam-5';
+ const saved=await tab.evaluate(async k=>{
+  const data=await fetch('./global-standard/global-standard.json').then(r=>r.json());
+  const ids=data.exams.find(e=>String(e.key)==='5').questions.map(q=>q.id);
+  const position=ids.indexOf('E5-OPEN-2');
+  const value=JSON.stringify({context:localStorage.getItem('ekab.gs.context.v1'),at:Date.now(),ids,
+    results:Array(position).fill(false),previous:0,answer:{resolved:true,value:'Δοκιμή εμφάνισης',rubric:[0]}});
+  sessionStorage.setItem(k,value);
+  return value;
+ },key);
+ await tab.goto(url+'?review='+point,{waitUntil:'load',timeout:45000});
+ const selector='[data-study-point="'+point+'"] .gs-passage';
+ await tab.locator('.gs-review '+selector).waitFor({timeout:10000});
+ if(await tab.evaluate(k=>sessionStorage.getItem(k),key)!==saved)throw Error('Review changed a saved attempt');
+ await tab.goto(url+'?view=exam&set=5',{waitUntil:'load',timeout:45000});
+ const target=tab.locator(selector);
+ await target.waitFor({timeout:10000});
+ await target.evaluate(async el=>{
+  const label=el.closest('label');
+  const box=label.querySelector('input');
+  if(box.checked)throw Error('Unexpected initial score');
+  const touch={bubbles:true,pointerType:'touch',pointerId:1,isPrimary:true};
+  el.dispatchEvent(new PointerEvent('pointerdown',touch));
+  await new Promise(done=>setTimeout(done,550));
+  el.dispatchEvent(new PointerEvent('pointerup',touch));
+  el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:1}));
+  if(box.checked||!document.querySelector('.ls-touch-actions:popover-open'))throw Error('Long press changed score or did not open actions');
+ });
+}
 async function worker(){
  while(next<jobs.length){
   const index=next++;const {page,viewport}=jobs[index];
@@ -102,6 +134,7 @@ async function worker(){
       await tab.waitForTimeout(1500);
       if(page==='study-plan.html'||page==='mentor-ecg.html')await checkStudyLink(tab,page);
       if(/^saek-course-\d{2}\.html$/.test(page))await checkChapterReferences(tab);
+      if(page==='global-standard.html')await checkCriterion(tab,base+'/'+page);
       if(page==='saek-course-17.html')await checkIntroLink(tab,base+'/'+page);
     }
   }

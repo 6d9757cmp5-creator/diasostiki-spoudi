@@ -18,7 +18,7 @@ permalink: /global-standard.html
 <link rel="stylesheet" href="styles/global-standard.css?v=16">
 <link rel="stylesheet" href="styles/study-actions.css?v=10">
 <link rel="stylesheet" href="styles/sources-ui.css?v=27.1.635">
-</head>
+<link rel="stylesheet" href="styles/international-review.css"></head>
 <body>
 <main class="b-main" id="main">
  <div class="b-wrap">
@@ -44,7 +44,8 @@ permalink: /global-standard.html
 <script src="app/ui/sources-ui.js?v=27.1.75" defer></script>
 <script type="module">
 import {attempt,captureAnswer,restoreAnswer,protectAttemptView} from './app/study/standard-attempt.mjs';
-import {studyPoint, studyPassages} from './app/study/standard-actions.mjs?v=8';
+import {studyFields, reviewTarget, renderReview} from './app/study/international-review.mjs';
+import {studyPoint, studyPassages} from './app/study/standard-actions.mjs?v=21';
 import {studyPlan} from './app/study/standard-workload.mjs?v=1';
 import {watchStudyReading} from './app/study/study-reading.mjs?v=1';
 import {shell} from './shell.js?v=20261228-16';
@@ -110,9 +111,10 @@ function stepLink(st){
 }
 
 function showTab(id,push){
+ if(push && $('exam').querySelector('.gs-review'))renderExamPicker();
  resetReferences();
  for(const t of TABS){const on=t===id;$('tab-'+t).setAttribute('aria-selected',String(on));$('tab-'+t).tabIndex=on?0:-1;$(t).hidden=!on}
- if(push){const u=new URL(location.href);u.searchParams.set('view',id);if(id==='exam'&&$('exam').dataset.set)u.searchParams.set('set',$('exam').dataset.set);else u.searchParams.delete('set');if(id!=='learn')u.hash='';history.replaceState(null,'',u)}
+ if(push){const u=new URL(location.href);u.searchParams.delete('review');u.searchParams.set('view',id);if(id==='exam'&&$('exam').dataset.set)u.searchParams.set('set',$('exam').dataset.set);else u.searchParams.delete('set');if(id!=='learn')u.hash='';history.replaceState(null,'',u)}
 }
 
 /* ---- AI grading is the basic engine but currently unavailable. Enable only after the
@@ -125,7 +127,7 @@ function ctxEl(q){
  const ctx=document.createElement('div');ctx.className='gs-ctx';
  let h=(q.ctx.chief?`<p class="gs-chief">${esc(q.ctx.chief)}</p>`:'')+(q.ctx.ageSex?`<p class="gs-age">${esc(q.ctx.ageSex)}</p>`:'');
  if(q.ctx.vitals && typeof q.ctx.vitals==='object' && !Array.isArray(q.ctx.vitals)){
-  const v=q.ctx.vitals;h+='<div class="gs-vitals">'+Object.keys(v).filter(k=>v[k]).map(k=>`<div class="gs-vit"><b>${esc(VIT[k]||k)}</b><span>${esc(v[k])}</span></div>`).join('')+'</div>';
+  const v=q.ctx.vitals;h+='<div class="gs-vitals">'+Object.keys(v).filter(k=>v[k]).map(k=>`<div class="gs-vit" data-vital="${esc(k)}"><b>${esc(VIT[k]||k)}</b><span>${esc(v[k])}</span></div>`).join('')+'</div>';
  }else if(typeof q.ctx.vitals==='string'){
   h+=`<p class="gs-vitals-note">${esc(q.ctx.vitals)}</p>`;
  }
@@ -286,7 +288,9 @@ function runQuiz(root,questions,opts){
   const bw=document.createElement('div');bw.style.display='flex';bw.style.gap='8px';
   nav.append(count,bw);
   studyPoint(card.querySelector('.gs-q'),'G-'+q.id,opts.group+' · Ερώτηση '+(st.i+1));
+  studyFields(root,q);
   renderQuestion(card,q,passFn=>{
+   studyFields(root,q);
    const nx=document.createElement('button');nx.type='button';nx.className='b-btn';
    nx.textContent=st.i<questions.length-1?'Επόμενη':'Τέλος';
    nx.onclick=()=>{
@@ -707,6 +711,16 @@ fetch('./global-standard/global-standard.json').then(r=>r.json()).then(d=>{
     for audit/maintenance, but are deliberately not rendered in the student UI. */
  renderLearnList();renderExamPicker();
  const params=new URLSearchParams(location.search),asked=params.get('view');
+ const reading=reviewTarget(params.get('review'),DATA);
+ if(reading && (!reading.lesson || reading.level<=gsUnlocked())){
+  const section=reading.lesson?'learn':'exam';
+  const host=$(section);
+  showTab(section);
+  if(reading.lesson)host.dataset.lesson=reading.lesson.id;
+  else host.dataset.set=reading.exam.key;
+  renderReview(host,reading,ctxEl,examNotice);
+  return;
+ }
  showTab(TABS.includes(asked)?asked:'learn');
  if(asked==='exam' && params.has('set')){
   const selected=DATA.exams.find(ex=>String(ex.key)===params.get('set'));

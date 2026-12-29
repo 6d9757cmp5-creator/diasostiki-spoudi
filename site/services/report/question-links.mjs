@@ -1,5 +1,6 @@
 // Resolve only published identifiers. No attempt, result or address from
 // storage is ever copied to the report or used to navigate from the notice.
+import {isGlobalPoint, isGlobalPassage} from './global-points.mjs';
 import {catalogPoint} from './catalog-points.mjs';
 import {explanationFor} from './explanation-points.mjs';
 import {practicalStep} from './lab-points.mjs?v=22';
@@ -11,6 +12,10 @@ import {lawLocation} from './law-points.mjs';
 // route, which must be able to display that bank before adding its link.
 export function questionHref(id, page) {
   if (typeof id !== 'string') return '';
+  if (isGlobalPoint(id, page || 'global-standard.html')) {
+    const lesson = isGlobalPassage(id) ? '#' + id.slice(2,7) : '';
+    return 'global-standard.html?review=' + id + lesson;
+  }
   const answer = catalogPoint(id);
   if (answer) {
     if (page && !['theory.html','exam-sim.html','pentalepto.html','placement.html'].includes(page)) return '';

@@ -16,9 +16,27 @@ const chaptersWithModels = new Set([
 ]);
 let library;
 function onExpand(event){
- if(!event.currentTarget.open||library)return;
+ const section=event.currentTarget;
+ if(!section.open||section.querySelector('.nih3d-research-reference'))return;
+ // The bridge mounts itself on import. Reopening after a catalogue failure
+ // must retry the data request even when the module is already cached.
+ if(library){
+  library.then(bridge=>{
+   if(section.open&&!section.querySelector('.nih3d-research-reference'))bridge?.mountNih3dResearchReferences();
+  });
+  return;
+ }
  library=import(new URL('tools/anatomy-library/nih3d-learning-surface.mjs',location.href).href)
   .catch(()=>{library=null});
+}
+function openSupplement(event){
+ const anchor=event.target.closest?.('.nih3d-research-reference a[data-accession]');
+ if(!anchor||event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.button)return;
+ const url=new URL(anchor.href);
+ if(url.origin!==location.origin||url.pathname!==new URL('ui-tools/anatomy-3d/index.html',location.href).pathname||
+    url.searchParams.get('model')!==anchor.dataset.accession||url.hash!=='#models')return;
+ event.preventDefault();
+ openAtlas(anchor,anchor.textContent);
 }
 // [label, mode, system, focus, optional sex]. Focus is a curated anatomical keyword.
 // No clinical protocol/condition is encoded by the link.
@@ -225,7 +243,10 @@ for(const [chapterNumber,items] of Object.entries(rows)){
  aside.setAttribute('aria-label','Σχετική διαδραστική 3D ανατομία');
  const summary=document.createElement('summary');summary.className='saek-anatomy-jump-summary';
  summary.textContent='3D ανατομία';aside.append(summary);
- if(chaptersWithModels.has(course+'/'+chapterNumber))aside.addEventListener('toggle',onExpand);
+ if(chaptersWithModels.has(course+'/'+chapterNumber)){
+  aside.addEventListener('toggle',onExpand);
+  aside.addEventListener('click',openSupplement);
+ }
  const buttons=document.createElement('div');buttons.className='saek-anatomy-jump-actions';
  for(const item of items)buttons.append(link(item,Number(chapterNumber)));
  // Όλα τα μέρη του κεφαλαίου μαζί, στη θέση τους μέσα στο σώμα.

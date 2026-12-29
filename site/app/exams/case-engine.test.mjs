@@ -35,3 +35,25 @@ test('resume replays the active path and rejects corrupt, changed or finished at
     assert.deepEqual(resumeCase(kase, bad), { state: startState(kase), path: [] });
   }
 });
+
+test('every feedback and ending retains its own public paragraph, even after a retry', () => {
+  const item = data.cases[0];
+  const seen = new Set();
+  for (const [node,step] of Object.entries(item.nodes)) {
+    const initial = {...startState(item),node};
+    for (const [index,choice] of step.choices.entries()) {
+      const after = choose(item,initial,index);
+      if (choice.next) {
+        assert.equal(after.explanationId,undefined);
+        continue;
+      }
+      assert.match(after.explanationId,/^L-park-\d\d$/);
+      assert.equal(after.explanationId,choice.explanationId);
+      assert.equal(after.why || after.feedback,choice.why || choice.feedback);
+      assert.ok(!seen.has(after.explanationId));
+      seen.add(after.explanationId);
+      if (choice.feedback) assert.deepEqual(choose(item,after,0).explanationId,step.choices[0].explanationId);
+    }
+  }
+  assert.equal(seen.size,12);
+});

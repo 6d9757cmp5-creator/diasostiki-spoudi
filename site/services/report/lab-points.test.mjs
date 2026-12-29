@@ -40,11 +40,18 @@ test('the public lab registry exactly covers the exercise banks and binds each c
   assert.deepEqual(seen, known);
 });
 
-test('the public case reports the decision point without the path or outcome', () => {
+test('case reports identify public reading points without the path or outcome', () => {
   const item = JSON.parse(read('../content/cases/cases.json')).cases[0];
   const known = new Set(casePoints());
-  assert.equal(known.size, 6);
-  assert.deepEqual(new Set(Object.keys(item.nodes).map(step => casePoint(item.id,step))), known);
+  const prompts = Object.keys(item.nodes).map(step => casePoint(item.id,step));
+  assert.deepEqual(prompts,['L-park-01','L-park-02','L-park-03','L-park-04','L-park-05','L-park-06']);
+  const explanations = Object.values(item.nodes).flatMap(node => node.choices)
+    .filter(option => option.feedback || option.why).map(option => option.explanationId);
+  const review = item.debrief.map((_,i) => 'L-park-'+String(i+8).padStart(2,'0'));
+  const published = [...prompts,'L-park-07',...review,...explanations];
+  assert.equal(known.size,25);
+  assert.equal(published.length,known.size);
+  assert.deepEqual(new Set(published),known);
   assert.equal(casePoint('other',item.start), undefined);
   assert.equal(casePoint(item.id,'safe'), undefined);
   for (const question of known) {
@@ -53,6 +60,10 @@ test('the public case reports the decision point without the path or outcome', (
     assert.equal(projectReport({...data,page:'practice.html'},known), null);
     assert.equal(projectReport({...data,path:[1]},known), null);
     assert.equal(projectReport({...data,outcome:'safe'},known), null);
+    assert.ok(projectReport(data,known).body.includes('cases.html#'+question));
+    for (const extra of [{lesson:1},{paragraph:3},{week:'2026-W28'},{choice:2},{note:'private'}]) {
+      assert.equal(projectReport({...data,...extra},known), null);
+    }
   }
 });
 

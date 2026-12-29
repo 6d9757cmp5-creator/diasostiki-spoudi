@@ -8,21 +8,29 @@ permalink: /cases.html
 <title>Περιστατικά — Διασωστική Σπουδή</title>
 <meta name="description" content="Διακλαδιζόμενο περιστατικό εξάσκησης με ασφαλές τέλος, κρίσιμο λάθος και απολογισμό.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="./media/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles/shell.css?v=80"><link rel="stylesheet" href="styles/cases.css?v=3">
+<link rel="stylesheet" href="styles/shell.css?v=80"><link rel="stylesheet" href="styles/cases.css?v=4">
 <link rel="stylesheet" href="styles/sources-ui.css?v=27.1.635">
+<link rel="stylesheet" href="styles/lesson-sync.css?v=33">
+<link rel="stylesheet" href="styles/study-actions.css?v=10">
 </head>
 <body>
 <main class="b-main" id="main">
  <div class="b-wrap">
   <h1>Περιστατικά</h1>
-  <p class="b-lead">Διάλεξε τι κάνεις σε κάθε βήμα.</p>
+  <p class="b-lead" id="caseLead">Διάλεξε τι κάνεις σε κάθε βήμα.</p>
   <div id="caseRoot" class="cs-root"></div>
  </div>
 </main>
 <script type="module">
 import {shell} from './shell.js?v=20261228-16';
 shell();
-import('./app/exams/case-engine.mjs?v=4').then(m=>m.mountCases(document.getElementById('caseRoot'),'content/cases/cases.json')).catch(()=>{});
+const root = document.getElementById('caseRoot');
+import('./app/exams/case-engine.mjs?v=5')
+  .then(m => m.mountCases(root, 'content/cases/cases.json?v=2'))
+  .catch(() => {
+    root.setAttribute('role','alert');
+    root.textContent = 'Δεν φορτώθηκε το περιστατικό. Ανανέωσε τη σελίδα για να δοκιμάσεις ξανά.';
+  });
 </script>
 <script src="./app/radio/radio-config.js?v=20261122-1" defer></script><script src="./radio-widget-loader.js?v=20261228-2" defer></script>
 </body></html>

@@ -20,3 +20,13 @@ html[data-theme=dark] .cs-end.critical{color:#ff8a80}
 .cs-src a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink,#1d1d1f);text-decoration:underline}
 .cs-again{display:block;width:100%;margin:12px 0;background:#0066cc;border-color:#0066cc;color:#fff;text-align:center;font-weight:600}
 .cs-back{display:inline-flex;align-items:center;min-height:44px;color:var(--ink,#1d1d1f);text-decoration:underline}
+.cs-root p[data-study-point]{display:flow-root;overflow-wrap:anywhere;line-height:1.55}
+.cs-root .gs-passage{display:block;min-height:44px}
+.cs-debrief li p{margin:0 0 8px}
+.cs-group{border-bottom:1px solid var(--line,#d2d2d7)}
+.cs-group summary{min-height:44px;box-sizing:border-box;padding:12px 0;font-weight:600;cursor:pointer}
+.cs-option{padding:10px 0;border-top:1px solid var(--line,#d2d2d7);line-height:1.5}
+.cs-option strong{font-size:.92rem}
+.cs-option>div{color:var(--muted,#4a4a4f);margin:2px 0 6px;overflow-wrap:anywhere}
+.cs-group p{margin:0 0 14px}
+.cs-group[open]{padding-bottom:10px}

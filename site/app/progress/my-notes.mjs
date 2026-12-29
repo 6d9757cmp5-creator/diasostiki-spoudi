@@ -1,6 +1,6 @@
 import { trainingLocation } from '../../services/report/training-points.mjs';
 import { skillLocation } from '../../services/report/skill-points.mjs';
-import { fixedLocation } from '../../services/report/fixed-points.mjs?v=15';
+import { fixedLocation } from '../../services/report/fixed-points.mjs?v=16';
 import { lawLocation } from '../../services/report/law-points.mjs';
 import { topicHref } from '../../services/report/urgent-points.mjs';
 import { seminarPassage } from '../study/seminar-passage.mjs?v=1';
@@ -55,7 +55,7 @@ function safetyNote(note) {
 }
 function fixedNote(note, page) {
   if (note.section !== 'general' || note.href) return [];
-  const point = fixedLocation(/(?:Επείγοντα|Φάρμακα|Πρακτική ΕΟΠΠΕΠ|ΗΚΓ|Πλάνο μελέτης|Χρήσιμα τηλέφωνα) · (L-(?:cq|ph|pe|ps|ecg|strip|qrs|plan|rate|tel)-[a-z0-9-]+) · /.exec(note.title)?.[1]);
+  const point = fixedLocation(/(?:Επείγοντα|Φάρμακα|Πρακτική ΕΟΠΠΕΠ|ΗΚΓ|Πλάνο μελέτης|Χρήσιμα τηλέφωνα|Περιστατικά) · (L-(?:cq|ph|pe|ps|ecg|strip|qrs|plan|rate|tel|park)-[a-z0-9-]+) · /.exec(note.title)?.[1]);
   return point?.page === page ? [{...note, href:point.href}] : [];
 }
 function urgentNote(note) {
@@ -103,6 +103,7 @@ function renderNotes() {
   const seminars = saved.flatMap(seminarNote).sort((a,b) => b.updatedAt - a.updatedAt);
   const law = saved.flatMap(lawNote).sort((a,b) => b.updatedAt - a.updatedAt);
   const practical = saved.flatMap(note => fixedNote(note,'practical_exam.html')).sort((a,b) => b.updatedAt - a.updatedAt);
+  const cases = saved.flatMap(note => fixedNote(note,'cases.html')).sort((a,b) => b.updatedAt - a.updatedAt);
   const skills = saved.flatMap(skillNote).sort((a,b) => b.updatedAt - a.updatedAt);
   const plan = saved.flatMap(note => fixedNote(note,'study-plan.html')).sort((a,b) => b.updatedAt - a.updatedAt);
   const ecg = saved.flatMap(note => fixedNote(note,'mentor-ecg.html')).sort((a,b) => b.updatedAt - a.updatedAt);
@@ -112,7 +113,7 @@ function renderNotes() {
   const urgent = saved.flatMap(urgentNote).sort((a,b) => b.updatedAt - a.updatedAt);
   const international = saved.flatMap(internationalNote).sort((a,b) => b.updatedAt - a.updatedAt);
   host.hidden = false;
-  if (![rows, exam, seminars, law, medicines, practical, ecg, plan, skills, directory, warnings, urgent, international].some(group => group.length)) {
+  if (![rows, exam, seminars, law, medicines, practical, cases, ecg, plan, skills, directory, warnings, urgent, international].some(group => group.length)) {
     list.append(Object.assign(document.createElement('p'), { className: 'b-you-empty', textContent: 'Στο ΣΑΕΚ πάτησε «Σημείωση» για να γράψεις ή να επισημάνεις μια παράγραφο. Εδώ θα βρεις και τις σημειώσεις σου από τις ερωτήσεις ΕΟΠΠΕΠ.' }));
   }
   function renderGroup(title, entries) {
@@ -152,6 +153,7 @@ function renderNotes() {
   renderGroup('Νομοθεσία', law);
   renderGroup('Φάρμακα', medicines);
   renderGroup('Πρακτική ΕΟΠΠΕΠ', practical);
+  renderGroup('Περιστατικά', cases);
   renderGroup('ΗΚΓ', ecg);
   renderGroup('Πλάνο μελέτης', plan);
   renderGroup('Δεξιότητες', skills);

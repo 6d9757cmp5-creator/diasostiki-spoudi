@@ -105,3 +105,18 @@ test('safety reports accept just the 65 page-specific positions without chapter 
  }
  assert.equal(writes.length,65);
 });
+
+test('branching exercise accepts only public prompts and paragraphs, without learner state',async t=>{
+ const {report,writes}=await mockReportReceiver(t);
+ for(let n=1;n<=25;n++){
+  const question='L-park-'+String(n).padStart(2,'0');
+  const item={category:n<=6?'answer':'content',page:'cases.html',question};
+  for(const extra of [{page:'practice.html'},{lesson:1},{paragraph:1},{path:[1]},{end:'safe'},{choice:2}]){
+   assert.equal((await report({...item,...extra})).status,400);
+  }
+  assert.equal((await report(item)).status,200,question);
+  assert.ok(writes.at(-1).body.includes('cases.html#'+question));
+ }
+ assert.equal((await report({category:'content',page:'cases.html',question:'L-park-26'})).status,400);
+ assert.equal(writes.length,25);
+});

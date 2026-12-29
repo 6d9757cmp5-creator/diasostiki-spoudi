@@ -36,7 +36,7 @@ function setup(){
   state={type:'practical',startedAt:Date.now(),scenario:sc,answer:'',done:false,checked:[]};unreadable=false;save(state);exam();
  };
 }
-function addScenarioReport(scenario, submitted=false){
+function addScenarioReport(scenario){
  review?.abort();
  const point=practicalPoint(scenario.id);
  if(!point)return;
@@ -45,10 +45,9 @@ function addScenarioReport(scenario, submitted=false){
  tools.className='review-tools';
  tools.append(report);
  root.querySelector('.sim-q .sim-qt').after(tools);
- if(!submitted)return;
  review=new AbortController();
  const {signal}=review;
- import('./practical-notes.mjs?v=2').then(m=>m.reviewPractical(root,point.id,report,signal)).catch(()=>{});
+ import('./practical-notes.mjs?v=3').then(m=>m.reviewPractical(root,point.id,report,signal)).catch(()=>{});
 }
 function prompt(scenario){
  return `<p class="sim-qt" data-practical-slot="0">${esc(scenario.title)}: ${esc(scenario.focus)}</p>`;
@@ -57,7 +56,7 @@ function exam(){
  const s=state;
  try{history.replaceState({...history.state,examStart:s.startedAt},'');}catch{/* Storage may be disabled. */}
  root.innerHTML=`<div class="sim-top"><span>Σενάριο ${esc(s.scenario.id.split('-').pop())}</span><span class="sim-time" id="simTime" role="timer" aria-live="off"></span></div>
- <div class="sim-card sim-q"><p class="sim-qt">${esc(s.scenario.title)}: ${esc(s.scenario.focus)}</p>
+ <div class="sim-card sim-q">${prompt(s.scenario)}
  <p class="sim-lbl">Περιέγραψε με τη σειρά τι κάνεις, από την άφιξη ως την παράδοση του ασθενή.</p>
  <label class="sim-sr" for="simA">Απάντηση</label><textarea id="simA" rows="12" placeholder="1. …"></textarea></div>
  <div class="sim-actions"><button type="button" class="sim-1" id="simEnd">Παράδοση</button></div>`;
@@ -97,7 +96,7 @@ function sheet(){
  <div class="sim-card"><ul class="sim-sheet">${steps.map((t,i)=>`<li><label><input type="checkbox" data-i="${i}"${s.checked.includes(i)?' checked':''}><span data-practical-slot="${i+1}">${esc(t)}</span></label></li>`).join('')}</ul></div>
  <p class="sim-wait" id="simAiMsg" role="status" aria-live="polite"></p>
  <div class="sim-actions">${window.EkabAIGrade?.available()&&(s.answer||'').trim().length>=3?'<button type="button" class="sim-2" id="simAi">Έλεγχος με AI</button>':''}<button type="button" class="sim-1" id="simGrade">Αποτέλεσμα</button></div>`;
- addScenarioReport(s.scenario,true);
+ addScenarioReport(s.scenario);
  let revision=0;
  root.querySelector('.sim-sheet').addEventListener('change',e=>{revision++;const i=+e.target.dataset.i;s.checked=e.target.checked?[...new Set([...s.checked,i])]:s.checked.filter(x=>x!==i);save(s)});
  $('#simGrade').onclick=()=>{s.graded=true;save(s);result()};
@@ -135,7 +134,7 @@ function result(){
  ${missed.length?`<div class="sim-card sim-q sim-miss"><p class="sim-qt">Τι έλειπε</p><ul class="sim-missed">${missed.map(t=>`<li><span data-practical-slot="${t.slot}">${esc(t.text)}</span></li>`).join('')}</ul>
  ${point?`<a class="sim-link" href="${point.video}">Δες το σενάριο με βίντεο</a>`:''}</div>`:''}
  <div class="sim-card sim-q"><p class="sim-lbl">Η απάντησή σου</p><p class="sim-ans">${esc(s.answer||'Χωρίς απάντηση')}</p></div>`;
- addScenarioReport(s.scenario,true);
+ addScenarioReport(s.scenario);
  shareButton($('#simShare'),`Κάλυψα ${v.covered} από τα ${v.total} βήματα στην προσομοίωση πρακτικής ΕΟΠΠΕΠ στο Διασωστική Σπουδή.`);
  $('#simNew').onclick=()=>{
   if(!s.saved&&!confirm('Το αποτέλεσμα δεν αποθηκεύτηκε στο ιστορικό. Αν ξεκινήσεις νέα εξέταση, θα χαθεί η τρέχουσα προσπάθεια. Συνέχεια;'))return;

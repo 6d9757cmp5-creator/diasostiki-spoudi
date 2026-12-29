@@ -69,6 +69,7 @@ const codes = new Map([
   ['female/BP3D_FJ3387', 'A-f-31'],
   ['female/BP3D_FJ3391', 'A-f-32'],
   ['female/BP3D_FJ3393', 'A-f-33'],
+  ['female/BP3D_FJ3148', 'A-f-34'],
 ]);
 const points = new Set(codes.values());
 export const atlasPoints = () => [...points];

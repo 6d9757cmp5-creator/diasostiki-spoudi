@@ -1,5 +1,23 @@
 (()=>{'use strict';const $=id=>document.getElementById(id), DB='ekab-personal-pdf-v1',STORE='documents';let db,activeUrl=null,pdfDoc=null,pdfPage=1,rendering=false,queued=false;const status=msg=>$('pdfStatus').textContent=msg;
 
+// A correction refers to a generation step only. Never open the personal
+// database, read a PDF or start a new quiz on this route.
+if(new URLSearchParams(location.search).has('review')){
+ const root=$('pdfWorkspace');
+ const note=document.createElement('p');
+ note.setAttribute('role','status');
+ note.textContent='Φόρτωση βήματος…';
+ const files=document.createElement('a');
+ files.href='pdf-library.html';
+ files.textContent='Στα PDF μου';
+ root.replaceChildren(note,files);
+ const unavailable=()=>{note.textContent='Δεν βρέθηκε το συγκεκριμένο βήμα.'};
+ void import('../../../app/study/quiz-return.mjs?v=1').then(m=>{
+  if(!m.showPdfStep())unavailable();
+ }).catch(unavailable);
+ return;
+}
+
 /* Security: pinned maintained Mozilla PDF.js ESM build, never the vulnerable 3.x global.
  * Do not load remote PDF content, only the locally stored Blob URL. Eval is disabled.
  * CDN availability is required until a reviewed local 6.x bundle is vendored. */

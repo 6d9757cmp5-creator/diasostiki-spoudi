@@ -675,6 +675,12 @@ const runs = await Promise.all(combos.map(async ({ scheme, vp, phone }) => {
         if (prompts.join(',') !== '90,101,102,103,104,105,106') {
           (findings.L1 ||= []).push('λείπει σημείωση ή ακριβής αναφορά στην ανάκληση ή τον αυτοέλεγχο');
         }
+        const reasons = await chapter.evaluate(el => [...el.querySelectorAll('.ls-acs-quiz .ls-reason')].filter(p=>{
+          const passage = p.querySelector('[data-reason-point]');
+          return passage && !passage.querySelector('button') && p.querySelector('.ls-note') &&
+            p.querySelector('.ls-report')?.dataset.reasonReport === passage.dataset.reasonPoint;
+        }).length);
+        if (reasons !== 12) (findings.L1 ||= []).push('λείπει ενέργεια σε εξήγηση αυτοελέγχου');
         const chapterId = (await chapter.getAttribute('id', {timeout: 6000})).slice(7);
         const sources = page.locator('.course-sources .compact-sources .ls-review:not([hidden])[data-chapter="' + chapterId + '"]');
         await sources.waitFor({state:'attached', timeout:6000});

@@ -17,7 +17,7 @@ const clock=sec=>Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
 function text(el){
   return Array.from(el?.childNodes??[],child=>{
     if(child.nodeType===3)return child.nodeValue;
-    if(child.matches?.('span[lang="en"]'))return text(child);
+    if(child.matches?.('span[lang="en"],span[data-reason-point],mark.ls-phrase'))return text(child);
     return '';
   }).join('').replace(/\s+/g,' ').trim();
 }

@@ -135,13 +135,18 @@ html[data-page-family] body main.reader-main .reader-fold .ls-text-only figure.l
 .reader-fold .ls-acs-case summary,.ls-acs-quiz summary{min-height:44px;padding-block:12px;cursor:pointer;line-height:1.5;font-weight:600;box-sizing:border-box}
 .ls-acs-quiz .ls-check{border-block-start:1px solid var(--line);margin:0}
 .ls-acs-quiz .ls-check fieldset{margin:0 0 12px;padding:0;min-width:0;border:0}
+html[data-page-family] body .ls-acs-quiz .ls-check button:is(.ls-reason-toggle,.ls-theory-link){background:transparent!important;box-shadow:none!important;text-align:start}
+.ls-check .ls-reason-toggle{display:block;min-height:44px;background:none;border:0;color:var(--ink);font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 0}
+.ls-check .ls-reason-toggle:focus-visible,.ls-check [data-reason-point]:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.ls-check [data-reason-point]{display:block;overflow-wrap:anywhere}
+.ls-check .ls-reason .ls-tools{margin:4px 0 0}
 .ls-acs-quiz .ls-check legend{font-size:15px}
 .ls-acs-quiz .ls-check label{display:flex;align-items:flex-start;gap:10px;padding:10px 8px;min-height:52px;box-sizing:border-box;cursor:pointer;line-height:1.5}
 .ls-acs-quiz .ls-check input{flex:0 0 20px;width:20px;height:20px;margin:2px 0 0}
 .ls-acs-quiz .ls-check label:focus-within{outline:2px solid currentColor;outline-offset:-2px;border-radius:8px}
 .ls-acs-quiz .ls-check .ls-reason{padding:10px 12px;border-inline-start:3px solid currentColor;background:var(--surface);color:var(--ink);margin:4px 0 12px;line-height:1.55}
 @supports selector(label:has(input:checked)){
- .ls-acs-quiz .ls-check label:not(:has(input:checked))+.ls-reason{display:none}
+ .ls-acs-quiz .ls-check:not([data-read-reasons]) label:not(:has(input:checked))+.ls-reason{display:none}
 }
 .reader-fold .ls-acs-intro~.lesson-info{grid-column:2;line-height:1.55;overflow-wrap:anywhere}
 .reader-fold .ls-acs-intro~.lesson-info summary{cursor:pointer;min-height:44px;padding-block:10px;box-sizing:border-box}

@@ -2,6 +2,7 @@
  * R4-57: a small «Λάθος εδώ;» button after every paragraph of a lesson. It opens the existing report form already
  * pointing at the exact place (chapter, paragraph number, first words). Nothing else about the user is sent.
  */
+import { reasonLocation } from '../../services/report/reason-points.mjs';
 import { noteScope, watchNoteScope, takeReturn, revealNote } from './note-return.mjs?v=1';
 const KEY = 'lsReportDone';
 const clean = (t) => String(t || '').replace(/\s+/g, ' ').trim();
@@ -160,7 +161,8 @@ export function noteButton(p, info, unavailable, b, exam) {
 }
 
 function reportTools(lesson, where, point) {
-  const tools = document.createElement('div');
+  const reason = typeof point === 'string';
+  const tools = document.createElement(reason ? 'span' : 'div');
   tools.className = 'ls-tools';
   const unavailable = () => {
     if (tools.querySelector('[role=status]')) return;
@@ -172,17 +174,62 @@ function reportTools(lesson, where, point) {
   const b = document.createElement('button');
   b.type = 'button';
   b.className = 'ls-report';
-  b.dataset.reportPoint = String(point);
+  if (reason) b.dataset.reasonReport = point;
+  else b.dataset.reportPoint = String(point);
   b.textContent = 'Λάθος εδώ;';
   b.title = 'Αναφορά λάθους';
   b.setAttribute('aria-label', 'Λάθος εδώ; Αναφορά λάθους σε αυτό το σημείο');
-  b.addEventListener('click', () => import('../../services/report/report.mjs?v=5').then((r) => r.openReport(where(), {lesson:Number(lesson.id.slice(7)),paragraph:point})).catch(unavailable));
+  const target = reason ? {question:point} : {lesson:Number(lesson.id.slice(7)),paragraph:point};
+  b.addEventListener('click', () => import('../../services/report/report.mjs?v=28').then(r=>{
+    if (!reason || (b.isConnected && b.getClientRects().length)) r.openReport(where(),target);
+  }).catch(unavailable));
   tools.append(b);
   return {tools, b, unavailable};
 }
 
+// One public reading mode for all explanations, even before an attempt.
+// Controls and the 'back to theory' link stay outside the annotated passage.
+function reasonNotes(item, context, question) {
+  const {course, number, title} = context;
+  const targets = [];
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'ls-reason-toggle';
+  function review(open) {
+    item.toggleAttribute('data-read-reasons',open);
+    toggle.setAttribute('aria-expanded',String(open));
+    toggle.textContent = open ? 'Κλείσε τις εξηγήσεις' : 'Δες όλες τις εξηγήσεις';
+  }
+  review(false);
+  toggle.addEventListener('click',()=>review(!item.hasAttribute('data-read-reasons')));
+  item.addEventListener('change',()=>review(false));
+  item.addEventListener('toggle',()=>{ if (!item.open) review(false); });
+  item.querySelectorAll('fieldset > p.ls-reason').forEach((reason,i)=>{
+    const point = reasonLocation('L-why-' + [course,number,question,i+1].join('-'));
+    if (!point) return;
+    const prompt = document.createElement('span');
+    prompt.dataset.reasonPoint = point.id;
+    prompt.append(...[...reason.childNodes].filter(node=>!node.matches?.('button')));
+    reason.prepend(prompt);
+    const chapter = title + ' · ' + point.label;
+    const {tools,b,unavailable} = reportTools(item,()=>chapter,point.id);
+    b.setAttribute('aria-label','Λάθος εδώ; Αναφορά λάθους · ' + point.label);
+    const {para} = point;
+    const info = {course,lesson:number,para,chapter,locationLabel:chapter,subject:'εξήγησης · ' + point.label};
+    const {n,paint} = noteButton(prompt,info,unavailable,b);
+    tools.prepend(n);
+    reason.append(tools);
+    targets.push({prompt,para,paint,reveal:()=>{
+      item.closest('.reader-fold').dataset.reasonReview = '1';
+      review(true);
+    }});
+  });
+  if (targets.length) item.querySelector('fieldset').after(toggle);
+  return targets;
+}
+
 // Exercise identifiers stay separate from paragraph numbers, including added examples.
-// Only public prompts are note targets. Never inspect a choice or a typed answer.
+// Only authored text is a note target. Never inspect a choice or a typed answer.
 function exerciseNotes(lesson, course, lessonNo, title) {
   const targets = [];
   function attach(item, prompt, point, label, where) {
@@ -199,6 +246,7 @@ function exerciseNotes(lesson, course, lessonNo, title) {
     targets.push({prompt, para, paint});
   }
   lesson.querySelectorAll('.ls-acs-quiz .ls-check').forEach((item, i) => {
+    targets.push(...reasonNotes(item,{course,number:lessonNo,title},i+1));
     const prompt = item.querySelector(':scope > summary');
     attach(item, prompt, 101 + i, 'Αυτοέλεγχος · Ερώτηση ' + (i + 1),
       () => title + ' · Αυτοέλεγχος · ' + clean(prompt.textContent).slice(0, 90));
@@ -292,15 +340,16 @@ function revealTarget(prompt) {
 function materialLink() {
   const url = new URL(location.href);
   const review = url.searchParams.get('review');
-  if (!/^material-(?:18[1-9]|19[0-9]|200)$/.test(review)) return null;
+  if (!/^(?:material-(?:18[1-9]|19[0-9]|200)|reason-[1-6]-[1-3])$/.test(review)) return null;
   url.searchParams.delete('review');
   history.replaceState(history.state, '', url);
   return review;
 }
 
-function restoreTarget({prompt, paint, para}, row, requested) {
+function restoreTarget({prompt, paint, para, reveal}, row, requested) {
   paint(!!row, row?.marked, row?.phrase);
   if (!requested || (requested !== row?.returnId && requested !== para)) return false;
+  reveal?.();
   revealTarget(prompt);
   return true;
 }

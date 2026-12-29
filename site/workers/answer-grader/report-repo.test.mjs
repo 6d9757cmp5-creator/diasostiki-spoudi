@@ -40,3 +40,28 @@ test('redirect responses cannot cause a second request or a public write',async(
   assert.deepEqual(writes,['GET','POST']);
  }
 });
+
+test('directory reports reach the private destination with only a shared notice ID',async t=>{
+ const worker=(await import('./src/index.js')).default;
+ const writes=[];
+ t.mock.method(globalThis,'fetch',async (url,init)=>{
+  const repo='https://api.github.com/repos/'+REPORT_REPO;
+  if(url===repo && init.method==='GET')return Response.json(approved);
+  assert.equal(url,repo+'/issues');
+  assert.equal(init.method,'POST');
+  writes.push(JSON.parse(init.body));
+  return Response.json({},{status:201});
+ });
+ const report=payload=>worker.fetch(new Request('https://mock.invalid/report',{
+  method:'POST',headers:{Origin:'https://6d9757cmp5-creator.github.io','Content-Type':'application/json'},
+  body:JSON.stringify(payload)
+ }),{GITHUB_ISSUES_TOKEN:dummy});
+ const item={category:'content',page:'contacts.html',question:'L-tel-4'};
+ for(const extra of [{page:'protocols.html'},{area:'sample'},{phone:'sample'},{lesson:1},{question:'L-tel-5'}]){
+  assert.equal((await report({...item,...extra})).status,400);
+ }
+ assert.equal(writes.length,0);
+ assert.equal((await report(item)).status,200);
+ assert.equal(writes.length,1);
+ assert.ok(writes[0].body.includes('contacts.html#L-tel-4'));
+});

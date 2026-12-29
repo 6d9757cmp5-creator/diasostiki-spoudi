@@ -81,6 +81,15 @@ async function checkIntroLink(tab, url) {
   sessionStorage.setItem(k,v);
   return v;
  },key);
+ await tab.goto(url+'?review=answer#lesson-9',{waitUntil:'load',timeout:45000});
+ await tab.waitForFunction(()=>{
+  const answer=document.querySelector('#lesson-9 .check-answer');
+  if(!answer||document.activeElement!==answer)return false;
+  const r=answer.getBoundingClientRect();
+  const panel=answer.closest('.ls-exercise-aside')?.getBoundingClientRect();
+  const top=Math.max(60,panel?.top??0), bottom=Math.min(innerHeight-12,panel?.bottom??innerHeight);
+  return r.top>=top && (r.bottom<=bottom || r.height>bottom-top-32);
+ },null,{timeout:10000});
  await tab.goto(url+'?review=check-5#lesson-9',{waitUntil:'load',timeout:45000});
  await tab.waitForFunction(()=>{
   const q=document.querySelectorAll('#lesson-9 .ls-acs-quiz .ls-check > summary')[4];

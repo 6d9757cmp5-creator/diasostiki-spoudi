@@ -63,9 +63,10 @@ permalink: /pentalepto.html
  </div>
 </main>
 <script type="module">
-import {showPrompt,showFeedback,beginQuestion,annotate,annotateFeedback} from './app/study/round-focus.mjs?v=5';
+import {showPrompt,showFeedback,beginQuestion,annotate,annotateFeedback} from './app/study/round-focus.mjs?v=6';
 import {shell} from './shell.js?v=20261228-16';
 import {buildOptions,rng} from './services/study-plan/placement.mjs?v=1';
+import {alternateWording} from './services/report/reason-points.mjs?v=3';
 import {retryPrompt,critique,withSelfChecks,selfCheckContent,validRound,COUNT,HISTORY_KEY,LIVE_KEY,CONTEXT_KEY,nextRetry,retryTime,readChapterIds,readingDates,pickFive,record,reviewQuestion,optionFeedback} from './services/study-plan/pentalepto.mjs?v=9';
 shell();
 const $=id=>document.getElementById(id);
@@ -173,9 +174,11 @@ function begin(fresh){
 $('pl-report').addEventListener('click',async()=>{
  const q=list[index];
  try{
-  const {openReport}=await import('./services/report/report.mjs?v=30');
-  if(q && list[index]===q){
-   if(q.check)openReport('Αυτοέλεγχος '+q.check,{question:q.id.split('-check-')[0],lesson:Number(q.href.split('#lesson-')[1]),paragraph:100+q.check});
+  const {openReport}=await import('./services/report/report.mjs?v=37');
+  if(q && list[index]===q && !$('pl-question').hidden){
+   const wording=(q.check?q.rephrased:q.retry)&&alternateWording(q.id);
+   if(wording)openReport(wording.label,{question:wording.id});
+   else if(q.check)openReport('Αυτοέλεγχος '+q.check,{question:q.id.split('-check-')[0],lesson:Number(q.href.split('#lesson-')[1]),paragraph:100+q.check});
    else openReport('',{question:q.id});
   }
  }catch{$('pl-report').dataset.reportRetry='';$('pl-report').textContent='Δεν φορτώθηκε. Δοκίμασε ξανά.'}

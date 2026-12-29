@@ -39,11 +39,11 @@ export function beginQuestion(view) {
 export function annotateFeedback(id, published, feedback) {
   const {signal} = annotation;
   if (!published) return;
-  import('./round-notes.mjs?v=5').then(m=>m.feedbackTools(id,published,feedback,signal)).catch(()=>{});
+  import('./round-notes.mjs?v=6').then(m=>m.feedbackTools(id,published,feedback,signal)).catch(()=>{});
 }
 
 export function annotate(q, passage) {
   const {signal} = annotation;
   const retry = q.check ? q.rephrased : q.retry;
-  import('./round-notes.mjs?v=5').then(m => m.roundNote(q.id, retry, passage, signal)).catch(() => {});
+  import('./round-notes.mjs?v=6').then(m => m.roundNote(q.id, retry, passage, signal)).catch(() => {});
 }

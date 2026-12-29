@@ -187,6 +187,30 @@ test('fixed questions, medicine basics, practical lists and ECG explanations hav
   }
   assert.equal(texts.size,4);
   assert.equal(new Set(texts.values()).size,4);
+  // The warnings are page-wide and cannot inherit an open chapter or search.
+  const warnings = new Set();
+  for (const file of [
+    ...Array.from({length:20},(_,i) => 'saek/saek-course-' + String(i+1).padStart(2,'0') + '.html'),
+    'tools/algorithms.html','tools/contacts.html','study/profession-law.html'
+  ]) {
+    const source = readFileSync(new URL('../../pages/source/' + file,import.meta.url),'utf8');
+    const page = file.split('/')[1];
+    const ids = [...source.matchAll(/<p [^>]*data-safety-id="(L-safe-[a-z0-9]+)"/g)].map(m=>m[1]);
+    assert.equal(ids.length,page==='profession-law.html'?2:1,file);
+    for (const question of ids) {
+      assert.ok(!seen.has(question));
+      warnings.add(question);
+      seen.add(question);
+      const input = {category:'content',page,question};
+      assert.equal(fixedLocation(question).href,page+'#'+question);
+      assert.ok(isExercisePoint(question,page));
+      assert.ok(projectReport(input,knownFixed).body.includes(page+'#'+question+'`'));
+      for (const extra of [{page:'protocols.html'},{lesson:1},{paragraph:1},{search:'private'},{note:'private'}]) {
+        assert.equal(projectReport({...input,...extra},knownFixed),null);
+      }
+    }
+  }
+  assert.equal(warnings.size,24);
   assert.deepEqual(seen,knownFixed);
 });
 test('unpublished, malformed and cross-page fixed points are rejected', () => {

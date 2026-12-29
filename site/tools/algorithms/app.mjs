@@ -31,7 +31,7 @@ function showSources(track){
  window.EkabSourcesFold?.(items,group);
 }
 let actions;
-function show(id,focus,step=0){
+function show(id,focus,step=0,keepNotice=false){
  const t=tracks.find(x=>x.id===id)||tracks[0];if(!t)return;
  for(const b of seg.querySelectorAll('[role=tab]')){const on=b.dataset.id===t.id;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;if(on&&focus)b.focus()}
  showSources(t);
@@ -43,7 +43,9 @@ function show(id,focus,step=0){
   if(!signal.aborted)m.algorithmActions(root,t.id,signal);
  }).catch(()=>{});
  try{localStorage.setItem(KEY,t.id)}catch{}
- const u=new URL(location.href);u.hash=t.id;
+ // On a direct safety link, the selected tab stays available behind the notice.
+ const u=new URL(location.href);
+ if(!keepNotice)u.hash=t.id;
  const item=Number.isSafeInteger(step)&&step>0&&root.querySelectorAll('.alg-step')[step-1];
  if(!item)u.searchParams.delete('step');
  history.replaceState(history.state,'',u);
@@ -84,10 +86,15 @@ else{
  seg.addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(b)show(b.dataset.id)});
  seg.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const ids=tracks.map(t=>t.id),cur=ids.indexOf(seg.querySelector('[aria-selected=true]')?.dataset.id);show(ids[(cur+(e.key==='ArrowRight'?1:-1)+ids.length)%ids.length],true)});
  let start=location.hash.slice(1);
+ const notice=start==='L-safe-alg';
  const step=tracks.some(t=>t.id===start)?Number(new URL(location.href).searchParams.get('step')):0;
  try{if(!tracks.some(t=>t.id===start))start=localStorage.getItem(KEY)||''}catch{}
- watchNoteScope(()=>show(location.hash.slice(1),false,Number(new URL(location.href).searchParams.get('step'))));
- const linked=show(start,false,step);
+ watchNoteScope(()=>{
+  const id=location.hash.slice(1);
+  if(id==='L-safe-alg')show(seg.querySelector('[aria-selected=true]')?.dataset.id,false,0,true);
+  else show(id,false,Number(new URL(location.href).searchParams.get('step')));
+ });
+ const linked=show(start,false,step,notice);
  if(!watchReadingFolds()&&linked)revealStep(linked);
  addEventListener('hashchange',()=>{
   const id=location.hash.slice(1);

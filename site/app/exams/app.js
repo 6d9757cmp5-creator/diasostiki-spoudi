@@ -74,7 +74,7 @@ function setReportQuestion(heading,q){
  button.setAttribute('aria-label','Λάθος εδώ; Αναφορά για την ερώτηση '+q.id);
 }
 function refreshCatalogActions(id){
- void import('../study/catalog-actions.mjs?v=1').then(m=>{
+ void import('../study/catalog-actions.mjs?v=2').then(m=>{
   if(catalogSelectedId===id)m.paintCatalog(id);
  }).catch(()=>{
   if(catalogSelectedId!==id||document.querySelector('#catalogReaderContent [data-actions-error]'))return;

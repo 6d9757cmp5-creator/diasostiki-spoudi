@@ -43,7 +43,7 @@ function renderTopics(){
  renderController?.abort();
  renderController=new AbortController();
  const {signal}=renderController;
- void import('./urgent-actions.mjs?v=1').then(m=>{
+ void import('./urgent-actions.mjs?v=2').then(m=>{
   if(!signal.aborted)m.topicActions(list,signal);
  }).catch(()=>{});
 }

@@ -1,5 +1,5 @@
 import { snapshot, studyPoint } from './standard-actions.mjs?v=9';
-import { takeReturn } from './note-return.mjs?v=1';
+import { takeReturn, revealNote } from './note-return.mjs?v=3';
 import { topicHref } from '../../services/report/urgent-points.mjs';
 
 export function topicActions(list, signal) {
@@ -8,8 +8,11 @@ export function topicActions(list, signal) {
     const point = 'L-t-' + card.dataset.topic;
     const href = topicHref(point);
     if (!href) continue;
-    studyPoint(card.querySelector('p:last-of-type'), point, card.querySelector('h3').textContent,
-      takeReturn(href), notes, undefined, signal);
+    const row = card.querySelector('p:last-of-type');
+    studyPoint(row, point, card.querySelector('h3').textContent, takeReturn(href), notes, undefined, signal);
+    if (location.search + location.hash === href.slice('protocols.html'.length) + '#' + point) {
+      revealNote(row.querySelector('.gs-passage'));
+    }
   }
 }
 

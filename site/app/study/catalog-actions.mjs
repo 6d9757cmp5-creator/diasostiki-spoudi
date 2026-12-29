@@ -5,6 +5,10 @@ import {noteScope,watchNoteScope,takeReturn,revealNote} from './note-return.mjs?
 const byId = id => document.getElementById(id);
 let reading;
 function requested(id) {
+  // A prompt has its own return target, one row before the answer.
+  const answer = catalogPoint(id);
+  if (answer && location.hash === '#' + answer.slice(0,-1) + 'q' &&
+      new URLSearchParams(location.search).get('question') === id) return {id,index:-1};
   const point = catalogLocation(location.hash.slice(1));
   if (point?.question === id && new URLSearchParams(location.search).get('question') === id) return point;
 }

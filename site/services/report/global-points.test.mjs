@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { globalPoints, globalPassagePoints, isGlobalPassage } from './global-points.mjs';
+import {questionHref} from './question-links.mjs';
 import { projectReport } from './report-fields.mjs';
 
 test('international reports match each question once and exclude student answers', () => {
@@ -66,4 +67,24 @@ test('each public lesson point identifies a single passage, with or without sect
   }
   assert.deepEqual(actual, new Set(globalPassagePoints()));
   assert.equal(known.size, actual.size + globalPoints().length);
+});
+
+test('international reports return to the exact lesson passage or read-only prompt',()=>{
+  const keys = new Set([...globalPassagePoints(), ...globalPoints()]);
+  const page = 'global-standard.html';
+  const seen = new Set();
+  for(const id of keys){
+    const href = questionHref(id);
+    const lesson = isGlobalPassage(id) ? '#' + id.slice(2,7) : '';
+    assert.equal(href,page+'?review='+id+lesson);
+    assert.ok(!seen.has(href));
+    seen.add(href);
+    assert.equal(questionHref(id,'theory.html'),'');
+    const report = projectReport({page,category:'content',question:id},keys);
+    assert.ok(report.body.includes('`'+href+'`'));
+  }
+  assert.equal(seen.size,2521);
+  for(const id of ['G-L1-01-T33','G-L1-01-Q0','G-SP-05-U1#x','G-FIN-01&set=1',null]) {
+    assert.equal(questionHref(id),'');
+  }
 });

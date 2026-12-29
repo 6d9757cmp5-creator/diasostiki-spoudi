@@ -368,10 +368,9 @@ function openReviewPoint(){
   state.selected='exercise';
   showAside(body,'exercise');
  }
- const question=exercise?.querySelector('.check-question');
  const paragraph=example&&review!=='example'
   ?lesson.querySelector('[data-example-part="'+review.slice(-1)+'"]'):null;
- const target=paragraph?.matches('p')?paragraph:fromSearch?reference:question||reference;
+ const target=paragraph?.matches('p')?paragraph:reference;
  if(intro||example||!fromSearch)target.tabIndex=-1;
  target.focus({preventScroll:true});
  const controller=new AbortController();
@@ -394,10 +393,32 @@ function openReviewPoint(){
   }
   if(document.activeElement===document.body)target.focus({preventScroll:true});
   const anchor=example?target:reference;
+  // A sticky exercise column can clip the passage even inside the viewport.
+  // Align the column first, then scroll its contents without moving the page.
+  const panel=current?.aside;
+  if(panel?.contains(anchor)&&panel.scrollHeight>panel.clientHeight){
+   const bounds=panel.getBoundingClientRect();
+   if(bounds.top<80||bounds.bottom>innerHeight-12){
+    panel.scrollIntoView({block:'center',behavior:'instant'});
+   }
+   const frame=panel.getBoundingClientRect();
+   const text=anchor.getBoundingClientRect();
+   const top=Math.max(frame.top+12,85);
+   const bottom=Math.min(frame.bottom-12,innerHeight-16);
+   if(text.top<top||text.bottom>bottom){
+    const space=Math.max(0,bottom-top-text.height);
+    panel.scrollBy({top:text.top-top-space/2,behavior:'instant'});
+   }
+   return;
+  }
   const rect=anchor.getBoundingClientRect();
-  if(rect.top<85||rect.bottom>innerHeight-100){
-   if((intro||example)&&rect.height>innerHeight-200)scrollBy({top:rect.top-100,behavior:'instant'});
-   else anchor.scrollIntoView({block:'center',behavior:'instant'});
+  const header=document.querySelector('.b-top')?.getBoundingClientRect();
+  const tabs=document.querySelector('.b-tabbar')?.getBoundingClientRect();
+  const top=Math.max(0,header?.bottom||0)+6;
+  const bottom=Math.min(innerHeight,tabs?.top||innerHeight)-6;
+  if(rect.top<top||rect.bottom>bottom){
+   const space=Math.max(0,bottom-top-rect.height);
+   scrollBy({top:rect.top-top-space/2,behavior:'instant'});
   }
  };
  align();

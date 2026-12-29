@@ -30,7 +30,9 @@ button,input,textarea,select{min-width:0}button{line-height:1.35}input,textarea,
 #setupExtras{margin-bottom:0}#setupExtras .pair{margin:0}#setupExtras label{margin:0}
 #config .roles{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-height:clamp(250px,43vh,490px);overflow:auto;padding:3px;scrollbar-gutter:stable}
 #config .roles label{min-height:47px;font-size:0.875rem;cursor:pointer}#source{display:block;color:var(--faint);margin:4px 0 12px}
-#count{margin:0 0 9px;color:var(--strong);font-size:1.125rem}#create{margin:14px 0 0}#guide{max-width:860px;margin:17px auto}#guide details{background:var(--paper)}
+#count{margin:0 0 9px;color:var(--strong);font-size:1.125rem}#create{margin:14px 0 0}#guide{max-width:860px;margin:17px auto}#guide details{background:transparent;border:0;padding:0;margin:0;font-size:.875rem;line-height:1.55}
+#guide summary{display:grid;place-items:center;list-style:none;margin:0 0 0 auto;padding:0;width:44px;min-height:44px;font:400 14px/1 var(--font,system-ui);color:var(--faint)}
+#guide summary::-webkit-details-marker{display:none}
 #config #fav,#config #shuffle{font-size:0.875rem}#custom{margin-top:16px}#custom summary{font-weight:600}
 .bar{margin-bottom:16px}.actions{display:flex;gap:8px}.actions button{margin:0!important}.bar>div:first-child{flex:1;min-width:min(290px,100%)}
 #navWrap{position:sticky;top:var(--head,62px);z-index:1;background:var(--paper);border:1px solid var(--border);border-radius:14px;margin-bottom:16px;box-shadow:0 4px 12px #0e354110;padding:5px}
@@ -182,7 +184,7 @@ function extras(){
   if([...select.options].some(o=>+o.value===old))select.value=old
   select.disabled=empty;$('#size').disabled=empty;$('#shuffle').disabled=empty
   if(!empty)select.dispatchEvent(new Event('change'))
-  else{$('.roles').replaceChildren();$('#count').textContent='';$('#create').disabled=true;$('#source').textContent=''}
+  else{$('.roles').replaceChildren();$('#count').textContent='';$('#create').disabled=true;showSource()}
   mark()
  }
  function mark(){$('#fav').textContent=fav.has(+select.value)?'Αφαίρεση από αγαπημένα':'Στα αγαπημένα';$('#fav').disabled=select.disabled||+select.value>=100}
@@ -433,13 +435,20 @@ async function run(fn){
 function homeButton(){
  return btn('‹ Πίσω στην Τράπουλα',()=>location.assign('case-roleplay.html'))
 }
+function showSource(scenario){
+ const note=$('#scenarioSource')
+ note.closest('details').open=false
+ note.hidden=!scenario?.source
+ note.textContent=scenario?.source?'Θεματική αναφορά · '+scenario.source:''
+ $('#source').textContent=scenario?(scenario.mass?'6–32 παίκτες · ':'')+(scenario.source?'Υποθετικό σενάριο':'Εκπαιδευτικό σενάριο'):''
+}
 function setup(){
- main.innerHTML='<article><small>ΑΡΧΗΓΟΣ　 /　 ΝΕΑ ΑΣΚΗΣΗ</small><h1>Στήσε το δωμάτιο</h1><p>100 περιστατικά · 16 μαζικά για έως 32 παίκτες</p><label for="case">Περιστατικό</label><select id="case"></select><small id="source"></small><label for="level">Δυσκολία</label><select id="level"><option>Αρχάριος</option><option selected>Μέσο</option><option>Προχωρημένο</option></select><label for="size">Παίκτες χωρίς τον αρχηγό</label><select id="size"></select><h3 id="count"></h3><div class="roles"></div><p></p><button class="primary" id="create">Δημιουργία δωματίου QR</button><p></p><small>Συμμετοχή από οποιοδήποτε δίκτυο. Μέγιστη διάρκεια 4 ώρες. Κράτησε ανοιχτή την καρτέλα. Τα δεδομένα είναι προσωρινά και μπορεί να χαθούν με διακοπή σύνδεσης ή επανεκκίνηση της υπηρεσίας. Μία θέση ανά ρόλο. Χρησιμοποιήστε ψευδώνυμα και μόνο φανταστικά περιστατικά. Εκπαιδευτική προσομοίωση. Οι κάρτες δεν αποτελούν κλινικό πρωτόκολλο.</small><details><summary>Πηγές για τα ελληνικά σενάρια</summary><p>Οι θεματικές επιλέχθηκαν με βάση δημοσιευμένα στοιχεία. Η σύνθεση της τράπουλας δεν αποτυπώνει τη συχνότητα κλήσεων του ΕΚΑΒ.</p><ul><li><a href="https://www.statistics.gr/el/statistics/-/publication/SDT04/2024">ΕΛΣΤΑΤ · Οδικά τροχαία 2024</a></li><li><a href="https://www.statistics.gr/documents/20181/18897987/DT_ergatika_atyxhmata_2024_GR.pdf/82b517e2-55bf-30fe-29b8-2253b36cd66b">ΕΛΣΤΑΤ · Εργατικά ατυχήματα 2024</a></li><li><a href="https://www.eody.gov.gr/images/epidimiologikes_ektheseis/ethsies/2024/epidimiologika-dedomena_fwd_ellada-2004-2024.pdf">ΕΟΔΥ · Συρροές 2004–2024</a></li><li><a href="https://www.statistics.gr/el/statistics/-/publication/SHE12/2023">ΕΛΣΤΑΤ · Κατηγορίες νοσηλείας</a></li><li><a href="https://civilprotection.gov.gr/odigies-prostasias">Πολιτική Προστασία</a></li><li><a href="https://www.moh.gov.gr/articles/citizen/xrhsima-thlefwna-amp-dieythynseis/203-210-7793777-kentro-dhlhthriasewn">Κέντρο Δηλητηριάσεων</a></li><li><a href="https://www.statistics.gr/documents/20181/18684450/DT_Fysiki_kinisi_2024.pdf/2e465b2a-edd5-c129-05c4-38bd0b5c5cd2">ΕΛΣΤΑΤ · Φυσική κίνηση</a></li><li><a href="https://www.hcg.gr/documents/9209/ΒΙΒΛΙΟ_ΠΑΡΑΤΗΡΗΤΗΡΙΟΥ_2024.pdf">Λιμενικό · Παρατηρητήριο ατυχημάτων</a></li></ul></details></article>'
+ main.innerHTML='<article><small>ΑΡΧΗΓΟΣ　 /　 ΝΕΑ ΑΣΚΗΣΗ</small><h1>Στήσε το δωμάτιο</h1><p>100 περιστατικά · 16 μαζικά για έως 32 παίκτες</p><label for="case">Περιστατικό</label><select id="case"></select><small id="source"></small><label for="level">Δυσκολία</label><select id="level"><option>Αρχάριος</option><option selected>Μέσο</option><option>Προχωρημένο</option></select><label for="size">Παίκτες χωρίς τον αρχηγό</label><select id="size"></select><h3 id="count"></h3><div class="roles"></div><p></p><button class="primary" id="create">Δημιουργία δωματίου QR</button><p></p><small>Συμμετοχή από οποιοδήποτε δίκτυο. Μέγιστη διάρκεια 4 ώρες. Κράτησε ανοιχτή την καρτέλα. Τα δεδομένα είναι προσωρινά και μπορεί να χαθούν με διακοπή σύνδεσης ή επανεκκίνηση της υπηρεσίας. Μία θέση ανά ρόλο. Χρησιμοποιήστε ψευδώνυμα και μόνο φανταστικά περιστατικά. Εκπαιδευτική προσομοίωση. Οι κάρτες δεν αποτελούν κλινικό πρωτόκολλο.</small><details><summary aria-label="Πηγές για τα ελληνικά σενάρια">ⓘ</summary><p id="scenarioSource" hidden></p><p>Οι θεματικές επιλέχθηκαν με βάση δημοσιευμένα στοιχεία. Η σύνθεση της τράπουλας δεν αποτυπώνει τη συχνότητα κλήσεων του ΕΚΑΒ.</p><ul><li><a href="https://www.statistics.gr/el/statistics/-/publication/SDT04/2024">ΕΛΣΤΑΤ · Οδικά τροχαία 2024</a></li><li><a href="https://www.statistics.gr/documents/20181/18897987/DT_ergatika_atyxhmata_2024_GR.pdf/82b517e2-55bf-30fe-29b8-2253b36cd66b">ΕΛΣΤΑΤ · Εργατικά ατυχήματα 2024</a></li><li><a href="https://www.eody.gov.gr/images/epidimiologikes_ektheseis/ethsies/2024/epidimiologika-dedomena_fwd_ellada-2004-2024.pdf">ΕΟΔΥ · Συρροές 2004–2024</a></li><li><a href="https://www.statistics.gr/el/statistics/-/publication/SHE12/2023">ΕΛΣΤΑΤ · Κατηγορίες νοσηλείας</a></li><li><a href="https://civilprotection.gov.gr/odigies-prostasias">Πολιτική Προστασία</a></li><li><a href="https://www.moh.gov.gr/articles/citizen/xrhsima-thlefwna-amp-dieythynseis/203-210-7793777-kentro-dhlhthriasewn">Κέντρο Δηλητηριάσεων</a></li><li><a href="https://www.statistics.gr/documents/20181/18684450/DT_Fysiki_kinisi_2024.pdf/2e465b2a-edd5-c129-05c4-38bd0b5c5cd2">ΕΛΣΤΑΤ · Φυσική κίνηση</a></li><li><a href="https://www.hcg.gr/documents/9209/ΒΙΒΛΙΟ_ΠΑΡΑΤΗΡΗΤΗΡΙΟΥ_2024.pdf">Λιμενικό · Παρατηρητήριο ατυχημάτων</a></li></ul></details></article>'
  cfg.cases.forEach((c,i)=>opt($('#case'),(c.mass?'ΜΑΖΙΚΟ · ':'')+(i+1)+' · '+c.title,i))
  const chosen=()=>[...root.querySelectorAll('input:checked')].map(n=>n.value)
  function count(){let n=chosen().length;$('#count').textContent='2. Ρόλοι · '+n+' / '+$('#size').value;$('#create').disabled=n!==+$('#size').value}
  function init(change){let size=$('#size'),scenario=cfg.cases[$('#case').value],n=change?.target?.id==='case'?(scenario.mass?12:4):+size.value||4;size.replaceChildren();let roles=scenario.roles
- $('#source').textContent=(scenario.mass?'6–32 παίκτες · ':'')+(scenario.source?'Θεματική αναφορά · '+scenario.source+' · υποθετικό σενάριο':'Εκπαιδευτικό σενάριο')
+ showSource(scenario)
  const order=scenario.mass?roles:['medic1','patient','medic2','centre','relative','lead','driver','nurse','doctor','bystander','police','fire','tepdoc','crew2'].filter(x=>roles.includes(x))
  $('.roles').replaceChildren();order.forEach((v,i)=>{if(!scenario.mass||i>=5)opt(size,i+1,i+1);let l=el('label'),c=el('input');c.type='checkbox';c.checked=i<n;c.value=v;c.onchange=count;l.append(c,cfg.roles.find(x=>x.id===v).name);$('.roles').append(l)});size.value=Math.min(n,order.length);count()}
  $('#case').onchange=init;$('#size').onchange=init;init();extras();arrangeSetup()

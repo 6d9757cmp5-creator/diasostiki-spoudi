@@ -1,11 +1,11 @@
 import { seminarTarget } from './seminar-points.mjs';
 import { isAlgorithmPoint } from './urgent-points.mjs';
-import { questionHref } from './question-links.mjs?v=6';
+import { questionHref } from './question-links.mjs?v=7';
 import { materialHref } from './reason-points.mjs?v=4';
 import { fixedLocation } from './fixed-points.mjs?v=18';
 import { quizPosition } from './quiz-positions.mjs';
 import { exercisePage } from './atlas-points.mjs?v=3';
-import { isExercisePoint, isPharmaPoint } from './lab-points.mjs?v=23';
+import { isExercisePoint, isPharmaPoint } from './lab-points.mjs?v=24';
 import { isSupplementary } from './supplementary-points.mjs';
 // Only published corrections belong here. Increase revision for each new fix at the same point.
 // The key is the bank question ID or course/lesson/point. Never store report text or account data.

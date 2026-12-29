@@ -178,7 +178,7 @@ async function checkRoleCard(page, phone) {
   if (await code.evaluate(input => input.validity.valid)) throw Error('Τράπουλα · μη έγκυρος κωδικός');
   await page.locator('#cancelJoin').press('Enter');
   const endpoint = '**/deck/api';
-  const config = {cases:[{title:'Άσκηση',roles:['medic1','patient']}],
+  const config = {cases:[{title:'Άσκηση',source:'Δοκιμή πηγής',roles:['medic1','patient']}],
     roles:[{id:'medic1',name:'Διασώστης'},{id:'patient',name:'Ασθενής'}]};
   const respond = route => route.fulfill({json:config,headers:{'Access-Control-Allow-Origin':'*'}});
   await page.route(endpoint, respond);
@@ -190,6 +190,19 @@ async function checkRoleCard(page, phone) {
     if (!await page.locator('#create').isDisabled()) throw Error('Τράπουλα · πλήθος ρόλων');
     await roles.first().press('Space');
     if (!await page.locator('#create').isEnabled()) throw Error('Τράπουλα · επιλογή ρόλου');
+    const info = page.locator('#guide summary');
+    const source = page.locator('#scenarioSource');
+    if (!await info.evaluate(node => {
+      const box = node.getBoundingClientRect();
+      return node.textContent === 'ⓘ' && node.hasAttribute('aria-label') &&
+        getComputedStyle(node).fontSize === '14px' && box.width >= 44 && box.height >= 44;
+    }) || await source.isVisible() || (await page.locator('#source').innerText()).includes(config.cases[0].source))
+      throw Error('Τράπουλα · κλειστές πηγές');
+    await info.press('Enter');
+    if (!await source.isVisible() || !(await source.innerText()).includes(config.cases[0].source))
+      throw Error('Τράπουλα · πηγή περιστατικού');
+    await info.press('Space');
+    if (await source.isVisible()) throw Error('Τράπουλα · κλείσιμο πηγών');
   } finally {
     await page.unroute(endpoint, respond);
   }
@@ -318,6 +331,17 @@ async function checkSearchForm(page, phone) {
 }
 
 async function checkDrugCatalog(page, phone) {
+  // A note must target only the exercise prompt, never a choice or the result.
+  await page.waitForFunction(() => {
+    const matches = (selector, prefix) => {
+      const row = document.querySelector(selector);
+      const prompt = row?.querySelector('h3[data-study-point]');
+      return prompt?.dataset.studyPoint.startsWith(prefix) &&
+        prompt.querySelector('.gs-passage')?.textContent === prompt.textContent &&
+        row.querySelectorAll('.ls-note').length === 1 && row.querySelectorAll('.lab-report').length === 1;
+    };
+    return matches('#quiz .ph-task', 'L-ph-') && matches('#clinicalThinking .ph-task', 'P-');
+  }, null, {timeout:5000});
   const count = await page.locator('#drugResults .ph-card').count();
   const controls = page.locator('#drugOptions > summary');
   const search = page.locator('#drugSearch');

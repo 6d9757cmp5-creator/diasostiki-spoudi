@@ -1,4 +1,5 @@
 import {practicalPoint, practicalNote, practicalReport} from './practical-points.mjs?v=2';
+import {activePrompt} from '../../app/study/active-prompt.mjs?v=1';
 import {attachNote} from '../../app/study/round-notes.mjs?v=3';
 import {takeReturn, revealNote, noteScope} from '../../app/study/note-return.mjs?v=3';
 
@@ -19,6 +20,10 @@ async function annotate(host, scenario, report, signal, requested) {
     // A resumed attempt can contain an older version of a step. Don't attach its
     // text to a new step or read anything from the student's written answer.
     if (!info || passage.textContent !== (index ? scenario.steps[index - 1] : promptText(scenario))) return;
+    if (index === 0 && host.querySelector('#simA')) {
+      activePrompt(info,passage,report,signal);
+      return;
+    }
     const target = index ? practicalReport(point, index) : report;
     if (index) {
       passage.closest('li').append(target);

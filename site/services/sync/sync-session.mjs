@@ -37,3 +37,23 @@ export function syncSession({userId, owner, current, locks}) {
   }
   return {signal, verify, unchanged, exclusive, stop:() => lifetime.abort()};
 }
+
+// Compare the local PDF inventory after an upload with the snapshot just sent.
+// Only manifest metadata is needed here. Never read or duplicate the file body.
+export function samePdfInventory(visible, documents) {
+  const count = Object.keys(visible).filter(key => key.startsWith('p:')).length;
+  return count === documents.length && documents.every(doc => {
+    const saved = visible['p:' + doc.id];
+    return saved && saved.size === doc.blob.size && saved.created === doc.created &&
+      saved.name === doc.name && saved.course === doc.course && saved.semester === doc.semester;
+  });
+}
+
+// A successful request alone does not confirm the requested file was stored.
+// Older storage responses may omit both chunk counts.
+export function sameUpload(receipt, id, file) {
+  if (!receipt || receipt.$id !== id || receipt.name !== file.name || receipt.sizeOriginal !== file.size) return false;
+  const {chunksTotal, chunksUploaded} = receipt;
+  if (chunksTotal === undefined && chunksUploaded === undefined) return true;
+  return Number.isSafeInteger(chunksTotal) && chunksTotal > 0 && chunksUploaded === chunksTotal;
+}

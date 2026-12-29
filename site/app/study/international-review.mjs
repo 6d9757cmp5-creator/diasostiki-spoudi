@@ -72,6 +72,20 @@ export function renderReview(host,target,makeContext,examNotice) {
   if(q.ctx)card.append(makeContext(q));
   const prompt=text('p','gs-q',q.q);
   attachStudyPoint(prompt,'G-'+q.id,'Ερώτηση',{});
+  // Keep the published order and letters without loading a saved choice or grading it.
+  if(q.options?.length){
+    const choices=document.createElement('ol');
+    choices.className='gs-review-options';
+    choices.setAttribute('aria-label','Επιλογές απάντησης');
+    choices.setAttribute('role','list');
+    q.options.forEach((value,i)=>{
+      const option=document.createElement('li');
+      option.dataset.letter='ΑΒΓΔΕΣΤ'[i] || String(i+1);
+      option.textContent=value;
+      choices.append(option);
+    });
+    card.append(choices);
+  }
   if(q.formula)text('div','gs-formula','').innerHTML=q.formula;
   const suffix=point.slice(point.lastIndexOf('-')+1);
   if(suffix==='WH'&&q.why){

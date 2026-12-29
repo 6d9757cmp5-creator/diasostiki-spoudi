@@ -19,17 +19,22 @@ let state=null,timer=null,semester='',cursor;
 const root=$('#sim');
 const LABEL={correct:'Σωστή',partial:'Μερικώς σωστή',incorrect:'Λάθος',uncertain:'Χωρίς βαθμό'};
 
+let published;
 async function bank(){
  const url=type==='eoppep'?'official_questions.json':'saek-exams-bank.json';
- const d=await (await fetch(url,{cache:'force-cache'})).json();return type==='eoppep'?d:d.items;
+ const d=await (await fetch(url,{cache:'force-cache'})).json();
+ const items=type==='eoppep'?d:d.items;
+ published=new Map(items.map(item=>[item.id,item]));
+ return items;
 }
 function seg(){
  const sems=['','Α','Β','Γ','Δ'];
  return '<div class="sim-seg" role="radiogroup" aria-label="Εξάμηνο">'+sems.map(v=>
   `<button type="button" role="radio" data-sem="${v}" aria-checked="${v===semester}">${v||'Όλα'}</button>`).join('')+'</div>';
 }
-let reviewController;
+let reviewController,questionController;
 function setup(){
+ questionController?.abort();
  reviewController?.abort();
  clearInterval(timer);
  const total=type==='eoppep'?F.groups.A+F.groups.B:F.count;
@@ -71,18 +76,29 @@ function exam(){
  try{history.replaceState({...history.state,examStart:s.startedAt},'');}catch{/* Storage may be disabled. */}
  if(expire())return;
  root.innerHTML=`<div class="sim-top"><span id="simCount"></span><span class="sim-time" id="simTime" role="timer" aria-live="off"></span></div>
- <div class="sim-card sim-q"><p class="sim-qt" id="simQ"></p>
- <label class="sim-sr" for="simA">Απάντηση</label><textarea id="simA" rows="9" placeholder="Γράψε την απάντησή σου"></textarea><div id="simReport"></div></div>
+ <div class="sim-card sim-q"><p class="sim-qt" id="simQ"></p><div id="simReport"></div>
+ <label class="sim-sr" for="simA">Απάντηση</label><textarea id="simA" rows="9" placeholder="Γράψε την απάντησή σου"></textarea></div>
  <nav class="sim-nums" id="simNums" aria-label="Θέματα"></nav>
  <div class="sim-actions"><button type="button" class="sim-2" id="simPrev">Προηγούμενο</button><button type="button" class="sim-2" id="simNext">Επόμενο</button><button type="button" class="sim-1" id="simEnd">Παράδοση</button></div>`;
  const area=$('#simA');
  cursor=answerPosition(KEY,s,area);
  const {remember,restore}=cursor;
+ const reading=Promise.all([
+  import('../../app/study/active-prompt.mjs?v=1'),published?null:bank()
+ ]).then(([tools])=>tools).catch(()=>null);
  const show=()=>{
+  questionController?.abort();
+  questionController=new AbortController();
+  const {signal}=questionController;
   $('#simCount').textContent='Θέμα '+(s.at+1)+' από '+s.topics.length;
   $('#simQ').textContent=s.topics[s.at].question;area.value=s.answers[s.at]||'';
   $('#simQ').dataset.reportQuestion=s.topics[s.at].id;
-  $('#simReport').replaceChildren(reportButton(s.topics[s.at].id,s.at));
+  const id=s.topics[s.at].id,prompt=$('#simQ'),report=reportButton(id,s.at);
+  $('#simReport').replaceChildren(report);
+  void reading.then(tools=>{
+   if(!tools||signal.aborted)return;
+   tools.activePrompt(tools.publishedPrompt(id,prompt.textContent,published),prompt,report,signal);
+  });
   $('#simNums').innerHTML=s.topics.map((_,i)=>`<button type="button" data-i="${i}" aria-label="Θέμα ${i+1}${s.answers[i].trim()?', απαντημένο':''}"${i===s.at?' aria-current="true"':''} class="${s.answers[i].trim()?'done':''}">${i+1}</button>`).join('');
   $('#simPrev').disabled=s.at===0;$('#simNext').disabled=s.at===s.topics.length-1;
   restore();
@@ -164,6 +180,7 @@ function assessmentMessage(s,answered,tooShort){
  return 'Η εξέταση έκλεισε. Σύγκρινε τις απαντήσεις σου με τις λύσεις ή επίλεξε βαθμολόγηση με AI.';
 }
 function result(){
+ questionController?.abort();
  reviewController?.abort();reviewController=new AbortController();
  const {signal}=reviewController;
  const s=state,res=s.results||{};
@@ -184,6 +201,7 @@ function result(){
   <p class="sim-lbl">Η απάντησή σου${none?' · <b>Χωρίς απάντηση · Λάθος</b>':r?.ok?' · <b>'+LABEL[r.verdict]+'</b>':''}</p>${none?'':`<p class="sim-ans">${esc(s.answers[i])}</p>`}
   ${r?.ok?`<div class="sim-ai" data-ai="${i}"></div>`:''}
   <details class="sim-ref"><summary>Σωστή απάντηση</summary><p><span data-review-solution>${esc(t.answer)}</span></p></details></li>`}).join('')}</ol>`;
+ const source=published?Promise.resolve(published):bank().then(()=>published).catch(()=>null);
  root.querySelectorAll('.sim-review > li').forEach((li,i)=>{
   const topic=s.topics[i],review=reviewDestination(topic);
   if(review){
@@ -195,7 +213,15 @@ function result(){
   }
   const tools=document.createElement('div'),report=reportButton(topic.id,i);
   tools.className='review-tools';tools.append(report);li.querySelector('.sim-qt').after(tools);
-  import('../../app/study/round-notes.mjs?v=5').then(m=>m.reviewNotes(topic.id,li,report,signal)).catch(()=>{});
+  void source.then(async items=>{
+   const original=items?.get(topic.id);
+   if(signal.aborted||!original)return;
+   // An older saved exam may have the same ID but a different prompt or answer.
+   if(original.question!==topic.question)li.querySelector('[data-review-prompt]')?.removeAttribute('data-review-prompt');
+   if(original.answer!==topic.answer)li.querySelector('[data-review-solution]')?.removeAttribute('data-review-solution');
+   const {reviewNotes}=await import('../../app/study/round-notes.mjs?v=6');
+   if(!signal.aborted)await reviewNotes(topic.id,li,report,signal);
+  }).catch(()=>{});
  });
  s.topics.forEach((t,i)=>{const box=root.querySelector(`[data-ai="${i}"]`);if(box&&window.EkabAIGrade?.render)try{window.EkabAIGrade.render(box,chapterReview(t)?{...res[t.id],studySource:null}:res[t.id])}catch{}});
  if(complete)shareButton($('#simShare'),`Πήρα ${g.grade}/20 στην προσομοίωση εξέτασης ${type==='saek'?'ΣΑΕΚ':'ΕΟΠΠΕΠ'} στο Διασωστική Σπουδή.`);
@@ -233,7 +259,7 @@ if(location.hash==='#'+rules.dataset.safetyId){
  link.href='exam-sim.html?type='+(practical?'practical':type);
  link.textContent='Άνοιγμα προσομοίωσης';
  root.append(link);
-}else if(practical)void import('./practical.mjs?v=rules-705').then(m=>m.start());
+}else if(practical)void import('./practical.mjs?v=rules-706').then(m=>m.start());
 else{
  state=load();
  window.addEventListener('pageshow',expire);

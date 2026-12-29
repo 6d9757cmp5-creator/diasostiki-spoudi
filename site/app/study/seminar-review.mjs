@@ -1,5 +1,4 @@
 import { seminarTarget } from '../../services/report/seminar-points.mjs';
-import { snapshot, studyPoint } from './standard-actions.mjs?v=22';
 import { takeReturn, revealNote } from './note-return.mjs?v=3';
 
 // Read only the original bank. No exam session, saved answers or grading.
@@ -30,7 +29,7 @@ export function seminarReview(panel, point, course, questions, exam, prompts, si
     return node;
   };
   append('p','Ανάγνωση χωρίς βαθμολογία').className = 'eyebrow';
-  append('h3',heading);
+  const title = append('h3',heading);
   if (intro) append('p',intro);
   const row = append('p',text);
   if (options) {
@@ -45,7 +44,10 @@ export function seminarReview(panel, point, course, questions, exam, prompts, si
   const link = append('a',target.unit ? 'Μελέτη θεματικής ' + target.unit : 'Μελέτη σεμιναρίου');
   link.className = 'link-inline';
   link.href = 'seminar-prep.html?section=study' + (target.unit ? '&unit=' + target.unit : '') + '#' + course.id;
-  studyPoint(row,point,heading,takeReturn(target.href),snapshot('seminar'),course.id,signal);
-  revealNote(row.querySelector('.gs-passage'));
+  const returning = takeReturn(target.href);
+  const {kind,index} = target;
+  if (kind === 'W') window.EkabSeminarExamUI.promptTools(title,course.id,kind,index,signal,false,returning);
+  window.EkabSeminarExamUI.promptTools(row,course.id,kind,index,signal,kind === 'W',returning);
+  revealNote(kind === 'W' ? title : row);
   return true;
 }

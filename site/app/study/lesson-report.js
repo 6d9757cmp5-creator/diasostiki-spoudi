@@ -312,8 +312,49 @@ function termNotes(lesson, context) {
   return targets;
 }
 
+// Published positions belong to the post, never to its date or order on screen.
+const newsPoints = new Map([
+  ['aha-asa-ich-guideline-2026', 92],
+  ['ilcor-costr-2026', 93],
+  ['rcuk-bls-2025', 94],
+  ['erc-guidelines-2025', 95],
+  ['aha-guidelines-2025', 96],
+  ['ilcor-fa7334-aimostatika-2026', 97],
+  ['ilcor-fbao-draft-2026', 98]
+]);
+export function newsPoint(id) {
+  return newsPoints.get(id);
+}
+
+function noticeTarget(lesson, context, prompt, point, label, subject) {
+  const target = studyTarget(lesson, context, prompt, point, label, subject);
+  // Keep the actions beside the notice without making the headline a button.
+  const row = document.createElement('div');
+  row.className = 'ls-notice-line';
+  prompt.before(row);
+  row.append(prompt, prompt.nextElementSibling);
+  return target;
+}
+
+function noticeNotes(lesson, context) {
+  const targets = [];
+  const change = lesson.querySelector('.ls-change:not([hidden])');
+  if (change) targets.push(noticeTarget(lesson, context, change, 91, 'Αλλαγή οδηγιών', 'αλλαγής οδηγιών'));
+  const seen = new Set();
+  for (const prompt of lesson.querySelectorAll('.ls-news[data-related-post]')) {
+    const point = newsPoint(prompt.dataset.relatedPost);
+    if (!point || seen.has(point)) continue;
+    seen.add(point);
+    const label = 'Ενημέρωση · ' + clean(prompt.querySelector('a')?.textContent).slice(0, 88);
+    targets.push(noticeTarget(lesson, context, prompt, point, label, 'ενημέρωσης'));
+  }
+  return targets;
+}
+
 function imageNotes(lesson, context) {
   const targets = [];
+  const warning = lesson.querySelector('.saek-source-note');
+  if (warning) targets.push(studyTarget(lesson, context, warning, 99, 'Επισήμανση για τις εικόνες', 'επισήμανσης εικόνων'));
   for (const prompt of lesson.querySelectorAll('.saek-source-caption[data-image-point]')) {
     const point = Number(prompt.dataset.imagePoint);
     if (Number.isInteger(point) && point >= 181 && point <= 190) {
@@ -357,16 +398,17 @@ function restoreTarget({prompt, paint, para, reveal}, row, requested) {
 
 // An offline registry retry may finish well after the lesson was opened.
 // Restore these targets independently, without delaying text or exercise notes.
-function lateImages(lesson, context, restored) {
+function lateTargets(lesson, context, restored, event, collect) {
   const {scope, course, number} = context;
   const controller = new AbortController();
   const {signal} = controller;
   for (const type of ['pointerdown','keydown','wheel','touchstart','hashchange','pagehide','ekab:study-context']) {
     window.addEventListener(type, () => controller.abort(), {capture:true, passive:true, signal});
   }
-  lesson.addEventListener('saek:images-ready', async () => {
-    const targets = imageNotes(lesson, context);
+  lesson.addEventListener(event, async () => {
     try {
+      const targets = collect(lesson, context);
+      if (!targets.length) return;
       const mod = await import('./lesson-notes.mjs?v=13');
       const [requested, rows] = await Promise.all([restored, readTargets(mod, course, number, targets)]);
       if (scope !== noteScope() || !lesson.isConnected) return;
@@ -453,6 +495,10 @@ function decorate(lesson) {
   const ready = !!lesson.querySelector('.saek-source-section');
   exercises.push(...termNotes(lesson, context));
   if (ready) exercises.push(...imageNotes(lesson, context));
+  const noticesReady = lesson.dataset.noticesReady;
+  if (noticesReady) exercises.push(...noticeNotes(lesson, context));
+  const disclaimer = lesson.querySelector('.atlas-practice-disclaimer');
+  if (disclaimer) exercises.push(studyTarget(lesson, context, disclaimer, 100, 'Διευκρίνιση αυτοελέγχου', 'διευκρίνισης'));
   // The original note positions and the published report numbers must not move.
   // Append extra passages in a fixed order, independently of their visual placement.
   const extraPoints = new Map();
@@ -498,7 +544,8 @@ function decorate(lesson) {
   const restored = import('./lesson-notes.mjs?v=13').then(mod =>
     restoreLesson(mod, lesson, scope, m[1], lessonNo[1], {snippets, layout, badges}, exercises)
   ).catch(() => {});
-  if (!ready) lateImages(lesson, context, restored);
+  if (!ready) lateTargets(lesson, context, restored, 'saek:images-ready', imageNotes);
+  if (!noticesReady) lateTargets(lesson, context, restored, 'saek:notices-ready', noticeNotes);
 }
 if (typeof window !== 'undefined') watchNoteScope(() => {
   for (const mark of document.querySelectorAll('mark.ls-phrase')) mark.replaceWith(...mark.childNodes);

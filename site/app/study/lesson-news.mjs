@@ -153,6 +153,7 @@ function related(info, item, post) {
   const status = reviewStatus(info.record, new Date(), item.status === 'guidance' ? item.effectiveAt : '');
   const box = document.createElement('p');
   box.className = 'ls-news';
+  box.dataset.relatedPost = post.id;
   const a = document.createElement('a');
   const url = new URL('index.html#enimerosi', base);
   url.searchParams.set('post', post.id);
@@ -202,4 +203,11 @@ async function setup(course) {
 }
 
 const match = /saek-course-(\d\d)\.html/.exec(location.pathname);
-if (match) void setup(Number(match[1])).catch(() => { /* Chapter information remains available offline. */ });
+if (match) void setup(Number(match[1])).catch(() => {
+  // The change notice is still useful if the related feed is unavailable.
+}).finally(() => {
+  for (const lesson of document.querySelectorAll('details.reader-fold[id^="lesson-"]')) {
+    lesson.dataset.noticesReady = '1';
+    lesson.dispatchEvent(new Event('saek:notices-ready'));
+  }
+});

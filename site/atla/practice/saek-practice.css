@@ -22,3 +22,9 @@ html[data-theme="dark"] :is(.atlas-practice-actions button,.atlas-practice-actio
 html[data-theme="dark"] .atlas-practice-actions .atlas-practice-atlas{background:#3d704b;border-color:#3d704b;color:#fff}
 html[data-theme="dark"] .atlas-practice-reference{background:#233127;color:#e3ece1}
 html[data-theme="dark"] .atlas-practice-disclaimer{color:#b9c9bd}
+
+/* The disclosure can contain several updates before the first study paragraph. */
+html[data-page-family] body main.reader-main .ls-notice-line{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:4px;align-items:center;margin-block:8px}
+html[data-page-family] body main.reader-main .ls-notice-line>:is(.ls-news,.ls-change){grid-column:1;margin:0;overflow-wrap:anywhere}
+html[data-page-family] body main.reader-main .ls-notice-line>.ls-tools{grid-column:2;flex-direction:column;flex-wrap:nowrap;margin:0}
+html[data-page-family] body main.reader-main .saek-study-images .saek-source-section>.saek-source-note+.ls-tools{display:flex!important}

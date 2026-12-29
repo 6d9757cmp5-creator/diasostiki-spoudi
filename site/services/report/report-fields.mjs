@@ -1,4 +1,5 @@
-import { alternateWording, materialHref } from './reason-points.mjs';
+import { questionHref } from './question-links.mjs';
+import { materialHref } from './reason-points.mjs';
 import { fixedLocation } from './fixed-points.mjs';
 import { lawLocation } from './law-points.mjs';
 import { quizPosition } from './quiz-positions.mjs';
@@ -71,12 +72,11 @@ export function projectReport(input,knownQuestions=new Set(),now=new Date(),sour
   parts.push('Η θέση αφορά τη δημιουργία ερωτήσεων. Η προσωρινή διατύπωση δεν αποθηκεύεται στην αναφορά.');
  }else if(page&&typeof input.question==='string'&&knownQuestions.has(input.question)) {
   const label=(fixed||law||algorithm||isTopicPoint(input.question)||isGlobalPassage(input.question))?'Σημείο μαθήματος':'Ερώτηση';
-  const bank=alternateWording(input.question);
-  if(bank?.slot==='retry' && (page===bank.page || ['saek-exams.html','exam-sim.html','pentalepto.html','placement.html'].includes(page))) {
-   parts.push('**Άνοιγμα:** `'+bank.page+'?review=word-a#lesson-'+bank.lesson+'`');
+  const href=fixed?.href || questionHref(input.question,page);
+  // A legacy mixed report can already have a precise chapter link.
+  if(href && !(course && integer(input.lesson,100) && integer(input.paragraph,200))) {
+   parts.push('**Άνοιγμα:** `'+href+'`');
   }
-  if(fixed)parts.push('**Άνοιγμα:** `'+fixed.href+'`');
-  if(law)parts.push('**Άνοιγμα:** `'+law.href+'`');
   parts.push('**'+label+':** `'+input.question+'`');
  }
  parts.push('','_Δομημένη αναφορά '+(source==='telegram'?'Telegram':'εφαρμογής')+'. Χωρίς ελεύθερο κείμενο ή στοιχεία λογαριασμού._');

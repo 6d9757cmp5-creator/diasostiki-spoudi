@@ -1,6 +1,6 @@
 import {practicalPoint, practicalNote, practicalReport} from './practical-points.mjs?v=2';
 import {attachNote} from '../../app/study/round-notes.mjs?v=3';
-import {takeReturn, revealNote, noteScope} from '../../app/study/note-return.mjs?v=1';
+import {takeReturn, revealNote, noteScope} from '../../app/study/note-return.mjs?v=3';
 
 const promptText = scenario => scenario.title + ': ' + scenario.focus;
 let published;
@@ -58,6 +58,16 @@ async function prepareReader(scenario) {
     passage.append(...item.childNodes);
     item.append(passage);
   });
+  // The fragment still opens the native disclosure. Only the matching
+  // public step may receive focus, never an answer from a saved simulation.
+  if (!requested && location.hash === '#' + point.anchor) {
+    const review = new URLSearchParams(location.search).get('review');
+    const index = review === 'prompt' ? 0 : Number(/^step-([1-9])$/.exec(review)?.[1]);
+    if (practicalNote(point, index)) {
+      const row = host.querySelector('[data-practical-slot="' + index + '"]');
+      if (row?.textContent === (index ? scenario.steps[index-1] : promptText(scenario))) revealNote(row);
+    }
+  }
   const controller = new AbortController();
   await annotate(host, scenario, report, controller.signal, requested);
 }

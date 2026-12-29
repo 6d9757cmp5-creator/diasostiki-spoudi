@@ -1,0 +1,35 @@
+// Resolve only published identifiers. No attempt, result or address from
+// storage is ever copied to the report or used to navigate from the notice.
+import {catalogPoint} from './catalog-points.mjs';
+import {explanationFor} from './explanation-points.mjs';
+import {practicalStep} from './lab-points.mjs?v=22';
+import {alternateWording} from './reason-points.mjs?v=4';
+import {topicHref} from './urgent-points.mjs';
+import {lawLocation} from './law-points.mjs';
+
+// The client keeps just the point. Incoming reports also include a
+// route, which must be able to display that bank before adding its link.
+export function questionHref(id, page) {
+  if (typeof id !== 'string') return '';
+  const answer = catalogPoint(id);
+  if (answer) {
+    if (page && !['theory.html','exam-sim.html','pentalepto.html','placement.html'].includes(page)) return '';
+    return 'theory.html?question=' + id + '#' + answer.slice(0,-1) + 'q';
+  }
+  const extra = explanationFor(id);
+  if (extra) return 'theory.html?mode=exam&section=practice&type=mcq&exercise=' + id + '#' + extra.id + '-q';
+  const prompt = /^eoppep-practical-([1-6])$/.exec(id);
+  if (prompt) return 'practical_exam.html?review=prompt#practice-P0' + prompt[1];
+  const step = /^L-practice-([1-6])-([1-9])$/.exec(id);
+  if (step && practicalStep(Number(step[1]), Number(step[2])) === id) {
+    return 'practical_exam.html?review=step-' + step[2] + '#practice-P0' + step[1];
+  }
+  const bank = alternateWording(id);
+  if (bank?.slot === 'retry') {
+    if (page && page !== bank.page && !['saek-exams.html','exam-sim.html','pentalepto.html','placement.html'].includes(page)) return '';
+    return bank.page + '?review=word-a#lesson-' + bank.lesson;
+  }
+  const topic = topicHref(id);
+  if (topic) return topic + '#' + id;
+  return lawLocation(id)?.href || '';
+}

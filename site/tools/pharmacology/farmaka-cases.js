@@ -125,7 +125,11 @@ function init(){
   const next=$('button','ph-button','Επόμενη πεντάδα');next.type='button';
   next.addEventListener('click',()=>{start();focusCase()});stage.append(next);stats();
  }
+ let caseVisit;
  function draw(){
+  caseVisit?.abort();
+  caseVisit=new AbortController();
+  const signal=caseVisit.signal;
   stage.replaceChildren();answered=false;
   if(index>=session.length){ending();return}
   const item=session[index],old=history[item.id];
@@ -133,9 +137,15 @@ function init(){
   stage.append(progress);
   stage.append($('p','ph-case-topic',item.topic+' · '+(item.kind==='combo'?'Συνδυασμός':'Μεμονωμένη καρτέλα')));
   const heading=$('h3','ph-case-question',item.question);
-  stage.append(heading);
-  import('../../services/report/lab-button.mjs?v=2').then(({exerciseButton})=>{
-   if(heading.isConnected)exerciseButton(heading,'P-'+item.id,'Κλινική σκέψη · Ερώτηση '+(index+1));
+  const task=$('div','ph-task');
+  task.append(heading);
+  stage.append(task);
+  const label='Κλινική σκέψη · '+item.topic;
+  import('./pharma-review.mjs?v=2').then(({practiceActions})=>{
+   practiceActions(heading,'P-'+item.id,label,signal);
+  }).catch(async()=>{
+   const {exerciseButton}=await import('../../services/report/lab-button.mjs?v=2');
+   if(!signal.aborted&&heading.isConnected)exerciseButton(heading,'P-'+item.id,label);
   }).catch(()=>{ /* The case stays usable on an older offline copy. */ });
   const past=(old?.attempts||0)-(answers.length>index?1:0);
   if(past>0)stage.append($('p','ph-case-return','Επανάληψη · Παλαιότερες προσπάθειες '+past));

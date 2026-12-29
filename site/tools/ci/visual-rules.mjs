@@ -304,6 +304,17 @@ async function checkSearchForm(page, phone) {
 }
 
 async function checkDrugCatalog(page, phone) {
+  // A note must target only the exercise prompt, never a choice or the result.
+  await page.waitForFunction(() => {
+    const matches = (selector, prefix) => {
+      const row = document.querySelector(selector);
+      const prompt = row?.querySelector('h3[data-study-point]');
+      return prompt?.dataset.studyPoint.startsWith(prefix) &&
+        prompt.querySelector('.gs-passage')?.textContent === prompt.textContent &&
+        row.querySelectorAll('.ls-note').length === 1 && row.querySelectorAll('.lab-report').length === 1;
+    };
+    return matches('#quiz .ph-task', 'L-ph-') && matches('#clinicalThinking .ph-task', 'P-');
+  }, null, {timeout:5000});
   const count = await page.locator('#drugResults .ph-card').count();
   const controls = page.locator('#drugOptions > summary');
   const search = page.locator('#drugSearch');

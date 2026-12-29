@@ -217,7 +217,23 @@ function result(){
  });
 }
 // The practical exam has its own flow (practical.mjs).
-if(requested==='practical')void import('./practical.mjs?v=rules-704').then(m=>m.start());
+const practical=requested==='practical';
+const written=$('#simGuidance').parentElement;
+const practice=$('[data-safety-id="L-safe-simpractice"]');
+const rules=practical?practice:written;
+(practical?written:practice).remove();
+rules.hidden=false;
+if(!practical&&type==='saek')rules.dataset.safetyId=rules.dataset.saekId;
+// Opening the notice must not resume, expire or mark an existing paper.
+if(location.hash==='#'+rules.dataset.safetyId){
+ const label='Προσομοίωση εξέτασης '+(practical?'πρακτικού μέρους ΕΟΠΠΕΠ':F.label);
+ $('#simTitle').textContent=label;
+ document.title=label+' — Διασωστική Σπουδή';
+ const link=document.createElement('a');
+ link.href='exam-sim.html?type='+(practical?'practical':type);
+ link.textContent='Άνοιγμα προσομοίωσης';
+ root.append(link);
+}else if(practical)void import('./practical.mjs?v=rules-705').then(m=>m.start());
 else{
  state=load();
  window.addEventListener('pageshow',expire);

@@ -24,8 +24,10 @@ permalink: /global-standard.html
  <div class="b-wrap">
   <h1 id="gsTitle">Διεθνές πρότυπο</h1>
   <p class="gs-info">Διεθνές εκπαιδευτικό πρόγραμμα paramedic — μαθήματα, κλινικά πρωτόκολλα και ερωτήσεις οργανωμένα σύμφωνα με διεθνή πρότυπα (NREMT, JRCALC, ERC, AMLS/PHTLS).</p>
-  <p class="gs-info">Εύρος αρμοδιοτήτων: αντικατοπτρίζει τον διεθνή ρόλο του paramedic. Πολλές πράξεις (RSI, χειρουργική κρικοθυρεοτομή, θωρακοστομία, εγχύσεις αγγειοσυσπαστικών, προϊόντα αίματος) ξεπερνούν τις αρμοδιότητες του Έλληνα διασώστη ΕΚΑΒ. Είναι για γνώση, όχι για εφαρμογή εκτός ορίων.</p>
   <p data-safety-id="L-safe-scope" class="gs-scope">Μόνο για εκπαίδευση. Ορισμένες πράξεις ξεπερνούν τις αρμοδιότητες του διασώστη στην Ελλάδα.</p>
+  <details class="gs-workload"><summary>Αναλυτικά όρια αρμοδιοτήτων</summary>
+    <p class="gs-scope" data-safety-id="L-safe-roles">Εύρος αρμοδιοτήτων: αντικατοπτρίζει τον διεθνή ρόλο του paramedic. Πολλές πράξεις (RSI, χειρουργική κρικοθυρεοτομή, θωρακοστομία, εγχύσεις αγγειοσυσπαστικών, προϊόντα αίματος) ξεπερνούν τις αρμοδιότητες του Έλληνα διασώστη ΕΚΑΒ. Είναι για γνώση, όχι για εφαρμογή εκτός ορίων.</p>
+  </details>
   <div class="b-seg" role="tablist" aria-label="Ενότητες">
    <button type="button" role="tab" id="tab-learn" aria-controls="learn" aria-selected="true">Μαθήματα</button>
    <button type="button" role="tab" id="tab-exam" aria-controls="exam" aria-selected="false">Ερωτήσεις</button>
@@ -718,6 +720,6 @@ seg.addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(!b)re
 seg.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const i=TABS.indexOf(document.activeElement.id.slice(4)),n=TABS[(i+(e.key==='ArrowRight'?1:-1)+TABS.length)%TABS.length];showTab(n,true);$('tab-'+n).focus();if(n==='learn')routeLearn();});
 addEventListener('hashchange',()=>{if(!$('learn').hidden)routeLearn()});
 </script>
-<script type="module" src="app/study/safety-notes.mjs?v=2"></script>
+<script type="module" src="app/study/safety-notes.mjs?v=3"></script>
 </body>
 </html>

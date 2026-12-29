@@ -299,10 +299,12 @@ function openCourse(id,updateHash=true){
  if(updateHash){
   const destination=new URL(location.href);
   destination.searchParams.delete('unit');
+  destination.searchParams.delete('notice');
   destination.hash=id;
   history.replaceState(null,'',destination);
  }
  switchView(initialView(id,!updateHash));window.scrollTo({top:0,behavior:'instant'});
+ window.dispatchEvent(new Event('ekab:seminar-course'));
 }
 function switchView(target){
  if(sectionMode==='study')target='theory';

@@ -71,7 +71,7 @@ test('directory reports reach the private destination with only a shared notice 
  assert.ok(writes[0].body.includes('contacts.html#L-tel-4'));
 });
 
-test('safety reports accept just the 40 page-specific positions without chapter or personal data',async t=>{
+test('safety reports accept just the 65 page-specific positions without chapter or personal data',async t=>{
  const {report,writes}=await mockReportReceiver(t);
  const pairs=[['contacts.html','aed'],['algorithms.html','alg'],['profession-law.html','law'],['profession-law.html','act']];
  for(let i=1;i<=20;i++){
@@ -84,17 +84,24 @@ test('safety reports accept just the 40 page-specific positions without chapter 
   ['saek-exams.html','results'],['profession-law.html','guide'],['profession-law.html','legal'],
   ['mentor-airway.html','airway'],['mentor-auscultation.html','sounds'],['mentor-equipment.html','devices'],
   ['mentor-handover.html','handover'],['mentor-vitals.html','vitals'],['mentor-vitals.html','record'],
-  ['protocols.html','topics']
+  ['protocols.html','topics'],['contacts.html','emergency'],['contacts.html','admin'],
+  ['global-standard.html','roles'],['practical_exam.html','scenarios'],
+  ...['good','weak','wave'].map(id=>['mentor-vitals.html',id,'?topic=spo2']),
+  ['exam-sim.html','sim','?type=eoppep'],['exam-sim.html','simsaek','?type=saek'],
+  ['exam-sim.html','simpractice','?type=practical']
  );
- for(const [page,key] of pairs){
+ for(const course of ['bls','pbls','ils','phtls','als']){
+  for(const key of ['ratio','mixed','oral'])pairs.push(['seminar-prep.html',key+course,'?section=study&notice='+key,course]);
+ }
+ for(const [page,key,query='',fragment] of pairs){
   const question='L-safe-'+key;
   const item={category:'content',page,question};
   const other=page==='protocols.html'?'theory.html':'protocols.html';
   assert.equal((await report({...item,page:other})).status,400);
   assert.equal((await report({...item,lesson:1})).status,400);
   assert.equal((await report(item)).status,200,question);
-  const route=key==='theory'?'theory.html?view=catalog':page;
-  assert.ok(writes.at(-1).body.includes(route+'#'+question));
+  const route=key==='theory'?'theory.html?view=catalog':page+query;
+  assert.ok(writes.at(-1).body.includes(route+'#'+(fragment||question)));
  }
- assert.equal(writes.length,40);
+ assert.equal(writes.length,65);
 });

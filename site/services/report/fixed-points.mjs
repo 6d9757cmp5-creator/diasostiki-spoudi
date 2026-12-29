@@ -16,11 +16,11 @@ add('contacts.html','L-tel-2','Κατάλογος 1ης ΥΠΕ');
 add('contacts.html','L-tel-3','Κατάλογος 3ης ΥΠΕ');
 add('contacts.html','L-tel-4','Τηλέφωνα και εφημερίες');
 // Page-level notices must not bind to a chapter selected by the reader.
-function safety(page, suffix, label) {
+function safety(page, suffix, label, query = '', fragment) {
   const id = 'L-safe-' + suffix;
   // A bare theory URL redirects to the catalogue and drops the fragment.
   const route = page === 'theory.html' ? page + '?view=catalog' : page;
-  locations.set(id, Object.freeze({id, page, label, href:route + '#' + id, safety:true}));
+  locations.set(id, Object.freeze({id, page, label, href:route + query + '#' + (fragment || id), safety:true}));
 }
 for (let i=1;i<=20;i++) {
   const n = String(i).padStart(2,'0');
@@ -46,6 +46,22 @@ safety('mentor-handover.html','handover','Εκπαιδευτικά περιστ�
 safety('mentor-vitals.html','vitals','Συνθετικές μετρήσεις ζωτικών σημείων');
 safety('mentor-vitals.html','record','Εκπαιδευτική καταγραφή για παράδοση');
 safety('protocols.html','topics','Εκπαιδευτικά θέματα επειγόντων');
+safety('contacts.html','emergency','Επείγοντα τηλέφωνα');
+safety('contacts.html','admin','Διοικητική επικοινωνία');
+safety('global-standard.html','roles','Διεθνής ρόλος και όρια αρμοδιοτήτων');
+safety('practical_exam.html','scenarios','Επανεκτίμηση στα έξι σενάρια');
+safety('exam-sim.html','sim','Κανόνες γραπτής προσομοίωσης ΕΟΠΠΕΠ','?type=eoppep');
+safety('exam-sim.html','simsaek','Κανόνες προσομοίωσης ΣΑΕΚ','?type=saek');
+safety('exam-sim.html','simpractice','Πρακτική προσομοίωση και αυτοαξιολόγηση','?type=practical');
+safety('mentor-vitals.html','good','Σήμα κατάλληλο για σύγκριση','?topic=spo2');
+safety('mentor-vitals.html','weak','Αμφίβολη ένδειξη οξυμετρίας','?topic=spo2');
+safety('mentor-vitals.html','wave','Αμφίβολο σήμα κυματομορφής','?topic=spo2');
+// Seminar navigation reserves the URL fragment for the programme.
+for (const course of ['bls','pbls','ils','phtls','als']) {
+  for (const [kind, title] of [['ratio','Αναλογία ερωτήσεων'],['mixed','Αποτελέσματα μεικτού τεστ'],['oral','Αξιολόγηση σεναρίων']]) {
+    safety('seminar-prep.html',kind + course,course.toUpperCase() + ' · ' + title,'?section=study&notice=' + kind,course);
+  }
+}
 const parts = [
   ['q','Εκφώνηση'], ['a','Επιλογή Α'], ['b','Επιλογή Β'],
   ['r','Σωστή απάντηση'], ['why','Εξήγηση']

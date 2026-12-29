@@ -145,8 +145,6 @@ function result(){
 export function start(){
  $('#simTitle').textContent='Προσομοίωση πρακτικής εξέτασης ΕΟΠΠΕΠ';
  document.title='Προσομοίωση πρακτικής εξέτασης ΕΟΠΠΕΠ — Διασωστική Σπουδή';
- const info=document.getElementById('simGuidance');
- if(info)info.textContent='Γράψε τις ενέργειές σου με τη σειρά. Μετά την παράδοση, σύγκρινέ τες με το φύλλο αυτοαξιολόγησης.';
  if(state?.done)sheet();
  else{
   if(state&&!validAttempt(state,'practical')){unreadable=true;state=null;}

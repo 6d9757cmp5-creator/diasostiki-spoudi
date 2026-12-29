@@ -193,13 +193,19 @@ test('fixed questions, medicine basics, practical lists and ECG explanations hav
     ...Array.from({length:20},(_,i) => 'saek/saek-course-' + String(i+1).padStart(2,'0') + '.html'),
     'tools/algorithms.html','tools/contacts.html','study/profession-law.html',
     'tools/protocols.html','study/farmaka.html','study/global-standard.html',
+    'practice/exam-sim.html','practice/seminar-prep.html',
     'practice/theory.html','practice/practical-exam.html','practice/saek-exams.html',
     ...['airway','auscultation','equipment','handover','vitals'].map(k=>'mentor/mentor-'+k+'.html')
   ]) {
     const source = readFileSync(new URL('../../pages/source/' + file,import.meta.url),'utf8');
     const page = file.split('/')[1].replace('practical-exam','practical_exam');
     const ids = [...source.matchAll(/<p [^>]*data-safety-id="(L-safe-[a-z0-9]+)"/g)].map(m=>m[1]);
-    const counts = {'profession-law.html':4,'mentor-vitals.html':2,'farmaka.html':3};
+    if (page==='exam-sim.html') ids.push(source.match(/data-saek-id="(L-safe-[a-z]+)"/)[1]);
+    for (const [,kind] of source.matchAll(/data-course-notice="([a-z]+)"/g)) {
+      for (const course of ['bls','pbls','ils','phtls','als']) ids.push('L-safe-'+kind+course);
+    }
+    const counts = {'profession-law.html':4,'mentor-vitals.html':5,'farmaka.html':3,
+      'practical_exam.html':2,'global-standard.html':2,'contacts.html':3,'exam-sim.html':3,'seminar-prep.html':15};
     assert.equal(ids.length,counts[page]||1,file);
     assert.equal(source.match(/src="app[/]study[/]safety-notes[.]mjs[?]v=\d+"/g)?.length,1,file);
     for (const question of ids) {
@@ -207,7 +213,13 @@ test('fixed questions, medicine basics, practical lists and ECG explanations hav
       warnings.add(question);
       seen.add(question);
       const input = {category:'content',page,question};
-      const href = (page==='theory.html' ? 'theory.html?view=catalog' : page)+'#'+question;
+      const course = /^L-safe-(ratio|mixed|oral)(bls|pbls|ils|phtls|als)$/.exec(question);
+      const sim = {'L-safe-sim':'eoppep','L-safe-simsaek':'saek','L-safe-simpractice':'practical'}[question];
+      let route = page;
+      if (page==='theory.html') route+='?view=catalog';
+      if (sim) route+='?type='+sim;
+      if (/^L-safe-(wave|weak|good)$/.test(question)) route+='?topic=spo2';
+      const href = course ? page+'?section=study&notice='+course[1]+'#'+course[2] : route+'#'+question;
       assert.equal(fixedLocation(question).href,href);
       assert.ok(isExercisePoint(question,page));
       assert.ok(projectReport(input,knownFixed).body.includes(href+'`'));
@@ -217,7 +229,7 @@ test('fixed questions, medicine basics, practical lists and ECG explanations hav
       }
     }
   }
-  assert.equal(warnings.size,40);
+  assert.equal(warnings.size,65);
   assert.deepEqual(seen,knownFixed);
 });
 test('unpublished, malformed and cross-page fixed points are rejected', () => {

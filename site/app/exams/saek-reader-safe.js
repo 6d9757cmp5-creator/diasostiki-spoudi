@@ -90,6 +90,17 @@
           localStorage.setItem(dateKey, JSON.stringify({ at: Date.now(), context }));
         } else localStorage.removeItem(dateKey);
       } catch { /* Missing dates use the original book order. */ }
+      // The optional reminder can load after the click, or after a quick
+      // switch to another course. Keep only a flag in the completing tab.
+      try {
+        const pending = 'ekab.keep-progress.pending.v1';
+        if (localStorage.getItem(key) === '1' &&
+            localStorage.getItem('ekab.keep-progress.v1') !== '1' &&
+            localStorage.getItem('ekab.account.session-hint') !== 'yes' &&
+            !Object.keys(localStorage).some(k => k !== key && /^ekab\.saek\.read\.v1\.\d\d\.\d+$/.test(k) && localStorage.getItem(k) === '1')) {
+          sessionStorage.setItem(pending, '1');
+        } else sessionStorage.removeItem(pending);
+      } catch { /* The same-page reminder still works without session storage. */ }
       paint();
       window.dispatchEvent(new Event('ekab:progress-changed'));
     });

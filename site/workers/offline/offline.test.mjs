@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
-import { readFileSync, existsSync, readdirSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 
 const source = new URL('./service-worker.js', import.meta.url);
@@ -198,4 +198,32 @@ test('all study sign-in buttons load the same cached account UI and return helpe
   for (const module of ['app/account/study-access.mjs','app/study/keep-progress.mjs']) {
     assert.ok(read(module).includes("'../../"+account+"'"),module);
   }
+});
+
+test('the displayed storage estimate stays within 5% of the optional download', async () => {
+  const { OFFLINE_MB, freeSpaceMb, sizeText } = await import('../../app/ui/offline-choice.mjs');
+  const root = new URL('../../', import.meta.url);
+  const pages = new Map(), assets = new Map();
+  if (existsSync(new URL('pages/source', root))) {
+    const { readPageRoutes } = await import('../../tools/ci/page-layout.mjs');
+    const { readAssetRoutes } = await import('../../tools/ci/asset-layout.mjs');
+    for (const r of readPageRoutes(fileURLToPath(root))) pages.set(r.publicPath, Buffer.byteLength(r.bytes));
+    for (const r of readAssetRoutes()) assets.set(r.publicPath, r.source);
+  }
+  const f = fixture();
+  assert.equal((await f.download()).type, 'done');
+  let bytes = 0;
+  for (const path of f.calls.keys()) {
+    const name = decodeURIComponent(new URL(path).pathname.slice('/course/'.length));
+    bytes += pages.get(name) ?? statSync(new URL(assets.get(name) || name, root)).size;
+  }
+  assert.ok(Math.abs(OFFLINE_MB * 1e6 - bytes) <= bytes * 0.05, String(bytes));
+  const space = (quota, usage) => freeSpaceMb({ estimate: async () => ({quota, usage}) });
+  assert.equal(await space(150e6, 51e6), 99);
+  assert.equal(await space(10, 12), 0);
+  assert.equal(await space(150e6, undefined), null);
+  assert.equal(await space(0, 0), 0);
+  assert.match(sizeText(null), /δεν είναι διαθέσιμη/);
+  assert.match(sizeText(0), /λίγος/);
+  assert.doesNotMatch(sizeText(1000), /λίγος/);
 });

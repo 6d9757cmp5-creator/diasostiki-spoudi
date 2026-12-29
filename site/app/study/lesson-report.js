@@ -182,7 +182,7 @@ function reportTools(lesson, where, point, alias = false) {
   b.title = 'Αναφορά λάθους';
   b.setAttribute('aria-label', 'Λάθος εδώ; Αναφορά λάθους σε αυτό το σημείο');
   const target = reason ? {question:point} : {lesson:Number(lesson.id.slice(7)),paragraph:point};
-  b.addEventListener('click', () => import('../../services/report/report.mjs?v=29').then(r=>{
+  b.addEventListener('click', () => import('../../services/report/report.mjs?v=37').then(r=>{
     if ((!reason && !alias) || (b.isConnected && b.getClientRects().length)) r.openReport(where(),target);
   }).catch(unavailable));
   tools.append(b);
@@ -383,7 +383,7 @@ function revealTarget(prompt) {
 function materialLink() {
   const url = new URL(location.href);
   const review = url.searchParams.get('review');
-  if (!/^(?:material-(?:18[1-9]|19[0-9]|200)|reason-[1-6]-[1-3]|exam-[a1-4])$/.test(review)) return null;
+  if (!/^(?:material-(?:18[1-9]|19[0-9]|200)|reason-[1-6]-[1-3]|exam-[a1-4]|word-(?:[ab]|c[1-6]))$/.test(review)) return null;
   url.searchParams.delete('review');
   history.replaceState(history.state, '', url);
   return review;
@@ -436,7 +436,7 @@ async function restoreLesson(mod, lesson, scope, course, number, passages, exerc
   exercises.forEach((entry, i) => show(entry, practice.get(i + 1)));
   if (requested && !found) {
     if (requested.startsWith('material-')) return requested;
-    const {returnRound} = await import('./round-notes.mjs?v=4');
+    const {returnRound} = await import('./round-notes.mjs?v=6');
     await returnRound(requested, lesson, course, number, scope);
     return requested;
   }

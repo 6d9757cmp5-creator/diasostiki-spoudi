@@ -1,6 +1,6 @@
 import { quizPosition } from './quiz-positions.mjs';
 import { exercisePage } from './atlas-points.mjs';
-import { isExercisePoint, isPharmaPoint } from './lab-points.mjs?v=21';
+import { isExercisePoint, isPharmaPoint } from './lab-points.mjs?v=22';
 import { isSupplementary } from './supplementary-points.mjs';
 // Only published corrections belong here. Increase revision for each new fix at the same point.
 // The key is the bank question ID or course/lesson/point. Never store report text or account data.

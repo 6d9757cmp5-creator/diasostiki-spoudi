@@ -49,3 +49,34 @@ export function* reasonPoints() {
     }
   }
 }
+
+// Distinguish published wording, never a student's choice or attempt.
+// The original bank prompt keeps its existing question ID and receipt.
+export function wordingLocation(id) {
+  if (typeof id !== 'string') return;
+  const match = /^L-word-(0[1-9]|1\d|20)-([1-9]\d?)-(b|c[1-6])$/.exec(id);
+  if (!match) return;
+  const [,course,chapter,part] = match;
+  const lesson = Number(chapter);
+  if (lesson > chapters[Number(course)-1] || (part !== 'b' && (course !== '10' || lesson !== 7))) return;
+  const page = 'saek-course-' + course + '.html';
+  const slot = part === 'b' ? 'retry' : 'check-' + part[1] + '-retry';
+  const href = page + '?review=word-' + part + '#lesson-' + lesson;
+  const subject = part === 'b' ? 'Αξιολόγηση' : 'Αυτοέλεγχος ' + part[1];
+  const label = 'ΣΑΕΚ ' + course + '/' + lesson + ' · ' + subject + ' · Άλλη διατύπωση';
+  return {id, course, lesson, page, href, slot, label, wording:true};
+}
+
+export function alternateWording(id) {
+  if (typeof id !== 'string') return;
+  const match = /^saek-(\d{2}-\d{1,2})(?:-check-([1-6]))?$/.exec(id);
+  if (match) return wordingLocation('L-word-' + match[1] + '-' + (match[2] ? 'c' + match[2] : 'b'));
+}
+
+export function* wordingPoints() {
+  for (const [index,total] of chapters.entries()) {
+    const course = String(index+1).padStart(2,'0');
+    for (let lesson=1;lesson<=total;lesson++) yield 'L-word-' + course + '-' + lesson + '-b';
+  }
+  for (let i=1;i<=6;i++) yield 'L-word-10-7-c' + i;
+}

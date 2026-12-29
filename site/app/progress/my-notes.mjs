@@ -118,7 +118,7 @@ function renderNotes() {
   const plan = saved.flatMap(note => fixedNote(note,'study-plan.html')).sort((a,b) => b.updatedAt - a.updatedAt);
   const ecg = saved.flatMap(note => fixedNote(note,'mentor-ecg.html')).sort((a,b) => b.updatedAt - a.updatedAt);
   const medicines = saved.flatMap(note => fixedNote(note,'farmaka.html')).sort((a,b) => b.updatedAt - a.updatedAt);
-  const anatomy = saved.flatMap(atlasNote).sort((a,b) => b.updatedAt - a.updatedAt);
+  const anatomy = saved.flatMap(note => atlasNote(note)).sort((a,b) => b.updatedAt - a.updatedAt);
   const warnings = saved.flatMap(safetyNote).sort((a,b) => b.updatedAt - a.updatedAt);
   const directory = saved.flatMap(note => fixedNote(note,'contacts.html')).sort((a,b) => b.updatedAt - a.updatedAt);
   const urgent = saved.flatMap(urgentNote).sort((a,b) => b.updatedAt - a.updatedAt);

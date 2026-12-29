@@ -111,6 +111,13 @@ header button:focus-visible{outline-color:#ffd477}
 .deckApp article,.deckApp aside,.deckApp .surface{border-radius:var(--radius)}
 .deckApp :is(button,input,summary,select,textarea){scroll-margin-top:calc(var(--top) + var(--head,62px) + 85px)}
 .deckApp #tabs button{overflow-wrap:anywhere;min-width:0}
+.rating{min-width:0;border:0;border-top:1px solid var(--border);padding:12px 0;margin:0}
+.rating legend{font-weight:650;padding:0 6px 0 0}
+.ratingOptions{display:flex;flex-wrap:wrap;gap:6px}
+.ratingOptions button{flex:1 1 125px;margin:0;font-size:.9rem}
+#reviewSaved:empty,#reviewSummary:empty{display:none}
+#reviewSaved{color:var(--strong)}
+#reviewPhrases{margin-top:16px}
 </style>
 <div class="deckApp">
 <header><div><b>LIVE</b></div><strong id="clock"></strong></header>
@@ -220,24 +227,71 @@ function mountPanel(d){
  $('#team').after(manage)
  $('#swap').onclick=()=>command('swap',{role:$('#from').value,other:$('#to').value})
  const schedule=el('details')
- schedule.innerHTML='<summary>Προγραμματισμός και τυχαία απρόοπτα</summary><label>Αποστολή μηνύματος<select id="delay"><option value="0">Τώρα</option><option value="30">Σε 30 δευτερόλεπτα</option><option value="60">Σε 1 λεπτό</option><option value="120">Σε 2 λεπτά</option><option value="300">Σε 5 λεπτά</option></select></label><label>Τυχαίο σε όλους<select id="auto"><option value="0">Ανενεργό</option><option value="60">Κάθε λεπτό</option><option value="120">Κάθε 2 λεπτά</option><option value="300">Κάθε 5 λεπτά</option><option value="600">Κάθε 10 λεπτά</option></select></label><small>Ο χρόνος μετρά μόνο όταν τρέχει η άσκηση. Τα μηνύματα ακολουθούν τον επιλεγμένο ρόλο.</small><div id="pending"></div>'
+ schedule.innerHTML='<summary>Προγραμματισμός και τυχαία απρόοπτα</summary><label>Αποστολή μηνύματος<select id="delay"><option value="0">Τώρα</option><option value="30">Σε 30 δευτερόλεπτα</option><option value="60">Σε 1 λεπτό</option><option value="120">Σε 2 λεπτά</option><option value="300">Σε 5 λεπτά</option></select></label><label>Τυχαίο σε όλους<select id="auto"><option value="0">Ανενεργό</option><option value="60">Κάθε λεπτό</option><option value="120">Κάθε 2 λεπτά</option><option value="300">Κάθε 5 λεπτά</option><option value="600">Κάθε 10 λεπτά</option></select></label><small>Ο χρόνος μετρά μόνο όταν τρέχει η άσκηση. Τα προσωπικά μηνύματα ακυρώνονται αν αλλάξει ο κάτοχος του ρόλου.</small><div id="pending"></div>'
  $('#send').before(schedule);$('#auto').value=d.auto;$('#auto').onchange=()=>command('auto',{seconds:+$('#auto').value})
  $('#delay').onchange=()=>$('#send').textContent=+$('#delay').value?'Προγραμματισμός':'Αποστολή'
  const review=el('details')
  review.innerHTML='<summary>Αξιολόγηση και ανασκόπηση</summary><label>Αξιολόγηση<select id="who"></select></label><div id="assessment"></div><label>Παράλειψη ή θέμα συζήτησης<textarea id="note" maxlength="220"></textarea></label><button id="record">Καταγραφή σημείωσης</button><h3>Τι κρατάμε; Τι αλλάζουμε στην επόμενη άσκηση;</h3><div id="timeline"></div><button id="export">Αποθήκευση ανασκόπησης</button>'
  $('#log').after(review)
  $('#record').onclick=()=>{if($('#note').value.trim())return command('note',{text:$('#who').value+' · '+$('#note').value.trim()}).then(()=>$('#note').value='')}
- $('#who').onchange=()=>{
-  const box=$('#assessment');box.replaceChildren()
-  for(const item of ['Ασφάλεια σκηνής','Συνεννόηση και ανάθεση','Επανεκτίμηση','Παράδοση',...d.goals]){
-   const label=el('label',item),selection=el('select')
-   const prefix=$('#who').value+' · '+item+' · '
-   for(const v of ['Δεν αξιολογήθηκε','Ολοκληρώθηκε','Χρειάζεται βελτίωση','Παράλειψη'])opt(selection,v,v)
-   const past=activeRoom.timeline.find(x=>x.text.startsWith(prefix));if(past)selection.value=past.text.slice(prefix.length)
-   selection.onchange=()=>command('note',{text:prefix+selection.value})
-   label.append(selection);box.append(label)
+ let assessmentWho=''
+ const values=['Ολοκληρώθηκε','Χρειάζεται βελτίωση','Παράλειψη','Δεν εφαρμόζεται']
+ const labels=['Έγινε','Θέλει βελτίωση','Παραλείφθηκε','Δεν εφαρμόζεται']
+ const basics=['Ασφάλεια σκηνής','Συνεννόηση και ανάθεση','Επανεκτίμηση','Παράδοση']
+ const progress=el('p');progress.id='reviewProgress';progress.setAttribute('aria-live','polite')
+ const saved=el('p');saved.id='reviewSaved';saved.setAttribute('role','status')
+ const next=btn('Επόμενος παίκτης',()=>{
+  const who=$('#who');who.selectedIndex=who.selectedIndex+1;who.onchange()
+ });next.id='nextPlayer'
+ const summary=el('div');summary.id='reviewSummary'
+ $('#assessment').before(next,progress,saved)
+ $('#assessment').after(summary)
+ function paintAssessment(){
+  const who=$('#who').value,ratings=activeRoom.assessments?.[who]||{}
+  let count=0
+  for(const row of root.querySelectorAll('.rating')){
+   const value=ratings[row.dataset.item]??activeRoom.timeline.find(x=>x.text.startsWith(who+' · '+row.dataset.item+' · '))?.text.split(' · ').at(-1)
+   if(basics.includes(row.dataset.item)&&values.includes(value))count++
+   for(const button of row.querySelectorAll('button')){
+    const selected=button.dataset.value===value
+    button.classList.toggle('active',selected);button.setAttribute('aria-pressed',String(selected))
+   }
+  }
+  progress.textContent=count+' από 4 βασικά κριτήρια αξιολογήθηκαν'
+  next.disabled=$('#who').selectedIndex>=$('#who').options.length-1
+  summary.replaceChildren()
+  for(const [heading,allowed] of [['Πήγαν καλά',['Ολοκληρώθηκε']],['Για την επόμενη άσκηση',['Χρειάζεται βελτίωση','Παράλειψη']]]){
+   const items=[...root.querySelectorAll('.rating')].filter(row=>allowed.includes(row.querySelector('[aria-pressed=true]')?.dataset.value)).map(row=>row.dataset.item)
+   if(items.length){summary.append(el('h3',heading));const list=el('ul');for(const item of items)list.append(el('li',item));summary.append(list)}
   }
  }
+ $('#who').onchange=()=>{
+  const who=$('#who').value
+  if(assessmentWho===who){paintAssessment();return}
+  assessmentWho=who;saved.textContent=''
+  const box=$('#assessment');box.replaceChildren()
+  const goals=el('details');goals.append(el('summary','Στόχοι περιστατικού'))
+  for(const [index,item] of [...new Set([...basics,...d.goals])].entries()){
+   const row=el('fieldset');row.className='rating';row.dataset.item=item;row.append(el('legend',item))
+   const options=el('div');options.className='ratingOptions'
+   for(let i=0;i<values.length;i++){
+    const button=btn(labels[i],()=>run(async()=>{
+     const value=button.getAttribute('aria-pressed')==='true'?'':values[i]
+     saved.textContent='Αποθήκευση…'
+     try{await api('assess',{who,item,value});await refresh();paintAssessment();saved.textContent='Αποθηκεύτηκε'}
+     catch(e){saved.textContent='Δεν αποθηκεύτηκε. Δοκίμασε ξανά.';throw e}
+    }))
+    button.dataset.value=values[i];button.setAttribute('aria-pressed','false');options.append(button)
+   }
+   row.append(options);(index<4?box:goals).append(row)
+  }
+  box.append(goals);paintAssessment()
+ }
+ const phrases=el('div');phrases.id='reviewPhrases';phrases.className='ratingOptions'
+ for(const text of ['Καλή συνεργασία','Χρειάζεται σαφέστερη ανάθεση','Χρειάζεται συχνότερη επανεκτίμηση']){
+  phrases.append(btn(text,()=>{$('#note').value=text;$('#note').focus()}))
+ }
+ $('#note').closest('label').before(phrases)
  $('#export').onclick=()=>{
   const a=el('a'),text=[activeRoom.title,'Ανασκόπηση άσκησης · μόνο για την ομάδα',...activeRoom.timeline.slice().reverse().map(x=>time(x.at)+'  '+x.text)].join('\n')
   a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.download='askisi.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
@@ -314,8 +368,9 @@ function arrangeRoom(d){
  if(d.mass)clinic.append(columns(panel(el('h2','Ζώνες συμβάντος'),intro,map),editor))
  else {editor.insertBefore(intro,editor.children[1]);editor.append(map);clinic.append(editor)}
  review.open=true;review.id='reviewPanel'
- const entries=panel(el('h2','Αξιολόγηση'),$('#who').closest('label'),$('#assessment'),$('#note').closest('label'),$('#record'))
- const recap=panel(el('h2','Χρονολόγιο'),review.querySelector('h3'),$('#timeline'),$('#export'))
+ const entries=panel(el('h2','Αξιολόγηση'),$('#who').closest('label'),$('#nextPlayer'),$('#reviewProgress'),$('#reviewSaved'),$('#assessment'),$('#reviewSummary'),$('#reviewPhrases'),$('#note').closest('label'),$('#record'))
+ const history=el('details');history.append(el('summary','Χρονολόγιο άσκησης'),$('#timeline'))
+ const recap=panel(el('h2','Ανασκόπηση'),review.querySelector('h3'),history,$('#export'))
  review.append(columns(entries,recap))
  const patients=el('div'),assessment=el('div')
  patients.append(clinic);assessment.append(review)

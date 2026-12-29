@@ -1,4 +1,6 @@
 import { quizPosition } from '../../services/report/quiz-positions.mjs';
+import { onHold, selectedPhrase, paintPhrase } from './lesson-report.js?v=35';
+import { watchNoteScope } from './note-return.mjs?v=3';
 /* Small, user-triggered AI quiz surface for reviewed educational text. */
 async function config(signal){
  if(!window.EkabAIConfig){
@@ -25,6 +27,7 @@ function close(){
  dialog.remove();
  dialog = null;
 }
+if(typeof window!=='undefined')watchNoteScope(close);
 function addQuestionReport(section, index, page, topic){
  const number=index+1;
  const pdf=page==='pdf-library.html';
@@ -67,6 +70,7 @@ function addQuestionReport(section, index, page, topic){
  });
  box.append(title,hint,send,status);
  section.append(box);
+ return box;
 }
 
 function answerOptions(question){
@@ -97,7 +101,52 @@ function answerOptions(question){
  return [answers,feedback];
 }
 
-function showQuiz(panel,data,sourceType,topic){
+// Each generated question owns one scratchpad. Never use a saved lesson ID or a sync key.
+function scratchpad(section,heading,feedback,issue,signal){
+ const note=document.createElement('details');
+ note.className='quiz-scratch';
+ const summary=document.createElement('summary');
+ summary.textContent='Προσωρινή σημείωση';
+ const label=document.createElement('label');
+ label.textContent='Η σημείωση σβήνει όταν κλείσεις το κουίζ.';
+ const field=document.createElement('textarea');
+ field.rows=3;
+ field.autocomplete='off';
+ field.spellcheck=false;
+ field.setAttribute('autocorrect','off');
+ label.append(field);
+ note.append(summary,label);
+ section.insertBefore(note,issue);
+ signal.addEventListener('abort',()=>{field.value='';},{once:true});
+ function attach(target,caption){
+  const button=document.createElement('button');
+  button.type='button';
+  button.className='quiz-highlight';
+  button.textContent=caption;
+  button.setAttribute('aria-pressed','false');
+  function highlight(selection){
+   const phrase=selection?.quote?selection:null;
+   const active=!!phrase||button.getAttribute('aria-pressed')==='false';
+   paintPhrase(target,phrase);
+   target.classList.toggle('quiz-marked',active&&!phrase);
+   button.setAttribute('aria-pressed',String(active));
+   button.textContent=active?caption.replace('Επισήμανση','Καθαρισμός επισήμανσης'):caption;
+  }
+  button.addEventListener('click',()=>{
+   highlight(button.getAttribute('aria-pressed')==='true'?null:selectedPhrase(target));
+  });
+  onHold(target,[
+   ['Προσωρινή σημείωση',()=>{note.open=true;field.focus();}],
+   ['Επισήμανση ή αφαίρεση',highlight],
+   ['Αναφορά λάθους',()=>{issue.open=true;issue.querySelector('summary').focus();}]
+  ],signal);
+  target.after(button);
+ }
+ attach(heading,'Επισήμανση ερώτησης');
+ attach(feedback,'Επισήμανση εξήγησης');
+}
+
+function showQuiz(panel,data,sourceType,topic,signal){
  const body=panel.querySelector('[data-quiz-body]');
  const sections=data.questions.map((question,index)=>{
   const section=document.createElement('section');
@@ -109,8 +158,10 @@ function showQuiz(panel,data,sourceType,topic){
   count.className='quiz-count';
   count.textContent='Ερώτηση '+(index+1)+' από '+data.questions.length;
   heading.setAttribute('aria-label',count.textContent+'. '+question.question);
-  section.append(count,heading,...answerOptions(question));
-  addQuestionReport(section,index,sourceType==='pdf'?'pdf-library.html':'protocols.html',topic);
+  const [answers,feedback]=answerOptions(question);
+  section.append(count,heading,answers,feedback);
+  const issue=addQuestionReport(section,index,sourceType==='pdf'?'pdf-library.html':'protocols.html',topic);
+  scratchpad(section,heading,feedback,issue,signal);
   return section;
  });
  const controls=document.createElement('div');
@@ -236,7 +287,7 @@ async function generate(panel,input,signal,topic){
  try{
   const data=await oneAttempt(attempt=>requestQuiz(input,attempt,panel),signal);
   if(!panel.open||signal.aborted)return;
-  showQuiz(panel,data,input.sourceType,topic);
+  showQuiz(panel,data,input.sourceType,topic,signal);
   status.textContent='';
  }catch(error){
   if(!panel.open||signal.aborted)return;
@@ -269,6 +320,15 @@ export async function openAiQuiz({title,text,sourceType='protocol',topic}){
   panel.remove();
   if(dialog===panel)dialog=null;
  },{once:true});
+ panel.addEventListener('cancel',event=>{
+  const current=panel.querySelector('.ekab-ai-q:not([hidden])');
+  const note=current?.querySelector('.quiz-scratch[open]');
+  if(event.defaultPrevented||!event.cancelable||!note||current.querySelector('.quiz-issue[open]'))return;
+  event.preventDefault();
+  note.open=false;
+  note.querySelector('summary').focus();
+ });
+ window.addEventListener('pagehide',close,{signal:controller.signal});
  document.body.append(panel);
  panel.showModal();
  const start=source=>generate(panel,{title:heading,text:source,sourceType},controller.signal,topic);

@@ -121,6 +121,8 @@ function showActions(actions, host, selected, signal, held = false) {
   // Preserve native selection handles when the OS selected a word.
   if (window.getSelection()?.isCollapsed) panel.firstElementChild.focus({preventScroll:true});
 }
+export { onHold, selectedPhrase, paintPhrase };
+
 export function noteButton(p, info, unavailable, b, exam, update) {
   const n = document.createElement('button');
   n.type = 'button'; n.className = b ? 'ls-note' : 'pill-button exam-note'; n.textContent = 'Σημείωση';

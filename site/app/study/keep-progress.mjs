@@ -70,7 +70,7 @@ function show() {
       // The account bundle loads independently. A slow connection must not
       // discard the prompt or open a dialog after the learner chose Later.
       if (!document.getElementById('accountDialog')) {
-        const account = await import('../../account-ui.js?app=20261229-3');
+        const account = await import('../../account-ui.js?app=20261229-4');
         if (!box.isConnected) return;
         account.initAccountUI();
       }

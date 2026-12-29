@@ -1,6 +1,10 @@
 // One tab, one successful login, fixed destinations. No URL or user data in storage.
 const key = 'ekab.cert.login.v1';
 
+export function forgetStudyLogin() {
+ try { sessionStorage.removeItem(key); } catch { /* Optional tab storage. */ }
+}
+
 export function rememberStudyLogin(provider,page='certificate') {
  try { sessionStorage.setItem(key,provider + ':' + Date.now() + ':' + page); } catch { /* The home page stays available. */ }
 }

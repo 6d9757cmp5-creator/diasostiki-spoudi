@@ -3,7 +3,7 @@
 import {isGlobalPoint, isGlobalPassage} from './global-points.mjs';
 import {catalogPoint} from './catalog-points.mjs';
 import {explanationFor} from './explanation-points.mjs';
-import {practicalStep} from './lab-points.mjs?v=22';
+import {practicalStep, isPharmaPoint} from './lab-points.mjs?v=22';
 import {alternateWording} from './reason-points.mjs?v=4';
 import {topicHref} from './urgent-points.mjs';
 import {lawLocation} from './law-points.mjs';
@@ -12,8 +12,17 @@ import { seminarTarget } from './seminar-points.mjs';
 
 // The client keeps the point and, for shared passages, its origin. Reports include a
 // route, which must be able to display that bank before adding its link.
+export function pharmaHref(id) {
+  if (typeof id !== 'string' || (!/^L-ph-(?:0[1-9]|1[0-2])$/.test(id) && !isPharmaPoint(id))) return '';
+  return 'farmaka.html?review=' + id + '#phReview';
+}
+
 export function questionHref(id, page) {
   if (typeof id !== 'string') return '';
+  if (!page || page === 'farmaka.html') {
+    const href = pharmaHref(id);
+    if (href) return href;
+  }
   if (id.startsWith('S1-')) return seminarTarget(id, page)?.href || '';
   if (isGlobalPoint(id, page || 'global-standard.html')) {
     const lesson = isGlobalPassage(id) ? '#' + id.slice(2,7) : '';

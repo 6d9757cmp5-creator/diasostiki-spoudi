@@ -3,7 +3,11 @@
  'use strict';
  const prefix='ekab.pharma.round.v1.',epoch='ekab.gs.context.v1';
  const nav=performance.getEntriesByType?.('navigation')?.[0]?.type;
- const returning=nav==='reload'||nav==='back_forward';
+ const review=new URLSearchParams(window.location.search).has('review');
+ const returning=review||nav==='reload'||nav==='back_forward';
+ // A previous link from a lesson may have moved one quiz question to the front.
+ // Resume its saved order only on the review entry, never on a new practice link.
+ const resume=review||(returning&&window.history.state?.pharmaResume===true);
  let context;
  try{context=localStorage.getItem(epoch)}catch{return}
  function discard(part){try{sessionStorage.removeItem(prefix+part)}catch{}}
@@ -35,7 +39,13 @@
   if(!Array.isArray(row.ids)||row.ids.length!==count||new Set(row.ids).size!==count)return false;
   if(!Number.isInteger(row.index)||row.index<0||row.index>(part==='quiz'?11:5))return false;
   if(!Array.isArray(row.answers)||row.answers.length>count||![row.index,row.index+1].includes(row.answers.length))return false;
-  if(part==='quiz')return items.length===count&&items.every((item,i)=>item.id===row.ids[i]);
+  if(part==='quiz'){
+   if(items.length!==count)return false;
+   if(items.every((item,i)=>item.id===row.ids[i]))return true;
+   // Only the move-to-front order produced by a lesson link is legitimate.
+   const rest=items.filter(item=>item.id!==row.ids[0]);
+   return resume&&rest.length===count-1&&rest.every((item,i)=>item.id===row.ids[i+1]);
+  }
   return ['all','combo','single'].includes(row.mode)&&typeof row.open==='boolean';
  }
  function restore(part,items){

@@ -155,8 +155,10 @@ function picture(file,alt,lazy=true){
 }
 
 /** Ήχος: κυματομορφή και φασματογράφημα από το ίδιο το αρχείο, δείκτης θέσης κατά την αναπαραγωγή, κλικ για μετάβαση. */
-const soundCache=new Map();
+let soundVisit;
 function soundView(file,label){
+ const {signal}=soundVisit.controller;
+ const soundCache=soundVisit.cache;
  const f=$('figure','sl-sound');
  // Σταθερή αναλογία από την αρχή: όταν φορτώσει το γράφημα η σελίδα δεν μετακινείται (Safari).
  const canvas=$('canvas');canvas.width=1000;canvas.height=320;canvas.setAttribute('role','img');canvas.setAttribute('aria-label',`Κυματομορφή (πάνω) και φασματογράφημα (κάτω) του αποσπάσματος «${label}»`);
@@ -166,23 +168,35 @@ function soundView(file,label){
  const info=$('p','sl-sound-info','Φόρτωση γραφήματος…');
  f.append(canvas,audio,info);
  let data=null,raf=0;
- const draw=()=>{if(!data)return;const w=Math.max(200,Math.round(canvas.clientWidth*(devicePixelRatio||1)));if(canvas.width!==w){canvas.width=w;canvas.height=Math.round(w*0.32);}drawSound(canvas,data.sound,data.spec,audio.paused&&!audio.currentTime?-1:audio.currentTime);};
- const tick=()=>{draw();if(!audio.paused)raf=requestAnimationFrame(tick);};
+ const draw=()=>{if(!data||signal.aborted)return;const w=Math.max(200,Math.round(canvas.clientWidth*(devicePixelRatio||1)));if(canvas.width!==w){canvas.width=w;canvas.height=Math.round(w*0.32);}drawSound(canvas,data.sound,data.spec,audio.paused&&!audio.currentTime?-1:audio.currentTime);};
+ const tick=()=>{draw();if(!signal.aborted&&!audio.paused)raf=requestAnimationFrame(tick);};
  audio.addEventListener('play',()=>{cancelAnimationFrame(raf);tick();});
  audio.addEventListener('pause',draw);audio.addEventListener('seeked',draw);
  canvas.addEventListener('click',ev=>{if(!data)return;const r=canvas.getBoundingClientRect();audio.currentTime=(ev.clientX-r.left)/r.width*data.sound.samples.length/data.sound.rate;draw();});
  const load=async()=>{
-  if(!soundCache.has(file))soundCache.set(file,fetch(mediaUrl(file)).then(r=>r.arrayBuffer()).then(b=>{const sound=parseWav(b);return {sound,spec:spectrogram(sound.samples,sound.rate,{maxHz:1500})};}));
+  if(signal.aborted)return;
+  if(!soundCache.has(file))soundCache.set(file,fetch(mediaUrl(file),{signal}).then(r=>r.arrayBuffer()).then(b=>{const sound=parseWav(b);return {sound,spec:spectrogram(sound.samples,sound.rate,{maxHz:1500})};}));
   data=await soundCache.get(file);
+  if(signal.aborted)return;
   if(!audio.src)audio.src=mediaUrl(file);
   const sec=data.sound.samples.length/data.sound.rate,clip=clippedFraction(data.sound.samples);
   // Πάνω από 0,1 % επίπεδων κορυφών η ηχογράφηση θεωρείται κορεσμένη (οι καθαρές έχουν σχεδόν μηδέν).
   info.textContent=`${Math.round(sec)} δευτ. · κορεσμός: ${clip>=SATURATED?'ΝΑΙ ('+(clip*100).toFixed(1).replace('.',',')+' % των δειγμάτων)':'όχι'}`;
   info.dataset.clipped=String(clip);draw();
  };
- const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){io.disconnect();load().catch(()=>{audio.src=mediaUrl(file);info.textContent='Το γράφημα δεν φορτώθηκε· ο ήχος παίζει κανονικά.';});}},{rootMargin:'200px'});
+ const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){io.disconnect();load().catch(()=>{if(signal.aborted)return;audio.src=mediaUrl(file);info.textContent='Το γράφημα δεν φορτώθηκε· ο ήχος παίζει κανονικά.';});}},{rootMargin:'200px'});
  io.observe(f);
- addEventListener('resize',draw);
+ addEventListener('resize',draw,{signal});
+ signal.addEventListener('abort',()=>{
+  io.disconnect();
+  cancelAnimationFrame(raf);
+  data=null;
+  if(audio.hasAttribute('src')){
+   audio.pause();
+   audio.removeAttribute('src');
+   audio.load();
+  }
+ },{once:true});
  return f;
 }
 function mediaBlock(file,alt,label){return file.endsWith('.wav')?soundView(file,label):picture(file,alt);}
@@ -403,6 +417,9 @@ function render(){
  document.getElementById('sl-title').textContent=topic.title;
  document.getElementById('sl-eyebrow').textContent=`Υποενότητα ${i+1}`;
  document.getElementById('sl-index').textContent=`${i+1} / ${LAB.topics.length}`;
+ // A replaced topic must not keep drawing old graphs or playing its audio.
+ soundVisit?.controller.abort();
+ soundVisit={controller:new AbortController(),cache:new Map()};
  beginTopic(topic);
  document.getElementById('sl-goal').replaceChildren(reading(topic.exercises[0],'goal',topic.goal));
  const box=document.getElementById('sl-exercise');box.replaceChildren();

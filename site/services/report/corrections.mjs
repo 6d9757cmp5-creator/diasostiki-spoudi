@@ -1,3 +1,5 @@
+import { materialHref } from './reason-points.mjs?v=4';
+import { fixedLocation } from './fixed-points.mjs?v=18';
 import { quizPosition } from './quiz-positions.mjs';
 import { exercisePage } from './atlas-points.mjs';
 import { isExercisePoint, isPharmaPoint } from './lab-points.mjs?v=22';
@@ -84,7 +86,7 @@ function correctionBox(current, fixes) {
     box.querySelector('h2').textContent = 'Διορθώθηκε η δημιουργία ερωτήσεων στο βήμα που ανέφερες';
   }
   box.querySelector('p').textContent = current.text;
-  const href = fixes.get(current.point)?.href;
+  const href = fixes.get(current.point)?.href || materialHref(current.point) || fixedLocation(current.point)?.href;
   const button = box.querySelector('button');
   if (href) {
     const link = document.createElement('a');

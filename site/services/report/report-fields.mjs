@@ -1,4 +1,4 @@
-import { alternateWording } from './reason-points.mjs';
+import { alternateWording, materialHref } from './reason-points.mjs';
 import { fixedLocation } from './fixed-points.mjs';
 import { lawLocation } from './law-points.mjs';
 import { quizPosition } from './quiz-positions.mjs';
@@ -54,13 +54,15 @@ export function projectReport(input,knownQuestions=new Set(),now=new Date(),sour
     (page!=='theory.html'||!knownQuestions.has(input.question)))return null;
  const parts=['**Κατηγορία:** '+REPORT_CATEGORIES[input.category]];
  if(page)parts.push('**Σελίδα:** `'+page+'`');
- if(page&&/^saek-course-\d\d\.html$/.test(page)){
+ const course=/^saek-course-(\d\d)\.html$/.exec(page)?.[1];
+ if(course){
   const lesson=integer(input.lesson,100),paragraph=integer(input.paragraph,200);
   if(lesson)parts.push('**Κεφάλαιο:** '+lesson);
   if(lesson&&paragraph)parts.push('**Παράγραφος/ερώτηση:** '+paragraph);
-  if(lesson&&paragraph>=181&&paragraph<=200){
-   const label=paragraph<=190?'Εικόνα και λεζάντα':'Αγγλικός όρος';
-   parts.push('**'+label+':** `'+page+'?review=material-'+paragraph+'#lesson-'+lesson+'`');
+  if(lesson&&paragraph){
+   const href=materialHref([course,lesson,paragraph].join('/'));
+   const label=paragraph<181?'Άνοιγμα':paragraph<=190?'Εικόνα και λεζάντα':'Αγγλικός όρος';
+   if(href)parts.push('**'+label+':** `'+href+'`');
   }
  }
  if(position){

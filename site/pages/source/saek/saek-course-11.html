@@ -513,7 +513,7 @@ if(location.hash.startsWith('#lesson-')){
  const chapters=Array.from(document.querySelectorAll('.reader-chapters > details.reader-fold'));
  if(!chapters.length)return;
  const toc=document.querySelector('.chapter-toc');
- const nav=document.createElement('div');nav.className='saek-reader-nav';nav.setAttribute('aria-label','Πλοήγηση κεφαλαίων');
+ const nav=document.createElement('div');nav.className='saek-reader-nav';nav.setAttribute('role','navigation');nav.setAttribute('aria-label','Πλοήγηση κεφαλαίων');
  nav.innerHTML='<button type="button" class="btn compact secondary" id="saekChapterPrev">‹ Προηγούμενο</button><span class="saek-reader-count" id="saekChapterCount" aria-live="polite"></span><button type="button" class="btn compact" id="saekChapterNext">Επόμενο ›</button>';
  document.querySelector('.reader-chapters').after(nav);
  const key='ekab.saek.lastchapter.11';

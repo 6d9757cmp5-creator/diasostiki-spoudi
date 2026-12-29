@@ -72,7 +72,7 @@ function api(){
   if(op==='timer'){if(r.start){r.ms+=Date.now()-r.start;r.start=0}else r.start=Date.now()}
   if(op==='stage'){check(Number.isInteger(d.value)&&r.s.stages[d.value]);r.stage=d.value;r.rev++}
  }
- const slots=r.roles.map(({id,name})=>{const p=r.players.get(id);return {id,name,crew:crewOf(id),taken:!!p,...(host&&p?{user:p.name,online:Date.now()-p.last<14000}: {})}})
+ const slots=r.roles.map(({id,name})=>{const p=r.players.get(id);return {id,name,crew:crewOf(id),taken:!!p,...(host&&p?{user:p.name,assignment:p.assignment,online:Date.now()-p.last<14000}: {})}})
  const common={sec:time(),running:!!r.start,rev:r.rev}
  if(host)return {...common,slots,mass:!!r.s.mass,patients:r.cases.map(x=>({...x,hidden:historyOf(r,x.id)})),timeline:r.timeline,pending:r.pending,auto:r.auto,url:r.url,qr:d.known?undefined:r.qr,arrest:r.s.id==="arrest",title:r.s.title,scene:r.s.arrival,stage:r.stage,stages:r.s.stages,log:r.log,goals:r.s.goals}
  if(op==='join'){
@@ -80,7 +80,7 @@ function api(){
   check(name&&name.length<=32&&slots.some(x=>x.id===role),'Δώσε όνομα και ρόλο')
   check(!r.players.has(role),'Ο ρόλος μόλις καλύφθηκε. Διάλεξε άλλον.')
   check(![...r.players.values()].some(p=>p.name.toLowerCase()===name.toLowerCase()),'Το όνομα χρησιμοποιείται ήδη.')
-  const p={name,key:token(),last:Date.now(),messages:[]};r.players.set(role,p);r.timeline.unshift({at:time(),text:name+" · "+slots.find(x=>x.id===role).name});r.timeline.length=Math.min(r.timeline.length,150);r.rev++;return {key:p.key}
+  const p={name,assignment:r.rev+1,key:token(),last:Date.now(),messages:[]};r.players.set(role,p);r.timeline.unshift({at:time(),text:name+" · "+slots.find(x=>x.id===role).name});r.timeline.length=Math.min(r.timeline.length,150);r.rev++;return {key:p.key}
  }
  const current=[...r.players.keys()].find(id=>r.players.get(id).key===key)
  const p=r.players.get(current)

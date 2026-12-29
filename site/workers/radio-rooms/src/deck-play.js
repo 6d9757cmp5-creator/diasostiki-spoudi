@@ -25,6 +25,12 @@ export function activity(r,d,host,now,check){
   r.log.unshift(m);r.log.length=Math.min(100,r.log.length);record('Μήνυμα → '+name+' · '+text)
   return true
  }
+ // A private message belongs to one player in one role, even after a swap.
+ r.pending=r.pending.filter(item=>{
+  if(item.assignment==null||r.players.get(item.role)?.assignment===item.assignment)return true
+  record('Ακύρωση · άλλαξε ο παραλήπτης · '+item.to)
+  return false
+ })
  if(r.start){
   for(const x of r.cases)if(x.follow&&x.follow.at<=now){
    x.values=x.follow.values;x.condition=x.follow.condition;x.attempt++;x.follow=null
@@ -40,9 +46,14 @@ export function activity(r,d,host,now,check){
  if(op==='send'){
   const text=clampText(d.text,400)
   check(text&&typeof role==='string','Έλεγξε μήνυμα και παραλήπτη.')
+  const player=r.players.get(role)
+  if(role!=='all'&&!role.startsWith('group-')){
+   check(player&&player.assignment===d.assignment,'Ο παραλήπτης άλλαξε. Επίλεξε ξανά παραλήπτη.')
+  }
   if(d.delay){
    check(Number.isInteger(d.delay)&&d.delay>0&&d.delay<=3600&&r.pending.length<25)
-   r.pending.push({id:++r.serial,role,text,when:now+d.delay,to:r.roles.find(x=>x.id===role)?.name|| (role==='all'?'Όλοι':'Πλήρωμα '+role.slice(6))})
+   const to=player?player.name+' · '+r.roles.find(x=>x.id===role).name:(role==='all'?'Όλοι':'Πλήρωμα '+role.slice(6))
+   r.pending.push({id:++r.serial,role,text,when:now+d.delay,to,assignment:player?.assignment})
    record('Προγραμματισμός σε '+d.delay+' δευτ.')
   }else check(send(role,text),'Δεν υπάρχει διαθέσιμος παραλήπτης.')
  }
@@ -51,6 +62,8 @@ export function activity(r,d,host,now,check){
  if(op==='swap'){
   const a=r.players.get(role),b=r.players.get(d.other)
   check(a&&role!==d.other&&r.roles.some(x=>x.id===d.other))
+  a.assignment=r.rev+1
+  if(b)b.assignment=r.rev+1
   r.players.set(d.other,a);if(b)r.players.set(role,b);else r.players.delete(role)
   record('Αλλαγή ρόλου · '+a.name+' → '+r.roles.find(x=>x.id===d.other).name)
  }

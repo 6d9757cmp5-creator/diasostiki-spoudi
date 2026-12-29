@@ -392,21 +392,23 @@ function setup(){
 }
 function command(op,args){return run(async()=>{await api(op,args);await refresh()})}
 function dashboard(d){
+ const previousRoom=activeRoom
  activeRoom=d
  if(!$('#team')){
  main.innerHTML='<div class="grid"><aside><h2>Συμμετοχή με QR</h2><small>Σάρωσε με την κάμερα ή άνοιξε τον σύνδεσμο.</small><img alt="QR δωματίου"><button id="copy">Αντιγραφή συνδέσμου</button><details><summary>Σύνδεσμος συμμετοχής</summary><p id="link"></p></details><h3 id="total"></h3><div id="team"></div><p></p><button class="danger" id="end">Κλείσιμο δωματίου</button></aside><article><small>ΠΙΝΑΚΑΣ ΑΡΧΗΓΟΥ</small><h1></h1><button id="timer" class="primary"></button><div class="scene"></div><div id="stages"></div><hr><h2>Στείλε απρόοπτο</h2><label for="target">Παραλήπτης</label><select id="target"></select><div id="quick"></div><label for="txt">Μήνυμα · έτοιμο ή δικό σου</label><textarea rows="3" maxlength="400" id="txt"></textarea><button class="primary" id="send">Αποστολή</button><h3>Ιστορικό αποστολών</h3><div id="log"></div><details><summary>Στόχοι άσκησης</summary><ul></ul></details></article></div>'
  mountPanel(d);$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(d.url);$('#copy').textContent='Αντιγράφηκε ✓'}catch{$('#link').parentElement.open=true}};$('img').src=d.qr;$('#link').textContent=d.url;$('h1').textContent=d.title;d.goals.forEach(t=>$('ul').append(el('li',t)))
  $('#end').onclick=()=>{if(confirm('Να κλείσει η άσκηση για όλους;'))return run(async()=>{await api('close');clearRoom();location.replace('case-roleplay.html')})}
  $('#timer').onclick=()=>{if(!activeRoom.running&&$('#tab1').getAttribute('aria-selected')==='true')$('#tab0').click();return command('timer')}
- $('#target').onchange=()=>{let v=$('#target').value;$('#quick').replaceChildren();$('#txt').value='';if(!v)return;let list=(v==='all'||v.startsWith('group-'))?['Αλλάζει το σημείο συνάντησης','Ζητείται άμεση αναφορά','Έρχεται ενίσχυση']:d.arrest&&v==='patient'?['Ακολουθείς την κατάσταση του τρέχοντος σταδίου']:cfg.gen[v];list.forEach(t=>$('#quick').append(btn(t,()=>$('#txt').value=t)))}
+ $('#target').onchange=()=>{let v=$('#target').value;if(v)err.textContent='';$('#quick').replaceChildren();$('#txt').value='';if(!v)return;let list=(v==='all'||v.startsWith('group-'))?['Αλλάζει το σημείο συνάντησης','Ζητείται άμεση αναφορά','Έρχεται ενίσχυση']:d.arrest&&v==='patient'?['Ακολουθείς την κατάσταση του τρέχοντος σταδίου']:cfg.gen[v];list.forEach(t=>$('#quick').append(btn(t,()=>$('#txt').value=t)))}
  $('#send').onclick=()=>{
  const role=$('#target').value,text=$('#txt').value.trim(),button=$('#send')
+ const assignment=activeRoom.slots.find(slot=>slot.id===role)?.assignment
  if(!role||!text){err.textContent='Επίλεξε παραλήπτη και γράψε ή διάλεξε μήνυμα.';return}
  button.disabled=true
  button.textContent='Αποστολή…'
  return run(async()=>{
   if($('#target').value!==role)throw Error('Ο παραλήπτης άλλαξε. Έλεγξε ξανά την επιλογή.')
-  await api('send',{role,text,delay:+$('#delay').value});$('#delay').value='0'
+  await api('send',{role,text,assignment,delay:+$('#delay').value});$('#delay').value='0'
   $('#txt').value=''
   await refresh()
  }).finally(()=>{button.disabled=false;$('#delay').onchange()})
@@ -419,7 +421,16 @@ function dashboard(d){
  if(prev!==sig){prev=sig;let t=$('#target'),old=t.value;$('#team').replaceChildren();t.replaceChildren();opt(t,'Επίλεξε παραλήπτη','');opt(t,'Όλοι οι συμμετέχοντες','all')
  $('#total').textContent='Ομάδα · '+d.slots.filter(s=>s.taken).length+' / '+d.slots.length
  for(let s of d.slots){let row=el('div');row.style.setProperty('--team',palette[s.crew]);row.append(el('strong',s.name),el('span',s.taken?s.user+(s.online?' · online':' · εκτός σύνδεσης'):'Διαθέσιμος','user'));if(s.taken){opt(t,s.user+' · '+s.name,s.id);row.append(el('br'),btn('Ελευθέρωση',()=>{if(confirm('Αποσύνδεση για '+s.user+';'))return command('remove',{role:s.id})}))}$('#team').append(row)}
- rosterExtras(d,t);t.value=old;if(t.selectedIndex<0){t.value='';t.onchange()}}
+ rosterExtras(d,t)
+ const assignment=previousRoom?.slots.find(slot=>slot.id===old)?.assignment
+ const changed=assignment!=null&&assignment!==d.slots.find(slot=>slot.id===old)?.assignment
+ t.value=old
+ if(changed||t.selectedIndex<0){
+  if($('#txt').value.trim())err.textContent='Ο παραλήπτης άλλαξε. Το μήνυμα δεν στάλθηκε. Επίλεξε ξανά παραλήπτη.'
+  t.value=''
+  t.onchange()
+ }
+ }
  const logSig=d.log.map(m=>[m.id,m.delivered,m.read].join('/')).join(',');if($('#log').dataset.sig!==logSig){$('#log').dataset.sig=logSig;$('#log').replaceChildren(...d.log.map(m=>el('p',time(m.at)+' · '+m.to+' — '+m.text+' · Παραδόθηκε '+m.delivered+'/'+m.total+' · Διαβάστηκε '+m.read+'/'+m.total)))}
  if(rev!==d.rev){redraw(d);rev=d.rev;$('.scene').textContent=d.scene+'\n'+(d.stages[d.stage].event||'');$('#stages').replaceChildren(...d.stages.map((s,i)=>btn(s.label,()=>command('stage',{value:i}),i===d.stage?'active':'')))}
 }
@@ -427,7 +438,19 @@ function participant(d){
  if(!d.card){$('#clock').textContent='';latestMessage=0;
  if(mode!=='join'){mode='join';prev='';main.innerHTML='<article><h1>Μπες στην ομάδα</h1><p>Χρησιμοποίησε ψευδώνυμο. Μην καταχωρίζεις πραγματικά στοιχεία ασθενών.</p><label for="name">Όνομα ή ψευδώνυμο</label><input id="name" maxlength="32" autocomplete="off"><label for="role">Διαθέσιμος ρόλος</label><select id="role"></select><button class="primary">Πάρε την κάρτα σου</button></article>'
  $('main button').onclick=()=>run(async()=>{const v=$('#role').value;let j=await api('join',{name:$('#name').value,role:v});role=v;key=j.key;sessionStorage.setItem(id,key);sessionStorage.setItem(id+'role',role);await refresh()})}
- const sig=JSON.stringify(d.slots);if(sig!==prev){prev=sig;let select=$('#role'),old=select.value;select.replaceChildren();d.slots.filter(s=>!s.taken).forEach(s=>opt(select,s.name,s.id));if([...select.options].some(o=>o.value===old))select.value=old;$('main button').disabled=!select.length;if(!select.length)opt(select,'Το δωμάτιο γέμισε','')}
+ const sig=JSON.stringify(d.slots)
+ if(sig!==prev){
+  prev=sig
+  const select=$('#role'),old=select.value,submit=$('main button')
+  const available=d.slots.filter(slot=>!slot.taken)
+  select.replaceChildren()
+  opt(select,available.length?'Επίλεξε ρόλο':'Το δωμάτιο γέμισε','')
+  for(const slot of available)opt(select,slot.name,slot.id)
+  if(available.some(slot=>slot.id===old))select.value=old
+  else if(old)err.textContent='Ο ρόλος μόλις καλύφθηκε. Διάλεξε άλλον διαθέσιμο ρόλο.'
+  submit.disabled=!select.value
+  select.onchange=()=>{submit.disabled=!select.value;err.textContent=''}
+ }
  return}
  if(mode==='play'&&rev===d.rev)return
  mode='play';rev=d.rev;let open=$('section details')?.open,opened=$('#past')?.open;const fresh=d.messages.length&&d.messages[0].id>latestMessage;if(fresh){latestMessage=d.messages[0].id;ping()}

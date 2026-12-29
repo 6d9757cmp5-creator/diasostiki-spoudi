@@ -5,6 +5,7 @@ import {catalogPoint} from './catalog-points.mjs';
 import {explanationFor} from './explanation-points.mjs';
 import {practicalStep, isPharmaPoint} from './lab-points.mjs?v=22';
 import {alternateWording} from './reason-points.mjs?v=4';
+import {quizPosition} from './quiz-positions.mjs';
 import {topicHref} from './urgent-points.mjs';
 import {lawLocation} from './law-points.mjs';
 
@@ -17,8 +18,18 @@ export function pharmaHref(id) {
   return 'farmaka.html?review=' + id + '#phReview';
 }
 
+// Only a public generation step is reproducible. The PDF, prompt, answer and
+// attempt never belong in the URL or in the receipt.
+export function quizReview(id, page) {
+  const step = page === undefined
+    ? quizPosition('protocols.html',id) || quizPosition('pdf-library.html',id)
+    : quizPosition(page,id);
+  if (step) return {...step, href:step.href + (step.page === 'pdf-library.html' ? '?' : '&') + 'review=' + step.id};
+}
+
 export function questionHref(id, page) {
   if (typeof id !== 'string') return '';
+  if (id.startsWith('Q-')) return quizReview(id,page)?.href || '';
   if (!page || page === 'farmaka.html') {
     const href = pharmaHref(id);
     if (href) return href;

@@ -1,6 +1,6 @@
 import { seminarTarget } from './seminar-points.mjs';
 import { isAlgorithmPoint } from './urgent-points.mjs';
-import { questionHref } from './question-links.mjs?v=4';
+import { questionHref } from './question-links.mjs?v=5';
 import { materialHref } from './reason-points.mjs?v=4';
 import { fixedLocation } from './fixed-points.mjs?v=18';
 import { quizPosition } from './quiz-positions.mjs';

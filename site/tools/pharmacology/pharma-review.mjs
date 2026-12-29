@@ -15,6 +15,19 @@ export function reviewItem(point, quiz, cases) {
     source:adaptive ? {href:item.sourceUrl, label:item.sourceTitle} : null };
 }
 
+// Only the prompt is selectable. The score, feedback and answer controls
+// stay outside the note, even when the heading is reused by the next round.
+export function practiceActions(heading, point, label, signal) {
+  if (signal.aborted || !heading.isConnected || !pharmaHref(point)) return;
+  const actionsHost = document.createElement('span');
+  heading.after(actionsHost);
+  signal.addEventListener('abort', () => {
+    actionsHost.remove();
+    delete heading.dataset.studyPoint;
+  }, {once:true});
+  attachStudyPoint(heading,point,label,{section:'Φάρμακα', actionsHost, signal});
+}
+
 export function showReview(panel, point, quiz, cases) {
   const item = reviewItem(point, quiz, cases);
   if (!item) return false;

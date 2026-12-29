@@ -338,7 +338,11 @@
     window.dispatchEvent(new CustomEvent('ekab:lab-progress',{detail:{tool:'farmaka.html',reset:true,correct:0,total:0}}));
     showQuestion(true);
   }
+  let questionVisit;
   function showQuestion(move) {
+    questionVisit?.abort();
+    questionVisit = new AbortController();
+    const signal = questionVisit.signal;
     answered = false;
     byId('quizFeedback').hidden = true;
     byId('quizNext').hidden = true;
@@ -353,9 +357,12 @@
       heading.scrollIntoView({block:'start',behavior:'instant'});
     }
     if (heading.nextElementSibling?.classList.contains('lab-report')) heading.nextElementSibling.remove();
-    import('../../services/report/lab-button.mjs').then(function (module) {
-      if (quiz[pos] === item) module.labButton(heading, item.id, 'Φαρμακολογία · Ερώτηση ' + (pos + 1));
-    }).catch(function () { /* Keep the quiz usable offline on older versions. */ });
+    import('./pharma-review.mjs?v=2').then(({practiceActions}) => {
+      practiceActions(heading, 'L-' + item.id, 'Αυτοέλεγχος', signal);
+    }).catch(async () => {
+      const module = await import('../../services/report/lab-button.mjs');
+      if (!signal.aborted) module.labButton(heading, item.id, 'Αυτοέλεγχος');
+    }).catch(() => { /* Keep the quiz usable on an older offline copy. */ });
     byId('quizOptions').replaceChildren();
     function explain(i) {
       answered = true;
@@ -427,7 +434,7 @@
   async function review() {
     let found = false;
     try {
-      const {showReview} = await import('./pharma-review.mjs?v=1');
+      const {showReview} = await import('./pharma-review.mjs?v=2');
       found = showReview(panel,point,quiz,window.EKAB_PHARMA_ADAPTIVE_BANK?.all);
     } catch { /* The ordinary exercises are still available on an older offline copy. */ }
     if (!found) {

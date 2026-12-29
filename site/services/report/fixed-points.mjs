@@ -15,6 +15,19 @@ add('contacts.html','L-tel-1','Εφημερίες Ηρακλείου');
 add('contacts.html','L-tel-2','Κατάλογος 1ης ΥΠΕ');
 add('contacts.html','L-tel-3','Κατάλογος 3ης ΥΠΕ');
 add('contacts.html','L-tel-4','Τηλέφωνα και εφημερίες');
+// Page-level notices must not bind to a chapter selected by the reader.
+function safety(page, suffix, label) {
+  const id = 'L-safe-' + suffix;
+  locations.set(id, Object.freeze({id, page, label, href:page + '#' + id, safety:true}));
+}
+for (let i=1;i<=20;i++) {
+  const n = String(i).padStart(2,'0');
+  safety('saek-course-' + n + '.html', n, 'ΣΑΕΚ · Μάθημα ' + i);
+}
+safety('contacts.html','aed','Νεότερες οδηγίες για τον απινιδωτή');
+safety('algorithms.html','alg','Εκπαιδευτικός χαρακτήρας των αλγορίθμων');
+safety('profession-law.html','law','Περιλήψεις και πρωτότυπο κείμενο');
+safety('profession-law.html','act','Όρια επαγγελματικών πράξεων');
 const parts = [
   ['q','Εκφώνηση'], ['a','Επιλογή Α'], ['b','Επιλογή Β'],
   ['r','Σωστή απάντηση'], ['why','Εξήγηση']

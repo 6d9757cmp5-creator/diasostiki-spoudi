@@ -41,7 +41,7 @@ test('redirect responses cannot cause a second request or a public write',async(
  }
 });
 
-test('directory reports reach the private destination with only a shared notice ID',async t=>{
+async function mockReportReceiver(t){
  const worker=(await import('./src/index.js')).default;
  const writes=[];
  t.mock.method(globalThis,'fetch',async (url,init)=>{
@@ -56,6 +56,11 @@ test('directory reports reach the private destination with only a shared notice 
   method:'POST',headers:{Origin:'https://6d9757cmp5-creator.github.io','Content-Type':'application/json'},
   body:JSON.stringify(payload)
  }),{GITHUB_ISSUES_TOKEN:dummy});
+ return {report,writes};
+}
+
+test('directory reports reach the private destination with only a shared notice ID',async t=>{
+ const {report,writes}=await mockReportReceiver(t);
  const item={category:'content',page:'contacts.html',question:'L-tel-4'};
  for(const extra of [{page:'protocols.html'},{area:'sample'},{phone:'sample'},{lesson:1},{question:'L-tel-5'}]){
   assert.equal((await report({...item,...extra})).status,400);
@@ -64,4 +69,22 @@ test('directory reports reach the private destination with only a shared notice 
  assert.equal((await report(item)).status,200);
  assert.equal(writes.length,1);
  assert.ok(writes[0].body.includes('contacts.html#L-tel-4'));
+});
+
+test('safety reports accept just the 24 page-specific positions without chapter or personal data',async t=>{
+ const {report,writes}=await mockReportReceiver(t);
+ const pairs=[['contacts.html','aed'],['algorithms.html','alg'],['profession-law.html','law'],['profession-law.html','act']];
+ for(let i=1;i<=20;i++){
+  const n=String(i).padStart(2,'0');
+  pairs.push(['saek-course-'+n+'.html',n]);
+ }
+ for(const [page,key] of pairs){
+  const question='L-safe-'+key;
+  const item={category:'content',page,question};
+  assert.equal((await report({...item,page:'protocols.html'})).status,400);
+  assert.equal((await report({...item,lesson:1})).status,400);
+  assert.equal((await report(item)).status,200,question);
+  assert.ok(writes.at(-1).body.includes(page+'#'+question));
+ }
+ assert.equal(writes.length,24);
 });

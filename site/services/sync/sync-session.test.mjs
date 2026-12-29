@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { samePdfInventory, sameUpload, syncSession } from './sync-session.mjs';
+import { pdfUploadRecord, samePdfInventory, sameUpload, syncSession } from './sync-session.mjs';
 
 function example() {
   const local = {owner:'first', account:'first'};
@@ -89,4 +89,25 @@ test('upload confirmation identifies the complete PDF or progress snapshot', () 
       assert.equal(sameUpload({...receipt, ...change}, 'expected', file), false);
     }
   }
+});
+
+test('restoring a deleted PDF cannot reuse its retired upload, even after a stale successful sync', async () => {
+  const cached = {fileId:'removed', stamp:'20:10', hash:'old'};
+  for (const v of [null, cached]) {
+    const entry = {v, retired:['removed']};
+    const result = await pdfUploadRecord(cached, entry, cached.stamp, async () => 'old');
+    assert.deepEqual(result, {stamp:cached.stamp, hash:'old'});
+    assert.equal(cached.fileId, 'removed');
+  }
+});
+
+test('retry keeps the new upload and a changed document never borrows the old file', async () => {
+  const cached = {fileId:'new', stamp:'20:10', hash:'old'};
+  const entry = {v:null, retired:['removed']};
+  assert.equal(await pdfUploadRecord(cached, entry, cached.stamp, () => assert.fail()), cached);
+  entry.v = cached;
+  assert.deepEqual(await pdfUploadRecord(undefined, entry, '20:11', async () => 'old'),
+    {...cached, stamp:'20:11'});
+  assert.deepEqual(await pdfUploadRecord(cached, entry, '21:10', async () => 'changed'),
+    {stamp:'21:10', hash:'changed'});
 });

@@ -1724,6 +1724,23 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
  }
  async function follow(){
   if(deep.only){await showOnly(deep.only.split(','));return}
+  // A named lesson link shows the complete pair or rib cage subset.
+  // Keep the broader category available from the atlas menu.
+  if(lessonHref){
+   const targets={
+    kidneys:['Νεφροί',/^(left|right) kidney$/i],
+    femora:['Μηριαία οστά',/^(left|right) femur$/i],
+    humeri:['Βραχιόνια οστά',/^(left|right) humerus$/i],
+    ribs:['Πλευρές',/^(left|right) [a-z]+ rib$/i]
+   };
+   if(Object.hasOwn(targets,deep.focus)){
+    const [label,match]=targets[deep.focus];
+    SETS.lesson=[label,p=>match.test(p.en)];
+    together=true;
+    await go('lesson',true);
+    return;
+   }
+  }
   if(deep.focus==='nervous'){await showOnly(['nervous']);return}
   let [id,what]=Object.hasOwn(FOCUS,deep.focus)?FOCUS[deep.focus]:[Object.hasOwn(BY_SYSTEM,deep.system)?BY_SYSTEM[deep.system]:deep.mode==='skeleton'?'bones':'organs'];
   if(deep.sex==='female'&&deep.system==='all'&&!deep.focus&&!deep.mode)id='f_genitals';

@@ -25,7 +25,7 @@ permalink: /placement.html
 }
 .pl-skip{min-height:44px;display:inline-flex;align-items:center;color:var(--link)}
 </style>
-<link rel="stylesheet" href="styles/round-actions.css?v=3">
+<link rel="stylesheet" href="styles/round-actions.css?v=5">
 </head>
 <body>
 <main class="b-main" id="main">
@@ -67,7 +67,7 @@ permalink: /placement.html
  </div>
 </main>
 <script type="module">
-import {showPrompt,showFeedback,beginQuestion,annotate} from './app/study/round-focus.mjs?v=4';
+import {showPrompt,showFeedback,beginQuestion,annotate,annotateFeedback} from './app/study/round-focus.mjs?v=5';
 import {shell} from './shell.js?v=20261228-16';
 import {optionFeedback} from './services/study-plan/pentalepto.mjs?v=9';
 import {STORAGE_KEY,CONTEXT_KEY,ROUTES,pickQuestions,buildOptions,summarize,questionReference,refreshQuestions,assessmentSession,assessmentLink,readAssessments} from './services/study-plan/placement.mjs?v=2';
@@ -152,6 +152,7 @@ function next(){
   if(!state||current()!==id)return;
   state.answers[id]={ok,at:Date.now()};save(state);if(!state)return;
   $('pl-feedback').textContent=message;references([q]);
+  if(opts)annotateFeedback(q.id,reviews[q.id]?.reasons,$('pl-feedback'));
   if(!ok){
    const href=state.route==='saek'?q.href.replace('#lesson-','?review=answer#lesson-'):'theory.html?section=study&question='+encodeURIComponent(id);
    $('pl-lesson').firstElementChild.href=href;
@@ -172,7 +173,7 @@ function next(){
   const show1=document.createElement('button');show1.type='button';show1.textContent='Δείξε την απάντηση';
   show1.addEventListener('click',()=>{references([q]);box.replaceChildren();const p=document.createElement('p');p.textContent=q.answer;p.tabIndex=-1;box.append(p);annotate(q,p);
    for(const [label,ok] of [['Το ήξερα',true],['Δεν το ήξερα',false]]){const b=document.createElement('button');b.type='button';b.textContent=label;
-    b.addEventListener('click',()=>{for(const x of box.querySelectorAll('button:not(.exam-note)'))x.setAttribute('aria-disabled','true');if(state&&!state.answers[id])record(ok,ok?'Καλά.':'Θα το δεις στην ύλη.')});box.append(b)}
+    b.addEventListener('click',()=>{for(const x of box.querySelectorAll('button:not(.exam-note,.exam-report)'))x.setAttribute('aria-disabled','true');if(state&&!state.answers[id])record(ok,ok?'Καλά.':'Θα το δεις στην ύλη.')});box.append(b)}
    showPrompt(p)});
   box.append(show1);
  }
@@ -255,7 +256,7 @@ for(const b of document.querySelectorAll('#pl-start [data-route]'))b.addEventLis
 $('pl-report').addEventListener('click',async e=>{
  const button=e.currentTarget,question=button.dataset.question;
  try{
-  const {openReport}=await import('./services/report/report.mjs?v=15');
+  const {openReport}=await import('./services/report/report.mjs?v=30');
   if(button.dataset.question===question&&!$('pl-question').hidden)openReport('Αρχική αξιολόγηση',{question});
  }catch{button.dataset.reportRetry='';button.textContent='Δοκίμασε ξανά'}
 });

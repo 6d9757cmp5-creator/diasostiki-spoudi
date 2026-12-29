@@ -1,4 +1,4 @@
-import { rememberStudyLogin } from './certificate-return.mjs?v=2';
+import { rememberStudyLogin } from './certificate-return.mjs?v=3';
 
 export async function checkSession() {
   let timer;
@@ -25,7 +25,7 @@ export function accountButton(login,status) {
     event.stopPropagation();
     login.disabled = true;
     try {
-      const account = await import('../../account-ui.js?app=20261229-3');
+      const account = await import('../../account-ui.js?app=20261229-4');
       account.initAccountUI();
       if (!document.getElementById('accountDialog')) throw new Error('dialog');
       login.disabled = false;

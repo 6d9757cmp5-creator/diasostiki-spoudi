@@ -1,3 +1,4 @@
+import { forgetStudyLogin } from './app/account/certificate-return.mjs?v=3';
 import {changeStudyContext} from './app/study/standard-attempt.mjs';
 import { client, cloudFeatures } from './appwrite-client.js?app=27.1.68';
 import { Account } from './vendor/appwrite-29.1.0/account.js';
@@ -50,6 +51,9 @@ export function loginWithTelegram() {
 export function initAccountUI() {
   if (initialized) return;
   initialized = true;
+  // The provider callbacks consume the marker themselves. A fresh visit to
+  // the app after cancellation must not inherit a previous destination.
+  if (window === window.top && !/\/(oauth|telegram)-callback\.html$/.test(location.pathname)) forgetStudyLogin();
   let triggers = [...document.querySelectorAll('[data-account-open]')];
   if (!triggers.length) {
     const host = document.querySelector('.header-row .utility, .top .utility');
@@ -270,16 +274,27 @@ export function initAccountUI() {
   });
   dialog.querySelector('.dialog-close').addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+  // Back from a provider can restore the page with its sign-in button disabled.
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted || user) return;
+    if (window === window.top) forgetStudyLogin();
+    if (login.disabled && cloudFeatures.googleLogin || telegramLogin.disabled && cloudFeatures.telegramLogin) paint();
+  });
   login.addEventListener('click', async () => {
     login.disabled = true;
     try { await loginWithGoogle(); }
-    catch { message.textContent = 'Η σύνδεση δεν ολοκληρώθηκε. Δοκίμασε ξανά αργότερα.'; login.disabled = !cloudFeatures.googleLogin; }
+    catch {
+      forgetStudyLogin();
+      message.textContent = 'Η σύνδεση δεν ολοκληρώθηκε. Δοκίμασε ξανά αργότερα.';
+      login.disabled = !cloudFeatures.googleLogin;
+    }
   });
   telegramLogin.addEventListener('click', () => {
     telegramLogin.disabled = true;
     message.textContent = 'Άνοιγμα του Telegram…';
     try { loginWithTelegram(); }
     catch {
+      forgetStudyLogin();
       message.textContent = 'Η σύνδεση με Telegram δεν ολοκληρώθηκε. Δοκίμασε ξανά αργότερα.';
       telegramLogin.disabled = !cloudFeatures.telegramLogin;
     }

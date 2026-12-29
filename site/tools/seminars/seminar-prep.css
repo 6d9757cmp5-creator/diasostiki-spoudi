@@ -161,3 +161,9 @@ html[data-theme=dark] .seminar-exam-verdict.is-pass{background:#173b26;color:#c9
 #seminarCourse .seminar-mcq-label{font-size:inherit!important;line-height:1.45}
 .seminar-mcq-label{min-width:0}
 #seminarTopicReview[hidden],#seminarMixedRun[hidden]{display:none}
+.seminar-prompt-tools{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:0 6px}
+[hidden]+.seminar-prompt-tools{display:none}
+#seminarCourse .seminar-prompt-tools button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:4px 8px;margin:0;background:transparent;color:var(--muted);border:0;box-shadow:none;font-size:.82rem;font-weight:500;line-height:1.35;cursor:pointer}
+#seminarCourse .seminar-prompt-tools button:is(.has-note,:hover){color:var(--ink)}
+#seminarCourse .seminar-prompt-tools button:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+#seminarCourse :is(.ls-marked,mark.ls-phrase){background:#ffe294!important;color:#242115!important}

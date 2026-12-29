@@ -36,7 +36,8 @@ function examNotes() {
 function seminarNote(note) {
   if (note.section !== 'seminar') return [];
   const point = /Σεμινάριο · (S1-[a-z]+-[MWCP][0-9]{2}) · /.exec(note.title)?.[1];
-  const target = seminarPassage(point) || seminarTarget(point);
+  const writtenPrompt = note.title.includes('Εκφώνηση · Σεμινάριο · ');
+  const target = (!writtenPrompt && seminarPassage(point)) || seminarTarget(point);
   return target && note.href === 'seminar-prep.html#' + target.course ? [{...note, href:target.href}] : [];
 }
 function skillNote(note) {

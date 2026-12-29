@@ -70,6 +70,14 @@ if(saved?.kind){
  if(selectedTopic?.name!==input.value)selectedTopic=null;
 }
 renderCategories();renderTopics();
+if (selectedTopic && query.has('review')) {
+ const topic=selectedTopic;
+ const card=[...list.children].find(item=>item.dataset.topic===topic.id);
+ void import('./quiz-return.mjs?v=1').then(({linkedStep,showTopicStep})=>{
+  const step=linkedStep('protocols.html');
+  if(step&&card?.isConnected&&selectedTopic===topic&&!controller.signal.aborted)showTopicStep(step,card);
+ }).catch(()=>{}); // The topic still works on an older offline copy.
+}
 
 function remember(){
  const cards=[...list.children];

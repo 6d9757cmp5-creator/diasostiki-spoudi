@@ -68,7 +68,7 @@ export function projectReport(input,knownQuestions=new Set(),now=new Date(),sour
  }
  if(position){
   parts.push('**Θέση στη δοκιμή:** '+position.number+' από 3 · '+position.step+' (`'+position.id+'`)');
-  if(position.page==='protocols.html')parts.push('**Δημόσιο θέμα:** `'+position.href+'`');
+  parts.push('**Άνοιγμα βήματος:** `'+questionHref(position.id,page)+'`');
   parts.push('Η θέση αφορά τη δημιουργία ερωτήσεων. Η προσωρινή διατύπωση δεν αποθηκεύεται στην αναφορά.');
  }else if(page&&typeof input.question==='string'&&knownQuestions.has(input.question)) {
   const label=(fixed||law||algorithm||isTopicPoint(input.question)||isGlobalPassage(input.question))?'Σημείο μαθήματος':'Ερώτηση';

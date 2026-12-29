@@ -65,3 +65,34 @@ test('directory reports reach the private destination with only a shared notice 
  assert.equal(writes.length,1);
  assert.ok(writes[0].body.includes('contacts.html#L-tel-4'));
 });
+
+test('safety reports accept just the 24 page-specific positions without chapter or personal data',async t=>{
+ const worker=(await import('./src/index.js')).default;
+ const writes=[];
+ t.mock.method(globalThis,'fetch',async (url,init)=>{
+  const repo='https://api.github.com/repos/'+REPORT_REPO;
+  if(url===repo && init.method==='GET')return Response.json(approved);
+  assert.equal(url,repo+'/issues');
+  assert.equal(init.method,'POST');
+  writes.push(JSON.parse(init.body));
+  return Response.json({},{status:201});
+ });
+ const report=payload=>worker.fetch(new Request('https://mock.invalid/report',{
+  method:'POST',headers:{Origin:'https://6d9757cmp5-creator.github.io','Content-Type':'application/json'},
+  body:JSON.stringify(payload)
+ }),{GITHUB_ISSUES_TOKEN:dummy});
+ const pairs=[['contacts.html','aed'],['algorithms.html','alg'],['profession-law.html','law'],['profession-law.html','act']];
+ for(let i=1;i<=20;i++){
+  const n=String(i).padStart(2,'0');
+  pairs.push(['saek-course-'+n+'.html',n]);
+ }
+ for(const [page,key] of pairs){
+  const question='L-safe-'+key;
+  const item={category:'content',page,question};
+  assert.equal((await report({...item,page:'protocols.html'})).status,400);
+  assert.equal((await report({...item,lesson:1})).status,400);
+  assert.equal((await report(item)).status,200,question);
+  assert.ok(writes.at(-1).body.includes(page+'#'+question));
+ }
+ assert.equal(writes.length,24);
+});

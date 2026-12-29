@@ -51,3 +51,5 @@
 #drugResults :is(.gs-passage, mark.ls-phrase) {scroll-margin-block:var(--reading-inset, 190px) 76px}
 
 :is(#feedback,#example-note,#sl-app,.training-text) [data-study-point] { display: flow-root }
+/* Keep the small action menu inside the warning, including when it wraps. */
+main p.training-text[data-safety-id]{display:flow-root;overflow-wrap:anywhere}

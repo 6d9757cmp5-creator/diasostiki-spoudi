@@ -3,6 +3,7 @@ import { skillLocation } from '../../services/report/skill-points.mjs';
 import { fixedLocation } from '../../services/report/fixed-points.mjs?v=17';
 import { lawLocation } from '../../services/report/law-points.mjs';
 import { topicHref } from '../../services/report/urgent-points.mjs';
+import { seminarTarget } from '../../services/report/seminar-points.mjs';
 import { seminarPassage } from '../study/seminar-passage.mjs?v=1';
 import { isGlobalPoint, isGlobalPassage } from '../../services/report/global-points.mjs';
 /** R4-16: «Τα δικά μου» in «Εσύ» lists the user's notes on lesson paragraphs, each with a link back to its paragraph. */
@@ -32,8 +33,8 @@ function examNotes() {
 // public codes here, never a URL supplied in the text of a personal note.
 function seminarNote(note) {
   if (note.section !== 'seminar') return [];
-  const point = /Σεμινάριο · (S1-[a-z]+-W[0-9]{2}) · /.exec(note.title)?.[1];
-  const target = seminarPassage(point);
+  const point = /Σεμινάριο · (S1-[a-z]+-[MWCP][0-9]{2}) · /.exec(note.title)?.[1];
+  const target = seminarPassage(point) || seminarTarget(point);
   return target && note.href === 'seminar-prep.html#' + target.course ? [{...note, href:target.href}] : [];
 }
 function skillNote(note) {

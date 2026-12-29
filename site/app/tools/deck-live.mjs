@@ -1,10 +1,9 @@
-// Isolate the exercise controls from the classroom deck and the site navigation.
+// Isolate the exercise controls from the site navigation.
 export function mountDeck(container){
 const root=container.attachShadow({mode:'open'})
 root.innerHTML=`<style>
 *{box-sizing:border-box}.deckApp{margin:0;background:transparent;color:var(--ink);font:inherit;line-height:1.5;overflow-wrap:anywhere}header{background:#102e41;color:white;padding:16px 4%;display:flex;align-items:center;justify-content:space-between;gap:12px}header b{color:#7ee8cf;letter-spacing:2px}main{max-width:1060px;margin:auto;padding:18px}article,aside{background:var(--raise);border:1px solid var(--line);border-radius:18px;padding:clamp(15px,3vw,26px);margin-bottom:16px;min-width:0}article:only-child{max-width:730px;margin:auto}h1,h2,h3,p{margin:0 0 .65em}h1{font-size:clamp(22px,4vw,31px)}h2{font-size:1.3125rem}h3,label,summary{font-size:0.9375rem;font-weight:650;color:var(--ink);display:block;margin:12px 0 5px}summary{cursor:pointer;display:list-item}button,select,input,textarea{font:inherit;border:1px solid #acbfc6;border-radius:10px;padding:10px;min-height:44px;background:var(--raise);color:inherit;max-width:100%}select,input,textarea{width:100%;margin-bottom:8px}button{cursor:pointer;margin:3px 4px 3px 0;font-weight:600}button:hover{border-color:var(--accent)}button:disabled{opacity:.5;cursor:default}.primary,.active{background:var(--accent);color:white;border-color:var(--accent)}.primary{padding:12px 20px}.danger,#err{color:#a52a21}small{color:var(--faint)}.scene,.msg{padding:14px;background:var(--accent-soft);border-radius:12px;margin:10px 0;white-space:pre-wrap}.msg{background:#fff0d6;border-left:4px solid #de7815}.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:4px}.roles label{background:var(--surface);padding:9px;border-radius:8px;margin:0;display:flex;align-items:center;gap:8px}.roles input{width:20px;min-height:20px;margin:0;accent-color:var(--accent)}img{display:block;width:245px;max-width:100%;margin:auto}#err:not(:empty){position:sticky;top:0;background:#fff2ec;padding:12px;z-index:3}#clock{font-variant-numeric:tabular-nums;white-space:nowrap}#team{max-height:48vh;overflow:auto}#team div{padding:9px 0;border-bottom:1px solid var(--line)}#team button{font-size:0.875rem}#log{max-height:300px;overflow:auto}#feed:not(:empty){max-height:35vh;overflow:auto}ul{padding-left:22px}li{margin-bottom:6px}@container (min-width:750px){.grid{display:grid;grid-template-columns:36% minmax(0,1fr);gap:16px;align-items:start}}
 footer{text-align:center;padding:1rem}footer a{color:#175364}article,aside{box-shadow:0 10px 32px #143b5010}.roles label:has(:checked){background:var(--accent-soft);color:var(--ink);outline:1px solid var(--accent)}#create{width:100%}#quick button{font-size:.92rem}header{position:sticky;top:0;z-index:2}#err:not(:empty){top:60px}#copy{width:100%}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ef9b27}#timer{margin-bottom:12px}
-dialog{width:100%;height:100%;max-width:none;max-height:none;box-sizing:border-box;background:#102e41;color:#fff;border:0;padding:5vw;font-size:clamp(20px,3vw,40px);margin:0}dialog button{color:#102e41;font-size:1.0625rem}dialog strong{color:#7ee8cf}dialog p{white-space:pre-line}dialog img{max-height:30vh;object-fit:contain}dialog::backdrop{background:#102e41}
 @container (max-width:749px){.grid{display:flex;flex-direction:column}.grid>*{width:100%}.grid.playing article{order:-1}header{font-size:0.875rem}}
 main[aria-busy=true]{cursor:progress}main[aria-busy=true] button{opacity:.65}#send:disabled{background:#365668;opacity:1}
 
@@ -13,9 +12,9 @@ header{flex-wrap:wrap;padding:9px 4%;gap:5px}header button{background:#23435b;co
 #code{display:block;font:700 19px/2 monospace;letter-spacing:1px;text-align:center}#map{display:grid;gap:6px;margin:12px 0}#map>div{background:var(--surface);padding:8px;border-radius:8px}#map b{display:block;font-size:.85rem}#map button{border-left:7px solid var(--mark);font-size:.88rem}
 #history,#timeline{max-height:300px;overflow:auto}#timeline p,#log p{border-bottom:1px solid var(--line);padding:6px 0;margin:0;font-size:.92rem}label input[type=checkbox]{width:20px;min-height:20px;vertical-align:middle;margin:0 6px 0 0}
 #team>div,.rolecard{border-left:6px solid var(--team,#00796b);padding-left:12px}.rolecard{border-top:5px solid var(--team)}.rolecard h3{font-size:1.04rem}.rolecard section>div{border-top:1px solid var(--line)}.msg button{display:block;margin-top:8px}.msg.seen{background:var(--surface);border-color:#789}
-#notice{position:sticky;top:0;background:#16364c;color:white;text-align:center;z-index:4}#notice:not(:empty){padding:8px}#setupExtras{margin-bottom:12px}#joinCode{text-transform:uppercase}
+#notice{position:sticky;top:0;background:#16364c;color:white;text-align:center;z-index:4}#notice:not(:empty){padding:8px}#setupExtras{margin-bottom:12px}
 #assessment button.active{outline:2px solid currentColor}.night{color-scheme:dark;background:transparent;color:var(--ink)}.night article,.night aside,.night details,.night #map>div{background:var(--raise);border-color:var(--line)}.night input,.night textarea,.night select,.night button:not(.primary,.active){background:var(--surface);color:var(--ink);border-color:#557185}.night details[open]>summary,.night summary,.night small,.night label,.night h3,.night footer a,.night a{color:var(--ink)}.night .roles label,.night .msg.seen{background:var(--surface)}.night .scene,.night .roles label:has(:checked){background:var(--accent-soft);color:var(--ink)}.night .msg{color:#fff3dc;background:#503820}.night #err:not(:empty){background:#542819;color:white}.night .danger{color:#ffb5af!important}.night option{color:#fff;background:var(--raise)}
-@container (max-width:520px){header div{font-size:.8rem}main{padding:9px}.pair{grid-template-columns:1fr}#map{grid-template-columns:1fr}#code{font-size:1.0rem}#present{font-size:.88rem}.roles{grid-template-columns:1fr 1fr}.roles label{font-size:.87rem;padding:7px;min-width:0}.roles input{flex-shrink:0}}
+@container (max-width:520px){header div{font-size:.8rem}main{padding:9px}.pair{grid-template-columns:1fr}#map{grid-template-columns:1fr}#code{font-size:1.0rem}.roles{grid-template-columns:1fr 1fr}.roles label{font-size:.87rem;padding:7px;min-width:0}.roles input{flex-shrink:0}}
 
 
 
@@ -69,7 +68,7 @@ main button:not(.primary,.active),.night main button:not(.primary,.active){borde
 #tabs button[aria-selected=true] span,main button.active{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
 #tabs button{padding-bottom:12px}
 #tabs button:focus-visible,.deckApp :is(button,input,textarea,select,summary,a):focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-header button:focus-visible,dialog button:focus-visible{outline-color:#ffd477}
+header button:focus-visible{outline-color:#ffd477}
 
 .night article.rolecard,.night #team>div{--night-team:color-mix(in srgb,var(--team) 58%,white)}
 .night article.rolecard{border-left-color:var(--night-team);border-top-color:var(--night-team)}
@@ -112,7 +111,6 @@ header button:focus-visible,dialog button:focus-visible{outline-color:#ffd477}
 .deckApp article,.deckApp aside,.deckApp .surface{border-radius:var(--radius)}
 .deckApp :is(button,input,summary,select,textarea){scroll-margin-top:calc(var(--top) + var(--head,62px) + 85px)}
 .deckApp #tabs button{overflow-wrap:anywhere;min-width:0}
-.deckApp dialog button{background:var(--raise);color:var(--ink)}
 </style>
 <div class="deckApp">
 <header><div><b>LIVE</b></div><strong id="clock"></strong></header>
@@ -156,9 +154,8 @@ function ping(){
 }
 function extras(){
  const block=el('div');block.id='setupExtras'
- block.innerHTML='<details><summary>Έχω κωδικό συμμετοχής</summary><label for="joinCode">Κωδικός δωματίου</label><input id="joinCode" autocomplete="off" maxlength="24"><button id="joinByCode">Συμμετοχή</button></details><div class="pair"><label>Αναζήτηση<input type="search" id="searchCase" placeholder="π.χ. πτώση"></label><label>Επιλογή λίστας<select id="filter"><option value="">Όλα</option><option value="mass">Μαζικά</option><option value="fav">Αγαπημένα</option></select></label></div><button id="fav"></button><button id="shuffle">Τυχαίο περιστατικό</button><details id="custom"><summary>Γράψε δική σου κάρτα</summary><p>Μόνο φανταστικό υλικό. Δημιουργεί μία άσκηση με έναν ασθενή.</p></details>'
+ block.innerHTML='<div class="pair"><label>Αναζήτηση<input type="search" id="searchCase" placeholder="π.χ. πτώση"></label><label>Επιλογή λίστας<select id="filter"><option value="">Όλα</option><option value="mass">Μαζικά</option><option value="fav">Αγαπημένα</option></select></label></div><button id="fav"></button><button id="shuffle">Τυχαίο περιστατικό</button><details id="custom"><summary>Γράψε δική σου κάρτα</summary><p>Μόνο φανταστικό υλικό. Δημιουργεί μία άσκηση με έναν ασθενή.</p></details>'
  $('label[for=case]').before(block)
- $('#joinByCode').onclick=()=>{const code=$('#joinCode').value.replace(/[ -]/g,'').toLowerCase();if(!/^[a-f0-9]{16}$/.test(code)){err.textContent='Ο κωδικός έχει 16 χαρακτήρες.';return}location.hash=code}
  for(const text of ['Τίτλος','Εικόνα άφιξης','Ατάκα ασθενούς','Κρυφό ιστορικό','Τι αλλάζει']){let l=el('label',text),input=el('input');input.maxLength=180;l.append(input);$('#custom').append(l)}
  $('#custom').append(btn('Χρήση κάρτας',()=>{const fields=[...root.querySelectorAll('#custom input')].map(e=>e.value.trim());if(fields.some(x=>!x)){err.textContent='Συμπλήρωσε όλα τα στοιχεία.';return}
  const i=cfg.cases.length
@@ -286,7 +283,7 @@ const subhead=text=>el('div',text,'kicker')
 function arrangeSetup(){
  const old=$('article'),title=old.querySelector('h1'),intro=el('div',null,'intro')
  const heading=el('div');heading.append(subhead('ΝΕΑ ΑΣΚΗΣΗ'),title,old.querySelector('p'))
- intro.append(heading,$('#setupExtras details'))
+ intro.append(heading,homeButton())
  const options=columns($('label[for=level]'),$('label[for=size]'))
  options.className='pair'
  options.children[0].append($('#level'));options.children[1].append($('#size'))
@@ -300,8 +297,7 @@ function arrangeSetup(){
 function arrangeRoom(d){
  const old=$('article'),side=$('aside'),bar=el('div',null,'bar'),name=el('div'),actions=el('div',null,'actions')
  const status=el('span');status.id='rosterStatus';const label=subhead('ΠΙΝΑΚΑΣ ΑΡΧΗΓΟΥ · ');label.append(status);name.append(label,$('h1'))
- actions.append($('#timer'),$('#present'));bar.append(name,actions)
- const dialog=$('dialog')
+ actions.append($('#timer'));bar.append(name,actions)
  const manage=$('#from').closest('details'),review=$('#who').closest('details'),auto=$('#delay').closest('details'),goals=old.querySelector('ul').closest('details')
  const log=el('details'),logTitle=el('summary','Ιστορικό αποστολών')
  log.open=innerWidth>820
@@ -346,7 +342,7 @@ function arrangeRoom(d){
   nav.append(t)
  })
  if(!d.patients.length)patients.append(panel(el('p','Δεν επιλέχθηκαν ρόλοι ασθενών σε αυτή την άσκηση.')))
- const room=el('div');room.id='room';room.append(bar,wrap,...panels,dialog)
+ const room=el('div');room.id='room';room.append(bar,wrap,...panels)
  main.replaceChildren(room)
  const last=sessionStorage.getItem('panel.'+id)
  show(last!==null&&panels[+last]?+last:d.running?0:1,false)
@@ -368,8 +364,6 @@ async function run(fn){
  busy=true
  main.inert=true
  main.setAttribute('aria-busy','true')
- const modal=$('dialog[open]')
- if(modal)modal.inert=true
  try{
   if(polling)await polling.catch(()=>{})
   err.textContent=''
@@ -377,10 +371,12 @@ async function run(fn){
  }catch(e){error(e)}
  finally{
   main.inert=false
-  if(modal)modal.inert=false
   main.removeAttribute('aria-busy')
   busy=false
  }
+}
+function homeButton(){
+ return btn('‹ Πίσω στην Τράπουλα',()=>location.assign('case-roleplay.html'))
 }
 function setup(){
  main.innerHTML='<article><small>ΑΡΧΗΓΟΣ　 /　 ΝΕΑ ΑΣΚΗΣΗ</small><h1>Στήσε το δωμάτιο</h1><p>100 περιστατικά · 16 μαζικά για έως 32 παίκτες</p><label for="case">Περιστατικό</label><select id="case"></select><small id="source"></small><label for="level">Δυσκολία</label><select id="level"><option>Αρχάριος</option><option selected>Μέσο</option><option>Προχωρημένο</option></select><label for="size">Παίκτες χωρίς τον αρχηγό</label><select id="size"></select><h3 id="count"></h3><div class="roles"></div><p></p><button class="primary" id="create">Δημιουργία δωματίου QR</button><p></p><small>Συμμετοχή από οποιοδήποτε δίκτυο. Μέγιστη διάρκεια 4 ώρες. Κράτησε ανοιχτή την καρτέλα. Τα δεδομένα είναι προσωρινά και μπορεί να χαθούν με διακοπή σύνδεσης ή επανεκκίνηση της υπηρεσίας. Μία θέση ανά ρόλο. Χρησιμοποιήστε ψευδώνυμα και μόνο φανταστικά περιστατικά. Εκπαιδευτική προσομοίωση. Οι κάρτες δεν αποτελούν κλινικό πρωτόκολλο.</small><details><summary>Πηγές για τα ελληνικά σενάρια</summary><p>Οι θεματικές επιλέχθηκαν με βάση δημοσιευμένα στοιχεία. Η σύνθεση της τράπουλας δεν αποτυπώνει τη συχνότητα κλήσεων του ΕΚΑΒ.</p><ul><li><a href="https://www.statistics.gr/el/statistics/-/publication/SDT04/2024">ΕΛΣΤΑΤ · Οδικά τροχαία 2024</a></li><li><a href="https://www.statistics.gr/documents/20181/18897987/DT_ergatika_atyxhmata_2024_GR.pdf/82b517e2-55bf-30fe-29b8-2253b36cd66b">ΕΛΣΤΑΤ · Εργατικά ατυχήματα 2024</a></li><li><a href="https://www.eody.gov.gr/images/epidimiologikes_ektheseis/ethsies/2024/epidimiologika-dedomena_fwd_ellada-2004-2024.pdf">ΕΟΔΥ · Συρροές 2004–2024</a></li><li><a href="https://www.statistics.gr/el/statistics/-/publication/SHE12/2023">ΕΛΣΤΑΤ · Κατηγορίες νοσηλείας</a></li><li><a href="https://civilprotection.gov.gr/odigies-prostasias">Πολιτική Προστασία</a></li><li><a href="https://www.moh.gov.gr/articles/citizen/xrhsima-thlefwna-amp-dieythynseis/203-210-7793777-kentro-dhlhthriasewn">Κέντρο Δηλητηριάσεων</a></li><li><a href="https://www.statistics.gr/documents/20181/18684450/DT_Fysiki_kinisi_2024.pdf/2e465b2a-edd5-c129-05c4-38bd0b5c5cd2">ΕΛΣΤΑΤ · Φυσική κίνηση</a></li><li><a href="https://www.hcg.gr/documents/9209/ΒΙΒΛΙΟ_ΠΑΡΑΤΗΡΗΤΗΡΙΟΥ_2024.pdf">Λιμενικό · Παρατηρητήριο ατυχημάτων</a></li></ul></details></article>'
@@ -398,13 +394,10 @@ function command(op,args){return run(async()=>{await api(op,args);await refresh(
 function dashboard(d){
  activeRoom=d
  if(!$('#team')){
- main.innerHTML='<div class="grid"><aside><h2>Συμμετοχή με QR</h2><small>Σάρωσε με την κάμερα ή άνοιξε τον σύνδεσμο.</small><img alt="QR δωματίου"><button id="copy">Αντιγραφή συνδέσμου</button><details><summary>Σύνδεσμος συμμετοχής</summary><p id="link"></p></details><h3 id="total"></h3><div id="team"></div><p></p><button class="danger" id="end">Κλείσιμο δωματίου</button></aside><article><small>ΠΙΝΑΚΑΣ ΑΡΧΗΓΟΥ</small><h1></h1><button id="timer" class="primary"></button><button id="present">Προβολή κοινού</button><dialog><strong></strong><p></p><img alt="QR συμμετοχής"><button id="back">Προηγούμενο</button><button id="next">Επόμενο</button><button id="exit">Έξοδος</button></dialog><div class="scene"></div><div id="stages"></div><hr><h2>Στείλε απρόοπτο</h2><label for="target">Παραλήπτης</label><select id="target"></select><div id="quick"></div><label for="txt">Μήνυμα · έτοιμο ή δικό σου</label><textarea rows="3" maxlength="400" id="txt"></textarea><button class="primary" id="send">Αποστολή</button><h3>Ιστορικό αποστολών</h3><div id="log"></div><details><summary>Στόχοι άσκησης</summary><ul></ul></details></article></div>'
+ main.innerHTML='<div class="grid"><aside><h2>Συμμετοχή με QR</h2><small>Σάρωσε με την κάμερα ή άνοιξε τον σύνδεσμο.</small><img alt="QR δωματίου"><button id="copy">Αντιγραφή συνδέσμου</button><details><summary>Σύνδεσμος συμμετοχής</summary><p id="link"></p></details><h3 id="total"></h3><div id="team"></div><p></p><button class="danger" id="end">Κλείσιμο δωματίου</button></aside><article><small>ΠΙΝΑΚΑΣ ΑΡΧΗΓΟΥ</small><h1></h1><button id="timer" class="primary"></button><div class="scene"></div><div id="stages"></div><hr><h2>Στείλε απρόοπτο</h2><label for="target">Παραλήπτης</label><select id="target"></select><div id="quick"></div><label for="txt">Μήνυμα · έτοιμο ή δικό σου</label><textarea rows="3" maxlength="400" id="txt"></textarea><button class="primary" id="send">Αποστολή</button><h3>Ιστορικό αποστολών</h3><div id="log"></div><details><summary>Στόχοι άσκησης</summary><ul></ul></details></article></div>'
  mountPanel(d);$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(d.url);$('#copy').textContent='Αντιγράφηκε ✓'}catch{$('#link').parentElement.open=true}};$('img').src=d.qr;$('#link').textContent=d.url;$('h1').textContent=d.title;d.goals.forEach(t=>$('ul').append(el('li',t)))
- $('#end').onclick=()=>{if(confirm('Να κλείσει η άσκηση για όλους;'))return run(async()=>{await api('close');clearRoom();prev='';rev=-1;$('#clock').textContent='';setup()})}
+ $('#end').onclick=()=>{if(confirm('Να κλείσει η άσκηση για όλους;'))return run(async()=>{await api('close');clearRoom();location.replace('case-roleplay.html')})}
  $('#timer').onclick=()=>{if(!activeRoom.running&&$('#tab1').getAttribute('aria-selected')==='true')$('#tab0').click();return command('timer')}
- $('#present').onclick=()=>$('dialog').showModal()
- $('#exit').onclick=()=>$('dialog').close()
- $('dialog img').src=d.qr
  $('#target').onchange=()=>{let v=$('#target').value;$('#quick').replaceChildren();$('#txt').value='';if(!v)return;let list=(v==='all'||v.startsWith('group-'))?['Αλλάζει το σημείο συνάντησης','Ζητείται άμεση αναφορά','Έρχεται ενίσχυση']:d.arrest&&v==='patient'?['Ακολουθείς την κατάσταση του τρέχοντος σταδίου']:cfg.gen[v];list.forEach(t=>$('#quick').append(btn(t,()=>$('#txt').value=t)))}
  $('#send').onclick=()=>{
  const role=$('#target').value,text=$('#txt').value.trim(),button=$('#send')
@@ -421,10 +414,6 @@ function dashboard(d){
  }
  if(!$('#room'))arrangeRoom(d)
  $('#rosterStatus').textContent=d.slots.filter(s=>s.taken).length+' / '+d.slots.length+' θέσεις'
- $('dialog p').textContent=d.scene+'\n'+(d.stages[d.stage].event||'')
- $('#back').disabled=d.stage===0;$('#next').disabled=d.stage===d.stages.length-1
- $('#back').onclick=()=>command('stage',{value:d.stage-1})
- $('#next').onclick=()=>command('stage',{value:d.stage+1})
  $('#timer').textContent=d.running?'Παύση':d.sec?'Συνέχεια':'Έναρξη'
  let sig=JSON.stringify(d.slots)
  if(prev!==sig){prev=sig;let t=$('#target'),old=t.value;$('#team').replaceChildren();t.replaceChildren();opt(t,'Επίλεξε παραλήπτη','');opt(t,'Όλοι οι συμμετέχοντες','all')
@@ -458,13 +447,12 @@ function paintClock(){
  if(!sync)return
  const seconds=sync.sec+(sync.running?Math.floor((Date.now()-sync.at)/1000):0)
  $('#clock').textContent=time(seconds)+(sync.running?' ▶':' Ⅱ')
- if($('dialog strong'))$('dialog strong').textContent='ΑΣΚΗΣΗ  /  '+time(seconds)
 }
 setInterval(paintClock,250)
 async function refresh(){let d=await api('state',{known:!!$('#team'),rev:mode==='play'?rev:-1});sync=d.sec==null?null:{at:Date.now(),sec:d.sec,running:d.running};if(host)dashboard(d);else if(!d.unchanged)participant(d);paintClock()}
-async function poll(){if(!busy&&id){try{polling=refresh();await polling;if(err.textContent.startsWith('Χάθηκε'))err.textContent=''}catch(e){error(e);if(e.message.startsWith('Το δωμάτιο')){main.replaceChildren();if(host){clearRoom();setup()}else id=''}}finally{polling=null}}setTimeout(poll,document.hidden?5500:1800)}
+async function poll(){if(!busy&&id){try{polling=refresh();await polling;if(err.textContent.startsWith('Χάθηκε'))err.textContent=''}catch(e){error(e);if(e.message.startsWith('Το δωμάτιο')){main.replaceChildren();if(host)clearRoom();else id='';main.append(homeButton())}}finally{polling=null}}setTimeout(poll,document.hidden?5500:1800)}
 function clearRoom(){sync=null;id='';admin=null;sessionStorage.removeItem('deckAdmin');sessionStorage.removeItem('deckRoom')}
-async function start(){if(host){cfg=await api('config');if(!id)setup()}else if(!id)err.textContent='Σάρωσε το QR του αρχηγού.';await poll()}
+async function start(){if(host){cfg=await api('config');if(!id)setup()}await poll()}
 
-start().catch(e=>{error(e);main.replaceChildren(btn('Νέα προσπάθεια σύνδεσης',()=>location.reload(),'primary'))})
+start().catch(e=>{error(e);main.replaceChildren(btn('Νέα προσπάθεια σύνδεσης',()=>location.reload(),'primary'),homeButton())})
 }

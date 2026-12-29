@@ -8,10 +8,13 @@ import {alternateWording} from './reason-points.mjs?v=4';
 import {topicHref} from './urgent-points.mjs';
 import {lawLocation} from './law-points.mjs';
 
-// The client keeps just the point. Incoming reports also include a
+import { seminarTarget } from './seminar-points.mjs';
+
+// The client keeps the point and, for shared passages, its origin. Reports include a
 // route, which must be able to display that bank before adding its link.
 export function questionHref(id, page) {
   if (typeof id !== 'string') return '';
+  if (id.startsWith('S1-')) return seminarTarget(id, page)?.href || '';
   if (isGlobalPoint(id, page || 'global-standard.html')) {
     const lesson = isGlobalPassage(id) ? '#' + id.slice(2,7) : '';
     return 'global-standard.html?review=' + id + lesson;

@@ -5,7 +5,7 @@
  * Applies to every chapter of every SAEK course page, after the first page (course 02, chapter 7) was checked against the sample.
  */
 import {watchReadingLine} from './reading-anchor.mjs?v=1';
-import {watchQuiz} from './lesson-quiz.mjs?v=6';
+import {watchQuiz} from './lesson-quiz.mjs?v=7';
 import {SAEK_ECG} from '../../atla/practice/ecg-links.mjs?v=2';
 const WIDE=matchMedia('(min-width:1200px)');
 const PHONE=matchMedia('(max-width:720px)');
@@ -466,9 +466,9 @@ function installDiagramZoom(){
  }
 }
 if(isCourse){
- const css=el('link');css.rel='stylesheet';css.href=new URL('../../styles/lesson-sync.css?v=33',import.meta.url).href;document.head.append(css);
+ const css=el('link');css.rel='stylesheet';css.href=new URL('../../styles/lesson-sync.css?v=34',import.meta.url).href;document.head.append(css);
  const run=()=>{spaceLessonText();sync();const reopen=installMobileExercise();installDiagramZoom();watchReadingLine();
-  void import('./classroom.mjs?v=1').then(m=>m.mountClassroom()).catch(()=>{});
+  void import('./classroom.mjs?v=2').then(m=>m.mountClassroom()).catch(()=>{});
   watchQuiz(file,(lesson,saved)=>resumeChecks(lesson,saved,reopen));
   if(document.readyState==='complete')requestAnimationFrame(openReviewPoint);
   else addEventListener('load',()=>requestAnimationFrame(openReviewPoint),{once:true});

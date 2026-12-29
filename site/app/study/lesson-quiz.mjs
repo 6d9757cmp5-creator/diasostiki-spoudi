@@ -117,6 +117,7 @@ function installReview(file,context){
   }
   quiz.addEventListener('change',event=>{
    const input=event.target;
+   if(input.matches('input[type=radio]'))delete lesson.dataset.reasonReview;
    if(!input.matches('input[type=radio]:checked')||!input.closest('label')?.nextElementSibling?.hasAttribute('data-retry'))return;
    try{
     if(localStorage.getItem(epoch)!==context)return;
@@ -173,6 +174,9 @@ export function watchQuiz(file,resume){
    if(localStorage.getItem(epoch)!==context)return;
    const chapter=document.querySelector('details.reader-fold[open] .ls-exercise-dialog[open]')?.closest('.reader-fold')||
     document.querySelector('details.reader-fold[open][id^="lesson-"]');
+   // Following a public explanation or a private note must not replace
+   // the last attempt in this tab. Resume saving on an actual answer.
+   if(chapter?.dataset.reasonReview)return;
    const row=chapter&&snapshot(chapter,context);
    if(row){
     const value=JSON.stringify(row);

@@ -1,15 +1,19 @@
-import { fixedLocation } from './fixed-points.mjs?v=9';
+import { fixedLocation } from './fixed-points.mjs?v=10';
 import { lawLocation } from './law-points.mjs';
 import { isTopicPoint } from './urgent-points.mjs';
 import { isGlobalPassage } from './global-points.mjs';
 import { exercisePage, atlasPage } from './atlas-points.mjs?v=2';
-import { isExercisePoint } from './lab-points.mjs?v=13';
+import { isExercisePoint } from './lab-points.mjs?v=14';
 import { isSupplementary } from './supplementary-points.mjs';
 /* Structured report; detailed descriptions are sent separately through support. */
 const WORKER=()=>(window.EkabAIConfig?.workerUrl||'https://ekab-spoudi-answer-grader.6d9757cmp5.workers.dev/').replace(/\/$/,'')+'/report';
 // The report worker retains paragraph numbers only on lesson routes.
 // Keep the original route for local correction receipts.
 function submittedPoint(body) {
+ const point = fixedLocation(body.question);
+ if (point?.reason && point.page === exercisePage(body.page)) {
+   return {category:body.category, page:point.page, question:point.id};
+ }
  // The worker only accepts supplementary bank IDs on their canonical practice page.
  if (/(?:^|\/)(?:index[.]html)?$/.test(body.page) && isSupplementary(body.question)) {
    return {category:body.category, page:'theory.html', question:body.question};
@@ -37,7 +41,7 @@ export async function postReport(body){
  if(data?.ok!==true)throw new Error('Δεν επιβεβαιώθηκε η αποστολή.');
  if (body.kind !== 'feedback') {
   // A slow or offline receipt module must never delay submission confirmation.
-  void import('./corrections.mjs?v=22').then(m => m.rememberPoint(body)).catch(() => {});
+  void import('./corrections.mjs?v=23').then(m => m.rememberPoint(body)).catch(() => {});
  }
  return data;
 }

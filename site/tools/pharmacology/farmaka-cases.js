@@ -141,7 +141,7 @@ function init(){
   task.append(heading);
   stage.append(task);
   const label='Κλινική σκέψη · '+item.topic;
-  import('./pharma-review.mjs?v=2').then(({practiceActions})=>{
+  import('./pharma-review.mjs?v=3').then(({practiceActions})=>{
    practiceActions(heading,'P-'+item.id,label,signal);
   }).catch(async()=>{
    const {exerciseButton}=await import('../../services/report/lab-button.mjs?v=2');
@@ -166,7 +166,10 @@ function init(){
     });
     feedback.replaceChildren();
     feedback.append($('strong','',ok?'Σωστή αναγνώριση.':'Επισήμανση για επανάληψη.'));
-    feedback.append($('p','',item.why));
+    const reason=$('p','',item.why);
+    feedback.append(reason);
+    import('./pharma-review.mjs?v=3').then(m=>m.reasonActions(reason,'P-'+item.id,signal))
+      .catch(()=>{ /* The published text remains visible. */ });
     window.EkabSourcesFold?.([{href:item.sourceUrl,label:item.sourceTitle}],'Πηγές σεναρίων');
     feedback.append($('p','ph-small',item.kind==='combo'?
      'Ο συνδυασμός δεν είναι καθολικά ασφαλής· απαιτεί συγκεκριμένη ένδειξη, έλεγχο αντενδείξεων και αρμοδιότητα.':

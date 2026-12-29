@@ -44,7 +44,10 @@ const pairs = [
 ];
 for (const pair of pairs) for (let variant=1;variant<=4;variant++) pharma.add('P-combo-' + pair + '-' + variant);
 export const pharmaPoints = () => [...pharma];
-export const isPharmaPoint = id => pharma.has(id);
+// Explanations use a distinct receipt and note, even when two variants share text.
+const reasons = new Set([...pharma, ...[...routes.keys()].filter(id => id.startsWith('L-ph-'))].map(id => id + '-why'));
+export const pharmaReasons = () => [...reasons];
+export const isPharmaPoint = id => pharma.has(id) || reasons.has(id);
 export const labPoints = () => [...routes.keys()];
 export const isExercisePoint = (id, page) => isFixedPoint(id, page) || (page === 'profession-law.html' && !!lawLocation(id)) || (page === 'protocols.html' && isTopicPoint(id)) || (practicalPage(page) && practice.has(id)) || isAtlasPoint(id, page) || (page === 'farmaka.html' && isPharmaPoint(id)) || isGlobalPoint(id, page) || (routes.has(id) && routes.get(id) === page);
 export const isLabPoint = isExercisePoint;

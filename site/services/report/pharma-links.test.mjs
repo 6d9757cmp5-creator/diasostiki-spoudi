@@ -5,7 +5,7 @@ import { reviewItem } from '../../tools/pharmacology/pharma-review.mjs';
 import assert from 'node:assert/strict';
 import { questionHref } from './question-links.mjs';
 import { projectReport } from './report-fields.mjs';
-import { labPoints, pharmaPoints } from './lab-points.mjs';
+import { labPoints, pharmaPoints, pharmaReasons } from './lab-points.mjs';
 
 const page = 'farmaka.html';
 const known = new Set([...labPoints().filter(id => id.startsWith('L-ph-')), ...pharmaPoints()]);
@@ -38,6 +38,8 @@ test('all 164 review prompts and options match the source, independent of order'
   const ui = script('farmaka-ui');
   const quiz = runInContext(ui.slice(ui.indexOf('var quiz = ['),ui.indexOf('  // Put the linked question first')) + 'quiz',context,{timeout:1500}).reverse();
   const seen = new Set();
+  const reasons = new Set(pharmaReasons());
+  assert.equal(reasons.size,164);
   for (const source of [...quiz,...bank]) {
     const point = (source.q ? 'L-' : 'P-') + source.id;
     const review = reviewItem(point,quiz,bank);
@@ -46,6 +48,18 @@ test('all 164 review prompts and options match the source, independent of order'
     assert.deepEqual(review.options,source.a || source.options);
     assert.equal(review.source?.href,source.sourceUrl);
     assert.ok(!('correct' in review || 'answers' in review));
+    const id = point + '-why';
+    const reason = reviewItem(id,quiz,bank);
+    assert.ok(reason.text && reasons.has(id));
+    assert.equal(reason.text,source.why);
+    assert.equal(reason.context,review.text);
+    assert.equal(review.context,'');
+    assert.equal(reason.href,questionHref(id,page));
+    assert.equal(reason.href,page + '?review=' + id + '#phReview');
+    assert.ok(projectReport({category:'answer',page,question:id},reasons).body.includes(reason.href));
+    assert.equal(questionHref(id,'theory.html'),'');
+    assert.equal(questionHref(id+'-why',page),'');
+    assert.equal(questionHref(id+'#score',page),'');
     seen.add(point);
   }
   assert.deepEqual(seen,known);

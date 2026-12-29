@@ -3,6 +3,7 @@ import { skillLocation } from '../../services/report/skill-points.mjs';
 import { fixedLocation } from '../../services/report/fixed-points.mjs?v=17';
 import { lawLocation } from '../../services/report/law-points.mjs';
 import { topicHref } from '../../services/report/urgent-points.mjs';
+import { pharmaHref } from '../../services/report/question-links.mjs?v=4';
 import { seminarTarget } from '../../services/report/seminar-points.mjs';
 import { seminarPassage } from '../study/seminar-passage.mjs?v=1';
 import { isGlobalPoint, isGlobalPassage } from '../../services/report/global-points.mjs';
@@ -56,6 +57,10 @@ function safetyNote(note) {
 }
 function fixedNote(note, page) {
   if (note.section !== 'general' || note.href) return [];
+  if (page === 'farmaka.html') {
+    const href = pharmaHref(/Φάρμακα · ((?:P-|L-ph-)[a-z0-9-]+) · /.exec(note.title)?.[1]);
+    if (href) return [{...note, href}];
+  }
   const point = fixedLocation(/(?:Επείγοντα|Φάρμακα|Πρακτική ΕΟΠΠΕΠ|ΗΚΓ|Πλάνο μελέτης|Χρήσιμα τηλέφωνα|Περιστατικά) · (L-(?:cq|ph|pe|ps|ecg|strip|qrs|plan|rate|tel|park)-[a-z0-9-]+) · /.exec(note.title)?.[1]);
   return point?.page === page ? [{...note, href:point.href}] : [];
 }

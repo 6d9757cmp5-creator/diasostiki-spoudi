@@ -80,3 +80,17 @@ export function* wordingPoints() {
   }
   for (let i=1;i<=6;i++) yield 'L-word-10-7-c' + i;
 }
+
+// Chapters use stable report numbers, independently of the order of notes.
+// Treat the receipt as untrusted. Never navigate to an address from storage.
+export function materialHref(receipt) {
+  if (typeof receipt !== 'string') return;
+  const match = /^(0[1-9]|1\d|20)\/([1-9]\d?)\/([1-9]\d{0,2})$/.exec(receipt);
+  if (!match) return;
+  const [,course,chapter,position] = match;
+  const slot = Number(position);
+  if (Number(chapter) > chapters[Number(course)-1]) return;
+  // 89, 107–110 and 180 are not published slots.
+  if (slot === 89 || (slot >= 107 && slot <= 110) || slot === 180 || slot > 200) return;
+  return 'saek-course-' + course + '.html?review=material-' + position + '#lesson-' + chapter;
+}

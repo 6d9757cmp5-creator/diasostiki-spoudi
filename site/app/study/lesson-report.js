@@ -119,7 +119,7 @@ function showActions(actions, host, selected, signal, held = false) {
   // Preserve native selection handles when the OS selected a word.
   if (window.getSelection()?.isCollapsed) panel.firstElementChild.focus({preventScroll:true});
 }
-export function noteButton(p, info, unavailable, b, exam) {
+export function noteButton(p, info, unavailable, b, exam, update) {
   const n = document.createElement('button');
   n.type = 'button'; n.className = b ? 'ls-note' : 'pill-button exam-note'; n.textContent = 'Σημείωση';
   const subject = info.subject || (info.exercise ? 'εκφώνησης' : 'παραγράφου');
@@ -140,7 +140,7 @@ export function noteButton(p, info, unavailable, b, exam) {
     const scope = noteScope();
     return import('./lesson-notes.mjs?v=13').then(mod => {
       if (n.isConnected && ((!info.seminar && info.course !== 'global') || p.getClientRects().length)) return mod.openNote({
-        ...info, scope, snippet:p.textContent, onChange:paint, highlight, selection, whole:selection?.whole || (highlight && !selection)
+        ...info, scope, snippet:p.textContent, onChange:update || paint, highlight, selection, whole:selection?.whole || (highlight && !selection)
       });
     }).catch(unavailable);
   };
@@ -160,7 +160,7 @@ export function noteButton(p, info, unavailable, b, exam) {
   return {n, paint, menu};
 }
 
-function reportTools(lesson, where, point) {
+function reportTools(lesson, where, point, alias = false) {
   const reason = typeof point === 'string';
   const tools = document.createElement(reason ? 'span' : 'div');
   tools.className = 'ls-tools';
@@ -175,13 +175,14 @@ function reportTools(lesson, where, point) {
   b.type = 'button';
   b.className = 'ls-report';
   if (reason) b.dataset.reasonReport = point;
+  else if (alias) b.dataset.reportAlias = String(point);
   else b.dataset.reportPoint = String(point);
   b.textContent = 'Λάθος εδώ;';
   b.title = 'Αναφορά λάθους';
   b.setAttribute('aria-label', 'Λάθος εδώ; Αναφορά λάθους σε αυτό το σημείο');
   const target = reason ? {question:point} : {lesson:Number(lesson.id.slice(7)),paragraph:point};
   b.addEventListener('click', () => import('../../services/report/report.mjs?v=29').then(r=>{
-    if (!reason || (b.isConnected && b.getClientRects().length)) r.openReport(where(),target);
+    if ((!reason && !alias) || (b.isConnected && b.getClientRects().length)) r.openReport(where(),target);
   }).catch(unavailable));
   tools.append(b);
   return {tools, b, unavailable};
@@ -411,6 +412,29 @@ export function reportSlots(parts) {
   });
 }
 
+// The recall exercise mirrors the chapter SOS. It has no separate note key,
+// and the editable answer never participates in either text selection.
+function passageNote(prompt, info, controls, copy, lesson, where) {
+  const {tools,b,unavailable} = controls;
+  if (!copy || copy.textContent !== prompt.textContent) {
+    const note = noteButton(prompt,info,unavailable,b);
+    tools.prepend(note.n);
+    return note.paint;
+  }
+  const mirror = reportTools(lesson,where,71,true);
+  mirror.b.setAttribute('aria-label',b.getAttribute('aria-label'));
+  function update(...args) {
+    original.paint(...args);
+    alias.paint(...args);
+  }
+  const original = noteButton(prompt,info,unavailable,b,null,update);
+  const alias = noteButton(copy,info,mirror.unavailable,mirror.b,null,update);
+  tools.prepend(original.n);
+  mirror.tools.prepend(alias.n);
+  copy.after(mirror.tools);
+  return update;
+}
+
 function decorate(lesson) {
   if (!lesson || lesson.dataset[KEY]) return;
   lesson.dataset[KEY] = '1';
@@ -463,12 +487,13 @@ function decorate(lesson) {
   paragraphs.forEach((p, i) => {
     const extra = extraPoints.get(p) || (parts[i] && {label:'Παράδειγμα · μέρος ' + parts[i]});
     const where = () => extra ? title + ' · ' + extra.label : `${title} · ${p.classList.contains('check-question') ? 'ερώτηση' : 'παράγραφος'} ${i + 1}: «${clean(p.textContent).slice(0, 60)}»`;
-    const {tools, b, unavailable} = reportTools(lesson, where, extra?.slot ?? slots[i]);
-    if (extra) b.setAttribute('aria-label', 'Λάθος εδώ; Αναφορά λάθους · ' + extra.label);
-    const {n, paint} = noteButton(p, {course: m[1], lesson: lessonNo[1], para: i + 1, chapter: title, layout}, unavailable, b);
+    const controls = reportTools(lesson, where, extra?.slot ?? slots[i]);
+    if (extra) controls.b.setAttribute('aria-label', 'Λάθος εδώ; Αναφορά λάθους · ' + extra.label);
+    const info = {course: m[1], lesson: lessonNo[1], para: i + 1, chapter: title, layout};
+    const copy = extra?.slot === 71 && lesson.querySelector('.atlas-practice-reference');
+    const paint = passageNote(p,info,controls,copy,lesson,where);
     badges.push({prompt:p, paint});
-    tools.prepend(n);
-    p.after(tools);
+    p.after(controls.tools);
   });
   const restored = import('./lesson-notes.mjs?v=13').then(mod =>
     restoreLesson(mod, lesson, scope, m[1], lessonNo[1], {snippets, layout, badges}, exercises)

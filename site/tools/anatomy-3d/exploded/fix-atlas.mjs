@@ -2,6 +2,7 @@
    Δεν αλλάζει σχήματα. One-off authoring tool, not run by CI: τρέχει μετά το build-catalog.mjs
    (μπορεί να ξανατρέξει χωρίς πρόβλημα, εκτός από την εναλλαγή δεξί/αριστερό που γίνεται μόνο αν χρειάζεται). */
 import fs from 'node:fs';
+import {compactFemale} from './compact-female.mjs';
 import {fileURLToPath} from 'node:url';
 
 const PAGE = fileURLToPath(new URL('../../../ui-tools/anatomy-3d/exploded/index.html', import.meta.url));
@@ -54,10 +55,8 @@ if (!atlas.femaleShift) {
 }
 
 /* γυναικείοι νεφροί: η πηγή έχει και απλό νεφρό και αναλυτικό (κάψουλα, φλοιός, κάλυκες) ο ένας πάνω στον άλλον */
-if (!atlas.female.parts && atlas.female.some(p => p[0] === 'kidney capsule')) {
-  const keep = atlas.female.filter(p => !/^(left|right) kidney$/i.test(p[0]));
-  if (keep.length < atlas.female.length) { count['διπλοί νεφροί'] = atlas.female.length - keep.length; atlas.female = keep; }
-}
+const removed = compactFemale(atlas);
+if (removed) count['διπλοί νεφροί'] = removed;
 
 page = page.replace(rx, (m, a, b, c) => a + JSON.stringify(atlas) + c);
 fs.writeFileSync(PAGE, page);

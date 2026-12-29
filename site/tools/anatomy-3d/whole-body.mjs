@@ -90,6 +90,15 @@ addEventListener('message', event => {
 });
 
 new MutationObserver(() => { void start(); fit(); }).observe(base, { attributes: true, attributeFilter: ['hidden'] });
-new ResizeObserver(fit).observe(document.getElementById('main'));
+// The frame changes the height of its observed parent. Write after observer delivery.
+let pendingFit = false;
+new ResizeObserver(() => {
+  if (pendingFit) return;
+  pendingFit = true;
+  requestAnimationFrame(() => {
+    pendingFit = false;
+    fit();
+  });
+}).observe(document.getElementById('main'));
 addEventListener('resize', fit);
 void start();

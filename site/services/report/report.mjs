@@ -1,9 +1,9 @@
-import { fixedLocation } from './fixed-points.mjs?v=10';
+import { fixedLocation } from './fixed-points.mjs?v=11';
 import { lawLocation } from './law-points.mjs';
 import { isTopicPoint } from './urgent-points.mjs';
 import { isGlobalPassage } from './global-points.mjs';
 import { exercisePage, atlasPage } from './atlas-points.mjs?v=2';
-import { isExercisePoint } from './lab-points.mjs?v=14';
+import { isExercisePoint } from './lab-points.mjs?v=15';
 import { isSupplementary } from './supplementary-points.mjs';
 /* Structured report; detailed descriptions are sent separately through support. */
 const WORKER=()=>(window.EkabAIConfig?.workerUrl||'https://ekab-spoudi-answer-grader.6d9757cmp5.workers.dev/').replace(/\/$/,'')+'/report';
@@ -41,7 +41,7 @@ export async function postReport(body){
  if(data?.ok!==true)throw new Error('Δεν επιβεβαιώθηκε η αποστολή.');
  if (body.kind !== 'feedback') {
   // A slow or offline receipt module must never delay submission confirmation.
-  void import('./corrections.mjs?v=23').then(m => m.rememberPoint(body)).catch(() => {});
+  void import('./corrections.mjs?v=24').then(m => m.rememberPoint(body)).catch(() => {});
  }
  return data;
 }
@@ -126,7 +126,12 @@ export function openReport(where='',point={}){
  // The home quiz and practice share the same public explanation.
  const quizExplanation = fixedLocation(id)?.supplementary && /(?:^|\/)(?:index[.]html)?$/.test(location.pathname);
  if (quizExplanation) d.reportVisit.quizPage = 'theory.html';
- const q=quizExplanation||isExercisePoint(id,exercisePage(location.pathname))||isSupplementary(id)||/^(?:eoppep-practical-[1-6]|EOP-[AB]-[0-9]{3}|saek-[0-9]{2}-[0-9]{1,3}|S1-(?:bls|pbls|ils|phtls|als)-[MWCP][0-9]{2})$/.test(id)?id:'';
+ const route=exercisePage(location.pathname);
+ const exam=fixedLocation(id);
+ if (exam?.reason && (route==='pentalepto.html' || (exam.exam &&
+     ['saek-exams.html','exam-sim.html','placement.html'].includes(route)))) d.reportVisit.quizPage=exam.page;
+ if (exam?.page==='theory.html' && /^EOP-[AB]-[0-9]{3}$/.test(exam.exercise) && (route==='exam-sim.html'||route==='placement.html')) d.reportVisit.quizPage=exam.page;
+ const q=d.reportVisit.quizPage||isExercisePoint(id,route)||isSupplementary(id)||/^(?:eoppep-practical-[1-6]|EOP-[AB]-[0-9]{3}|saek-[0-9]{2}-[0-9]{1,3}|S1-(?:bls|pbls|ils|phtls|als)-[MWCP][0-9]{2})$/.test(id)?id:'';
  d.dataset.question=q;
  const fixed=fixedLocation(q);
  const passage=!!imagePage || (!!fixed && (!fixed.exercise || fixed.explanation || fixed.key === 'goal')) || !!lawLocation(q) || isTopicPoint(q) || isGlobalPassage(q) || (point.passage === true && q.startsWith('S1-'));

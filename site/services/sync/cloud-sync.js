@@ -1,4 +1,4 @@
-import { syncSession } from './services/sync/sync-session.mjs?v=1';
+import { samePdfInventory, syncSession } from './services/sync/sync-session.mjs?v=2';
 import { client } from './appwrite-client.js?app=27.1.68';
 import { Account } from './vendor/appwrite-29.1.0/account.js';
 import { Storage } from './vendor/appwrite-29.1.0/storage.js';
@@ -124,6 +124,7 @@ export async function initCloudSync({user,status,enableButton,nowButton,pauseBut
       await identity();
       const created=await storage.createFile({bucketId:BUCKET,fileId:randomId(),file,permissions:privatePermissions(userId)});
       if(!active())return;
+      await identity();
       if(!privateTo(created,userId))throw new Error('invalid-cloud-data');
       state.remote[created.$id]=data;state.lastSuccess=Date.now();await saveState(userId,state);
       if(!active())return;
@@ -135,8 +136,10 @@ export async function initCloudSync({user,status,enableButton,nowButton,pauseBut
     }
     failures=0;
     // Changes during upload remain a durable pending outbox; never label them uploaded.
+    const documents=await allPdfs();
+    if(!active())return;
     const current=readLocalValues();const expected=Object.fromEntries(Object.entries(visible).filter(([k])=>!k.startsWith('p:')));
-    if(stable(current)!==stable(expected)){say('Οι νέες αλλαγές περιμένουν αποστολή.');schedule();return;}
+    if(!samePdfInventory(visible,documents)||stable(current)!==stable(expected)){say('Οι νέες αλλαγές περιμένουν αποστολή.');schedule();return;}
     say('Συγχρονίστηκε: ΣΑΕΚ, ΕΟΠΠΕΠ, σεμινάρια, διεθνές πρότυπο, φάρμακα, σημειώσεις, PDF και ρυθμίσεις · '+new Date().toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit'}),'synced');
   }
   async function run(){

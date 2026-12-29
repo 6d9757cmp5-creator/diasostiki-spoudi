@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { syncSession } from './sync-session.mjs';
+import { samePdfInventory, syncSession } from './sync-session.mjs';
 
 function example() {
   const local = {owner:'first', account:'first'};
@@ -61,4 +61,18 @@ test('a stalled identity check releases the device for other tabs', async t => {
   const waiting = assert.rejects(session.verify('first'),/account-timeout/);
   t.mock.timers.tick(10000);
   await waiting;
+});
+
+test('PDF changes during upload keep the sync status pending', () => {
+  const doc = {id:'a', name:'one.pdf', course:'10', semester:'1', created:123, blob:{size:42}};
+  const other = {...doc, id:'b', name:'two.pdf'};
+  const snapshot = {'r:10:7':'1', 'p:a':{name:'one.pdf', course:'10', semester:'1', created:123, size:42, fileId:'remote'}};
+  assert.ok(samePdfInventory(snapshot, [doc]));
+  assert.ok(samePdfInventory({'r:10:7':'1'}, []));
+  assert.ok(!samePdfInventory(snapshot, []));
+  assert.ok(!samePdfInventory(snapshot, [doc, other]));
+  for (const change of [{id:'b'}, {name:'new.pdf'}, {course:'1'}, {semester:'2'}, {created:456}, {blob:{size:43}}]) {
+    assert.ok(!samePdfInventory(snapshot, [{...doc, ...change}]));
+  }
+  assert.ok(samePdfInventory({...snapshot, 'p:b':{...snapshot['p:a'], name:'two.pdf'}}, [other, doc]));
 });

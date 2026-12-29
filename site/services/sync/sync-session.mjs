@@ -37,3 +37,14 @@ export function syncSession({userId, owner, current, locks}) {
   }
   return {signal, verify, unchanged, exclusive, stop:() => lifetime.abort()};
 }
+
+// Compare the local PDF inventory after an upload with the snapshot just sent.
+// Only manifest metadata is needed here. Never read or duplicate the file body.
+export function samePdfInventory(visible, documents) {
+  const count = Object.keys(visible).filter(key => key.startsWith('p:')).length;
+  return count === documents.length && documents.every(doc => {
+    const saved = visible['p:' + doc.id];
+    return saved && saved.size === doc.blob.size && saved.created === doc.created &&
+      saved.name === doc.name && saved.course === doc.course && saved.semester === doc.semester;
+  });
+}

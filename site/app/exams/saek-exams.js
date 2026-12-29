@@ -89,7 +89,9 @@ function makeStep(){
 let MCQ={};
 // Explanations are optional. A late response may only populate its own still-mounted paragraph.
 const reviews=fetch('content/saek/review-questions.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>({}));
-function explainChoice(host,step){
+const publishedTools=()=>import('../study/round-notes.mjs?v=4');
+let questionController;
+function explainChoice(host,step,signal){
  const answer=step.options?.[step.choice]?.text;
  if(step.form!=='mcq'||!step.grade||!answer)return;
  const p=document.createElement('p');
@@ -98,7 +100,7 @@ function explainChoice(host,step){
  p.hidden=true;
  host.append(p);
  reviews.then(data=>{
-  if(!p.isConnected)return;
+  if(signal.aborted||!p.isConnected)return;
   const row=data?.[step.id];
   // Retain the original choice and grade in older attempts, but show the updated explanation.
   const key=step.options[step.choice].right&&answer===row?.previousCorrect?byId.get(step.id)?.answer:answer;
@@ -106,6 +108,7 @@ function explainChoice(host,step){
   if(typeof reason!=='string')return;
   p.hidden=false;
   p.textContent=reason;
+  void publishedTools().then(m=>m.explainReview(step.id,row.reasons,p,signal)).catch(()=>{});
  });
 }
 fetch('content/saek/exam-mcq.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(d=>{MCQ=d&&typeof d==='object'?d:{}}).catch(()=>{});
@@ -144,7 +147,7 @@ function reportButton(q){
   const item=button.closest('.exam-review-item');
   if(item)item.open=true;
   try{
-   const {openReport}=await import('../../services/report/report.mjs?v=4');
+   const {openReport}=await import('../../services/report/report.mjs?v=29');
    if(button.isConnected&&button.getClientRects().length)openReport('',{question:q.id});
   }catch{button.dataset.reportRetry='';button.textContent='Δεν φορτώθηκε. Δοκίμασε ξανά.'}
  });
@@ -152,6 +155,9 @@ function reportButton(q){
 }
 const reviewLink=q=>q.href.replace('#lesson-','?review=answer#lesson-');
 function renderQuestion(){
+ questionController?.abort();
+ questionController=new AbortController();
+ const {signal}=questionController;
  leaveField();
  if(!validSession()){state.active=null;save();updateSetup();openView('examSetup');return}
  const a=state.active,step=current(),q=byId.get(step.id);
@@ -178,7 +184,10 @@ function renderQuestion(){
  $('examReference').hidden=!step.revealed&&!step.grade;$('examReference').querySelector('strong').hidden=$('examReferenceText').hidden=mcq;
  $('examReferenceText').textContent=q.answer;
  $('examReference').querySelector('.exam-reason')?.remove();
- explainChoice($('examReference'),step);
+ if(!mcq&&(step.revealed||step.grade)){
+  void publishedTools().then(m=>m.solutionTools(q.id,$('examReferenceText'),signal)).catch(()=>{});
+ }
+ explainChoice($('examReference'),step,signal);
  $('examSourceLink').href=reviewLink(q);
  $('examManual').hidden=true;
  $('examGradeState').textContent=step.grade?'Καταχωρίστηκε: '+({correct:'Σωστή',partial:'Μερικώς σωστή',incorrect:'Για επανάληψη'}[step.grade]):step.revealed?'Η προσπάθεια ολοκληρώθηκε χωρίς βαθμολογία. Συνέχισε στην επόμενη ερώτηση.':'';
@@ -378,13 +387,13 @@ function reviewList(a){
   const ref=document.createElement('p'),label=document.createElement('strong'),solution=document.createElement('span');
   label.textContent='Σωστή απάντηση: ';solution.dataset.reviewSolution='';solution.textContent=q.answer;
   ref.append(label,solution);body.append(ref);
-  explainChoice(body,st);
+  explainChoice(body,st,signal);
   if(st.grade&&st.grade!=='correct')line('Από πού προέρχεται',q.sourceSection);
   if(st.feedback&&window.EkabAIGrade?.render){const box=document.createElement('div');box.className='ai-grading-result';window.EkabAIGrade.render(box,st.feedback);body.append(box)}
   const link=document.createElement('a');link.href=st.grade?reviewLink(q):q.href;link.textContent=(st.grade&&st.grade!=='correct'?'Διάβασε το σημείο στο κεφάλαιο: ':'Άνοιγμα κεφαλαίου: ')+q.chapterTitle;body.append(link);
   const tools=document.createElement('div'),report=reportButton(q);
   tools.className='review-tools';tools.append(report);body.prepend(tools);d.append(body);host.append(d);
-  import('../study/round-notes.mjs?v=3').then(m=>m.reviewNotes(q.id,d,report,signal)).catch(()=>{});
+  publishedTools().then(m=>m.reviewNotes(q.id,d,report,signal)).catch(()=>{});
  });
 
 }

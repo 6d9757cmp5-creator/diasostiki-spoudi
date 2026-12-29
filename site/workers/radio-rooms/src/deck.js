@@ -74,7 +74,7 @@ function api(){
  }
  const slots=r.roles.map(({id,name})=>{const p=r.players.get(id);return {id,name,crew:crewOf(id),taken:!!p,...(host&&p?{user:p.name,assignment:p.assignment,online:Date.now()-p.last<14000}: {})}})
  const common={sec:time(),running:!!r.start,rev:r.rev}
- if(host)return {...common,slots,mass:!!r.s.mass,patients:r.cases.map(x=>({...x,hidden:historyOf(r,x.id)})),timeline:r.timeline,pending:r.pending,auto:r.auto,url:r.url,qr:d.known?undefined:r.qr,arrest:r.s.id==="arrest",title:r.s.title,scene:r.s.arrival,stage:r.stage,stages:r.s.stages,log:r.log,goals:r.s.goals}
+ if(host)return {...common,assessments:r.assessments||{},slots,mass:!!r.s.mass,patients:r.cases.map(x=>({...x,hidden:historyOf(r,x.id)})),timeline:r.timeline,pending:r.pending,auto:r.auto,url:r.url,qr:d.known?undefined:r.qr,arrest:r.s.id==="arrest",title:r.s.title,scene:r.s.arrival,stage:r.stage,stages:r.s.stages,log:r.log,goals:r.s.goals}
  if(op==='join'){
   const name=String(d.name||'').trim()
   check(name&&name.length<=32&&slots.some(x=>x.id===role),'Δώσε όνομα και ρόλο')

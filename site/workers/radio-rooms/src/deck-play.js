@@ -85,6 +85,15 @@ export function activity(r,d,host,now,check){
   if(follow)record(x.name+' · Προγραμματισμένη επανεκτίμηση σε '+d.after+' δευτ.')
   record([x.name,action,x.condition,labels[x.zone],['Χωρίς διαλογή','Κόκκινο','Κίτρινο','Πράσινο','Μαύρο'][x.color],x.crew,x.dest,x.values.map((v,i)=>v?['Σφύξεις ','Αναπνοές ','SpO₂ ','ΑΠ '][i]+v:'').filter(Boolean).join(' · ')].filter(Boolean).join(' / '))
  }
+ if(op==='assess'){
+  const criteria=['Ασφάλεια σκηνής','Συνεννόηση και ανάθεση','Επανεκτίμηση','Παράδοση',...r.s.goals]
+  check(d.who==='Ομάδα'||[...r.players.values()].some(p=>'Παίκτης '+p.name===d.who))
+  check(criteria.includes(d.item)&&['','Ολοκληρώθηκε','Χρειάζεται βελτίωση','Παράλειψη','Δεν εφαρμόζεται'].includes(d.value))
+  r.assessments??={}
+  r.assessments[d.who]??={}
+  r.assessments[d.who][d.item]=d.value
+  record(d.who+' · '+d.item+' · '+(d.value||'Δεν αξιολογήθηκε'))
+ }
  if(op==='note'){const t=clampText(d.text,320);check(t);record(t)}
  if(op==='timer')record(r.start?'Παύση':'Έναρξη ή συνέχεια')
  if(op==='stage'&&r.s.stages[d.value])record('Στάδιο · '+r.s.stages[d.value].label)

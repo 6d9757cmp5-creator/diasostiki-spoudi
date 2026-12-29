@@ -48,3 +48,12 @@ export function samePdfInventory(visible, documents) {
       saved.name === doc.name && saved.course === doc.course && saved.semester === doc.semester;
   });
 }
+
+// A successful request alone does not confirm the requested file was stored.
+// Older storage responses may omit both chunk counts.
+export function sameUpload(receipt, id, file) {
+  if (!receipt || receipt.$id !== id || receipt.name !== file.name || receipt.sizeOriginal !== file.size) return false;
+  const {chunksTotal, chunksUploaded} = receipt;
+  if (chunksTotal === undefined && chunksUploaded === undefined) return true;
+  return Number.isSafeInteger(chunksTotal) && chunksTotal > 0 && chunksUploaded === chunksTotal;
+}

@@ -1,4 +1,4 @@
-import { samePdfInventory, syncSession } from './services/sync/sync-session.mjs?v=2';
+import { samePdfInventory, sameUpload, syncSession } from './services/sync/sync-session.mjs?v=3';
 import { client } from './appwrite-client.js?app=27.1.68';
 import { Account } from './vendor/appwrite-29.1.0/account.js';
 import { Storage } from './vendor/appwrite-29.1.0/storage.js';
@@ -48,6 +48,20 @@ export async function initCloudSync({user,status,enableButton,nowButton,pauseBut
   function controls(){enableButton.hidden=active();nowButton.hidden=!active();pauseButton.hidden=!active();recoverButton.hidden=Boolean(owner()&&owner()!==userId);}
   function schedule(delay=4000){if(!active()||applying)return;clearTimeout(timer);timer=setTimeout(()=>run(),delay);}
   async function identity(){if(!active())throw new Error('sync-stopped');await session.verify(userId);if(!active())throw new Error('account-changed');}
+  async function upload(file){
+    await identity();
+    const id=randomId();
+    const created=await storage.createFile({bucketId:BUCKET,fileId:id,file,permissions:privatePermissions(userId)});
+    await identity();
+    if(!sameUpload(created,id,file)||!Array.isArray(created.$permissions)||!privateTo(created,userId)){
+      // The service may already have stored a file. Avoid duplicating it on every poll.
+      await pause();
+      controls();
+      say('Δεν επιβεβαιώθηκε το αρχείο. Ο συγχρονισμός σταμάτησε σε αυτή τη συσκευή. Οι αλλαγές μένουν εδώ. Έλεγξε τον λογαριασμό πριν ενεργοποιήσεις ξανά τον συγχρονισμό.','error');
+      throw new Error('upload-unconfirmed');
+    }
+    return created;
+  }
   async function capture(){
     const view=readLocalValues(),pdfs=await allPdfs();
     for(const item of pdfs){
@@ -58,9 +72,8 @@ export async function initCloudSync({user,status,enableButton,nowButton,pauseBut
       const previous=state.entries[key]?.v;
       if(!cached.fileId&&previous?.hash===cached.hash)cached.fileId=previous.fileId;
       if(!cached.fileId){
-        await identity();const id=randomId();
-        await storage.createFile({bucketId:BUCKET,fileId:id,file:new File([item.blob],'ekab-pdf-'+item.id+'.pdf',{type:'application/pdf'}),permissions:privatePermissions(userId)});
-        cached.fileId=id;state.hashes[item.id]=cached;await saveState(userId,state);
+        const created=await upload(new File([item.blob],'ekab-pdf-'+item.id+'.pdf',{type:'application/pdf'}));
+        cached.fileId=created.$id;state.hashes[item.id]=cached;await saveState(userId,state);
       }
       state.hashes[item.id]=cached;
       view[key]={name:item.name,semester:item.semester,course:item.course,created:item.created,size:item.blob.size,hash:cached.hash,fileId:cached.fileId};
@@ -121,11 +134,8 @@ export async function initCloudSync({user,status,enableButton,nowButton,pauseBut
     if(!previous||stable(previous.entries)!==stable(merged)){
       const data={schema:SCHEMA,userId,device,entries:merged};validateManifest(data,userId);
       const file=new File([await encodeState(data)],nameFor(device),{type:'application/json'});if(file.size>MAX_STATE)throw new Error('state-too-large');
-      await identity();
-      const created=await storage.createFile({bucketId:BUCKET,fileId:randomId(),file,permissions:privatePermissions(userId)});
+      const created=await upload(file);
       if(!active())return;
-      await identity();
-      if(!privateTo(created,userId))throw new Error('invalid-cloud-data');
       state.remote[created.$id]=data;state.lastSuccess=Date.now();await saveState(userId,state);
       if(!active())return;
       // Only retire older revisions written by this device, after a complete new upload.

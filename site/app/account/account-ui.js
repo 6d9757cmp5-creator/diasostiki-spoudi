@@ -227,7 +227,7 @@ export function initAccountUI() {
     syncLifetime=lifetime;
     const panel=dialog.querySelector('[data-cloud-controls]');
     try {
-      const { initCloudSync }=await import('./cloud-sync.js?app=27.1.108');
+      const { initCloudSync }=await import('./cloud-sync.js?app=27.1.109');
       if(lifetime.signal.aborted)return;
       await initCloudSync({user:profile,signal:lifetime.signal,status:panel.querySelector('[data-cloud-status]'),enableButton:panel.querySelector('[data-sync-enable]'),nowButton:panel.querySelector('[data-sync-now]'),pauseButton:panel.querySelector('[data-sync-pause]'),recoverButton:panel.querySelector('[data-sync-recover]')});
       if(!lifetime.signal.aborted)panel.hidden=false;
@@ -333,7 +333,7 @@ export function initAccountUI() {
     message.textContent = 'Έλεγχος λογαριασμού…';
     detachSync();
     try {
-      const { deleteCloudData } = await import('./cloud-sync.js?app=27.1.108');
+      const { deleteCloudData } = await import('./cloud-sync.js?app=27.1.109');
       await requireProfile(profile);
       const endpoint = String(window.EkabAIConfig?.workerUrl || '').replace(/\/+$/,'');
       let jwt;

@@ -89,6 +89,21 @@ async function checkIntroLink(tab, url) {
  await tab.goto(url,{waitUntil:'load',timeout:45000});
  if(await tab.evaluate(k=>sessionStorage.getItem(k),key)!==saved)throw Error('Correction replaced a quiz');
 }
+async function checkReviewOptions(tab,url){
+ const options=await tab.evaluate(async()=>{
+  const data=await fetch('./global-standard/global-standard.json').then(r=>r.json());
+  return data.levels[0].lessons[0].quiz.find(q=>q.id==='L1-01-Q6').options;
+ });
+ for(const suffix of ['', '-WH']){
+  await tab.goto(url+'?review=G-L1-01-Q6'+suffix,{waitUntil:'load',timeout:45000});
+  const list=tab.locator('.gs-review-options');
+  await list.waitFor({timeout:10000});
+  const actual=await list.locator('li').allTextContents();
+  if(JSON.stringify(actual)!==JSON.stringify(options))throw Error('Missing or reordered review options');
+  if(await list.locator('button,input,.ok,.bad').count())throw Error('Review exposes a graded choice');
+  if(await tab.locator('.gs-review .gs-why').count()!==(suffix?1:0))throw Error('Unexpected explanation in review');
+ }
+}
 // A long press on the assessment text must not change a student's score.
 async function checkCriterion(tab,url){
  const point='G-E5-OPEN-2-C4';
@@ -105,6 +120,7 @@ async function checkCriterion(tab,url){
  await tab.goto(url+'?review='+point,{waitUntil:'load',timeout:45000});
  const selector='[data-study-point="'+point+'"] .gs-passage';
  await tab.locator('.gs-review '+selector).waitFor({timeout:10000});
+ await checkReviewOptions(tab,url);
  if(await tab.evaluate(k=>sessionStorage.getItem(k),key)!==saved)throw Error('Review changed a saved attempt');
  await tab.goto(url+'?view=exam&set=5',{waitUntil:'load',timeout:45000});
  const target=tab.locator(selector);

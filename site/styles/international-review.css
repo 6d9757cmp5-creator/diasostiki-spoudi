@@ -26,3 +26,8 @@
 .gs-review .gs-result-name{margin:16px 0 6px;font-size:14px;color:var(--muted)}
 .gs-review .gs-result-name + p{margin-top:0}
 .gs-review .gs-passage:focus-visible{outline-offset:3px;border-radius:4px}
+
+.gs-review .gs-review-options{list-style:none;padding:0;margin:0 0 1.25rem;line-height:1.55}
+.gs-review .gs-review-options li{position:relative;padding-inline-start:1.75em;overflow-wrap:anywhere}
+.gs-review .gs-review-options li+li{margin-block-start:.6em}
+.gs-review .gs-review-options li::before{content:attr(data-letter) ".";position:absolute;inset-inline-start:0;font-weight:600}

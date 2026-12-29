@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { newsPoint, reportSlots } from './lesson-report.js';
 import { rememberPoint, nextCorrection, dismissCorrection } from '../../services/report/corrections.mjs';
+import { materialHref } from '../../services/report/reason-points.mjs';
 import { projectReport } from '../../services/report/report-fields.mjs';
 
 test('a chapter update keeps its own report point when the feed is reordered', () => {
@@ -77,5 +78,25 @@ test('the 17/9 case, figure, question and answer stay separate from an earlier q
     assert.equal(nextCorrection(fixes).point,key);
     dismissCorrection(nextCorrection(fixes),fixes);
     assert.equal(nextCorrection(fixes),undefined);
+  }
+});
+
+test('report links use the stable public position, including shifted paragraphs and self-checks', () => {
+  const page = 'saek-course-17.html';
+  const lesson = 9;
+  for (const paragraph of [1,2,71,72,80,81,86,87,88,90,93,95,99,100,101,106,113,119,181,182]) {
+    const href = page + '?review=material-' + paragraph + '#lesson-9';
+    assert.equal(materialHref('17/9/' + paragraph),href);
+    const issue = projectReport({category:'content',page,lesson,paragraph});
+    assert.ok(issue.body.includes(href));
+    assert.equal(issue.body.split('?review=').length,2);
+  }
+  for (const key of [null,1,{},'00/1/1','01/15/1','01/1/0','17/09/6','17/9/071',
+                     '17/9/89','17/9/107','17/9/110','17/9/180','17/9/201','17/9/71?test','17/9/71#lesson-1']) {
+    assert.equal(materialHref(key),undefined);
+  }
+  for (const change of [{page:'saek-course-17.html?test'}, {lesson:14}, {paragraph:'71'}, {paragraph:89}]) {
+    const issue = projectReport({category:'content',page,lesson,paragraph:71,...change});
+    assert.ok(!issue?.body.includes('?review='));
   }
 });

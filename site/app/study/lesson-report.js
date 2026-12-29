@@ -2,8 +2,9 @@
  * R4-57: a small «Λάθος εδώ;» button after every paragraph of a lesson. It opens the existing report form already
  * pointing at the exact place (chapter, paragraph number, first words). Nothing else about the user is sent.
  */
-import { reasonLocation } from '../../services/report/reason-points.mjs?v=2';
-import { noteScope, watchNoteScope, takeReturn, revealNote } from './note-return.mjs?v=1';
+import { liteOn } from '../ui/lite-mode.mjs';
+import { reasonLocation, materialHref } from '../../services/report/reason-points.mjs?v=4';
+import { noteScope, watchNoteScope, takeReturn, revealNote } from './note-return.mjs?v=3';
 const KEY = 'lsReportDone';
 const clean = (t) => String(t || '').replace(/\s+/g, ' ').trim();
 // Read the selection before opening the dialog, including selections crossing inline elements.
@@ -245,7 +246,7 @@ function exerciseNotes(lesson, course, lessonNo, title) {
     tools.prepend(n);
     if (item) item.append(tools);
     else prompt.after(tools);
-    targets.push({prompt, para, paint});
+    targets.push({prompt, para, paint, publicId:'material-' + point});
   }
   lesson.querySelectorAll('.ls-acs-quiz .ls-check').forEach((item, i) => {
     targets.push(...reasonNotes(item,{course,number:lessonNo,title},i+1));
@@ -269,7 +270,7 @@ function exerciseNotes(lesson, course, lessonNo, title) {
     const {n, paint} = noteButton(prompt, {course, lesson:lessonNo, para, chapter, locationLabel:chapter}, unavailable, b);
     tools.prepend(n);
     caption.prepend(prompt, tools);
-    targets.push({prompt, para, paint});
+    targets.push({prompt, para, paint, publicId:'material-88'});
   }
   return targets;
 }
@@ -378,22 +379,24 @@ function revealTarget(prompt) {
   revealNote(prompt);
 }
 
-// Published corrections can point directly at a pair or a caption. Unlike a
-// private note return, this public link contains only the material position.
-function materialLink() {
+// Public return links use report numbers. Private note keys never enter the URL.
+function materialLink(course, number) {
   const url = new URL(location.href);
   const review = url.searchParams.get('review');
-  if (!/^(?:material-(?:18[1-9]|19[0-9]|200)|reason-[1-6]-[1-3]|exam-[a1-4]|word-(?:[ab]|c[1-6]))$/.test(review)) return null;
+  const point = /^material-([1-9]\d{0,2})$/.exec(review);
+  if (point) {
+    if (!materialHref([course,number,point[1]].join('/'))) return null;
+  } else if (!/^(?:reason-[1-6]-[1-3]|exam-[a1-4]|word-(?:[ab]|c[1-6]))$/.test(review)) return null;
   url.searchParams.delete('review');
   history.replaceState(history.state, '', url);
   return review;
 }
 
-function restoreTarget({prompt, paint, para, reveal}, row, requested) {
+function restoreTarget({prompt, paint, para, publicId = para, reveal, reading}, row, requested) {
   paint(!!row, row?.marked, row?.phrase);
-  if (!requested || (requested !== row?.returnId && requested !== para)) return false;
+  if (!requested || (requested !== row?.returnId && requested !== publicId)) return false;
   reveal?.();
-  revealTarget(prompt);
+  revealTarget(reading?.() || prompt);
   return true;
 }
 
@@ -427,7 +430,9 @@ async function restoreLesson(mod, lesson, scope, course, number, passages, exerc
   ]);
   if (scope !== noteScope() || !lesson.isConnected) return;
   const requested = lesson.open && location.hash === '#' + lesson.id
-    ? materialLink() || takeReturn('saek-course-' + course + '.html#' + lesson.id) : null;
+    ? materialLink(course, number) || takeReturn('saek-course-' + course + '.html#' + lesson.id) : null;
+  // A return to a passage must not replace the student's unfinished quiz.
+  if (requested) lesson.dataset.reasonReview = '1';
   let found = false;
   function show(entry, row) {
     if (restoreTarget(entry, row, requested)) found = true;
@@ -455,16 +460,42 @@ export function reportSlots(parts) {
   });
 }
 
-// The recall exercise mirrors the chapter SOS. It has no separate note key,
-// and the editable answer never participates in either text selection.
-function passageNote(prompt, info, controls, copy, lesson, where) {
+// The lightweight view leaves the 3D canvas hidden. A link to its text
+// opens just that passage without switching the learner's motion setting.
+function vesselReading(prompt) {
+  const vessel = prompt.closest('.vessel-demo');
+  const panel = document.createElement('div');
+  panel.className = 'round-return';
+  const label = document.createElement('strong');
+  label.textContent = 'Κείμενο 3D · Ελαφριά προβολή';
+  const copy = document.createElement('p');
+  copy.textContent = prompt.textContent;
+  panel.append(label,copy);
+  return {copy, reading() {
+    // The motion setting can be applied after the chapter has opened.
+    if (!liteOn()) return;
+    vessel.after(panel);
+    const observer = new MutationObserver(() => {
+      if (!vessel.hidden) {
+        panel.remove();
+        observer.disconnect();
+      }
+    });
+    observer.observe(vessel,{attributes:true,attributeFilter:['hidden']});
+    return copy;
+  }};
+}
+
+// A second view of a passage shares the original note and report.
+// Never include the learner's editable answer in a selection.
+function passageNote(prompt, info, controls, copy, lesson, where, position) {
   const {tools,b,unavailable} = controls;
   if (!copy || copy.textContent !== prompt.textContent) {
     const note = noteButton(prompt,info,unavailable,b);
     tools.prepend(note.n);
     return note.paint;
   }
-  const mirror = reportTools(lesson,where,71,true);
+  const mirror = reportTools(lesson,where,position,true);
   mirror.b.setAttribute('aria-label',b.getAttribute('aria-label'));
   function update(...args) {
     original.paint(...args);
@@ -534,12 +565,14 @@ function decorate(lesson) {
   paragraphs.forEach((p, i) => {
     const extra = extraPoints.get(p) || (parts[i] && {label:'Παράδειγμα · μέρος ' + parts[i]});
     const where = () => extra ? title + ' · ' + extra.label : `${title} · ${p.classList.contains('check-question') ? 'ερώτηση' : 'παράγραφος'} ${i + 1}: «${clean(p.textContent).slice(0, 60)}»`;
-    const controls = reportTools(lesson, where, extra?.slot ?? slots[i]);
+    const position = extra?.slot ?? slots[i];
+    const controls = reportTools(lesson, where, position);
     if (extra) controls.b.setAttribute('aria-label', 'Λάθος εδώ; Αναφορά λάθους · ' + extra.label);
     const info = {course: m[1], lesson: lessonNo[1], para: i + 1, chapter: title, layout};
-    const copy = extra?.slot === 71 && lesson.querySelector('.atlas-practice-reference');
-    const paint = passageNote(p,info,controls,copy,lesson,where);
-    badges.push({prompt:p, paint});
+    const vessel = (position === 82 || position === 83) && vesselReading(p);
+    const copy = position === 71 ? lesson.querySelector('.atlas-practice-reference') : vessel?.copy;
+    const paint = passageNote(p,info,controls,copy,lesson,where,position);
+    badges.push({prompt:p, paint, publicId:'material-' + position, reading:vessel?.reading});
     p.after(controls.tools);
   });
   const restored = import('./lesson-notes.mjs?v=13').then(mod =>

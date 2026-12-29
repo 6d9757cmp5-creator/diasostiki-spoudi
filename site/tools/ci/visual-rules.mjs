@@ -88,10 +88,11 @@ async function checkSupplementaryNotes(page) {
   const panel = page.locator('#supplementaryPanel');
   const prompt = panel.locator('#additionalQuestionNote');
   const solution = panel.locator('#additionalExplanationNote');
+  const flag = panel.locator('#additionalExplanationReport');
   await prompt.waitFor({state:'visible', timeout:6000});
   const question = panel.locator('#additionalQuestion');
   const first = await question.getAttribute('data-report-question');
-  if (!first || await solution.count()) throw Error('Πρόωρη εμφάνιση εξήγησης');
+  if (!first || await solution.count() || await flag.count()) throw Error('Πρόωρη εμφάνιση εξήγησης');
   await panel.locator('.supplementary-mixed-options button').first().evaluate(button => button.click());
   await solution.waitFor({state:'visible', timeout:6000});
   const references = panel.locator('details.compact-sources');
@@ -102,9 +103,14 @@ async function checkSupplementaryNotes(page) {
       && getComputedStyle(icon, '::before').fontSize === '14px' && !!el.querySelector('p small');
   });
   if (!valid) throw Error('Πηγές συμπληρωματικής άσκησης');
+  await flag.waitFor({state:'visible', timeout:6000});
+  const key = await flag.getAttribute('data-explanation-report');
+  if (!key || key === first || await references.getAttribute('data-points') !== first + ' ' + key) {
+    throw Error('Η αναφορά της εξήγησης δεν αντιστοιχεί στην τεκμηρίωσή της');
+  }
   await panel.getByRole('button', {name:'Επόμενη ερώτηση', exact:true}).evaluate(button => button.click());
   await prompt.waitFor({state:'visible', timeout:6000});
-  if (await question.getAttribute('data-report-question') === first || await solution.count() || await references.count()) {
+  if (await question.getAttribute('data-report-question') === first || await solution.count() || await flag.count() || await references.count()) {
     throw Error('Η προηγούμενη άσκηση διατήρησε την εξήγηση ή τις πηγές της');
   }
   await panel.getByRole('button', {name:'Ρυθμίσεις εξάσκησης'}).evaluate(button => button.click());
@@ -153,28 +159,40 @@ async function checkChapterMenu(page) {
 }
 
 async function checkRoleCard(page, phone) {
-  const panel = page.locator('#tpk-master');
-  const more = panel.locator('.tpk-more');
-  const summary = more.locator('summary');
-  const view = page.locator('#tpk-view');
-  await summary.waitFor({state:'attached', timeout:5000});
-  const ready = await panel.evaluate((master, mobile) => {
-    const card = document.querySelector('#tpk-view').getBoundingClientRect();
-    const settings = master.getBoundingClientRect();
-    const fits = mobile ? settings.bottom <= card.top : settings.left >= card.right;
-    return fits && !master.querySelector('details').open &&
-      ['.tpk-room-link','#tpk-case','#tpk-level','.tpk-clockrow .pri'].every(selector => {
-        const box = document.querySelector(selector).getBoundingClientRect();
-        return box.width >= 44 && box.height >= 44 && box.bottom <= innerHeight;
-      });
+  const create = page.getByRole('button', {name:'Δημιουργία άσκησης', exact:true});
+  const join = page.getByRole('button', {name:'Συμμετοχή σε άσκηση', exact:true});
+  await create.waitFor({timeout:5000});
+  const ready = await page.locator('#entry').evaluate((entry, mobile) => {
+    const buttons = [...entry.querySelectorAll('button')].map(button => button.getBoundingClientRect());
+    if (buttons.length !== 2) return false;
+    const [first, second] = buttons;
+    return (mobile ? first.bottom <= second.top : first.right <= second.left) &&
+      buttons.every(box => box.width >= 44 && box.height >= 44 && box.bottom <= innerHeight && box.right <= innerWidth);
   }, phone);
   if (!ready) throw Error('Τράπουλα · πρώτη οθόνη');
-  await summary.press('Enter');
-  const role = more.locator('.tpk-role[aria-pressed=false]:enabled').first();
-  const label = await role.locator('b').textContent({timeout:3000});
-  await role.press('Enter');
-  if (await view.locator('.tpk-card h2').textContent() !== label ||
-      await more.evaluate(e => e.open) === phone) throw Error('Τράπουλα · επιλογή ρόλου');
+  await join.press('Enter');
+  const code = page.locator('#joinCode');
+  if (!await code.evaluate(input => input === document.activeElement)) throw Error('Τράπουλα · κωδικός');
+  await code.fill('123');
+  await code.press('Enter');
+  if (await code.evaluate(input => input.validity.valid)) throw Error('Τράπουλα · μη έγκυρος κωδικός');
+  await page.locator('#cancelJoin').press('Enter');
+  const endpoint = '**/deck/api';
+  const config = {cases:[{title:'Άσκηση',roles:['medic1','patient']}],
+    roles:[{id:'medic1',name:'Διασώστης'},{id:'patient',name:'Ασθενής'}]};
+  const respond = route => route.fulfill({json:config,headers:{'Access-Control-Allow-Origin':'*'}});
+  await page.route(endpoint, respond);
+  try {
+    await create.press('Enter');
+    const roles = page.locator('#config .roles input');
+    await roles.first().waitFor({timeout:5000});
+    await roles.first().press('Space');
+    if (!await page.locator('#create').isDisabled()) throw Error('Τράπουλα · πλήθος ρόλων');
+    await roles.first().press('Space');
+    if (!await page.locator('#create').isEnabled()) throw Error('Τράπουλα · επιλογή ρόλου');
+  } finally {
+    await page.unroute(endpoint, respond);
+  }
 }
 
 async function checkDirectory(page, phone) {

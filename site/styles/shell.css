@@ -1579,3 +1579,6 @@ html body button.b-skip-content:not(:focus){clip-path:inset(50%);pointer-events:
 html[data-lite] *,html[data-lite] *::before,html[data-lite] *::after{
   animation:none!important;transition:none!important;scroll-behavior:auto!important
 }
+
+/* Keep the small home quiz score readable on its tinted badge. */
+html body.b-home main .wid-quiz .w-tag { color: var(--ink) !important; }

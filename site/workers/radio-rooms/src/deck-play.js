@@ -62,9 +62,9 @@ export function activity(r,d,host,now,check){
   const action=clampText(d.action,180)
   let follow=null
   if(d.after){
-   check([30,60,120,300].includes(d.after)&&['Βελτίωση','Σταθερή εικόνα','Επιδείνωση'].includes(d.then))
+   check([30,60,120,300].includes(d.after)&&['Βελτίωση','Σταθερή εικόνα','Επιδείνωση'].includes(d.nextCondition))
    check(Array.isArray(d.future)&&d.future.length===4&&d.future.every(v=>typeof v==='string'&&/^[0-9.,/ ]{0,12}$/.test(v)))
-   follow={at:now+d.after,condition:d.then,values:d.future.map((v,i)=>v||d.values[i])}
+   follow={at:now+d.after,condition:d.nextCondition,values:d.future.map((v,i)=>v||d.values[i])}
   }
   x.follow=follow
   Object.assign(x,{zone:d.zone,color:d.color,crew:clampText(d.crew,25),dest:clampText(d.dest,60),condition:d.condition,values:d.values,vis:!!d.vis,history:!!d.history})

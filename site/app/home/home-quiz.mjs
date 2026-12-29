@@ -1,7 +1,7 @@
 // The home quiz uses the same public question IDs and note slots as practice.
 // Keep the active question through reordering, tab switches and progress updates.
 import { noteScope } from '../study/note-return.mjs?v=1';
-import { showReferences } from '../exams/supplementary-references.mjs?v=1';
+import { showReferences } from '../exams/supplementary-references.mjs?v=2';
 import { isSupplementary } from '../../services/report/supplementary-points.mjs';
 
 const key = 'ekab.home.quiz.v1';
@@ -15,7 +15,7 @@ function score() {
   return {right:0, total:0};
 }
 function loadStyles() {
-  for (const file of ['lesson-sync.css?v=33','eoppep-reader.css?v=4']) {
+  for (const file of ['lesson-sync.css?v=33','eoppep-reader.css?v=6']) {
     const href = new URL('../../styles/' + file, import.meta.url).href;
     if ([...document.styleSheets].some(sheet => sheet.href === href) || document.querySelector('link[href="' + href + '"]')) continue;
     const link = document.createElement('link');
@@ -34,7 +34,7 @@ function reportButton(q, signal) {
   const report = makeButton('Λάθος εδώ;');
   report.id = 'additionalReport';
   report.title = 'Αναφορά λάθους';
-  report.setAttribute('aria-label', 'Αναφορά λάθους για την ερώτηση ' + q.id);
+  report.setAttribute('aria-label', 'Λάθος εδώ; Αναφορά για την εκφώνηση');
   report.addEventListener('click', async () => {
     try {
       const {openReport} = await import('../../services/report/report.mjs?v=12');
@@ -60,7 +60,7 @@ function display(el, q, signal) {
   explanation.replaceChildren();
   next.hidden = true;
   const addNote = passage => {
-    void import('../exams/practice-notes.mjs?v=7').then(m =>
+    void import('../exams/practice-notes.mjs?v=9').then(m =>
       m.practiceNote(q.id, passage, signal, {title, report})
     ).catch(() => {});
   };

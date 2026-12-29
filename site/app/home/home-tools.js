@@ -34,7 +34,7 @@ export const TOOLS = {
       '<p class="w-expl" aria-live="polite" hidden></p><div class="w-actions"><button class="b-btn ghost" type="button" data-next hidden>Επόμενη</button></div>',
     async paint(el) {
       try {
-        const [quiz, all] = await Promise.all([import('./home-quiz.mjs?v=4'), load('./supplementary_exercises.json')]);
+        const [quiz, all] = await Promise.all([import('./home-quiz.mjs?v=5'), load('./supplementary_exercises.json')]);
         quiz.paintQuiz(el, all);
       } catch {
         $('.w-q', el).textContent = 'Οι ερωτήσεις δεν φορτώθηκαν.';

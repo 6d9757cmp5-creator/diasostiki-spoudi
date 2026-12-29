@@ -218,7 +218,7 @@ function result(){
 }
 // The practical exam has its own flow (practical.mjs).
 const practical=requested==='practical';
-const written=$('#simRules').parentElement;
+const written=$('#simGuidance').parentElement;
 const practice=$('[data-safety-id="L-safe-simpractice"]');
 const rules=practical?practice:written;
 (practical?written:practice).remove();

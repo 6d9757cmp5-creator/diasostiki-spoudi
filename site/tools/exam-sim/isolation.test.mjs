@@ -17,7 +17,7 @@ test('a practical simulation registers only its own timer, even with an expired 
   let removed = false;
   const practice = {hidden:true,dataset:{safetyId:'L-safe-simpractice'}};
   const elements = new Map([
-    ['#simRules',{parentElement:{remove(){removed=true}}}],
+    ['#simGuidance',{parentElement:{remove(){removed=true}}}],
     ['[data-safety-id="L-safe-simpractice"]',practice]
   ]);
   doc.querySelector = selector => {
@@ -68,7 +68,7 @@ test('opening a rules link never starts or grades a paper', async t => {
     const practice = {dataset:{safetyId:'L-safe-simpractice'},hidden:true,remove(){}};
     const links = [];
     const elements = new Map([
-      ['#simRules',{parentElement:written}],['#simTitle',{}],
+      ['#simGuidance',{parentElement:written}],['#simTitle',{}],
       ['[data-safety-id="L-safe-simpractice"]',practice],['#sim',{append:a=>links.push(a.href)}]
     ]);
     doc.querySelector = s => elements.get(s);

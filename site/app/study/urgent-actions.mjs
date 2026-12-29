@@ -1,4 +1,4 @@
-import { snapshot, studyPoint } from './standard-actions.mjs?v=9';
+import { snapshot, studyPoint } from './standard-actions.mjs?v=22';
 import { takeReturn, revealNote } from './note-return.mjs?v=3';
 import { topicHref } from '../../services/report/urgent-points.mjs';
 
@@ -22,13 +22,15 @@ const sections = [
   ['details > p:first-of-type', 1, 'Βασική γνώση'],
   ['.alg-warn', 3, 'Προσοχή']
 ];
-export function algorithmActions(root, course, signal) {
+export function algorithmActions(root, course, signal, requested) {
   const notes = snapshot('seminar');
   root.querySelectorAll('.alg-card').forEach((card, index) => {
     for (const [selector, offset, label] of sections) {
       const row = card.querySelector(selector);
       const point = 'S1-' + course + '-W' + String(index * 4 + offset).padStart(2, '0');
-      if (row) studyPoint(row, point, 'Θεματική ' + (index + 1) + ' · ' + label, null, notes, course, signal);
+      if (!row) continue;
+      studyPoint(row, point, 'Θεματική ' + (index + 1) + ' · ' + label, null, notes, course, signal);
+      if (point === requested) revealNote(row.querySelector('.gs-passage'));
     }
   });
 }

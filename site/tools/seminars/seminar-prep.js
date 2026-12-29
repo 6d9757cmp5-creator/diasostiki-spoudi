@@ -243,8 +243,38 @@ function initialView(id,fromLink){
  }
  return fallback;
 }
+let reviewController;
+function resetReview(){
+ if(!reviewController)return;
+ reviewController.abort();
+ reviewController=null;
+ $('seminarCorrection')?.remove();
+ document.querySelector('#seminarCourse .seminar-tabs').hidden=false;
+ $('seminarCourseProgress').hidden=false;
+}
+async function openReview(course,point){
+ view='review';
+ reviewController=new AbortController();
+ const {signal}=reviewController;
+ document.querySelector('#seminarCourse .seminar-tabs').hidden=true;
+ $('seminarCourseProgress').hidden=true;
+ for(const id of ['seminarTheory','seminarQuiz','seminarOral','seminarExam'])$(id).hidden=true;
+ const panel=make('article','panel seminar-lesson');
+ panel.id='seminarCorrection';
+ $('seminarTheory').before(panel);
+ try{
+  const {seminarReview}=await import('../../app/study/seminar-review.mjs?v=1');
+  if(signal.aborted||seminarReview(panel,point,course,MCQ[course.id],window.EkabSeminarExam[course.id],qPrompts,signal))return;
+ }catch{
+  if(signal.aborted)return;
+ }
+ resetReview();
+ switchView('theory');
+ $('seminarSaveStatus').textContent='Δεν άνοιξε το συγκεκριμένο σημείο. Μπορείς να διαβάσεις τη θεωρία.';
+}
 function showHome(){
  if(scenarioSubmitting)return;
+ resetReview();
  window.EkabSeminarExamUI?.close();
  selected=null;
  $('seminarHome').hidden=false;$('seminarCourse').hidden=true;
@@ -268,6 +298,7 @@ function showHome(){
 function openCourse(id,updateHash=true){
  if(scenarioSubmitting)return;
  const course=COURSES.find(c=>c.id===id);if(!course)return;
+ resetReview();
  if(selected?.id!==course.id)window.EkabSeminarExamUI?.close();
  selected=course;unit=0;
  prepareTopics();
@@ -300,10 +331,14 @@ function openCourse(id,updateHash=true){
   const destination=new URL(location.href);
   destination.searchParams.delete('unit');
   destination.searchParams.delete('notice');
+  destination.searchParams.delete('review');
   destination.hash=id;
   history.replaceState(null,'',destination);
  }
- switchView(initialView(id,!updateHash));window.scrollTo({top:0,behavior:'instant'});
+ const point=!updateHash&&sectionMode==='study'&&new URL(location.href).searchParams.get('review');
+ if(point)void openReview(course,point);
+ else switchView(initialView(id,!updateHash));
+ window.scrollTo({top:0,behavior:'instant'});
  window.dispatchEvent(new Event('ekab:seminar-course'));
 }
 function switchView(target){
@@ -341,7 +376,7 @@ function renderTheory(){
  $('seminarUnitPriority').textContent=u[2];$('seminarUnitAvoid').textContent=u[3];
  $('seminarUnitCase').textContent=u[4];
  const visit=++theoryVisit,course=selected.id;
- import('../../app/study/standard-actions.mjs?v=8').then(({seminarPassages})=>{
+ import('../../app/study/standard-actions.mjs?v=22').then(({seminarPassages})=>{
   if(visit!==theoryVisit||selected?.id!==course||view!=='theory')return;
   seminarPassages(course,unit);
   return import('../../app/study/study-reading.mjs?v=1').then(({watchStudyReading})=>{
@@ -698,7 +733,7 @@ function bind(){
   showTopic();
   $('seminarTopic').focus();
  });
- $('seminarBack').addEventListener('click',()=>{if(scenarioSubmitting)return;history.replaceState(null,'',location.pathname+location.search);showHome();});
+ $('seminarBack').addEventListener('click',()=>{if(scenarioSubmitting)return;const url=new URL(location.href);url.hash='';url.searchParams.delete('review');history.replaceState(null,'',url);showHome();});
  document.querySelectorAll('[data-seminar-tab]').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.seminarTab)));
  $('seminarRestartQuiz').addEventListener('click',repeatMixed);
  $('seminarRestartOral').addEventListener('click',restartOralCycle);

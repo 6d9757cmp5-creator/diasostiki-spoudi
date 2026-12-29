@@ -1,3 +1,4 @@
+import {seminarTarget} from '../../services/report/seminar-points.mjs';
 import {watchNoteScope} from '../../app/study/note-return.mjs?v=1';
 import {watchReadingFolds} from '../../app/ui/reading-folds.mjs?v=1';
 /* Αλγόριθμοι ERC 2025 (algorithms.html): the seminar steps of tools/seminars/seminar-tracks.js as one vertical
@@ -39,17 +40,21 @@ function show(id,focus,step=0,keepNotice=false){
  actions?.abort();
  actions=new AbortController();
  const {signal}=actions;
- void import('../../app/study/urgent-actions.mjs?v=1').then(m=>{
-  if(!signal.aborted)m.algorithmActions(root,t.id,signal);
+ const u=new URL(location.href);
+ const point=u.searchParams.get('review');
+ const target=seminarTarget(point,'algorithms.html');
+ const direct=!keepNotice&&target?.course===t.id&&target.unit===step&&id===t.id;
+ if(!direct)u.searchParams.delete('review');
+ void import('../../app/study/urgent-actions.mjs?v=3').then(m=>{
+  if(!signal.aborted)m.algorithmActions(root,t.id,signal,direct?point:null);
  }).catch(()=>{});
  try{localStorage.setItem(KEY,t.id)}catch{}
  // On a direct safety link, the selected tab stays available behind the notice.
- const u=new URL(location.href);
  if(!keepNotice)u.hash=t.id;
  const item=Number.isSafeInteger(step)&&step>0&&root.querySelectorAll('.alg-step')[step-1];
  if(!item)u.searchParams.delete('step');
  history.replaceState(history.state,'',u);
- return item;
+ return direct?null:item;
 }
 function revealStep(item){
  item.querySelector('details').open=true;

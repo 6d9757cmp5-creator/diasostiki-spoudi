@@ -1,4 +1,6 @@
-import { questionHref } from './question-links.mjs?v=2';
+import { seminarTarget } from './seminar-points.mjs';
+import { isAlgorithmPoint } from './urgent-points.mjs';
+import { questionHref } from './question-links.mjs?v=3';
 import { materialHref } from './reason-points.mjs?v=4';
 import { fixedLocation } from './fixed-points.mjs?v=18';
 import { quizPosition } from './quiz-positions.mjs';
@@ -29,7 +31,8 @@ function exactPoint({category, page, lesson, paragraph, question}) {
     if (!id || Number(id[2]) !== lesson || !Number.isInteger(paragraph) || paragraph < 101 || paragraph > 106) return '';
     return [id[1], lesson, paragraph].join('/');
   }
-  if (isExercisePoint(question, exercisePage(page)) || isSupplementary(question) || /^(?:eoppep-practical-[1-6]|EOP-[AB]-[0-9]{3}|saek-[0-9]{2}-[0-9]{1,3}|S1-(?:bls|pbls|ils|phtls|als)-[MWCP][0-9]{2})$/.test(question)) return question;
+  if (typeof question === 'string' && question.startsWith('S1-')) return seminarTarget(question, exercisePage(page)) ? question : '';
+  if (isExercisePoint(question, exercisePage(page)) || isSupplementary(question) || /^(?:eoppep-practical-[1-6]|EOP-[AB]-[0-9]{3}|saek-[0-9]{2}-[0-9]{1,3})$/.test(question)) return question;
   const course = /(?:^|\/)saek-course-(0[1-9]|1\d|20)\.html$/.exec(page)?.[1];
   if (!course || !Number.isInteger(lesson) || lesson < 1 || lesson > 100 ||
       !Number.isInteger(paragraph) || paragraph < 1 || paragraph > 200) return '';
@@ -39,12 +42,15 @@ function points() {
   try {
     const rows = JSON.parse(localStorage.getItem(key) || '[]');
     return new Map(rows.slice(-max).filter(row => Array.isArray(row) && typeof row[0] === 'string' &&
-      (row[0].length <= 18 || isPharmaPoint(row[0])) && Number.isSafeInteger(row[1]) && row[1] >= 0));
+      (row[0].length <= 18 || isPharmaPoint(row[0])) && Number.isSafeInteger(row[1]) && row[1] >= 0)
+      .map(([id,revision,flag]) => [id, {revision, algorithm:flag === 1 && isAlgorithmPoint(id)}]));
   } catch { return new Map(); }
 }
 function save(rows) {
   try {
-    if (rows.size) localStorage.setItem(key, JSON.stringify([...rows].slice(-max)));
+    // Legacy pairs open the seminar. Only shared algorithm paragraphs need a third flag.
+    if (rows.size) localStorage.setItem(key, JSON.stringify([...rows].slice(-max)
+      .map(([id,r]) => r.algorithm ? [id,r.revision,1] : [id,r.revision])));
     else localStorage.removeItem(key);
   } catch { /* A successful submission is independent of browser storage. */ }
 }
@@ -53,24 +59,26 @@ export function rememberPoint(payload, fixes = published) {
   if (!point) return;
   const rows = points();
   rows.delete(point);
-  rows.set(point, fixes.get(point)?.revision ?? 0);
+  const algorithm = isAlgorithmPoint(point) && exercisePage(payload.page) === 'algorithms.html';
+  rows.set(point, {revision:fixes.get(point)?.revision ?? 0, algorithm});
   save(rows);
 }
 export function nextCorrection(fixes = published) {
-  for (const [point, revision] of points()) {
+  for (const [point, {revision,algorithm}] of points()) {
     const fix = fixes.get(point);
-    if (fix && fix.revision > revision) return {point, revision, text:fix.text};
+    if (fix && fix.revision > revision) return {point, revision, text:fix.text, ...(algorithm ? {algorithm:true} : {})};
   }
 }
-export function dismissCorrection({point, revision}, fixes = published) {
+export function dismissCorrection({point, revision, algorithm = false}, fixes = published) {
   const rows = points();
-  if (rows.get(point) !== revision) return;
+  const saved = rows.get(point);
+  if (saved?.revision !== revision || saved?.algorithm !== algorithm) return;
   rows.delete(point);
   // One published correction may cover both a paragraph and a bank question.
   // Match by shared entry, never by similar wording, URL or chapter.
   const fix = fixes.get(point);
   if (fix) {
-    for (const [other, seen] of rows) {
+    for (const [other, {revision:seen}] of rows) {
       if (fixes.get(other) === fix && seen < fix.revision) rows.delete(other);
     }
   }
@@ -87,7 +95,7 @@ function correctionBox(current, fixes) {
     box.querySelector('h2').textContent = 'Διορθώθηκε η δημιουργία ερωτήσεων στο βήμα που ανέφερες';
   }
   box.querySelector('p').textContent = current.text;
-  const href = fixes.get(current.point)?.href || materialHref(current.point) || fixedLocation(current.point)?.href || questionHref(current.point);
+  const href = fixes.get(current.point)?.href || materialHref(current.point) || fixedLocation(current.point)?.href || questionHref(current.point, current.algorithm ? 'algorithms.html' : undefined);
   const button = box.querySelector('button');
   if (href) {
     const link = document.createElement('a');
@@ -110,7 +118,7 @@ export function showCorrection(fixes = published, acknowledged = false) {
   const previous = document.getElementById('report-correction');
   const current = nextCorrection(fixes);
   const old = displayed.get(previous);
-  const unchanged = old && current && old.point === current.point && old.revision === current.revision;
+  const unchanged = old && current && old.point === current.point && old.revision === current.revision && old.algorithm === current.algorithm;
   if (unchanged && !acknowledged) return;
   const moveFocus = acknowledged || previous?.contains(document.activeElement);
   previous?.remove();

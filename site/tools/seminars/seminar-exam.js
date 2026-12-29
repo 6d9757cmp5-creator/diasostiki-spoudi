@@ -283,7 +283,7 @@ function reportButton(id,kind,index){
  button.setAttribute('aria-label','Λάθος εδώ; Αναφορά για '+point);
  button.onclick=async()=>{
   try{
-   const {openReport}=await import('../../services/report/report.mjs?v=6');
+   const {openReport}=await import('../../services/report/report.mjs?v=38');
    delete button.dataset.reportRetry;
    if(button.isConnected&&button.getClientRects().length)openReport('',{question:point});
   }catch{button.dataset.reportRetry='1';button.textContent='Δεν φορτώθηκε. Δοκίμασε ξανά.'}

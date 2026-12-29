@@ -1241,7 +1241,7 @@ html .b-sub-sheet a.b-sub-go,html[data-page-family] .b-sub-sheet a.b-sub-go{back
 .b-report-where,.b-report-msg{margin:8px 20px 0;font-size:14px;color:var(--muted)}
 .b-report-msg:empty{display:none}
 .b-report-form .b-sub-actions{margin-top:16px}
-html .b-report-sheet .b-report-send{background:#005fb8;color:#fff!important}
+html body dialog.b-report-sheet .b-sub-actions button.b-report-send{background:#005fb8!important;color:#fff!important}
 .b-report-send:disabled{opacity:.5}
 :root[data-theme="dark"] .b-report-sheet .b-report-send{background:#005fb8}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .b-report-sheet .b-report-send{background:#005fb8}}

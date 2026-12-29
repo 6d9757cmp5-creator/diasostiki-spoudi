@@ -13,7 +13,7 @@ permalink: /global-standard.html
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="styles/shell.css?v=80">
+<link rel="stylesheet" href="styles/shell.css?v=81">
 <link rel="stylesheet" href="styles/lesson-sync.css?v=33">
 <link rel="stylesheet" href="styles/global-standard.css?v=16">
 <link rel="stylesheet" href="styles/study-actions.css?v=10">
@@ -50,7 +50,7 @@ import {isGlobalPassage} from './services/report/global-points.mjs';
 import {revealNote} from './app/study/note-return.mjs?v=3';
 import {studyPlan} from './app/study/standard-workload.mjs?v=1';
 import {watchStudyReading} from './app/study/study-reading.mjs?v=1';
-import {shell} from './shell.js?v=20261228-16';
+import {shell} from './shell.js?v=20261229-21';
 shell();
 protectAttemptView(()=>{
  for(const id of ['learn','exam'])document.getElementById(id)?.replaceChildren();

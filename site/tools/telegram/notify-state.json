@@ -362,6 +362,13 @@
       "channelMessageId": 38
     }
   ],
-  "reservations": [],
+  "reservations": [
+    {
+      "key": "weekly:2026-12-28:announcements:text:3eb213867694",
+      "slotKey": "2026-12-29 09:30",
+      "reservedAt": "2026-12-29T07:31:21.085Z",
+      "attemptId": "weekly:2026-12-28:announcements:text:3eb213867694@2026-12-29 09:30"
+    }
+  ],
   "dropped": []
 }

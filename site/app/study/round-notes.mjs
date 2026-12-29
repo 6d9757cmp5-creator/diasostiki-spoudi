@@ -1,6 +1,7 @@
 // Bind notes to published text only. Never read a choice, response or score.
 import {noteButton} from './lesson-report.js?v=27';
-import {examLocation} from '../../services/report/reason-points.mjs?v=2';
+import {catalogPoint, catalogLocation} from '../../services/report/catalog-points.mjs';
+import {examLocation,reasonLocation} from '../../services/report/reason-points.mjs?v=2';
 import {noteId, notedParagraphs} from './lesson-notes.mjs?v=12';
 import {noteScope, revealNote} from './note-return.mjs?v=1';
 
@@ -37,6 +38,7 @@ export async function roundNote(id, retry, passage, signal) {
   const title = document.getElementById('pl-q');
   const report = document.getElementById('pl-report');
   const answer = passage !== title;
+  if (answer && solutionPoint(id)) return solutionTools(id,passage,signal);
   const info = roundPoint(id, retry, answer);
   return attachNote(info, passage, report, signal, n => {
     n.id = answer ? 'pl-answer-note' : 'pl-note';
@@ -54,7 +56,7 @@ function examPoint(id, part) {
 // every explanation, regardless of which one is initially visible.
 function passageTools(point, passage, anchor, signal) {
   if (!point || signal.aborted || !passage?.isConnected || !anchor?.isConnected) return;
-  const info = saekPoint(point.course, String(point.lesson), point.slot);
+  const info = passageNote(point);
   const tools = document.createElement('div');
   tools.className = 'review-tools exam-passage-tools';
   const report = document.createElement('button');
@@ -65,7 +67,7 @@ function passageTools(point, passage, anchor, signal) {
   report.setAttribute('aria-label','Αναφορά λάθους · ' + info.chapter);
   report.addEventListener('click',async()=>{
     try {
-      const {openReport} = await import('../../services/report/report.mjs?v=29');
+      const {openReport} = await import('../../services/report/report.mjs?v=30');
       if (!signal.aborted && report.isConnected && report.getClientRects().length) {
         openReport(info.chapter,{question:point.id});
       }
@@ -79,8 +81,14 @@ function passageTools(point, passage, anchor, signal) {
   passage.dataset.examPassage = point.id;
   const row = document.createElement('div');
   row.className = 'exam-passage-row';
-  anchor.before(row);
-  row.append(anchor,tools);
+  // The round has already moved keyboard focus to the feedback on short
+  // screens. Inserting a sibling preserves that focus and its live region.
+  const feedback = anchor.id === 'pl-feedback' || anchor.parentElement.id === 'pl-opts';
+  if (feedback) anchor.after(tools);
+  else {
+    anchor.before(row);
+    row.append(anchor,tools);
+  }
   signal.addEventListener('abort',()=>{
     if (row.contains(anchor)) row.replaceWith(anchor);
     tools.remove();
@@ -89,8 +97,39 @@ function passageTools(point, passage, anchor, signal) {
   return attachNote(info,passage,report,signal,n=>report.before(n));
 }
 
+function solutionPoint(id) {
+  return examPoint(id,'a') || catalogLocation(catalogPoint(id));
+}
+
 export function solutionTools(id, passage, signal) {
-  return passageTools(examPoint(id,'a'),passage,passage,signal);
+  return passageTools(solutionPoint(id),passage,passage,signal);
+}
+
+function passageNote(point) {
+  if (point.exercise) return roundPoint(point.exercise,false,true);
+  if (point.exam) return saekPoint(point.course,String(point.lesson),point.slot);
+  const course = point.id.split('-')[2];
+  const chapter = 'ΣΑΕΚ ' + course + '/' + point.lesson + ' · Αυτοέλεγχος · ' + point.label;
+  return {course,lesson:String(point.lesson),para:point.para,chapter,locationLabel:chapter,subject:'εξήγησης'};
+}
+
+function comparison(entries,visible,paragraph,signal,attach) {
+  const more = document.createElement('details');
+  more.className = 'exam-more-reasons';
+  const heading = document.createElement('summary');
+  heading.textContent = 'Σύγκρινε με τις άλλες επιλογές';
+  more.append(heading);
+  paragraph.after(more);
+  signal.addEventListener('abort',()=>more.remove(),{once:true});
+  return Promise.all(entries.map(([option,text],i)=>{
+    if (i===visible) return attach(i);
+    const label = document.createElement('strong');
+    label.textContent = option;
+    const passage = document.createElement('p');
+    passage.textContent = text;
+    more.append(label,passage);
+    return attach(i,passage);
+  }));
 }
 
 export function explainReview(id, reasons, paragraph, signal) {
@@ -102,23 +141,42 @@ export function explainReview(id, reasons, paragraph, signal) {
   context.className = 'exam-explanation-label';
   context.textContent = 'Για την επιλογή σου';
   paragraph.before(context);
-  const more = document.createElement('details');
-  more.className = 'exam-more-reasons';
-  const heading = document.createElement('summary');
-  heading.textContent = 'Σύγκρινε με τις άλλες επιλογές';
-  more.append(heading);
-  paragraph.after(more);
-  signal.addEventListener('abort',()=>{context.remove();more.remove();},{once:true});
-  return Promise.all(entries.map(([option,text],i)=>{
-    const point = examPoint(id,i+1);
-    if (i===visible) return passageTools(point,paragraph,paragraph,signal);
-    const label = document.createElement('strong');
-    label.textContent = option;
-    const passage = document.createElement('p');
-    passage.textContent = text;
-    more.append(label,passage);
-    return passageTools(point,passage,passage,signal);
-  }));
+  signal.addEventListener('abort',()=>context.remove(),{once:true});
+  return comparison(entries,visible,paragraph,signal,(i,passage=paragraph)=>
+    passageTools(examPoint(id,i+1),passage,passage,signal));
+}
+
+// Keep the score prefix and the correction appended by critique mode outside
+// the annotated text, so the chapter can reopen the exact same passage.
+export function feedbackPoints(id,published,feedback) {
+  if (!published || !feedback) return;
+  const check = /^saek-(\d{2})-(\d+)-check-([1-6])$/.exec(id);
+  const entries = check ? published : Object.entries(published);
+  if (!Array.isArray(entries) || entries.length<2 || entries.length>4) return;
+  const matches = entries.map(([,text])=>check
+    ? feedback===text || feedback.startsWith(text+' Σωστή απάντηση: ')
+    : feedback==='Σωστά. '+text || feedback==='Σκέψου ξανά. '+text);
+  const visible = matches.indexOf(true);
+  if (visible < 0 || matches.lastIndexOf(true)!==visible) return;
+  const positions = entries.map((_,i)=>check
+    ? reasonLocation('L-why-'+check.slice(1).join('-')+'-'+(i+1)) : examPoint(id,i+1));
+  if (positions.some(p=>!p)) return;
+  return {entries,visible,positions};
+}
+
+export function feedbackTools(id,published,paragraph,signal) {
+  if (signal.aborted || !paragraph.isConnected) return;
+  const feedback = paragraph.textContent;
+  const points = feedbackPoints(id,published,feedback);
+  if (!points) return;
+  const {entries,visible,positions} = points;
+  const prompt = document.createElement('span');
+  const text = entries[visible][1];
+  const start = feedback.indexOf(text);
+  prompt.textContent = text;
+  paragraph.replaceChildren(feedback.slice(0,start),prompt,feedback.slice(start+text.length));
+  return comparison(entries,visible,paragraph,signal,(i,passage)=>
+    passageTools(positions[i],passage || prompt,passage || paragraph,signal));
 }
 
 // Only published material can be annotated after grading or revealing a solution.
@@ -126,7 +184,7 @@ export function explainReview(id, reasons, paragraph, signal) {
 export function reviewNotes(id, item, report, signal) {
   const prompt = item.querySelector('[data-review-prompt]');
   const solution = item.querySelector('[data-review-solution]');
-  const point = examPoint(id,'a');
+  const point = solutionPoint(id);
   return Promise.all([
     attachNote(roundPoint(id), prompt, report, signal, n => report.before(n)),
     point ? passageTools(point,solution,solution?.parentElement,signal)
@@ -216,7 +274,7 @@ export async function returnRound(requested, lesson, course, number, scope) {
     lesson.dataset.reasonReview = '1';
   }
   const unavailable = () => { label.textContent = 'Δεν φορτώθηκε. Δοκίμασε ξανά.'; };
-  report.addEventListener('click', () => import('../../services/report/report.mjs?v=29')
+  report.addEventListener('click', () => import('../../services/report/report.mjs?v=30')
     .then(m => m.openReport(info.chapter, target)).catch(unavailable));
   const {n, paint} = noteButton(p, info, unavailable, report);
   tools.append(n, report);

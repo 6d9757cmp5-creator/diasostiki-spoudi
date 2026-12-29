@@ -128,7 +128,9 @@ export function openReport(where='',point={}){
  if (quizExplanation) d.reportVisit.quizPage = 'theory.html';
  const route=exercisePage(location.pathname);
  const exam=fixedLocation(id);
- if (exam?.exam && (route==='saek-exams.html'||route==='exam-sim.html')) d.reportVisit.quizPage=exam.page;
+ if (exam?.reason && (route==='pentalepto.html' || (exam.exam &&
+     ['saek-exams.html','exam-sim.html','placement.html'].includes(route)))) d.reportVisit.quizPage=exam.page;
+ if (exam?.page==='theory.html' && /^EOP-[AB]-[0-9]{3}$/.test(exam.exercise) && (route==='exam-sim.html'||route==='placement.html')) d.reportVisit.quizPage=exam.page;
  const q=d.reportVisit.quizPage||isExercisePoint(id,route)||isSupplementary(id)||/^(?:eoppep-practical-[1-6]|EOP-[AB]-[0-9]{3}|saek-[0-9]{2}-[0-9]{1,3}|S1-(?:bls|pbls|ils|phtls|als)-[MWCP][0-9]{2})$/.test(id)?id:'';
  d.dataset.question=q;
  const fixed=fixedLocation(q);

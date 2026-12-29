@@ -34,8 +34,16 @@ export function beginQuestion(view) {
   report.textContent = 'Λάθος εδώ;';
 }
 
+// The grade and saved selection are owned by the round. Only the public
+// question ID, feedback element and the unshuffled bank enter annotations.
+export function annotateFeedback(id, published, feedback) {
+  const {signal} = annotation;
+  if (!published) return;
+  import('./round-notes.mjs?v=5').then(m=>m.feedbackTools(id,published,feedback,signal)).catch(()=>{});
+}
+
 export function annotate(q, passage) {
   const {signal} = annotation;
   const retry = q.check ? q.rephrased : q.retry;
-  import('./round-notes.mjs?v=3').then(m => m.roundNote(q.id, retry, passage, signal)).catch(() => {});
+  import('./round-notes.mjs?v=5').then(m => m.roundNote(q.id, retry, passage, signal)).catch(() => {});
 }

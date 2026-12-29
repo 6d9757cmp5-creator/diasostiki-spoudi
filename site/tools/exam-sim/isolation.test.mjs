@@ -14,7 +14,12 @@ test('a practical simulation registers only its own timer, even with an expired 
     setItem(key) { writes.push(key); }
   };
   const doc = new EventTarget();
-  const elements = new Map();
+  let removed = false;
+  const practice = {hidden:true,dataset:{safetyId:'L-safe-simpractice'}};
+  const elements = new Map([
+    ['#simGuidance',{parentElement:{remove(){removed=true}}}],
+    ['[data-safety-id="L-safe-simpractice"]',practice]
+  ]);
   doc.querySelector = selector => {
     if (selector === '#simResume') return null;
     if (!elements.has(selector)) elements.set(selector, {});
@@ -36,8 +41,43 @@ test('a practical simulation registers only its own timer, even with an expired 
     await new Promise(resolve => setTimeout(resolve,10));
   }
   assert.equal(typeof doc.querySelector('#simStart').onclick,'function');
+  assert.ok(removed);
+  assert.equal(practice.hidden,false);
   assert.deepEqual(reads,['ekab.examsim.practical.v1']);
   win.dispatchEvent(new Event('pageshow'));
   doc.dispatchEvent(new Event('visibilitychange'));
   assert.deepEqual(writes,[]);
+});
+
+test('opening a rules link never starts or grades a paper', async t => {
+  const calls = [];
+  const storage = {getItem:k=>calls.push(k),setItem:k=>calls.push(k)};
+  const doc = new EventTarget(), win = new EventTarget();
+  doc.createElement = () => ({});
+  const loc = {};
+  for (const [name,value] of Object.entries({document:doc,window:win,location:loc,localStorage:storage})) {
+    const previous = Object.getOwnPropertyDescriptor(globalThis,name);
+    Object.defineProperty(globalThis,name,{value,configurable:true});
+    t.after(() => {
+      if (previous) Object.defineProperty(globalThis,name,previous);
+      else delete globalThis[name];
+    });
+  }
+  for (const [type,id] of [['saek','simsaek'],['eoppep','sim'],['practical','simpractice']]) {
+    const written = {dataset:{safetyId:'L-safe-sim',saekId:'L-safe-simsaek'},remove(){}};
+    const practice = {dataset:{safetyId:'L-safe-simpractice'},hidden:true,remove(){}};
+    const links = [];
+    const elements = new Map([
+      ['#simGuidance',{parentElement:written}],['#simTitle',{}],
+      ['[data-safety-id="L-safe-simpractice"]',practice],['#sim',{append:a=>links.push(a.href)}]
+    ]);
+    doc.querySelector = s => elements.get(s);
+    loc.search = '?type='+type;
+    loc.hash = '#L-safe-'+id;
+    await import('./app.mjs?notice='+type);
+    win.dispatchEvent(new Event('pageshow'));
+    doc.dispatchEvent(new Event('visibilitychange'));
+    assert.deepEqual(links,['exam-sim.html?type='+type]);
+    assert.deepEqual(calls,[]);
+  }
 });

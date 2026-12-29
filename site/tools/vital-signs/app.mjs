@@ -114,8 +114,7 @@ function renderMonitor(){
  const e=example(),r=current();
  $('vs-example').value=e.id;$('vs-example-note').textContent=e.note;
  for(const [key,val] of [['vs-time',r.time],['vs-hr',r.pulse],['vs-spo2',r.spo2],['vs-rr',r.resp],['vs-bp',r.bp],['vs-temp',r.temp],['vs-avpu',r.conscious]])$(key).textContent=String(val);
- $('vs-quality').dataset.reliable=String(r.spo2Reliable);
- $('vs-quality').textContent=r.spo2Reliable?'Ποιότητα εκπαιδευτικού σήματος: κατάλληλη για σύγκριση στο παράδειγμα':'ΠΡΟΣΟΧΗ: αμφίβολη ένδειξη SpO₂ — μην την παρουσιάζεις ως βέβαιη μέτρηση';
+ for(const line of $('vs-quality').children)line.hidden=line.dataset.reliable!==String(r.spo2Reliable);
  $('vs-pleth').setAttribute('aria-label',r.spo2Reliable?'Κινούμενη σχηματική pleth: συνθετικό εκπαιδευτικό σήμα':'Αμφίβολο οξυμετρικό σήμα: χωρίς αξιολογήσιμη κυματομορφή');
  drawEducationalTraces();
  resetBpDemo();
@@ -473,11 +472,22 @@ if(!new URLSearchParams(location.search).has('topic')){
  url.searchParams.set('topic',TOPICS[topicIndex].id);
  history.replaceState(history.state,'',url);
 }
-const session=labDraft('vitals',snapshot,resetSession);
+// Returning to a signal example must never overwrite a different exercise draft.
+const signalNotice=()=>/^#L-safe-(good|weak|wave)$/.test(location.hash)&&requestedTopic==='spo2';
+const session=labDraft(signalNotice()?'vitals-signal':'vitals',snapshot,resetSession);
 const firstPoint=requestedTraining();
 const saved=session.read(fromNote());
 if(saved)restoreSession(saved);
 function targetSelection(point){
+ if(signalNotice()){
+  const reliable=location.hash==='#L-safe-good';
+  const index=EXAMPLES.findIndex(e=>e.records.some(r=>r.spo2Reliable===reliable));
+  if(index!==-1){
+   exampleIndex=index;
+   recordIndex=example().records.findIndex(r=>r.spo2Reliable===reliable);
+  }
+  return;
+ }
  const topic=TOPICS[topicIndex].id;
  if(!point||point.topic!==topic)return;
  if(point.step==='quiz'){
@@ -502,6 +512,10 @@ if(saved&&previous===draftKey()){
  setStep(saved.step);
 }
 function showPoint(point){
+ if(signalNotice()){
+  setStep('practice');
+  return;
+ }
  if(location.hash==='#L-safe-record'){
   setStep('handover');
   return;

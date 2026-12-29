@@ -207,6 +207,18 @@ try{
   assert.ok(played>0.2,'audio plays');
   assert.ok(await first.locator('canvas').evaluate(c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let red=0;for(let i=0;i<d.length;i+=4)if(d[i]>200&&d[i+1]<60&&d[i+2]<110)red++;return red>c.height;}),'playback marker drawn');
 
+  const released=await first.evaluate(figure=>{
+   const player=figure.querySelector('audio');
+   const canvas=figure.querySelector('canvas');
+   const context=canvas.getContext('2d');
+   let paints=0;
+   const paint=context.fillRect.bind(context);
+   context.fillRect=(...args)=>{paints++;paint(...args)};
+   document.querySelector('#sl-topic-nav button').click();
+   window.dispatchEvent(new Event('resize'));
+   return !figure.isConnected && !player.hasAttribute('src') && player.paused && paints===0;
+  });
+  assert.ok(released,'leaving the topic releases the previous player and graph');
   assert.deepEqual(errors,[],width+': no page errors');
   await context.close();
   console.log('skills labs ok at',width+'px',engine.name());

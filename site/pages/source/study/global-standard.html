@@ -46,6 +46,8 @@ permalink: /global-standard.html
 import {attempt,captureAnswer,restoreAnswer,protectAttemptView} from './app/study/standard-attempt.mjs';
 import {studyFields, reviewTarget, renderReview} from './app/study/international-review.mjs';
 import {studyPoint, studyPassages} from './app/study/standard-actions.mjs?v=21';
+import {isGlobalPassage} from './services/report/global-points.mjs';
+import {revealNote} from './app/study/note-return.mjs?v=3';
 import {studyPlan} from './app/study/standard-workload.mjs?v=1';
 import {watchStudyReading} from './app/study/study-reading.mjs?v=1';
 import {shell} from './shell.js?v=20261228-16';
@@ -550,6 +552,12 @@ function routeLearn(){
  if(raw!==id){const url=new URL(location.href);url.hash=id;history.replaceState(history.state,'',url)}
  renderReader(id);
  if(raw!==id)requestAnimationFrame(()=>goToLessonPart(raw));
+ else {
+  const point=new URLSearchParams(location.search).get('review');
+  if(!isGlobalPassage(point)||!point.startsWith('G-'+id+'-'))return;
+  const row=$('learn').querySelector('.gs-reader [data-study-point="'+point+'"]');
+  if(row)revealNote(row.querySelector('.gs-passage'));
+ }
 }
 
 /* ---- Ερωτήσεις: pick a set, then one question at a time via runQuiz ---- */
@@ -711,7 +719,20 @@ fetch('./global-standard/global-standard.json').then(r=>r.json()).then(d=>{
     for audit/maintenance, but are deliberately not rendered in the student UI. */
  renderLearnList();renderExamPicker();
  const params=new URLSearchParams(location.search),asked=params.get('view');
- const reading=reviewTarget(params.get('review'),DATA);
+ const point=params.get('review');
+ const reading=reviewTarget(point,DATA);
+ // A saved correction can belong to a level the current profile has not reached.
+ const target=isGlobalPassage(point)&&location.hash==='#'+point.slice(2,7)?findLesson(point.slice(2,7)):null;
+ if((reading?.lesson&&reading.level>gsUnlocked())||(target&&DATA.levels.indexOf(target.lv)>gsUnlocked())){
+  showTab('learn');
+  const message=document.createElement('p');
+  message.className='gs-note';
+  message.tabIndex=-1;
+  message.textContent='Το σημείο βρίσκεται σε κλειδωμένο επίπεδο. Θα μπορείς να το δεις μόλις ολοκληρώσεις το προηγούμενο τεστ με επιτυχία.';
+  $('learn').prepend(message);
+  message.focus();
+  return;
+ }
  if(reading && (!reading.lesson || reading.level<=gsUnlocked())){
   const section=reading.lesson?'learn':'exam';
   const host=$(section);

@@ -1,9 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { reportSlots } from './lesson-report.js';
+import { newsPoint, reportSlots } from './lesson-report.js';
 import { rememberPoint, nextCorrection, dismissCorrection } from '../../services/report/corrections.mjs';
 import { projectReport } from '../../services/report/report-fields.mjs';
+
+test('a chapter update keeps its own report point when the feed is reordered', () => {
+  const {links} = JSON.parse(readFileSync(new URL('../../content/enimerosi/chapter-links.json', import.meta.url), 'utf8'));
+  const posts = [...new Set(links.map(row => row.post))].sort();
+  assert.deepEqual(posts.map(newsPoint), [92,96,95,93,97,98,94]);
+  assert.equal(newsPoint('unknown'),undefined);
+  assert.equal(new Set(links.map(row => [row.course,row.lesson,newsPoint(row.post)].join('/'))).size,links.length);
+});
 
 test('inserted cases and the passages they displaced never reuse a positional report', () => {
   const ordinary = Array(9).fill(undefined);
@@ -52,6 +60,7 @@ test('the 17/9 case, figure, question and answer stay separate from an earlier q
   const slots = reportSlots([null,null,'1','2',null,null,null,null,null,null,null]);
   const affected = [slots[2],slots[3],slots[5],slots[7],71,72,88,90];
   assert.deepEqual(affected,[86,87,114,116,71,72,88,90]);
+  for (let point = 91; point <= 100; point++) affected.push(point);
   const fixes = new Map();
   rememberPoint(point(6), fixes);
   for (const id of affected) {

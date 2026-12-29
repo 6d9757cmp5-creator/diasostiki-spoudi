@@ -19,7 +19,7 @@ function forget() {
   try { sessionStorage.removeItem(PENDING); } catch { /* optional storage */ }
 }
 const signedIn = () => get('ekab.account.session-hint') === 'yes';
-const busy = () => document.hidden || document.querySelector?.('dialog[open]');
+const busy = () => document.hidden || document.querySelector?.('dialog[open], .b-offline-note');
 let waiting = pending();
 let timer, dismiss;
 let finished = false;
@@ -111,7 +111,7 @@ function check(event) {
   if (waiting && timer === undefined && !busy()) timer = setTimeout(show, 600);
 }
 if (waiting || get(SEEN) !== '1') {
-  for (const type of ['ekab:progress-changed','ekab:study-context','ekab:cloud-applied','pageshow']) {
+  for (const type of ['ekab:progress-changed','ekab:study-context','ekab:cloud-applied','ekab:offline-note-closed','pageshow']) {
     window.addEventListener(type, check);
   }
   window.addEventListener('storage', event => {

@@ -10,7 +10,7 @@
 .atlas-practice-actions button,.atlas-practice-actions a{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 13px;border-radius:10px;border:1px solid #4c7b59;background:#fff;color:#255632;font:750 .83rem/1.35 system-ui,sans-serif;text-decoration:none;cursor:pointer;text-align:center}
 .atlas-practice-actions .atlas-practice-atlas{background:#296137;color:#fff}
 .atlas-practice-reference{padding:12px;background:#e1f2eb;border-radius:10px;color:#214029}
-.atlas-practice-reference[hidden]{display:none}
+.atlas-practice-reference[hidden],.atlas-practice-reference[hidden]+.ls-tools{display:none!important}
 .atlas-practice-disclaimer{font-size:.78rem;color:#4c6e55}
 .atlas-practice-answer:focus-visible,.atlas-practice-actions :focus-visible,.atlas-chapter-practice>summary:focus-visible{outline:3px solid #47ae62;outline-offset:2px}
 @media(max-width:480px){.atlas-practice-actions{flex-direction:column}.atlas-practice-actions a,.atlas-practice-actions button{width:100%}}

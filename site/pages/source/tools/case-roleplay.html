@@ -81,7 +81,7 @@ async function openDeck(){
  entry.hidden=true;
  live.hidden=false;
  try{
-  const {mountDeck}=await import('./app/tools/deck-live.mjs?v=3');
+  const {mountDeck}=await import('./app/tools/deck-live.mjs?v=4');
   mountDeck(live);
  }catch{
   live.textContent='Δεν φορτώθηκε η άσκηση. Έλεγξε τη σύνδεσή σου και ανανέωσε τη σελίδα.';

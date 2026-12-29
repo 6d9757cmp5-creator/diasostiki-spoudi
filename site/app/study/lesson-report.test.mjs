@@ -26,6 +26,11 @@ test('each authored example has two fixed report points and every chapter has on
     const source = readFileSync(new URL(file, dir), 'utf8');
     for (const chapter of source.split(/<details[^>]+id="lesson-\d+"/).slice(1)) {
       count++;
+      // A single, unambiguous original is required for the copy in the recall exercise.
+      const summaries = [...chapter.matchAll(/<p class="lesson-sos">([\s\S]*?)<\/p>/g)];
+      assert.equal(summaries.length,1,file);
+      const text = summaries[0][1].replace(/<[^>]+>/g,'');
+      assert.ok(text && text.trim() === text,file);
       const parts = Array.from(chapter.matchAll(/data-example-part="([^"]+)"/g), m => m[1]);
       if (parts.length) {
         examples++;
@@ -45,8 +50,8 @@ test('the 17/9 case, figure, question and answer stay separate from an earlier q
   t.after(() => { if (prior === undefined) delete globalThis.localStorage; else Object.defineProperty(globalThis,'localStorage',prior); });
   const point = paragraph => ({page:'saek-course-17.html',lesson:9,paragraph,category:'content'});
   const slots = reportSlots([null,null,'1','2',null,null,null,null,null,null,null]);
-  const affected = [slots[2],slots[3],slots[5],slots[7],72,88];
-  assert.deepEqual(affected,[86,87,114,116,72,88]);
+  const affected = [slots[2],slots[3],slots[5],slots[7],71,72,88,90];
+  assert.deepEqual(affected,[86,87,114,116,71,72,88,90]);
   const fixes = new Map();
   rememberPoint(point(6), fixes);
   for (const id of affected) {

@@ -10,6 +10,11 @@ const locations = new Map();
 function add(page, id, label) {
   locations.set(id, Object.freeze({id, page, label, href:page + '#' + id}));
 }
+// A shared notice has one ID across all copies in the directory.
+add('contacts.html','L-tel-1','Εφημερίες Ηρακλείου');
+add('contacts.html','L-tel-2','Κατάλογος 1ης ΥΠΕ');
+add('contacts.html','L-tel-3','Κατάλογος 3ης ΥΠΕ');
+add('contacts.html','L-tel-4','Τηλέφωνα και εφημερίες');
 const parts = [
   ['q','Εκφώνηση'], ['a','Επιλογή Α'], ['b','Επιλογή Β'],
   ['r','Σωστή απάντηση'], ['why','Εξήγηση']

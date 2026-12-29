@@ -1,9 +1,9 @@
-import { fixedLocation } from './fixed-points.mjs?v=11';
+import { fixedLocation } from './fixed-points.mjs?v=12';
 import { lawLocation } from './law-points.mjs';
 import { isTopicPoint } from './urgent-points.mjs';
 import { isGlobalPassage } from './global-points.mjs';
 import { exercisePage, atlasPage } from './atlas-points.mjs?v=2';
-import { isExercisePoint } from './lab-points.mjs?v=15';
+import { isExercisePoint } from './lab-points.mjs?v=16';
 import { isSupplementary } from './supplementary-points.mjs';
 /* Structured report; detailed descriptions are sent separately through support. */
 const WORKER=()=>(window.EkabAIConfig?.workerUrl||'https://ekab-spoudi-answer-grader.6d9757cmp5.workers.dev/').replace(/\/$/,'')+'/report';

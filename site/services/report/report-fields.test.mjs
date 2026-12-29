@@ -173,6 +173,20 @@ test('fixed questions, medicine basics, practical lists and ECG explanations hav
       assert.equal(projectReport(row,new Set()),null);
     }
   }
+  const directory = readFileSync(new URL('../../pages/source/tools/contacts.html',import.meta.url),'utf8');
+  const texts = new Map();
+  for (const [,question,text] of directory.matchAll(/data-directory-notice="([^"]+)">([^<]+)<[/]p>/g)) {
+    if (texts.has(question)) assert.equal(texts.get(question),text);
+    texts.set(question,text);
+    seen.add(question);
+    const input = {category:'content',page:'contacts.html',question};
+    assert.ok(projectReport(input,knownFixed).body.includes('contacts.html#'+question));
+    assert.equal(projectReport({...input,page:'protocols.html'},knownFixed),null);
+    assert.equal(projectReport({...input,area:'private'},knownFixed),null);
+    assert.equal(projectReport({...input,phone:'private'},knownFixed),null);
+  }
+  assert.equal(texts.size,4);
+  assert.equal(new Set(texts.values()).size,4);
   assert.deepEqual(seen,knownFixed);
 });
 test('unpublished, malformed and cross-page fixed points are rejected', () => {

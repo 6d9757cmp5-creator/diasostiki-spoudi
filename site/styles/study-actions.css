@@ -53,3 +53,5 @@
 :is(#feedback,#example-note,#sl-app,.training-text) [data-study-point] { display: flow-root }
 /* Keep the small action menu inside the warning, including when it wraps. */
 main p.training-text[data-safety-id]{display:flow-root;overflow-wrap:anywhere}
+/* A returned note should get one focus ring, even when it spans many lines. */
+main p[data-safety-id] > .gs-passage { display:block; min-height:44px }

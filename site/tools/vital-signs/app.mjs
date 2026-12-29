@@ -502,6 +502,10 @@ if(saved&&previous===draftKey()){
  setStep(saved.step);
 }
 function showPoint(point){
+ if(location.hash==='#L-safe-record'){
+  setStep('handover');
+  return;
+ }
  if(!point||point.topic!==TOPICS[topicIndex].id)return;
  setStep(point.step);
  if(point.observation&&point.explanation){

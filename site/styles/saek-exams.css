@@ -41,7 +41,7 @@
 .saek-exams-main button:focus-visible,.saek-exams-main select:focus-visible,.saek-exams-main textarea:focus-visible,.saek-exams-main a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 html[data-theme=dark] .saek-exam-estimate,html[data-theme=dark] .saek-exam-reference,html[data-theme=dark] .saek-exams-stats>div,html[data-theme=dark] #examWeakChapters a{background:#1e3925;border-color:#41654b;color:#f0f9f3}
 html[data-theme=dark] .saek-exam-fields select,html[data-theme=dark] .saek-exams-main textarea{background:#162d1d;border-color:#42674c;color:#eef8f1}
-html[data-theme=dark] .saek-exam-note,html[data-theme=dark] .saek-exam-topic,html[data-theme=dark] .saek-exams-head>p:last-child,html[data-theme=dark] .saek-exams-stats span{color:#bcd9c3}
+html[data-theme=dark] .saek-exam-topic,html[data-theme=dark] .saek-exams-head>p:last-child,html[data-theme=dark] .saek-exams-stats span{color:#bcd9c3}
 html[data-theme=dark] .saek-exam-estimate,html[data-theme=dark] .saek-exam-grade-state{color:#9fd8af}
 html[data-theme=dark] .saek-exams-stats strong{color:#f3faff}
 html[data-theme=dark] .saek-exam-manual{border-color:#42674c}

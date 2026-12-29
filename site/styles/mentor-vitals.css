@@ -397,3 +397,9 @@ html[data-page-family="page-labs"] main #sl-exercise select {
     padding-inline: 8px !important;
   }
 }
+/* Keep the signal and its warning mutually exclusive, including at text zoom. */
+#vs-quality [hidden],#vs-wave-warning[hidden]{display:none!important}
+.vs-wave-pleth:has(#vs-wave-warning:not([hidden])){height:auto;min-height:78px;background:#152a1b}
+.vs-wave-pleth:has(#vs-wave-warning:not([hidden])) svg{display:none}
+#vs-wave-warning:not([hidden]){position:relative;inset:auto;margin:18px 0 0;padding:0;display:flow-root}
+#vs-wave-warning .gs-passage{text-align:start;line-height:1.45}

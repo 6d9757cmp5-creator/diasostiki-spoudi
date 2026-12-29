@@ -132,7 +132,12 @@ function lastLine(kind){
  return 'Τελευταία φορά: '+last.score+'/'+last.total+' ('+Math.round(100*last.score/last.total)+'%)'+(kind==='scenario'&&last.critical?' · κρίσιμα λάθη: '+last.critical:'')+'.';
 }
 function stopTimer(){if(timer){clearInterval(timer);timer=null;}}
-function root(){const r=$('seminarExam');r.replaceChildren();return r;}
+let examVisit=new AbortController();
+function root(){
+ examVisit.abort();
+ examVisit=new AbortController();
+ const r=$('seminarExam');r.replaceChildren();return r;
+}
 
 function home(){
  stopTimer();discard();state=null;
@@ -195,7 +200,8 @@ function renderQuestion(){
  });
  const quit=make('button','btn compact ghost','Διακοπή');quit.type='button';quit.addEventListener('click',()=>{if(!expired()&&confirm('Διακοπή του τεστ χωρίς αποτέλεσμα;')&&!expired())home();});
  nav.append(prev,next,quit);
- box.append(choices,nav,reportButton(course.id,'M',item.index));r.append(box);paintClock();
+ box.append(choices,nav);r.append(box);paintClock();
+ promptTools(box.querySelector('h3'),course.id,'M',item.index,examVisit.signal);
 }
 function finishWritten(timeUp){
  discard();
@@ -212,7 +218,7 @@ function finishWritten(timeUp){
   for(const i of wrong){
    const li=make('li');
    li.append(make('strong',null,i.q[0]),make('p',null,'Η απάντησή σου: '+(i.choice===null?'καμία':i.q[i.choice+1])),make('p','is-correct','Σωστή: '+i.q[1]),make('p','small muted',i.q[5]));
-   li.append(reportButton(course.id,'M',i.index));
+   promptTools(li.querySelector('strong'),course.id,'M',i.index,examVisit.signal);
    list.append(li);
   }
   box.append(list);
@@ -248,7 +254,8 @@ function renderStep(){
  next.addEventListener('click',()=>{if(changedScope()||item.choice===null)return;if(state.pos<state.steps.length-1){state.pos++;renderStep();}else finishScenario();});
  const quit=make('button','btn compact ghost','Διακοπή');quit.type='button';quit.addEventListener('click',()=>{if(confirm('Διακοπή του σεναρίου χωρίς αποτέλεσμα;'))home();});
  const nav=make('div','seminar-practice-actions');nav.append(next,quit);
- box.append(choices,nav,reportButton(course.id,'P',item.index));r.append(box);
+ box.append(choices,nav);r.append(box);
+ promptTools(box.querySelector('.seminar-exam-situation'),course.id,'P',item.index,examVisit.signal);
 }
 function finishScenario(){
  discard();
@@ -265,7 +272,7 @@ function finishScenario(){
   const o=picked[n],li=make('li',o[1]?'is-right':'is-wrong');
   li.append(make('strong',null,i.s.situation),make('p',null,(o[1]?'✓ ':(o[3]?'✗ Κρίσιμο λάθος: ':'✗ '))+o[0]),make('p','small muted',o[2]));
   if(!o[1])li.append(make('p','is-correct','Σωστή ενέργεια: '+i.s.options.find(x=>x[1])[0]));
-  li.append(reportButton(course.id,'P',i.index));
+  promptTools(li.querySelector('strong'),course.id,'P',i.index,examVisit.signal);
   list.append(li);
  });
  box.append(list);
@@ -275,7 +282,18 @@ function finishScenario(){
  state=null;r.append(box);if(!r.hidden)window.scrollTo({top:0,behavior:'instant'});
 }
 
-function reportButton(id,kind,index){
+function promptTools(title,id,kind,index,signal,solution=false,returning=null){
+ const button=reportButton(id,kind,index,solution);
+ const tools=make('span','seminar-prompt-tools');
+ tools.dataset.point='S1-'+id+'-'+kind+String(index+1).padStart(2,'0');
+ tools.append(button);
+ title.after(tools);
+ signal.addEventListener('abort',()=>tools.remove(),{once:true});
+ import('../../app/study/seminar-prompt.mjs?v=1').then(({attachPrompt})=>{
+  attachPrompt(title,button,tools.dataset.point,signal,solution,returning);
+ }).catch(()=>{ /* The report stays available on an older offline copy. */ });
+}
+function reportButton(id,kind,index,passage=false){
  const point='S1-'+id+'-'+kind+String(index+1).padStart(2,'0');
  const button=make('button','btn compact ghost seminar-report','Λάθος εδώ;');
  button.type='button';
@@ -285,13 +303,13 @@ function reportButton(id,kind,index){
   try{
    const {openReport}=await import('../../services/report/report.mjs?v=38');
    delete button.dataset.reportRetry;
-   if(button.isConnected&&button.getClientRects().length)openReport('',{question:point});
+   if(button.isConnected&&button.getClientRects().length)openReport('',{question:point,passage});
   }catch{button.dataset.reportRetry='1';button.textContent='Δεν φορτώθηκε. Δοκίμασε ξανά.'}
  };
  return button;
 }
 window.EkabSeminarExamUI={
- reportButton,
+ reportButton,promptTools,
  // Called by the seminar page when the exam tab opens; an exam in progress for the same course is kept.
  open(selected){
   if(!selected||!EXAM[selected.id]||!$('seminarExam'))return;
@@ -303,6 +321,6 @@ window.EkabSeminarExamUI={
   else if(state?.kind==='scenario')renderStep();
   else home();
  },
- close(){stopTimer();state=null;course=null;}
+ close(){examVisit.abort();stopTimer();state=null;course=null;}
 };
 })();

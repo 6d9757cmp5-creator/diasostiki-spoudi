@@ -263,7 +263,7 @@ async function openReview(course,point){
  panel.id='seminarCorrection';
  $('seminarTheory').before(panel);
  try{
-  const {seminarReview}=await import('../../app/study/seminar-review.mjs?v=1');
+  const {seminarReview}=await import('../../app/study/seminar-review.mjs?v=2');
   if(signal.aborted||seminarReview(panel,point,course,MCQ[course.id],window.EkabSeminarExam[course.id],qPrompts,signal))return;
  }catch{
   if(signal.aborted)return;
@@ -274,6 +274,7 @@ async function openReview(course,point){
 }
 function showHome(){
  if(scenarioSubmitting)return;
+ for(const anchor of promptVisits.keys())clearPrompt(anchor);
  resetReview();
  window.EkabSeminarExamUI?.close();
  selected=null;
@@ -386,11 +387,16 @@ function renderTheory(){
  $('seminarMarkStudied').textContent=p.studied.includes(unit)?'✓ Μελετημένη':'Σημείωσε ως μελετημένη';
  $('seminarPrevUnit').disabled=unit===0;$('seminarNextUnit').disabled=unit===11;
 }
-function showReport(anchor,kind,index){
- const title=$(anchor);
- if(title.nextElementSibling?.classList.contains('seminar-report'))title.nextElementSibling.remove();
- const button=window.EkabSeminarExamUI?.reportButton?.(selected.id,kind,index);
- if(button)title.after(button);
+const promptVisits=new Map();
+function clearPrompt(anchor){
+ promptVisits.get(anchor)?.abort();
+ promptVisits.delete(anchor);
+}
+function showReport(anchor,kind,index,solution=false){
+ clearPrompt(anchor);
+ const visit=new AbortController();
+ promptVisits.set(anchor,visit);
+ window.EkabSeminarExamUI?.promptTools($(anchor),selected.id,kind,index,visit.signal,solution);
 }
 // Standalone topic review leaves the graded mixed run and its written draft intact.
 function prepareTopics(){
@@ -404,7 +410,7 @@ function showTopic(){
  const review=$('seminarTopicReview');
  review.hidden=value==='';
  $('seminarMixedRun').hidden=!review.hidden;
- if(review.hidden)return;
+ if(review.hidden){clearPrompt('seminarTopicTitle');return;}
  const index=Number(value);
  const q=MCQ[selected.id][index];
  $('seminarTopicTitle').textContent=q[0];
@@ -430,6 +436,8 @@ function showTopic(){
  });
 }
 function renderMixed(){
+ clearPrompt('seminarQuestionTitle');
+ clearPrompt('seminarQuestionSolution');
  const run=current()?.mixedRun;if(!run)return;
  
  // Do not advance completed questions until Next is pressed.
@@ -445,9 +453,10 @@ function renderMixed(){
  $('seminarPrevQuestion').hidden=true;
  $('seminarQuestionState').textContent='';
  const multiple=item.type==='multiple';
- showReport('seminarQuestionTitle',multiple?'M':'W',multiple?item.unit:item.unit*4+item.prompt);
  if(multiple)renderMultiple(item);
  else renderWritten(item);
+ showReport('seminarQuestionTitle',multiple?'M':'W',multiple?item.unit:item.unit*4+item.prompt);
+ if(!multiple)showReport('seminarQuestionSolution','W',item.unit*4+item.prompt,true);
 }
 function renderMultiple(item){
  const run=current().mixedRun,pos=run.pos,q=MCQ[selected.id][item.unit];

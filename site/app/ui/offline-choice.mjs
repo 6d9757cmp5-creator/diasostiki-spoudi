@@ -106,22 +106,27 @@ export async function watchOffline() {
   if (n < 2) return;
   const st = await offlineStatus();
   if (st.total && st.have >= st.total) { set(KEY, 'all'); return; }
-  if (document.querySelector('.b-consent')) return; // ask next time, after the consent bar is gone
   const free = await freeSpaceMb();
+  // Another prompt can open while storage or the worker is responding.
+  if (get(KEY) || document.querySelector('.b-consent, #keep-progress, .b-offline-note, dialog[open]')) return;
   const note = el('div', { className: 'b-offline-note', role: 'dialog' });
   note.setAttribute('aria-label', 'Χρήση χωρίς ίντερνετ');
   const msg = el('p', {}, 'Θέλεις να έχεις την ύλη και χωρίς ίντερνετ; ', sizeText(free));
   const go = el('button', { type: 'button', className: 'go' });
   startButtonLabel(go);
   const no = el('button', { type: 'button', className: 'no', textContent: 'Όχι τώρα' });
-  no.onclick = () => { set(KEY, 'no'); note.remove(); };
+  const closeNote = () => {
+    note.remove();
+    window.dispatchEvent(new Event('ekab:offline-note-closed'));
+  };
+  no.onclick = () => { set(KEY, 'no'); closeNote(); };
   go.addEventListener('click', async () => {
     go.disabled = true; no.disabled = true; startButtonLabel(go, 0);
     try {
       await downloadAll((p) => startButtonLabel(go, p));
       msg.textContent = 'Έτοιμο. Η ύλη είναι πλέον και στη συσκευή σου.';
       go.remove(); no.textContent = 'Εντάξει'; no.disabled = false;
-      no.onclick = () => note.remove();
+      no.onclick = closeNote;
     } catch {
       msg.textContent = 'Το κατέβασμα δεν ολοκληρώθηκε. Δοκίμασε ξανά από το «Αα» → «Χωρίς ίντερνετ».';
       go.remove(); no.textContent = 'Εντάξει'; no.disabled = false;

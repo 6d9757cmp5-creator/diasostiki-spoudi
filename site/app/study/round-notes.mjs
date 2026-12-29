@@ -1,7 +1,7 @@
 // Bind notes to published text only. Never read a choice, response or score.
-import {noteButton} from './lesson-report.js?v=27';
+import {noteButton} from './lesson-report.js?v=32';
 import {catalogPoint, catalogLocation} from '../../services/report/catalog-points.mjs';
-import {examLocation,reasonLocation} from '../../services/report/reason-points.mjs?v=2';
+import {examLocation,reasonLocation,alternateWording,wordingLocation} from '../../services/report/reason-points.mjs?v=3';
 import {noteId, notedParagraphs} from './lesson-notes.mjs?v=12';
 import {noteScope, revealNote} from './note-return.mjs?v=1';
 
@@ -67,7 +67,7 @@ function passageTools(point, passage, anchor, signal) {
   report.setAttribute('aria-label','Αναφορά λάθους · ' + info.chapter);
   report.addEventListener('click',async()=>{
     try {
-      const {openReport} = await import('../../services/report/report.mjs?v=30');
+      const {openReport} = await import('../../services/report/report.mjs?v=37');
       if (!signal.aborted && report.isConnected && report.getClientRects().length) {
         openReport(info.chapter,{question:point.id});
       }
@@ -221,7 +221,8 @@ async function publishedText(lesson, id, slot) {
     const original = item?.querySelector('summary')?.textContent.trim().replace(/^\d+\.\s*/, '');
     if (!original || !slot.endsWith('retry')) return original;
     const {retryPrompt} = await import('../../services/study-plan/pentalepto.mjs?v=9');
-    return retryPrompt(id + '-check-' + check[1], original);
+    const revised = retryPrompt(id + '-check-' + check[1], original);
+    return revised !== original ? revised : undefined;
   }
   if (slot === 'retry') {
     const reviews = await fetch('content/saek/review-questions.json').then(r => r.json());
@@ -243,8 +244,12 @@ export async function returnRound(requested, lesson, course, number, scope) {
   const slots = ['question', 'answer', 'retry','exam-1','exam-2','exam-3','exam-4'];
   for (let i = 1; i <= 6; i++) slots.push('check-' + i, 'check-' + i + '-retry');
   const ids = await Promise.all(slots.map(slot => noteId(course, number, 'round-' + slot)));
-  const direct = /^exam-([a1-4])$/.exec(requested);
-  const slot = direct ? (direct[1] === 'a' ? 'answer' : requested) : slots[ids.indexOf(requested)];
+  const exam = /^exam-([a1-4])$/.exec(requested);
+  const word = /^word-([ab]|c[1-6])$/.exec(requested);
+  const direct = exam || word;
+  let slot = slots[ids.indexOf(requested)];
+  if (exam) slot = exam[1] === 'a' ? 'answer' : requested;
+  if (word) slot = word[1] === 'a' ? 'question' : wordingLocation('L-word-' + course + '-' + number + '-' + word[1])?.slot;
   if (!slot) return;
   const id = 'saek-' + course + '-' + number;
   const info = saekPoint(course, number, slot);
@@ -267,15 +272,19 @@ export async function returnRound(requested, lesson, course, number, scope) {
   report.textContent = 'Αναφορά λάθους';
   report.setAttribute('aria-label', 'Αναφορά λάθους · ' + info.chapter);
   const check = /^check-([1-6])/.exec(slot);
-  const target = check ? {lesson:Number(number), paragraph:100 + Number(check[1])} : {question:point?.id || id};
+  const wording = slot.endsWith('retry') && alternateWording(id + (check ? '-check-' + check[1] : ''));
+  const target = wording ? {question:wording.id} : check ? {lesson:Number(number), paragraph:100 + Number(check[1])} : {question:point?.id || id};
   if (point) {
     p.dataset.examPassage = point.id;
     report.dataset.examReport = point.id;
-    lesson.dataset.reasonReview = '1';
   }
+  if (wording) p.dataset.wordingPoint = wording.id;
+  if (point || word || wording) lesson.dataset.reasonReview = '1';
   const unavailable = () => { label.textContent = 'Δεν φορτώθηκε. Δοκίμασε ξανά.'; };
-  report.addEventListener('click', () => import('../../services/report/report.mjs?v=30')
-    .then(m => m.openReport(info.chapter, target)).catch(unavailable));
+  report.addEventListener('click', () => import('../../services/report/report.mjs?v=37')
+    .then(m => {
+      if (report.isConnected && report.getClientRects().length) m.openReport(info.chapter, target);
+    }).catch(unavailable));
   const {n, paint} = noteButton(p, info, unavailable, report);
   tools.append(n, report);
   panel.append(label);

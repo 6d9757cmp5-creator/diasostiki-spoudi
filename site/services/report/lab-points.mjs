@@ -1,6 +1,6 @@
 import { isFixedPoint } from './fixed-points.mjs?v=18';
 // Public exercise identifiers only. Never infer the exercise from a URL or student input.
-import { isAtlasPoint } from './atlas-points.mjs';
+import { isAtlasPoint } from './atlas-points.mjs?v=3';
 import { isGlobalPoint } from './global-points.mjs';
 import { lawLocation } from './law-points.mjs';
 import { isTopicPoint } from './urgent-points.mjs';

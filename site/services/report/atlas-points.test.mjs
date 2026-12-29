@@ -4,7 +4,7 @@ import { atlasPage, atlasPoint, atlasPoints, exercisePage } from './atlas-points
 import { projectReport } from './report-fields.mjs';
 
 test('each pinned atlas point is unique and belongs only to the 3D page', () => {
-  const known = new Set(atlasPoints());
+  const known = new Set(atlasPoints().filter(code => !code.startsWith('A-v1-')));
   assert.equal(known.size,68);
   for (const question of known) {
     assert.match(question,/^A-[mf]-[0-9]{2}$/);

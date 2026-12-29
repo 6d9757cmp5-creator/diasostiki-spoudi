@@ -3,7 +3,7 @@
    become segmented controls, labels are in sentence case, and only one ⓘ (by the title) holds the help and the
    sources. The 3D stage follows the theme: soft light grey by day, near black by night. */
 html[data-page-family]{--surface:transparent;--surface2:transparent;--text:var(--ink);--teal:var(--hl-3d-ink);--cyan:var(--link);--gold:var(--muted)}
-html[data-page-family][data-page-family][data-page-family] body :is(.topbar,.page-footer>span:first-child){display:none!important}
+html[data-page-family][data-page-family][data-page-family] body .topbar{display:none!important}
 html[data-page-family][data-page-family][data-page-family] body a.skip:not(:focus){position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 html[data-page-family][data-page-family][data-page-family] body #main{max-width:1180px;margin:0 auto;padding-top:0!important;color:var(--ink)}
 html[data-page-family][data-page-family][data-page-family] body #main *{text-transform:none!important;letter-spacing:normal!important}
@@ -137,3 +137,30 @@ html body #main .an-title button.b-info{min-width:44px!important;min-height:44px
 html body #main .an-title button.b-info::after{inset:0}
 
 #main #chapterReturn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+#anatomyReview:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;padding:8px 0 12px;overflow-wrap:anywhere}
+#anatomyReview h2{margin:0;font-size:1.1rem;line-height:1.35}
+#anatomyReview p{margin:0;line-height:1.5}
+#anatomyReview :is(p,div){grid-column:1/-1}
+#anatomyReview :is(p,div):empty{display:none}
+#anatomyReview a{color:inherit;text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px}
+#anatomyReview>a{grid-area:1/2;font-size:.9rem}
+#reviewChoices{display:flex;flex-wrap:wrap;gap:4px 24px}
+#anatomyReview :focus-visible{outline:2px solid currentColor;outline-offset:2px}
+
+.page-footer:has(#anatomyCredits){display:flex;flex-direction:row;padding-block:0;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.page-footer:has(#anatomyCredits)>span{flex:1 1 155px;line-height:1.45}
+#anatomyCredits{border:0;background:none;box-shadow:none;padding:0;margin:0;font-size:.8125rem;line-height:1.55;overflow-wrap:anywhere;min-width:0}
+#anatomyCredits[open]{flex:1 1 100%;text-align:start}
+#anatomyCredits summary{cursor:pointer;list-style:none;display:grid;place-items:center;width:44px;height:44px;font:400 14px/1 system-ui;color:inherit;padding:0;background:none;border:0;margin-inline-start:auto}
+#anatomyCredits summary::-webkit-details-marker{display:none}
+#anatomyCredits summary::after,#anatomyCredits summary::before{content:none}
+#anatomyCredits summary:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
+#anatomyCredits p{font-size:inherit;line-height:inherit;margin-block:.6em}
+#anatomyCredits a{font-size:inherit;text-decoration:underline}
+.shell:has(#base-anatomy:not([hidden])) #anatomyCredits .source-info{display:none}
+
+@media(max-width:720px){
+ html[data-page-family] body #main:has(#base-anatomy:not([hidden])){padding-bottom:0!important}
+ .page-footer:has(#anatomyCredits[open]){padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+}

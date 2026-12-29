@@ -9,7 +9,7 @@ const call = {revision:1, text:'ΣΑΕΚ 17/2 · Η απάντηση διευκ�
 const published = new Map([
   ['17/2/6', call],
   ['saek-17-2', call],
-  ['17/9/1', {revision:1, text:'ΣΑΕΚ 17/9 · Η εισαγωγή ξεχωρίζει την κλήση βοήθειας από τον έλεγχο της αναπνοής.', href:'saek-course-17.html#lesson-9'}],
+  ['17/9/1', {revision:1, text:'ΣΑΕΚ 17/9 · Η εισαγωγή ξεχωρίζει την κλήση βοήθειας από τον έλεγχο της αναπνοής.', href:'saek-course-17.html?review=intro#lesson-9'}],
   ['17/9/6', response],
   ['saek-17-9', response],
   ['17/9/105', {revision:1, text:'ΣΑΕΚ 17/9 · Η πέμπτη ερώτηση εξηγεί πώς συνεχίζεται η ΚΑΡΠΑ όσο φτάνει ο απινιδωτής.', href:'saek-course-17.html?review=check-5#lesson-9'}]

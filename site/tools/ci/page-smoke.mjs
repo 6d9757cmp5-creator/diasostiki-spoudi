@@ -66,6 +66,29 @@ async function checkStudyLink(tab, page) {
  await tab.locator('[data-study-point="L-strip-1"]').waitFor({timeout:8000});
  if(await state()!==before)throw Error('ECG review changed progress');
 }
+// R4-57. Visiting a published correction must keep the previous quiz in this tab.
+async function checkIntroLink(tab, url) {
+ const key='ekab.lesson.quiz.v1.saek-course-17.html#lesson-9';
+ await tab.goto(url+'?review=intro#lesson-9',{waitUntil:'load',timeout:45000});
+ await tab.waitForFunction(()=>{
+  const p=document.querySelector('#lesson-9 .reader-paragraph');
+  if(!p||p!==document.activeElement)return false;
+  const r=p.getBoundingClientRect();
+  return r.top>=50 && (r.bottom<=innerHeight-50 || r.height>innerHeight-200);
+ },null,{timeout:10000});
+ const saved=await tab.evaluate(k=>{
+  const v=JSON.stringify({lesson:'lesson-9',at:Date.now(),answers:[{index:1,open:true}]});
+  sessionStorage.setItem(k,v);
+  return v;
+ },key);
+ await tab.goto(url+'?review=check-5#lesson-9',{waitUntil:'load',timeout:45000});
+ await tab.waitForFunction(()=>{
+  const q=document.querySelectorAll('#lesson-9 .ls-acs-quiz .ls-check > summary')[4];
+  return q && q===document.activeElement && q.getClientRects().length;
+ },null,{timeout:10000});
+ await tab.goto(url,{waitUntil:'load',timeout:45000});
+ if(await tab.evaluate(k=>sessionStorage.getItem(k),key)!==saved)throw Error('Correction replaced a quiz');
+}
 async function worker(){
  while(next<jobs.length){
   const index=next++;const {page,viewport}=jobs[index];
@@ -79,6 +102,7 @@ async function worker(){
       await tab.waitForTimeout(1500);
       if(page==='study-plan.html'||page==='mentor-ecg.html')await checkStudyLink(tab,page);
       if(/^saek-course-\d{2}\.html$/.test(page))await checkChapterReferences(tab);
+      if(page==='saek-course-17.html')await checkIntroLink(tab,base+'/'+page);
     }
   }
   catch(e){errors.push('did not load: '+e.message.split('\n')[0])}

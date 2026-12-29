@@ -1,21 +1,7 @@
 {
   "version": 1,
   "transitionDay": "2026-12-18",
-  "queue": [
-    {
-      "key": "weekly:2026-12-28:announcements:text:3eb213867694",
-      "topic": "announcements",
-      "kind": "weekly",
-      "day": "2026-12-28",
-      "payload": {
-        "text": "🗓 Θέμα εβδομάδας: Κυκλοφορία & Αιμόσταση\n\nΑιμορραγικό shock, έλεγχος αιμορραγίας, ενδοφλέβια πρόσβαση, ανακοπή καρδιάς.\n\nΟι ερωτήσεις και οι συμβουλές αυτής της εβδομάδας περιστρέφονται γύρω από αυτό το θέμα.\n\n#νέα@ekab_spoudi",
-        "html": false,
-        "button": "Άνοιγμα της εφαρμογής",
-        "url": "https://6d9757cmp5-creator.github.io/diasostiki-spoudi/"
-      },
-      "enqueuedAt": "2026-12-28T19:24:00.901Z"
-    }
-  ],
+  "queue": [],
   "sent": [
     {
       "key": "enimerosi:ekab-be-safe-2026",
@@ -360,15 +346,15 @@
       "messageId": 244,
       "slotKey": "2026-12-24 18:30",
       "channelMessageId": 38
-    }
-  ],
-  "reservations": [
+    },
     {
       "key": "weekly:2026-12-28:announcements:text:3eb213867694",
-      "slotKey": "2026-12-29 09:30",
-      "reservedAt": "2026-12-29T07:31:21.085Z",
-      "attemptId": "weekly:2026-12-28:announcements:text:3eb213867694@2026-12-29 09:30"
+      "topic": "announcements",
+      "sentAt": "2026-12-29T07:31:22.816Z",
+      "messageId": 270,
+      "slotKey": "2026-12-29 09:30"
     }
   ],
+  "reservations": [],
   "dropped": []
 }

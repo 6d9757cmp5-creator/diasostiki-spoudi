@@ -38,6 +38,19 @@ export function syncSession({userId, owner, current, locks}) {
   return {signal, verify, unchanged, exclusive, stop:() => lifetime.abort()};
 }
 
+// A restored document can have the same size, date and bytes as a deleted one.
+// Neither an old cache nor a previously published record revives its cloud file.
+export async function pdfUploadRecord(cached, entry, stamp, digest) {
+  const available = id => id && !entry?.retired?.includes(id);
+  if (cached?.stamp === stamp && available(cached.fileId)) return cached;
+  const hash = await digest();
+  const previous = entry?.v;
+  if (previous?.hash === hash && available(previous.fileId)) {
+    return {stamp, hash, fileId:previous.fileId};
+  }
+  return {stamp, hash};
+}
+
 // Compare the local PDF inventory after an upload with the snapshot just sent.
 // Only manifest metadata is needed here. Never read or duplicate the file body.
 export function samePdfInventory(visible, documents) {

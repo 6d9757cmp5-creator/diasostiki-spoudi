@@ -1,4 +1,4 @@
-import { samePdfInventory, sameUpload, syncSession } from './services/sync/sync-session.mjs?v=3';
+import { pdfUploadRecord, samePdfInventory, sameUpload, syncSession } from './services/sync/sync-session.mjs?v=4';
 import { client } from './appwrite-client.js?app=27.1.68';
 import { Account } from './vendor/appwrite-29.1.0/account.js';
 import { Storage } from './vendor/appwrite-29.1.0/storage.js';
@@ -68,9 +68,7 @@ export async function initCloudSync({user,status,enableButton,nowButton,pauseBut
       if(!(item.blob instanceof Blob)||item.blob.size>MAX_FILE)throw new Error('pdf-too-large:'+item.name);
       if(new TextDecoder().decode(await item.blob.slice(0,5).arrayBuffer())!=='%PDF-')throw new Error('invalid-local-data');
       const key='p:'+item.id,stamp=item.blob.size+':'+item.created;
-      let cached=state.hashes[item.id];if(!cached||cached.stamp!==stamp)cached={stamp,hash:await hash(item.blob)};
-      const previous=state.entries[key]?.v;
-      if(!cached.fileId&&previous?.hash===cached.hash)cached.fileId=previous.fileId;
+      const cached=await pdfUploadRecord(state.hashes[item.id],state.entries[key],stamp,()=>hash(item.blob));
       if(!cached.fileId){
         const created=await upload(new File([item.blob],'ekab-pdf-'+item.id+'.pdf',{type:'application/pdf'}));
         cached.fileId=created.$id;state.hashes[item.id]=cached;await saveState(userId,state);
@@ -127,6 +125,7 @@ export async function initCloudSync({user,status,enableButton,nowButton,pauseBut
       try{applyValues(visible);await applyPdfs(visible,blobs);}finally{applying=false;}
     }
     await identity();state.entries=merged;state.view=visible;
+    state.hashes={};
     for(const [key,v]of Object.entries(visible))if(key.startsWith('p:'))state.hashes[key.slice(2)]={stamp:v.size+':'+v.created,hash:v.hash,fileId:v.fileId};
     state.remote=Object.fromEntries(Object.entries(state.remote).filter(([id])=>[...latest.values()].some(f=>f.$id===id)));
     await saveState(userId,state);
@@ -232,6 +231,7 @@ export async function initCloudSync({user,status,enableButton,nowButton,pauseBut
     state=await readState(userId);
     session.unchanged(previous);
     state.enabled=false;
+    state.hashes={}; // Recovery may restore different bytes under the same local metadata.
     await saveState(userId,state);
     clearTimeout(timer);
     session.unchanged(previous);

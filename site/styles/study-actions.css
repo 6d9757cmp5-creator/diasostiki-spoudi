@@ -54,12 +54,4 @@
 /* Keep the small action menu inside the warning, including when it wraps. */
 main p.training-text[data-safety-id]{display:flow-root;overflow-wrap:anywhere}
 /* A returned note should get one focus ring, even when it spans many lines. */
-main p[data-safety-id]:has(> .gs-passage:focus-visible) {
-  outline:2px solid var(--accent,currentColor);
-  outline-offset:3px;
-  border-radius:var(--radius-in,8px);
-}
-main p[data-safety-id]:has(> .gs-passage:focus-visible) > .gs-passage {
-  box-shadow:none!important;
-  outline:none!important;
-}
+main p[data-safety-id] > .gs-passage { display:block; min-height:44px }

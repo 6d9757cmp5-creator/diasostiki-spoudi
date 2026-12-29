@@ -7,7 +7,7 @@
 import { isWeakDevice } from './lite-mode.mjs';
 
 // Size of the whole material, rounded. Keep it near the real size of the offline list in the service worker.
-export const OFFLINE_MB = 90;
+export const OFFLINE_MB = 102;
 const KEY = 'ekab.offline.v1';
 const VISITS = 'ekab.offline.visits.v1';
 const get = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -40,16 +40,20 @@ export async function offlineStatus() {
   });
 }
 
-export async function freeSpaceMb() {
+export async function freeSpaceMb(storage) {
+  let timer;
   try {
-    const { quota, usage } = await navigator.storage.estimate();
-    return quota ? Math.max(0, Math.round((quota - (usage || 0)) / 1048576)) : null;
-  } catch { return null; }
+    const limit = new Promise(resolve => { timer = setTimeout(() => resolve({}), 3000); });
+    const { quota, usage } = await Promise.race([(storage ?? navigator.storage).estimate(), limit]);
+    if (!Number.isFinite(quota) || !Number.isFinite(usage) || quota < 0 || usage < 0) return null;
+    return Math.max(0, Math.floor((quota - usage) / 1e6));
+  } catch { return null; } finally { clearTimeout(timer); }
 }
 
 export const sizeText = (free) => {
   const lines = [`Η πλήρης ύλη πιάνει περίπου ${OFFLINE_MB} MB στη συσκευή σου.`];
-  if (free != null) lines.push(`Ελεύθερος χώρος: ${free >= 1024 ? (free / 1024).toFixed(1) + ' GB' : free + ' MB'}.`);
+  if (free != null) lines.push(`Διαθέσιμος χώρος στον browser: ${free >= 1000 ? (free / 1000).toFixed(1).replace('.', ',') + ' GB' : free + ' MB'}.`);
+  else lines.push('Η εκτίμηση ελεύθερου χώρου δεν είναι διαθέσιμη.');
   if (free != null && free < OFFLINE_MB * 3) lines.push('Ο χώρος είναι λίγος· καλύτερα να μην το κάνεις τώρα.');
   if (isWeakDevice()) lines.push('Η συσκευή σου φαίνεται αδύναμη· το κατέβασμα μπορεί να την επιβραδύνει.');
   return lines.join(' ');
@@ -131,23 +135,25 @@ export async function watchOffline() {
 export function mountOfflineRow(panel) {
   if (!supported()) return;
   const btn = el('button', { type: 'button', textContent: 'Κατέβασμα ύλης' });
-  const info = el('small', { className: 'b-offline-info' });
+  btn.disabled = true;
+  const info = el('small', { className: 'b-offline-info', role: 'status', textContent: 'Έλεγχος διαθέσιμου χώρου…' });
   const group = el('div', { className: 'b-aa-group b-offline-row', role: 'group' }, el('span', {}, 'Χωρίς ίντερνετ'), btn, info);
   group.setAttribute('aria-label', 'Χωρίς ίντερνετ');
   panel.append(group);
   const refresh = async () => {
-    const st = await offlineStatus();
-    if (st.total && st.have >= st.total) { btn.hidden = true; info.textContent = 'Η ύλη είναι στη συσκευή σου.'; return; }
-    info.textContent = sizeText(await freeSpaceMb());
+    const [st, free] = await Promise.all([offlineStatus().catch(() => null), freeSpaceMb()]);
+    if (st?.total && st.have >= st.total) { btn.remove(); info.textContent = 'Η ύλη είναι στη συσκευή σου.'; return; }
+    info.textContent = sizeText(free);
+    btn.disabled = false;
   };
   btn.addEventListener('click', async () => {
     btn.disabled = true; startButtonLabel(btn, 0);
     try {
       await downloadAll((p) => startButtonLabel(btn, p));
-      btn.hidden = true;
+      btn.remove();
       info.textContent = 'Η ύλη είναι στη συσκευή σου.';
     } catch {
-      info.textContent = 'Το κατέβασμα δεν ολοκληρώθηκε. Δοκίμασε ξανά για τα αρχεία που λείπουν.';
+      info.textContent = 'Το κατέβασμα δεν ολοκληρώθηκε. Δοκίμασε ξανά για τα αρχεία που λείπουν. ' + sizeText(await freeSpaceMb());
     } finally { btn.disabled = false; btn.textContent = 'Κατέβασμα ύλης'; }
   });
   refresh().catch(() => {});

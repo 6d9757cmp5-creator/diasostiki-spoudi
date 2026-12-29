@@ -784,6 +784,28 @@ const runs = await Promise.all(combos.map(async ({ scheme, vp, phone }) => {
           if (!(await aside.evaluate(e => e.classList.contains('ls-aside-on') && getComputedStyle(e).display !== 'none')))
             (findings.L1 ||= []).push('η άσκηση δεν εμφανίστηκε αυτόματα δεξιά στο τέλος της ανάγνωσης');
         }
+        // Check before queued toggle events can hide a stale bibliography.
+        const switched = await page.evaluate(async () => {
+          const panel = document.querySelector('.course-sources details.compact-sources');
+          const current = document.querySelector('details.reader-fold[open]');
+          const other = document.querySelector('details.reader-fold[id^="lesson-"]:not([open])');
+          const id = other.id.slice(7);
+          try {
+            panel.open = true;
+            current.open = false;
+            other.open = true;
+            await Promise.resolve();
+            const notes = panel.querySelectorAll('.ls-review:not([hidden])');
+            const images = panel.querySelectorAll('.saek-chapter-credits:not([hidden])');
+            return !panel.open && notes.length === 1 && notes[0].dataset.chapter === id &&
+              [...images].every(group => group.dataset.chapter === id);
+          } finally {
+            panel.open = false;
+            other.open = false;
+            current.open = true;
+          }
+        });
+        if (!switched) (findings.L1 ||= []).push('έμειναν πηγές του προηγούμενου κεφαλαίου');
       } catch (e) { (findings.L1 ||= []).push('ο αυτοέλεγχος δεν λειτούργησε: ' + String(e).slice(0, 80)); }
     }
     if (p === 'theory.html?view=catalog' && !findings.ERR) {

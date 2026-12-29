@@ -3,7 +3,7 @@ import { lawLocation } from './law-points.mjs';
 import { isTopicPoint } from './urgent-points.mjs';
 import { isGlobalPassage } from './global-points.mjs';
 import { exercisePage, atlasPage } from './atlas-points.mjs?v=3';
-import { isExercisePoint } from './lab-points.mjs?v=23';
+import { isExercisePoint } from './lab-points.mjs?v=24';
 import { isSupplementary } from './supplementary-points.mjs';
 /* Structured report; detailed descriptions are sent separately through support. */
 const WORKER=()=>(window.EkabAIConfig?.workerUrl||'https://ekab-spoudi-answer-grader.6d9757cmp5.workers.dev/').replace(/\/$/,'')+'/report';
@@ -41,7 +41,7 @@ export async function postReport(body){
  if(data?.ok!==true)throw new Error('Δεν επιβεβαιώθηκε η αποστολή.');
  if (body.kind !== 'feedback') {
   // A slow or offline receipt module must never delay submission confirmation.
-  void import('./corrections.mjs?v=38').then(m => m.rememberPoint(body)).catch(() => {});
+  void import('./corrections.mjs?v=39').then(m => m.rememberPoint(body)).catch(() => {});
  }
  return data;
 }

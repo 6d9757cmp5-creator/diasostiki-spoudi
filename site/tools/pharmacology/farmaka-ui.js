@@ -345,6 +345,7 @@
     const signal = questionVisit.signal;
     answered = false;
     byId('quizFeedback').hidden = true;
+    byId('quizFeedback').replaceChildren();
     byId('quizNext').hidden = true;
     byId('quizRestart').hidden = true;
     var item = quiz[pos];
@@ -357,7 +358,7 @@
       heading.scrollIntoView({block:'start',behavior:'instant'});
     }
     if (heading.nextElementSibling?.classList.contains('lab-report')) heading.nextElementSibling.remove();
-    import('./pharma-review.mjs?v=2').then(({practiceActions}) => {
+    import('./pharma-review.mjs?v=3').then(({practiceActions}) => {
       practiceActions(heading, 'L-' + item.id, 'Αυτοέλεγχος', signal);
     }).catch(async () => {
       const module = await import('../../services/report/lab-button.mjs');
@@ -371,12 +372,15 @@
         if (j === item.correct) b.classList.add('correct');
         else if (j === i) b.classList.add('wrong');
       });
-      byId('quizFeedback').textContent = (i === item.correct ? 'Σωστά! ' : 'Χρειάζεται επανάληψη. ') + item.why;
+      const reason = el('p', '', item.why);
+      byId('quizFeedback').replaceChildren(i === item.correct ? 'Σωστά!' : 'Χρειάζεται επανάληψη.', reason);
+      import('./pharma-review.mjs?v=3').then(m => m.reasonActions(reason,'L-' + item.id,signal))
+        .catch(() => { /* Keep the explanation readable offline. */ });
       byId('quizFeedback').hidden = false;
       byId('quizProgress').textContent = 'Ερώτηση ' + (pos + 1) + ' / ' + quiz.length + ' · Σωστές ' + score;
       if (pos === quiz.length - 1) {
         byId('quizRestart').hidden = false;
-        byId('quizFeedback').textContent += ' Τελικό σκορ: ' + score + ' / ' + quiz.length + '.';
+        byId('quizFeedback').append(' Τελικό σκορ: ' + score + ' / ' + quiz.length + '.');
       } else byId('quizNext').hidden = false;
     }
     item.a.forEach(function (answer, i) {
@@ -434,7 +438,7 @@
   async function review() {
     let found = false;
     try {
-      const {showReview} = await import('./pharma-review.mjs?v=2');
+      const {showReview} = await import('./pharma-review.mjs?v=3');
       found = showReview(panel,point,quiz,window.EKAB_PHARMA_ADAPTIVE_BANK?.all);
     } catch { /* The ordinary exercises are still available on an older offline copy. */ }
     if (!found) {

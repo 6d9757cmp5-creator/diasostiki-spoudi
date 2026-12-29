@@ -33,13 +33,13 @@ import { skillPoints } from '../../../services/report/skill-points.mjs';
 import { fixedPoints, medicinePoints, monitorPoints } from '../../../services/report/fixed-points.mjs';
 import { lawPoints } from '../../../services/report/law-points.mjs';
 import { topicPoints } from '../../../services/report/urgent-points.mjs';
-import { labPoints, pharmaPoints, casePoints, practicalSteps } from '../../../services/report/lab-points.mjs';
+import { labPoints, pharmaPoints, pharmaReasons, casePoints, practicalSteps } from '../../../services/report/lab-points.mjs';
 import { supplementaryPoints } from '../../../services/report/supplementary-points.mjs';
 import { seminarPoints } from './seminar-points.mjs';
 import { quizSteps } from '../../../services/report/quiz-positions.mjs';
 import { projectReport, telegramReportInput } from '../../../services/report/report-fields.mjs';
 const knownReportQuestions=new Set([...eoppepRubrics,...saekRubrics.items,...EXTRA_GRADING_REFERENCES,...practicalScenarios].map(q=>q.id).filter(id=>typeof id==='string'));
-for(const point of [...seminarPoints(),...supplementaryPoints(),...labPoints(),...practicalSteps(),...topicPoints(),...lawPoints(),...casePoints(),...globalPoints(),...globalPassagePoints(),...pharmaPoints(),...atlasPoints()])knownReportQuestions.add(point);
+for(const point of [...seminarPoints(),...supplementaryPoints(),...labPoints(),...practicalSteps(),...topicPoints(),...lawPoints(),...casePoints(),...globalPoints(),...globalPassagePoints(),...pharmaPoints(),...pharmaReasons(),...atlasPoints()])knownReportQuestions.add(point);
 // These IDs cover individual reading points, including practical skills and ECG explanations.
 for(const point of [...skillPoints(),...trainingPoints()])knownReportQuestions.add(point);
 for(const point of [...fixedPoints(),...internationalParts(),...methodPoints(),...catalogPoints(),...explanationPoints(),...reasonPoints(),...examPoints(),...wordingPoints()])knownReportQuestions.add(point);

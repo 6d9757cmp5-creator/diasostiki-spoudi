@@ -3,7 +3,7 @@
 import {isGlobalPoint, isGlobalPassage} from './global-points.mjs';
 import {catalogPoint} from './catalog-points.mjs';
 import {explanationFor} from './explanation-points.mjs';
-import {practicalStep, isPharmaPoint} from './lab-points.mjs?v=22';
+import {practicalStep, isPharmaPoint} from './lab-points.mjs?v=24';
 import {alternateWording} from './reason-points.mjs?v=4';
 import {atlasPage, isAtlasPoint} from './atlas-points.mjs?v=3';
 import {quizPosition} from './quiz-positions.mjs';

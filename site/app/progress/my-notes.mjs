@@ -4,7 +4,7 @@ import { skillLocation } from '../../services/report/skill-points.mjs';
 import { fixedLocation } from '../../services/report/fixed-points.mjs?v=17';
 import { lawLocation } from '../../services/report/law-points.mjs';
 import { topicHref } from '../../services/report/urgent-points.mjs';
-import { pharmaHref } from '../../services/report/question-links.mjs?v=4';
+import { pharmaHref } from '../../services/report/question-links.mjs?v=7';
 import { seminarTarget } from '../../services/report/seminar-points.mjs';
 import { seminarPassage } from '../study/seminar-passage.mjs?v=1';
 import { isGlobalPoint, isGlobalPassage } from '../../services/report/global-points.mjs';

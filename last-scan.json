@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "checked_at": "2026-12-28T09:50:43.295Z",
+  "checked_at": "2026-12-29T09:38:34.093Z",
   "registries": [
     {
       "id": "books",
@@ -16,7 +16,7 @@
     }
   ],
   "monitored_urls": 44,
-  "monitored_ok": 40,
+  "monitored_ok": 39,
   "pubmed_topics_checked": 10,
   "rejected_uncurated_sources": 5,
   "monitored_by_source_category": {
@@ -28,12 +28,18 @@
     "official-textbook-publisher-metadata-only": 6,
     "academic-repository-unendorsed": 3
   },
-  "possible_source_updates": 8,
+  "possible_source_updates": 9,
   "newly_discovered_papers": 0,
-  "pending_papers": 48,
+  "pending_papers": 47,
   "pubmed_failures": [],
   "pubmed_excluded": [],
-  "pubmed_previously_queued_excluded": [],
+  "pubmed_previously_queued_excluded": [
+    {
+      "pmid": "43212456",
+      "topic_id": "prehospital",
+      "reason": "evidence-type-unconfirmed"
+    }
+  ],
   "source_quality_policy": "curated publishers plus per-paper evidence-type screening; no articles auto-approved",
   "full_texts_imported": 0,
   "model_training_performed": false,

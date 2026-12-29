@@ -1,6 +1,6 @@
 import { trainingLocation } from '../../services/report/training-points.mjs';
 import { skillLocation } from '../../services/report/skill-points.mjs';
-import { fixedLocation } from '../../services/report/fixed-points.mjs?v=16';
+import { fixedLocation } from '../../services/report/fixed-points.mjs?v=17';
 import { lawLocation } from '../../services/report/law-points.mjs';
 import { topicHref } from '../../services/report/urgent-points.mjs';
 import { seminarPassage } from '../study/seminar-passage.mjs?v=1';
@@ -66,10 +66,13 @@ function urgentNote(note) {
 function internationalNote(note) {
   if (note.section !== 'general' || note.href) return [];
   const point = /Διεθνές πρότυπο · (G-[A-Z0-9-]{1,16}) · /.exec(note.title)?.[1];
+  const detail = fixedLocation(point);
+  if (detail?.international) return [{...note, href:detail.href}];
   if (!isGlobalPoint(point, 'global-standard.html')) return [];
+  if (!isGlobalPassage(point)) return [{...note, href:'global-standard.html?review=' + point}];
   const lesson = /^G-((?:L[1-5]|SP)-[0-9]{2})-/.exec(point)?.[1];
   let href = 'global-standard.html?view=exam';
-  if (lesson) href = 'global-standard.html#' + (isGlobalPassage(point) ? '' : 'gs-assessment-') + lesson;
+  if (lesson) href = 'global-standard.html#' + lesson;
   return [{...note, href}];
 }
 let exerciseLinks;

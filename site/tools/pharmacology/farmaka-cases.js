@@ -197,6 +197,7 @@ function init(){
  });
 }
 if(typeof document==='undefined')return;
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
+if(new URLSearchParams(location.search).has('review'))window.addEventListener('ekab:pharma-practice',init,{once:true});
+else if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
 else init();
 })();

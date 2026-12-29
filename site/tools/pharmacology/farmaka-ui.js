@@ -330,9 +330,7 @@
   if (startAt > 0) quiz.unshift(quiz.splice(startAt, 1)[0]);
   var pos = 0, score = 0, answered = false;
   var rounds = window.EkabPharmaRound;
-  var savedQuiz = rounds?.restore('quiz',quiz);
-  var choices = savedQuiz?.answers || [];
-  if (savedQuiz) { pos = savedQuiz.index; score = savedQuiz.score; }
+  var choices = [];
   function saveQuiz() { rounds?.save('quiz',quiz,pos,choices); }
   function restartQuiz() {
     pos = 0; score = 0; choices = [];
@@ -391,7 +389,7 @@
   }
   byId('quizNext').addEventListener('click', function () { if (answered && pos < quiz.length - 1) { pos++; saveQuiz(); showQuestion(true); } });
   byId('quizRestart').addEventListener('click',restartQuiz);
-  window.addEventListener('ekab:pharma-reset',function(){pos=0;score=0;choices=[];showQuestion(false);});
+  window.addEventListener('ekab:pharma-reset',function(){pos=0;score=0;choices=[];if (!byId('phReview') || byId('phReview').hidden) showQuestion(false);});
   var quick = document.querySelector('.ph-quick-search');
   if (quick && window.ResizeObserver) {
     var measure = function () {
@@ -401,5 +399,65 @@
     new ResizeObserver(measure).observe(quick);
     measure();
   }
-  showQuestion(startAt >= 0);
+  function enableQuiz() {
+    var saved = rounds?.restore('quiz',quiz);
+    if (saved) {
+      quiz = saved.order;
+      pos = saved.index;
+      score = saved.score;
+      choices = saved.answers;
+    }
+    showQuestion(startAt >= 0);
+  }
+
+  // A correction is a separate reading view. Boot both scored exercises only
+  // if the learner explicitly leaves it, after the deferred banks have loaded.
+  const params = new URLSearchParams(location.search);
+  if (!params.has('review')) {
+    enableQuiz();
+    return;
+  }
+  const panel = byId('phReview');
+  const button = byId('phResume');
+  const point = params.get('review');
+  const exercises = [byId('quiz'), byId('clinicalThinking')];
+  for (const section of exercises) section.hidden = true;
+  panel.hidden = false;
+  button.disabled = true;
+  async function review() {
+    let found = false;
+    try {
+      const {showReview} = await import('./pharma-review.mjs?v=1');
+      found = showReview(panel,point,quiz,window.EKAB_PHARMA_ADAPTIVE_BANK?.all);
+    } catch { /* The ordinary exercises are still available on an older offline copy. */ }
+    if (!found) {
+      const missing = el('p','ph-tip','Δεν βρέθηκε η συγκεκριμένη ερώτηση.');
+      missing.setAttribute('role','status');
+      panel.prepend(missing);
+    }
+    button.disabled = false;
+    shortcut?.addEventListener('click',openQuiz);
+  }
+  const shortcut = document.querySelector('.ph-quiz-link');
+  function openQuiz(event) {
+    event.preventDefault();
+    resume(false);
+  }
+  function resume(cases) {
+    shortcut?.removeEventListener('click',openQuiz);
+    history.replaceState({...history.state,pharmaResume:true},'',location.pathname + (cases ? '#clinicalThinking' : '#quiz'));
+    panel.dispatchEvent(new Event('pharma:close'));
+    panel.remove();
+    for (const section of exercises) section.hidden = false;
+    enableQuiz();
+    window.dispatchEvent(new Event('ekab:pharma-practice'));
+    if (cases) byId('clinicalThinking').open = true;
+    const target = cases ? byId('clinicalThinking').querySelector('summary') : byId('quizQuestion');
+    if (!cases) target.tabIndex = -1;
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'center',behavior:'instant'});
+  }
+  button.addEventListener('click',() => resume(point.startsWith('P-')),{once:true});
+  if (document.readyState === 'complete') void review();
+  else document.addEventListener('DOMContentLoaded',review,{once:true});
 })();

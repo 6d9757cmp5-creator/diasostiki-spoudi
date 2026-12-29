@@ -38,7 +38,7 @@ export async function practiceNote(id, passage, signal, widget) {
   const answer = passage !== title;
   const solution = !widget && !extra && answer;
   const questionReport = solution
-    ? (await import('../study/catalog-actions.mjs?v=1')).solutionReport(passage,id,signal)
+    ? (await import('../study/catalog-actions.mjs?v=2')).solutionReport(passage,id,signal)
     : widget?.report || document.getElementById(extra ? 'additionalReport' : 'qtitleReport');
   const current = () => (widget ? title.dataset.quizId : title?.dataset.reportQuestion) === id;
   if (signal.aborted || !current() || !passage.isConnected || !questionReport) return;
@@ -71,6 +71,7 @@ export async function practiceNote(id, passage, signal, widget) {
   paint(!!row, row?.marked, row?.phrase);
   if (widget || !extra) return;
   const returned = row?.returnId && takeReturn(exerciseLink(id, para)) === row.returnId;
-  const direct = answer && location.search + location.hash === exerciseLink(id,2).slice('theory.html'.length) + '#' + passage.dataset.studyPoint;
+  const fragment = answer ? passage.dataset.studyPoint : explanationFor(id)?.id + '-q';
+  const direct = location.search + location.hash === exerciseLink(id,para).slice('theory.html'.length) + '#' + fragment;
   if (returned || direct) revealNote(passage);
 }

@@ -25,7 +25,7 @@
 | `ekab.activity.v1.<device>.gs.study`, `.gs.exam` (μόνο στη συσκευή) | `app/progress/activity-time.js` | `app/progress/learning-record.mjs` | — | — |
 | `ekab.activity.v1.<device>.<subject>.case`, `.review` (τοπική ανάλυση, οι χρόνοι περιλαμβάνονται σε exam και study) | `app/progress/activity-time.js` | `app/progress/learning-record.mjs` | — | — |
 | `ekab.cases.v1` | `app/exams/case-engine.mjs` | `app/exams/case-engine.mjs` | — | `app/exams/case-engine.mjs` |
-| `ekab.cert.login.v1` (sessionStorage, πάροχος, κωδικός σελίδας και ώρα εκκίνησης, ισχύς 10 λεπτά) | app/account/certificate-return.mjs | app/account/certificate-return.mjs | app/account/certificate-return.mjs | app/account/certificate-return.mjs |
+| `ekab.cert.login.v1` (sessionStorage, πάροχος, κωδικός σελίδας και ώρα εκκίνησης, έως 10 λεπτά. Καθαρίζεται και κατά την επιστροφή στην εφαρμογή μετά από ακύρωση) | app/account/certificate-return.mjs | app/account/certificate-return.mjs | app/account/certificate-return.mjs | app/account/certificate-return.mjs |
 | `ekab.certname.v1` | `app/progress/certificate.mjs` | `app/progress/certificate.mjs` | — | `app/progress/certificate.mjs` |
 | `ekab.enimerosi.device.v1` | `app/home/enimerosi.mjs` | `app/home/enimerosi.mjs` | — | `app/home/enimerosi.mjs` |
 | `ekab.enimerosi.liked.v1` | `app/home/enimerosi.mjs` | `app/home/enimerosi.mjs` | — | `app/home/enimerosi.mjs` |

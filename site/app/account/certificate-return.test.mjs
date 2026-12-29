@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { afterLogin, rememberStudyLogin } from './certificate-return.mjs';
+import { afterLogin, forgetStudyLogin, rememberStudyLogin } from './certificate-return.mjs';
 
 test('certificate return is short-lived, fixed, provider specific and single use', () => {
  let value;
@@ -11,6 +11,11 @@ test('certificate return is short-lived, fixed, provider specific and single use
  try {
   const home='./index.html?login=success';
   for (const kind of ['google','telegram']) {
+   for (const page of ['certificate','assignment']) {
+    rememberStudyLogin(kind,page);
+    forgetStudyLogin();
+    assert.equal(afterLogin(kind),home);
+   }
    rememberStudyLogin(kind);
    assert.equal(afterLogin(kind),'./certificate.html?login=success');
    assert.equal(afterLogin(kind),home);

@@ -165,3 +165,19 @@ test('an uncached classroom screen must never show the personal home page',async
     assert.ok(f.calls.has(url(name)),name);
   }
 });
+
+test('all study sign-in buttons load the same cached account UI and return helper', async () => {
+  const f = fixture();
+  await f.install();
+  await f.download();
+  const read = (path,publicPath=path) => {
+    const file = new URL('../../'+path,import.meta.url);
+    return readFileSync(existsSync(file) ? file : new URL('../../'+publicPath,import.meta.url),'utf8');
+  };
+  const account = read('app/ui/updates.js','updates.js').match(/account:'(account-ui\.js\?app=[^']+)'/)[1];
+  const helper = read('app/account/account-ui.js','account-ui.js').match(/from '\.\/(app\/account\/certificate-return\.mjs\?v=\d+)'/)[1];
+  for (const asset of [account,helper]) assert.ok(f.calls.has(url(asset)),asset);
+  for (const module of ['app/account/study-access.mjs','app/study/keep-progress.mjs']) {
+    assert.ok(read(module).includes("'../../"+account+"'"),module);
+  }
+});

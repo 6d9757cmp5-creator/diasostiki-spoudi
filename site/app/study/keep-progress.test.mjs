@@ -110,3 +110,35 @@ test('a remote completion does not prompt, and a remote sign-in cancels a visibl
   assert.deepEqual(removed, ['keep-progress']);
   assert.equal(data.get(read), '1');
 });
+
+test('a download question appearing during the delay postpones the reminder until dismissal', async t => {
+  const {read, seen, data, shown} = setup(t);
+  await import('./keep-progress.mjs?offline');
+  data.set(read, '1');
+  window.dispatchEvent(new Event('ekab:progress-changed'));
+  document.querySelector = selector => selector.includes('.b-offline-note') ? {} : null;
+  t.mock.timers.tick(1000);
+  assert.deepEqual(shown, []);
+  assert.equal(data.has(seen), false);
+  document.querySelector = () => null;
+  window.dispatchEvent(new Event('ekab:offline-note-closed'));
+  t.mock.timers.tick(1000);
+  assert.deepEqual(shown, ['keep-progress']);
+  assert.equal(data.get(read), '1');
+});
+
+test('undo while the download question is open cancels the queued reminder', async t => {
+  const {read, seen, data, shown} = setup(t);
+  await import('./keep-progress.mjs?offline-undo');
+  document.querySelector = selector => selector.includes('.b-offline-note') ? {} : null;
+  data.set(read, '1');
+  window.dispatchEvent(new Event('ekab:progress-changed'));
+  t.mock.timers.tick(1000);
+  data.delete(read);
+  window.dispatchEvent(new Event('ekab:progress-changed'));
+  document.querySelector = () => null;
+  window.dispatchEvent(new Event('ekab:offline-note-closed'));
+  t.mock.timers.tick(1000);
+  assert.deepEqual(shown, []);
+  assert.equal(data.has(seen), false);
+});

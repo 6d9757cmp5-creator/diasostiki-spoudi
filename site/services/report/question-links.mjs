@@ -5,6 +5,7 @@ import {catalogPoint} from './catalog-points.mjs';
 import {explanationFor} from './explanation-points.mjs';
 import {practicalStep, isPharmaPoint} from './lab-points.mjs?v=22';
 import {alternateWording} from './reason-points.mjs?v=4';
+import {atlasPage, isAtlasPoint} from './atlas-points.mjs?v=3';
 import {quizPosition} from './quiz-positions.mjs';
 import {topicHref} from './urgent-points.mjs';
 import {lawLocation} from './law-points.mjs';
@@ -29,6 +30,8 @@ export function quizReview(id, page) {
 
 export function questionHref(id, page) {
   if (typeof id !== 'string') return '';
+  if (id.startsWith('A-')) return isAtlasPoint(id, page === undefined ? atlasPage : page)
+    ? atlasPage + '?review=' + id : '';
   if (id.startsWith('Q-')) return quizReview(id,page)?.href || '';
   if (!page || page === 'farmaka.html') {
     const href = pharmaHref(id);

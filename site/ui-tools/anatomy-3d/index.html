@@ -10,12 +10,12 @@
 <link rel="stylesheet" href="../../tools/anatomy-3d/anatomy.css?v=greek-quiz-20261029">
 <link rel="stylesheet" href="../../tools/anatomy-3d/anatomy-responsive.css?v=responsive-20261029-1">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
-<script type="module" src="../../tools/anatomy-3d/whole-body.mjs?v=6"></script>
+<script type="module" src="../../tools/anatomy-3d/whole-body.mjs?v=7"></script>
 
 <link rel="stylesheet" href="../../tools/anatomy-3d/unified-workspace.css?v=1">
 <script type="module" src="../../tools/anatomy-3d/unified-workspace.mjs?v=4"></script>
 <link rel="stylesheet" href="../../styles/navigation.css?v=4"><script src="../../navigation.js?v=20261228-2" defer data-ekab-navigation data-ekab-back-only></script>
-<link rel="stylesheet" href="../../tools/anatomy-3d/anatomy-v6.css?v=3"><script src="../../theme-init.js?v=20261223-1"></script><style id="preview-compact-layout">main :is(.pagehead,.page-head,.hero,.tool-hero,.lab-hero,.mentor-hero,.ecg-head){padding-block:clamp(.75rem,2vw,1.1rem);margin-block:.65rem;min-height:0}main :is(.pagehead,.page-head,.hero,.tool-hero,.lab-hero,.mentor-hero,.ecg-head) h1{font-size:clamp(1.4rem,3vw,1.85rem);line-height:1.2;margin-block:0 .3rem}main :is(.pagehead,.page-head,.hero,.tool-hero,.lab-hero,.mentor-hero,.ecg-head) p{margin-block:.3rem 0;max-width:72ch}.ecg-head{background:none;border:0;padding-inline:0}.ecg-training-note{color:#c1ccc3;font-size:.88rem;margin:.35rem 0}.ecg-panel#ecg-monitor-training{margin-top:.6rem;padding:clamp(.5rem,2vw,.85rem)}</style><script defer src="../../app/ui/arrow-navigation.js"></script><link rel="stylesheet" href="../../styles/spoudi-theme.css"><link rel="stylesheet" href="../../tools/anatomy-3d/anatomy-apple.css?v=22"><link rel="stylesheet" href="../../tools/anatomy-3d/fallback-2d.css?v=1">
+<link rel="stylesheet" href="../../tools/anatomy-3d/anatomy-v6.css?v=3"><script src="../../theme-init.js?v=20261223-1"></script><style id="preview-compact-layout">main :is(.pagehead,.page-head,.hero,.tool-hero,.lab-hero,.mentor-hero,.ecg-head){padding-block:clamp(.75rem,2vw,1.1rem);margin-block:.65rem;min-height:0}main :is(.pagehead,.page-head,.hero,.tool-hero,.lab-hero,.mentor-hero,.ecg-head) h1{font-size:clamp(1.4rem,3vw,1.85rem);line-height:1.2;margin-block:0 .3rem}main :is(.pagehead,.page-head,.hero,.tool-hero,.lab-hero,.mentor-hero,.ecg-head) p{margin-block:.3rem 0;max-width:72ch}.ecg-head{background:none;border:0;padding-inline:0}.ecg-training-note{color:#c1ccc3;font-size:.88rem;margin:.35rem 0}.ecg-panel#ecg-monitor-training{margin-top:.6rem;padding:clamp(.5rem,2vw,.85rem)}</style><script defer src="../../app/ui/arrow-navigation.js"></script><link rel="stylesheet" href="../../styles/spoudi-theme.css"><link rel="stylesheet" href="../../tools/anatomy-3d/anatomy-apple.css?v=23"><link rel="stylesheet" href="../../tools/anatomy-3d/fallback-2d.css?v=1">
 </head>
 <body><nav class="style-preview-nav" aria-label="Κύριες ενότητες"><strong class="preview-brand"><span>✚</span> Διασωστική Σπουδή</strong><svg aria-hidden="true" width="0" height="0" style="position:absolute"><symbol id="beta-nav-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v12h14V9M9 21v-7h6v7"/></symbol><symbol id="beta-nav-book" viewBox="0 0 24 24"><path d="M3 5.5A2.5 2.5 0 0 1 5.5 3H20v17H5.5A2.5 2.5 0 0 0 3 22zM3 5.5v14A2.5 2.5 0 0 1 5.5 17H20M8 7h8M8 10h7"/></symbol><symbol id="beta-nav-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4"/></symbol><symbol id="beta-nav-tools" viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h7"/><circle cx="18" cy="12" r="2"/><circle cx="15" cy="17" r="2"/></symbol><symbol id="beta-nav-chart" viewBox="0 0 24 24"><path d="M4 19V5M4 19h17M7 15l4-4 3 2 6-7M16 6h4v4"/></symbol></svg><a href="../../index.html#/home"><svg class="preview-section-icon" aria-hidden="true"><use href="#beta-nav-home"></use></svg>Αρχική</a><a href="../../study.html"><svg class="preview-section-icon" aria-hidden="true"><use href="#beta-nav-book"></use></svg>Μελέτη</a><a href="../../practice.html"><svg class="preview-section-icon" aria-hidden="true"><use href="#beta-nav-target"></use></svg>Εξάσκηση</a><a href="../../tools.html"><svg class="preview-section-icon" aria-hidden="true"><use href="#beta-nav-tools"></use></svg>Εργαλεία</a><a href="../../progress-v6.html"><svg class="preview-section-icon" aria-hidden="true"><use href="#beta-nav-chart"></use></svg>Πρόοδος</a></nav>
 <a href="#main" class="skip">Μετάβαση στο περιεχόμενο</a>
@@ -35,6 +35,12 @@
     </div>
     <div id="base-anatomy" role="tabpanel" aria-labelledby="unified-basic">
     <a id="chapterReturn" class="chapter-return" href="../../saek.html" hidden>← Επιστροφή στο κεφάλαιο</a>
+    <section id="anatomyReview" aria-labelledby="reviewPart" hidden>
+      <h2 tabindex="-1" id="reviewPart" aria-live="polite"></h2>
+      <p id="reviewContext"></p>
+      <div id="reviewChoices"></div>
+      <a href="index.html" aria-label="Κλείσιμο σημείου εξάσκησης">Κλείσιμο</a>
+    </section>
     <iframe id="whole-body" class="whole-body" title="Ολόκληρο σώμα σε 3D" allow="fullscreen; autoplay"></iframe>
     <div hidden><div id="selectedBanner" hidden><strong id="selectedName"></strong></div></div>
     </div>
@@ -75,10 +81,6 @@
           <button type="button" id="source-load" disabled>Προβολή 3D</button>
           <p id="source-status" role="status" aria-live="polite">Επιλέξτε μοντέλο.</p>
           <div id="source-education-summary" class="source-study-card" role="note" aria-live="polite"></div>
-          <details class="source-info"><summary>Πληροφορίες πηγής</summary>
-          <p class="source-note" id="source-license"></p>
-          <div id="source-details" hidden></div>
-          </details>
 
           <details>
             <summary>Εργαλεία προβολής: μέρη, διαφάνεια, όψη</summary>
@@ -137,7 +139,6 @@
             <input id="atlas-search" type="search" autocomplete="off" placeholder="π.χ. μηριαίο οστό, femur, heart…">
             <div id="atlas-results" class="atlas-results" role="group" aria-label="Αποτελέσματα άτλαντα"></div>
             <button id="atlas-unload" type="button" disabled>Αποφόρτωση άτλαντα</button>
-            <p class="source-note"><a href="../../sources.html">Πηγές και άδειες</a></p>
           </div>
           <p id="source-warning" class="source-note" role="note">Εκπαιδευτική εξερεύνηση, όχι διαγνωστικό ή κλινικά επικυρωμένο εργαλείο.</p>
         </section>
@@ -145,7 +146,25 @@
     </section>
 
   </main>
-  <footer class="page-footer"><span>Εκπαιδευτική απεικόνιση, όχι διαγνωστική</span><span><a href="../../sources.html">Πηγές και άδειες</a></span></footer>
+  <footer class="page-footer">
+    <span>Μόνο για μελέτη. Δεν υποκαθιστά διάγνωση ή πρωτόκολλο.</span>
+    <details id="anatomyCredits">
+      <summary aria-label="Πηγές, άδειες και δικαιώματα">ⓘ</summary>
+      <div class="source-info">
+        <p id="source-license"></p>
+        <div id="source-details" hidden></div>
+      </div>
+    <p>Άτλαντας: BodyParts3D © Database Center for Life Science, CC BY 4.0 (προσαρμογή slorksmo/Human-Atlas). Τα κομμάτια κατεβαίνουν όταν τα ανοίγεις.</p>
+    <p>Μύες προσώπου και κορμού, αδένες, λεμφαδένες και υμένες που έλειπαν: Z-Anatomy, CC BY-SA 4.0. Ο θωρακικός πόρος, το περικάρδιο, το περιτόναιο και οι μήνιγγες του εγκεφάλου είναι δικά μας σχηματικά σχέδια.</p>
+    <p>Νεύρα σώματος και νωτιαίος μυελός: <a href="https://www.z-anatomy.com" target="_blank" rel="noopener">Z-Anatomy</a> (βασισμένο στο BodyParts3D © DBCLS), μέσω του <a href="https://github.com/musi27/live-anatomy-atlas" target="_blank" rel="noopener">live-anatomy-atlas</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Προσαρμόστηκαν στον σκελετό του άτλαντα, άρα η θέση τους είναι κατά προσέγγιση (συνήθως κάτω από 1 εκ.)· το αρχείο τους διατίθεται με την ίδια άδεια. Το φρενικό νεύρο δεν υπάρχει στην πηγή: σχεδιάστηκε σχηματικά πάνω στη γνωστή του πορεία.</p>
+    <p>Όργανα της πρώτης προβολής και τμήματα πνευμόνων και ήπατος: HuBMAP Human Reference Atlas v1.2, CC BY 4.0, ευθυγραμμισμένα με τον άτλαντα (απόκλιση έως περίπου 3 εκ.)· πνεύμονες, καρδιά, ήπαρ, νεφροί, πάγκρεας, έντερα, βρόγχοι και νωτιαίος μυελός προσαρμόστηκαν στον σκελετό, άρα το σχήμα τους είναι κατά προσέγγιση. Τα τμήματα είναι το εξωτερικό κέλυφος, όχι συμπαγή.</p>
+    <p>Σε υπολογιστή η πρώτη προβολή κατεβάζει τα σχήματα σε πλήρη ανάλυση (9 MB). Σε κινητό και τάμπλετ μένουν ελαφρύτερα, για να ανοίγει γρήγορα.</p>
+    <p>Φωτογραφική όψη ολόκληρων οργάνων (μόνο εμφάνιση, προσαρμοσμένη στις διαστάσεις του σώματος), CC BY 4.0: <a href="https://sketchfab.com/3d-models/3f8072336ce94d18b3d0d055a1ece089" target="_blank" rel="noopener">καρδιά</a> και <a href="https://sketchfab.com/3d-models/e1476ceb1e3b4412af5418eee9c5ed08" target="_blank" rel="noopener">νεφρά</a> © neshallads, <a href="https://sketchfab.com/3d-models/ce09f4099a68467880f46e61eb9a3531" target="_blank" rel="noopener">πνεύμονες</a> © neshallads, <a href="https://sketchfab.com/3d-models/735ca31a3b22433281e6fa9606792faa" target="_blank" rel="noopener">εγκέφαλος</a> © maheshshinde777, <a href="https://sketchfab.com/3d-models/8a1ca8e3ca224cdeb9264674416bde38" target="_blank" rel="noopener">έντερα</a> © antonia.sundberg.</p>
+    <p>Το σώμα είναι ανδρικό. Στα γεννητικά όργανα, στο ουροποιητικό και στην κύηση υπάρχει γυναικείο: HuBMAP Female v1.5 © Kristen Browne & Heidi Schlehlein, BodyParts3D © DBCLS, προσαρμογές Mahendra Beniwal, CC BY 4.0. Είναι σύνθετο μοντέλο, όχι σάρωση ενός σώματος.</p>
+    <p>Αφήγηση με συνθετική φωνή από το <a href="https://elevenlabs.io" target="_blank" rel="noopener noreferrer">ElevenLabs</a>.</p>
+      <a href="../../sources.html">Πηγές και άδειες της εφαρμογής</a>
+    </details>
+  </footer>
 </div>
 <script type="module" src="../../mentor/context/anatomy-announce.mjs"></script>
 <script type="module" src="../../tools/anatomy-library/nih3d-learning-surface.mjs"></script>

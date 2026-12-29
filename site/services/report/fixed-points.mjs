@@ -18,7 +18,9 @@ add('contacts.html','L-tel-4','Τηλέφωνα και εφημερίες');
 // Page-level notices must not bind to a chapter selected by the reader.
 function safety(page, suffix, label) {
   const id = 'L-safe-' + suffix;
-  locations.set(id, Object.freeze({id, page, label, href:page + '#' + id, safety:true}));
+  // A bare theory URL redirects to the catalogue and drops the fragment.
+  const route = page === 'theory.html' ? page + '?view=catalog' : page;
+  locations.set(id, Object.freeze({id, page, label, href:route + '#' + id, safety:true}));
 }
 for (let i=1;i<=20;i++) {
   const n = String(i).padStart(2,'0');
@@ -28,6 +30,22 @@ safety('contacts.html','aed','Νεότερες οδηγίες για τον απ
 safety('algorithms.html','alg','Εκπαιδευτικός χαρακτήρας των αλγορίθμων');
 safety('profession-law.html','law','Περιλήψεις και πρωτότυπο κείμενο');
 safety('profession-law.html','act','Όρια επαγγελματικών πράξεων');
+safety('farmaka.html','colors','Τι σημαίνουν τα χρώματα των φαρμάκων');
+safety('farmaka.html','cards','Όρια των αναλυτικών καρτελών');
+safety('farmaka.html','clinical','Εκπαιδευτικά περιστατικά φαρμάκων');
+safety('global-standard.html','scope','Εκπαίδευση και αρμοδιότητες στην Ελλάδα');
+safety('theory.html','theory','Εκπαιδευτικές απαντήσεις ΕΟΠΠΕΠ');
+safety('practical_exam.html','video','Ασφάλεια στα βίντεο πρακτικής');
+safety('saek-exams.html','results','Εκπαιδευτικό αποτέλεσμα εξετάσεων ΣΑΕΚ');
+safety('profession-law.html','guide','Ενημερωτικός χαρακτήρας του οδηγού');
+safety('profession-law.html','legal','Όρια νομικής τεκμηρίωσης');
+safety('mentor-airway.html','airway','Εκπαίδευση στον αεραγωγό');
+safety('mentor-auscultation.html','sounds','Εκπαιδευτικές ηχογραφήσεις');
+safety('mentor-equipment.html','devices','Ενδεικτικά μοντέλα εξοπλισμού');
+safety('mentor-handover.html','handover','Εκπαιδευτικά περιστατικά παράδοσης');
+safety('mentor-vitals.html','vitals','Συνθετικές μετρήσεις ζωτικών σημείων');
+safety('mentor-vitals.html','record','Εκπαιδευτική καταγραφή για παράδοση');
+safety('protocols.html','topics','Εκπαιδευτικά θέματα επειγόντων');
 const parts = [
   ['q','Εκφώνηση'], ['a','Επιλογή Α'], ['b','Επιλογή Β'],
   ['r','Σωστή απάντηση'], ['why','Εξήγηση']

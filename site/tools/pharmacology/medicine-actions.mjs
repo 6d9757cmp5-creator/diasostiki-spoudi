@@ -9,7 +9,9 @@ export function medicineActions(catalog, findCard) {
     const measure = () => {
       const top = parseFloat(getComputedStyle(search).top) || 0;
       const offset = Math.ceil(top + search.getBoundingClientRect().height + 12);
-      catalog.style.setProperty('--reading-inset', offset + 'px');
+      // The sticky search covers both the drug cards and their scope notices.
+      const area = search.closest('main') || catalog;
+      area.style.setProperty('--reading-inset', offset + 'px');
     };
     measure();
     if (window.ResizeObserver) new ResizeObserver(measure).observe(search);

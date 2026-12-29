@@ -191,26 +191,33 @@ test('fixed questions, medicine basics, practical lists and ECG explanations hav
   const warnings = new Set();
   for (const file of [
     ...Array.from({length:20},(_,i) => 'saek/saek-course-' + String(i+1).padStart(2,'0') + '.html'),
-    'tools/algorithms.html','tools/contacts.html','study/profession-law.html'
+    'tools/algorithms.html','tools/contacts.html','study/profession-law.html',
+    'tools/protocols.html','study/farmaka.html','study/global-standard.html',
+    'practice/theory.html','practice/practical-exam.html','practice/saek-exams.html',
+    ...['airway','auscultation','equipment','handover','vitals'].map(k=>'mentor/mentor-'+k+'.html')
   ]) {
     const source = readFileSync(new URL('../../pages/source/' + file,import.meta.url),'utf8');
-    const page = file.split('/')[1];
+    const page = file.split('/')[1].replace('practical-exam','practical_exam');
     const ids = [...source.matchAll(/<p [^>]*data-safety-id="(L-safe-[a-z0-9]+)"/g)].map(m=>m[1]);
-    assert.equal(ids.length,page==='profession-law.html'?2:1,file);
+    const counts = {'profession-law.html':4,'mentor-vitals.html':2,'farmaka.html':3};
+    assert.equal(ids.length,counts[page]||1,file);
+    assert.equal(source.match(/src="app[/]study[/]safety-notes[.]mjs[?]v=\d+"/g)?.length,1,file);
     for (const question of ids) {
       assert.ok(!seen.has(question));
       warnings.add(question);
       seen.add(question);
       const input = {category:'content',page,question};
-      assert.equal(fixedLocation(question).href,page+'#'+question);
+      const href = (page==='theory.html' ? 'theory.html?view=catalog' : page)+'#'+question;
+      assert.equal(fixedLocation(question).href,href);
       assert.ok(isExercisePoint(question,page));
-      assert.ok(projectReport(input,knownFixed).body.includes(page+'#'+question+'`'));
-      for (const extra of [{page:'protocols.html'},{lesson:1},{paragraph:1},{search:'private'},{note:'private'}]) {
+      assert.ok(projectReport(input,knownFixed).body.includes(href+'`'));
+      const other = page==='protocols.html' ? 'farmaka.html' : 'protocols.html';
+      for (const extra of [{page:other},{lesson:1},{paragraph:1},{search:'private'},{note:'private'}]) {
         assert.equal(projectReport({...input,...extra},knownFixed),null);
       }
     }
   }
-  assert.equal(warnings.size,24);
+  assert.equal(warnings.size,40);
   assert.deepEqual(seen,knownFixed);
 });
 test('unpublished, malformed and cross-page fixed points are rejected', () => {

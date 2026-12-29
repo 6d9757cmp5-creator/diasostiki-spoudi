@@ -1,6 +1,6 @@
 import { trainingLocation } from '../../services/report/training-points.mjs';
 import { skillLocation } from '../../services/report/skill-points.mjs';
-import { fixedLocation } from '../../services/report/fixed-points.mjs?v=13';
+import { fixedLocation } from '../../services/report/fixed-points.mjs?v=14';
 import { lawLocation } from '../../services/report/law-points.mjs';
 import { topicHref } from '../../services/report/urgent-points.mjs';
 import { seminarPassage } from '../study/seminar-passage.mjs?v=1';

@@ -76,3 +76,26 @@ test('whole liver and its ten separate parts keep different viewer keys', () => 
     assert.ok(questionHref(id).endsWith('?review='+id));
   }
 });
+
+test('paired lesson targets include both sides and preserve individual report links', () => {
+  const {parts} = JSON.parse(html.split('id="atlas">')[1].split('</script>')[0]);
+  const targets = html.split('if(lessonHref){')[1].split('const targets={')[1].split('};')[0];
+  const expected = {kidneys:'kidney', femora:'femur', humeri:'humerus', ribs:'rib'};
+  for (const [focus,noun] of Object.entries(expected)) {
+    const row = targets.split('\n').find(line => line.trim().startsWith(focus+':'));
+    const match = new RegExp(row.match(/\/([^/]+)\/i/)[1], 'i');
+    const names = new Set();
+    for (const [key,[name]] of parts.entries()) {
+      if (!match.test(name)) continue;
+      assert.ok(name.endsWith(' '+noun));
+      assert.ok(!names.has(name));
+      names.add(name);
+      assert.equal(atlasReview(atlasCode(key)).key,key);
+    }
+    const count = focus === 'ribs' ? 12 : 1;
+    assert.equal(names.size,count*2);
+    const side = prefix => [...names].filter(n => n.startsWith(prefix)).map(n => n.slice(prefix.length)).sort();
+    assert.equal(side('Left ').length,count);
+    assert.deepEqual(side('Left '),side('Right '));
+  }
+});

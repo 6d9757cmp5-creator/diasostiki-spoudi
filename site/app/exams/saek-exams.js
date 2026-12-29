@@ -56,7 +56,7 @@ function updateSetup(){
  $('examResume').hidden=!validSession();
 }
 function openView(name){
- if(name!=='examLive')leaveField();
+ if(name!=='examLive'){questionController?.abort();leaveField();}
  // A fresh course link opens the course picker. Only this visit can resume its own question.
  const id=name==='examLive'?state.active?.id:null;
  try{
@@ -168,7 +168,11 @@ function renderQuestion(){
  $('examScopeLabel').textContent=q.semester+'΄ εξάμηνο · '+q.course;
  {const pc=Number.isFinite(step.predicted)?step.predicted:null;$('examDifficultyLabel').textContent='Επίπεδο ερώτησης: '+E.levels[q.difficulty]+(pc===null?'':' · εκτίμηση σωστής απάντησης '+Math.round(pc*100)+'%');}
  $('examQuestion').textContent=q.question;
- $('examReport').replaceChildren(reportButton(q));
+ const report=reportButton(q),prompt=$('examQuestion');
+ $('examReport').replaceChildren(report);
+ import('../study/active-prompt.mjs?v=1').then(({activePrompt,publishedPrompt})=>{
+  if(!signal.aborted)activePrompt(publishedPrompt(q.id,prompt.textContent,byId),prompt,report,signal);
+ }).catch(()=>{ /* Keep the answer controls usable on older offline copies. */ });
  const mcq=step.form==='mcq'&&Array.isArray(step.options)&&typeof step.options[0]==='object';
  $('examWritten').hidden=mcq;$('examOptions').hidden=!mcq;
  if(mcq){const box=$('examOptions');box.replaceChildren();

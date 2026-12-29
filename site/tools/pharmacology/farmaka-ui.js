@@ -291,7 +291,7 @@
     render();
     return byId('drug-' + id);
   }
-  import('./medicine-actions.mjs?v=1').then(m=>m.medicineActions(catalog,findCard)).catch(()=>{});
+  import('./medicine-actions.mjs?v=2').then(m=>m.medicineActions(catalog,findCard)).catch(()=>{});
   function openFromHash() {
     var m = /^#drug-(\d+)$/.exec(location.hash);
     if (!m) return;

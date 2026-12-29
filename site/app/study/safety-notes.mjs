@@ -1,6 +1,6 @@
-import {attachStudyPoint, snapshot} from './standard-actions.mjs?v=15';
+import {attachStudyPoint, snapshot} from './standard-actions.mjs?v=18';
 import {watchNoteScope, revealNote, takeReturn} from './note-return.mjs?v=2';
-import {fixedLocation} from '../../services/report/fixed-points.mjs?v=13';
+import {fixedLocation} from '../../services/report/fixed-points.mjs?v=14';
 
 // A safety notice belongs to the whole page, even while a chapter or a
 // filtered result is open. Keep the original markup and text visible.
@@ -9,7 +9,7 @@ for (const row of document.querySelectorAll('main p[data-safety-id]')) {
   const point = fixedLocation(row.dataset.safetyId);
   if (!point?.safety || !location.pathname.endsWith('/' + point.page)) continue;
   row.classList.add('training-text');
-  row.id = point.id;
+  row.id ||= point.id;
   entries.push({row, point, original:row.cloneNode(true)});
 }
 function paint() {
@@ -23,6 +23,8 @@ function paint() {
       section:'Επισημάνσεις ασφάλειας',notes,signal:entry.controller.signal,
       returning:takeReturn(point.href)
     });
+    // Preserve legacy links such as #phApprovalNotice as well as the report link.
+    if (row.id !== point.id) row.querySelector('.gs-passage').id = point.id;
   }
 }
 function follow() {

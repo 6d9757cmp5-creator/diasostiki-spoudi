@@ -1698,8 +1698,11 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
    if(!part)return;
    id='review';
    SETS.review=['Σημείο εξάσκησης',p=>p.i===key,source];
-  }else if(key.startsWith('lungs'))id='lungs';
-  else if(key.startsWith('liver'))id='liver';
+  }else{
+   // "liver" denotes the whole organ. Only numbered keys are its parts.
+   const lobe=/^(lungs|liver)\d+$/.exec(key);
+   if(lobe)id=lobe[1];
+  }
   if(id!==view.id)await go(id,true);
   if(view.id!==id)return;
   const item=view.items.find(it=>it.key===key);

@@ -64,3 +64,15 @@ test('invalid, duplicate, reserved and padded alternatives never form links', ()
     assert.equal(atlasCode(key),'');
   }
 });
+
+test('whole liver and its ten separate parts keep different viewer keys', () => {
+  const keys = ['liver', ...Array.from({length:10},(_,i) => 'liver'+i)];
+  const ids = keys.map(atlasCode);
+  assert.equal(new Set(ids).size,keys.length);
+  assert.equal(ids[0],'A-v1-2771');
+  for (const [i,id] of ids.entries()) {
+    assert.equal(atlasReview(id).key,keys[i]);
+    assert.ok(labels[keys[i]]);
+    assert.ok(questionHref(id).endsWith('?review='+id));
+  }
+});

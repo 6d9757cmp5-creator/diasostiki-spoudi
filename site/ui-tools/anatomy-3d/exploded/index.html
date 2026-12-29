@@ -182,7 +182,9 @@ body.clean .dock>#resetBtn{right:8px;bottom:100%}
 .embed .ex-head{padding:4px 8px 4px 14px;border:0;background:transparent;box-shadow:none}
 .embed .ex-head h1{flex:1 1 auto}
 .embed.atroot .ex-head h1{visibility:hidden}
-.card .report{display:block;margin:6px 0 0 auto;background:transparent;color:var(--muted);font-size:.84rem;padding:0 6px}
+.practice-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 10px}
+.card .ls-marked,.card .ls-phrase{background:#ffdf80;color:#302509;border-radius:4px}
+.card .practice-actions button{min-height:44px;margin:0;background:transparent;color:var(--muted);font-size:.84rem;padding:0 6px}
 #sexbar{display:flex;gap:4px;align-self:center;width:max-content;flex:none;pointer-events:auto;padding:4px;border-radius:999px;background:var(--card,rgba(127,127,127,.16))}
 #sexbar[hidden]{display:none}
 #sexbar button{min-height:44px;padding:0 18px;border:0;border-radius:999px;background:transparent;color:inherit;font:inherit;font-weight:600}
@@ -1655,7 +1657,16 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
   for(const it of view.items)delete it.verdict;
   quiz.q=q;quiz.done=false;const point=EMBED&&(A.points||{})[q.key];if(view.pages){layoutPage(pageOf(q));if(!calm)amount=.5}selected=quiz.mode==='name'?q:null;ghost=false;paint();fit();
   const head=(quiz.n+1)+' από '+quiz.list.length+' · σωστά '+quiz.score,end=()=>{endModes();select(null)};
-  const flag=()=>{if(EMBED)panel.append(button('Αναφορά λάθους',()=>toHost({report:point||true,part:q.key}),{className:'report'}))};
+  const flag=()=>{
+   if(!EMBED)return;
+   const prompt=panel.querySelector('h2');
+   prompt.dataset.practice=quiz.mode;
+   prompt.dataset.part=String(q.key);
+   const actions=el('div',{className:'practice-actions'});
+   actions.append(button('Αναφορά λάθους',()=>toHost({report:point||true,part:q.key}),{className:'report'}));
+   panel.append(actions);
+   toHost({practice:quiz.mode,part:q.key});
+  };
   if(quiz.mode==='find'){card('Βρες: '+q.name,head,null,[],end);flag();return}
   const options=shuffle([q,...shuffle(quiz.all.filter(x=>x!==q)).slice(0,3)]);
   card('Ποιο είναι το φωτισμένο;',head,null,[],end);
@@ -1663,6 +1674,7 @@ float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix
  }
  function answer(it){
   if(!quiz||quiz.done||!it||it===shell)return;
+  delete panel.querySelector('h2').dataset.practice;
   quiz.done=true;const q=quiz.q,right=it.name===q.name;if(right)quiz.score++;
   q.verdict='good';if(!right&&quiz.mode==='find')it.verdict='bad';
   for(const b of panel.querySelectorAll('.answers button')){if(b.value===q.name)b.className='good';else if(b.value===it.name)b.className='bad'}

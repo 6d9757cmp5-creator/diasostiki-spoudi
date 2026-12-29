@@ -1,7 +1,7 @@
 /**
  * «Ολόκληρο σώμα» της σελίδας 3D Ανατομία. Η προβολή είναι το exploded/index.html και ανοίγει σε πλαίσιο μέσα στη
  * σελίδα, ώστε να μένουν η πάνω μπάρα, το μενού και η κάτω μπάρα της εφαρμογής. Χωρίς 3D (ή σε ελαφριά λειτουργία)
- * εμφανίζονται οι εικόνες 2D. Δεν αποθηκεύει και δεν στέλνει τίποτα.
+ * εμφανίζονται οι εικόνες 2D. Οι προαιρετικές σημειώσεις χρησιμοποιούν την κοινή αποθήκη της εφαρμογής.
  */
 import {atlasReview, atlasCode} from '../../services/report/atlas-points.mjs?v=3';
 
@@ -26,6 +26,18 @@ const review = params.getAll('review').length === 1 && !from && !chapter
   ? atlasReview(params.get('review')) : undefined;
 const notice = document.getElementById('anatomyReview');
 
+function bindExercise(prompt, report, id, mode) {
+  import('./atlas-actions.mjs?v=1').then(({attachExercise}) => {
+    if (prompt.dataset.practice === mode) attachExercise(prompt,report,id,mode);
+  }).catch(() => console.warn('Οι σημειώσεις δεν φορτώθηκαν.'));
+}
+
+function reportQuestion(question) {
+  import('../../services/report/report.mjs?v=39')
+    .then(({ openReport }) => openReport('Αυτοέλεγχος ανατομίας 3D', question ? { question } : {}))
+    .catch(() => console.error('Η αναφορά λάθους δεν άνοιξε.'));
+}
+
 async function showReview() {
   const title = document.getElementById('reviewPart');
   const message = document.getElementById('reviewContext');
@@ -47,6 +59,19 @@ async function showReview() {
       }
     } else {
       title.textContent = names[review.key];
+      const mode = params.get('practice');
+      const id = atlasCode(review.key);
+      if (id === params.get('review') && params.getAll('practice').length === 1 && (mode === 'find' || mode === 'name')) {
+        message.textContent = mode === 'find' ? 'Βρες: ' + names[review.key] : 'Ποιο είναι το φωτισμένο;';
+        message.dataset.practice = mode;
+        const report = document.createElement('button');
+        report.type = 'button';
+        report.className = 'ls-note';
+        report.textContent = 'Αναφορά λάθους';
+        report.onclick = () => reportQuestion(id);
+        choices.append(report);
+        bindExercise(message,report,id,mode);
+      }
       if (review.equivalent) message.textContent = 'Η ίδια δομή στο σημερινό μοντέλο. Η παλιά απεικόνιση διαφέρει.';
     }
   } catch {
@@ -147,11 +172,15 @@ addEventListener('message', event => {
     notice.hidden = true;
     fit();
   }
+  if (message.practice === 'find' || message.practice === 'name') {
+    const prompt = frame.contentDocument?.querySelector('#panel:not([hidden]) h2[data-practice]');
+    const report = prompt?.parentElement.querySelector('.practice-actions .report');
+    const id = atlasCode(message.part);
+    if (id && report && prompt.dataset.part === String(message.part)) bindExercise(prompt,report,id,message.practice);
+  }
   if (message.report) {
     const question = typeof message.report === 'string' ? message.report : atlasCode(message.part);
-    import('../../services/report/report.mjs?v=39')
-      .then(({ openReport }) => openReport('Αυτοέλεγχος ανατομίας 3D', question ? { question } : {}))
-      .catch(() => console.error('Η αναφορά λάθους δεν άνοιξε.'));
+    reportQuestion(question);
   }
 });
 

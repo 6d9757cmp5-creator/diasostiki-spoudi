@@ -211,6 +211,33 @@ export function deadlineLabel(post, now = new Date()) {
   return left === 0 ? 'Λήγει σήμερα' : left === 1 ? 'Λήγει αύριο' : `Λήγει σε ${left} ημέρες`;
 }
 
+const localDate = new Intl.DateTimeFormat('el-GR', {
+  timeZone: 'Europe/Athens', day: 'numeric', month: 'long', year: 'numeric'
+});
+const localHour = new Intl.DateTimeFormat('el-GR', {
+  timeZone: 'Europe/Athens', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+});
+
+export function newsDate(value) {
+  const date = parseDate(value);
+  return localDate.format(date) + (value.length > 10 ? ', ' + localHour.format(date) : '');
+}
+
+export function scheduleLabel(post, now = new Date()) {
+  if (post.deadline) {
+    const precise = post.deadline.length > 10;
+    const passed = precise ? now >= parseDate(post.deadline) : athensDateKey(now) > post.deadline;
+    const label = passed ? 'Η προθεσμία έληξε' : deadlineLabel(post, now) || 'Προθεσμία';
+    return label + ' · ' + newsDate(post.deadline);
+  }
+  const { eventStart, eventEnd } = post;
+  if (!eventStart && !eventEnd) return '';
+  const end = eventEnd || eventStart;
+  const past = eventEnd && end.length > 10 ? now >= parseDate(end) : athensDateKey(now) > athensDateKey(parseDate(end));
+  const period = eventStart && eventStart !== end ? newsDate(eventStart) + ' – ' + newsDate(end) : newsDate(end);
+  return (past ? 'Ολοκληρώθηκε' : eventStart ? 'Ημερομηνίες' : 'Έως') + ' · ' + period;
+}
+
 // Public feed only. Editorial pins and notification routing remain independent.
 export function isActiveSos(post, now = new Date()) {
   if (post.importance !== 'sos' && post.pinReason !== 'sos') return false;

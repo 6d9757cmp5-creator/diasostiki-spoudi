@@ -211,6 +211,7 @@
    "kind": "news",
    "title": "ΕΟΦ: άνοιξε η ηλεκτρονική υποβολή για την ανατιμολόγηση φαρμάκων 2026",
    "text": "Οι κάτοχοι άδειας κυκλοφορίας υποβάλλουν ηλεκτρονικά τα φύλλα έρευνας για την ανατιμολόγηση 2026 από 21 Δεκεμβρίου 2026 έως 8 Ιανουαρίου 2027, ανακοίνωσε ο {source}. Η υποβολή γίνεται μόνο μέσω της διαδικτυακής εφαρμογής του ΕΟΦ, με τιμές Ευρωζώνης της 1ης Οκτωβρίου 2026· έντυπα φύλλα δεν γίνονται δεκτά.",
+   "deadline": "2027-01-08",
    "publishedAt": "2026-12-21",
    "source": {
     "name": "ΕΟΦ",
@@ -443,7 +444,7 @@
    "importance": "high",
    "telegram": true,
    "pinReason": "deadline",
-   "deadline": "2026-12-31",
+   "deadline": "2026-12-31T14:00:00+02:00",
    "expiresAt": "2026-12-31T14:00:00+02:00",
    "image": {
     "url": "content/enimerosi/images/asep-8k2024-epilachontes-de-2026.png",
@@ -884,7 +885,7 @@
    "importance": "high",
    "telegram": true,
    "pinReason": "deadline",
-   "deadline": "2027-01-08",
+   "deadline": "2027-01-08T15:00:00+02:00",
    "image": {
     "url": "content/enimerosi/images/ype7-kritis-prosklisi-iatron-2026.png",
     "alt": "Διάγραμμα: 7η ΥΠΕ Κρήτης: θέσεις προσωπικών ιατρών. 49 κενές θέσεις; 21/12–8/1 αιτήσεις έως 15:00",
@@ -913,7 +914,7 @@
    "importance": "high",
    "telegram": true,
    "pinReason": "deadline",
-   "deadline": "2026-12-30",
+   "deadline": "2026-12-30T15:00:00+02:00",
    "image": {
     "url": "content/enimerosi/images/pyrosvestiki-sxoli-archipyrosveston-2026.png",
     "alt": "Διάγραμμα: Σχολή Αρχιπυροσβεστών: εισακτέοι. 700 θέσεις εισακτέων; 21–30/12 αιτήσεις έως 15:00; 10 έτη απαιτούμενη υπηρεσία",
@@ -1824,7 +1825,7 @@
     "label": "Πάμε",
     "url": "https://info.asep.gr/node/80663"
    },
-   "deadline": "2027-01-20",
+   "deadline": "2027-01-20T14:00:00+02:00",
    "detail": {
     "label": "Προθεσμία",
     "value": "Αιτήσεις 30 Δεκεμβρίου 2026, 08:00 – 20 Ιανουαρίου 2027, 14:00 · ηλεκτρονικά στο ΑΣΕΠ"
@@ -2842,7 +2843,7 @@
    "importance": "high",
    "telegram": true,
    "pinReason": "deadline",
-   "deadline": "2026-12-23",
+   "deadline": "2026-12-23T14:00:00+02:00",
    "image": {
     "url": "content/enimerosi/images/asep-5k2023-dikaiologitika-2026.png",
     "alt": "Διάγραμμα: ΑΣΕΠ 5Κ/2023: δικαιολογητικά ΔΕ. 23/12 14:00 προθεσμία υποβολής; ΕΚΑΒ θέσεις ΔΕ Πληρωμάτων",

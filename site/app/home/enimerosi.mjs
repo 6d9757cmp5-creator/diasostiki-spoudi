@@ -1,6 +1,6 @@
 import { cardPhoto, createNewsFigure, newsSource } from './enimerosi-media.mjs?v=1';
 import { reviewedSummary } from './enimerosi-display.mjs?v=1';
-import { TOPIC_GROUPS, priorityPosts, isActiveSos, deadlineLabel, filterPosts, forHome, iconForPost, rankPosts, relativeTime, validateFeed } from './enimerosi-core.mjs?v=11';
+import { frontPage, isActiveSos, deadlineLabel, forHome, iconForPost, relativeTime, validateFeed } from './enimerosi-core.mjs?v=12';
 
 /* News cards keep original source links, available visuals, and anonymous reactions. */
 const ICONS = {
@@ -103,7 +103,11 @@ function card(post, { liked }) {
   top.append(iconBox, topic);
 
   const title = document.createElement('h3');
-  title.textContent = post.title;
+  const headline = document.createElement('button');
+  headline.type = 'button';
+  headline.textContent = post.title;
+  headline.addEventListener('click', () => summary.click());
+  title.append(headline);
   article.append(top, title, textWithSource(post));
 
   const photo = cardPhoto(post);
@@ -178,7 +182,8 @@ function card(post, { liked }) {
   const due = deadlineLabel(post);
   const sos = isActiveSos(post);
   time.textContent = (sos ? 'SOS · ' : '') + relativeTime(post.publishedAt) + (due ? ' · ' + due : '');
-  actions.append(time, newsSource(post));
+  top.append(time);
+  actions.append(newsSource(post));
   article.append(actions);
   return article;
 }
@@ -264,7 +269,12 @@ function paintPeek(visible, doc = globalThis.document) {
     const title = doc.createElement('b');
     title.textContent = post.title;
     button.append(topic, title);
-    button.addEventListener('click', open);
+    button.addEventListener('click', () => {
+      open();
+      window.addEventListener('hashchange', () => {
+        if (location.hash === '#enimerosi') doc.querySelector(`[data-post="${CSS.escape(post.id)}"] .enimerosi-summary`)?.click();
+      }, { once: true });
+    });
     li.append(button);
     return li;
   }));
@@ -282,70 +292,26 @@ export async function bootEnimerosi() {
   let requested = location.hash === '#enimerosi' ? new URLSearchParams(location.search).get('post') : null;
   let posts = [];
   let shown = 10; // R4-42: ten at a time, nothing is deleted
-  let group = 'all'; // R4-44: filter with the six groups; the order inside a group stays the same
-  const chips = document.createElement('div');
-  chips.className = 'enimerosi-chips'; chips.setAttribute('role', 'group'); chips.setAttribute('aria-label', 'Ομάδες ενημέρωσης');
-  for (const [id, label] of [['all', 'Όλα'], ...TOPIC_GROUPS.map((g) => [g.id, g.label])]) {
-    const chip = document.createElement('button');
-    chip.type = 'button'; chip.dataset.group = id; chip.textContent = label;
-    chip.setAttribute('aria-pressed', String(id === group));
-    chips.append(chip);
-  }
-  // Keep the selected list stable as its cards become visible.
-  let unreadSnapshot = new Set();
-  const unread = document.createElement('button');
-  unread.type = 'button'; unread.dataset.group = 'unread'; unread.hidden = true;
-  unread.setAttribute('aria-pressed', 'false');
-  chips.firstElementChild.after(unread);
   const markAll = document.createElement('button');
   markAll.type = 'button'; markAll.dataset.readAll = '1'; markAll.hidden = true;
   markAll.textContent = 'Όλα διαβασμένα';
   markAll.setAttribute('aria-label', 'Σήμανση όλων των αναρτήσεων ως διαβασμένων');
-  const priority = document.createElement('button');
-  priority.type = 'button'; priority.dataset.priority = '1';
-  priority.setAttribute('aria-pressed', 'true');
-  priority.textContent = 'Πρώτα SOS και προθεσμίες';
-  unread.after(priority, markAll);
-  priority.addEventListener('click', () => {
-    requested = null;
-    priority.setAttribute('aria-pressed', String(priority.getAttribute('aria-pressed') !== 'true'));
-    shown = 10;
-    list.scrollTop = 0;
-    render();
-  });
-  root.addEventListener('ekab:unread-change', () => {
-    const count = root.unreadIds.length;
-    unread.textContent = count ? 'Αδιάβαστα (' + count + ')' : 'Αδιάβαστα';
-    unread.hidden = !count && group !== 'unread';
-    markAll.hidden = !count;
-  });
+  markAll.className = 'press-read';
+  root.append(markAll);
+  root.addEventListener('ekab:unread-change', () => { markAll.hidden = !root.unreadIds.length; });
   markAll.addEventListener('click', () => {
     root.dispatchEvent(new Event('ekab:read-all'));
-    chips.firstElementChild.click();
-    chips.firstElementChild.focus();
+    root.querySelector('[data-enimerosi-close]')?.focus();
   });
-  chips.addEventListener('click', (event) => {
-    const chip = event.target.closest('[data-group]');
-    if (!chip) return;
-    requested = null;
-    group = chip.dataset.group; shown = 10;
-    list.scrollTop = 0;
-    if (group === 'unread') unreadSnapshot = new Set(root.unreadIds);
-    for (const item of chips.querySelectorAll('[data-group]')) item.setAttribute('aria-pressed', String(item === chip));
-    render();
-  });
-  list.before(chips);
   const render = () => {
     const focusedId = document.activeElement?.closest?.('[data-post]')?.dataset.post;
     const scrollTop = list.scrollTop;
-    const ranked = rankPosts(posts, {}, new Date(), { prioritizePins: false });
-    const prioritized = priority.getAttribute('aria-pressed') === 'true';
-    const ordered = prioritized ? priorityPosts(ranked) : ranked;
-    const visible = group === 'unread' ? ordered.filter(post => unreadSnapshot.has(post.id)) : filterPosts(ordered, { group });
+    const ranked = frontPage(posts);
+    const visible = [...ranked];
     if (!visible.length) {
       const empty = document.createElement('p');
       empty.className = 'enimerosi-state';
-      empty.textContent = group === 'unread' ? 'Δεν υπάρχουν αδιάβαστες αναρτήσεις.' : ranked.length ? 'Δεν υπάρχουν νέα σε αυτή την ομάδα.' : 'Η Ενημέρωση δεν έχει ακόμη αναρτήσεις.';
+      empty.textContent = 'Η Ενημέρωση δεν έχει ακόμη αναρτήσεις.';
       list.replaceChildren(empty);
       root.dispatchEvent(new Event('ekab:feed-ready'));
       return;

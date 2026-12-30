@@ -14,20 +14,33 @@ const chaptersWithModels = new Set([
  '06/4','06/5','06/6','06/7','10/1','10/7','10/8','10/17','11/1',
  '14/3','14/4','14/8','14/9','14/10','14/11','18/8','18/10'
 ]);
-let library;
-function onExpand(event){
- const section=event.currentTarget;
- if(!section.open||section.querySelector('.nih3d-research-reference'))return;
- // The bridge mounts itself on import. Reopening after a catalogue failure
- // must retry the data request even when the module is already cached.
- if(library){
-  library.then(bridge=>{
-   if(section.open&&!section.querySelector('.nih3d-research-reference'))bridge?.mountNih3dResearchReferences();
-  });
-  return;
+let library,attempt=0;
+function lessonLibrary(){
+ if(!library){
+  // A failed import stays in the document's module map. Use a fresh identity
+  // for a manual retry without reloading the chapter or changing its URL.
+  const url=new URL('tools/anatomy-library/nih3d-learning-surface.mjs?lesson=1',location.href);
+  if(attempt)url.searchParams.set('retry',String(attempt));
+  library=import(url.href).catch(error=>{library=null;attempt++;throw error});
  }
- library=import(new URL('tools/anatomy-library/nih3d-learning-surface.mjs',location.href).href)
-  .catch(()=>{library=null});
+ return library;
+}
+async function onExpand(event){
+ const section=event.currentTarget;
+ section.querySelector('.saek-model-status')?.remove();
+ const ready=()=>section.querySelector('.nih3d-research-reference');
+ if(!section.open||ready())return;
+ try{
+  const bridge=await lessonLibrary();
+  if(!section.open||ready())return;
+  await bridge.mountLessonReferences();
+ }catch{/* The regular chapter links remain usable. */}
+ if(!section.open||ready()||section.querySelector('.saek-model-status'))return;
+ const note=document.createElement('p');
+ note.className='saek-model-status';
+ note.setAttribute('role','status');
+ note.textContent='Δεν φορτώθηκαν τα πρόσθετα μοντέλα. Κλείσε και άνοιξε ξανά την ενότητα «3D ανατομία».';
+ section.append(note);
 }
 function openSupplement(event){
  const anchor=event.target.closest?.('.nih3d-research-reference a[data-accession]');

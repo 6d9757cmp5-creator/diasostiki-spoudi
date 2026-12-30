@@ -56,12 +56,21 @@ function goToSection(body,state,node){
 function asideItems(body){
  return {video:body.querySelector('figure.b-lesson-video'),images:body.querySelector('aside.saek-study-images'),exercise:body.querySelector(':scope>.ls-exercise-aside')};
 }
+// A chapter video stays visible in the inline layout, regardless of the last side tab.
+// Use the native pause event to keep the reader's existing resume position.
+function pauseHiddenVideo(body){
+ if(body.classList.contains('ls-collapsed'))return;
+ const hidden=body.classList.contains('ls-text-only')||
+  body.querySelector(':scope>.ls-aside-tabs button[aria-pressed="true"]:not([data-which="video"])');
+ if(hidden)body.querySelector('figure.b-lesson-video video')?.pause();
+}
 function showAside(body,which){
  const items=asideItems(body);
  let shown=null;
  for(const [k,node] of Object.entries(items)){if(!node)continue;const on=k===which&&!shown;node.classList.toggle('ls-aside-on',on);if(on)shown=k}
  if(!shown){const first=Object.entries(items).find(([,n])=>n);if(first){first[1].classList.add('ls-aside-on');shown=first[0]}}
  body.querySelectorAll('.ls-aside-tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.which===shown)));
+ pauseHiddenVideo(body);
 }
 function makeFocusable(pane){
  if(!pane||pane.hasAttribute('tabindex'))return;
@@ -184,8 +193,9 @@ function build(lesson){
  wideState.set(body,state);
  // The reviewed figures belong to the chapter's opening paragraph. Choose them when this
  // chapter opens; headings inside optional explanations do not imply a different asset.
- mark(secs[0].id);showAside(body,items.images?'images':'video');
+ mark(secs[0].id);
  setLayout(body,chosenLayout(lesson)??recommended);
+ showAside(body,items.images?'images':'video');
 }
 function setLayout(body,mode){
  const layout=body.querySelector(':scope>.ls-bar>.ls-layout');
@@ -193,8 +203,8 @@ function setLayout(body,mode){
  layout.value=mode;
  body.classList.toggle('ls-collapsed',mode==='inline');
  body.classList.toggle('ls-text-only',mode==='text');
- if(mode!=='wide')body.querySelector('video')?.pause();
- else wideState.get(body)?.onScroll();
+ pauseHiddenVideo(body);
+ if(mode==='wide')wideState.get(body)?.onScroll();
 }
 function teardown(lesson){
  const body=lesson.querySelector(':scope>.body');if(!body)return;

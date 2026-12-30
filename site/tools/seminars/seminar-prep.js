@@ -99,6 +99,7 @@ async function importSeminars(e){
  try{
   const previous=localStorage.getItem(STORE);
   const incoming=await seminarBackup(file);
+  if(changedVisit())return;
   if(!incoming){status.textContent=failure;return}
   if(pendingSeminarEdits(status))return;
   const names=Object.keys(incoming).map(id=>id.toUpperCase()).join(', ');
@@ -189,7 +190,7 @@ const oralDraftKey=(courseId,index)=>courseId+':'+index;
 const current=()=>selected?progress[selected.id]:null;
 function save(){
  try{
-  if(!selected)return;
+  if(!selected||changedVisit())return;
   const latest=storedSeminars(),id=selected.id;
   if(JSON.stringify(latest[id])!==JSON.stringify(baseline[id])){
    unsaved.add(id);
@@ -214,9 +215,58 @@ function updateCourseProgress(){
  const p=current();
  $('seminarCourseProgress').textContent=p.studied.length+'/12 θεματικές · '+completedCount(p.mixedRun)+'/10 τεστ · '+Object.keys(p.scenarioGrades).length+'/12 σενάρια';
 }
+// A suspended tab can miss the storage event. Recheck before writing or
+// consuming an asynchronous result. Neither token identifies the learner.
+function seminarTokens(id){
+ try{return {context:localStorage.getItem('ekab.gs.context.v1'),reset:localStorage.getItem('ekab.seminar.reset.v1.'+id)}}
+ catch{return {context:null,reset:null}}
+}
+let opened=seminarTokens(''),closed=false;
+function sameVisit(place,id){
+ const now=seminarTokens(id);
+ return (place.context??null)===now.context&&(place.reset??null)===now.reset;
+}
+function endVisit(){
+ if(closed)return;
+ closed=true;
+ for(const anchor of promptVisits.keys())clearPrompt(anchor);
+ scenarioEpoch++;
+ visibleOralDrafts.clear();
+ resetReview();
+ window.EkabSeminarExamUI?.close();
+ selected=null;
+ const course=$('seminarCourse');
+ course.hidden=true;
+ $('seminarHome').hidden=true;
+ $('seminarQuestionNotes').value='';
+ $('seminarOralNotes').value='';
+ document.querySelector('.seminar-backup').hidden=true;
+ const message=make('p','seminar-hint','Η πρόοδος άλλαξε. ');
+ const back=make('a','link-inline','Άνοιξε ξανά τα σεμινάρια');
+ back.href=(sectionMode==='practice'?'practice':'study')+'.html?type=seminars';
+ message.setAttribute('role','status');
+ message.append(back);
+ course.before(message);
+ if(!document.querySelector('dialog[open]'))back.focus();
+}
+function changedVisit(){
+ if(!closed&&!sameVisit(opened,selected?.id||''))endVisit();
+ return closed;
+}
+window.addEventListener('ekab:study-context',endVisit);
+window.addEventListener('pageshow',changedVisit);
+document.addEventListener('visibilitychange',changedVisit);
+for(const type of ['click','input','change']){
+ document.addEventListener(type,event=>{
+  if(event.target.closest?.('#seminarCourse,#seminarHome,.seminar-backup')&&changedVisit()){
+   event.preventDefault();
+   event.stopImmediatePropagation();
+  }
+ },true);
+}
 function rememberView(){
  if(!selected)return;
- const place={id:selected.id,view,unit,oral};
+ const place={id:selected.id,view,unit,oral,...opened};
  try{history.replaceState({...history.state,seminar:place},'');}catch{/* Optional navigation metadata. */}
  if(sectionMode==='practice'){
   try{sessionStorage.setItem('ekab.practice.seminar.v1',JSON.stringify(place));}catch{/* Optional shortcut. */}
@@ -226,7 +276,7 @@ function initialView(id,fromLink){
  const params=new URLSearchParams(location.search);
  const fallback=sectionMode==='practice'?'quiz':'theory';
  const place=history.state?.seminar;
- if(place?.id===id&&['theory','quiz','oral','exam'].includes(place.view)){
+ if(place?.id===id&&sameVisit(place,id)&&['theory','quiz','oral','exam'].includes(place.view)){
   if(Number.isInteger(place.unit)&&place.unit>=0&&place.unit<12)unit=place.unit;
   if(Number.isInteger(place.oral)&&place.oral>=0&&place.oral<12)oral=place.oral;
   return place.view;
@@ -273,7 +323,8 @@ async function openReview(course,point){
  $('seminarSaveStatus').textContent='Δεν άνοιξε το συγκεκριμένο σημείο. Μπορείς να διαβάσεις τη θεωρία.';
 }
 function showHome(){
- if(scenarioSubmitting)return;
+ if(scenarioSubmitting||closed)return;
+ opened=seminarTokens('');
  for(const anchor of promptVisits.keys())clearPrompt(anchor);
  resetReview();
  window.EkabSeminarExamUI?.close();
@@ -297,11 +348,11 @@ function showHome(){
  if(/^#(bls|pbls|ils|phtls|als)$/.test(location.hash))openCourse(location.hash.slice(1),false);
 }
 function openCourse(id,updateHash=true){
- if(scenarioSubmitting)return;
+ if(scenarioSubmitting||changedVisit())return;
  const course=COURSES.find(c=>c.id===id);if(!course)return;
  resetReview();
  if(selected?.id!==course.id)window.EkabSeminarExamUI?.close();
- selected=course;unit=0;
+ selected=course;unit=0;opened=seminarTokens(id);
  prepareTopics();
  // Opening a course is a fresh visit: prior editable drafts require explicit restoration.
  for(let i=0;i<12;i++)visibleOralDrafts.delete(oralDraftKey(id,i));
@@ -712,12 +763,13 @@ async function submitOralBatch(){
  renderOralDraftProgress();
  try{
   for(const caseId of active){
+   if(changedVisit()||scenarioEpoch!==epoch)return;
    // A previous interrupted run can resume without spending requests on already graded cases.
    if(p.scenarioGrades[caseId])continue;
    $('seminarScenarioStatus').textContent='Αξιολογείται το σενάριο '+(active.indexOf(caseId)+1)+'/'+active.length+'. Τα αποτελέσματα θα εμφανιστούν μαζί στο τέλος.';
    const answer=(p.oralNotes[caseId]||'').trim();
    const result=await ai.evaluate({section:'seminar_case',courseId,caseIndex:caseId,answer});
-   if(scenarioEpoch!==epoch||!selected||selected.id!==courseId)return;
+   if(changedVisit()||scenarioEpoch!==epoch||!selected||selected.id!==courseId)return;
    current().scenarioGrades[caseId]={verdict:result.verdict,criticalError:!!result.criticalError};
    current().scenarioFeedback[caseId]={
     verdict:result.verdict,criticalError:!!result.criticalError,
@@ -778,14 +830,14 @@ function bind(){
   status.hidden=false;status.textContent='Έλεγχος γραπτής απάντησης…';
   try{
    const result=await ai.evaluate({section:'seminar',courseId,questionIndex:index,answer});
-   if(selected?.id!==courseId||view!=='quiz'||current().mixedRun!==run||run.pos!==pos)return;
+   if(changedVisit()||selected?.id!==courseId||view!=='quiz'||current().mixedRun!==run||run.pos!==pos)return;
    if(!$('seminarQuestionSolution').hidden){status.textContent='Δεν καταχωρίστηκε αποτέλεσμα επειδή εμφανίστηκε η λύση.';return;}
    ai.render(status,result);
    if(result.verdict==='correct')gradeWritten('right');
    else if(result.verdict==='partial'||result.verdict==='incorrect')gradeWritten('needs');
    else gradeWritten('skipped');
   }catch(error){
-   if(selected?.id!==courseId||view!=='quiz'||current().mixedRun!==run||run.pos!==pos)return;
+   if(changedVisit()||selected?.id!==courseId||view!=='quiz'||current().mixedRun!==run||run.pos!==pos)return;
    status.className='ai-grading-result ai-grading-unavailable';
    status.textContent=error?.userMessage||'Η αξιολόγηση δεν ολοκληρώθηκε.';
   }finally{
@@ -837,7 +889,7 @@ function bind(){
 }
 // Keep an active draft intact when another tab changes a different seminar.
 function refreshProgress(){
- if(scenarioSubmitting||unsaved.size)return;
+ if(changedVisit()||scenarioSubmitting||unsaved.size)return;
  try{
   const fresh=storedSeminars();
   const next=cleanRecord(fresh);
@@ -858,6 +910,7 @@ function refreshProgress(){
 }
 window.addEventListener('ekab:cloud-applied',refreshProgress);
 window.addEventListener('storage',event=>{
+ if(changedVisit())return;
  if(event.key===STORE||event.key===null)refreshProgress();
 });
 if(COURSES.length!==5||COURSES.some(c=>c.units?.length!==12||c.units.some(u=>u.length!==5)||MCQ[c.id]?.length!==12||MCQ[c.id].some(q=>q.length!==6||new Set(q.slice(1,5)).size!==4))){

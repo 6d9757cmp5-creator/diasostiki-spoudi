@@ -110,6 +110,53 @@ if (mode === 'anatomy') {
   });
 }
 
+// Use a silent, local stream so this covers native playback without fetching a lesson.
+async function hiddenVideo(root) {
+  const tabs = root.locator('.ls-aside-tabs');
+  const layout = root.locator('.ls-layout');
+  const video = root.locator('figure.b-lesson-video video');
+  const choose = kind => tabs.locator('[data-which="'+kind+'"]').press('Enter');
+  await choose('video');
+  await video.evaluate(el=>{
+    const canvas = document.createElement('canvas');
+    const stream = canvas.captureStream();
+    el.muted = true;
+    el.srcObject = stream;
+    canvas.getContext('2d').fillRect(0,0,20,20);
+  });
+  const play = async () => {
+    await video.evaluate(el=>{
+      el.play().catch(()=>{});
+      el.srcObject.getVideoTracks()[0].requestFrame();
+    });
+    await video.page().waitForFunction(()=> {
+      const v = document.querySelector('.reader-fold[open] .b-lesson-video video');
+      return v && !v.paused && v.readyState >= 2;
+    },null,{timeout:5000});
+  };
+  try {
+    for (const kind of ['images','exercise']) {
+      await choose('video');
+      await play();
+      assert.equal(await video.evaluate(el=>el.paused),false);
+      await choose(kind);
+      assert(await video.isHidden());
+      assert(await video.evaluate(el=>el.paused));
+    }
+    await choose('video');
+    assert(await video.evaluate(el=>el.paused));
+    await play();
+    await layout.selectOption('inline');
+    assert(await video.isVisible());
+    assert.equal(await video.evaluate(el=>el.paused),false);
+    await layout.selectOption('text');
+    assert(await video.isHidden());
+    assert(await video.evaluate(el=>el.paused));
+  } finally {
+    await video.evaluate(el=>{ for(const track of el.srcObject.getTracks()) track.stop(); el.srcObject=null; });
+  }
+}
+
 async function delayedImages(p, root) {
   const tabs = root.locator('.ls-aside-tabs');
   await tabs.locator('[data-which="video"]').waitFor();
@@ -390,7 +437,10 @@ async function worker() {
       const root=p.locator('#'+job.id+'[open]');
       await root.waitFor({state:'attached'});
       await test(p,root,job);
-      if (delayed) await delayedImages(p,root);
+      if (delayed) {
+        await delayedImages(p,root);
+        await hiddenVideo(root);
+      }
       if (mode==='read' && job.id==='lesson-1') await resizeQuestion(p,root,job,lateGallery);
       assert.equal(p.url(),base+job.page+'#'+job.id);
       assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));

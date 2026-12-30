@@ -84,9 +84,8 @@ html[data-page-family] body main.reader-main .reader-fold .ls-acs-case blockquot
 /* The chapter recall disclaimer stays neutral and readable in automatic dark mode too. */
 html[data-page-family] main.reader-main .atlas-practice-disclaimer{color:var(--muted)!important}
 
-/* A chapter exercise uses the full phone screen and returns to the reading position. */
-@media (max-width:720px){
- .ls-exercise-dialog{position:fixed;inset:0;box-sizing:border-box;width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;padding:16px 16px calc(24px + env(safe-area-inset-bottom));border:0;border-radius:0!important;box-shadow:none!important;background:var(--bg);color:var(--ink);overflow:auto}
+/* A dialog opened on the phone stays usable after rotation. */
+ .ls-exercise-dialog{position:fixed;inset:0;box-sizing:border-box;width:min(100vw,760px);max-width:none;height:100dvh;max-height:none;margin:0;padding:16px 16px calc(24px + env(safe-area-inset-bottom));border:0;border-radius:0!important;box-shadow:none!important;background:var(--bg);color:var(--ink);overflow:auto}
  .ls-exercise-dialog::backdrop{background:rgba(0,0,0,.45)}
  .ls-exercise-dialog{overscroll-behavior:contain;scroll-padding-top:calc(76px + env(safe-area-inset-top))}
  .ls-exercise-head{display:flex;align-items:center;gap:16px;position:sticky;top:-16px;z-index:3;margin:-16px -16px 16px;padding:calc(6px + env(safe-area-inset-top)) 16px 6px;background:var(--bg);border-bottom:1px solid var(--line)}
@@ -100,7 +99,6 @@ html[data-page-family] main.reader-main .atlas-practice-disclaimer{color:var(--m
  html[data-page-family] .ls-exercise-dialog .ls-modal-exercise details>summary{color:var(--ink)!important}
  html[data-page-family] .ls-exercise-dialog :is(.atlas-practice-reference,.atlas-practice-disclaimer){color:var(--ink)!important}
  html[data-page-family] .ls-exercise-dialog .atlas-practice-reference{background:var(--surface)!important}
-}
 
 /* Reading rhythm only. Keep the chosen text size and the existing lesson controls. */
 html[data-page-family] body main.reader-main .reader-fold .reader-paragraph{line-height:1.75!important;text-wrap:pretty}

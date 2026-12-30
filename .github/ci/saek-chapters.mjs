@@ -135,6 +135,42 @@ async function delayedImages(p, root) {
   assert.equal(await tabs.locator('[aria-pressed="true"]').getAttribute('data-which'),'exercise');
 }
 
+// A resize moves the same exercise between the side column and the text.
+// Check the actual focus target, including the phone dialog after rotation.
+async function resizeQuestion(p,root,job) {
+  const phone=job.width===390;
+  if (phone) {
+    await root.locator('.knowledge-check > summary').press('Enter');
+    await root.locator('.ls-exercise-dialog[open]').waitFor();
+  } else if (job.expected==='wide') {
+    await root.locator('.ls-aside-tabs [data-which="exercise"]').press('Enter');
+  }
+  const prompt=root.locator('.ls-acs-quiz .ls-check > summary').nth(3);
+  await prompt.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+  await prompt.press('Enter');
+  const target=await prompt.elementHandle();
+  await p.waitForFunction(el=>el===document.activeElement&&el.parentElement.open,target);
+  const sizes=phone?[[844,390]]:[[1024,768],[job.width,844]];
+  for (const [width,height] of sizes) {
+    await p.setViewportSize({width,height});
+    await p.waitForFunction(el=>{
+      const r=el.getBoundingClientRect();
+      return el===document.activeElement && el.parentElement.open && el.closest('.knowledge-check').open &&
+        el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+    },target,{timeout:3500});
+  }
+  if (phone) {
+    await root.locator('.ls-exercise-back').press('Enter');
+    await root.locator('.ls-exercise-dialog').waitFor({state:'detached'});
+    const back=await root.locator('.knowledge-check > summary').elementHandle();
+    await p.waitForFunction(el=>{
+      const r=el.getBoundingClientRect();
+      return el===document.activeElement && el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+    },back,{timeout:3500});
+    await p.setViewportSize({width:job.width,height:844});
+  }
+}
+
 async function read(p, root, job) {
   const layout = root.locator('.ls-layout');
   await root.locator('figure.ls-concept .ls-zoom').waitFor();
@@ -341,6 +377,7 @@ async function worker() {
       await root.waitFor({state:'attached'});
       await test(p,root,job);
       if (delayed) await delayedImages(p,root);
+      if (mode==='read' && job.id==='lesson-1') await resizeQuestion(p,root,job);
       assert.equal(p.url(),base+job.page+'#'+job.id);
       assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
       assert(!error);

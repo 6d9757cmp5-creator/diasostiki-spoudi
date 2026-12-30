@@ -5,7 +5,7 @@
  * contain no patient data and are not an official protocol. The current tab retains an unfinished decision path. Only counts of tries and safe endings persist on
  * this device (key ekab.cases.v1).
  */
-import { caseLocation, casePoint, caseSeminars } from '../../services/report/case-points.mjs?v=10';
+import { caseLocation, casePoint, caseSeminars, caseSkills } from '../../services/report/case-points.mjs?v=11';
 import { attachStudyPoint, snapshot } from '../study/standard-actions.mjs?v=20';
 import { forgetCase, readCaseSession, saveCaseSession } from './case-session.mjs?v=2';
 import { noteScope, revealNote, takeReturn, watchNoteScope } from '../study/note-return.mjs?v=2';
@@ -86,7 +86,16 @@ export function checkCase(kase) {
   return problems;
 }
 
+const practiceQuestions = new Set(["EOP-A-009","EOP-A-010","EOP-A-016","EOP-A-017","EOP-A-021","EOP-A-022","EOP-A-023","EOP-A-027","EOP-A-029","EOP-A-037","EOP-A-043","EOP-A-054","EOP-A-055","EOP-A-064","EOP-A-068","EOP-A-070","EOP-A-092","EOP-A-102","EOP-B-001","EOP-B-011","EOP-B-022","EOP-B-032","EOP-B-033","EOP-B-035","EOP-B-050","EOP-B-054","EOP-B-055","EOP-B-067","EOP-B-069","EOP-B-075","EOP-B-092","EOP-B-101","EOP-B-114","EOP-B-128","EOP-B-143","EOP-B-155","EOP-B-158","EOP-B-169","EOP-B-175","EOP-B-206"]);
 export function lessonHref(lesson) {
+  if (lesson?.question !== undefined) {
+    return practiceQuestions.has(lesson.question) ? 'theory.html?question=' + lesson.question : '';
+  }
+  if (lesson?.skill !== undefined) {
+    if (!caseSkills.includes(lesson.skill)) return '';
+    const [lab,topic] = lesson.skill.split('-');
+    return 'mentor-' + lab + '.html' + (topic ? '?topic=' + topic : '');
+  }
   if (lesson?.seminar !== undefined) {
     const {seminar,unit} = lesson;
     return caseSeminars.includes(seminar) && Number.isSafeInteger(unit) && unit >= 1 && unit <= 12
@@ -105,7 +114,7 @@ export function lessonHref(lesson) {
 function appendLesson(container, node) {
   const href = lessonHref(node.lesson);
   if (!href) return; // A cached copy may predate the study links.
-  const link = el('a', { className: 'cs-back cs-lesson', href }, (node.lesson.seminar ? 'Δες την ενότητα · ' : node.lesson.international ? 'Δες το μάθημα · ' : 'Δες το κεφάλαιο · ') + node.lesson.title);
+  const link = el('a', { className: 'cs-back cs-lesson', href }, (node.lesson.question ? 'Δες την ερώτηση ' + node.lesson.question + ' · ' : node.lesson.skill ? 'Δες τη δεξιότητα · ' : node.lesson.seminar ? 'Δες την ενότητα · ' : node.lesson.international ? 'Δες το μάθημα · ' : 'Δες το κεφάλαιο · ') + node.lesson.title);
   container.append(el('div', {}, link));
   if (node.lesson.international && !node.lesson.international.startsWith('L1-')) {
     container.append(el('small', {}, 'Αν το μάθημα είναι κλειστό, θα δεις ποιο τεστ χρειάζεται.'));
@@ -154,7 +163,7 @@ export function matchesCaseWord(terms,word,resumable = false) {
 }
 
 function library(entries, current) {
-  const group = k => k.subject === 'seminar' ? 4 : k.subject === 'international' ? 3 : k.subject === 'level' ? 2 : Number(!!k.guided);
+  const group = k => k.subject === 'eoppep' ? 6 : k.subject === 'skill' ? 5 : k.subject === 'seminar' ? 4 : k.subject === 'international' ? 3 : k.subject === 'level' ? 2 : Number(!!k.guided);
   const cases = [...entries].sort((a,b) => group(a)-group(b) || a.id.localeCompare(b.id));
   const menu = el('details', {className:'cs-library'},
     el('summary', {}, 'Όλα τα περιστατικά (' + cases.length + ')'));
@@ -174,7 +183,7 @@ function library(entries, current) {
   const status = el('p', {className:'cs-found', role:'status'});
   const plain = s => s.normalize('NFKD').replace(/[‐‑–—−]/gu,'-').replace(/\p{M}/gu,'').toLowerCase().replaceAll('ς','σ');
   const terms = cases.map(k => {
-    const course = (k.subject === 'international' || k.subject === 'seminar') ? k.nodes[k.start].lesson.title : '';
+    const course = ['eoppep','skill','international','seminar'].includes(k.subject) ? k.nodes[k.start].lesson.title : '';
     return plain([k.id, k.title, k.topic, course, k.guided ? caseLabel(k) : 'BLS Βασική υποστήριξη ζωής'].join(' '));
   });
   search.addEventListener('input', () => {
@@ -219,6 +228,8 @@ function stepText(kase, node) {
 }
 
 function caseLabel(kase) {
+  if (kase.subject === 'eoppep') return 'ΕΟΠΠΕΠ · ' + kase.nodes[kase.start].lesson.title;
+  if (kase.subject === 'skill') return 'Δεξιότητες · ' + kase.nodes[kase.start].lesson.title;
   if (kase.subject === 'seminar') {
     const {seminar,unit} = kase.nodes[kase.start].lesson;
     const name = seminar === 'bls' ? 'BLS/AED' : seminar.toUpperCase();

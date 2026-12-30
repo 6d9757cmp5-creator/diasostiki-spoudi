@@ -1,6 +1,7 @@
 import {sharedRegistryAssets,safeAssetUrl} from './model-preview-catalog.mjs';
 import {audit3DLibrary,proposeBodyComposition,choose3DQuality,LIBRARY_HEADING,studyScope3D} from './central-3d-library.mjs';
-import {safeReturnHref,loadLibrary,studentAtlasAssets} from './nih3d-library.mjs';
+import {studentAtlasAssets} from './anatomy-curation.mjs';
+import {safeReturnHref,loadLibrary} from './nih3d-library.mjs';
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
 const tool='anatomy'; // The patient simulator was removed; every viewer is the anatomy atlas.

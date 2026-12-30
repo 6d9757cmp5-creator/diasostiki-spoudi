@@ -3,7 +3,23 @@
 const moduleUrl=new URL(import.meta.url);
 const retry=moduleUrl.searchParams.get('retry');
 const suffix=retry&&/^[0-9]+$/.test(retry)?'?retry='+retry:'';
-const {loadLibrary,selectLibraryModels,viewerHref}=await import('./nih3d-library.mjs'+suffix);
+const [{loadLibrary,selectLibraryModels:rankModels,viewerHref},{sharedRegistryAssets},{studentAtlasAssets}]=await Promise.all([
+ import('./nih3d-library.mjs'+suffix),
+ import('./model-preview-catalog.mjs'+suffix),
+ import('./anatomy-curation.mjs'+suffix)
+]);
+// Filter before ranking so a hidden model cannot displace an eligible match.
+const inventories=new WeakMap();
+export function selectLibraryModels(data,options){
+ if(!Array.isArray(data?.models))return [];
+ if(options.surface==='cockpit')return rankModels(data,options);
+ if(!inventories.has(data)){
+  const assets=sharedRegistryAssets(data,{tool:'anatomy',dataset:'all'});
+  const ids=new Set(studentAtlasAssets(data,assets).map(item=>item.id));
+  inventories.set(data,{...data,models:data.models.filter(model=>ids.has(String(model.id)))});
+ }
+ return rankModels(inventories.get(data),options);
+}
 const el=id=>document.getElementById(id);
 const root=new URL('../../',import.meta.url);
 const library=()=>loadLibrary(root).catch(()=>null);

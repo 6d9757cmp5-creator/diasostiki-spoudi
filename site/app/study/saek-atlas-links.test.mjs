@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync, statSync} from 'node:fs';
-import {atlasRole} from '../../tools/anatomy-library/anatomy-curation.mjs';
-import {studentAtlasAssets,selectLibraryModels, viewerHref, safeReturnHref, LIBRARY_PATH} from '../../tools/anatomy-library/nih3d-library.mjs';
+import {selectLibraryModels} from '../../tools/anatomy-library/nih3d-learning-surface.mjs';
+import {sharedRegistryAssets} from '../../tools/anatomy-library/model-preview-catalog.mjs';
+import {atlasRole,studentAtlasAssets} from '../../tools/anatomy-library/anatomy-curation.mjs';
+import {viewerHref, safeReturnHref, LIBRARY_PATH} from '../../tools/anatomy-library/nih3d-library.mjs';
 
 const read = path => readFileSync(new URL('../../' + path, import.meta.url), 'utf8');
 const links = read('tools/anatomy-3d/saek-jumps.js');
@@ -29,7 +31,7 @@ test('only lessons with available supplementary models request the extra library
 
 test('supplementary lesson links select a local model and return to the same chapter under Pages', () => {
   const cat = JSON.parse(read(LIBRARY_PATH));
-  const targets = new Set(studentAtlasAssets(cat).map(item=>item.details.accession));
+  const targets = new Set(studentAtlasAssets(cat,sharedRegistryAssets(cat,{dataset:'all'})).map(item=>item.details.accession));
   const rootUrl = 'https://example.org/study/';
   const chapters = links.split('const chaptersWithModels = new Set([')[1].split(']);')[0];
   for (const [,courseId,chapterId] of chapters.matchAll(/'(\d{2})\/(\d+)'/g)) {

@@ -194,7 +194,9 @@ test('all study sign-in buttons load the same cached account UI and return helpe
   };
   const account = read('app/ui/updates.js','updates.js').match(/account:'(account-ui\.js\?app=[^']+)'/)[1];
   const helper = read('app/account/account-ui.js','account-ui.js').match(/from '\.\/(app\/account\/certificate-return\.mjs\?v=\d+)'/)[1];
-  for (const asset of [account,helper]) assert.ok(f.calls.has(url(asset)),asset);
+  const reminder = read('app/study/study-addons.mjs','study-addons.mjs').match(/import\('\.\/(app\/study\/keep-progress\.mjs\?v=\d+)'/)[1];
+  const destination = read('app/study/keep-progress.mjs').match(/from '\.\.\/account\/(certificate-return\.mjs\?v=\d+)'/)[1];
+  for (const asset of [account,helper,reminder,'app/account/'+destination]) assert.ok(f.calls.has(url(asset)),asset);
   for (const module of ['app/account/study-access.mjs','app/study/keep-progress.mjs']) {
     assert.ok(read(module).includes("'../../"+account+"'"),module);
   }

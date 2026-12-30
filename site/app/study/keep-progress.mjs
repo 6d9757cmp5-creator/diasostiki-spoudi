@@ -2,6 +2,8 @@
  * R4-50: all material opens without an account. After the FIRST completed chapter, one small note offers to keep
  * the progress on another device. It appears once (key ekab.keep-progress.v1) and never blocks reading.
  */
+import { rememberStudyLogin } from '../account/certificate-return.mjs?v=4';
+
 const SEEN = 'ekab.keep-progress.v1';
 const READ = /^ekab\.saek\.read\.v1\.\d\d\.\d+$/;
 const get = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -24,6 +26,22 @@ let waiting = pending();
 let timer, dismiss;
 let finished = false;
 let previousCount = readCount();
+
+// Scope the return to this reminder's dialog. Closing it must not redirect
+// an unrelated login, and merely opening it must not write a destination.
+function rememberLessonOnLogin(dialog) {
+  function choose(event) {
+    const button = event.target.closest('[data-google-login], [data-telegram-login]');
+    if (!button || button.disabled) return;
+    const provider = button.hasAttribute('data-google-login') ? 'google' : 'telegram';
+    const course = /\/saek-course-(\d\d)\.html$/.exec(location.pathname);
+    const lesson = document.querySelector('details.reader-fold[open][id^="lesson-"]');
+    if (course && lesson) rememberStudyLogin(provider, 'saek-' + course[1] + '-' + lesson.id.slice(7));
+    else if (location.pathname.endsWith('/saek.html')) rememberStudyLogin(provider, 'saek');
+  }
+  dialog.addEventListener('click', choose, true);
+  dialog.addEventListener('close', () => dialog.removeEventListener('click', choose, true), {once:true});
+}
 
 function show() {
   timer = undefined;
@@ -79,7 +97,9 @@ function show() {
       if (!trigger || trigger.disabled) throw new Error('account unavailable');
       returnFocus();
       trigger.click();
-      if (!document.getElementById('accountDialog')?.open) throw new Error('account unavailable');
+      const dialog = document.getElementById('accountDialog');
+      if (!dialog?.open) throw new Error('account unavailable');
+      rememberLessonOnLogin(dialog);
       close();
     } catch {
       if (!box.isConnected) return;

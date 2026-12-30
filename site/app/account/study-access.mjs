@@ -28,8 +28,10 @@ export function accountButton(login,status) {
       const account = await (window.EkabUpdates?.loadAccount?.() ?? import('../../account-ui.js?app=20261230-2'));
       account.initAccountUI();
       if (!document.getElementById('accountDialog')) throw new Error('dialog');
+      // A cached module may be ready before this button's click has ended.
+      await new Promise(resolve => setTimeout(resolve, 0));
       login.disabled = false;
-      if (login.isConnected) login.click();
+      if (login.isConnected && !document.getElementById('accountDialog')?.open) login.click();
     } catch {
       status.textContent = 'Δεν άνοιξε η σύνδεση. Έλεγξε το δίκτυο και δοκίμασε ξανά.';
     } finally { login.disabled = false; }

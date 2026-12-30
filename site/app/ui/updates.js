@@ -164,7 +164,10 @@ document.addEventListener('click', async event => {
     account.initAccountUI();
     const dialog = document.getElementById('accountDialog');
     if (!dialog) throw new Error('dialog unavailable');
-    if (!dialog.open) trigger.click();
+    // A cached import may resolve during the original click. Native buttons
+    // ignore another click on themselves until that event has finished.
+    await new Promise(resolve => setTimeout(resolve, 0));
+    if (trigger.isConnected && !dialog.open) trigger.click();
   } catch {
     if (trigger.isConnected) alert('Δεν άνοιξε η σύνδεση. Έλεγξε το δίκτυο και δοκίμασε ξανά. Η πρόοδός σου μένει εδώ.');
   } finally {

@@ -28,7 +28,7 @@ function loadAssets(page, scriptSrc, baseURI = page, fetch, load) {
   };
   const window = {};
   runInNewContext(load ? script.replaceAll('import(', 'load(') : script,
-    { URL, location: new URL(page), document, window, fetch, load });
+    { URL, location: new URL(page), document, window, fetch, load, setTimeout });
   return { elements, handlers, document, updates:window.EkabUpdates };
 }
 
@@ -55,6 +55,26 @@ test('a failed account import retries on demand and shares the next request', as
   assert.equal(await retry, account);
   assert.equal(await updates.loadAccount(), account);
   assert.deepEqual(attempts, [original.href, original.href + '&retry=1', original.href + '&retry=2']);
+});
+
+test('menu retries wait for the activating click to finish before replay', async () => {
+  const base = 'https://example.test/ekab-spoudi/';
+  let dialog;
+  let clicks = 0;
+  let activating = true;
+  const account = { initAccountUI() { dialog = { open: false }; } };
+  const load = async url => url.includes('appwrite-client.js') ? new Promise(() => {}) : account;
+  const { updates, handlers, document } = loadAssets(base, base + 'updates.js', base, undefined, load);
+  await updates.loadAccount();
+  document.getElementById = id => id === 'accountDialog' ? dialog : null;
+  const trigger = {
+    isConnected: true, setAttribute() {}, removeAttribute() {},
+    click() { if (!activating) clicks++; }
+  };
+  const e = { target: { closest: () => trigger }, preventDefault() {} };
+  setTimeout(() => { activating = false; }, 0);
+  await Promise.all(handlers.get('click').map(handler => handler(e)));
+  assert.equal(clicks, 1);
 });
 
 test('published entry loads the same assets under the Pages subdirectory', () => {

@@ -690,6 +690,17 @@ const runs = await Promise.all(combos.map(async ({ scheme, vp, phone }) => {
       try {
         const chapter = page.locator('details.reader-fold[open]').first();
         await chapter.locator('.ls-acs-quiz .ls-check .ls-note').first().waitFor({state:'attached', timeout:6000});
+        const readable = await chapter.evaluate(el => {
+          const paragraph = el.querySelector('.ls-acs-core > p');
+          const passages = [...paragraph.querySelectorAll(':scope > .ls-passage')];
+          const tools = paragraph.nextElementSibling;
+          return passages.length > 1 && passages.map(part => part.textContent).join('') === paragraph.textContent &&
+            passages.every(part => getComputedStyle(part).display === 'block' &&
+              getComputedStyle(part).fontSize === getComputedStyle(paragraph).fontSize) &&
+            parseFloat(getComputedStyle(passages[1]).marginBlockStart) > 0 &&
+            tools.querySelectorAll('.ls-note').length === 1 && tools.querySelectorAll('.ls-report').length === 1;
+        });
+        if (!readable) (findings.L1 ||= []).push('έλεγξε τα κενά ανάμεσα στις προτάσεις και τα εργαλεία της παραγράφου');
         const prompts = await chapter.evaluate(el => [...el.querySelectorAll('.ls-acs-quiz .ls-check,.atlas-chapter-practice-inner')]
           .map(item => {
             const row = item.querySelector(':scope > .ls-tools');

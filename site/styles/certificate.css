@@ -64,7 +64,10 @@
 .ct-cert .ct-head{line-height:1.15;text-wrap:balance}
 .ct-cert :is(.ct-head,.ct-line,.ct-date){overflow-wrap:anywhere}
 @media screen and (min-width:761px){
- .ct-cert{height:auto;min-height:fit-content}
+ .ct-list,.ct-item{min-width:0}
+ .ct-item{container-type:inline-size}
+ .ct-cert{aspect-ratio:auto;width:100%;box-sizing:border-box;min-height:min(70.71cqw,622px);padding:clamp(28px,6cqw,53px);gap:min(1.35cqw,12px)}
+ .ct-cert .ct-who{max-width:100%}
  .ct-cert .ct-head{font-size:4.25cqw}
 }
 @media print{

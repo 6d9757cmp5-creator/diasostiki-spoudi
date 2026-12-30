@@ -722,6 +722,12 @@ $('#eoppepGradeAI').onclick=async ()=>{
  try{
   const result=await service.evaluate({section:'eoppep',questionId:qid,answer});
   if(pool[index]?.id!==qid||index!==started)return;
+  state=progressStore.read();
+  if(!review.sameDraft(state[qid],answer)){
+   syncField('#draft',state[qid]?.draft);
+   output.textContent='Η απάντηση άλλαξε. Δεν καταχωρίστηκε βαθμός για το παλιό κείμενο.';
+   return;
+  }
   showAnswer();
   if(result.verdict==='correct')assess('correct');
   else if(result.verdict==='partial')assess('assisted');
@@ -834,7 +840,7 @@ function reflectProgress(){
  const q=bank.find(item=>item.id===catalogSelectedId);
  if(q)paintCatalogProgress(q);
  const current=pool[index];
- if(current&&!current.supplementary&&!gradingPending&&!lockedThisRun.has(current.id)){
+ if(current&&!current.supplementary&&!lockedThisRun.has(current.id)){
   syncField('#draft',state[current.id]?.draft);
  }
  // Note input in another tab can produce a storage event per keystroke.
@@ -871,7 +877,7 @@ function clearEstimate(){
  if(!finish)return;finish.hidden=false;const single=$('#eoppepGradeAI');if(single)single.hidden=true;
  const style=document.createElement('style');style.textContent='#eoppepGradeAI{display:none!important}';document.head.append(style);
  const eligible=q=>!q.supplementary&&q.answerStatus==='reviewed_educational';
- const matches=item=>typeof state[item.questionId]?.draft==='string'&&state[item.questionId].draft.trim()===item.answer;
+ const matches=item=>review.sameDraft(state[item.questionId],item.answer);
  const queued=()=>ai.queue.all().filter(j=>j.section==='eoppep');
  function apply(item,result){
   const q=bank.find(x=>x.id===item.questionId);
@@ -946,12 +952,18 @@ function clearEstimate(){
   try{
    const batch=await evaluate(job);
    commit(batch);
+   batch.pending=batch.pending.filter(matches);
    if(batch.pending.length&&!retain(job,batch)){
     note.textContent='Η αναμονή δεν αποθηκεύτηκε. Δοκίμασε ξανά πριν φύγεις.';return;
    }
    await summary();
   }catch{note.textContent='Δεν ολοκληρώθηκε η αξιολόγηση. Δοκίμασε ξανά.'}
-  finally{gradingPending=false;finish.disabled=false;finish.textContent='Ολοκλήρωση και αξιολόγηση'}
+  finally{
+   gradingPending=false;
+   finish.disabled=false;
+   finish.textContent='Ολοκλήρωση και αξιολόγηση';
+   reflectProgress();
+  }
  };
  async function drain(){
   if(!ai?.queue||draining||gradingPending||document.hidden||navigator.onLine===false)return;

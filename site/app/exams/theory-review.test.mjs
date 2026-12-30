@@ -143,3 +143,15 @@ test('an unreadable or damaged record is never replaced with an empty snapshot',
   assert.equal(a.read().one.seen,2);
   assert.equal(values.get('progress'),'false');
 });
+
+test('a late grade requires the still-current draft, including a deletion from another tab', () => {
+  const {a,b} = pair();
+  const {api} = fixture();
+  a.edit(rows=>{ rows.one = {draft:'  first  '}; });
+  assert.equal(api.sameDraft(a.read().one,'first'),true);
+  b.edit(rows=>{rows.one.draft='second';});
+  assert.equal(api.sameDraft(a.read().one,'first'),false);
+  b.edit(rows=>{rows.one.draft='';});
+  assert.equal(api.sameDraft(a.read().one,'second'),false);
+  assert.equal(api.sameDraft(undefined,'first'),false);
+});

@@ -111,5 +111,10 @@
     }
     return {read, edit};
   }
-  window.EkabTheoryReview = Object.freeze({context, current, snapshot, restore, direct, progressStore});
+  // Compare against the submitted text after the async reply, including
+  // edits or removals made in a second tab while the request was pending.
+  function sameDraft(record,answer) {
+    return typeof record?.draft === 'string' && record.draft.trim() === answer;
+  }
+  window.EkabTheoryReview = Object.freeze({context, current, snapshot, restore, direct, progressStore, sameDraft});
 })();

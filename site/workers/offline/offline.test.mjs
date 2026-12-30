@@ -163,6 +163,9 @@ test('upgrading a complete copy also refreshes the lesson atlas entry points', a
   for (const [, ref] of markup.matchAll(/(?:src|href)="([.]{2}\/[.]{2}\/tools\/anatomy-3d\/[^"]+)"/g)) {
     assert.ok(f.calls.has(new URL(ref, url('ui-tools/anatomy-3d/index.html')).href), ref);
   }
+  const loader = readFileSync(new URL('../../tools/anatomy-3d/whole-body.mjs',import.meta.url),'utf8');
+  const plate = loader.match(/import\('\.\/(fallback-2d\.mjs\?v=\d+)'/)[1];
+  assert.ok(f.calls.has(url('tools/anatomy-3d/'+plate)),plate);
   for (const route of ['saek-course-10.html', 'tools/anatomy-3d/saek-jumps.js', 'ui-tools/anatomy-3d/index.html',
     'tools/anatomy-3d/whole-body.mjs', 'tools/anatomy-3d/anatomy-v6.css', 'tools/anatomy-3d/fallback-2d.mjs']) {
     assert.ok(routes.includes('/course/' + route), route);

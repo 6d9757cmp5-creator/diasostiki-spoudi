@@ -8,6 +8,35 @@ test('the four study structures are found by their Greek names, with or without 
  assert.deepEqual(search('κάτι που δεν υπάρχει'),[]);
  assert.equal(search('').length,ENTRIES.length);
 });
+test('a side narrows the local atlas to a paired structure in anterior view',()=>{
+ for(const [query,id,name,side] of [
+  ['ΑΡΙΣΤΕΡΟΣ   ΝΕΦΡΟΣ','kidney','Αριστερός νεφρός','left'],
+  ['νεφρό δεξιά','kidney','Δεξιός νεφρός','right'],
+  ['left kidney','kidney','Αριστερός νεφρός','left'],
+  ['δεξιού πνεύμονα','lungs','Δεξιός πνεύμονας','right'],
+  ['πνεύμονας αριστερός','lungs','Αριστερός πνεύμονας','left'],
+  ['Δεξιά ωμοπλάτη','scapula','Δεξιά ωμοπλάτη','right'],
+  ['αριστερής ωμοπλάτης','scapula','Αριστερή ωμοπλάτη','left'],
+  ['αριστερό μηριαίο οστό','femur','Αριστερό μηριαίο οστό','left'],
+  ['δεξί μηριαίο','femur','Δεξιό μηριαίο οστό','right'],
+  ['femur right','femur','Δεξιό μηριαίο οστό','right']
+ ]){
+  const found=search(query);
+  assert.equal(found.length,1,query);
+  assert.equal(found[0].id,id);
+  assert.equal(found[0].name,name);
+  assert.equal(found[0].side,side);
+  assert.ok(found[0].alt.includes(name));
+  assert.equal(found[0].img,focusEntry(id).img);
+  assert.equal(focusEntry(id).side,undefined);
+ }
+ for(const q of ['αριστερός','αριστερός δεξιός νεφρός','left heart','δεξιά καρδιά','kidney left right','right spinal cord']){
+  assert.deepEqual(search(q),[],q);
+ }
+ assert.deepEqual(search('left kidney',lessonPlates('heart')),[]);
+ assert.deepEqual(search('νεφρός'),[focusEntry('kidney')]);
+});
+
 test('every entry has text, a picture and an equivalent description of the picture',()=>{
  for(const e of ENTRIES){assert.ok(e.where.length>20&&e.alt.length>20&&/\.svg$/.test(e.img),e.id)}
 });

@@ -369,6 +369,13 @@
       "slotKey": "2026-12-29 09:30"
     }
   ],
-  "reservations": [],
+  "reservations": [
+    {
+      "key": "weekly:2026-12-30:announcements:text:4d38375ec29e",
+      "slotKey": "2026-12-30 18:30",
+      "reservedAt": "2026-12-30T16:31:08.100Z",
+      "attemptId": "weekly:2026-12-30:announcements:text:4d38375ec29e@2026-12-30 18:30"
+    }
+  ],
   "dropped": []
 }

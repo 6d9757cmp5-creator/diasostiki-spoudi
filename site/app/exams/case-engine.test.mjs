@@ -50,10 +50,23 @@ test('a safe branch does not hide a dead end, a trapped cycle or an unreachable 
 
 test('each step offers its own published lesson without a decision path or score', () => {
   assert.equal(lessonHref(undefined), '');
+  const curriculum = JSON.parse(readFileSync(new URL('../../global-standard/global-standard.json',import.meta.url),'utf8'));
+  const levels = new Map(curriculum.levels.map(l=>['LV-'+l.key,l.lessons]));
+  for (const id of ['SP-00','L1-01?score=1','https://invalid.example','L1-01#x','L2-99']) {
+    assert.equal(lessonHref({international:id}), '');
+  }
   assert.equal(lessonHref({ course: 5, chapter: '1?score=1' }), '');
   for (const item of data.cases) {
     for (const node of Object.values(item.nodes)) {
       const [file, fragment] = lessonHref(node.lesson).split('#');
+      if (item.subject==='level') {
+        assert.equal(file,'global-standard.html');
+        const lesson = levels.get(item.id)?.find(l=>l.id===fragment);
+        assert.ok(lesson,fragment);
+        assert.equal(node.lesson.title,lesson.title);
+        assert.equal(new URLSearchParams(file.split('?')[1]).size,0);
+        continue;
+      }
       assert.match(file, /^saek-course-\d\d\.html$/);
       const html = readFileSync(new URL('../../pages/source/saek/' + file, import.meta.url), 'utf8');
       const heading = html.split('id="' + fragment + '"')[1]?.split('</summary>')[0];
@@ -145,13 +158,21 @@ test('a session keeps only the current path and random study context, with a gue
   }
 });
 
-test('all four decisions of every guided case resume exactly, including corrections and continuation', () => {
+test('every path through four course decisions and eight level decisions resume exactly, including corrections and continuation', () => {
   const cases = data.cases.filter(item => item.guided);
-  assert.deepEqual(cases.map(item => item.id).sort(), Array.from({length:20},(_,i)=>String(i+1).padStart(2,'0')).map(code=>'S-'+code));
+  const levels=cases.filter(item=>item.subject==='level');
+  assert.deepEqual(levels.map(item=>item.id).sort(),['LV-1','LV-2','LV-3','LV-4','LV-5','LV-specialist']);
+  assert.equal(cases.length,26);
+  assert.deepEqual(cases.filter(item=>item.subject==='saek').map(item => item.id).sort(), Array.from({length:20},(_,i)=>String(i+1).padStart(2,'0')).map(code=>'S-'+code));
   for (const item of cases) {
     const ids = Object.keys(item.nodes);
-    assert.equal(ids.length,4);
-    for (let mask = 0; mask < 16; mask++) {
+    assert.equal(ids.length,item.subject==='level'?8:4);
+    if (item.subject==='level') {
+      assert.ok(ids.some(id=>item.nodes[id].choices.some(c=>c.critical && c.feedback)));
+      assert.ok(ids.some(id=>item.nodes[id].readings.length>=2));
+      assert.deepEqual(new Set(Object.values(item.nodes).map(n=>n.source)),new Set(Object.keys(item.references)));
+    }
+    for (let mask = 0; mask < 2**ids.length; mask++) {
       let state = startState(item);
       const path = [], revised = [];
       function act(index) {

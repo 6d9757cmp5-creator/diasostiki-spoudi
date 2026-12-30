@@ -1,11 +1,11 @@
 /**
  * B5: a branching practice case. The player reads one step at a time and picks what to do. A wrong choice that is not
- * dangerous gives feedback and lets the user choose again; a critical error ends the case with the reason; a safe
+ * dangerous gives feedback and lets the user choose again; a critical error ends the park case or requires correction in guided practice; a safe
  * ending ends it well. Every ending shows the steps of the guideline and offers a new try. The cases are imaginary,
  * contain no patient data and are not an official protocol. The current tab retains an unfinished decision path. Only counts of tries and safe endings persist on
  * this device (key ekab.cases.v1).
  */
-import { caseLocation, casePoint } from '../../services/report/case-points.mjs?v=3';
+import { caseLocation, casePoint } from '../../services/report/case-points.mjs?v=4';
 import { attachStudyPoint, snapshot } from '../study/standard-actions.mjs?v=20';
 import { forgetCase, readCaseSession, saveCaseSession } from './case-session.mjs?v=2';
 import { noteScope, revealNote, takeReturn, watchNoteScope } from '../study/note-return.mjs?v=2';
@@ -87,6 +87,11 @@ export function checkCase(kase) {
 }
 
 export function lessonHref(lesson) {
+  if (lesson?.international !== undefined) {
+    const id = lesson.international;
+    return typeof id === 'string' && /^(?:L1-0[1-6]|L2-0[1-9]|L[34]-0[1-4]|L5-0[1-9]|SP-0[1-5])$/.test(id)
+      ? 'global-standard.html#' + id : '';
+  }
   if (!Number.isSafeInteger(lesson?.course) || lesson.course < 1 ||
       !Number.isSafeInteger(lesson.chapter) || lesson.chapter < 1) return '';
   return 'saek-course-' + String(lesson.course).padStart(2, '0') + '.html#lesson-' + lesson.chapter;
@@ -95,8 +100,11 @@ export function lessonHref(lesson) {
 function appendLesson(container, node) {
   const href = lessonHref(node.lesson);
   if (!href) return; // A cached copy may predate the study links.
-  const link = el('a', { className: 'cs-back cs-lesson', href }, 'Δες το κεφάλαιο · ' + node.lesson.title);
+  const link = el('a', { className: 'cs-back cs-lesson', href }, (node.lesson.international ? 'Δες το μάθημα · ' : 'Δες το κεφάλαιο · ') + node.lesson.title);
   container.append(el('div', {}, link));
+  if (node.lesson.international && !node.lesson.international.startsWith('L1-')) {
+    container.append(el('small', {}, 'Αν το μάθημα είναι κλειστό, θα δεις ποιο τεστ χρειάζεται.'));
+  }
 }
 
 const get = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { return {}; } };
@@ -131,11 +139,12 @@ function caseHref(kase) {
 }
 
 function library(entries, current) {
-  const cases = [...entries].sort((a,b) => Number(a.guided || 0)-Number(b.guided || 0) || a.id.localeCompare(b.id));
+  const group = k => k.subject === 'level' ? 2 : Number(!!k.guided);
+  const cases = [...entries].sort((a,b) => group(a)-group(b) || a.id.localeCompare(b.id));
   const menu = el('details', {className:'cs-library'},
     el('summary', {}, 'Όλα τα περιστατικά (' + cases.length + ')'));
   const items = el('nav', {}, ...cases.map(kase => {
-    const label = kase.guided ? 'ΣΑΕΚ ' + kase.id.slice(2) : 'Βασική υποστήριξη ζωής';
+    const label = caseLabel(kase);
     const saved = readCaseSession(kase.id);
     const active = saved && (saved.paused || resumeCase(kase, saved).path.length);
     const link = el('a', {href:caseHref(kase)},
@@ -148,7 +157,7 @@ function library(entries, current) {
   search.setAttribute('aria-label','Αναζήτηση μαθήματος ή περιστατικού');
   const status = el('p', {className:'cs-found', role:'status'});
   const plain = s => s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replaceAll('ς','σ');
-  const terms = cases.map(k => plain([k.id, k.title, k.topic, k.guided ? 'ΣΑΕΚ ' + k.id.slice(2) : 'BLS Βασική υποστήριξη ζωής'].join(' ')));
+  const terms = cases.map(k => plain([k.id, k.title, k.topic, k.guided ? caseLabel(k) : 'BLS Βασική υποστήριξη ζωής'].join(' ')));
   search.addEventListener('input', () => {
     const words = plain(search.value.trim()).split(/\s+/);
     let count = 0;
@@ -183,14 +192,23 @@ function stepText(kase, node) {
   return kase.guided ? node.observation + ' ' + node.text : node.text;
 }
 
+function caseLabel(kase) {
+  if (kase.subject === 'level') {
+    const name = kase.id === 'LV-specialist' ? 'Εξειδίκευση' : 'Επίπεδο ' + kase.id.slice(3);
+    return 'Διεθνές πρότυπο · ' + name;
+  }
+  return kase.guided ? 'ΣΑΕΚ ' + kase.id.slice(2) : 'Βασική υποστήριξη ζωής';
+}
+
 function guidedDebrief(root, kase, state) {
   const list = el('ol');
   for (const id of state.trail) {
     const node = kase.nodes[id];
     const retry = state.revised?.includes(id);
+    const correction = node.choices.some(c=>c.critical) ? 'Διορθώθηκε κρίσιμο λάθος' : 'Μετά από διόρθωση';
     const right = node.choices.find(c=>c.why);
     const row = el('li', {}, el('h4', {}, node.title),
-      el('strong', {className:retry ? 'cs-revised' : ''}, retry ? 'Μετά από διόρθωση' : 'Με την πρώτη'),
+      el('strong', {className:retry ? 'cs-revised' : ''}, retry ? correction : 'Με την πρώτη'),
       el('p', {}, right.label));
     if (retry) {
       row.append(el('p', {}, node.choices.find(c=>c.feedback).feedback));
@@ -225,8 +243,9 @@ function guidedStep(root, kase, state, passage, select, signal) {
   }
   root.append(list);
   if (state.feedback) {
+    const critical = node.choices.some(c=>c.critical && c.explanationId === state.explanationId);
     const message = el('div', {className:ready ? 'cs-result' : 'cs-result cs-retry', tabIndex:-1},
-      el('strong', {}, ready ? 'Σωστά' : 'Δοκίμασε ξανά'), passage(state.explanationId,state.feedback));
+      el('strong', {}, ready ? 'Σωστά' : critical ? 'Κρίσιμο λάθος · Δοκίμασε ξανά' : 'Δοκίμασε ξανά'), passage(state.explanationId,state.feedback));
     root.append(message);
     if (!ready) {
       appendLesson(message,node);
@@ -257,9 +276,16 @@ function finishLayout(root, kase, state) {
   const events = state.trail.map(id => kase.nodes[id].observation);
   if (events.every(Boolean)) {
     const list = el('ol');
-    for (const text of events) list.append(el('li', {}, text));
+    // Keep the latest observation beside the question on long level cases.
+    list.reversed = kase.subject === 'level';
+    for (const text of events) {
+      const row = el('li', {}, text);
+      if (list.reversed) list.prepend(row);
+      else list.append(row);
+    }
     const label = state.end ? 'Τελευταίο βήμα' : 'Τώρα';
-    list.lastElementChild.prepend(el('strong', {}, label));
+    const latest = list.reversed ? list.firstElementChild : list.lastElementChild;
+    latest.prepend(el('strong', {}, label));
     const timeline = el('aside', { className: 'cs-timeline' }, el('h3', {}, 'Εξέλιξη περιστατικού'), list);
     const question = el('div', { className: 'cs-decision' }, ...root.childNodes);
     root.append(el('div', { className: 'cs-round' }, question, timeline));
@@ -289,7 +315,7 @@ function reviewCase(root, kase, passage) {
     if (node.readings?.length) group.append(readings(node));
     for (const choice of node.choices) {
       const outcome = choice.next ? 'Συνέχεια' : choice.end === 'safe' ? 'Ασφαλές τέλος'
-        : choice.end === 'critical' ? 'Κρίσιμο λάθος' : 'Νέα προσπάθεια';
+        : choice.end === 'critical' || choice.critical ? 'Κρίσιμο λάθος' : 'Νέα προσπάθεια';
       const option = el('div', { className:'cs-option' },
         el('strong', {}, outcome), el('div', {}, '«' + choice.label + '»'));
       if (choice.explanationId) option.append(passage(choice.explanationId, choice.feedback || choice.why));
@@ -381,8 +407,8 @@ export async function mountCases(root, dataUrl) {
       }
       root.prepend(tools);
     }
-    if (current.guided) head.prepend(el('p',{className:'cs-topic'},'ΣΑΕΚ ' + current.id.slice(2) + ' · ' + current.topic));
-    root.dataset.subject = kase.subject || '';
+    if (current.guided) head.prepend(el('p',{className:'cs-topic'},caseLabel(current) + ' · ' + current.topic));
+    root.dataset.subject = current.subject || '';
     const lead = document.getElementById('caseLead');
     if (lead) lead.textContent = current.guided
       ? 'Φανταστική άσκηση. Στο πεδίο ισχύουν τα πρωτόκολλα της υπηρεσίας σου.'

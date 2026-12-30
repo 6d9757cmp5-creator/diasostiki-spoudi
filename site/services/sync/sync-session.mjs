@@ -38,6 +38,36 @@ export function syncSession({userId, owner, current, locks}) {
   return {signal, verify, unchanged, exclusive, stop:() => lifetime.abort()};
 }
 
+// The other tab only signals a change. The device lock and the saved
+// setting for this owner decide whether synchronization can resume.
+export function watchSyncSetting(session, userId, read, apply, Channel = globalThis.BroadcastChannel) {
+  async function refresh() {
+    try {
+      session.unchanged(userId);
+      await session.exclusive(async () => {
+        session.unchanged(userId);
+        const saved = await read(userId);
+        session.unchanged(userId);
+        apply(saved.enabled === true);
+      });
+    } catch { /* Leave the local controls alone if the session changed or storage is unavailable. */ }
+  }
+
+  let channel;
+  if (Channel && !session.signal.aborted) {
+    try {
+      channel = new Channel('ekab-sync-setting');
+      channel.onmessage = refresh;
+      session.signal.addEventListener('abort', () => channel.close(), {once:true});
+    } catch { /* Returning to the tab also checks the setting. */ }
+  }
+  function notify() {
+    if (session.signal.aborted) return;
+    try { channel?.postMessage('changed'); } catch { /* The saved setting still applies. */ }
+  }
+  return {notify, refresh};
+}
+
 // Save the baseline of the values already applied to local storage before
 // any more network requests. PDF records still describe the previous
 // inventory until the independent document transaction has succeeded.

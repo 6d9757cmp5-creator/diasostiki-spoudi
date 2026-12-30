@@ -38,6 +38,25 @@ export function syncSession({userId, owner, current, locks}) {
   return {signal, verify, unchanged, exclusive, stop:() => lifetime.abort()};
 }
 
+// Save the baseline of the values already applied to local storage before
+// any more network requests. PDF records still describe the previous
+// inventory until the independent document transaction has succeeded.
+export function appliedProgress(state, entries, visible) {
+  const withLocalPdfs = (next, previous) => {
+    const values = { ...next };
+    for (const key of Object.keys(values)) if (key.startsWith('p:')) delete values[key];
+    for (const [key, value] of Object.entries(previous)) {
+      if (key.startsWith('p:')) values[key] = value;
+    }
+    return values;
+  };
+  return {
+    ...state,
+    entries: withLocalPdfs(entries, state.entries),
+    view: withLocalPdfs(visible, state.view),
+  };
+}
+
 // A restored document can have the same size, date and bytes as a deleted one.
 // Neither an old cache nor a previously published record revives its cloud file.
 export async function pdfUploadRecord(cached, entry, stamp, digest) {

@@ -102,11 +102,30 @@ export function applyValues(values) {
   window.dispatchEvent(new Event('ekab:cloud-applied'));
   window.dispatchEvent(new Event('ekab:notes-changed'));
 }
-export async function applyPdfs(values, blobs) {
-  const existing=await allPdfs(),d=await pdf();
-  return new Promise((resolve,reject)=>{const t=d.transaction('documents','readwrite'),s=t.objectStore('documents');
-    for(const item of existing)if(!values['p:'+item.id])s.delete(item.id);
-    for(const [key,v]of Object.entries(values))if(key.startsWith('p:')&&blobs.has(key)){const {name,semester,course,created}=v;s.put({id:key.slice(2),name,semester,course,created,blob:blobs.get(key)});}
-    t.oncomplete=()=>{window.dispatchEvent(new Event('ekab:cloud-applied'));resolve()};t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error);
+// Read, compare and replace in a single transaction. An import or deletion
+// in another tab cannot slip between this check and the document writes.
+export async function applyPdfs(values, blobs, check = () => {}) {
+  const d=await pdf();
+  return new Promise((resolve,reject)=>{
+    const tx=d.transaction('documents','readwrite');
+    const store=tx.objectStore('documents');
+    const request=store.getAll();
+    let failure;
+    request.onsuccess=()=>{
+      try {
+        check(request.result);
+        for(const item of request.result)if(!values['p:'+item.id])store.delete(item.id);
+        for(const [key,v] of Object.entries(values)){
+          if(!key.startsWith('p:')||!blobs.has(key))continue;
+          const {name,semester,course,created}=v;
+          store.put({id:key.slice(2),name,semester,course,created,blob:blobs.get(key)});
+        }
+      } catch(error) {
+        failure=error;
+        tx.abort();
+      }
+    };
+    tx.oncomplete=()=>{window.dispatchEvent(new Event('ekab:cloud-applied'));resolve();};
+    tx.onabort=()=>reject(failure||tx.error||new Error('pdf-transaction-aborted'));
   });
 }

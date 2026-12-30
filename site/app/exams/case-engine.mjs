@@ -143,9 +143,13 @@ function caseHref(kase) {
   return 'cases.html?case=' + encodeURIComponent(kase.id);
 }
 
-export function matchesCaseWord(terms,word) {
-  // A BLS code should not match a PBLS unit with the same number.
-  if (word === 'bls' || word.startsWith('bls-')) return (' ' + terms).includes(' ' + word);
+export function matchesCaseWord(terms,word,resumable = false) {
+  // A topic may mention continuity even when the learner has not started it.
+  if (word === 'συνεχεια') return resumable;
+  // BLS and ALS are distinct from PBLS and EPALS, including in course titles.
+  if (/^(?:bls|als|ils|pbls|phtls)(?:-|$)/.test(word)) {
+    return terms.split(/[^\p{L}\p{N}-]+/u).some(token => token.startsWith(word));
+  }
   return terms.includes(word);
 }
 
@@ -169,16 +173,15 @@ function library(entries, current) {
   search.setAttribute('aria-label','Αναζήτηση μαθήματος ή περιστατικού');
   const status = el('p', {className:'cs-found', role:'status'});
   const plain = s => s.normalize('NFKD').replace(/[‐‑–—−]/gu,'-').replace(/\p{M}/gu,'').toLowerCase().replaceAll('ς','σ');
-  const terms = cases.map((k,index) => {
+  const terms = cases.map(k => {
     const course = (k.subject === 'international' || k.subject === 'seminar') ? k.nodes[k.start].lesson.title : '';
-    const resume = items.children[index].dataset.resumable ? 'Συνέχεια' : '';
-    return plain([k.id, k.title, k.topic, course, resume, k.guided ? caseLabel(k) : 'BLS Βασική υποστήριξη ζωής'].join(' '));
+    return plain([k.id, k.title, k.topic, course, k.guided ? caseLabel(k) : 'BLS Βασική υποστήριξη ζωής'].join(' '));
   });
   search.addEventListener('input', () => {
     const words = plain(search.value.trim()).split(/\s+/);
     let count = 0;
     for (const [index, link] of Array.from(items.children).entries()) {
-      link.hidden = !words.every(word => matchesCaseWord(terms[index],word));
+      link.hidden = !words.every(word => matchesCaseWord(terms[index],word,link.dataset.resumable === 'true'));
       if (!link.hidden) count++;
     }
     status.textContent = !search.value.trim() ? '' : count === 0 ? 'Δεν βρέθηκε περιστατικό.' :

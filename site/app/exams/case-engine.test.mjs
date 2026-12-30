@@ -6,7 +6,13 @@ import { checkCase, choose, lessonHref, matchesCaseWord, resumeCase, startState 
 
 const data = JSON.parse(readFileSync(new URL('../../content/cases/cases.json', import.meta.url), 'utf8'));
 
-test('case codes distinguish adult BLS and PBLS without losing free text matches', () => {
+test('case searches separate course codes and only resume started cases', () => {
+  assert.equal(matchesCaseWord('als-02 συνεχεια των συμπιεσεων','συνεχεια',false),false);
+  assert.equal(matchesCaseWord('άσκηση','συνεχεια',true),true);
+  assert.equal(matchesCaseWord('παιδί (epals 2025)','als'),false);
+  assert.equal(matchesCaseWord('παιδί (epals 2025)','epals'),true);
+  assert.equal(matchesCaseWord('προχωρημένο τραύμα (phtls / xabcde)','phtls'),true);
+  assert.equal(matchesCaseWord('αλγόριθμοι als 2025','als'),true);
   assert.equal(matchesCaseWord('pbls-01 βρέφος','bls'),false);
   assert.equal(matchesCaseWord('pbls-01 βρέφος','bls-01'),false);
   assert.equal(matchesCaseWord('pbls-01 βρέφος','pbls-01'),true);

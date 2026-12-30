@@ -7,7 +7,7 @@ export async function checkSession() {
       const {client} = await import('../../appwrite-client.js');
       const {Account} = await import('../../vendor/appwrite-29.1.0/account.js');
       const user = await new Account(client).get();
-      return Boolean(user?.$id);
+      return Boolean(user?.$id) && user.status !== false;
     };
     return await Promise.race([load(), new Promise((_,reject) => {
       timer = setTimeout(() => reject(new Error('timeout')), 9000);

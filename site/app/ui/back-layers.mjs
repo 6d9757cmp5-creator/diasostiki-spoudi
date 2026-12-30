@@ -38,6 +38,9 @@ const LAYERS = [
 const anyOpen = () => LAYERS.some((l) => l.open());
 let pushed = false, ignore = 0, queued = false, pendingHref = '';
 
+// The sign-in reminder restores the completed chapter button before the
+// account dialog opens. Returning to the fragment can still reset that focus.
+const returnTargets = '.ls-zoom, #radioLaunch, details.reader-fold .read-button[data-lesson]';
 function closeTop() {
   const l = LAYERS.find((x) => x.open());
   if (!l) return;
@@ -47,7 +50,7 @@ function closeTop() {
     const button = document.querySelector(l.launcher);
     button?.focus({ preventScroll: true });
     keepLauncherFocus(button, top);
-  } else keepLauncherFocus();
+  } else if (document.activeElement?.matches(returnTargets)) keepLauncherFocus(document.activeElement);
 }
 function pushLayer() {
   // Preserve the visit when the tab reloads with a menu or dialog open.
@@ -67,7 +70,7 @@ function leaveLayer() {
   if (!history.state?.ekabLayer) return;
   // Some engines clear focus before the chapter's popstate event.
   const button = document.activeElement;
-  focusReturn = button?.matches('.b-menu, .b-aa, .b-search-btn, .ls-zoom, #radioLaunch')
+  focusReturn = button?.matches('.b-menu, .b-aa, .b-search-btn') || button?.matches(returnTargets)
     ? {button, top:window.scrollY} : null;
   ignore++;
   history.back();
@@ -85,7 +88,7 @@ const schedule = () => { if (!queued) { queued = true; requestAnimationFrame(syn
 
 // History traversal to a chapter fragment can clear the focus set by
 // the toolbar. Restore it after traversal unless the user has moved on.
-function keepLauncherFocus(button = document.getElementById('radioLaunch'), top = window.scrollY) {
+function keepLauncherFocus(button, top = window.scrollY) {
   if (!button || document.activeElement !== button) return;
   restoreLauncher(button, top);
 }
@@ -98,6 +101,14 @@ function restoreLauncher(button, top) {
     }
     if (document.activeElement === button && window.scrollY !== top) {
       window.scrollTo({ top, behavior: 'instant' });
+    }
+    // The reminder can be opened by keyboard while its original button
+    // has moved behind the fixed navigation or out of the viewport.
+    if (document.activeElement === button && button.matches('.read-button')) {
+      const r = button.getBoundingClientRect();
+      if (!button.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))) {
+        button.scrollIntoView({ block: 'center', behavior: 'instant' });
+      }
     }
   });
 }

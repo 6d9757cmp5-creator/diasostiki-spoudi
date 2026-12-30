@@ -137,7 +137,7 @@ async function delayedImages(p, root) {
 
 // A resize moves the same exercise between the side column and the text.
 // Check the actual focus target, including the phone dialog after rotation.
-async function resizeQuestion(p,root,job) {
+async function resizeQuestion(p,root,job,lateGallery=false) {
   const phone=job.width===390;
   if (phone) {
     await root.locator('.knowledge-check > summary').press('Enter');
@@ -148,14 +148,27 @@ async function resizeQuestion(p,root,job) {
   const prompt=root.locator('.ls-acs-quiz .ls-check > summary').nth(3);
   await prompt.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
   await prompt.press('Enter');
-  const target=await prompt.elementHandle();
+  let target=await prompt.elementHandle();
   await p.waitForFunction(el=>el===document.activeElement&&el.parentElement.open,target);
+  if (lateGallery) {
+    // Match browsers that do not automatically anchor the page on image load.
+    await p.addStyleTag({content:'html, body { overflow-anchor:none !important }'});
+    const answer=root.locator('.ls-acs-quiz .ls-check').nth(3).locator('input').first();
+    await answer.press('Space');
+    target=await answer.elementHandle();
+    await p.evaluate(()=>window.releaseChapterImages());
+    await root.locator('.ls-aside-tabs [data-which="images"]').waitFor({state:'attached'});
+    await p.waitForFunction(el=>{
+      const r=el.getBoundingClientRect();
+      return el===document.activeElement && el.checked && r.top>60 && r.bottom<innerHeight-55;
+    },target);
+  }
   const sizes=phone?[[844,390]]:[[1024,768],[job.width,844]];
   for (const [width,height] of sizes) {
     await p.setViewportSize({width,height});
     await p.waitForFunction(el=>{
       const r=el.getBoundingClientRect();
-      return el===document.activeElement && el.parentElement.open && el.closest('.knowledge-check').open &&
+      return el===document.activeElement && el.closest('.ls-check').open && (el.tagName!=='INPUT' || el.checked) && el.closest('.knowledge-check').open &&
         el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
     },target,{timeout:3500});
   }
@@ -358,7 +371,8 @@ async function worker() {
         localStorage.setItem('ekab.motion.told.v1','1');
       });
       const delayed = mode==='read' && job.width===1366 && job.page==='saek-course-10.html' && job.id==='lesson-7';
-      if (delayed) await context.addInitScript(()=>{
+      const lateGallery = mode==='read' && job.width===1366 && job.page==='saek-course-07.html' && job.id==='lesson-1';
+      if (delayed || lateGallery) await context.addInitScript(()=>{
         const original = window.fetch;
         const wait = new Promise(resolve=>{ window.releaseChapterImages=resolve; });
         window.fetch=async (input,params)=>{
@@ -377,7 +391,7 @@ async function worker() {
       await root.waitFor({state:'attached'});
       await test(p,root,job);
       if (delayed) await delayedImages(p,root);
-      if (mode==='read' && job.id==='lesson-1') await resizeQuestion(p,root,job);
+      if (mode==='read' && job.id==='lesson-1') await resizeQuestion(p,root,job,lateGallery);
       assert.equal(p.url(),base+job.page+'#'+job.id);
       assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
       assert(!error);

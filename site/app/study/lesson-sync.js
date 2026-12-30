@@ -63,6 +63,39 @@ function showAside(body,which){
  if(!shown){const first=Object.entries(items).find(([,n])=>n);if(first){first[1].classList.add('ls-aside-on');shown=first[0]}}
  body.querySelectorAll('.ls-aside-tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.which===shown)));
 }
+function makeFocusable(pane){
+ if(!pane||pane.hasAttribute('tabindex'))return;
+ pane.tabIndex=0;
+ pane.dataset.lsFocus='1';
+}
+function addTabs(body,tabs,items,state){
+ // Insert only missing controls. A media download must not detach the active quiz or its keyboard focus.
+ let next=null;
+ for(const [key,label] of [['exercise','Άσκηση'],['images','Εικόνες'],['video','Βίντεο']]){
+  if(!items[key])continue;
+  let button=tabs.querySelector('[data-which="'+key+'"]');
+  if(!button){
+   button=el('button','',label);
+   button.type='button';
+   button.dataset.which=key;
+   button.addEventListener('click',()=>{state.selected=key;showAside(body,key)});
+   tabs.insertBefore(button,next);
+  }
+  next=button;
+ }
+}
+function refreshMedia(body,state){
+ const items=asideItems(body);
+ const tabs=body.querySelector(':scope>.ls-aside-tabs');
+ const active=tabs.querySelector('[aria-pressed="true"]')?.dataset.which;
+ const playing=active==='video'&&items.video?.querySelector('video')?.paused===false;
+ const keep=state.selected||state.near||playing||items[active]?.contains(document.activeElement);
+ makeFocusable(items.video);
+ makeFocusable(items.images);
+ addTabs(body,tabs,items,state);
+ const preferred=items.images?'images':'video';
+ showAside(body,keep&&active?active:preferred);
+}
 function flag(lesson,on){
  lesson.classList.toggle('ls-open',on);
  const any=!!document.querySelector('details.ls-open');
@@ -78,7 +111,7 @@ function build(lesson){
  const exercise=body.querySelector(':scope>.b-group>.knowledge-check,:scope>.b-group>.atlas-chapter-practice');
  if(!secs.length||!(items.video||items.images||exercise))return;
  body.classList.add('ls-grid');
- for(const pane of Object.values(items))if(pane&&!pane.hasAttribute('tabindex')){pane.tabIndex=0;pane.dataset.lsFocus='1'}
+ for(const pane of Object.values(items))makeFocusable(pane);
  flag(lesson,true);
  const state={};
  if(exercise){
@@ -106,7 +139,7 @@ function build(lesson){
  }
  outline.append(ul);
  const tabs=el('div','ls-aside-tabs');
- for(const [k,label] of [['video','Βίντεο'],['images','Εικόνες'],['exercise','Άσκηση']]){if(!items[k])continue;const b=el('button','',label);b.type='button';b.dataset.which=k;b.addEventListener('click',()=>{state.selected=k;showAside(body,k)});tabs.append(b)}
+ addTabs(body,tabs,items,state);
  body.prepend(bar,outline,tabs);
  const mark=id=>{
   if(state.current===id)return;
@@ -138,7 +171,7 @@ function build(lesson){
    state.near=true;
   }else if(state.near&&r.top>innerHeight*.65){
    state.near=false;
-   if(state.selected!=='exercise'&&state.aside.classList.contains('ls-aside-on'))showAside(body,items.images?'images':'video');
+   if(state.selected!=='exercise'&&state.aside.classList.contains('ls-aside-on'))showAside(body,state.selected||'images');
   }};
   state.update=update;
  }
@@ -215,10 +248,14 @@ function sync(){
  for(const lesson of document.querySelectorAll('details.reader-fold[id^="lesson-"]')){
   const body=lesson.querySelector(':scope>.body');
   if(lesson.open&&WIDE.matches){
-   // runtime scripts add the video and figures late: rebuild once if a part has appeared since
+   // The video and the gallery can arrive in either order.
    const have=body?.querySelectorAll('.ls-aside-tabs button').length||0;
    const now=(body?.querySelector('figure.b-lesson-video')?1:0)+(body?.querySelector('aside.saek-study-images')?1:0)+(body?.querySelector(':scope>.b-group>.knowledge-check,:scope>.ls-exercise-aside>.knowledge-check')?1:0);
-   if(body?.classList.contains('ls-grid')&&now>have)rebuildLesson(lesson,body);
+   if(body?.classList.contains('ls-grid')&&now>have){
+    const state=wideState.get(body);
+    if(state?.exercise)refreshMedia(body,state);
+    else rebuildLesson(lesson,body);
+   }
    else build(lesson);
   }else teardown(lesson);
  }

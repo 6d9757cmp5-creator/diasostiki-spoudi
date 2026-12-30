@@ -110,6 +110,31 @@ if (mode === 'anatomy') {
   });
 }
 
+async function delayedImages(p, root) {
+  const tabs = root.locator('.ls-aside-tabs');
+  await tabs.locator('[data-which="video"]').waitFor();
+  await tabs.locator('[data-which="exercise"]').press('Enter');
+  const prompt = root.locator('.ls-check > summary').nth(3);
+  await prompt.press('Enter');
+  const original = await prompt.elementHandle();
+  const before = await original.evaluate(el=>{
+    el.scrollIntoView({block:'center',behavior:'instant'});
+    return el.closest('.ls-exercise-aside').scrollTop;
+  });
+  assert(before > 0);
+  await p.evaluate(()=>window.releaseChapterImages());
+  await tabs.locator('[data-which="images"]').waitFor();
+  await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
+  assert(await original.evaluate((el,top)=>{
+    const pane = el.closest('.ls-exercise-aside');
+    const view = pane.getBoundingClientRect();
+    const box = el.getBoundingClientRect();
+    return el === document.activeElement && el.parentElement.open &&
+      Math.abs(pane.scrollTop-top)<2 && box.width>0 && box.top>=view.top && box.bottom<=view.bottom;
+  },before));
+  assert.equal(await tabs.locator('[aria-pressed="true"]').getAttribute('data-which'),'exercise');
+}
+
 async function read(p, root, job) {
   const layout = root.locator('.ls-layout');
   await root.locator('figure.ls-concept .ls-zoom').waitFor();
@@ -124,7 +149,7 @@ async function read(p, root, job) {
 }
 
 async function outline(p, root, job) {
-  // Both media loaders can rebuild the menu. Use the finished keyboard controls.
+  // Wait for the complete set of keyboard controls from both media loaders.
   for (const kind of ['images','video','exercise']) {
     await root.locator(`.ls-aside-tabs button[data-which="${kind}"]`).waitFor({state:'attached'});
   }
@@ -296,6 +321,15 @@ async function worker() {
         localStorage.setItem('ekab.motion.v1','lite');
         localStorage.setItem('ekab.motion.told.v1','1');
       });
+      const delayed = mode==='read' && job.width===1366 && job.page==='saek-course-10.html' && job.id==='lesson-7';
+      if (delayed) await context.addInitScript(()=>{
+        const original = window.fetch;
+        const wait = new Promise(resolve=>{ window.releaseChapterImages=resolve; });
+        window.fetch=async (input,params)=>{
+          if (new URL(input?.url||input,location.href).pathname.endsWith('/image-review-2026.json')) await wait;
+          return original.call(window,input,params);
+        };
+      });
       const p=await context.newPage();
       let error=false;
       p.on('pageerror',()=>{error=true;});
@@ -306,6 +340,7 @@ async function worker() {
       const root=p.locator('#'+job.id+'[open]');
       await root.waitFor({state:'attached'});
       await test(p,root,job);
+      if (delayed) await delayedImages(p,root);
       assert.equal(p.url(),base+job.page+'#'+job.id);
       assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
       assert(!error);

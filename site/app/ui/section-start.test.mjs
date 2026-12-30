@@ -85,3 +85,39 @@ test('skills resumes only a nonempty case path in the current study context',()=
     else delete globalThis.sessionStorage;
   }
 });
+
+test('a practice seminar resumes only in its original study context and course revision', () => {
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis,'sessionStorage');
+  try {
+    let saved;
+    Object.defineProperty(globalThis,'sessionStorage',{configurable:true,value:{
+      getItem:key=>key==='ekab.practice.seminar.v1'?JSON.stringify(saved):null,
+      removeItem:key=>{ if(key==='ekab.practice.seminar.v1')saved=null; }
+    }});
+    const place={id:'pbls',view:'oral',oral:4,unit:0};
+    const epoch='ekab.gs.context.v1', reset='ekab.seminar.reset.v1.pbls';
+    const current={...place,context:JSON.stringify('here'),reset:JSON.stringify('current')};
+    const data={[epoch]:'here',[reset]:'current'};
+    saved=current;
+    const link=next('seminars',{...data,'ekab.seminar.reset.v1.als':'changed'});
+    assert.equal(link.label,'Συνέχισε');
+    assert.equal(link.href,'seminar-prep.html?section=practice&mode=oral&step=4#pbls');
+    for (const change of [{[epoch]:'changed'}, {[reset]:'changed'}, {[reset]:undefined}]) {
+      saved=current;
+      const start=next('seminars',{...data,...change});
+      assert.equal(start.label,'Ξεκίνα');
+      assert.equal(start.href,'seminar-prep.html?section=practice&mode=quiz#bls');
+      assert.equal(saved,null);
+    }
+    saved=place;
+    assert.equal(next('seminars',{}).label,'Συνέχισε');
+    assert.equal(next('seminars',data).label,'Ξεκίνα');
+    for(const bad of [{oral:-1},{oral:12},{oral:'1'},{view:'invalid'},{id:'invalid'}]){
+      saved={...place,...bad};
+      assert.equal(next('seminars',{}).label,'Ξεκίνα');
+    }
+  } finally {
+    if(descriptor)Object.defineProperty(globalThis,'sessionStorage',descriptor);
+    else delete globalThis.sessionStorage;
+  }
+});

@@ -15,21 +15,31 @@ function studyStart(courses) {
     { label: 'Ξεκίνα', title: 'Μάθημα 1 · Κεφάλαιο 1', href: 'saek-course-01.html#lesson-1' };
 }
 
-function tabData(key) {
-  try { return JSON.parse(sessionStorage.getItem(key)); } catch { return null; }
+function seminarPlace(courses) {
+  const key = 'ekab.practice.seminar.v1';
+  try {
+    const place = JSON.parse(sessionStorage.getItem(key));
+    if (!place || !courses.has(place.id) || !['quiz','oral','exam'].includes(place.view)) return null;
+    const validStep = place.view !== 'oral' || (Number.isInteger(place.oral) && place.oral >= 0 && place.oral < 12);
+    const sameContext = (place.context ?? null) === localStorage.getItem('ekab.gs.context.v1');
+    const sameCourse = (place.reset ?? null) === localStorage.getItem('ekab.seminar.reset.v1.' + place.id);
+    if (validStep && sameContext && sameCourse) return place;
+    sessionStorage.removeItem(key);
+  } catch { /* Optional shortcut. */ }
+  return null;
 }
 
 const startLink = (title, href, resume = false) => ({ label: resume ? 'Συνέχισε' : 'Ξεκίνα', title, href });
 const recent = (at, hours) => Number.isFinite(at) && at <= Date.now() && Date.now() - at < hours * 36e5;
 
 function seminarStart() {
-  const saved = tabData('ekab.practice.seminar.v1');
   const courses = new Map([['bls','BLS / AED'], ['pbls','PBLS'], ['ils','ILS'], ['phtls','PHTLS'], ['als','ALS']]);
-  const id = courses.has(saved?.id) ? saved.id : 'bls';
-  const view = ['quiz','oral','exam'].includes(saved?.view) ? saved.view : 'quiz';
+  const saved = seminarPlace(courses);
+  const id = saved?.id ?? 'bls';
+  const view = saved?.view ?? 'quiz';
   const title = { quiz: 'Τεστ γνώσεων', oral: 'Κλινικά σενάρια', exam: 'Εξέταση' }[view];
-  const step = view === 'oral' && Number.isInteger(saved.oral) ? '&step=' + saved.oral : '';
-  return startLink(courses.get(id) + ' · ' + title, 'seminar-prep.html?section=practice&mode=' + view + step + '#' + id, courses.has(saved?.id));
+  const step = view === 'oral' ? '&step=' + saved.oral : '';
+  return startLink(courses.get(id) + ' · ' + title, 'seminar-prep.html?section=practice&mode=' + view + step + '#' + id, !!saved);
 }
 
 function pendingExam(type) {

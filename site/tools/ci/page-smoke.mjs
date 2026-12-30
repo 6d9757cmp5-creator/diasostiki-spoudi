@@ -123,6 +123,12 @@ async function checkPrerequisite(tab,url){
     exam.searchParams.get('returnLesson')!==target||await tab.locator('#learn .gs-reader').count())
   throw Error('Locked lesson did not retain its target and first prerequisite');
  await tab.locator('#gsTitle .b-info').waitFor({timeout:5000});
+ // A first visit can show the consent prompt over the centre of a short screen.
+ const decline=tab.locator('#consentBar [data-no]');
+ if(await decline.isVisible()){
+  await decline.click({timeout:5000});
+  await decline.waitFor({state:'hidden',timeout:5000});
+ }
  const clear=await link.evaluate(async a=>{
   await document.fonts.ready;
   const r=a.getBoundingClientRect(),x=r.left+r.width/2;

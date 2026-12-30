@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
   "label": "Σελίδες",
-  "message": "PASS",
-  "color": "brightgreen"
+  "message": "FAIL",
+  "color": "red"
 }

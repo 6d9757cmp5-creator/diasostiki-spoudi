@@ -9,6 +9,25 @@ test('every case is well formed and has a safe ending', () => {
   for (const kase of data.cases) assert.deepEqual(checkCase(kase), [], kase.id);
 });
 
+test('the timeline follows actual transitions and reveals no future decisions', () => {
+  const item = data.cases[0];
+  const initial = startState(item);
+  assert.deepEqual(initial.trail, ['scene']);
+  const retry = choose(item, initial, 1);
+  assert.deepEqual(retry.trail, ['scene']);
+  const next = choose(item, retry, 0);
+  assert.deepEqual(next.trail, ['scene', 'response']);
+  assert.deepEqual(choose(item, next, 1).trail, next.trail);
+  const stored = { id: item.id, revision: item.revision, path: [1, 0], trail: ['shock'] };
+  assert.deepEqual(resumeCase(item, stored).state.trail, next.trail);
+  assert.deepEqual(initial.trail, ['scene']);
+  let state = initial;
+  for (let i = 0; i < 6; i++) state = choose(item, state, 0);
+  assert.equal(state.end, 'safe');
+  assert.deepEqual(state.trail, ['scene', 'response', 'breathing', 'compressions', 'aed', 'shock']);
+  assert.ok(state.trail.every(id => item.nodes[id].observation.trim()));
+});
+
 test('a safe branch does not hide a dead end, a trapped cycle or an unreachable step', () => {
   const nodes = {
     start: { choices: [{ next: 'loop' }, { end: 'safe' }, { next: 'empty' }] },

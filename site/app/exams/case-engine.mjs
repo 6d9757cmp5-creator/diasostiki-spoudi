@@ -10,7 +10,7 @@ import { attachStudyPoint, snapshot } from '../study/standard-actions.mjs?v=20';
 import { revealNote, takeReturn, watchNoteScope } from '../study/note-return.mjs?v=2';
 const KEY = 'ekab.cases.v1';
 
-export const startState = (kase) => ({ node: kase.start, steps: 0, slips: 0, end: null, why: '', feedback: '' });
+export const startState = (kase) => ({ node: kase.start, trail: [kase.start], steps: 0, slips: 0, end: null, why: '', feedback: '' });
 
 // One choice: returns the new state. A choice with `next` moves on, with `end` finishes, with only `feedback` stays.
 export function choose(kase, state, index) {
@@ -18,7 +18,7 @@ export function choose(kase, state, index) {
   const pick = node?.choices?.[index];
   if (!pick || state.end) return state;
   if (pick.end) return { ...state, end: pick.end, explanationId: pick.explanationId, why: pick.why || '', feedback: '' };
-  if (pick.next) return { ...state, node: pick.next, explanationId: undefined, steps: state.steps + 1, feedback: '' };
+  if (pick.next) return { ...state, node: pick.next, trail: [...state.trail, pick.next], explanationId: undefined, steps: state.steps + 1, feedback: '' };
   return { ...state, slips: state.slips + 1, explanationId: pick.explanationId, feedback: pick.feedback || 'Σκέψου ξανά.' };
 }
 
@@ -115,6 +115,22 @@ function source(kase) {
     el('div', { className: 'compact-sources-body cs-src' }, reference));
 }
 
+// Show only observations that have already appeared in this attempt.
+// The existing session path reconstructs the list on return from a lesson.
+function finishLayout(root, kase, state) {
+  const events = state.trail.map(id => kase.nodes[id].observation);
+  if (events.every(Boolean)) {
+    const list = el('ol');
+    for (const text of events) list.append(el('li', {}, text));
+    const label = state.end ? 'Τελευταίο βήμα' : 'Τώρα';
+    list.lastElementChild.prepend(el('strong', {}, label));
+    const timeline = el('aside', { className: 'cs-timeline' }, el('h3', {}, 'Εξέλιξη περιστατικού'), list);
+    const question = el('div', { className: 'cs-decision' }, ...root.childNodes);
+    root.append(el('div', { className: 'cs-round' }, question, timeline));
+  }
+  root.append(source(kase));
+}
+
 function debrief(kase, passage) {
   const rows = kase.debrief.map((text, i) => {
     const id = 'L-park-' + String(i + 8).padStart(2, '0');
@@ -207,7 +223,8 @@ export async function mountCases(root, dataUrl) {
         b.addEventListener('click', () => select(i), {signal:controller.signal});
         list.append(b);
       });
-      root.append(list, source(kase));
+      root.append(list);
+      finishLayout(root, kase, state);
       return;
     }
     const safe = state.end === 'safe';
@@ -225,7 +242,8 @@ export async function mountCases(root, dataUrl) {
     }, {signal:controller.signal});
     root.append(debrief(kase, passage),
       el('a', { className:'cs-back', href:'#review' }, 'Εξηγήσεις ανά βήμα'),
-      again, el('a', { className: 'cs-back', href: 'practice.html' }, 'Πίσω στην Εξάσκηση'), source(kase));
+      again, el('a', { className: 'cs-back', href: 'practice.html' }, 'Πίσω στην Εξάσκηση'));
+    finishLayout(root, kase, state);
   }
 
   function navigate() {

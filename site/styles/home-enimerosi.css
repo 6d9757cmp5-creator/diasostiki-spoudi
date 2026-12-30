@@ -295,11 +295,10 @@ html main .enimerosi[data-open="true"] .enimerosi-head h2{
 .enimerosi[data-open="true"] .enimerosi-topic{color:var(--press);font-weight:750;font-size:.9rem}
 .enimerosi[data-open="true"] .enimerosi-time{white-space:normal;font-size:.84rem}
 .enimerosi[data-open="true"] .enimerosi-card h3{font:700 clamp(1.4rem,2.1vw,1.9rem)/1.14 Georgia,serif;text-wrap:pretty}
-.enimerosi[data-open="true"] h3 button{
-  display:block;min-height:44px;background:none;border:0;padding:0;text-align:left;color:inherit;
-  font:inherit;letter-spacing:-.018em;cursor:pointer;overflow-wrap:anywhere
-}
-.enimerosi[data-open="true"] h3 button:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.enimerosi[data-open] .news-schedule{margin:4px 0 10px;font-size:.95rem;line-height:1.45;font-weight:700;color:var(--press)}
+.enimerosi[data-open] .news-impact{margin:0 0 10px;font-size:.95rem;line-height:1.5}
+.enimerosi[data-open] .news-chart summary{min-height:44px;line-height:44px;cursor:pointer;color:var(--press)}
+.enimerosi[data-open] .enimerosi-card:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 .enimerosi[data-open="true"] .enimerosi-text{color:var(--ink);font-size:1rem;line-height:1.55;max-width:70ch;margin:4px 0 10px}
 .enimerosi[data-open="true"] .enimerosi-actions{margin-top:auto;border:0;gap:4px}
 .enimerosi[data-open="true"] .enimerosi-go,.enimerosi .press-read{

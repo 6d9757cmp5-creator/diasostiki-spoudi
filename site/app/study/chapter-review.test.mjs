@@ -124,7 +124,7 @@ for (const [course, semester, count] of [
 test('Semester B takeaways are unique and searchable in the corresponding chapter', () => {
   const root = new URL('../../', import.meta.url);
   const index = JSON.parse(readFileSync(new URL('content/search/saek-semester-b-index.json', root), 'utf8'));
-  const seen = new Set();
+  const seen = new Set(), openings = new Set();
   for (const [course,count] of [['08',11],['09',11],['10',17],['11',11],['12',12]]) {
     const page = readFileSync(new URL('pages/source/saek/saek-course-' + course + '.html', root), 'utf8');
     assert.doesNotMatch(page, /Η σωστή απάντηση απαιτεί να εξηγήσεις/);
@@ -135,9 +135,16 @@ test('Semester B takeaways are unique and searchable in the corresponding chapte
       const text = chapter.split('<h3>Εκπαιδευτικό συμπέρασμα</h3><p>')[1].split('</p>')[0].replaceAll(/<[^>]+>/g,'');
       const entry = index.items.find(item => item.courseId === course && item.chapter === i + 1);
       assert.ok(text && entry.searchText.includes(text), course + '/' + (i + 1));
+      const example = chapter.split('<p class="specific-study-case">')[1].split('</p>')[0];
+      const plain = example.replaceAll(/<[^>]+>/g,'');
+      assert.doesNotMatch(plain, /Σε υποθετικό περιστατικό που σχετίζεται/);
+      assert.ok(entry.searchText.includes(plain), course + '/' + (i + 1));
+      if (course === '11') assert.match(example, /<span lang="en">/);
+      openings.add(plain.slice(0, 40));
       seen.add(text);
     }
   }
+  assert.equal(openings.size,61);
   assert.equal(seen.size,61);
 });
 

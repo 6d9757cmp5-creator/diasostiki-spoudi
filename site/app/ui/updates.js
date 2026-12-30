@@ -45,6 +45,21 @@ function ekabUpdateAsset(name){
  return target.href;
 }
 if(EKAB_UPDATES_BASE){
+// Browsers remember rejected imports for this document. Only change the URL
+// after failure, keeping one module and one pending request for all entry points.
+let accountRequest, accountRetries = 0;
+function loadAccount() {
+  if (!accountRequest) {
+    const url = new URL(ekabUpdateAsset('account'));
+    if (accountRetries) url.searchParams.set('retry', String(accountRetries));
+    accountRequest = import(url.href).catch(error => {
+      accountRequest = undefined;
+      accountRetries++;
+      throw error;
+    });
+  }
+  return accountRequest;
+}
 (function(){'use strict';
 const CURRENT='27.1.345', $=id=>document.getElementById(id);
 let registration=null,applying=false;
@@ -130,17 +145,41 @@ if(!('serviceWorker'in navigator)||location.protocol==='file:'){report('Η χρ�
 // A first visit gains its first worker with nothing stale to replace, so it must not reload the page.
 const hadController=!!navigator.serviceWorker.controller;
 try{registration=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(applying||!hadController)return;location.reload()});registration.addEventListener('updatefound',()=>{const worker=registration.installing;if(worker)worker.addEventListener('statechange',()=>{if(worker.state==='installed'&&navigator.serviceWorker.controller)void check()})});await check();window.addEventListener('online',check);setInterval(()=>{if(document.visibilityState==='visible')void check()},CHECK_INTERVAL_MS);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')void check()})}catch(e){report('Δεν έγινε αυτόματος έλεγχος. Δοκίμασε ξανά.');}}
-window.EkabUpdates={check,version:CURRENT};
+window.EkabUpdates={check,version:CURRENT,loadAccount};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else void start();
 })();
+// The menu can appear after startup fails. Retry only on the learner's
+// request and let the existing account handler open the initialized dialog.
+let openingAccount = false;
+document.addEventListener('click', async event => {
+  const trigger = event.target.closest?.('[data-account-open]');
+  if (!trigger || trigger.disabled || event.defaultPrevented || document.getElementById('accountDialog')) return;
+  event.preventDefault();
+  if (openingAccount) return;
+  openingAccount = true;
+  trigger.setAttribute('aria-busy', 'true');
+  try {
+    const account = await loadAccount();
+    if (!trigger.isConnected) return;
+    account.initAccountUI();
+    const dialog = document.getElementById('accountDialog');
+    if (!dialog) throw new Error('dialog unavailable');
+    if (!dialog.open) trigger.click();
+  } catch {
+    if (trigger.isConnected) alert('Δεν άνοιξε η σύνδεση. Έλεγξε το δίκτυο και δοκίμασε ξανά. Η πρόοδός σου μένει εδώ.');
+  } finally {
+    trigger.removeAttribute('aria-busy');
+    openingAccount = false;
+  }
+});
 // Optional cloud setup never blocks the local app or update controls.
 import(ekabUpdateAsset('cloud'))
   .then(async ({ startAppwrite }) => {
-    try { const { initAccountUI } = await import(ekabUpdateAsset('account')); initAccountUI(); }
+    try { const { initAccountUI } = await loadAccount(); initAccountUI(); }
     finally { startAppwrite(); }
   })
   .catch(() => {
-    const trigger=document.querySelector('[data-account-open]');if(trigger){trigger.disabled=false;trigger.addEventListener('click',()=>{alert('Η σύνδεση δεν φορτώθηκε. Συνδέσου στο διαδίκτυο και ανανέωσε τη σελίδα. Η τοπική πρόοδος δεν επηρεάζεται.')},{once:false})}
+    document.querySelectorAll('[data-account-open]').forEach(trigger => { trigger.disabled = false; });
     document.querySelectorAll('[data-appwrite-status]').forEach(el => {
       el.textContent = 'Η υπηρεσία λογαριασμού δεν είναι διαθέσιμη. Η μελέτη συνεχίζεται τοπικά.';
     });

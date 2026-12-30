@@ -7,7 +7,7 @@ const source = new URL('./updates.js', import.meta.url);
 const published = new URL('../../updates.js', import.meta.url);
 const script = readFileSync(existsSync(source) ? source : published, 'utf8');
 
-function loadAssets(page, scriptSrc, baseURI = page, fetch) {
+function loadAssets(page, scriptSrc, baseURI = page, fetch, load) {
   const elements = [];
   const handlers = new Map();
   const append = element => elements.push(element);
@@ -27,9 +27,35 @@ function loadAssets(page, scriptSrc, baseURI = page, fetch) {
     scripts: []
   };
   const window = {};
-  runInNewContext(script, { URL, location: new URL(page), document, window, fetch });
+  runInNewContext(load ? script.replaceAll('import(', 'load(') : script,
+    { URL, location: new URL(page), document, window, fetch, load });
   return { elements, handlers, document, updates:window.EkabUpdates };
 }
+
+test('a failed account import retries on demand and shares the next request', async () => {
+  const base = 'https://example.test/ekab-spoudi/';
+  const attempts = [];
+  const account = { initAccountUI() {} };
+  const load = async url => {
+    if (new URL(url).pathname.endsWith('/appwrite-client.js')) return { startAppwrite() {} };
+    attempts.push(url);
+    if (attempts.length < 3) throw new Error('offline');
+    return account;
+  };
+  const { updates } = loadAssets(base, base + 'updates.js', 'https://other.test/', undefined, load);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(attempts.length, 1);
+  const original = new URL(attempts[0]);
+  assert.equal(original.origin + original.pathname, base + 'account-ui.js');
+  assert.ok(original.searchParams.has('app'));
+  assert.ok(!original.searchParams.has('retry'));
+  await assert.rejects(updates.loadAccount(), /offline/);
+  const retry = updates.loadAccount();
+  assert.equal(retry, updates.loadAccount());
+  assert.equal(await retry, account);
+  assert.equal(await updates.loadAccount(), account);
+  assert.deepEqual(attempts, [original.href, original.href + '&retry=1', original.href + '&retry=2']);
+});
 
 test('published entry loads the same assets under the Pages subdirectory', () => {
   const base = 'https://example.test/ekab-spoudi/';

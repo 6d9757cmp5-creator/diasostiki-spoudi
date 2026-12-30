@@ -25,13 +25,13 @@ export function accountButton(login,status) {
     event.stopPropagation();
     login.disabled = true;
     try {
-      const account = await import('../../account-ui.js?app=20261230-2');
+      const account = await (window.EkabUpdates?.loadAccount?.() ?? import('../../account-ui.js?app=20261230-2'));
       account.initAccountUI();
       if (!document.getElementById('accountDialog')) throw new Error('dialog');
       login.disabled = false;
       if (login.isConnected) login.click();
     } catch {
-      status.textContent = 'Δεν άνοιξε η σύνδεση. Ανανέωσε τη σελίδα και δοκίμασε ξανά.';
+      status.textContent = 'Δεν άνοιξε η σύνδεση. Έλεγξε το δίκτυο και δοκίμασε ξανά.';
     } finally { login.disabled = false; }
   });
 }

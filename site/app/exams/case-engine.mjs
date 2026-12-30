@@ -5,9 +5,9 @@
  * contain no patient data and are not an official protocol. The current tab retains an unfinished decision path. Only counts of tries and safe endings persist on
  * this device (key ekab.cases.v1).
  */
-import { caseLocation, casePoint } from '../../services/report/case-points.mjs';
+import { caseLocation, casePoint } from '../../services/report/case-points.mjs?v=2';
 import { attachStudyPoint, snapshot } from '../study/standard-actions.mjs?v=20';
-import { forgetCase, readCaseSession, saveCaseSession } from './case-session.mjs?v=1';
+import { forgetCase, readCaseSession, saveCaseSession } from './case-session.mjs?v=2';
 import { noteScope, revealNote, takeReturn, watchNoteScope } from '../study/note-return.mjs?v=2';
 const KEY = 'ekab.cases.v1';
 
@@ -17,6 +17,22 @@ export const startState = (kase) => ({ node: kase.start, trail: [kase.start], st
 export function choose(kase, state, index) {
   const node = kase.nodes[state.node];
   const pick = node?.choices?.[index];
+  if (kase.guided && !state.end) {
+    // A correct answer shows the reasoning first. Only the explicit
+    // continuation (after the two options) can advance to the next scene.
+    if (state.pending !== undefined) {
+      if (index !== node.choices.length) return state;
+      const correct = node.choices[state.pending];
+      const next = {...state, feedback:'', pending:undefined, explanationId:undefined};
+      if (correct.end) return {...next, end:correct.end};
+      return {...next, node:correct.next, trail:[...state.trail, correct.next], steps:state.steps+1};
+    }
+    if (pick?.why) return {...state, pending:index, explanationId:pick.explanationId, feedback:pick.why};
+    if (pick?.feedback) {
+      const revised = [...new Set([...(state.revised || []), state.node])];
+      return {...state, revised, slips:state.slips+1, explanationId:pick.explanationId, feedback:pick.feedback};
+    }
+  }
   if (!pick || state.end) return state;
   if (pick.end) return { ...state, end: pick.end, explanationId: pick.explanationId, why: pick.why || '', feedback: '' };
   if (pick.next) return { ...state, node: pick.next, trail: [...state.trail, pick.next], explanationId: undefined, steps: state.steps + 1, feedback: '' };
@@ -30,8 +46,10 @@ export function resumeCase(kase, saved) {
       !Array.isArray(saved.path) || saved.path.length > 500) return initial();
   let state = startState(kase);
   for (const index of saved.path) {
-    if (!Number.isInteger(index) || !kase.nodes[state.node].choices[index]) return initial();
-    state = choose(kase, state, index);
+    if (!Number.isInteger(index) || index < 0) return initial();
+    const next = choose(kase, state, index);
+    if (next === state) return initial();
+    state = next;
     if (state.end) return initial();
   }
   return { state, path: saved.path.slice() };
@@ -95,7 +113,114 @@ function recordEnding(kase, state) {
   put(all);
 }
 
+function references(kase) {
+  const box = el('div', { className:'compact-sources-body cs-src' });
+  if (kase.id === 'S-10') box.append(el('p', {},
+    'Οι δύο περιγραφές ΗΚΓ είναι φανταστικές. Η άσκηση αφορά την αναγνώριση κινδύνου και την επικοινωνία.'));
+  for (const [key, ref] of Object.entries(kase.references)) {
+    const steps = Object.values(kase.nodes).flatMap((node,i)=>node.source === key ? [i+1] : []);
+    const link = el('a', {href:ref.url, target:'_blank', rel:'noopener noreferrer'}, ref.label);
+    box.append(el('p', {}, (steps.length === 1 ? 'Βήμα ' : 'Βήματα ') + steps.join(', ') + ' · ', link, ' · ' + ref.section));
+  }
+  return el('details', {className:'compact-sources'},
+    el('summary', {}, 'Πηγές και όρια της άσκησης'), box);
+}
+
+function caseHref(kase) {
+  return 'cases.html?case=' + encodeURIComponent(kase.id);
+}
+
+function library(cases, current) {
+  const menu = el('details', {className:'cs-library'},
+    el('summary', {}, 'Όλα τα περιστατικά (' + cases.length + ')'));
+  const items = el('nav', {}, ...cases.map(kase => {
+    const label = kase.guided ? 'ΣΑΕΚ ' + kase.id.slice(2) : 'Βασική υποστήριξη ζωής';
+    const saved = readCaseSession(kase.id);
+    const active = saved && (saved.paused || resumeCase(kase, saved).path.length);
+    const link = el('a', {href:caseHref(kase)},
+      el('small', {}, label + (active ? ' · Συνέχεια' : '')), kase.title);
+    if (kase.id === current.id) link.setAttribute('aria-current', 'page');
+    return link;
+  }));
+  items.setAttribute('aria-label','Επιλογή περιστατικού');
+  menu.append(items);
+  return menu;
+}
+
+function readings(node) {
+  const list = el('dl', {className:'cs-readings'});
+  for (const [label,text] of node.readings) {
+    list.append(el('div', {}, el('dt', {}, label), el('dd', {}, text)));
+  }
+  return list;
+}
+
+function stepText(kase, node) {
+  return kase.guided ? node.observation + ' ' + node.text : node.text;
+}
+
+function guidedDebrief(root, kase, state) {
+  const list = el('ol');
+  for (const id of state.trail) {
+    const node = kase.nodes[id];
+    const retry = state.revised?.includes(id);
+    const right = node.choices.find(c=>c.why);
+    const row = el('li', {}, el('h4', {}, node.title),
+      el('strong', {className:retry ? 'cs-revised' : ''}, retry ? 'Μετά από διόρθωση' : 'Με την πρώτη'),
+      el('p', {}, right.label));
+    if (retry) {
+      row.append(el('p', {}, node.choices.find(c=>c.feedback).feedback));
+      appendLesson(row,node);
+    }
+    list.append(row);
+  }
+  root.append(el('section', {className:'cs-debrief'}, el('h3', {}, 'Απολογισμός'), list));
+}
+
+function guidedStep(root, kase, state, passage, select, signal) {
+  const node = kase.nodes[state.node];
+  const ready = state.pending !== undefined;
+  const number = state.steps + 1;
+  const total = Object.keys(kase.nodes).length;
+  const progress = el('progress', {max:total, value:state.steps + Number(ready)});
+  progress.setAttribute('aria-label','Ολοκληρωμένα βήματα');
+  root.append(el('div', {className:'cs-stage'},
+    el('span', {className:'cs-step'}, 'Βήμα ' + number + ' από ' + total), progress),
+    el('h3', {}, node.title));
+  if (node.readings.length) root.append(readings(node));
+  root.append(passage(casePoint(kase.id,state.node), stepText(kase,node), 'cs-text'));
+  const list = el('div', {className:'cs-choices'});
+  if (ready) {
+    list.append(el('p', {className:'cs-picked'}, node.choices[state.pending].label));
+  } else {
+    node.choices.forEach((choice,i)=>{
+      const button = el('button', {type:'button'}, choice.label);
+      button.addEventListener('click',()=>select(i),{signal});
+      list.append(button);
+    });
+  }
+  root.append(list);
+  if (state.feedback) {
+    const message = el('div', {className:ready ? 'cs-result' : 'cs-result cs-retry', tabIndex:-1},
+      el('strong', {}, ready ? 'Σωστά' : 'Δοκίμασε ξανά'), passage(state.explanationId,state.feedback));
+    root.append(message);
+    if (!ready) {
+      appendLesson(message,node);
+      const retry = el('button',{type:'button',className:'cs-reconsider'},'Πίσω στις επιλογές');
+      retry.addEventListener('click',()=>list.querySelector('button').focus(),{signal});
+      message.append(retry);
+    } else {
+      const next = el('button',{type:'button',className:'cs-again'},number===total ? 'Απολογισμός' : 'Συνέχεια');
+      next.addEventListener('click',()=>select(node.choices.length),{signal});
+      root.append(next);
+    }
+  }
+  if (kase.id==='S-10') root.append(el('a',{className:'cs-back',href:'mentor-ecg.html#ecg-heading'},'Εργαστήριο ΗΚΓ'));
+  finishLayout(root,kase,state);
+}
+
 function source(kase) {
+  if (kase.guided) return references(kase);
   const reference = el('a', { href: kase.sourceUrl, target: '_blank', rel: 'noopener noreferrer' }, kase.source);
   return el('details', { className: 'compact-sources' },
     el('summary', {}, 'Πηγή του περιστατικού'),
@@ -130,12 +255,14 @@ function debrief(kase, passage) {
 // All explanations are public reading material. Revisiting one does not replay
 // any decision or present it as a choice the reader made.
 function reviewCase(root, kase, passage) {
-  root.append(el('a', { className: 'cs-back', href: 'cases.html' }, 'Επιστροφή στο περιστατικό'),
-    passage('L-park-07', kase.intro, 'cs-intro'));
+  root.append(el('a', { className:'cs-back', href:caseHref(kase) }, 'Επιστροφή στο περιστατικό'));
+  if (!kase.guided) root.append(passage('L-park-07', kase.intro, 'cs-intro'));
   for (const [step, node] of Object.entries(kase.nodes)) {
     const id = casePoint(kase.id, step);
     const group = el('details', { className: 'cs-group' },
-      el('summary', {}, caseLocation(id).label), passage(id, node.text, 'cs-text'));
+      el('summary', {}, caseLocation(id).label + (node.title ? ' · ' + node.title : '')),
+      passage(id, stepText(kase,node), 'cs-text'));
+    if (node.readings?.length) group.append(readings(node));
     for (const choice of node.choices) {
       const outcome = choice.next ? 'Συνέχεια' : choice.end === 'safe' ? 'Ασφαλές τέλος'
         : choice.end === 'critical' ? 'Κρίσιμο λάθος' : 'Νέα προσπάθεια';
@@ -147,24 +274,35 @@ function reviewCase(root, kase, passage) {
     appendLesson(group, node);
     root.append(group);
   }
-  root.append(debrief(kase, passage), source(kase));
+  if (!kase.guided) root.append(debrief(kase, passage));
+  root.append(source(kase));
 }
 
 export async function mountCases(root, dataUrl) {
   let data;
   try { data = await (await fetch(dataUrl)).json(); } catch { root.textContent = 'Δεν φορτώθηκαν τα περιστατικά. Δοκίμασε ξανά.'; return; }
-  const kase = data.cases[0];
+  const targetCase = point => point?.caseId || (point ? data.cases[0].id : null);
+  const selected = new URLSearchParams(location.search).get('case');
+  const requested = targetCase(caseLocation(location.hash.slice(1))) || selected ||
+    (location.hash === '#review' ? data.cases[0].id : readCaseSession()?.id);
+  const kase = data.cases.find(item=>item.id === requested) || data.cases[0];
+  // Make a resumed exercise stable across reloads, even after it ends.
+  if (!selected && kase.guided && !location.hash) {
+    history.replaceState(history.state,'',caseHref(kase));
+  }
   let scope = noteScope();
-  const saved = readCaseSession();
+  const saved = readCaseSession(kase.id);
   let { state, path } = resumeCase(kase, saved);
-  if (saved && !path.length) forgetCase();
+  let paused = saved?.paused === true && saved.revision === kase.revision && path.length === saved.path.length;
+  if (saved && !path.length && !paused) forgetCase(kase.id);
   let controller;
 
   function resetCase() {
     scope = noteScope();
     state = startState(kase);
     path = [];
-    forgetCase();
+    paused = false;
+    forgetCase(kase.id);
     paint();
   }
 
@@ -178,7 +316,7 @@ export async function mountCases(root, dataUrl) {
     } else if (path.length <= 500) path.push(i);
     saveCaseSession(kase, path);
     paint();
-    root.querySelector('h2').focus();
+    (root.querySelector('.cs-result') || root.querySelector('h2')).focus();
   };
 
   function paint() {
@@ -200,12 +338,41 @@ export async function mountCases(root, dataUrl) {
       });
       return row;
     };
-    root.replaceChildren(el('h2', { tabIndex: -1 }, kase.title));
+    const current = data.cases.find(item=>item.id === targetCase(target)) || kase;
+    const heading = el('h2', {className:'b-page-title',tabIndex:-1}, current.title);
+    const head = el('div', {className:'cs-heading'}, heading);
+    root.replaceChildren(head);
+    if (!reading) {
+      const tools = el('div',{className:'cs-tools'}, library(data.cases,kase));
+      if (!state.end) {
+        const pause = el('button',{type:'button',className:'cs-pause'}, paused ? 'Συνέχεια' : 'Παύση');
+        pause.addEventListener('click',()=>{
+          if (scope !== noteScope()) return resetCase();
+          paused = !paused;
+          saveCaseSession(kase,path,paused);
+          paint();
+          (paused ? root.querySelector('.cs-pause') : root.querySelector('h2')).focus();
+        },{signal:controller.signal});
+        tools.append(pause);
+      }
+      root.prepend(tools);
+    }
+    if (current.guided) head.prepend(el('p',{className:'cs-topic'},'ΣΑΕΚ ' + current.id.slice(2) + ' · ' + current.topic));
     root.dataset.subject = kase.subject || '';
     const lead = document.getElementById('caseLead');
-    if (lead) lead.textContent = reading ? 'Ανασκόπηση περιστατικού' : 'Διάλεξε τι κάνεις σε κάθε βήμα.';
+    if (lead) lead.textContent = current.guided
+      ? 'Φανταστική άσκηση. Στο πεδίο ισχύουν τα πρωτόκολλα της υπηρεσίας σου.'
+      : reading ? 'Ανασκόπηση περιστατικού' : 'Διάλεξε τι κάνεις σε κάθε βήμα.';
     if (reading) {
-      reviewCase(root, kase, passage);
+      reviewCase(root, current, passage);
+      return;
+    }
+    if (paused) {
+      root.append(el('p',{role:'status'},'Η άσκηση είναι σε παύση.'), source(kase));
+      return;
+    }
+    if (kase.guided && !state.end) {
+      guidedStep(root,kase,state,passage,select,controller.signal);
       return;
     }
     if (!state.end) {
@@ -228,17 +395,20 @@ export async function mountCases(root, dataUrl) {
       return;
     }
     const safe = state.end === 'safe';
-    root.append(el('p', { className: 'cs-end ' + (safe ? 'safe' : 'critical'), role: 'status' }, safe ? 'Ασφαλές τέλος' : 'Κρίσιμο λάθος'));
-    root.append(passage(state.explanationId, state.why));
-    appendLesson(root, kase.nodes[state.node]);
-    if (state.slips) root.append(el('p', { className: 'cs-slips' }, 'Διόρθωσες ' + state.slips + (state.slips === 1 ? ' επιλογή' : ' επιλογές') + ' στη διαδρομή.'));
+    root.append(el('p', { className: 'cs-end ' + (safe ? 'safe' : 'critical'), role: 'status' }, safe ? (kase.guided ? 'Ολοκλήρωσες την άσκηση' : 'Ασφαλές τέλος') : 'Κρίσιμο λάθος'));
+    if (kase.guided) guidedDebrief(root,kase,state);
+    else {
+      root.append(passage(state.explanationId, state.why));
+      appendLesson(root, kase.nodes[state.node]);
+    }
+    if (!kase.guided && state.slips) root.append(el('p', { className: 'cs-slips' }, 'Διόρθωσες ' + state.slips + (state.slips === 1 ? ' επιλογή' : ' επιλογές') + ' στη διαδρομή.'));
     const again = el('button', { type: 'button', className: 'cs-again', textContent: 'Δοκίμασε ξανά' });
     again.addEventListener('click', () => {
       resetCase();
       root.querySelector('h2').focus();
     }, {signal:controller.signal});
-    root.append(debrief(kase, passage),
-      el('a', { className:'cs-back', href:'#review' }, 'Εξηγήσεις ανά βήμα'),
+    if (!kase.guided) root.append(debrief(kase, passage));
+    root.append(el('a', { className:'cs-back', href:'#review' }, 'Εξηγήσεις ανά βήμα'),
       again, el('a', { className: 'cs-back', href: 'practice.html' }, 'Πίσω στην Εξάσκηση'));
     finishLayout(root, kase, state);
   }
@@ -246,7 +416,12 @@ export async function mountCases(root, dataUrl) {
   function navigate() {
     paint();
     const target = caseLocation(location.hash.slice(1));
-    if (target) revealNote(root.querySelector('#' + target.id + ' .gs-passage'));
+    if (target) {
+      const row = root.querySelector('#' + target.id + ' .gs-passage');
+      const group = row?.closest('.cs-group');
+      if (group) group.open = true;
+      if (row) revealNote(row);
+    }
     else if (location.hash === '#review') root.querySelector('h2').focus();
   }
   navigate();
@@ -254,9 +429,9 @@ export async function mountCases(root, dataUrl) {
   function refresh() {
     // The local note editor paints its own change. Keep the open step and focus.
     if (document.querySelector('#lsNoteSheet[open]')) return;
-    const expanded = [...root.querySelectorAll('.cs-group')].map(group => group.open);
+    const expanded = [...root.querySelectorAll('details')].map(group => group.open);
     paint();
-    root.querySelectorAll('.cs-group').forEach((group, i) => { group.open = !!expanded[i]; });
+    root.querySelectorAll('details').forEach((group, i) => { group.open = !!expanded[i]; });
   }
   window.addEventListener('pageshow', event => { if (event.persisted) refresh(); });
   window.addEventListener('ekab:progress-changed', refresh);

@@ -144,3 +144,83 @@ test('a session keeps only the current path and random study context, with a gue
     if(tab)Object.defineProperty(globalThis,'sessionStorage',tab);else delete globalThis.sessionStorage;
   }
 });
+
+test('all four decisions of every guided case resume exactly, including corrections and continuation', () => {
+  const cases = data.cases.filter(item => item.guided);
+  assert.deepEqual(cases.map(item => item.id).sort(), ['S-06','S-07','S-08','S-10','S-11','S-13']);
+  for (const item of cases) {
+    const ids = Object.keys(item.nodes);
+    assert.equal(ids.length,4);
+    for (let mask = 0; mask < 16; mask++) {
+      let state = startState(item);
+      const path = [], revised = [];
+      function act(index) {
+        state = choose(item,state,index);
+        path.push(index);
+        const saved = {id:item.id, revision:item.revision, path};
+        if (!state.end) assert.deepEqual(resumeCase(item,saved),{state,path});
+        else assert.deepEqual(resumeCase(item,saved).path,[]);
+      }
+      for (const [i,id] of ids.entries()) {
+        const node = item.nodes[id];
+        assert.equal(state.node,id);
+        assert.equal(node.choices.length,2);
+        assert.equal(node.choices.filter(c=>c.feedback).length,1);
+        assert.ok(item.references[node.source]?.url.startsWith('https://'));
+        assert.ok(item.references[node.source].section);
+        assert.ok(node.observation && node.title && node.text);
+        const wrong = node.choices.findIndex(c=>c.feedback);
+        if (mask & (1<<i)) {
+          revised.push(id);
+          act(wrong);
+          assert.equal(state.node,id);
+          assert.equal(state.feedback,node.choices[wrong].feedback);
+        }
+        assert.equal(choose(item,state,2),state);
+        act(1-wrong);
+        assert.equal(state.pending,1-wrong);
+        assert.ok(state.feedback && !state.end);
+        assert.equal(choose(item,state,wrong),state);
+        act(2);
+      }
+      assert.equal(state.end,'safe');
+      assert.deepEqual(state.revised || [],revised);
+      assert.deepEqual(state.trail,ids);
+    }
+    for (const path of [[2],[3],[0,0,2,2],[null],['0'],[-1]]) {
+      assert.deepEqual(resumeCase(item,{id:item.id,revision:item.revision,path}).path,[]);
+    }
+  }
+});
+
+test('switching cases keeps pauses and in-progress choices private to the tab and account', () => {
+  const local = Object.getOwnPropertyDescriptor(globalThis,'localStorage');
+  const tab = Object.getOwnPropertyDescriptor(globalThis,'sessionStorage');
+  const rows = new Map(), values = new Map();
+  try {
+    Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:k=>values.get(k)??null}});
+    Object.defineProperty(globalThis,'sessionStorage',{configurable:true,value:{
+      getItem:k=>rows.get(k)??null, setItem:(k,v)=>rows.set(k,v), removeItem:k=>rows.delete(k)
+    }});
+    const [park,a,b] = data.cases;
+    saveCaseSession(park,[0,1]);
+    saveCaseSession(a,[],true);
+    saveCaseSession(b,[0]);
+    assert.deepEqual(readCaseSession(park.id).path,[0,1]);
+    assert.equal(readCaseSession(a.id).paused,true);
+    assert.equal(readCaseSession().id,b.id);
+    saveCaseSession(a,[1,0]);
+    assert.deepEqual(readCaseSession(a.id).path,[1,0]);
+    assert.ok(!readCaseSession(a.id).paused);
+    saveCaseSession(a,[]);
+    assert.equal(readCaseSession(a.id),null);
+    assert.equal(readCaseSession().id,b.id);
+    assert.deepEqual(readCaseSession(park.id).path,[0,1]);
+    values.set('ekab.gs.context.v1','changed');
+    assert.equal(readCaseSession(park.id),null);
+    assert.equal(rows.size,0);
+  } finally {
+    if(local)Object.defineProperty(globalThis,'localStorage',local);else delete globalThis.localStorage;
+    if(tab)Object.defineProperty(globalThis,'sessionStorage',tab);else delete globalThis.sessionStorage;
+  }
+});

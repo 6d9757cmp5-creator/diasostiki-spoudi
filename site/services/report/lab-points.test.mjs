@@ -49,7 +49,13 @@ test('case reports identify public reading points without the path or outcome', 
     .filter(option => option.feedback || option.why).map(option => option.explanationId);
   const review = item.debrief.map((_,i) => 'L-park-'+String(i+8).padStart(2,'0'));
   const published = [...prompts,'L-park-07',...review,...explanations];
-  assert.equal(known.size,25);
+  assert.equal(published.length,25);
+  for (const entry of JSON.parse(read('../content/cases/cases.json')).cases.slice(1)) {
+    for (const [step,node] of Object.entries(entry.nodes)) {
+      published.push(casePoint(entry.id,step),...node.choices.map(c=>c.explanationId));
+    }
+  }
+  assert.equal(known.size,97);
   assert.equal(published.length,known.size);
   assert.deepEqual(new Set(published),known);
   assert.equal(casePoint('other',item.start), undefined);

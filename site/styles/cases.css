@@ -45,3 +45,55 @@ html[data-theme=dark] .cs-end.critical{color:#ff8a80}
  .cs-timeline li:last-child::before{background:var(--link);box-shadow:0 0 0 4px var(--accent-soft)}
  .cs-timeline strong{display:block;color:var(--link)}
 }
+
+/* Course cases share the same width, type and colour tokens as practice. */
+.cs-root{overflow-wrap:anywhere}
+.cs-tools{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:16px}
+.cs-library{min-width:0;flex:1}
+.cs-library summary,.cs-pause,.cs-reconsider,.cs-library a{box-sizing:border-box;min-height:44px;color:var(--link,#0066aa);font:inherit;font-weight:600;cursor:pointer}
+.cs-library summary{padding:10px 12px;border-radius:12px;background:var(--accent-soft);width:fit-content}
+.cs-library nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:8px;margin-top:12px}
+.cs-library a{display:block;color:var(--ink);padding:12px;border:1px solid var(--line);border-radius:12px;text-decoration:none}
+.cs-library a[aria-current]{background:var(--accent-soft);border-color:var(--link)}
+.cs-library a small,.cs-topic{display:block;color:var(--link);font-size:.875rem;font-weight:600;margin:0 0 4px}
+.cs-pause,.cs-reconsider{background:none;border:0;padding:8px}
+.cs-pause{flex:none}
+.cs-heading h2.b-page-title{width:fit-content;margin:6px 0 12px;font-size:clamp(21px,2.1vw,26px);line-height:1.24;scroll-margin-block-start:96px}
+.cs-root :is(a,button,summary):focus-visible,.cs-result:focus-visible{outline:3px solid var(--focus,#0a84ff);outline-offset:3px}
+.cs-root :is(a,button,summary,.cs-result,.gs-passage){scroll-margin-block:96px}
+.cs-stage{display:flex;align-items:center;gap:14px;margin:12px 0}
+.cs-stage .cs-step{margin:0;flex:none;font-size:.9rem}
+.cs-stage progress{width:min(50%,180px);height:9px;accent-color:var(--link)}
+.cs-stage+h3{font-size:1.08rem;margin:10px 0 6px}
+.cs-readings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.cs-readings div{border-inline-start:3px solid var(--link);padding:8px 10px;background:var(--accent-soft)}
+.cs-readings dt{font-weight:650}
+.cs-readings dd{margin:3px 0 0;line-height:1.45}
+.cs-choices button{line-height:1.5}
+.cs-picked{margin:0 0 12px;line-height:1.5;font-weight:600}
+.cs-result{background:var(--raise);border-inline-start:3px solid var(--link);padding:12px 14px;margin:12px 0}
+.cs-result p{margin:6px 0 0}
+.cs-result strong,.cs-debrief li strong{color:var(--link)}
+.cs-result.cs-retry{border-color:currentColor}
+.cs-result.cs-retry strong,.cs-debrief li strong.cs-revised{color:var(--ink)}
+.cs-reconsider{padding-inline:0;text-decoration:underline}
+.cs-debrief ol{padding-inline-start:22px;margin-bottom:0}
+.cs-debrief h4{margin:0 0 4px}
+.cs-debrief li{padding:12px 0;line-height:1.45}
+.cs-debrief li+li{border-top:1px solid var(--line)}
+.cs-debrief li p{margin:6px 0 0}
+.cs-root .cs-src p{font-size:.875rem;line-height:1.5;margin:6px 0}
+.cs-root .cs-src a{max-width:100%}
+@media (hover:hover){
+ .cs-library a:hover,.cs-choices button:hover,.cs-pause:hover{background:var(--accent-soft)}
+}
+@media(max-width:600px){
+ .cs-tools:has(.cs-library[open]){flex-wrap:wrap}
+ .cs-library[open]{flex-basis:100%}
+ .cs-library summary,.cs-pause{font-size:.94rem}
+ .cs-readings{font-size:.94rem}
+}
+
+#caseLead{font-size:clamp(.9rem,1.3vw,1rem);line-height:1.45;margin-bottom:18px}
+.cs-tools .cs-library summary{list-style-position:inside}
+.cs-heading h2.b-page-title:focus-visible{outline-offset:4px}

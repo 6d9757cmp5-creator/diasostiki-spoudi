@@ -1,6 +1,6 @@
 import { completed } from '../../services/study-plan/agenda.mjs';
 import { examItems, SAEK_COURSES } from '../../services/study-plan/plan.mjs';
-import { accountButton, checkSession, rememberStudyPage } from '../account/study-access.mjs';
+import { accountButton, checkSession, rememberStudyPage } from '../account/study-access.mjs?v=2';
 import { fullSheet } from '../../tools/exam-sim/history.mjs?v=4';
 import { FORMATS } from '../../tools/exam-sim/core.mjs';
 /**
@@ -183,7 +183,39 @@ export function displayRecord(k,title,name,simulation,log,sample) {
   return {t,date};
 }
 
-function issueButton(section, startPrint) {
+function certificateRecords(levels) {
+  const log = read(LOG_KEY, {});
+  const simulations = simulationRecords(read('ekab.examsim.history.v1',[]), key => {
+    try { return localStorage.getItem(key); } catch { return null; }
+  });
+  simulations.push(...seminarRecords(read('ekab.seminar-prep.local.v1',{}),read('ekab.seminar-exam.v1',{})));
+  const passed = [...finishedLevels(levels,log), ...simulations.filter(r=>r.earned).map(r=>r.type)];
+  return {log, simulations, passed};
+}
+
+function localName() {
+  try { return localStorage.getItem(NAME_KEY) || ''; } catch { return ''; }
+}
+
+// A late account response must not authorize a print started in another
+// study context, in a page that was left, or for a record that changed.
+export async function verifyIssue(current, verify = checkSession, events = window) {
+  const view = new AbortController();
+  const options = {signal:view.signal};
+  const cancel = () => view.abort();
+  events.addEventListener('ekab:study-context',cancel,options);
+  events.addEventListener('pagehide',cancel,options);
+  events.addEventListener('storage',event => {
+    if ([null,NAME_KEY,'ekab.gs.context.v1','ekab.sync.owner.v1','ekab.account.session-hint'].includes(event.key)) cancel();
+  },options);
+  try {
+    const signedIn = await verify();
+    if (view.signal.aborted || !current()) return 'changed';
+    return signedIn ? 'ready' : 'guest';
+  } finally { cancel(); }
+}
+
+function issueButton(section, current, startPrint) {
   const btn = el('button', 'b-btn', 'Αποθήκευση ως PDF');
   btn.type = 'button';
   const status = el('p','ct-note','');
@@ -197,9 +229,13 @@ function issueButton(section, startPrint) {
     login.hidden = true;
     status.textContent = 'Έλεγχος σύνδεσης…';
     try {
-      const signedIn = await checkSession();
+      const result = await verifyIssue(current);
       if (!section.isConnected) return;
-      if (!signedIn) {
+      if (result === 'changed') {
+        status.textContent = 'Η σελίδα, η σύνδεση ή η πρόοδος άλλαξε. Ανανέωσε τη σελίδα και έλεγξε τη βεβαίωση πριν συνεχίσεις.';
+        return;
+      }
+      if (result === 'guest') {
         status.textContent = 'Για να εκδώσεις τη βεβαίωση, συνδέσου και πάτησε ξανά «Αποθήκευση ως PDF».';
         login.hidden = false;
         return;
@@ -219,19 +255,14 @@ export async function mountCertificates(root, dataUrl) {
   const levels = Array.isArray(data?.levels) ? data.levels : [];
   if (!levels.length) root.append(el('p','ct-note','Δεν φορτώθηκε το Διεθνές πρότυπο. Ανανέωσε τη σελίδα για να δεις και αυτές τις βεβαιώσεις.'));
   const keys = [...levels.map((l) => String(l.key)), 'final'];
-  const log = read(LOG_KEY, {});
-  const simulations = simulationRecords(read('ekab.examsim.history.v1',[]), key => {
-    try { return localStorage.getItem(key); } catch { return null; }
-  });
-  simulations.push(...seminarRecords(read('ekab.seminar-prep.local.v1',{}),read('ekab.seminar-exam.v1',{})));
+  const {log, simulations, passed} = certificateRecords(levels);
   if (simulations.some(r => r.type.startsWith("seminar-") || r.type === "eoppep-practice")) root.append(el("p","ct-note","Για τα σεμινάρια και την αυτοαξιολόγηση πρακτικού μέρους μετρά η πρόοδος σε αυτή τη συσκευή."));
-  const passed = [...finishedLevels(levels,log), ...simulations.filter(r=>r.earned).map(r=>r.type)];
   const title = (k) => (k === 'final' ? 'Τελική εξέταση' : levels.find((l) => String(l.key) === k)?.title || '');
 
   const nameRow = el('div', 'ct-name');
   const label = el('label', '', 'Όνομα που θα γράφει η βεβαίωση'); label.htmlFor = 'ctName';
   const input = el('input'); input.id = 'ctName'; input.type = 'text'; input.autocomplete = 'name'; input.maxLength = 60;
-  try { input.value = String(localStorage.getItem(NAME_KEY) || ''); } catch { input.value = ''; }
+  input.value = localName();
   nameRow.append(label, input, el('p', 'ct-note', 'Το όνομα μένει μόνο σε αυτή τη συσκευή.'));
   root.append(nameRow);
 
@@ -257,6 +288,7 @@ export async function mountCertificates(root, dataUrl) {
   const resetPrint = () => { delete document.body.dataset.printing; delete stage.dataset.only; for(const item of stage.children) delete item.dataset.print; };
   const paint = () => {
     stage.replaceChildren();
+    const savedName = localName();
     for (const k of shown) {
       const simulation = simulations.find(r=>r.type===k);
       const {t,date} = displayRecord(k,title(k),input.value,simulation,log,sample);
@@ -267,7 +299,14 @@ export async function mountCertificates(root, dataUrl) {
         el('div', 'ct-who', t.who), el('div', 'ct-line', t.line), el('div', 'ct-date', date));
       const heading = simulation?.label || (sample ? 'Δείγμα · ' : '') + (k === 'final' ? 'Τελική εξέταση' : 'Επίπεδο ' + (/^\d+$/.test(k) ? k : '· ' + title(k)));
       if (sample) { sec.append(el('h2', '', heading), cert); stage.append(sec); continue; }
-      const actions = issueButton(sec, () => {
+      const current = () => {
+        if (!sec.isConnected || savedName !== localName()) return false;
+        const latest = certificateRecords(levels);
+        if (!latest.passed.includes(k)) return false;
+        const record = latest.simulations.find(item => item.type === k);
+        return displayRecord(k,title(k),input.value,record,latest.log,false).date === date;
+      };
+      const actions = issueButton(sec, current, () => {
         document.body.dataset.printing = k;
         stage.dataset.only = k;
         sec.dataset.print = 'yes';

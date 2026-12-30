@@ -171,9 +171,10 @@ test('every path through four course decisions and eight level decisions resume 
   assert.deepEqual(levels.map(item=>item.id).sort(),['LV-1','LV-2','LV-3','LV-4','LV-5','LV-specialist']);
   const international=cases.filter(item=>item.subject==='international');
   const courses=[...Array.from({length:6},(_,i)=>'L1-0'+(i+1)),
-    ...Array.from({length:9},(_,i)=>'L2-0'+(i+1))];
+    ...Array.from({length:9},(_,i)=>'L2-0'+(i+1)),
+    ...[3,4].flatMap(level=>Array.from({length:4},(_,i)=>'L'+level+'-0'+(i+1)))];
   assert.deepEqual(international.map(item=>item.id).sort(),courses);
-  assert.equal(cases.length,41);
+  assert.equal(cases.length,49);
   assert.deepEqual(cases.filter(item=>item.subject==='saek').map(item => item.id).sort(), Array.from({length:20},(_,i)=>String(i+1).padStart(2,'0')).map(code=>'S-'+code));
   for (const item of cases) {
     const ids = Object.keys(item.nodes);

@@ -194,6 +194,32 @@ async function checkCriterion(tab,url){
   if(box.checked||!document.querySelector('.ls-touch-actions:popover-open'))throw Error('Long press changed score or did not open actions');
  });
 }
+// Losing the first library request must not require a page reload or lose a chapter.
+async function checkLessonModels(tab, narrow){
+ const file=narrow?'nih3d-learning-surface.mjs':'nih3d-library.mjs';
+ const route=url=>url.pathname.endsWith('/'+file);
+ await tab.route(route,r=>r.fulfill({status:503,body:'Unavailable'}),{times:1});
+ const lesson=tab.locator('#lesson-7');
+ await lesson.evaluate(el=>el.open=true);
+ const panel=lesson.locator('details.saek-anatomy-jump');
+ await panel.evaluate(el=>el.open=true);
+ const notice=panel.locator('[role=status]');
+ await notice.waitFor({state:'visible',timeout:8000});
+ if(!await panel.locator('.saek-anatomy-link').first().isVisible())
+  throw Error('Basic anatomy link unavailable during library outage');
+ await panel.evaluate(el=>new Promise(resolve=>{
+  el.addEventListener('toggle',()=>resolve(),{once:true});
+  el.open=false;
+ }));
+ await notice.waitFor({state:'hidden',timeout:5000});
+ await panel.evaluate(el=>el.open=true);
+ const model=panel.locator('a[data-accession="3DPX-003333"]');
+ await model.waitFor({state:'visible',timeout:10000});
+ const target=new URL(await model.evaluate(a=>a.href));
+ if(target.searchParams.get('from')!==new URL(tab.url()).pathname+'#lesson-7'||
+    target.searchParams.get('model')!=='3DPX-003333'||await notice.isVisible())
+  throw Error('Wrong model, return link or stale warning after retry');
+}
 async function worker(){
  while(next<jobs.length){
   const index=next++;const {page,viewport}=jobs[index];
@@ -212,6 +238,7 @@ async function worker(){
         await checkPrerequisite(tab,base+'/'+page);
         await checkCriterion(tab,base+'/'+page);
       }
+      if(page==='saek-course-10.html')await checkLessonModels(tab,viewport.width<720);
       if(page==='saek-course-17.html')await checkIntroLink(tab,base+'/'+page);
     }
   }

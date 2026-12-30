@@ -50,7 +50,9 @@ const international = [
   'L5-01','L5-02','L5-03','L5-04','L5-05','L5-06','L5-07','L5-08','L5-09',
   'SP-01','SP-02','SP-03','SP-04','SP-05'
 ];
-const seminars = Array.from({length:12}, (_,i) => 'bls-' + String(i+1).padStart(2,'0'));
+// Append only. The order fixes the IDs of existing notes and reports.
+export const caseSeminars = Object.freeze(['bls','pbls','ils','phtls','als']);
+const seminars = caseSeminars.flatMap(track => Array.from({length:12}, (_,i) => track + '-' + String(i+1).padStart(2,'0')));
 function registerCourse(caseId,index,prefix) {
   for (let n = 1; n <= 12; n++) {
     const id = prefix + String(index+1).padStart(2, '0') + '-' + String(n).padStart(2, '0');

@@ -2,9 +2,24 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { readCaseSession, saveCaseSession } from './case-session.mjs';
-import { checkCase, choose, lessonHref, resumeCase, startState } from './case-engine.mjs';
+import { checkCase, choose, lessonHref, matchesCaseWord, resumeCase, startState } from './case-engine.mjs';
 
 const data = JSON.parse(readFileSync(new URL('../../content/cases/cases.json', import.meta.url), 'utf8'));
+
+test('case searches separate course codes and only resume started cases', () => {
+  assert.equal(matchesCaseWord('als-02 συνεχεια των συμπιεσεων','συνεχεια',false),false);
+  assert.equal(matchesCaseWord('άσκηση','συνεχεια',true),true);
+  assert.equal(matchesCaseWord('παιδί (epals 2025)','als'),false);
+  assert.equal(matchesCaseWord('παιδί (epals 2025)','epals'),true);
+  assert.equal(matchesCaseWord('προχωρημένο τραύμα (phtls / xabcde)','phtls'),true);
+  assert.equal(matchesCaseWord('αλγόριθμοι als 2025','als'),true);
+  assert.equal(matchesCaseWord('pbls-01 βρέφος','bls'),false);
+  assert.equal(matchesCaseWord('pbls-01 βρέφος','bls-01'),false);
+  assert.equal(matchesCaseWord('pbls-01 βρέφος','pbls-01'),true);
+  assert.equal(matchesCaseWord('πάρκο bls/aed','bls'),true);
+  assert.equal(matchesCaseWord('bls-01 αποθήκη','bls-0'),true);
+  assert.equal(matchesCaseWord('παιδιατρική εκτίμηση','ιατρ'),true);
+});
 
 test('every case is well formed and has a safe ending', () => {
   for (const kase of data.cases) assert.deepEqual(checkCase(kase), [], kase.id);
@@ -52,7 +67,7 @@ test('each step offers its own published lesson without a decision path or score
   assert.equal(lessonHref(undefined), '');
   const tracks = readFileSync(new URL('../../tools/seminars/seminar-tracks.js',import.meta.url),'utf8');
   const seminars = JSON.parse(tracks.split('window.EkabSeminarTracks =')[1].split('];')[0]+']');
-  for (const seminar of ['bls?score=1','https://invalid.example','bls#x','x','BLS']) {
+  for (const seminar of ['bls?score=1','https://invalid.example','bls#x','x','BLS','pbls#x','ils?x','als#x','phtls&x',['ils'],null]) {
     assert.equal(lessonHref({seminar,unit:1}), '');
   }
   for (const unit of ['1',0,13,1.5,null,'1&score=1']) {
@@ -194,8 +209,8 @@ test('every path through four course decisions and eight level decisions resume 
     ...Array.from({length:5},(_,i)=>'SP-0'+(i+1))];
   assert.deepEqual(international.map(item=>item.id).sort(),courses);
   assert.deepEqual(cases.filter(c=>c.subject==='seminar').map(c=>c.id),
-    Array.from({length:12},(_,i)=>'bls-'+String(i+1).padStart(2,'0')));
-  assert.equal(cases.length,75);
+    ['bls','pbls','ils','phtls','als'].flatMap(id=>Array.from({length:12},(_,i)=>id+'-'+String(i+1).padStart(2,'0'))));
+  assert.equal(cases.length,123);
   assert.deepEqual(cases.filter(item=>item.subject==='saek').map(item => item.id).sort(), Array.from({length:20},(_,i)=>String(i+1).padStart(2,'0')).map(code=>'S-'+code));
   for (const item of cases) {
     const ids = Object.keys(item.nodes);

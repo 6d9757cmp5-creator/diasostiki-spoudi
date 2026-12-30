@@ -343,7 +343,7 @@ function noticeTarget(lesson, context, prompt, point, label, subject) {
 function noticeNotes(lesson, context) {
   const targets = [];
   const change = lesson.querySelector('.ls-change:not([hidden])');
-  if (change) targets.push(noticeTarget(lesson, context, change, 91, 'Αλλαγή οδηγιών', 'αλλαγής οδηγιών'));
+  if (change) targets.push(noticeTarget(lesson, context, change, 91, 'Επισήμανση κεφαλαίου', 'επισήμανσης κεφαλαίου'));
   const seen = new Set();
   for (const prompt of lesson.querySelectorAll('.ls-news[data-related-post]')) {
     const point = newsPoint(prompt.dataset.relatedPost);

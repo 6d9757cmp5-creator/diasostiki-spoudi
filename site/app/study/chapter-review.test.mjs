@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { readPageRoutes } from '../../tools/ci/page-layout.mjs';
 import assert from 'node:assert/strict';
-import { changes, latestGuidance, needsComparison, newsLabel, reviewStatus, reviews } from './chapter-review.mjs';
+import { changes, chapterReview, latestGuidance, needsComparison, newsLabel, reviewStatus, reviews } from './chapter-review.mjs';
 
 test('the 10/7 source record stays distinct from a clinical review', () => {
   const record = reviews['10:7'];
@@ -38,6 +38,39 @@ test('a change to an individual BLS point does not complete a chapter review', (
 
 const now = new Date('2026-03-01T10:00:00Z');
 const checked = { checkedAt: '2025-08-31' };
+test('only a full chapter review clears the first comparison with effective guidance', () => {
+  const day = '2025-03-04';
+  for (const [record, point, scope] of [
+    [undefined, undefined, 'Χωρίς έλεγχο'],
+    [undefined, checked, 'Μόνο σημείο'],
+    [{ ...checked, bibliographyOnly: true }, undefined, 'Μόνο βιβλιογραφία']
+  ]) {
+    const review = chapterReview(record, point, day, now);
+    assert.equal(review.scope, scope);
+    assert.equal(review.comparison, true);
+    assert.ok(!review.status?.newer);
+    for (const date of ['', '2026-02-29', '2026-03-02']) {
+      assert.equal(chapterReview(record, point, date, now).comparison, false);
+    }
+  }
+  const full = chapterReview(checked, undefined, day, now);
+  assert.equal(full.scope, 'Κεφάλαιο');
+  assert.equal(full.comparison, false);
+  assert.equal(full.status.due, false);
+});
+
+test('a later guideline triggers recheck without promoting a partial review', () => {
+  const update = '2026-02-20';
+  const partial = chapterReview(undefined, checked, update, now);
+  assert.equal(partial.status.newer, true);
+  assert.equal(partial.comparison, true);
+  assert.equal(partial.scope, 'Μόνο σημείο');
+  const full = chapterReview(checked, { checkedAt: '2026-02-24' }, update, now);
+  assert.equal(full.status.newer, true);
+  assert.equal(full.status.due, true);
+  assert.equal(full.comparison, false);
+});
+
 test('no review is inferred from missing, impossible or future dates', () => {
   for (const checkedAt of [undefined, '2026-02-29', '2027-01-01', '2025-01']) {
     assert.equal(reviewStatus({ checkedAt }, now), null);

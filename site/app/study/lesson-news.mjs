@@ -1,4 +1,4 @@
-import { changes, reviews, reviewStatus, newsLabel, latestGuidance, needsComparison } from './chapter-review.mjs?v=3';
+import { changes, reviews, reviewStatus, newsLabel, latestGuidance, chapterReview } from './chapter-review.mjs?v=4';
 
 const date = new Intl.DateTimeFormat('el-GR', { dateStyle: 'long', timeZone: 'UTC' });
 const base = new URL('../../', import.meta.url);
@@ -78,30 +78,26 @@ function sourcePanel(lesson, body, id) {
   return { note, label, text };
 }
 
-function updateNotice(label, caption, notice, status, guidance, change) {
+function updateNotice(label, caption, notice, status, comparison, change) {
   label.textContent = caption;
-  if (needsComparison(status, guidance)) {
-    label.textContent += ' · Σχετική οδηγία';
-  } else if (status?.newer) {
+  if (status?.newer) {
     label.textContent += ' · Υπάρχει νεότερη οδηγία';
+  } else if (comparison) {
+    label.textContent += ' · Σχετική οδηγία';
   } else if (status?.due) {
     label.textContent += ' · Χρειάζεται επανέλεγχος';
   }
   const messages = [];
   if (change && status) messages.push('Άλλαξε · ' + change);
   if (status?.newer) messages.push('Υπάρχει νεότερη οδηγία.');
-  else if (status?.due) messages.push('Χρειάζεται επανέλεγχος.');
+  else if (comparison) messages.push('Σχετική οδηγία · Εκκρεμεί πλήρης έλεγχος του κεφαλαίου.');
+  if (status?.due && !status.newer) messages.push('Χρειάζεται επανέλεγχος.');
   notice.textContent = messages.join(' ');
   notice.hidden = !messages.length;
 }
 
-function reviewText(record, status, guidance, reason, bibliography) {
-  if (!status) {
-    const pending = 'Δεν έχει καταγραφεί ακόμη έλεγχος πηγών για αυτό το κεφάλαιο.';
-    return needsComparison(status, guidance)
-      ? pending + ' Σχετική οδηγία στις ' + date.format(new Date(guidance)) + '. Εκκρεμεί η αντιπαραβολή με το κεφάλαιο.'
-      : pending;
-  }
+function reviewText(record, status, reason, bibliography) {
+  if (!status) return 'Δεν έχει καταγραφεί ακόμη έλεγχος πηγών για αυτό το κεφάλαιο.' + reason;
   const next = (status.due ? 'Χρειάζεται επανέλεγχος.' : 'Επανέλεγχος έως ' + date.format(status.next) + '.') + reason;
   // The authored paragraph already states the date, method and review limits.
   if (record?.bibliographyOnly && bibliography) return next;
@@ -133,16 +129,20 @@ function information(lesson, body, id, record, point) {
   const bibliography = note.querySelector('.lesson-bibliography');
   if (bibliography) text.before(bibliography);
   function paint(guidance) {
-    const status = reviewStatus(record || point, new Date(), guidance);
-    updateNotice(label, caption, notice, status, guidance, change);
-    const reason = status?.newer ? ' Νεότερη οδηγία στις ' + date.format(new Date(guidance)) + '.' : '';
-    if (!record && status && pointStatus) {
+    const { status, comparison, scope } = chapterReview(record, point, guidance);
+    updateNotice(label, caption, notice, status, comparison, change);
+    let reason = '';
+    if (status?.newer || comparison) {
+      reason = (status?.newer ? ' Νεότερη' : ' Σχετική') + ' οδηγία στις ' + date.format(new Date(guidance)) + '.';
+      if (comparison) reason += ' Εκκρεμεί η αντιπαραβολή με το κεφάλαιο.';
+    }
+    if (scope === 'Μόνο σημείο') {
       text.textContent = 'Ελέγχθηκε μόνο αυτό το σημείο στις ' + date.format(status.checked) +
         ' με τη βοήθεια τεχνητής νοημοσύνης. Εκκρεμεί ο έλεγχος του κεφαλαίου. ' +
         (status.due ? 'Χρειάζεται επανέλεγχος του σημείου.' : 'Επανέλεγχος του σημείου έως ' + date.format(status.next) + '.') + reason;
       return status;
     }
-    text.textContent = reviewText(record, status, guidance, reason, bibliography);
+    text.textContent = reviewText(record, status, reason, bibliography);
     return status;
   }
   paint();

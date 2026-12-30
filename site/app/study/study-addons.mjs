@@ -37,10 +37,10 @@ if (saekCourse) {
   void Promise.all([
     import('./atla/practice/saek-practice.mjs').catch(() => null),
     import('./app/study/lesson-sync.js?v=45').catch(() => null),
-    import('./app/study/lesson-report.js?v=36')
+    import('./app/study/lesson-report.js?v=38')
   ]).then(([,, reports]) => reports.initLessonReports()).catch(() => {});
 }
 if (saekCourse || page === 'theory.html') void import('./atla/practice/ecg-links.mjs?v=2').catch(() => {});
 if (saekCourse) void import('./atla/practice/lab-links.mjs?v=12').catch(() => {});
-if (saekCourse) void import('./app/study/lesson-news.mjs?v=6').catch(() => {});
+if (saekCourse) void import('./app/study/lesson-news.mjs?v=7').catch(() => {});
 if (saekCourse || page === 'saek.html') void import('./app/study/keep-progress.mjs?v=5').catch(() => {});

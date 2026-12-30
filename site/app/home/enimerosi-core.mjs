@@ -38,7 +38,7 @@ export const PIN_REASONS = Object.freeze([
 export const OFFICIAL_DOMAINS = Object.freeze([
   'ekab.gr', 'eoppep.gr', 'moh.gov.gr', 'eody.gov.gr', 'eof.gr', 'asep.gr', 'gov.gr',
   'minedu.gov.gr', 'erc.edu', 'heart.org', 'ilcor.org', 'who.int', 'eusem.org',
-  'naemt.org', 'itls.org', 'resus.org.uk', 'ifrc.org', 'ecdc.europa.eu', 'ema.europa.eu',
+  'www.gov.uk', 'collegeofparamedics.co.uk', 'naemt.org', 'itls.org', 'resus.org.uk', 'ifrc.org', 'ecdc.europa.eu', 'ema.europa.eu',
   'ec.europa.eu', 'et.gr', 'europa.rs', 'civilprotection.gr','civilprotection.gov.gr', '112.gov.gr', 'fireservice.gr', 'aade.gr', 'grnet.gr', 'redcross.gr', 'ungeneva.org', 'fsa.gr', 'pamehellas.gr'
 ]);
 
@@ -214,7 +214,7 @@ export const forHome = (posts) => posts.filter(post => !HOME_HIDDEN_TOPICS.has(p
 
 /** «Λήγει σε 3 ημέρες» for a post with a deadline still ahead, else ''. */
 export function deadlineLabel(post, now = new Date()) {
-  if (!post.deadline) return '';
+  if (!post.deadline || (post.expiresAt && parseDate(post.expiresAt) < now)) return '';
   const day = value => Date.parse(athensDateKey(value) + 'T00:00:00Z');
   const left = Math.round((day(parseDate(post.deadline)) - day(now)) / DAY);
   if (!Number.isFinite(left) || left < 0) return '';
@@ -237,6 +237,39 @@ export function priorityPosts(posts, now = new Date()) {
   }
   deadlines.sort((a,b) => parseDate(a.deadline) - parseDate(b.deadline));
   return [...urgent, ...deadlines, ...rest];
+}
+
+// Keep alerts first. Give each desk its newest recent story before repeating publishers.
+export function frontPage(posts, now = new Date()) {
+  const ordered = priorityPosts(posts, now);
+  const picked = new Set();
+  const recent = [];
+  for (const post of ordered) {
+    if (isActiveSos(post, now) || (deadlineLabel(post, now) && parseDate(post.deadline) - now <= 2 * DAY)) picked.add(post);
+    else if ((!post.expiresAt || parseDate(post.expiresAt) >= now) && (!post.deadline || deadlineLabel(post, now)) && ageDays(post, now) <= 30 && ageDays(post, now) >= 0) recent.push(post);
+  }
+  recent.sort((a, b) => parseDate(b.publishedAt) - parseDate(a.publishedAt));
+  if (recent.length) picked.add(recent[0]);
+  for (const desk of [
+    /ΕΟΠΠΕΠ|ΣΑΕΚ|Πιστοποίηση/,
+    /ΕΚΑΒ|Paramedics|NAEMT|Απινίδωση|προνοσοκομειακή/,
+    /Δημόσια υγεία|ΕΟΔΥ|ECDC|ΠΟΥ|Υπουργείο Υγείας/,
+    /Οδηγίες|Πρωτόκολλα|ILCOR|ERC|AHA|Resuscitation Council/,
+    /ΑΣΕΠ|Προσλήψεις|προσωπικό/
+  ]) {
+    const matches = post => desk.test(post.topic + ' ' + post.source.name);
+    if ([...picked].some(matches)) continue;
+    const story = recent.find(matches);
+    if (story) picked.add(story);
+  }
+  const sources = new Set([...picked].map(p => p.source.name));
+  for (const post of recent) {
+    if (picked.size >= 10) break;
+    if (sources.has(post.source.name)) continue;
+    picked.add(post);
+    sources.add(post.source.name);
+  }
+  return [...picked, ...ordered.filter(post => !picked.has(post))];
 }
 
 export function relativeTime(value, now = new Date()) {

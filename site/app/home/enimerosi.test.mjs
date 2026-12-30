@@ -491,3 +491,17 @@ test('R4-43: an existing study chart belongs in the summary, never in the card',
     assert.equal(cardPhoto(item), null);
   }
 });
+
+test('front page keeps urgent stories, mixes recent desks and preserves the archive', async () => {
+  const { frontPage } = await import('./enimerosi-core.mjs');
+  const now = new Date('2026-12-30T10:00:00Z');
+  const rows = Array.from({length:12}, (_, i) => post({id:'local-'+i,publishedAt:'2026-12-29'}));
+  rows.push(post({id:'soon',deadline:'2026-12-31',publishedAt:'2026-12-20'}));
+  rows.push(post({id:'exam',topic:'Πιστοποίηση / αποτελέσματα',publishedAt:'2026-12-23'}));
+  rows.push(post({id:'health',topic:'Δημόσια υγεία',publishedAt:'2026-12-20'}));
+  const result = frontPage(rows, now);
+  assert.equal(result[0].id,'soon');
+  for (const id of ['exam','health']) assert.ok(result.slice(0,10).some(p => p.id === id));
+  assert.deepEqual(new Set(result),new Set(rows));
+  assert.equal(result.length, rows.length);
+});

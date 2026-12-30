@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { addSource, searchSources, topicChoices, selectTopic, suggest, makeCode, subject, mailtoLink, TO, readDraft, readPositions, readyForEmail, printSections } from './assignment.mjs';
+import { addSource, searchSources, topicChoices, selectTopic, suggest, makeCode, subject, mailtoLink, TO, readDraft, readPositions, readyForEmail, printSections, prepareEmail } from './assignment.mjs';
 
 const data = JSON.parse(fs.readFileSync(new URL('../../content/assignments/topics.json', import.meta.url), 'utf8'));
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -135,4 +135,60 @@ test('appending a reference preserves manual notes and refuses duplicates and in
   for (const source_url of ['bad', 'javascript:void(0)', 'http://example.org/', 'https://u@example.org/']) {
     assert.equal(addSource(notes, { ...catalog[0], source_url }), notes);
   }
+});
+
+test('prepared mail expires across account changes, navigation and draft replacement', async t => {
+  const stage = { append(...children) { this.action = children[0]; } };
+  const page = new EventTarget();
+  const doc = { createElement: tag => Object.assign(new EventTarget(), {
+    tag, isConnected:true, focus(){ doc.activeElement=this; },
+    setAttribute(){}, remove(){}, replaceWith(element){ stage.action=element; },
+    dataset:{}
+  }) };
+  for (const [key,value] of Object.entries({window:page,document:doc})) {
+    const original = Object.getOwnPropertyDescriptor(globalThis,key);
+    Object.defineProperty(globalThis,key,{configurable:true,value});
+    t.after(() => {
+      if (original) Object.defineProperty(globalThis,key,original);
+      else Reflect.deleteProperty(globalThis,key);
+    });
+  }
+  const draft = readDraft(JSON.stringify({topic:'Δοκιμή',question:'Ερώτημα',code:'ΕΡ-AB12-CD34'}));
+  let finish, current=true;
+  const dispose = prepareEmail(stage,draft,()=>current,()=>new Promise(resolve=>{finish=resolve;}));
+  const prepare = () => stage.action.dispatchEvent(new Event('click'));
+  const button = stage.action;
+  prepare();
+  const stale = finish;
+  page.dispatchEvent(new Event('ekab:study-context'));
+  prepare();
+  stale(true);
+  await Promise.resolve();
+  assert.equal(stage.action,button);
+  assert.equal(button.disabled,true);
+  finish(true);
+  await Promise.resolve();
+  assert.equal(stage.action.href,mailtoLink(draft));
+  page.dispatchEvent(new Event('pagehide'));
+  assert.equal(stage.action,button);
+  assert.equal(doc.activeElement,button);
+  prepare();
+  current=false;
+  finish(true);
+  await Promise.resolve();
+  assert.equal(stage.action,button);
+  assert.equal(button.disabled,false);
+  current=true;
+  prepare();
+  finish(true);
+  await Promise.resolve();
+  assert.equal(stage.action.tag,'a');
+  page.dispatchEvent(Object.assign(new Event('storage'),{key:'ekab.assignment.v1'}));
+  assert.equal(stage.action,button);
+  prepare();
+  dispose();
+  finish(true);
+  await Promise.resolve();
+  assert.equal(stage.action,button);
+  assert.equal(draft.confirmed,false);
 });

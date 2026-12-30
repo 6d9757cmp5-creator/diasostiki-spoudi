@@ -68,9 +68,9 @@ export const ENTRIES=Object.freeze([
 ]);
 export const SIDE_NOTE='Αριστερά και δεξιά αναφέρονται στο σώμα του ασθενούς. Όταν τον βλέπεις από μπροστά, η αριστερή πλευρά του είναι στα δεξιά σου.';
 const forms={
- heart:['καρδιάς'],femur:['femora','μηριαία','μηριαίου'],scapula:['ωμοπλάτες','ωμοπλάτης'],
+ heart:['καρδιάς'],femur:['femora','μηριαία','μηριαίου','μηριαίου οστού'],scapula:['ωμοπλάτες','ωμοπλάτης'],
  kidney:['νεφρά','νεφροί','νεφρού','νεφρών','νεφρό','kidneys'],liver:['ήπατος','συκωτιού'],
- spleen:['σπλήνα'],stomach:['στομάχου'],lungs:['πνεύμονας','πνεύμονα','πνευμόνων','πνευμόνι','πνευμόνια','lung']
+ spleen:['σπλήνα'],stomach:['στομάχου'],lungs:['πνεύμονας','πνεύμονα','πνεύμονος','πνευμόνων','πνευμόνι','πνευμόνια','lung']
 };
 const aliasesFor=entry=>entry.aliases||forms[entry.id]||[];
 const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLocaleLowerCase('el').replace(/ς/g,'σ');
@@ -97,8 +97,33 @@ export function lessonPlates(only) {
  return [...entries];
 }
 
+// Coordinates are fractions of each existing front-view plate, not a crop.
+// Patient left appears on the viewer's right. Keep the whole diagram available.
+const paired={
+ kidney:{left:['Αριστερός νεφρός',.78,.31],right:['Δεξιός νεφρός',.22,.31]},
+ lungs:{left:['Αριστερός πνεύμονας',.54,.48],right:['Δεξιός πνεύμονας',.36,.48]},
+ femur:{left:['Αριστερό μηριαίο οστό',.55,.60],right:['Δεξιό μηριαίο οστό',.36,.60]},
+ scapula:{left:['Αριστερή ωμοπλάτη',.61,.21],right:['Δεξιά ωμοπλάτη',.31,.21]}
+};
+function sideOf(word){
+ if(/^(?:left|αριστερ(?:οσ|η|ησ|ο|ου|α|ον))$/.test(word))return 'left';
+ if(/^(?:right|δεξι(?:οσ|α|ασ|ο|ου|ον)?)$/.test(word))return 'right';
+}
+function onSide(entry,side){
+ const [name,x,y]=paired[entry.id][side];
+ const hint=side==='left'?'Στη δεξιά πλευρά της εικόνας.':'Στην αριστερή πλευρά της εικόνας.';
+ return {...entry,name,side,x,y,hint,alt:name+'. '+hint+' '+entry.alt};
+}
 export function search(query,list=ENTRIES){
- const q=norm(query).trim();
+ const q=norm(query).trim().replace(/\s+/g,' ');
+ const words=q.split(' ');
+ const side=sideOf(words[0])||sideOf(words.at(-1));
+ if(side){
+  const term=(sideOf(words[0])?words.slice(1):words.slice(0,-1)).join(' ');
+  if(!term)return [];
+  return list.filter(e=>e.sides&&paired[e.id]&&[e.name,e.latin,...aliasesFor(e)].some(label=>norm(label).includes(term)))
+   .map(e=>onSide(e,side));
+ }
  return q?list.filter(e=>[e.name,e.latin,e.system,...aliasesFor(e)].some(label=>norm(label).includes(q))):list.slice();
 }
 export const resultCount=n=>n===1?'1 αποτέλεσμα':n?n+' αποτελέσματα':'Δεν βρέθηκε αποτέλεσμα. Δοκίμασε άλλη λέξη.';
@@ -113,12 +138,26 @@ function enlarge(entry){
  frame.tabIndex=0;
  frame.append(image);
  const tools=el('div','plate-controls');tools.append(el('strong','',entry.name),zoom,close);
- d.append(tools,frame);
+ d.append(tools);
+ if(entry.side){
+  d.dataset.pair=entry.id;
+  const hint=el('span','atlas-position',entry.hint);
+  hint.id='atlas-position';
+  d.setAttribute('aria-describedby',hint.id);
+  d.append(hint);
+ }
+ d.append(frame);
+ function center(){
+  if(!d.open||!frame.classList.contains('zoomed'))return;
+  frame.scrollTo(image.clientWidth*entry.x-frame.clientWidth/2,image.clientHeight*entry.y-frame.clientHeight/2);
+ }
+ if(entry.side)image.addEventListener('load',center,{once:true});
  close.onclick=()=>d.close();
  zoom.onclick=()=>{
   const large=frame.classList.toggle('zoomed');
   zoom.textContent=large?'Προσαρμογή':'Μεγέθυνση';
-  frame.scrollTo(0,0);
+  if(large&&entry.side)center();
+  else frame.scrollTo(0,0);
  };
  d.onclose=()=>d.remove();
  document.body.append(d);d.showModal();
@@ -146,9 +185,13 @@ export function showFallback(host,lite=false){
  const focus=selected.length?null:focusEntry(key);
  if(selected.length)label.textContent='Αναζήτηση σε όλες τις εικόνες';
  if(focus)input.value=focus.name;
+ const orientation=el('p','atlas-side',SIDE_NOTE);
  const paint=()=>{
   const chapter=selected.length>0&&!input.value.trim();
   const found=chapter?selected:search(input.value);
+  orientation.textContent=found.length===1&&found[0].side
+   ?found[0].name+' · '+found[0].hint+' Η πλευρά ορίζεται ως προς τον ασθενή.'
+   :SIDE_NOTE;
   list.replaceChildren();
   count.textContent=chapter?'Σχετικές εικόνες κεφαλαίου · '+found.length:resultCount(found.length);
   for(const entry of found){
@@ -163,7 +206,7 @@ export function showFallback(host,lite=false){
  input.addEventListener('input',paint);paint();
  section.append(h,intro);
  if(!selected.length&&(key&&!focus||params.has('only')))section.append(el('p','atlas-side','Η συγκεκριμένη δομή δεν υπάρχει στην προβολή 2D. Παρακάτω θα βρεις τις διαθέσιμες εικόνες.'));
- section.append(label,input,count,el('p','atlas-side',SIDE_NOTE),list);
+ section.append(label,input,count,orientation,list);
  const workspace=host.querySelector(':scope>.workspace');
  if(workspace){
   const sources=workspace.querySelector('.notice');

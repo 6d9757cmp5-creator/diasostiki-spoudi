@@ -25,8 +25,8 @@ permalink: /cases.html
 import {shell} from './shell.js?v=20261228-16';
 shell();
 const root = document.getElementById('caseRoot');
-import('./app/exams/case-engine.mjs?v=17')
-  .then(m => m.mountCases(root, 'content/cases/cases.json?v=13'))
+import('./app/exams/case-engine.mjs?v=18')
+  .then(m => m.mountCases(root, 'content/cases/cases.json?v=14'))
   .catch(() => {
     root.setAttribute('role','alert');
     root.textContent = 'Δεν φορτώθηκε το περιστατικό. Ανανέωσε τη σελίδα για να δοκιμάσεις ξανά.';

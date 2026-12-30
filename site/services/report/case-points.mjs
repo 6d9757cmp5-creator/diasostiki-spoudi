@@ -51,6 +51,7 @@ const international = [
   'SP-01','SP-02','SP-03','SP-04','SP-05'
 ];
 // Append only. The order fixes the IDs of existing notes and reports.
+export const caseSkills = Object.freeze(["airway-anatomy","airway-assessment","airway-bvm","airway-oxygen","airway-adjuncts","auscultation-lung","auscultation-heart","auscultation-sites","auscultation-technical","equipment-devices","equipment-stretchers","equipment-shift","equipment-hygiene","equipment-faults","vitals","ecg","handover"]);
 export const caseSeminars = Object.freeze(['bls','pbls','ils','phtls','als']);
 const seminars = caseSeminars.flatMap(track => Array.from({length:12}, (_,i) => track + '-' + String(i+1).padStart(2,'0')));
 function registerCourse(caseId,index,prefix) {
@@ -64,12 +65,14 @@ function registerCourse(caseId,index,prefix) {
 }
 international.forEach((id,i)=>registerCourse(id,i,'L-in-'));
 seminars.forEach((id,i)=>registerCourse(id,i,'L-sm-'));
+caseSkills.forEach((id,i)=>registerCourse(id,i,'L-ds-'));
+for (let i=0;i<31;i++) registerCourse('EP-'+String(i+1).padStart(2,'0'),i,'L-ep-');
 export const casePoint = (id, step) => id === 'adult-collapse-park' ? steps.get(step)
   : typeof id === 'string' && typeof step === 'string' ? steps.get(id + '/' + step) : undefined;
 export const caseLocation = id => points.get(id);
 // The stored note title contains a public code, never a trusted URL.
 export function caseNoteLocation(title) {
-  const code = typeof title === 'string' && /Περιστατικά · (L-(?:park|cs|lv|in|sm)-[0-9-]+) · /.exec(title)?.[1];
+  const code = typeof title === 'string' && /Περιστατικά · (L-(?:park|cs|lv|in|sm|ds|ep)-[0-9-]+) · /.exec(title)?.[1];
   return caseLocation(code);
 }
 export const casePoints = () => [...points.keys()];

@@ -1,21 +1,7 @@
 {
   "version": 1,
   "transitionDay": "2026-12-18",
-  "queue": [
-    {
-      "key": "weekly:2026-12-30:announcements:text:4d38375ec29e",
-      "topic": "announcements",
-      "kind": "weekly",
-      "day": "2026-12-30",
-      "payload": {
-        "text": "🎓 Ερώτηση ΕΟΠΠΕΠ της εβδομάδας\n\nΠοιοι είναι οι μύες του θώρακα;\n\nΣκέψου την απάντηση και μετά πάτα για να τη δεις:\n<tg-spoiler>Κύριοι μύες του θωρακικού τοιχώματος και της αναπνοής είναι οι έξω, έσω και ενδότατοι μεσοπλεύριοι, το διάφραγμα και, ως επικουρικοί, σκαληνοί/στερνοκλειδομαστοειδής. Στην περιοχή ανήκουν επίσης μείζων και ελάσσων θωρακικός και πρόσθιος οδοντωτός.</tg-spoiler>\n\nΕνδεικτική εκπαιδευτική απάντηση, όχι επίσημο λυσάρι. Πηγή: <a href=\"https://openstax.org/books/anatomy-and-physiology-2e/pages/11-4-axial-muscles-of-the-abdominal-wall-and-thorax\">openstax.org</a>\n\n#κουίζ@ekab_spoudi",
-        "html": true,
-        "button": "Εξάσκηση ΕΟΠΠΕΠ",
-        "url": "https://6d9757cmp5-creator.github.io/diasostiki-spoudi/theory.html?mode=exam&section=practice"
-      },
-      "enqueuedAt": "2026-12-30T16:27:29.819Z"
-    }
-  ],
+  "queue": [],
   "sent": [
     {
       "key": "enimerosi:ekab-be-safe-2026",
@@ -367,15 +353,15 @@
       "sentAt": "2026-12-29T07:31:22.816Z",
       "messageId": 270,
       "slotKey": "2026-12-29 09:30"
-    }
-  ],
-  "reservations": [
+    },
     {
       "key": "weekly:2026-12-30:announcements:text:4d38375ec29e",
-      "slotKey": "2026-12-30 18:30",
-      "reservedAt": "2026-12-30T16:31:08.100Z",
-      "attemptId": "weekly:2026-12-30:announcements:text:4d38375ec29e@2026-12-30 18:30"
+      "topic": "announcements",
+      "sentAt": "2026-12-30T16:31:11.065Z",
+      "messageId": 277,
+      "slotKey": "2026-12-30 18:30"
     }
   ],
+  "reservations": [],
   "dropped": []
 }

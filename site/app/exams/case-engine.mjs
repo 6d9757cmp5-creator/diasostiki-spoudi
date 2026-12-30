@@ -339,7 +339,7 @@ export async function mountCases(root, dataUrl) {
       return row;
     };
     const current = data.cases.find(item=>item.id === targetCase(target)) || kase;
-    const heading = el('h2', {className:'b-page-title',tabIndex:-1}, current.title);
+    const heading = el('h2', {className:'cs-title',tabIndex:-1}, current.title);
     const head = el('div', {className:'cs-heading'}, heading);
     root.replaceChildren(head);
     if (!reading) {

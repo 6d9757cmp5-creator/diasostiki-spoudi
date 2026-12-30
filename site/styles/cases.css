@@ -58,7 +58,7 @@ html[data-theme=dark] .cs-end.critical{color:#ff8a80}
 .cs-library a small,.cs-topic{display:block;color:var(--link);font-size:.875rem;font-weight:600;margin:0 0 4px}
 .cs-pause,.cs-reconsider{background:none;border:0;padding:8px}
 .cs-pause{flex:none}
-.cs-heading h2.b-page-title{width:fit-content;margin:6px 0 12px;font-size:clamp(21px,2.1vw,26px);line-height:1.24;scroll-margin-block-start:96px}
+.cs-heading h2.cs-title{width:fit-content;margin:6px 0 12px;font-size:clamp(20px,2vw,22px);line-height:1.24;scroll-margin-block-start:96px}
 .cs-root :is(a,button,summary):focus-visible,.cs-result:focus-visible{outline:3px solid var(--focus,#0a84ff);outline-offset:3px}
 .cs-root :is(a,button,summary,.cs-result,.gs-passage){scroll-margin-block:96px}
 .cs-stage{display:flex;align-items:center;gap:14px;margin:12px 0}
@@ -96,4 +96,4 @@ html[data-theme=dark] .cs-end.critical{color:#ff8a80}
 
 #caseLead{font-size:clamp(.9rem,1.3vw,1rem);line-height:1.45;margin-bottom:18px}
 .cs-tools .cs-library summary{list-style-position:inside}
-.cs-heading h2.b-page-title:focus-visible{outline-offset:4px}
+.cs-heading h2.cs-title:focus-visible{outline-offset:4px}

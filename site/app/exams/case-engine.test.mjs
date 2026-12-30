@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { readCaseSession, saveCaseSession } from './case-session.mjs';
 import { checkCase, choose, lessonHref, resumeCase, startState } from './case-engine.mjs';
 
 const data = JSON.parse(readFileSync(new URL('../../content/cases/cases.json', import.meta.url), 'utf8'));
@@ -108,4 +109,38 @@ test('every feedback and ending retains its own public paragraph, even after a r
     }
   }
   assert.equal(seen.size,12);
+});
+
+test('a session keeps only the current path and random study context, with a guest-only legacy fallback', () => {
+  const local = Object.getOwnPropertyDescriptor(globalThis,'localStorage');
+  const tab = Object.getOwnPropertyDescriptor(globalThis,'sessionStorage');
+  let saved;
+  const values = new Map();
+  try {
+    Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:k=>values.get(k)??null}});
+    Object.defineProperty(globalThis,'sessionStorage',{configurable:true,value:{
+      getItem:()=>saved, setItem:(_,v)=>{saved=v;}, removeItem:()=>{saved=undefined;}
+    }});
+    const item = data.cases[0];
+    const old = {id:item.id,revision:item.revision,path:[0]};
+    saved = JSON.stringify(old);
+    assert.deepEqual(readCaseSession(),old);
+    values.set('ekab.sync.owner.v1','synthetic');
+    assert.equal(readCaseSession(),null);
+    assert.equal(saved,undefined);
+    values.set('ekab.gs.context.v1','one');
+    saveCaseSession(item,[0]);
+    assert.deepEqual(JSON.parse(saved),{...old,context:'one'});
+    values.set('ekab.gs.context.v1','two');
+    assert.equal(readCaseSession(),null);
+    assert.equal(saved,undefined);
+    saved = '{';
+    assert.equal(readCaseSession(),null);
+    Object.defineProperty(globalThis,'sessionStorage',{configurable:true,get(){throw Error('disabled');}});
+    assert.doesNotThrow(()=>saveCaseSession(item,[0]));
+    assert.equal(readCaseSession(),null);
+  } finally {
+    if(local)Object.defineProperty(globalThis,'localStorage',local);else delete globalThis.localStorage;
+    if(tab)Object.defineProperty(globalThis,'sessionStorage',tab);else delete globalThis.sessionStorage;
+  }
 });

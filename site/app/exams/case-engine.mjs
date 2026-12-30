@@ -7,7 +7,8 @@
  */
 import { caseLocation, casePoint } from '../../services/report/case-points.mjs';
 import { attachStudyPoint, snapshot } from '../study/standard-actions.mjs?v=20';
-import { revealNote, takeReturn, watchNoteScope } from '../study/note-return.mjs?v=2';
+import { forgetCase, readCaseSession, saveCaseSession } from './case-session.mjs?v=1';
+import { noteScope, revealNote, takeReturn, watchNoteScope } from '../study/note-return.mjs?v=2';
 const KEY = 'ekab.cases.v1';
 
 export const startState = (kase) => ({ node: kase.start, trail: [kase.start], steps: 0, slips: 0, end: null, why: '', feedback: '' });
@@ -23,7 +24,6 @@ export function choose(kase, state, index) {
 }
 
 // Rebuild the feedback from the current case, never from text in browser storage.
-const SESSION = 'ekab.cases.session.v1';
 export function resumeCase(kase, saved) {
   const initial = () => ({ state: startState(kase), path: [] });
   if (saved?.id !== kase.id || saved.revision !== kase.revision ||
@@ -35,19 +35,6 @@ export function resumeCase(kase, saved) {
     if (state.end) return initial();
   }
   return { state, path: saved.path.slice() };
-}
-
-function restore(kase) {
-  try { return resumeCase(kase, JSON.parse(sessionStorage.getItem(SESSION))); }
-  catch { return resumeCase(kase, null); }
-}
-
-function savePath(kase, path) {
-  try {
-    if (path.length && path.length <= 500) {
-      sessionStorage.setItem(SESSION, JSON.stringify({ id: kase.id, revision: kase.revision, path }));
-    } else sessionStorage.removeItem(SESSION);
-  } catch { /* The case still works when storage is disabled. */ }
 }
 
 // Test both directions. A single safe path can hide dead ends on other branches.
@@ -167,16 +154,29 @@ export async function mountCases(root, dataUrl) {
   let data;
   try { data = await (await fetch(dataUrl)).json(); } catch { root.textContent = 'Δεν φορτώθηκαν τα περιστατικά. Δοκίμασε ξανά.'; return; }
   const kase = data.cases[0];
-  let { state, path } = restore(kase);
+  let scope = noteScope();
+  const saved = readCaseSession();
+  let { state, path } = resumeCase(kase, saved);
+  if (saved && !path.length) forgetCase();
   let controller;
 
+  function resetCase() {
+    scope = noteScope();
+    state = startState(kase);
+    path = [];
+    forgetCase();
+    paint();
+  }
+
   const select = i => {
+    // The other tab may have switched account before its storage event arrives.
+    if (scope !== noteScope()) return resetCase();
     state = choose(kase, state, i);
     if (state.end) {
       path = [];
       recordEnding(kase, state);
     } else if (path.length <= 500) path.push(i);
-    savePath(kase, path);
+    saveCaseSession(kase, path);
     paint();
     root.querySelector('h2').focus();
   };
@@ -234,10 +234,7 @@ export async function mountCases(root, dataUrl) {
     if (state.slips) root.append(el('p', { className: 'cs-slips' }, 'Διόρθωσες ' + state.slips + (state.slips === 1 ? ' επιλογή' : ' επιλογές') + ' στη διαδρομή.'));
     const again = el('button', { type: 'button', className: 'cs-again', textContent: 'Δοκίμασε ξανά' });
     again.addEventListener('click', () => {
-      state = startState(kase);
-      path = [];
-      savePath(kase, path);
-      paint();
+      resetCase();
       root.querySelector('h2').focus();
     }, {signal:controller.signal});
     root.append(debrief(kase, passage),
@@ -263,5 +260,5 @@ export async function mountCases(root, dataUrl) {
   }
   window.addEventListener('pageshow', event => { if (event.persisted) refresh(); });
   window.addEventListener('ekab:progress-changed', refresh);
-  watchNoteScope(paint);
+  watchNoteScope(resetCase);
 }

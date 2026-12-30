@@ -25,7 +25,7 @@ permalink: /cases.html
 import {shell} from './shell.js?v=20261228-16';
 shell();
 const root = document.getElementById('caseRoot');
-import('./app/exams/case-engine.mjs?v=7')
+import('./app/exams/case-engine.mjs?v=8')
   .then(m => m.mountCases(root, 'content/cases/cases.json?v=4'))
   .catch(() => {
     root.setAttribute('role','alert');

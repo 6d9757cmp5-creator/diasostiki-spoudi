@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { captureEdits, mergeEntries, visibleEntries } from './sync-model.js';
-import { appliedProgress, pdfUploadRecord, samePdfInventory, sameUpload, syncSession } from './sync-session.mjs';
+import { appliedProgress, pdfUploadRecord, samePdfInventory, sameUpload, syncSession, watchSyncSetting } from './sync-session.mjs';
 
 test('a retry counts only attempts made after importing progress from another device', () => {
   const key = 'x:saek-exams';
@@ -51,6 +51,55 @@ function example() {
   });
   return {local,session,complete};
 }
+
+test('sync controls follow the saved device setting, never a message payload', async () => {
+  const {session,complete}=example();
+  complete();
+  let channel, closed=false, enabled=false;
+  const applied=[], sent=[];
+  class Channel {
+    constructor() { channel=this; }
+    postMessage(value) { sent.push(value); }
+    close() { closed=true; }
+  }
+  const settings=watchSyncSetting(session,'first',async()=>({enabled}),value=>applied.push(value),Channel);
+  try {
+    settings.notify();
+    assert.deepEqual(sent,['changed']);
+    await channel.onmessage({data:{enabled:true}});
+    enabled=true;
+    await channel.onmessage({data:'changed'});
+    enabled=false;
+    await settings.refresh();
+    assert.deepEqual(applied,[false,true,false]);
+  } finally { session.stop(); }
+  assert.equal(closed,true);
+  settings.notify();
+  await settings.refresh();
+  assert.equal(sent.length,1);
+  assert.equal(applied.length,3);
+});
+
+test('a late device setting cannot cross accounts or outlive the session', async () => {
+  for (const action of ['switch','stop']) {
+    const {session,complete,local}=example();
+    complete();
+    const applied=[];
+    let reads=0;
+    const settings=watchSyncSetting(session,'first',async()=>{
+      reads++;
+      if(action==='switch')local.owner='second';
+      else session.stop();
+      return {enabled:true};
+    },value=>applied.push(value),null);
+    settings.notify();
+    await settings.refresh();
+    await settings.refresh();
+    assert.equal(reads,1);
+    assert.deepEqual(applied,[]);
+    session.stop();
+  }
+});
 
 test('recovery requires the same active account and local owner throughout verification', async () => {
   for (const change of [{owner:'second'},{owner:null},{account:'second'},{active:false}]) {

@@ -1,4 +1,4 @@
-import { appliedProgress, pdfUploadRecord, samePdfInventory, sameUpload, syncSession } from './services/sync/sync-session.mjs?v=5';
+import { appliedProgress, pdfUploadRecord, samePdfInventory, sameUpload, syncSession, watchSyncSetting } from './services/sync/sync-session.mjs?v=6';
 import { client } from './appwrite-client.js?app=27.1.68';
 import { Account } from './vendor/appwrite-29.1.0/account.js';
 import { Storage } from './vendor/appwrite-29.1.0/storage.js';
@@ -221,9 +221,10 @@ export async function initCloudSync({user,status,enableButton,nowButton,pauseBut
     await checkpoint(userId);
     await session.verify(previous);
     localStorage.setItem('ekab.sync.owner.v1',userId);
+    fresh.enabled=true;
+    await saveState(userId,fresh);
     state=fresh;
-    state.enabled=true;
-    await saveState(userId,state);
+    settings.notify();
     schedule(0);
   }
   async function pause(){
@@ -232,6 +233,7 @@ export async function initCloudSync({user,status,enableButton,nowButton,pauseBut
     fresh.enabled=false;
     await saveState(userId,fresh);
     state=fresh;
+    settings.notify();
     clearTimeout(timer);
     say('Ο συγχρονισμός έχει παύσει σε αυτή τη συσκευή. Τα δεδομένα διατηρούνται.');
   }
@@ -254,6 +256,7 @@ export async function initCloudSync({user,status,enableButton,nowButton,pauseBut
     state.enabled=false;
     state.hashes={}; // Recovery may restore different bytes under the same local metadata.
     await saveState(userId,state);
+    settings.notify();
     clearTimeout(timer);
     session.unchanged(previous);
     await checkpoint(userId);
@@ -266,6 +269,22 @@ export async function initCloudSync({user,status,enableButton,nowButton,pauseBut
       if(stable(inventory(documents))!==stable(previousPdfs))throw new Error('local-changes');
     });
     say('Επαναφέρθηκε το τοπικό αντίγραφο. Ο συγχρονισμός είναι σε παύση.');
+  }
+  const settings=watchSyncSetting(session,userId,readState,enabled=>{
+    if(changing||state.enabled===enabled)return;
+    state.enabled=enabled;
+    controls();
+    if(enabled){
+      say('Ο συγχρονισμός ενεργοποιήθηκε σε άλλη καρτέλα.');
+      schedule(0);
+    }else{
+      clearTimeout(timer);
+      say('Ο συγχρονισμός έχει παύσει σε αυτή τη συσκευή. Τα δεδομένα διατηρούνται.');
+    }
+  });
+  function resume(){
+    if(active())schedule(0);
+    else if(owner()===userId)void settings.refresh();
   }
   const listen=(target,type,fn)=>target.addEventListener(type,fn,{signal:session.signal});
   enableButton.disabled=recoverButton.disabled=pauseButton.disabled=nowButton.disabled=false;
@@ -289,12 +308,15 @@ export async function initCloudSync({user,status,enableButton,nowButton,pauseBut
         say('Άλλαξε ο λογαριασμός συγχρονισμού σε άλλη καρτέλα. Ανανέωσε τη σελίδα.');
         return;
       }
+      resume();
+      return;
     }
     schedule();
   });
-  listen(window,'online',changed);
+  listen(window,'online',resume);
   listen(document,'focusout',changed);
-  listen(document,'visibilitychange',()=>{if(document.visibilityState==='visible')schedule(0)});
+  listen(window,'pageshow',event=>{if(event.persisted)resume();});
+  listen(document,'visibilitychange',()=>{if(document.visibilityState==='visible')resume()});
   poll=setInterval(()=>{if(document.visibilityState==='visible')schedule(0)},60000);
   controls();if(active())schedule(0);else say(owner()&&owner()!==userId?'Αυτός είναι άλλος λογαριασμός. Δεν ανεβαίνουν αυτόματα τα τοπικά δεδομένα.':'Ενεργοποίησε σε αυτή τη συσκευή για συγχώνευση προόδου ΕΟΠΠΕΠ/ΣΑΕΚ/σεμιναρίων, σημειώσεων, PDF και ρυθμίσεων στον δικό σου λογαριασμό.');
   function stop(){

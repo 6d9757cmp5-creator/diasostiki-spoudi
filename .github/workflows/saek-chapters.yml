@@ -43,6 +43,7 @@ jobs:
           package-manager-cache: false
       - name: Prepare local pages and locked dependencies
         run: |
+          node site/tools/ci/fetch-anatomy.mjs
           node site/tools/ci/prepare-site.mjs "$RUNNER_TEMP/preview/site"
           cd .github/ci
           npm ci --include=dev --ignore-scripts --no-audit --no-fund

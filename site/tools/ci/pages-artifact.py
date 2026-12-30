@@ -12,10 +12,15 @@ for l in (src/'_config.yml').read_text().splitlines():
  if not l[0].isspace():in_exclude=(l.strip()=='exclude:');continue
  if in_exclude and l.lstrip().startswith('- '):skips.append(l.lstrip()[2:].strip("'\x22").rstrip('/'))
 skips+=['_config.yml','automation-reports','node_modules','app/ui/architecture-routes.liquid']
+# Heavy 3D anatomy data is published by the anatomy repository's site; pages read it from there
+# (tools/anatomy-3d/data-root.mjs), so this bundle leaves it out.
+anatomy=json.loads((src/'tools/ci/anatomy-pin.json').read_text(encoding='utf-8'))
+def anatomy_data(path):return path.startswith(tuple(anatomy['data']['folders'])) and path.endswith(tuple(anatomy['data']['types']))
 # docs/ holds working notes and audits: only the files the app uses are published (docs/public-docs.json).
 public_docs=set(json.loads((src/'docs/public-docs.json').read_text(encoding='utf-8'))['public'])
 def excluded(path):
  if any(part.startswith('.') for part in path.split('/')) and not (path=='.well-known' or path.startswith('.well-known/')):return True
+ if anatomy_data(path):return True
  if any(path==ex or path.startswith(ex+'/') or fnmatch.fnmatch(path,ex) for ex in skips):return True
  if path.startswith('docs/'):return not (path in public_docs or any(p.startswith(path+'/') for p in public_docs))
  return False
@@ -45,6 +50,17 @@ catalog.write_text(json.dumps({'routes': routes, 'titles': titles}, ensure_ascii
 size += catalog.stat().st_size
 files += int(not catalog_existed)
 (out/'.nojekyll').touch()
+# Point the anatomy pages at the data site (same origin, under its own path).
+data_path=json.dumps(urlsplit(anatomy['dataSite']).path)
+for name,local,published in (
+  ('tools/anatomy-3d/data-root.mjs',"new URL('../../',import.meta.url).href",'new URL(%s,import.meta.url).href'),
+  ('ui-tools/anatomy-3d/exploded/index.html',"new URL('../../../',location.href).href",'new URL(%s,location.href).href')):
+ page=out/name
+ text=page.read_bytes().decode('utf-8')
+ if text.count(local)!=1:raise RuntimeError(name+' changed: update the data-root rewrite in pages-artifact.py')
+ size-=page.stat().st_size
+ page.write_bytes(text.replace(local,published % data_path).encode('utf-8'))
+ size+=page.stat().st_size
 limit = 1_000_000_000
 if size > limit:
     raise RuntimeError(f'Pages bundle is {size:,} bytes, {size-limit:,} bytes over the {limit:,} byte limit')

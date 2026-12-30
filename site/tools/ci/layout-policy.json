@@ -37,7 +37,6 @@
     "third_party": "Externally sourced material, licenses and attribution.",
     "tools": "Independent tools and maintenance or quality checks, grouped by function.",
     "ui-components": "Reusable UI component entry points.",
-    "ui-tools": "Independently delivered interactive educational surfaces.",
     "vendor": "Unmodified or packaged third-party libraries.",
     "workers": "Background client workers and their worker-specific runtime code."
   }

@@ -21,7 +21,21 @@ tools/atla-ai/eval/summary.json
 # Output of tools/ci/repository-hygiene.mjs; the workflow publishes it to its own branch.
 automation-reports/
 
-# Built anatomy meshes are deliberate, tracked runtime assets.
-!site/tools/anatomy-3d/resources/bp3d40/atlases/bp3d40/build/
-!site/tools/anatomy-3d/resources/bp3d40/atlases/bp3d40/build/index.json
-!site/tools/anatomy-3d/resources/bp3d40/atlases/bp3d40/build/meshes.bin
+# The 3D anatomy lives in diasostiki-spoudi-anatomia; site/tools/ci/fetch-anatomy.mjs places it here.
+/.anatomy/
+/site/tools/anatomy-3d/
+/site/ui-tools/anatomy-3d/
+/site/ui-tools/anatomy-full-atlas.html
+/site/media/anatomy-voice/
+/site/tools/anatomy-library/resources/
+/site/tools/anatomy-library/3d-library.mjs
+/site/tools/anatomy-library/anatomy-curation.mjs
+/site/tools/anatomy-library/anatomy-curation.test.mjs
+/site/tools/anatomy-library/central-3d-library.mjs
+/site/tools/anatomy-library/model-preview.mjs
+/site/tools/anatomy-library/model-preview-catalog.mjs
+/site/tools/anatomy-library/nih3d-biomedical-scope.mjs
+/site/tools/anatomy-library/nih3d-learning-surface.mjs
+/site/tools/anatomy-library/nih3d-library.mjs
+/site/tools/anatomy-library/nih3d-original-source-gateway.mjs
+/site/tools/anatomy-library/nih3d-scientific-ontology.mjs

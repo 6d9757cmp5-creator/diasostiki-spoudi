@@ -127,8 +127,17 @@ test('branching exercise accepts only public prompts and paragraphs, without lea
    assert.ok(writes.at(-1).body.includes('cases.html#'+question));
   }
  }
- for(const question of ['L-cs-10-13','L-cs-21-01','L-cs-08-00']){
+ for(let level=1;level<=6;level++) {
+  for(let n=1;n<=24;n++) {
+   const question='L-lv-0'+level+'-'+String(n).padStart(2,'0');
+   const item={category:'content',page:'cases.html',question};
+   assert.equal((await report({...item,score:1})).status,400);
+   assert.equal((await report(item)).status,200,question);
+   assert.ok(writes.at(-1).body.includes('cases.html#'+question));
+  }
+ }
+ for(const question of ['L-lv-07-01','L-lv-06-25','L-cs-10-13','L-cs-21-01','L-cs-08-00']){
   assert.equal((await report({category:'content',page:'cases.html',question})).status,400);
  }
- assert.equal(writes.length,265);
+ assert.equal(writes.length,409);
 });

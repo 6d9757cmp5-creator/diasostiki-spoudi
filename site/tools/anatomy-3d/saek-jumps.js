@@ -17,10 +17,10 @@ const chaptersWithModels = new Set([
 let library,attempt=0;
 function lessonLibrary(){
  if(!library){
-  // A failed import stays in the document's module map. A new fragment gives
-  // a manual retry a fresh identity without changing the HTTP or offline URL.
+  // A failed import stays in the document's module map. Use a fresh identity
+  // for a manual retry without reloading the chapter or changing its URL.
   const url=new URL('tools/anatomy-library/nih3d-learning-surface.mjs?lesson=1',location.href);
-  if(attempt)url.hash='retry-'+attempt;
+  if(attempt)url.searchParams.set('retry',String(attempt));
   library=import(url.href).catch(error=>{library=null;attempt++;throw error});
  }
  return library;

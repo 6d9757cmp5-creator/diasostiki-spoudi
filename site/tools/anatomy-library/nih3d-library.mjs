@@ -3,6 +3,13 @@
  * lessons, Anatomy Lab, exams, Clinical Cockpit and ATLA all choose from the same data here.
  * Nothing selected is clinically approved, and nothing here touches progress or grading.
  */
+// Keep the viewer and all incoming links on the same reviewed inventory.
+// Retry the whole dependency chain only when the learner reopens a failed panel.
+const retry=new URL(import.meta.url).searchParams.get('retry');
+const suffix=retry&&/^[0-9]+$/.test(retry)?'?retry='+retry:'';
+const [{sharedRegistryAssets},{atlasRole}]=await Promise.all([
+ import('./model-preview-catalog.mjs'+suffix),import('./anatomy-curation.mjs'+suffix)
+]);
 export const LIBRARY_PATH='tools/anatomy-library/resources/model-library.json';
 const VIEWER_PATH='ui-tools/anatomy-3d/index.html';
 const SURFACES=new Set(['lesson','anatomy','exam','cockpit','atla']);
@@ -46,13 +53,48 @@ function ranked(rows,limit,specific=false){
  }
  return out;
 }
+// Greek names for the two titles the source gives only in English.
+const LABEL_FIX={'Ανατομία · Brain subcortical meshes':'Υποφλοιώδεις δομές εγκεφάλου',
+ 'Ανατομία · Case Model #82 Single Ventricle Heart s/p Fontan':'Καρδιά με μονήρη κοιλία μετά από επέμβαση Fontan'};
+/**
+ * The same HRA organ was imported twice (NIH 3D copy and HRA file): keep the HRA file.
+ * Different models that share a name are numbered, so every entry is distinguishable.
+ */
+function tidyAtlasList(items,byId){
+ items=items.map(a=>LABEL_FIX[a.label]?{...a,label:LABEL_FIX[a.label]}:a);
+ const same=label=>label.replace(/ \(άνδρας\)$/,' ανδρός').replace(/ \(γυναίκα\)$/,' γυναίκας');
+ const hraLabels=new Set(items.filter(a=>byId.get(a.id)?.source==='hra').map(a=>same(a.label)));
+ items=items.filter(a=>!(byId.get(a.id)?.source==='nih3d'&&hraLabels.has(same(a.label))));
+ const total={},seen={};
+ for(const a of items)total[a.label]=(total[a.label]||0)+1;
+ return items.map(a=>total[a.label]>1?{...a,label:a.label+' · μοντέλο '+(seen[a.label]=(seen[a.label]||0)+1)}:a);
+}
+export function studentAtlasAssets(library,assets=sharedRegistryAssets(library,{tool:'anatomy',dataset:'all'})){
+ const byId=new Map(library.models.map(m=>[String(m.id),m]));
+ const reviewed=assets.filter(item=>item.available).flatMap(item=>{
+  const role=atlasRole(byId.get(item.id)).role;
+  return role?[{...item,details:{...item.details,kind:role},kind:role}]:[];
+ });
+ return tidyAtlasList(reviewed,byId);
+}
+const inventories=new WeakMap();
+function studentModelIds(library){
+ if(!inventories.has(library)){
+  inventories.set(library,new Set(studentAtlasAssets(library).map(item=>item.id)));
+ }
+ return inventories.get(library);
+}
 export function selectLibraryModels(library,{surface,text='',courseId='',chapterId='',revealed=false,confirmedAnatomy=false}={}){
  if(!library||!SURFACES.has(surface))return [];
  // Exam answers are never disclosed or hinted before a learner reveals the reference.
  if(surface==='exam'&&!revealed)return [];
  // No diagnosis is inferred from a traumatic scenario or a generic body-system name.
  if(surface==='cockpit'&&!confirmedAnatomy)return [];
- const models=(library.models??[]).filter(m=>m.source==='nih3d'&&deliverable(m,surface));
+ if(!Array.isArray(library.models))return [];
+ // Filter before ranking so a hidden model cannot displace an eligible match.
+ const visible=surface==='cockpit'?null:studentModelIds(library);
+ const models=library.models.filter(m=>m.source==='nih3d'&&deliverable(m,surface)&&
+  (!visible||visible.has(String(m.id))));
  if(surface==='lesson'){
   const chapter=String(courseId)+'/'+String(chapterId);
   const rows=[];

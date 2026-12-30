@@ -1,7 +1,6 @@
 import {sharedRegistryAssets,safeAssetUrl} from './model-preview-catalog.mjs';
 import {audit3DLibrary,proposeBodyComposition,choose3DQuality,LIBRARY_HEADING,studyScope3D} from './central-3d-library.mjs';
-import {safeReturnHref,loadLibrary} from './nih3d-library.mjs';
-import {atlasRole} from './anatomy-curation.mjs';
+import {safeReturnHref,loadLibrary,studentAtlasAssets} from './nih3d-library.mjs';
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
 const tool='anatomy'; // The patient simulator was removed; every viewer is the anatomy atlas.
@@ -318,22 +317,6 @@ function renderChoices(){
  });
  renderList();
 }
-// Greek names for the two titles the source gives only in English.
-const LABEL_FIX={'Ανατομία · Brain subcortical meshes':'Υποφλοιώδεις δομές εγκεφάλου',
- 'Ανατομία · Case Model #82 Single Ventricle Heart s/p Fontan':'Καρδιά με μονήρη κοιλία μετά από επέμβαση Fontan'};
-/**
- * The same HRA organ was imported twice (NIH 3D copy and HRA file): keep the HRA file.
- * Different models that share a name are numbered, so every entry is distinguishable.
- */
-function tidyAtlasList(items,byId){
- items=items.map(a=>LABEL_FIX[a.label]?{...a,label:LABEL_FIX[a.label]}:a);
- const same=label=>label.replace(/ \(άνδρας\)$/,' ανδρός').replace(/ \(γυναίκα\)$/,' γυναίκας');
- const hraLabels=new Set(items.filter(a=>byId.get(a.id)?.source==='hra').map(a=>same(a.label)));
- items=items.filter(a=>!(byId.get(a.id)?.source==='nih3d'&&hraLabels.has(same(a.label))));
- const total={},seen={};
- for(const a of items)total[a.label]=(total[a.label]||0)+1;
- return items.map(a=>total[a.label]>1?{...a,label:a.label+' · μοντέλο '+(seen[a.label]=(seen[a.label]||0)+1)}:a);
-}
 // Body systems for the grouped list (matched on the Greek name).
 const SYSTEMS=[
  ['Νευρικό σύστημα',/εγκεφαλ|νωτιαί|μεσολόβ|υποφλοιώδ|προμήκ/i],
@@ -408,15 +391,7 @@ async function loadDataset(){
    audit.totals.restricted+' περιορισμένα · '+audit.duplicateContent.length+' πιθανές ταυτόσημες εγγραφές.';
   refreshComposition();
   let next=sharedRegistryAssets(data,{tool,dataset:dataset.value});
-  if(inUnifiedAnatomy){
-   // The student atlas shows only curated human anatomy and labelled pathology examples.
-   const byId=new Map(data.models.map(m=>[String(m.id),m]));
-   next=next.filter(item=>item.available).flatMap(item=>{
-    const role=atlasRole(byId.get(item.id)).role;
-    return role?[{...item,details:{...item.details,kind:role},kind:role}]:[];
-   });
-  }
-  if(inUnifiedAnatomy)next=tidyAtlasList(next,new Map(data.models.map(m=>[String(m.id),m])));
+  if(inUnifiedAnatomy)next=studentAtlasAssets(data,next);
   allAssets=next;
   if(!next.length)throw Error('Δεν υπάρχουν μοντέλα σε αυτή τη συλλογή');
   renderChoices();

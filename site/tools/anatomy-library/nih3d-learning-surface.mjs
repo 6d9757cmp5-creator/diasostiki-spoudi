@@ -1,8 +1,9 @@
 /** One fail-closed bridge from learning surfaces to the shared 3D library. No progress or scores touched. */
 // Propagate the retry identity if this dependency was the failed request.
 const moduleUrl=new URL(import.meta.url);
-const retry=/^#retry-[0-9]+$/.test(moduleUrl.hash)?moduleUrl.hash:'';
-const {loadLibrary,selectLibraryModels,viewerHref}=await import('./nih3d-library.mjs'+retry);
+const retry=moduleUrl.searchParams.get('retry');
+const suffix=retry&&/^[0-9]+$/.test(retry)?'?retry='+retry:'';
+const {loadLibrary,selectLibraryModels,viewerHref}=await import('./nih3d-library.mjs'+suffix);
 const el=id=>document.getElementById(id);
 const root=new URL('../../',import.meta.url);
 const library=()=>loadLibrary(root).catch(()=>null);

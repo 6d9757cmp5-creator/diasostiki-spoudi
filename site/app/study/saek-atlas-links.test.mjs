@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync, statSync} from 'node:fs';
-import {selectLibraryModels, viewerHref, safeReturnHref, LIBRARY_PATH} from '../../tools/anatomy-library/nih3d-library.mjs';
+import {atlasRole} from '../../tools/anatomy-library/anatomy-curation.mjs';
+import {studentAtlasAssets,selectLibraryModels, viewerHref, safeReturnHref, LIBRARY_PATH} from '../../tools/anatomy-library/nih3d-library.mjs';
 
 const read = path => readFileSync(new URL('../../' + path, import.meta.url), 'utf8');
 const links = read('tools/anatomy-3d/saek-jumps.js');
@@ -28,6 +29,7 @@ test('only lessons with available supplementary models request the extra library
 
 test('supplementary lesson links select a local model and return to the same chapter under Pages', () => {
   const cat = JSON.parse(read(LIBRARY_PATH));
+  const targets = new Set(studentAtlasAssets(cat).map(item=>item.details.accession));
   const rootUrl = 'https://example.org/study/';
   const chapters = links.split('const chaptersWithModels = new Set([')[1].split(']);')[0];
   for (const [,courseId,chapterId] of chapters.matchAll(/'(\d{2})\/(\d+)'/g)) {
@@ -35,6 +37,8 @@ test('supplementary lesson links select a local model and return to the same cha
     const from = '/study/saek-course-' + courseId + '.html#lesson-' + chapterId;
     assert.ok(models.length, from);
     for (const model of models) {
+      assert.ok(targets.has(model.accession), model.accession + ' not selectable in the student atlas');
+      assert.ok(atlasRole(model).role, model.accession + ' excluded from the student atlas');
       const url = new URL(viewerHref(model,{rootUrl,from}), rootUrl);
       assert.equal(url.pathname, '/study/ui-tools/anatomy-3d/index.html');
       assert.equal(url.hash, '#models');
@@ -44,4 +48,14 @@ test('supplementary lesson links select a local model and return to the same cha
       assert.equal(statSync(file).size, model.delivery.bytes, model.accession);
     }
   }
+});
+
+test('lesson recommendations exclude rejected and duplicate models before ranking', () => {
+  const cat = JSON.parse(read(LIBRARY_PATH));
+  const ids = chapterId => selectLibraryModels(cat, {surface:'lesson',courseId:'01',chapterId}).map(m=>m.accession);
+  assert.ok(!ids('8').includes('3DPX-004655'));
+  assert.ok(!ids('7').includes('3DPX-020988'));
+  assert.ok(ids('7').includes('3DPX-021018'));
+  assert.ok(!ids('3').includes('3DPX-013408'));
+  assert.ok(ids('3').includes('3DPX-003379'));
 });

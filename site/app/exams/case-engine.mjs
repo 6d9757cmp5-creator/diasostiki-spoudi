@@ -5,7 +5,7 @@
  * contain no patient data and are not an official protocol. The current tab retains an unfinished decision path. Only counts of tries and safe endings persist on
  * this device (key ekab.cases.v1).
  */
-import { caseLocation, casePoint } from '../../services/report/case-points.mjs?v=5';
+import { caseLocation, casePoint } from '../../services/report/case-points.mjs?v=6';
 import { attachStudyPoint, snapshot } from '../study/standard-actions.mjs?v=20';
 import { forgetCase, readCaseSession, saveCaseSession } from './case-session.mjs?v=2';
 import { noteScope, revealNote, takeReturn, watchNoteScope } from '../study/note-return.mjs?v=2';
@@ -146,9 +146,10 @@ function library(entries, current) {
   const items = el('nav', {}, ...cases.map(kase => {
     const label = caseLabel(kase);
     const saved = readCaseSession(kase.id);
-    const active = saved && (saved.paused || resumeCase(kase, saved).path.length);
+    const active = saved && saved.revision === kase.revision && (saved.paused || resumeCase(kase, saved).path.length);
     const link = el('a', {href:caseHref(kase)},
       el('small', {}, label + (active ? ' · Συνέχεια' : '')), kase.title);
+    if (active) link.dataset.resumable = 'true';
     if (kase.id === current.id) link.setAttribute('aria-current', 'page');
     return link;
   }));
@@ -157,9 +158,10 @@ function library(entries, current) {
   search.setAttribute('aria-label','Αναζήτηση μαθήματος ή περιστατικού');
   const status = el('p', {className:'cs-found', role:'status'});
   const plain = s => s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replaceAll('ς','σ');
-  const terms = cases.map(k => {
+  const terms = cases.map((k,index) => {
     const course = k.subject === 'international' ? k.nodes[k.start].lesson.title : '';
-    return plain([k.id, k.title, k.topic, course, k.guided ? caseLabel(k) : 'BLS Βασική υποστήριξη ζωής'].join(' '));
+    const resume = items.children[index].dataset.resumable ? 'Συνέχεια' : '';
+    return plain([k.id, k.title, k.topic, course, resume, k.guided ? caseLabel(k) : 'BLS Βασική υποστήριξη ζωής'].join(' '));
   });
   search.addEventListener('input', () => {
     const words = plain(search.value.trim()).split(/\s+/);
@@ -196,7 +198,7 @@ function stepText(kase, node) {
 }
 
 function caseLabel(kase) {
-  if (kase.subject === 'international') return 'Διεθνές πρότυπο · ' + kase.id;
+  if (kase.subject === 'international') return 'Διεθνές πρότυπο · Μάθημα ' + kase.id;
   if (kase.subject === 'level') {
     const name = kase.id === 'LV-specialist' ? 'Εξειδίκευση' : 'Επίπεδο ' + kase.id.slice(3);
     return 'Διεθνές πρότυπο · ' + name;

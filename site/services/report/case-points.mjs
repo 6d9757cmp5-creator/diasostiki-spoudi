@@ -42,7 +42,10 @@ for (const [index,key] of ['1','2','3','4','5','specialist'].entries()) {
   }
 }
 // International course numbers are permanent, independent of display order.
-const international = ['L1-01','L1-02','L1-03','L1-04','L1-05','L1-06'];
+const international = [
+  'L1-01','L1-02','L1-03','L1-04','L1-05','L1-06',
+  'L2-01','L2-02','L2-03','L2-04','L2-05','L2-06','L2-07','L2-08','L2-09'
+];
 for (const [index,caseId] of international.entries()) {
   for (let n = 1; n <= 12; n++) {
     const id = 'L-in-' + String(index+1).padStart(2, '0') + '-' + String(n).padStart(2, '0');

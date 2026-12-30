@@ -65,3 +65,23 @@ test('quick links start with a question only when there is no attempt',()=>{
   assert.equal(link({at:now-13*36e5}),theory);
   assert.equal(link({ids:[]}),theory);
 });
+
+test('skills resumes only a nonempty case path in the current study context',()=>{
+  const descriptor=Object.getOwnPropertyDescriptor(globalThis,'sessionStorage');
+  try {
+    let path=[0];
+    const current=JSON.stringify('context-a');
+    const storage={
+      getItem:key=>key==='ekab.cases.session.v1'?JSON.stringify({id:'example',revision:1,context:current,path}):null,
+      removeItem(){}
+    };
+    Object.defineProperty(globalThis,'sessionStorage',{configurable:true,value:storage});
+    const label=epoch=>next('skills',{'ekab.gs.context.v1':epoch}).label;
+    assert.equal(label('context-a'),'Συνέχισε');
+    assert.equal(label('context-b'),'Ξεκίνα');
+    for (path of [[],[null],[-1],['0'],Array(501).fill(0)]) assert.equal(label('context-a'),'Ξεκίνα');
+  } finally {
+    if(descriptor)Object.defineProperty(globalThis,'sessionStorage',descriptor);
+    else delete globalThis.sessionStorage;
+  }
+});

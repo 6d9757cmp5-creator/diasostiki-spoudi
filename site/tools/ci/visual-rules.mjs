@@ -83,6 +83,16 @@ async function startPractice(page, format) {
   }, format);
 }
 
+async function checkSeminarQuestions(page) {
+  const link = page.locator('#seminars a[href^="theory.html"]');
+  await link.press('Enter');
+  await page.waitForURL(/\/theory\.html\?/);
+  await page.locator('#matches').filter({hasText: /ερωτήσεις/}).waitFor();
+  if (await page.locator('#qtype').inputValue() !== 'mcq' ||
+      !/^121 /.test(await page.locator('#matches').innerText()))
+    throw Error('Το Υλικό των σεμιναρίων πρέπει να ανοίγει τις 121 ερωτήσεις πολλαπλής επιλογής.');
+}
+
 async function checkSupplementaryNotes(page) {
   await startPractice(page, 'mcq');
   const panel = page.locator('#supplementaryPanel');
@@ -864,6 +874,10 @@ const runs = await Promise.all(combos.map(async ({ scheme, vp, phone }) => {
       if (await page.locator('details.compact-sources').count() !== 1) {
         (findings.S1 ||= []).push('αναμένεται ένα μόνο ⓘ για τις πηγές');
       }
+    }
+    if (p === 'study.html?type=seminars' && !findings.ERR) {
+      try { await checkSeminarQuestions(page); }
+      catch (e) { (findings.F5 ||= []).push(String(e).slice(0,120)); }
     }
     if (p === 'study.html' && !findings.ERR) {
       try { await checkBell(page); }

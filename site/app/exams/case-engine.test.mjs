@@ -59,6 +59,13 @@ test('each step offers its own published lesson without a decision path or score
   for (const item of data.cases) {
     for (const node of Object.values(item.nodes)) {
       const [file, fragment] = lessonHref(node.lesson).split('#');
+      if (item.subject==='international') {
+        assert.equal(file,'global-standard.html');
+        assert.equal(fragment,item.id);
+        const lesson = curriculum.levels.flatMap(l=>l.lessons).find(l=>l.id===fragment);
+        assert.equal(lesson?.title,node.lesson.title);
+        continue;
+      }
       if (item.subject==='level') {
         assert.equal(file,'global-standard.html');
         const lesson = levels.get(item.id)?.find(l=>l.id===fragment);
@@ -162,7 +169,10 @@ test('every path through four course decisions and eight level decisions resume 
   const cases = data.cases.filter(item => item.guided);
   const levels=cases.filter(item=>item.subject==='level');
   assert.deepEqual(levels.map(item=>item.id).sort(),['LV-1','LV-2','LV-3','LV-4','LV-5','LV-specialist']);
-  assert.equal(cases.length,26);
+  const international=cases.filter(item=>item.subject==='international');
+  const courses=Array.from({length:6},(_,i)=>'L1-0'+(i+1));
+  assert.deepEqual(international.map(item=>item.id).sort(),courses);
+  assert.equal(cases.length,32);
   assert.deepEqual(cases.filter(item=>item.subject==='saek').map(item => item.id).sort(), Array.from({length:20},(_,i)=>String(i+1).padStart(2,'0')).map(code=>'S-'+code));
   for (const item of cases) {
     const ids = Object.keys(item.nodes);

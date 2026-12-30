@@ -109,6 +109,24 @@ async function checkIntroLink(tab, url) {
  await tab.goto(url,{waitUntil:'load',timeout:45000});
  if(await tab.evaluate(k=>sessionStorage.getItem(k),key)!==saved)throw Error('Correction replaced a quiz');
 }
+// R3-02. A shared link to a later lesson must explain the next missing test.
+async function checkPrerequisite(tab,url){
+ const target='gs-assessment-L3-01';
+ await tab.goto(url+'#'+target,{waitUntil:'load',timeout:45000});
+ await tab.locator('#learn .gs-lock-note').first().waitFor({timeout:10000});
+ const link=tab.locator('#learn .gs-prerequisite a');
+ if(await link.count()!==1)throw Error('Missing test link for locked lesson');
+ const exam=new URL(await link.evaluate(a=>a.href));
+ if(new URL(tab.url()).hash!=='#'+target||exam.searchParams.get('set')!=='1'||
+    exam.searchParams.get('returnLesson')!==target||await tab.locator('#learn .gs-reader').count())
+  throw Error('Locked lesson did not retain its target and first prerequisite');
+ await link.press('Enter');
+ await tab.locator('#exam[data-set="1"] .gs-q').first().waitFor({timeout:10000});
+ await tab.locator('#tab-learn').press('Enter');
+ await tab.locator('#tab-exam').press('Enter');
+ if(new URL(tab.url()).searchParams.get('returnLesson')!==target)
+  throw Error('Lost lesson destination on test entry');
+}
 async function checkReviewOptions(tab,url){
  const options=await tab.evaluate(async()=>{
   const data=await fetch('./global-standard/global-standard.json').then(r=>r.json());
@@ -171,7 +189,10 @@ async function worker(){
       await tab.waitForTimeout(1500);
       if(page==='study-plan.html'||page==='mentor-ecg.html')await checkStudyLink(tab,page);
       if(registryLoads)await checkChapterReferences(tab,registryLoads);
-      if(page==='global-standard.html')await checkCriterion(tab,base+'/'+page);
+      if(page==='global-standard.html'){
+        await checkPrerequisite(tab,base+'/'+page);
+        await checkCriterion(tab,base+'/'+page);
+      }
       if(page==='saek-course-17.html')await checkIntroLink(tab,base+'/'+page);
     }
   }

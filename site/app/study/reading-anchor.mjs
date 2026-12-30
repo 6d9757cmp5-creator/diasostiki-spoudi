@@ -29,12 +29,37 @@ function visiblePassage() {
   return point;
 }
 
-export function watchReadingLine() {
+// A question may be inside a scrolling side column or a phone dialog.
+// Remember its control before a breakpoint moves it and drops keyboard focus.
+function questionPoint(target) {
+  const question = target?.closest?.('.ls-check');
+  if (!question) return null;
+  const lesson = question.closest('.reader-fold[open]');
+  if (!lesson || !question.closest('.knowledge-check[open]')) return null;
+  const control = target.closest('label')?.querySelector('input') || target.closest('summary,button,input');
+  if (!control) return null;
+  const node = control.closest('label') || control;
+  const rect = node.getBoundingClientRect();
+  const panel = node.closest('.ls-exercise-dialog,.ls-exercise-aside')?.getBoundingClientRect();
+  if (!rect.height || rect.top >= Math.min(innerHeight - 55, panel?.bottom ?? Infinity) ||
+      rect.bottom <= Math.max(60, panel?.top ?? 0)) return null;
+  return {lesson, question, node, control, dialog:node.closest('dialog')};
+}
+
+export function watchReadingLine(revealQuestion) {
+  let question = null;
+  const rememberControl = event => {
+    question = questionPoint(event.target);
+  };
+  for (const type of ['focusin','click','change']) document.addEventListener(type,rememberControl,true);
   let width = innerWidth, last = null, panelPoint = null, active = null;
   let frame = 0, timer = 0;
   const sample = () => {
     frame = 0;
-    if (!active && !panelPoint && width === innerWidth) last = visiblePassage();
+    if (!active && !panelPoint && width === innerWidth) {
+      last = visiblePassage();
+      if (question) question = questionPoint(question.control);
+    }
   };
   const afterScroll = () => {
     if (active || frame || width !== innerWidth) return;
@@ -53,6 +78,13 @@ export function watchReadingLine() {
     active = controller;
     const align = () => {
       if (controller.signal.aborted || !lesson.open || !node.isConnected) return;
+      if (point.question) {
+        if (!point.question.open || (point.dialog && !point.dialog.open)) return;
+        revealQuestion(lesson,point.question);
+        node.scrollIntoView({block:'center',behavior:'instant'});
+        if (document.activeElement === document.body) point.control.focus({preventScroll:true});
+        return;
+      }
       const rect = node.getBoundingClientRect();
       if (!rect.height) return;
       const delta = rect.top - readingTop(top,rect.height,innerHeight);
@@ -105,17 +137,21 @@ export function watchReadingLine() {
       clearTimeout(timer);
       cancelAnimationFrame(frame);
       frame = 0;
-      last = panelPoint = null;
+      question = last = panelPoint = null;
     });
   }
   document.addEventListener('change',event=>{
     if (event.target.matches?.('.ls-layout') && event.isTrusted) hold(visiblePassage());
   },true);
   window.addEventListener('scroll',afterScroll,{passive:true});
+  document.addEventListener('scroll',event=>{
+    if (question && event.target.contains?.(question.node)) afterScroll();
+  },{passive:true,capture:true});
   window.addEventListener('resize',()=>{
     if (width === innerWidth) return;
     width = innerWidth;
-    hold(panelPoint || last);
+    const check = question?.question.open && question.lesson.open && revealQuestion ? question : null;
+    hold(panelPoint || check || last);
   });
   sample();
 }

@@ -158,6 +158,8 @@ export function shell(current,opts={}){
  {const l=document.createElement('link');l.rel='stylesheet';l.href=at('styles/news-dot.css?v=3');document.head.append(l);import('./app/ui/news-dot.mjs?v=4').then(m=>m.watchNewsDot(at(''))).catch(()=>{});}
  applyTheme(store.get('ekab.theme.v1'));
  const here=relPath();
+ // Settle the lesson header before a direct link scrolls to the required test.
+ if(here==='global-standard.html')cleanPage();
  const top=document.createElement('header');top.className='b-top';
  top.innerHTML=`<button class="b-icon b-menu" type="button" aria-label="Άνοιγμα μενού" aria-expanded="false" aria-controls="b-side">${svg('menu')}</button>
  <a class="b-brand" href="${at('index.html')}" aria-label="${BRAND.name}, αρχική"><img src="${at('media/icon.svg')}" alt=""><span data-brand-name>${BRAND.name}</span></a>

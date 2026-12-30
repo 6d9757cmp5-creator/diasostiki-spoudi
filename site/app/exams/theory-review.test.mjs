@@ -82,3 +82,64 @@ test('search return restores only the same item on reload or history navigation'
   start.onAnswer(1);
   assert.equal(tab.size,0);
 });
+
+function pair() {
+  const values = new Map();
+  const storage = {
+    getItem:key=>values.get(key) ?? null,
+    setItem:(key,value)=>values.set(key,value)
+  };
+  function open() {
+    const window = {};
+    runInNewContext(script, {window, localStorage:storage});
+    return window.EkabTheoryReview.progressStore('progress',new Set(['extra']));
+  }
+  return {a:open(), b:open(), values, storage};
+}
+
+test('two readers keep independent records even before a storage event arrives', () => {
+  const {a,b} = pair();
+  a.read();
+  b.read();
+  a.edit(rows=>{ rows.one = {readCompletedAt:'2026-01-02'}; });
+  b.edit(rows=>{ rows.two = {readerNotes:'second'}; });
+  assert.equal(a.read().two.readerNotes,'second');
+  assert.equal(b.read().one.readCompletedAt,'2026-01-02');
+});
+
+test('edits use the latest fields of a question and respect deletions', () => {
+  const {a,b,values} = pair();
+  a.edit(rows=>{ rows.one = {draft:'first',seen:1}; });
+  b.read();
+  a.edit(rows=>{ rows.one.sosNotes = 'note'; });
+  b.edit(rows=>{ delete rows.one.draft; });
+  a.edit(rows=>{ rows.one.seen++; });
+  assert.deepEqual(JSON.parse(values.get('progress')), {one:{sosNotes:'note',seen:2}});
+  values.delete('progress');
+  b.edit(rows=>{ rows.two = {seen:1}; });
+  assert.deepEqual(JSON.parse(values.get('progress')), {two:{seen:1}});
+});
+
+test('supplementary exercise state stays local and unchanged data causes no write', () => {
+  const {a,b,values} = pair();
+  assert.equal(a.edit(rows=>{rows.extra={seen:1};}).saved,false);
+  assert.equal(values.size,0);
+  assert.equal(b.edit(rows=>{rows.one={seen:2};}).saved,true);
+  assert.equal(a.read().extra.seen,1);
+  assert.equal(a.edit(rows=>rows.one.seen).value,2);
+  assert.equal(a.edit(()=>{}).saved,false);
+  assert.equal(b.read().extra,undefined);
+});
+
+test('an unreadable or damaged record is never replaced with an empty snapshot', () => {
+  const {a,values,storage} = pair();
+  for (const raw of ['{','null','[]','false']) {
+    values.set('progress',raw);
+    assert.equal(a.edit(rows=>{rows.two={seen:1};}).saved,false);
+    assert.equal(values.get('progress'),raw);
+  }
+  storage.getItem=()=>{throw Error('Storage unavailable');};
+  a.edit(rows=>{rows.one={seen:2};});
+  assert.equal(a.read().one.seen,2);
+  assert.equal(values.get('progress'),'false');
+});

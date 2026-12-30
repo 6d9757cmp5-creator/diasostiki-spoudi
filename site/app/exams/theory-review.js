@@ -75,5 +75,41 @@
       }
     };
   }
-  window.EkabTheoryReview = Object.freeze({context, current, snapshot, restore, direct});
+  // A background tab may not receive storage events until it becomes visible.
+  // Read the current snapshot before every synchronous edit, including grades.
+  function progressStore(key, excluded) {
+    let rows = {}, previous, writable;
+    function read() {
+      writable = false;
+      try {
+        const raw = localStorage.getItem(key);
+        if (previous !== raw) {
+          const latest = raw === null ? {} : JSON.parse(raw);
+          if (!latest || typeof latest !== 'object' || Array.isArray(latest)) return rows;
+          for (const id of excluded) if (Object.hasOwn(rows,id)) latest[id] = rows[id];
+          rows = latest;
+          previous = raw;
+        }
+        writable = true;
+      } catch { /* Leave the stored copy alone if reading it failed. */ }
+      return rows;
+    }
+    function edit(change) {
+      const value = change(read());
+      if (writable) {
+        try {
+          const entries = Object.entries(rows).filter(([id]) => !excluded.has(id));
+          const next = JSON.stringify(Object.fromEntries(entries));
+          if (next !== (previous ?? '{}')) {
+            localStorage.setItem(key,next);
+            previous = next;
+            return {value, saved:true};
+          }
+        } catch { /* Keep the edit in this tab when storage is full. */ }
+      }
+      return {value, saved:false};
+    }
+    return {read, edit};
+  }
+  window.EkabTheoryReview = Object.freeze({context, current, snapshot, restore, direct, progressStore});
 })();

@@ -19,7 +19,7 @@ for (let n = 1; n <= 12; n++) add(n + 13, 'Εξήγηση ' + n);
 
 // Each course reserves 01–04 for the four decisions and 05–12 for the
 // published explanations. The latter IDs stay on their choices in the data.
-for (const course of ['06','07','08','10','11','13']) {
+for (const course of Array.from({length:20},(_,i)=>String(i+1).padStart(2,'0'))) {
   const caseId = 'S-' + course;
   for (let n = 1; n <= 12; n++) {
     const id = 'L-cs-' + course + '-' + String(n).padStart(2, '0');
@@ -32,4 +32,9 @@ for (const course of ['06','07','08','10','11','13']) {
 export const casePoint = (id, step) => id === 'adult-collapse-park' ? steps.get(step)
   : typeof id === 'string' && typeof step === 'string' ? steps.get(id + '/' + step) : undefined;
 export const caseLocation = id => points.get(id);
+// The stored note title contains a public code, never a trusted URL.
+export function caseNoteLocation(title) {
+  const code = typeof title === 'string' && /Περιστατικά · (L-(?:park|cs)-[0-9-]+) · /.exec(title)?.[1];
+  return caseLocation(code);
+}
 export const casePoints = () => [...points.keys()];

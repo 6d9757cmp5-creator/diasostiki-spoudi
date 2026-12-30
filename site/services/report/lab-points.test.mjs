@@ -55,7 +55,7 @@ test('case reports identify public reading points without the path or outcome', 
       published.push(casePoint(entry.id,step),...node.choices.map(c=>c.explanationId));
     }
   }
-  assert.equal(known.size,97);
+  assert.equal(known.size,265);
   assert.equal(published.length,known.size);
   assert.deepEqual(new Set(published),known);
   assert.equal(casePoint('other',item.start), undefined);
@@ -109,4 +109,16 @@ test('each skills prompt and subquestion returns to the original topic without a
   assert.equal(skillPoint('air-path','trachea').id,'L-sk-2-7');
   assert.equal(skillPoint('anatomy-label',1).id,'L-sk-1-1');
   for (const id of ['L-sk-2-8','L-sk-2-01','L-sk-0-1','L-sk-40-1','L-sk-2-1?x']) assert.equal(skillLocation(id),undefined);
+});
+
+test('saved case notes reopen only registered decisions and explanations, including legacy park notes', async () => {
+  const { caseNoteLocation } = await import('./case-points.mjs');
+  for (const id of casePoints()) {
+    const title = 'Περιστατικά · ' + id + ' · Άσκηση';
+    assert.equal(caseNoteLocation(title)?.href, 'cases.html#' + id);
+  }
+  for (const title of [null, '', 'Περιστατικά · L-cs-01-00 · Άσκηση', 'Περιστατικά · L-cs-21-02 · Άσκηση',
+    'Περιστατικά · L-park-26 · Άσκηση', 'Άλλο · L-cs-10-02 · Άσκηση', 'Περιστατικά · L-cs-10-02?x · Άσκηση']) {
+    assert.equal(caseNoteLocation(title), undefined);
+  }
 });

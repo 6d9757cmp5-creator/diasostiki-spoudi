@@ -123,12 +123,18 @@ async function read(p, root, job) {
   }
 }
 
-async function outline(p, root) {
-  await root.locator('.ls-layout').selectOption('wide');
+async function outline(p, root, job) {
+  // The gallery rebuilds the menu when it loads. Exercise the final controls.
+  await root.locator('.ls-aside-tabs button[data-which="images"]').waitFor({state:'attached'});
   await p.evaluate(()=>document.fonts.ready.then(()=>true));
+  const layout = root.locator('.ls-layout');
+  await layout.selectOption('wide');
+  assert.equal(await layout.inputValue(),'wide');
   const nav = root.locator('.ls-outline');
   await nav.waitFor();
-  const targets = [['Σχήμα','.ls-concept'],['Θεωρία','.reader-paragraph']];
+  // In course 07 the theory starts with a question immediately before the text.
+  const theory = job.page==='saek-course-07.html' ? '.ls-focus' : '.reader-paragraph';
+  const targets = [['Σχήμα','.ls-concept'],['Θεωρία',theory]];
   if (await root.locator('.ls-acs-case').count()) targets.push(['Παράδειγμα','.ls-acs-case']);
   for (const [name, selector] of targets) {
     const button = nav.getByRole('button',{name,exact:true});

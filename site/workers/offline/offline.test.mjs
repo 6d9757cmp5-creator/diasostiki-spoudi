@@ -204,6 +204,11 @@ test('all study sign-in buttons load the same cached account UI and return helpe
   const reminder = read('app/study/study-addons.mjs','study-addons.mjs').match(/import\('\.\/(app\/study\/keep-progress\.mjs\?v=\d+)'/)[1];
   const destination = read('app/study/keep-progress.mjs').match(/from '\.\.\/account\/(certificate-return\.mjs\?v=\d+)'/)[1];
   for (const asset of [account,helper,reminder,'app/account/'+destination]) assert.ok(f.calls.has(url(asset)),asset);
+  const cloud = read('app/account/account-ui.js','account-ui.js').match(/import\('\.\/(cloud-sync\.js\?app=[\d.]+)'/)[1];
+  assert.ok(f.calls.has(url(cloud)),cloud);
+  const helpers = [...read('services/sync/cloud-sync.js','cloud-sync.js').matchAll(/from '\.\/(services\/sync\/sync-(?:local\.js|session\.mjs)\?v=\d+)'/g)];
+  assert.equal(helpers.length,2);
+  for(const [,path] of helpers)assert.ok(f.calls.has(url(path)),path);
   const cert = read('pages/source/account/certificate.html').match(/import\('\.\/(app\/progress\/certificate\.mjs\?v=\d+)'/)[1];
   const access = read('app/progress/certificate.mjs').match(/from '\.\.\/account\/(study-access\.mjs\?v=\d+)'/)[1];
   for (const path of [cert,'app/account/'+access]) assert.ok(f.calls.has(url(path)),path);

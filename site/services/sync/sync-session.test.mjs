@@ -1,6 +1,40 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { pdfUploadRecord, samePdfInventory, sameUpload, syncSession } from './sync-session.mjs';
+import { captureEdits, mergeEntries, visibleEntries } from './sync-model.js';
+import { appliedProgress, pdfUploadRecord, samePdfInventory, sameUpload, syncSession } from './sync-session.mjs';
+
+test('a retry counts only attempts made after importing progress from another device', () => {
+  const key = 'x:saek-exams';
+  const id = 'saek-10-7';
+  const a = 'a'.repeat(32), b = 'b'.repeat(32);
+  const history = (correct, partial, incorrect) => ({
+    [key]: { [id]: { correct, partial, incorrect, lastAt:1000+correct+partial+incorrect } },
+  });
+  const prior = history(1,0,0);
+  const entries = captureEdits({}, {}, prior, a, 1000);
+  const remote = captureEdits(entries, prior, history(2,1,1), b, 2000);
+  const merged = mergeEntries(entries, remote);
+  const saved = appliedProgress({entries,view:prior}, merged, visibleEntries(merged));
+  for (const observed of [history(2,1,1), history(3,2,2)]) {
+    const retry = captureEdits(saved.entries, saved.view, observed, a, 3000);
+    const received = mergeEntries(remote, retry);
+    assert.deepEqual(visibleEntries(received), observed);
+    assert.deepEqual(visibleEntries(mergeEntries(retry, received)), observed);
+  }
+});
+
+test('applied progress preserves local PDFs and their deletion history until document commit', () => {
+  const entries = { 'p:old':{v:1}, 'p:deleted':{v:null,retired:['old']}, 'r:10:7':{v:'1'} };
+  const state = {entries,view:visibleEntries(entries),hashes:{old:{}},enabled:true};
+  const merged = { 'p:new':{v:2}, 'p:old':{v:null}, 'r:10:7':{v:null}, 'r:10:8':{v:'1'} };
+  const before = structuredClone({state,merged});
+  const saved = appliedProgress(state, merged, visibleEntries(merged));
+  assert.deepEqual(saved.view, {'p:old':1,'r:10:8':'1'});
+  assert.deepEqual(saved.entries, {...entries,'r:10:7':{v:null},'r:10:8':{v:'1'}});
+  assert.deepEqual(saved.hashes, state.hashes);
+  assert.equal(saved.enabled, true);
+  assert.deepEqual({state,merged},before);
+});
 
 function example() {
   const local = {owner:'first', account:'first'};

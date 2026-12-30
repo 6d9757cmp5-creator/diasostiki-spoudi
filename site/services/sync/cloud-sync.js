@@ -1,10 +1,10 @@
-import { pdfUploadRecord, samePdfInventory, sameUpload, syncSession } from './services/sync/sync-session.mjs?v=4';
+import { appliedProgress, pdfUploadRecord, samePdfInventory, sameUpload, syncSession } from './services/sync/sync-session.mjs?v=5';
 import { client } from './appwrite-client.js?app=27.1.68';
 import { Account } from './vendor/appwrite-29.1.0/account.js';
 import { Storage } from './vendor/appwrite-29.1.0/storage.js';
 import { Query } from './vendor/appwrite-29.1.0/client.js';
 import { SCHEMA, stable, validValue, captureEdits, mergeEntries, visibleEntries, validateManifest } from './sync-model.js';
-import { readState, saveState, allPdfs, readLocalValues, checkpoint, applyValues, applyPdfs, latestRecovery } from './sync-local.js';
+import { readState, saveState, allPdfs, readLocalValues, checkpoint, applyValues, applyPdfs, latestRecovery } from './services/sync/sync-local.js?v=2';
 import { encodeState, decodeState } from './sync-codec.js?app=27.1.68';
 
 export const BUCKET='6ade94d200192fabecef';
@@ -79,7 +79,12 @@ export async function initCloudSync({user,status,enableButton,nowButton,pauseBut
     for(const [k,v]of Object.entries(view))if(!validValue(k,v))throw new Error('invalid-local-data');
     return {view,pdfs};
   }
-  async function light(){const pdfs=await allPdfs();return stable({values:readLocalValues(),pdfs:pdfs.map(x=>({id:x.id,name:x.name,semester:x.semester,course:x.course,created:x.created,size:x.blob.size})).sort((a,b)=>a.id.localeCompare(b.id))});}
+  const inventory = pdfs => pdfs.map(x=>({id:x.id,name:x.name,semester:x.semester,
+    course:x.course,created:x.created,size:x.blob.size})).sort((a,b)=>a.id.localeCompare(b.id));
+  async function light(){
+    const pdfs=await allPdfs();
+    return stable({values:readLocalValues(),pdfs:inventory(pdfs)});
+  }
   async function doRun(){
     if(!active())return;
     if(navigator.onLine===false){say('Εκτός σύνδεσης — οι αλλαγές μένουν στη συσκευή και θα σταλούν όταν επιστρέψει το internet.');return;}
@@ -122,7 +127,17 @@ export async function initCloudSync({user,status,enableButton,nowButton,pauseBut
       if(await light()!==start){schedule();return;}
       if(!active())return;
       applying=true;
-      try{applyValues(visible);await applyPdfs(visible,blobs);}finally{applying=false;}
+      try {
+        applyValues(visible);
+        // Keep imported attempts out of the next local delta if the session
+        // check fails after import or the document transaction is interrupted.
+        await saveState(userId,appliedProgress(state,merged,visible));
+        if(!active())return;
+        await applyPdfs(visible,blobs,documents=>{
+          if(!active())throw new Error('sync-stopped');
+          if(!samePdfInventory(local.view,documents))throw new Error('local-changes');
+        });
+      } finally {applying=false;}
     }
     await identity();state.entries=merged;state.view=visible;
     state.hashes={};
@@ -157,6 +172,11 @@ export async function initCloudSync({user,status,enableButton,nowButton,pauseBut
       await session.exclusive(async()=>{if(active())await doRun()});
     }catch(e){
       if(!active())return;
+      if(e.message==='local-changes'){
+        say('Άλλαξαν τα PDF στη συσκευή. Ο συγχρονισμός θα δοκιμάσει ξανά.');
+        schedule();
+        return;
+      }
       failures++;
       if(e.message?.startsWith('pdf-too-large:'))say('Δεν ολοκληρώθηκε: το PDF «'+e.message.slice(14)+'» υπερβαίνει το δωρεάν όριο 50 MB. Τα δεδομένα σου παραμένουν τοπικά.','error');
       else if(e.code===401||e.message==='account-changed')say('Συνδέσου ξανά με τον ίδιο λογαριασμό. Οι τοπικές αλλαγές διατηρούνται.','error');
@@ -222,7 +242,8 @@ export async function initCloudSync({user,status,enableButton,nowButton,pauseBut
     const recovery=await latestRecovery(userId);
     session.unchanged(previous);
     if(!recovery)return say('Δεν υπάρχει ακόμη τοπικό αντίγραφο πριν από συγχρονισμό.');
-    const before=await light();
+    const previousPdfs=inventory(await allPdfs());
+    const before=stable({values:readLocalValues(),pdfs:previousPdfs});
     session.unchanged(previous);
     if(!confirm('Να επανέλθει το τελευταίο τοπικό αντίγραφο ΠΡΙΝ από συγχρονισμό; Ο συγχρονισμός θα παύσει σε αυτή τη συσκευή.'))return;
     await session.verify(previous);
@@ -240,7 +261,10 @@ export async function initCloudSync({user,status,enableButton,nowButton,pauseBut
     if(await light()!==before)throw new Error('local-changes');
     session.unchanged(previous);
     applyValues(recovery.values);
-    await applyPdfs(Object.fromEntries(recovery.pdfs.map(x=>['p:'+x.id,x])),new Map(recovery.pdfs.map(x=>['p:'+x.id,x.blob])));
+    await applyPdfs(Object.fromEntries(recovery.pdfs.map(x=>['p:'+x.id,x])),new Map(recovery.pdfs.map(x=>['p:'+x.id,x.blob])),documents=>{
+      session.unchanged(previous);
+      if(stable(inventory(documents))!==stable(previousPdfs))throw new Error('local-changes');
+    });
     say('Επαναφέρθηκε το τοπικό αντίγραφο. Ο συγχρονισμός είναι σε παύση.');
   }
   const listen=(target,type,fn)=>target.addEventListener(type,fn,{signal:session.signal});

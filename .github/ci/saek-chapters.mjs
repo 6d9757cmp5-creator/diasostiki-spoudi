@@ -123,12 +123,20 @@ async function read(p, root, job) {
   }
 }
 
-async function outline(p, root) {
-  await root.locator('.ls-layout').selectOption('wide');
+async function outline(p, root, job) {
+  // Both media loaders can rebuild the menu. Use the finished keyboard controls.
+  for (const kind of ['images','video','exercise']) {
+    await root.locator(`.ls-aside-tabs button[data-which="${kind}"]`).waitFor({state:'attached'});
+  }
   await p.evaluate(()=>document.fonts.ready.then(()=>true));
+  const layout = root.locator('.ls-layout');
+  await layout.press('Home');
+  assert.equal(await layout.inputValue(),'wide');
   const nav = root.locator('.ls-outline');
   await nav.waitFor();
-  const targets = [['Σχήμα','.ls-concept'],['Θεωρία','.reader-paragraph']];
+  // In course 07 the theory starts with a question immediately before the text.
+  const theory = job.page==='saek-course-07.html' ? '.ls-focus' : '.reader-paragraph';
+  const targets = [['Σχήμα','.ls-concept'],['Θεωρία',theory]];
   if (await root.locator('.ls-acs-case').count()) targets.push(['Παράδειγμα','.ls-acs-case']);
   for (const [name, selector] of targets) {
     const button = nav.getByRole('button',{name,exact:true});
@@ -205,6 +213,28 @@ async function zoom(p, root, job) {
   await p.keyboard.press('=');
   const factor = (await svg.boundingBox()).width / bounds.width;
   assert(Math.abs(factor-2)<0.025);
+  const rotation = job.width===320 && job.page==='saek-course-10.html' && job.id==='lesson-7';
+  if (rotation) {
+    await p.keyboard.press('=');
+    await p.keyboard.press('=');
+    const pane = dialog.locator('.ls-diagram-pane');
+    const centre = () => pane.evaluate(el => [
+      (el.scrollLeft + el.clientWidth/2)/el.scrollWidth,
+      (el.scrollTop + el.clientHeight/2)/el.scrollHeight
+    ]);
+    await pane.evaluate(el => el.scrollTo(el.scrollWidth*.53,0));
+    const settle = () => p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
+    await settle();
+    const [x,y] = await centre();
+    assert(x>.65);
+    await p.setViewportSize({width:844,height:390});
+    await settle();
+    const [rx,ry] = await centre();
+    assert(Math.abs(rx-x)<.01 && Math.abs(ry-y)<.01);
+    await p.setViewportSize({width:320,height:844});
+    await settle();
+    assert(Math.abs((await centre())[0]-x)<.01);
+  }
   await svg.dispatchEvent('click');
   assert.equal(await dialog.count(),1);
   assert(await p.evaluate(()=>getComputedStyle(document.documentElement).overflowY==='hidden'));
@@ -216,6 +246,10 @@ async function zoom(p, root, job) {
   else await p.keyboard.press('Escape');
   await figure.locator('svg').waitFor();
   assert(await original.evaluate(el=>!!el.closest('figure')));
+  if (rotation) {
+    await p.waitForFunction(()=>!history.state?.ekabLayer);
+    await p.waitForFunction(()=>document.activeElement?.matches('#lesson-7 .ls-zoom'));
+  }
 }
 
 async function anatomy(p, root, job) {

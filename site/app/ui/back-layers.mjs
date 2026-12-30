@@ -65,9 +65,9 @@ let focusReturn;
 function leaveLayer() {
   pushed = false;
   if (!history.state?.ekabLayer) return;
-  // Some engines clear toolbar focus before the chapter's popstate event.
+  // Some engines clear focus before the chapter's popstate event.
   const button = document.activeElement;
-  focusReturn = button?.matches('.b-menu, .b-aa, .b-search-btn, #radioLaunch')
+  focusReturn = button?.matches('.b-menu, .b-aa, .b-search-btn, .ls-zoom, #radioLaunch')
     ? {button, top:window.scrollY} : null;
   ignore++;
   history.back();

@@ -223,6 +223,16 @@ test('all study sign-in buttons load the same cached account UI and return helpe
   }
 });
 
+test('full download keeps the current case library without obsolete version aliases', async () => {
+  const page = new URL('../../pages/source/practice/cases.html',import.meta.url);
+  const html = readFileSync(existsSync(page) ? page : new URL('../../cases.html',import.meta.url),'utf8');
+  const current = html.match(/content\/cases\/cases\.json\?v=\d+/)[0];
+  const f = fixture();
+  assert.equal((await f.download()).type, 'done');
+  const versions = [...f.calls.keys()].filter(path => path.startsWith(url('content/cases/cases.json?')));
+  assert.deepEqual(versions,[url(current)]);
+});
+
 test('the displayed storage estimate stays within 5% of the optional download', async () => {
   const { OFFLINE_MB, freeSpaceMb, sizeText } = await import('../../app/ui/offline-choice.mjs');
   const root = new URL('../../', import.meta.url);

@@ -50,6 +50,14 @@ test('a safe branch does not hide a dead end, a trapped cycle or an unreachable 
 
 test('each step offers its own published lesson without a decision path or score', () => {
   assert.equal(lessonHref(undefined), '');
+  const tracks = readFileSync(new URL('../../tools/seminars/seminar-tracks.js',import.meta.url),'utf8');
+  const seminars = JSON.parse(tracks.split('window.EkabSeminarTracks =')[1].split('];')[0]+']');
+  for (const seminar of ['bls?score=1','https://invalid.example','bls#x','x','BLS']) {
+    assert.equal(lessonHref({seminar,unit:1}), '');
+  }
+  for (const unit of ['1',0,13,1.5,null,'1&score=1']) {
+    assert.equal(lessonHref({seminar:'bls',unit}), '');
+  }
   const curriculum = JSON.parse(readFileSync(new URL('../../global-standard/global-standard.json',import.meta.url),'utf8'));
   const levels = new Map(curriculum.levels.map(l=>['LV-'+l.key,l.lessons]));
   for (const id of ['SP-00','L1-01?score=1','https://invalid.example','L1-01#x','L2-99']) {
@@ -59,6 +67,15 @@ test('each step offers its own published lesson without a decision path or score
   for (const item of data.cases) {
     for (const node of Object.values(item.nodes)) {
       const [file, fragment] = lessonHref(node.lesson).split('#');
+      if (item.subject==='seminar') {
+        const {seminar,unit,title}=node.lesson;
+        const track=seminars.find(t=>t.id===seminar);
+        assert.equal(file,'seminar-prep.html?section=study&unit='+unit);
+        assert.equal(fragment,seminar);
+        assert.equal(item.id,seminar+'-'+String(unit).padStart(2,'0'));
+        assert.equal(title,track.name+' · '+track.units[unit-1][0]);
+        continue;
+      }
       if (item.subject==='international') {
         assert.equal(file,'global-standard.html');
         assert.equal(fragment,item.id);
@@ -172,9 +189,13 @@ test('every path through four course decisions and eight level decisions resume 
   const international=cases.filter(item=>item.subject==='international');
   const courses=[...Array.from({length:6},(_,i)=>'L1-0'+(i+1)),
     ...Array.from({length:9},(_,i)=>'L2-0'+(i+1)),
-    ...[3,4].flatMap(level=>Array.from({length:4},(_,i)=>'L'+level+'-0'+(i+1)))];
+    ...[3,4].flatMap(level=>Array.from({length:4},(_,i)=>'L'+level+'-0'+(i+1))),
+    ...Array.from({length:9},(_,i)=>'L5-0'+(i+1)),
+    ...Array.from({length:5},(_,i)=>'SP-0'+(i+1))];
   assert.deepEqual(international.map(item=>item.id).sort(),courses);
-  assert.equal(cases.length,49);
+  assert.deepEqual(cases.filter(c=>c.subject==='seminar').map(c=>c.id),
+    Array.from({length:12},(_,i)=>'bls-'+String(i+1).padStart(2,'0')));
+  assert.equal(cases.length,75);
   assert.deepEqual(cases.filter(item=>item.subject==='saek').map(item => item.id).sort(), Array.from({length:20},(_,i)=>String(i+1).padStart(2,'0')).map(code=>'S-'+code));
   for (const item of cases) {
     const ids = Object.keys(item.nodes);

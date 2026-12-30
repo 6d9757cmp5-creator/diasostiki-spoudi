@@ -5,7 +5,7 @@
  * contain no patient data and are not an official protocol. The current tab retains an unfinished decision path. Only counts of tries and safe endings persist on
  * this device (key ekab.cases.v1).
  */
-import { caseLocation, casePoint } from '../../services/report/case-points.mjs?v=7';
+import { caseLocation, casePoint } from '../../services/report/case-points.mjs?v=8';
 import { attachStudyPoint, snapshot } from '../study/standard-actions.mjs?v=20';
 import { forgetCase, readCaseSession, saveCaseSession } from './case-session.mjs?v=2';
 import { noteScope, revealNote, takeReturn, watchNoteScope } from '../study/note-return.mjs?v=2';
@@ -87,6 +87,11 @@ export function checkCase(kase) {
 }
 
 export function lessonHref(lesson) {
+  if (lesson?.seminar !== undefined) {
+    const {seminar,unit} = lesson;
+    return seminar === 'bls' && Number.isSafeInteger(unit) && unit >= 1 && unit <= 12
+      ? 'seminar-prep.html?section=study&unit=' + unit + '#' + seminar : '';
+  }
   if (lesson?.international !== undefined) {
     const id = lesson.international;
     return typeof id === 'string' && /^(?:L1-0[1-6]|L2-0[1-9]|L[34]-0[1-4]|L5-0[1-9]|SP-0[1-5])$/.test(id)
@@ -100,7 +105,7 @@ export function lessonHref(lesson) {
 function appendLesson(container, node) {
   const href = lessonHref(node.lesson);
   if (!href) return; // A cached copy may predate the study links.
-  const link = el('a', { className: 'cs-back cs-lesson', href }, (node.lesson.international ? 'Δες το μάθημα · ' : 'Δες το κεφάλαιο · ') + node.lesson.title);
+  const link = el('a', { className: 'cs-back cs-lesson', href }, (node.lesson.seminar ? 'Δες την ενότητα · ' : node.lesson.international ? 'Δες το μάθημα · ' : 'Δες το κεφάλαιο · ') + node.lesson.title);
   container.append(el('div', {}, link));
   if (node.lesson.international && !node.lesson.international.startsWith('L1-')) {
     container.append(el('small', {}, 'Αν το μάθημα είναι κλειστό, θα δεις ποιο τεστ χρειάζεται.'));
@@ -139,7 +144,7 @@ function caseHref(kase) {
 }
 
 function library(entries, current) {
-  const group = k => k.subject === 'international' ? 3 : k.subject === 'level' ? 2 : Number(!!k.guided);
+  const group = k => k.subject === 'seminar' ? 4 : k.subject === 'international' ? 3 : k.subject === 'level' ? 2 : Number(!!k.guided);
   const cases = [...entries].sort((a,b) => group(a)-group(b) || a.id.localeCompare(b.id));
   const menu = el('details', {className:'cs-library'},
     el('summary', {}, 'Όλα τα περιστατικά (' + cases.length + ')'));
@@ -159,7 +164,7 @@ function library(entries, current) {
   const status = el('p', {className:'cs-found', role:'status'});
   const plain = s => s.normalize('NFKD').replace(/[‐‑–—−]/gu,'-').replace(/\p{M}/gu,'').toLowerCase().replaceAll('ς','σ');
   const terms = cases.map((k,index) => {
-    const course = k.subject === 'international' ? k.nodes[k.start].lesson.title : '';
+    const course = (k.subject === 'international' || k.subject === 'seminar') ? k.nodes[k.start].lesson.title : '';
     const resume = items.children[index].dataset.resumable ? 'Συνέχεια' : '';
     return plain([k.id, k.title, k.topic, course, resume, k.guided ? caseLabel(k) : 'BLS Βασική υποστήριξη ζωής'].join(' '));
   });
@@ -181,6 +186,13 @@ function library(entries, current) {
       first.focus();
     }
   });
+  items.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || event.isComposing || event.defaultPrevented) return;
+    event.preventDefault();
+    event.stopPropagation();
+    search.focus();
+    search.select();
+  });
   menu.append(search, status, items);
   return menu;
 }
@@ -198,6 +210,7 @@ function stepText(kase, node) {
 }
 
 function caseLabel(kase) {
+  if (kase.subject === 'seminar') return 'Σεμινάρια · BLS/AED · Ενότητα ' + kase.nodes[kase.start].lesson.unit;
   if (kase.subject === 'international') return 'Διεθνές πρότυπο · Μάθημα ' + kase.id;
   if (kase.subject === 'level') {
     const name = kase.id === 'LV-specialist' ? 'Εξειδίκευση' : 'Επίπεδο ' + kase.id.slice(3);

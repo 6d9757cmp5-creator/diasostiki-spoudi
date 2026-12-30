@@ -57,6 +57,7 @@ html[data-theme=dark] .cs-end.critical{color:#ff8a80}
 .cs-library .cs-find{box-sizing:border-box;width:100%;max-width:28rem;min-height:44px;margin-top:12px;padding:8px 12px;color:var(--ink);background:var(--raise);border:1px solid currentColor;border-radius:10px;font:inherit}
 .cs-find:focus-visible{outline:3px solid var(--focus,#0a84ff);outline-offset:3px}
 .cs-library a[hidden]{display:none}
+.cs-library a[data-resumable] small{font-weight:700}
 .cs-found:empty{margin:0}
 .cs-found:not(:empty){font-size:.9rem;margin:10px 0 0}
 .cs-library a[aria-current]{background:var(--accent-soft);border-color:var(--link)}

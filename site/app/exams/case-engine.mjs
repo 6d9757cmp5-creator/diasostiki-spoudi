@@ -50,23 +50,48 @@ function savePath(kase, path) {
   } catch { /* The case still works when storage is disabled. */ }
 }
 
-// Every node that a choice points at exists, and every node can reach an ending (used by the test).
+// Test both directions. A single safe path can hide dead ends on other branches.
 export function checkCase(kase) {
   const problems = [];
-  const ids = new Set(Object.keys(kase.nodes));
-  if (!ids.has(kase.start)) problems.push('start');
-  for (const [id, node] of Object.entries(kase.nodes)) {
+  const nodes = Object.entries(kase.nodes);
+  const parents = new Map(nodes.map(([id]) => [id, []]));
+  const safe = new Set();
+  for (const [id, node] of nodes) {
     for (const c of node.choices || []) {
-      if (c.next && !ids.has(c.next)) problems.push(`${id}→${c.next}`);
-      if (!c.next && !c.end && !c.feedback) problems.push(`${id}: choice without result`);
+      if ([c.next, c.end, c.feedback].filter(Boolean).length !== 1) problems.push(id + ': ambiguous or missing result');
+      if (c.next) {
+        if (parents.has(c.next)) parents.get(c.next).push(id);
+        else problems.push(id + '→' + c.next);
+      }
+      if (c.end === 'safe') safe.add(id);
+      else if (c.end && c.end !== 'critical') problems.push(id + ': unknown ending');
     }
   }
-  const reach = (id, seen = new Set()) => {
-    if (seen.has(id)) return false; seen.add(id);
-    return (kase.nodes[id]?.choices || []).some((c) => c.end === 'safe' || (c.next && reach(c.next, seen)));
-  };
-  if (!reach(kase.start)) problems.push('no safe ending');
+  if (!parents.has(kase.start)) problems.push('start');
+  // Iterating a Set also visits entries added during traversal, once per node.
+  const reached = new Set([kase.start]);
+  for (const id of reached) {
+    for (const c of kase.nodes[id]?.choices || []) if (c.next) reached.add(c.next);
+  }
+  for (const id of safe) for (const parent of parents.get(id)) safe.add(parent);
+  for (const [id] of nodes) {
+    if (!reached.has(id)) problems.push(id + ': unreachable');
+    if (!safe.has(id)) problems.push(id + ': no safe ending');
+  }
   return problems;
+}
+
+export function lessonHref(lesson) {
+  if (!Number.isSafeInteger(lesson?.course) || lesson.course < 1 ||
+      !Number.isSafeInteger(lesson.chapter) || lesson.chapter < 1) return '';
+  return 'saek-course-' + String(lesson.course).padStart(2, '0') + '.html#lesson-' + lesson.chapter;
+}
+
+function appendLesson(container, node) {
+  const href = lessonHref(node.lesson);
+  if (!href) return; // A cached copy may predate the study links.
+  const link = el('a', { className: 'cs-back cs-lesson', href }, 'Δες το κεφάλαιο · ' + node.lesson.title);
+  container.append(el('div', {}, link));
 }
 
 const get = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { return {}; } };
@@ -116,6 +141,7 @@ function reviewCase(root, kase, passage) {
       if (choice.explanationId) option.append(passage(choice.explanationId, choice.feedback || choice.why));
       group.append(option);
     }
+    appendLesson(group, node);
     root.append(group);
   }
   root.append(debrief(kase, passage), source(kase));
@@ -171,7 +197,10 @@ export async function mountCases(root, dataUrl) {
       const node = kase.nodes[state.node];
       root.append(el('p', { className: 'cs-step', role: 'status' }, 'Βήμα ' + (state.steps + 1)));
       root.append(passage(casePoint(kase.id, state.node), node.text, 'cs-text'));
-      if (state.feedback) root.append(passage(state.explanationId, state.feedback, 'cs-feedback'));
+      if (state.feedback) {
+        root.append(passage(state.explanationId, state.feedback, 'cs-feedback'));
+        appendLesson(root, node);
+      }
       const list = el('div', { className: 'cs-choices' });
       node.choices.forEach((c, i) => {
         const b = el('button', { type: 'button', textContent: c.label });
@@ -184,6 +213,7 @@ export async function mountCases(root, dataUrl) {
     const safe = state.end === 'safe';
     root.append(el('p', { className: 'cs-end ' + (safe ? 'safe' : 'critical'), role: 'status' }, safe ? 'Ασφαλές τέλος' : 'Κρίσιμο λάθος'));
     root.append(passage(state.explanationId, state.why));
+    appendLesson(root, kase.nodes[state.node]);
     if (state.slips) root.append(el('p', { className: 'cs-slips' }, 'Διόρθωσες ' + state.slips + (state.slips === 1 ? ' επιλογή' : ' επιλογές') + ' στη διαδρομή.'));
     const again = el('button', { type: 'button', className: 'cs-again', textContent: 'Δοκίμασε ξανά' });
     again.addEventListener('click', () => {

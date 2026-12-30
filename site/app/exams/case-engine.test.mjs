@@ -1,12 +1,45 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { checkCase, choose, resumeCase, startState } from './case-engine.mjs';
+import { checkCase, choose, lessonHref, resumeCase, startState } from './case-engine.mjs';
 
 const data = JSON.parse(readFileSync(new URL('../../content/cases/cases.json', import.meta.url), 'utf8'));
 
 test('every case is well formed and has a safe ending', () => {
   for (const kase of data.cases) assert.deepEqual(checkCase(kase), [], kase.id);
+});
+
+test('a safe branch does not hide a dead end, a trapped cycle or an unreachable step', () => {
+  const nodes = {
+    start: { choices: [{ next: 'loop' }, { end: 'safe' }, { next: 'empty' }] },
+    loop: { choices: [{ next: 'loop' }, { end: 'critical' }] },
+    empty: { choices: [] },
+    orphan: { choices: [{ end: 'safe' }] }
+  };
+  assert.deepEqual(checkCase({ start: 'start', nodes }), [
+    'loop: no safe ending', 'empty: no safe ending', 'orphan: unreachable'
+  ]);
+  nodes.loop.choices.push({ next: 'start' });
+  nodes.empty.choices.push({ next: 'orphan' });
+  assert.deepEqual(checkCase({ start: 'start', nodes }), []);
+  nodes.empty.choices.push({ next: 'missing' }, { end: 'typo' }, { next: 'start', feedback: 'retry' });
+  assert.deepEqual(checkCase({ start: 'start', nodes }), [
+    'empty→missing', 'empty: unknown ending', 'empty: ambiguous or missing result'
+  ]);
+});
+
+test('each step offers its own published lesson without a decision path or score', () => {
+  assert.equal(lessonHref(undefined), '');
+  assert.equal(lessonHref({ course: 5, chapter: '1?score=1' }), '');
+  for (const item of data.cases) {
+    for (const node of Object.values(item.nodes)) {
+      const [file, fragment] = lessonHref(node.lesson).split('#');
+      assert.match(file, /^saek-course-\d\d\.html$/);
+      const html = readFileSync(new URL('../../pages/source/saek/' + file, import.meta.url), 'utf8');
+      const heading = html.split('id="' + fragment + '"')[1]?.split('</summary>')[0];
+      assert.ok(heading?.toLowerCase().includes(node.lesson.title.toLowerCase()), file + '#' + fragment);
+    }
+  }
 });
 
 test('the right path ends safe, a critical choice ends the case, a slip stays and is counted', () => {

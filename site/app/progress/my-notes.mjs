@@ -1,6 +1,7 @@
 import {atlasNote} from '../../tools/anatomy-3d/atlas-notes.mjs?v=1';
 import { trainingLocation } from '../../services/report/training-points.mjs';
 import { skillLocation } from '../../services/report/skill-points.mjs';
+import { caseNoteLocation } from '../../services/report/case-points.mjs?v=3';
 import { fixedLocation } from '../../services/report/fixed-points.mjs?v=17';
 import { lawLocation } from '../../services/report/law-points.mjs';
 import { topicHref } from '../../services/report/urgent-points.mjs';
@@ -63,7 +64,11 @@ function fixedNote(note, page) {
     const href = pharmaHref(/Φάρμακα · ((?:P-|L-ph-)[a-z0-9-]+) · /.exec(note.title)?.[1]);
     if (href) return [{...note, href}];
   }
-  const point = fixedLocation(/(?:Επείγοντα|Φάρμακα|Πρακτική ΕΟΠΠΕΠ|ΗΚΓ|Πλάνο μελέτης|Χρήσιμα τηλέφωνα|Περιστατικά) · (L-(?:cq|ph|pe|ps|ecg|strip|qrs|plan|rate|tel|park)-[a-z0-9-]+) · /.exec(note.title)?.[1]);
+  if (page === 'cases.html') {
+    const target = caseNoteLocation(note.title);
+    return target ? [{...note, href:target.href}] : [];
+  }
+  const point = fixedLocation(/(?:Επείγοντα|Φάρμακα|Πρακτική ΕΟΠΠΕΠ|ΗΚΓ|Πλάνο μελέτης|Χρήσιμα τηλέφωνα) · (L-(?:cq|ph|pe|ps|ecg|strip|qrs|plan|rate|tel)-[a-z0-9-]+) · /.exec(note.title)?.[1]);
   return point?.page === page ? [{...note, href:point.href}] : [];
 }
 function urgentNote(note) {

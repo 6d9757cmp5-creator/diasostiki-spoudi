@@ -35,32 +35,36 @@ test('each public variant opens the corresponding wording without an attempt',()
     assert.ok(projectReport(data,new Set([q.id])).body.includes(q.href.replace('#','?review=word-a#')));
   }
   const prompts = new Set();
-  for (const [course, numbers] of [['08',Array.from({length:11},(_,i)=>i+1)],['10',[7]]]) {
+  const chapters = total => Array.from({length:total},(_,i)=>i+1);
+  for (const [course, numbers] of [['06',chapters(10)],['08',chapters(11)],['10',[7]],['11',chapters(11)]]) {
     const page = 'saek-course-' + course + '.html';
     const html = read('pages/source/saek/'+page);
     for (const n of numbers) {
       const lesson = html.split('id="lesson-'+n+'"')[1].split('id="lesson-'+(n+1)+'"')[0];
-      const checks = [...lesson.matchAll(/class="ls-check"><summary[^>]*>([^<]+)<\/summary>/g)];
+      const checks = [...lesson.matchAll(/class="ls-check"><summary[^>]*>(.*?)<\/summary>/g)];
       assert.equal(checks.length,6);
       for (const [i,check] of checks.entries()) {
         const id = 'saek-'+course+'-'+n+'-check-'+(i+1);
-        const original = check[1].replace(/^\d+\.\s*/,'');
+        const original = check[1].replace(/<\/?span\b[^>]*>/g,'').replace(/^\d+\.\s*/,'');
         const next = retryPrompt(id,original);
         assert.notEqual(next,original,id);
         assert.equal(retryPrompt(id,'changed'),'changed');
         assert.equal(retryPrompt(id,original,0),original);
         assert.equal(retryPrompt(id,original,1),course==='10'?next:original);
-        assert.equal(retryPrompt(id,original,2),next);
+        assert.equal(retryPrompt(id,original,2),['08','10'].includes(course)?next:original);
+        assert.equal(retryPrompt(id,original,3),next);
+        assert.ok(next.length <= 165, id);
+        assert.ok(!next.includes('<'), id);
         assert.match(next,/;$/);
         prompts.add(next);
         verify(id,page+'#lesson-'+n,'c'+(i+1));
       }
     }
   }
-  assert.equal(prompts.size,72);
-  assert.equal(seen.size,319);
+  assert.equal(prompts.size,198);
+  assert.equal(seen.size,445);
   assert.deepEqual(seen,keys);
-  for(const id of ['L-word-08-12-c1','L-word-08-01-c1','L-word-08-1-c0','L-word-10-7-a','L-word-10-07-b','L-word-01-15-b','L-word-10-6-c1','L-word-01-7-c1','L-word-10-7-c7',null,42]) {
+  for(const id of ['L-word-06-11-c1','L-word-11-12-c1','L-word-08-12-c1','L-word-08-01-c1','L-word-08-1-c0','L-word-10-7-a','L-word-10-07-b','L-word-01-15-b','L-word-10-6-c1','L-word-01-7-c1','L-word-10-7-c7',null,42]) {
     assert.equal(wordingLocation(id),undefined);
   }
 });
@@ -93,4 +97,8 @@ test('saved rounds keep the wording that was live when they started',()=>{
   assert.equal(promptEdition({newPrompts:true}),1);
   assert.equal(promptEdition({newPrompts:true,promptEdition:2}),2);
   assert.equal(promptEdition({newPrompts:true,promptEdition:'2'}),1);
+  assert.equal(promptEdition({newPrompts:true,promptEdition:3}),3);
+  assert.equal(promptEdition({newPrompts:true,promptEdition:4}),1);
+  assert.equal(promptEdition({newPrompts:true,promptEdition:2.5}),1);
+  assert.equal(promptEdition({newPrompts:false,promptEdition:3}),0);
 });

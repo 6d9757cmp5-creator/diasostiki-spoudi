@@ -190,7 +190,7 @@ body:is(.dark,.dark-mode) .channel-head-tools .channel-exit-btn{background:#352C
 .channel-talk>span{font-size:20px}
 .channel-voice-meta{min-height:21px;gap:4px 8px;font-size:10px}
 .channel-voice-meta #channelCurrentCount{font-size:10px}
-.channel-voice-setup:not([open]){display:none}
+.channel-voice-setup .channel-voxal-frame[hidden]{display:none}
 .channel-voice-setup[open]{margin:5px 0;padding-top:5px;border-top:1px solid #D5E6E2}
 .channel-voice-setup[open] .channel-voxal-frame{width:min(100%,175px);height:104px;margin:4px 0}
 .channel-chat{margin-top:5px;padding:0 9px;border-radius:9px}
@@ -253,3 +253,11 @@ body:is(.dark,.dark-mode) .channel-chat-notice{color:#a8bac5}
 .radio-launch{z-index:91}
 .channel-hub{z-index:92}
 @media(max-width:610px){.radio-launch{bottom:calc(74px + env(safe-area-inset-bottom))}.channel-hub{bottom:calc(76px + env(safe-area-inset-bottom));max-height:calc(100dvh - 84px)}}
+
+/* Keep the radio usable on inner pages too, including a failed connection. */
+.channel-hub .channel-voice-actions .channel-retry,
+.channel-hub .channel-voice-setup>summary,
+.channel-hub .channel-chat>summary,
+.channel-hub .channel-chat-form :is(input,button){min-height:44px}
+.channel-hub .channel-voice-setup>summary{display:flex;align-items:center;font-size:14px;line-height:1.35;opacity:1;color:inherit}
+.channel-hub .channel-chat-form #channelChatText{font-size:16px}

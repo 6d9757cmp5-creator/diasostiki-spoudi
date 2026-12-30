@@ -7,12 +7,12 @@ window.__ekabGlobalToolsLoaded=true;
 const ekabToolRoot=new URL('./',document.currentScript?.src||document.baseURI);
 if(!document.querySelector('[data-ekab-notice-css]')){
  const css=document.createElement('link');css.rel='stylesheet';
- css.href=new URL('ui-components/notification-center.css?v=1',ekabToolRoot).href;
+ css.href=new URL('ui-components/notification-center.css?v=2',ekabToolRoot).href;
  css.dataset.ekabNoticeCss='1';document.head.append(css);
 }
 if(!document.querySelector('[data-ekab-notice-js]')){
  const script=document.createElement('script');
- script.src=new URL('ui-components/notification-center.js?v=1',ekabToolRoot).href;
+ script.src=new URL('ui-components/notification-center.js?v=2',ekabToolRoot).href;
  script.dataset.ekabNoticeJs='1';script.defer=true;document.head.append(script);
 }
 
@@ -447,7 +447,7 @@ function termSources(term,withImage){
 function installGlossary(){
  const util=document.querySelector('header.top .utility');if(document.getElementById('medicalGlossaryDialog'))return;
  // Apple palette for the dialog and the term popup (docs/design-rules.md); the pages without the old header get it too.
- for(const path of ['styles/glossary.css?v=2','styles/sources-ui.css?v=27.1.635']){
+ for(const path of ['styles/glossary.css?v=3','styles/sources-ui.css?v=27.1.635']){
   if(document.querySelector('link[href*="'+path.split('?')[0]+'"]'))continue;
   const sheet=el('link');sheet.rel='stylesheet';sheet.href=new URL(path,ekabToolRoot).href;document.head.append(sheet);
  }
@@ -478,7 +478,12 @@ function installGlossary(){
  const count=el('p','medical-glossary-count');count.setAttribute('role','status');count.setAttribute('aria-live','polite');
  const results=el('div','medical-glossary-results');
  const more=el('button','medical-glossary-more','Περισσότεροι όροι');more.type='button';more.hidden=true;
- inner.append(head,help,search,choice,count,results,more);dialog.append(inner);document.body.append(dialog);
+ const filters=el('details','medical-glossary-options');
+ const options=el('summary',null,'Περισσότερα');
+ const fields=el('div','medical-glossary-fields');
+ filters.append(options,choice,help);
+ fields.append(search,filters);
+ inner.append(head,fields,count,results,more);dialog.append(inner);document.body.append(dialog);
  let terms=[],openId=null,limit=40,returnFocus=null,loading=false;
  const retry=el('button','medical-glossary-more','Δοκίμασε ξανά');
  retry.type='button';
@@ -491,6 +496,7 @@ function installGlossary(){
  }
  function render(){
   if(loading||!terms.length)return;
+  options.textContent=choice.value?'Περισσότερα · '+choice.value:'Περισσότερα';
   const matched=findGlossary(search.value,terms,choice.value);results.replaceChildren();
   count.textContent=matched.length+' αποτελέσματα · '+terms.length+' λήμματα';
   if(!matched.length){results.append(el('p','medical-no-results','Δεν βρέθηκε όρος. Δοκίμασε συνώνυμο, αγγλική ονομασία ή σύμβολο.'));more.hidden=true;return}
@@ -532,6 +538,7 @@ function installGlossary(){
  function open(value){
   returnFocus=document.activeElement;
   if(typeof dialog.showModal==='function'){if(!dialog.open)dialog.showModal()}else dialog.setAttribute('open','');
+  filters.open=false;options.textContent='Περισσότερα';
   if(value)search.value=value;
   refreshGlossary();
   search.focus();
@@ -615,25 +622,33 @@ function installTermPopup(open){
  document.addEventListener('pointerdown',e=>{if(!pop.contains(e.target))hide()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
 }
+function searchCategory(typeSelect,field,params,query){
+ if(!typeSelect)return 'all';
+ typeSelect.value=params.get('type')||'all';
+ if(!typeSelect.value)typeSelect.value='all';
+ const label=document.getElementById('searchSelection');
+ function reflectChoice(){
+  if(label)label.textContent=typeSelect.value==='all'?'':typeSelect.selectedOptions[0].textContent;
+ }
+ reflectChoice();
+ typeSelect.addEventListener('change',()=>{
+  reflectChoice();
+  // Keep unsubmitted search terms local until the user presses Search.
+  if(!query||field?.value!==query)return;
+  const next=new URLSearchParams(location.search);
+  if(typeSelect.value==='all')next.delete('type');else next.set('type',typeSelect.value);
+  location.search=next.toString();
+ });
+ return typeSelect.value;
+}
 function showSearchPage(){
  const results=document.getElementById('globalSearchResultsPage');
  if(!results)return;
- const params=new URLSearchParams(location.search),query=params.get('q')||'',kind=params.get('type')||'all';
+ const params=new URLSearchParams(location.search),query=params.get('q')||'';
  const field=document.getElementById('globalSearchPageInput');
- const typeSelect=document.getElementById('globalSearchType');
- if(typeSelect){
-  typeSelect.value=kind;
-  if(!typeSelect.value)typeSelect.value='all';
-  typeSelect.addEventListener('change',()=>{
-   // Keep unsubmitted search terms local until the user presses Search.
-   if(!query||field?.value!==query)return;
-   const next=new URLSearchParams(location.search);
-   if(typeSelect.value==='all')next.delete('type');else next.set('type',typeSelect.value);
-   location.search=next.toString();
-  });
- }
+ const kind=searchCategory(document.getElementById('globalSearchType'),field,params,query);
  const heading=document.getElementById('globalSearchQuery');
- if(heading)heading.textContent=query?'Αποτελέσματα για: '+query:'Αναζήτηση στην Διασωστική Σπουδή';
+ if(heading)heading.textContent=query?'Αποτελέσματα για: '+query:'Αναζήτηση στη Διασωστική Σπουδή';
  if(field){field.value=query;if(!query)field.focus()}
  if(!query){results.replaceChildren(el('p',null,'Γράψε έναν όρο και πάτησε «Αναζήτηση».'));return}
  // Keep expansion and the selected hit on this history entry only.

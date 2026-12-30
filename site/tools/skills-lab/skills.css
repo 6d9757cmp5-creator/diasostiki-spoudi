@@ -1,3 +1,6 @@
+@import url("../../styles/lesson-sync.css?v=33");
+@import url("../../styles/study-actions.css?v=10");
+
 /* Εργαστήρια δεξιοτήτων (Αεραγωγός, Εξοπλισμός, Ακρόαση): προσθήκες πάνω στο mentor-vitals.css. */
 /* iPhone Safari enlarges text on its own (text autosizing); keep the designed sizes so layout and scrolling agree. */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -16,7 +19,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .sl-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin:10px 0}
 .sl-classify{grid-template-columns:minmax(0,1fr)}
 /* A select is as wide as its longest option; grid items may shrink below it (Linux fonts are wider). */
-.sl-fields>label,.sl-card,.sl-ex{min-width:0}
+.sl-fields>.sl-field,.sl-card,.sl-ex{min-width:0}
 .sl-ex select{width:100%;max-width:100%;min-width:0}
 .sl-fields label{display:flex;flex-direction:column;gap:4px;font-weight:600;overflow-wrap:anywhere}
 .sl-fields select,.sl-fields input,.sl-card select{font:inherit;min-height:44px;padding:6px 10px;border:1px solid #9fb6bd;border-radius:8px;background:#fff;color:inherit;width:100%;max-width:100%;box-sizing:border-box}
@@ -38,7 +41,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .sl-tf input{min-width:20px;min-height:20px}
 .sl-order{padding-left:22px}
 .sl-order li{display:flex;align-items:center;gap:6px;margin:6px 0;padding:6px 8px;border:1px solid #cadace;border-radius:8px;background:#fff}
-.sl-order li span{flex:1;overflow-wrap:anywhere}
+.sl-order li>.sl-reading{flex:1;overflow-wrap:anywhere}
 .sl-move{min-width:44px;min-height:44px;border:1px solid #9fb6bd;border-radius:8px;background:#f5f8f6;cursor:pointer;font-size:1.05rem}
 .sl-move:disabled{opacity:.35;cursor:default}
 .sl-chest{position:relative;width:min(100%,440px);margin:8px auto;aspect-ratio:1}
@@ -49,8 +52,44 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .sl-chest-rib{fill:none;stroke:#b7c2c6;stroke-width:1.5}
 .sl-chest-guide{fill:none;stroke:#93a4aa;stroke-width:1;stroke-dasharray:4 4}
 .sl-chest-text{font:600 11px system-ui,sans-serif;fill:#2f4535}
-.sl-point{position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;border:2px solid #204f2c;background:#fff;color:#204f2c;font-weight:800;cursor:pointer;padding:0}
-.sl-point.sl-point-used{background:#204f2c;color:#fff}
+.sl-chest{container-type:inline-size}
+#sl-exercise .sl-chest .sl-marker{
+ position:absolute;
+ transform:translate(-50%,-50%);
+ display:grid;
+ place-items:center;
+ width:8cqi;
+ height:8cqi;
+ min-width:0!important;
+ min-height:0!important;
+ padding:0!important;
+ margin:0!important;
+ border-radius:50%;
+ border:1px solid currentColor;
+ box-sizing:border-box;
+ font:700 clamp(10px,4cqi,16px)/1 system-ui,sans-serif!important;
+ background:#fff;
+ color:#204f2c;
+ cursor:pointer;
+}
+.sl-point-keys{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(46px,1fr));
+ max-width:540px;
+ margin:8px auto;
+ gap:8px;
+}
+#sl-exercise .sl-point-keys .sl-point{
+ min-width:46px!important;
+ min-height:46px!important;
+ padding:0!important;
+ margin:0!important;
+ font-weight:700;
+}
+#sl-exercise :is(.sl-point-keys .sl-point,.sl-chest .sl-marker).sl-point-used{
+ color:#fff!important;
+ background:#204f2c!important;
+}
 .sl-locate{padding-left:20px}
 .sl-locate-item{font:inherit;text-align:left;width:100%;min-height:44px;margin:4px 0;padding:6px 10px;border:1px solid #cadace;border-radius:8px;background:#fff;cursor:pointer;overflow-wrap:anywhere}
 .sl-locate-item[aria-pressed="true"]{border-color:#c2410c;box-shadow:0 0 0 2px #fed7aa}
@@ -69,7 +108,7 @@ html[data-theme="dark"] .sl-verdict.sl-ok{background:#123826}html[data-theme="da
 html[data-theme="dark"] .sl-chest-body{fill:#243c2a}html[data-theme="dark"] .sl-chest-bone{fill:#2e4a35}html[data-theme="dark"] .sl-chest-text{fill:#e8f1eb}
 /* Attribution page link: required by the CC licences, kept as unobtrusive as possible. */
 .vs-footer .sl-licences{font-size:.6rem;opacity:.4;color:inherit;text-decoration:none;font-weight:400;margin-left:auto}
-@media(max-width:480px){.sl-point{width:28px;height:28px;font-size:.85rem}}
+
 html[data-theme="dark"] .sl-sound-info,html[data-theme="dark"] .sl-why{color:#b9c9cf}
 /* Drawings keep their white background in the dark theme (dark lines on transparent images). */
 html[data-theme="dark"] .sl-sound canvas{background:#102014;border-color:#2d4935}
@@ -82,3 +121,31 @@ html[data-theme="dark"] .sl-input-bad{background:#3a2412!important;border-color:
 .sl-verdict.sl-bad{background:#fde8e7}
 html[data-theme="dark"] .sl-verdict.sl-bad{background:#3a1614}
 @media (prefers-color-scheme:dark){html:not([data-theme="light"]) .sl-ok{color:#30d158}html:not([data-theme="light"]) .sl-bad{color:#ff6961}html:not([data-theme="light"]) .sl-verdict.sl-ok{background:#123826}html:not([data-theme="light"]) .sl-verdict.sl-partial{background:#3b2a10}html:not([data-theme="light"]) .sl-verdict.sl-bad{background:#3a1614}}
+/* Keep the report menu outside the answer and its accessible name. */
+#sl-app .sl-reading {
+ display:block;position:relative;min-width:0;min-height:44px;
+ box-sizing:border-box;padding-inline-end:48px;overflow-wrap:anywhere
+}
+#sl-app .sl-reading:has(.gs-actions:not(.gs-compact)){padding-inline-end:90px}
+#sl-app .sl-reading>.gs-actions {position:absolute;float:none;margin:0}
+#sl-app .sl-reading>.gs-actions .gs-more {font-size:20px!important}
+#sl-app .sl-reading>.gs-actions button:focus-visible {outline:2px solid currentColor;outline-offset:-3px}
+#sl-app .sl-reading>h3 {font-size:1.04rem;line-height:1.5;margin:0;padding-block:8px}
+#sl-exercise .sl-field label, #sl-exercise .sl-card-title>[data-study-point] {display:block;padding-block:8px}
+#sl-exercise .sl-tf {min-width:0}
+#sl-exercise .sl-tf legend {width:100%;max-width:100%}
+#sl-exercise .sl-tf legend [data-study-point],#sl-exercise .sl-order [data-study-point] {display:block;padding-block:8px}
+#sl-exercise .sl-tf label {min-height:44px}
+#sl-exercise .sl-order li {flex-wrap:wrap}
+#sl-exercise .sl-order .sl-reading {flex:1 1 11rem}
+#sl-exercise .sl-order .sl-move:first-of-type {margin-inline-start:auto}
+#sl-exercise .sl-field {display:flex;flex-direction:column;gap:4px}
+#sl-exercise .sl-field :is(input,select) {margin-top:auto}
+#sl-app .sl-reading .gs-passage {scroll-margin-block:110px}
+@media (max-width:360px) {
+ #sl-exercise .sl-cards.sl-pics {grid-template-columns:minmax(0,1fr)}
+}
+#sl-app .sl-reading :not(button)>.gs-passage {display:block}
+#sl-app .sl-reading .gs-passage:focus-visible {outline:2px solid currentColor;outline-offset:3px;border-radius:4px}
+#sl-app .sl-explain .sl-reading, #sl-app .sl-why, #sl-goal .sl-reading {padding-block:8px}
+#sl-app .sl-review>strong {display:block;margin-bottom:4px}

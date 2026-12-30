@@ -1,4 +1,4 @@
-import { rememberStudyLogin } from './certificate-return.mjs?v=2';
+import { rememberStudyLogin } from './certificate-return.mjs?v=3';
 
 export async function checkSession() {
   let timer;
@@ -7,7 +7,7 @@ export async function checkSession() {
       const {client} = await import('../../appwrite-client.js');
       const {Account} = await import('../../vendor/appwrite-29.1.0/account.js');
       const user = await new Account(client).get();
-      return Boolean(user?.$id);
+      return Boolean(user?.$id) && user.status !== false;
     };
     return await Promise.race([load(), new Promise((_,reject) => {
       timer = setTimeout(() => reject(new Error('timeout')), 9000);
@@ -25,7 +25,7 @@ export function accountButton(login,status) {
     event.stopPropagation();
     login.disabled = true;
     try {
-      const account = await import('../../account-ui.js?app=assessment-637');
+      const account = await import('../../account-ui.js?app=20261230-1');
       account.initAccountUI();
       if (!document.getElementById('accountDialog')) throw new Error('dialog');
       login.disabled = false;

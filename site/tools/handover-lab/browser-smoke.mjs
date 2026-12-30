@@ -22,7 +22,7 @@ try{
   // Returns '' when nothing sticks out, otherwise the widest offending elements (for the CI log).
   const overflow=()=>page.evaluate(()=>{
    if(document.documentElement.scrollWidth<=window.innerWidth+1)return '';
-   return [...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>window.innerWidth+1&&!e.closest('.hl-table-wrap'))
+   return [...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>window.innerWidth+1)
     .slice(0,5).map(e=>e.tagName.toLowerCase()+'#'+e.id+'.'+String(e.className).split(' ')[0]+' '+Math.round(e.getBoundingClientRect().right)).join(', ');
   });
 
@@ -77,13 +77,26 @@ try{
   assert.equal(ATMIST.length,7);
 
   await open('record');
-  const inputs=page.locator('.hl-table input');
+  const inputs=page.locator('.hl-reading input');
+  assert.equal(await inputs.count(),12,'six inputs per measurement');
+  assert.deepEqual(await page.locator('.hl-reading legend').allTextContents(),['1η μέτρηση','2η μέτρηση']);
   const fields=['time','hr','rr','bp','spo2','avpu'];
   for(let r=0;r<c.vitals.length;r++)for(let f=0;f<fields.length;f++)await inputs.nth(r*fields.length+f).fill(String(c.vitals[r][fields[f]]));
   await page.locator(`input[name="hl-trend-${c.id}"][value="${c.trend.answer}"]`).check();
   await page.locator('.hl-check').click();
   assert.match(await verdict(),/Σωστά 13 από 13/);
-  assert.equal(await page.locator('.hl-table-wrap').evaluate(e=>e.getBoundingClientRect().right<=window.innerWidth+1),true,'table scrolls inside its box');
+  assert(await page.locator('.hl-records').evaluate(box=>{
+   const rect=box.getBoundingClientRect();
+   return rect.right<=innerWidth+1 && box.scrollWidth<=box.clientWidth+1 &&
+    [...box.querySelectorAll('input')].every(input=>{
+     const r=input.getBoundingClientRect();
+     return r.left>=rect.left && r.right<=rect.right+1 && r.height>=44 && input.scrollWidth<=input.clientWidth+1;
+    });
+  }),'both measurements fit without horizontal scrolling');
+
+  await page.reload();
+  await page.locator('.hl-reading input').first().waitFor();
+  assert.match(await verdict(),/Σωστά 13 από 13/,'all structured answers including AVPU survive reload');
 
   await open('transfer');
   await page.locator('input[name="hl-flaw"][value="0"]').check();
@@ -97,6 +110,17 @@ try{
   await page.locator('#hl-topic-nav button[data-topic="dispatch"]').evaluate(e=>e.click());
   assert.equal(await refs.evaluate(e=>e.open),false,'new handover topic starts closed');
   assert.equal(await refs.locator('#hl-source-list a').getAttribute('href'),'saek-course-07.html#lesson-9');
+  await page.goto(base+'/mentor-handover.html?topic=prealert&case=breath#L-hbp-b3');
+  const label=page.locator('[data-study-point="L-hbp-b3"]');
+  await label.waitFor();
+  assert.equal(await page.locator('#hl-case').inputValue(),'breath');
+  assert.equal(await page.locator('label .gs-actions,.gs-passage input').count(),0);
+  assert.equal(await page.locator('.hl-checklist :checked').count(),0);
+  await page.locator('#hl-case').selectOption('fall');
+  assert.equal(new URL(page.url()).hash,'');
+  assert.equal(await label.count(),0);
+  assert.equal(await page.locator('[data-study-point="L-hfp-s3"]').count(),1);
+  assert.equal(await page.locator('#hl-exercise .hl-verdict').count(),0);
   assert.deepEqual(errors,[],width+': no page errors');
   await context.close();
   console.log('handover lab ok at',width+'px');

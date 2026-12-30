@@ -12,6 +12,8 @@ exclude:
   - Gemfile
   - Gemfile.lock
   - node_modules
+  # Keep the Node test suites in the repository and out of the Pages bundle.
+  - "**/*.test.mjs"
   - vendor/bundle/
   - vendor/cache/
   - vendor/gems/

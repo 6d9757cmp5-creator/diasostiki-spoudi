@@ -140,3 +140,18 @@ test('each archived law topic retains the original document in one closed, final
  }
  assert.equal(refs.match(/<a href=/g).length,19);
 });
+
+test('practice keeps the passage, SOS and their existing actions together', () => {
+ for (const order of [[], ['ls-tools'], ['lesson-sos'], ['ls-tools','lesson-sos','ls-tools']]) {
+  const box = {dataset:{}};
+  const nodes = ['reader-paragraph', ...order, 'other'].map(name => ({
+   classList: {contains: value => value === name},
+   textContent: 'Θεωρία',
+   after(item) { this.inserted = item; }
+  }));
+  nodes.forEach((node, i) => { node.nextElementSibling = nodes[i+1]; });
+  insertPractice({querySelectorAll: () => [nodes[0]]}, box, /Θεωρία/u);
+  assert.equal(nodes.at(-2).inserted, box);
+  assert.equal(box.dataset.returnParagraph, '0');
+ }
+});

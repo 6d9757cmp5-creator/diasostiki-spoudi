@@ -59,6 +59,16 @@ export function newsLabel(item, status) {
   return 'Σχετική ενημέρωση';
 }
 
+// A dated correction keeps its own reminder but cannot clear the chapter queue.
+export function chapterReview(record, point, guidance = '', now = new Date()) {
+  const checked = reviewStatus(record, now, guidance);
+  const status = checked || reviewStatus(point, now, guidance);
+  const scope = !status ? 'Χωρίς έλεγχο' : !checked ? 'Μόνο σημείο' :
+    record.bibliographyOnly ? 'Μόνο βιβλιογραφία' : 'Κεφάλαιο';
+  const comparison = needsComparison(record?.bibliographyOnly ? null : checked, guidance, now);
+  return { status, scope, comparison };
+}
+
 // No earlier check exists to compare against. Prioritize a first comparison, not a recheck.
 export function needsComparison(status, guidance, now = new Date()) {
   const effective = day(guidance);

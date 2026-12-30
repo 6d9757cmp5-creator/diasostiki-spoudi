@@ -42,6 +42,25 @@ test('every licence record is complete and points to an existing file (for the l
  }
 });
 
+test('feedback keeps citations with the original point and safety language in the explanation',()=>{
+ let count=0;
+ for(const lab of Object.values(LABS))for(const topic of lab.topics)for(const e of topic.exercises){
+  const text=new Map([['0',e.why],...Object.entries(e.notes||{})]);
+  e.items?.forEach((item,i)=>text.set(String(i+1),item.why));
+  for(const [key,ref] of Object.entries(e.references||{})){
+   assert.ok(ref.trim()&&text.get(key)?.trim(),e.id+' '+key);
+   count++;
+  }
+  for(const value of text.values())if(value)assert.doesNotMatch(value,/ΣΑΕΚ|κεφ[.]|Open RN|Open Critical Care|WHO BEC|Heilman|\bEMR\b/,e.id);
+ }
+ assert.equal(count,129);
+ const exercises=LABS.airway.topics.flatMap(t=>t.exercises);
+ const adjunct=exercises.find(e=>e.id==='adjunct-rules');
+ assert.match(adjunct.items[2].why,/όχι ρινοφαρυγγικός σε κάκωση προσώπου/);
+ assert.match(adjunct.references[3],/EMR κεφ[.] 8 · WHO BEC/);
+ assert.match(exercises.find(e=>e.id==='choking-order').why,/αξιολόγηση από επαγγελματία υγείας/);
+});
+
 test('every local source link points to an existing chapter',()=>{
  for(const id of IDS)for(const t of LABS[id].topics)for(const s of t.sources){
   if(/^https:/.test(s.href))continue;

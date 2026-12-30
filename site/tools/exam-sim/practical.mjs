@@ -1,3 +1,5 @@
+import {practicalPoint, practicalReport} from './practical-points.mjs?v=2';
+import { answerPosition, clearPosition } from './answer-position.mjs?v=1';
 import { validAttempt, shouldResume, practicalMinutes as MINUTES } from './resume.mjs?v=1';
 import { storeAttempt, saveProgress } from './history.mjs?v=4';
 /* Practice mode. The learner writes an answer to a drawn scenario and
@@ -10,13 +12,15 @@ let unreadable=false;
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch{unreadable=true;return null}};
 const save=s=>saveProgress(KEY,s);
 const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let state=load(),timer=null;
+let state=load(),timer=null,cursor;
 const root=$('#sim');
 
 export function verdict(checked,total){return {covered:checked,total,passed:total>0&&checked===total}}
 
 async function scenarios(){return (await fetch(new URL('practical.json',import.meta.url),{cache:'force-cache'})).json()}
+let review;
 function setup(){
+ review?.abort();
  clearInterval(timer);
  root.innerHTML=`<div class="sim-card">
   <div class="sim-row"><span>Σενάριο</span><b>1 με κλήρωση από τα 6</b></div>
@@ -33,30 +37,34 @@ function setup(){
  };
 }
 function addScenarioReport(scenario){
- const button=document.createElement('button');
- button.type='button';
- button.className='sim-link btn compact ghost sim-report';
- button.textContent='Λάθος εδώ;';
- button.setAttribute('aria-label','Αναφορά λάθους για το σενάριο');
- button.onclick=async()=>{
-  try{
-   const {openReport}=await import('../../services/report/report.mjs?v=7');
-   if(button.isConnected)openReport('Πρακτική ΕΟΠΠΕΠ',{question:scenario.id});
-  }catch{button.textContent='Δεν φορτώθηκε. Δοκίμασε ξανά.'}
- };
- root.querySelector('.sim-q').append(button);
+ review?.abort();
+ const point=practicalPoint(scenario.id);
+ if(!point)return;
+ const report=practicalReport(point);
+ const tools=document.createElement('div');
+ tools.className='review-tools';
+ tools.append(report);
+ root.querySelector('.sim-q .sim-qt').after(tools);
+ review=new AbortController();
+ const {signal}=review;
+ import('./practical-notes.mjs?v=3').then(m=>m.reviewPractical(root,point.id,report,signal)).catch(()=>{});
+}
+function prompt(scenario){
+ return `<p class="sim-qt" data-practical-slot="0">${esc(scenario.title)}: ${esc(scenario.focus)}</p>`;
 }
 function exam(){
  const s=state;
  try{history.replaceState({...history.state,examStart:s.startedAt},'');}catch{/* Storage may be disabled. */}
  root.innerHTML=`<div class="sim-top"><span>Σενάριο ${esc(s.scenario.id.split('-').pop())}</span><span class="sim-time" id="simTime" role="timer" aria-live="off"></span></div>
- <div class="sim-card sim-q"><p class="sim-qt">${esc(s.scenario.title)}: ${esc(s.scenario.focus)}</p>
+ <div class="sim-card sim-q">${prompt(s.scenario)}
  <p class="sim-lbl">Περιέγραψε με τη σειρά τι κάνεις, από την άφιξη ως την παράδοση του ασθενή.</p>
  <label class="sim-sr" for="simA">Απάντηση</label><textarea id="simA" rows="12" placeholder="1. …"></textarea></div>
  <div class="sim-actions"><button type="button" class="sim-1" id="simEnd">Παράδοση</button></div>`;
  addScenarioReport(s.scenario);
  const area=$('#simA');area.value=s.answer||'';
- area.addEventListener('input',()=>{if(expire())return;s.answer=area.value;save(s)});
+ cursor=answerPosition(KEY,s,area);
+ cursor.restore();
+ area.addEventListener('input',()=>{if(expire())return;s.answer=area.value;save(s);cursor.remember()});
  $('#simEnd').onclick=()=>{if(!area.value.trim()&&!confirm('Δεν έγραψες τίποτα. Παράδοση;'))return;finish()};
  const tick=()=>{const left=remaining(s.startedAt,MINUTES);$('#simTime').textContent=clock(left);if(!left)finish()};
  clearInterval(timer);timer=setInterval(tick,1000);tick();
@@ -68,15 +76,24 @@ function expire(){
 }
 window.addEventListener('pageshow',expire);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)expire();});
-function finish(){if(!state||state.done)return;clearInterval(timer);state.done=true;state.endedAt=Math.min(Date.now(),state.startedAt+MINUTES*60000);save(state);sheet()}
+function finish(){
+ if(!state||state.done)return;
+ clearInterval(timer);
+ state.done=true;
+ cursor?.stop();
+ clearPosition(KEY);
+ state.endedAt=Math.min(Date.now(),state.startedAt+MINUTES*60000);
+ save(state);
+ sheet();
+}
 // Grading sheet: the student marks each reviewed step their answer covers; then the verdict.
 function sheet(){
  const s=state,steps=s.scenario.steps;
  if(s.graded)return result();
- root.innerHTML=`<div class="sim-card sim-q"><p class="sim-qt">${esc(s.scenario.title)}</p>
+ root.innerHTML=`<div class="sim-card sim-q">${prompt(s.scenario)}
  <p class="sim-lbl">Η απάντησή σου</p><p class="sim-ans">${esc(s.answer||'Χωρίς απάντηση')}</p></div>
  <p class="sim-lbl sim-sheet-h">Φύλλο βαθμολόγησης: σημείωσε κάθε βήμα που καλύπτει η απάντησή σου.</p>
- <div class="sim-card"><ul class="sim-sheet">${steps.map((t,i)=>`<li><label><input type="checkbox" data-i="${i}"${s.checked.includes(i)?' checked':''}><span>${esc(t)}</span></label></li>`).join('')}</ul></div>
+ <div class="sim-card"><ul class="sim-sheet">${steps.map((t,i)=>`<li><label><input type="checkbox" data-i="${i}"${s.checked.includes(i)?' checked':''}><span data-practical-slot="${i+1}">${esc(t)}</span></label></li>`).join('')}</ul></div>
  <p class="sim-wait" id="simAiMsg" role="status" aria-live="polite"></p>
  <div class="sim-actions">${window.EkabAIGrade?.available()&&(s.answer||'').trim().length>=3?'<button type="button" class="sim-2" id="simAi">Έλεγχος με AI</button>':''}<button type="button" class="sim-1" id="simGrade">Αποτέλεσμα</button></div>`;
  addScenarioReport(s.scenario);
@@ -109,11 +126,13 @@ function result(){
  const shouldReport=!s.saved;
  if(!s.saved){s.saved=storeAttempt({type:'practical',date:s.endedAt,passed:v.passed,covered:v.covered,total:v.total});save(s);}
  if(s.saved&&!s.reported&&shouldReport){s.reported=true;save(s);(window.__ekabLearnQ||=[]).push({e:'practical_finish',p:{scenario:String(s.scenario.id||s.scenario.title||'').slice(0,90),covered:v.covered,total:v.total,passed:v.passed?1:0}})}
- const missed=steps.filter((_,i)=>!s.checked.includes(i));
+ const point=practicalPoint(s.scenario.id);
+ const missed=steps.flatMap((text,i)=>s.checked.includes(i)?[]:[{text,slot:i+1}]);
  root.innerHTML=`${!s.saved?'<p role="status">Το αποτέλεσμα δεν αποθηκεύτηκε στο ιστορικό αυτής της συσκευής.</p>':''}<div class="sim-card sim-score"><b class="sim-grade">${v.covered}<small>/${v.total}</small></b><span>${v.passed?'Επιτυχών':'Αποτυχών'} · κάλυψες ${v.covered} από τα ${v.total} βήματα</span></div>
  <div class="sim-actions"><button type="button" class="sim-2" id="simRegrade">Διόρθωση φύλλου</button><button type="button" class="sim-2" id="simShare">Κοινοποίηση</button><button type="button" class="sim-1" id="simNew">Νέα εξέταση</button></div>
- ${missed.length?`<div class="sim-card sim-q sim-miss"><p class="sim-qt">Τι έλειπε</p><ul class="sim-missed">${missed.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
- <a class="sim-link" href="${esc(s.scenario.href)}">Δες το σενάριο με βίντεο</a></div>`:''}
+ <div class="sim-card sim-q">${prompt(s.scenario)}</div>
+ ${missed.length?`<div class="sim-card sim-q sim-miss"><p class="sim-qt">Τι έλειπε</p><ul class="sim-missed">${missed.map(t=>`<li><span data-practical-slot="${t.slot}">${esc(t.text)}</span></li>`).join('')}</ul>
+ ${point?`<a class="sim-link" href="${point.video}">Δες το σενάριο με βίντεο</a>`:''}</div>`:''}
  <div class="sim-card sim-q"><p class="sim-lbl">Η απάντησή σου</p><p class="sim-ans">${esc(s.answer||'Χωρίς απάντηση')}</p></div>`;
  addScenarioReport(s.scenario);
  shareButton($('#simShare'),`Κάλυψα ${v.covered} από τα ${v.total} βήματα στην προσομοίωση πρακτικής ΕΟΠΠΕΠ στο Διασωστική Σπουδή.`);
@@ -125,8 +144,6 @@ function result(){
 export function start(){
  $('#simTitle').textContent='Προσομοίωση πρακτικής εξέτασης ΕΟΠΠΕΠ';
  document.title='Προσομοίωση πρακτικής εξέτασης ΕΟΠΠΕΠ — Διασωστική Σπουδή';
- const info=document.getElementById('simGuidance');
- if(info)info.textContent='Γράψε τις ενέργειές σου με τη σειρά. Μετά την παράδοση, σύγκρινέ τες με το φύλλο αυτοαξιολόγησης.';
  if(state?.done)sheet();
  else{
   if(state&&!validAttempt(state,'practical')){unreadable=true;state=null;}

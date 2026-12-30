@@ -1,7 +1,7 @@
 import {hubVisit} from '../ui/hub-visit.mjs?v=2';
 import {protectAttemptView} from './standard-attempt.mjs';
 import {CATEGORIES,TOPICS} from './protocols-data.mjs';
-import {openAiQuiz} from './ai-quiz.mjs?v=6';
+import {openAiQuiz} from './ai-quiz.mjs?v=8';
 const $=id=>document.getElementById(id);
 const safeText=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('el');
 let current='all';
@@ -22,6 +22,7 @@ function renderCategories(){
   nav.append(btn);
  }
 }
+let renderController;
 function renderTopics(){
  const q=safeText($('protocol-search').value.trim());
  const entries=TOPICS.filter(t=>(current==='all'||t.category===current)&&safeText(t.name+' '+t.scenario+' '+categoryFor(t.category)).includes(q));
@@ -35,10 +36,16 @@ function renderTopics(){
   const category=document.createElement('p');category.textContent=categoryFor(t.category);
   const desc=document.createElement('p');desc.textContent=t.focus.charAt(0).toUpperCase()+t.focus.slice(1)+'.';
   const actions=document.createElement('div');actions.className='actions';
-  const quiz=document.createElement('button');quiz.type='button';quiz.className='b-topic-link';quiz.textContent='Δοκιμή με τεχνητή νοημοσύνη';quiz.addEventListener('click',()=>openAiQuiz({title:t.name,text:`Θέμα: ${t.name}\nΣενάριο: ${t.scenario}\nΕκπαιδευτική εστίαση: ${t.focus}`,sourceType:'protocol'}));actions.append(quiz);
+  const quiz=document.createElement('button');quiz.type='button';quiz.className='b-topic-link';quiz.textContent='Δοκιμή με τεχνητή νοημοσύνη';quiz.addEventListener('click',()=>openAiQuiz({topic:t.id,title:t.name,text:`Θέμα: ${t.name}\nΣενάριο: ${t.scenario}\nΕκπαιδευτική εστίαση: ${t.focus}`,sourceType:'protocol'}));actions.append(quiz);
   if(MATERIAL[t.id])appendLink(actions,'Στην ύλη ›','search.html?q='+encodeURIComponent(MATERIAL[t.id]),'b-topic-link');
   card.append(title,category,desc,actions);list.append(card);
  }
+ renderController?.abort();
+ renderController=new AbortController();
+ const {signal}=renderController;
+ void import('./urgent-actions.mjs?v=2').then(m=>{
+  if(!signal.aborted)m.topicActions(list,signal);
+ }).catch(()=>{});
 }
 const query=new URLSearchParams(location.search);
 let selectedTopic=TOPICS.find(t=>t.id===query.get('topic'));
@@ -63,6 +70,14 @@ if(saved?.kind){
  if(selectedTopic?.name!==input.value)selectedTopic=null;
 }
 renderCategories();renderTopics();
+if (selectedTopic && query.has('review')) {
+ const topic=selectedTopic;
+ const card=[...list.children].find(item=>item.dataset.topic===topic.id);
+ void import('./quiz-return.mjs?v=1').then(({linkedStep,showTopicStep})=>{
+  const step=linkedStep('protocols.html');
+  if(step&&card?.isConnected&&selectedTopic===topic&&!controller.signal.aborted)showTopicStep(step,card);
+ }).catch(()=>{}); // The topic still works on an older offline copy.
+}
 
 function remember(){
  const cards=[...list.children];

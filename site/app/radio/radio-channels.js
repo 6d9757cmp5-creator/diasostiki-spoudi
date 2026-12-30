@@ -78,7 +78,13 @@
   let voiceSerial = 0;
   let joinTimer = null;
   let audioPaused = false;
-  const clearJoinTimer = () => { clearTimeout(joinTimer); joinTimer = null; };
+  let lookup = null;
+  const clearJoinTimer = () => {
+    clearTimeout(joinTimer);
+    joinTimer = null;
+    lookup?.abort();
+    lookup = null;
+  };
   const updatePauseButton = () => {
     const control = $("channelPauseAudio");
     control.setAttribute("aria-pressed", String(audioPaused));
@@ -235,9 +241,18 @@
     if (channel === selected) $("channelCurrentCount").textContent = audioPaused ? "Εκτός σύνδεσης" :
       value === null ? "Πληρότητα άγνωστη" : value + " μέσα";
   };
-  // Navigating a mounted iframe adds a history entry to the parent page.
+  const setupHelp = document.createElement("p");
+  setupHelp.className = "small";
+  setupHelp.textContent = "Έλεγξε αν έχεις επιτρέψει το μικρόφωνο για τη σελίδα. Οι ρυθμίσεις ήχου εμφανίζονται όταν φορτώσει η σύνδεση.";
+  frame.parentElement.before(setupHelp);
+  const showSetup = (ready) => {
+    setupHelp.hidden = ready;
+    frame.parentElement.hidden = !ready;
+  };
+  showSetup(false);
   // Mount a fresh frame so Back only has to dismiss the radio once.
   const replaceVoiceFrame = (src) => {
+    showSetup(false);
     const next = frame.cloneNode(false);
     if (src) next.src = src;
     else next.removeAttribute("src");
@@ -352,6 +367,7 @@
     stopPolling();
     chatReset();
     $("channelVoiceConnect").hidden = false;
+    $("channelVoiceConnect").disabled = false;
     $("channelVoiceLeave").hidden = true;
     $("voxalShare").disabled = true;
     $("channelHardware").disabled = true;
@@ -366,6 +382,23 @@
       void connect(switchTo);
     }
   };
+  const resetFrame = () => {
+    frameReady = false;
+    pending = null;
+    if (frame.hasAttribute("src")) replaceVoiceFrame(null);
+    $("channelVoiceSetup").open = false;
+  };
+  // Drop late events and pending commands from an unsuccessful attempt.
+  // Leave the selected channel and any unsent chat text in place.
+  const failedJoin = (message) => {
+    clearJoinTimer();
+    voiceSerial++;
+    joining = null;
+    resetFrame();
+    $("channelVoiceConnect").disabled = false;
+    $("channelVoiceConnect").hidden = false;
+    status(message);
+  };
   // Voxal's iframe bridge has no receiver-mute command. Unloading its frame
   // reliably stops playback and microphone capture on iOS and desktop.
   // "Παύση" is a temporary DISCONNECT, never a misleading fake mute.
@@ -373,10 +406,7 @@
     if (joining && frameReady) frame.contentWindow?.postMessage({ type: "leave" }, VOXAL);
     leaveRoom();
     switching = null;
-    frameReady = false;
-    pending = null;
-    if (frame.hasAttribute("src")) replaceVoiceFrame(null);
-    $("channelVoiceSetup").open = false;
+    resetFrame();
   };
   const select = (channel) => {
     if (!pick(channel)) return;
@@ -431,9 +461,13 @@
     $("channelVoiceSetup").open = false;
     status("Εύρεση ενεργού δωματίου " + providers[channel].title + "…");
     $("channelVoiceConnect").disabled = true;
-    ensureFrame();
     try {
-      const state = await api(channel, "state");
+      ensureFrame();
+      clearJoinTimer();
+      const request = new AbortController();
+      lookup = request;
+      joinTimer = setTimeout(() => request.abort(), 12000);
+      const state = await api(channel, "state", { signal: request.signal });
       if (serial !== voiceSerial || selected !== channel) return;
       refreshCount(channel, state.participants);
       const code = override || state.roomCode;
@@ -447,21 +481,15 @@
       clearJoinTimer();
       joinTimer = setTimeout(() => {
         if (joining !== channel || serial !== voiceSerial) return;
-        joining = null;
-        send({ type: "leave" });
-        status("Δεν συνδέθηκε ο ήχος. Δοκίμασε ξανά ή έλεγξε το δίκτυο/μικρόφωνο.");
-        $("channelVoiceConnect").hidden = false;
-        $("channelVoiceSetup").open = true;
+        failedJoin("Δεν συνδέθηκε ο ήχος. Δοκίμασε ξανά ή έλεγξε το δίκτυο και το μικρόφωνο.");
       }, 26000);
-    } catch (error) {
+    } catch {
       if (serial === voiceSerial) {
-        clearJoinTimer();
-        joining = null;
-        status(navigator.onLine ? "Ο ασύρματος δεν συνδέθηκε. Πάτα «Επανάληψη σύνδεσης»." : "Χωρίς internet. Ο ασύρματος θα συνδεθεί μόλις επιστρέψει.");
-        $("channelVoiceConnect").hidden = false;
-        $("channelVoiceSetup").open = true;
+        failedJoin(navigator.onLine ? "Ο ασύρματος δεν συνδέθηκε. Πάτα «Επανάληψη σύνδεσης»." : "Χωρίς σύνδεση στο διαδίκτυο. Δοκίμασε ξανά μόλις συνδεθείς.");
       }
-    } finally { $("channelVoiceConnect").disabled = false; }
+    } finally {
+      if (serial === voiceSerial) $("channelVoiceConnect").disabled = false;
+    }
   };
   const register = async (channel, code, action = "joined") => {
     try {
@@ -591,6 +619,7 @@
     switch (data.type) {
       case "ready":
         frameReady = true;
+        showSetup(true);
         if (pending) { const command = pending; pending = null; send(command); }
         break;
       case "joined": {
@@ -600,7 +629,10 @@
           send({ type: "leave" });
           break;
         }
-        if (!validRoom(data.roomCode)) { status("Μη έγκυρη απάντηση δωματίου."); break; }
+        if (!validRoom(data.roomCode)) {
+          failedJoin("Δεν επιβεβαιώθηκε το δωμάτιο. Δοκίμασε ξανά.");
+          break;
+        }
         joined = channel;
         remember(channel);
         joining = null;
@@ -649,16 +681,13 @@
           if (typeof target === "string") void connect(target);
           else void connect(target.channel, target.room);
         } else if (joining) {
-          clearJoinTimer();
-          joining = null;
-          status("Δεν ολοκληρώθηκε η σύνδεση. Δοκίμασε ξανά.");
+          failedJoin("Δεν ολοκληρώθηκε η σύνδεση. Δοκίμασε ξανά.");
         }
         break;
       case "error":
         if (joining) {
-          clearJoinTimer();
-          joining = null;
-          $("channelVoiceConnect").hidden = false;
+          failedJoin("Παρουσιάστηκε πρόβλημα στον ήχο. Έλεγξε τη σύνδεσή σου.");
+          break;
         }
         if (joined && /microphone|mic |permission|device|μικρόφων/i.test(String(data.message || ""))) {
           micUnavailable = true;

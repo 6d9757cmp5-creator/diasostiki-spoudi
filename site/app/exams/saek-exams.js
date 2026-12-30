@@ -3,9 +3,34 @@
 'use strict';
 const E=window.EkabSaekExamEngine,KEY='ekab.saek.exams.v1';
 const $=id=>document.getElementById(id);
-const state=(()=>{try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');return{history:saved.history&&typeof saved.history==='object'&&!Array.isArray(saved.history)?saved.history:{},runs:Array.isArray(saved.runs)?saved.runs.slice(-30):[],active:saved.active&&typeof saved.active==='object'?saved.active:null,lastReview:saved.lastReview&&Array.isArray(saved.lastReview.steps)?saved.lastReview:null};}catch{return{history:{},runs:[],active:null}}})();
+let initial;
+const state=(()=>{try{const raw=localStorage.getItem(KEY),saved=JSON.parse(raw||'{}');
+ if(saved&&typeof saved==='object'&&!Array.isArray(saved)&&saved.active==null)initial=raw;
+ return{history:saved.history&&typeof saved.history==='object'&&!Array.isArray(saved.history)?saved.history:{},runs:Array.isArray(saved.runs)?saved.runs.slice(-30):[],active:saved.active&&typeof saved.active==='object'?saved.active:null,lastReview:saved.lastReview&&Array.isArray(saved.lastReview.steps)?saved.lastReview:null};}catch{return{history:{},runs:[],active:null}}})();
 let bank=[],byId=new Map(),requestPending=false;
 const help=$('examStorageStatus');
+const positionTools=import('../../tools/exam-sim/answer-position.mjs?v=1').catch(()=>null);
+let positions=null,cursor=null;
+function leaveField(){
+ cursor?.remember();
+ cursor?.stop();
+ cursor=null;
+}
+function restoreField(attempt,mcq){
+ if(!positions||mcq)return;
+ // Bind to this question, even when the next question has already been selected.
+ const point={startedAt:attempt.startedAt,at:attempt.index,topics:attempt.steps};
+ cursor=positions.answerPosition(KEY,point,$('examDraft'));
+ cursor.restore();
+ const area=$('examDraft'),active=cursor;
+ const {selectionStart:start,selectionEnd:end,selectionDirection:direction,scrollTop:top}=area;
+ // Moving focus to the prompt can clear the range at the end of the click.
+ requestAnimationFrame(()=>{
+  if(cursor!==active||document.activeElement===area||area.disabled)return;
+  area.setSelectionRange(start,end,direction);
+  area.scrollTop=top;
+ });
+}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));help.textContent='Η πρόοδος εξετάσεων αποθηκεύτηκε.';}catch{help.textContent='Δεν ήταν δυνατή η αποθήκευση προόδου στη συσκευή.';}}
 function scope(semester,courseId){return E.scoped(bank,semester,courseId);}
 function coursesMenu(){
@@ -22,14 +47,23 @@ function helpTexts(){$('examTypeHelp').textContent=TYPE_HELP[$('examType').value
 function updateSetup(){
  helpTexts();
  const qs=scope($('examSemester').value,$('examCourse').value),stats=E.getLevel(state.history,qs);
- const estimate=stats.total<8?'Το επίπεδό σου εκτιμάται μετά από 8 απαντήσεις (απομένουν '+(8-stats.total)+').':'Το επίπεδό σου: '+stats.label+(stats.theta!==undefined?' · ικανότητα θ '+(stats.theta>=0?'+':'−')+Math.abs(stats.theta).toFixed(2)+' ± '+stats.se.toFixed(2)+' · αναμενόμενη επιτυχία '+Math.round(stats.expected*100)+'%':'')+' · '+stats.total+' απαντήσεις.';
- $('examLevel').textContent=estimate;
+ $('examLevel').textContent=stats.total<8
+  ? 'Το επίπεδό σου εκτιμάται μετά από 8 απαντήσεις (απομένουν '+(8-stats.total)+').'
+  : 'Με βάση τις '+stats.total+' απαντήσεις σου, το επίπεδό σου εκτιμάται ως '+stats.label.toLowerCase()+'.';
  $('examPoolInfo').textContent=qs.length+' ερωτήσεις διαθέσιμες'+(qs.length<Number($('examCount').value)?' · το τεστ θα έχει '+qs.length:'');
  $('examStart').disabled=qs.length===0||requestPending;
  const lastBtn=$('examLast');if(lastBtn)lastBtn.hidden=!state.lastReview?.steps?.length;
- $('examResume').hidden=!state.active||!Array.isArray(state.active.steps)||!state.active.steps.length;
+ $('examResume').hidden=!validSession();
 }
 function openView(name){
+ if(name!=='examLive'){questionController?.abort();leaveField();}
+ // A fresh course link opens the course picker. Only this visit can resume its own question.
+ const id=name==='examLive'?state.active?.id:null;
+ try{
+  const url=new URL(location.href);
+  if(name==='examLive')url.searchParams.delete('review');
+  history.replaceState({...history.state,saekAttempt:id},'',url);
+ }catch{/* Optional navigation state. */}
  for(const id of ['examSetup','examLive','examResults'])$(id).hidden=id!==name;
  window.scrollTo({top:0,behavior:'instant'});
 }
@@ -55,7 +89,9 @@ function makeStep(){
 let MCQ={};
 // Explanations are optional. A late response may only populate its own still-mounted paragraph.
 const reviews=fetch('content/saek/review-questions.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>({}));
-function explainChoice(host,step){
+const publishedTools=()=>import('../study/round-notes.mjs?v=4');
+let questionController;
+function explainChoice(host,step,signal){
  const answer=step.options?.[step.choice]?.text;
  if(step.form!=='mcq'||!step.grade||!answer)return;
  const p=document.createElement('p');
@@ -64,7 +100,7 @@ function explainChoice(host,step){
  p.hidden=true;
  host.append(p);
  reviews.then(data=>{
-  if(!p.isConnected)return;
+  if(signal.aborted||!p.isConnected)return;
   const row=data?.[step.id];
   // Retain the original choice and grade in older attempts, but show the updated explanation.
   const key=step.options[step.choice].right&&answer===row?.previousCorrect?byId.get(step.id)?.answer:answer;
@@ -72,6 +108,7 @@ function explainChoice(host,step){
   if(typeof reason!=='string')return;
   p.hidden=false;
   p.textContent=reason;
+  void publishedTools().then(m=>m.explainReview(step.id,row.reasons,p,signal)).catch(()=>{});
  });
 }
 fetch('content/saek/exam-mcq.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(d=>{MCQ=d&&typeof d==='object'?d:{}}).catch(()=>{});
@@ -89,33 +126,39 @@ function start(){
  if(requestPending)return;
  const semester=$('examSemester').value,courseId=$('examCourse').value,available=scope(semester,courseId);
  if(!available.length)return;
- if(state.active&&state.active.steps?.length&&!confirm('Υπάρχει ανολοκλήρωτη εξέταση. Να αντικατασταθεί μόνο η τρέχουσα εξέταση; Η προηγούμενη ιστορία επιδόσεων διατηρείται.'))return;
+ if(state.active&&!confirm('Υπάρχει ανολοκλήρωτη εξέταση. Να αντικατασταθεί μόνο η τρέχουσα εξέταση; Η προηγούμενη ιστορία επιδόσεων διατηρείται.'))return;
  state.active={id:'exam-'+Date.now()+'-'+Math.random().toString(36).slice(2,9),startedAt:Date.now(),semester,courseId,mode:$('examMode').value,type:$('examType').value,total:Math.min(Number($('examCount').value),available.length),steps:[],index:0};
- makeStep();save();openView('examLive');renderQuestion();
+ makeStep();save();openView('examLive');renderQuestion();focusQuestion(true);
 }
 function validSession(){
  const a=state.active;
  if(!a||!Array.isArray(a.steps)||!a.steps.length||!Number.isInteger(a.index))return false;
- if(!Number.isInteger(a.total)||a.total<1||a.total>30||a.index<0||a.index>=a.steps.length)return false;
+ if(!Number.isInteger(a.total)||a.total<a.steps.length||a.total>30||a.index<0||a.index>=a.steps.length)return false;
  return a.steps.every(s=>byId.has(s?.id));
 }
 function current(){return state.active?.steps[state.active.index]}
 function reportButton(q){
  const button=document.createElement('button');
  button.type='button';
- button.className='btn compact ghost exam-report';
- button.textContent='Λάθος εδώ;';
+ button.className='exam-report';
+ button.textContent='Λάθος εδώ;';button.title='Αναφορά λάθους';
  button.setAttribute('aria-label','Λάθος εδώ; Αναφορά για την ερώτηση '+q.id);
  button.addEventListener('click',async()=>{
+  const item=button.closest('.exam-review-item');
+  if(item)item.open=true;
   try{
-   const {openReport}=await import('../../services/report/report.mjs?v=4');
+   const {openReport}=await import('../../services/report/report.mjs?v=29');
    if(button.isConnected&&button.getClientRects().length)openReport('',{question:q.id});
-  }catch{button.textContent='Δεν φορτώθηκε. Δοκίμασε ξανά.'}
+  }catch{button.dataset.reportRetry='';button.textContent='Δεν φορτώθηκε. Δοκίμασε ξανά.'}
  });
  return button;
 }
 const reviewLink=q=>q.href.replace('#lesson-','?review=answer#lesson-');
 function renderQuestion(){
+ questionController?.abort();
+ questionController=new AbortController();
+ const {signal}=questionController;
+ leaveField();
  if(!validSession()){state.active=null;save();updateSetup();openView('examSetup');return}
  const a=state.active,step=current(),q=byId.get(step.id);
  const graded=a.steps.filter(s=>s.grade).length;
@@ -125,7 +168,11 @@ function renderQuestion(){
  $('examScopeLabel').textContent=q.semester+'΄ εξάμηνο · '+q.course;
  {const pc=Number.isFinite(step.predicted)?step.predicted:null;$('examDifficultyLabel').textContent='Επίπεδο ερώτησης: '+E.levels[q.difficulty]+(pc===null?'':' · εκτίμηση σωστής απάντησης '+Math.round(pc*100)+'%');}
  $('examQuestion').textContent=q.question;
- $('examReport').replaceChildren(reportButton(q));
+ const report=reportButton(q),prompt=$('examQuestion');
+ $('examReport').replaceChildren(report);
+ import('../study/active-prompt.mjs?v=1').then(({activePrompt,publishedPrompt})=>{
+  if(!signal.aborted)activePrompt(publishedPrompt(q.id,prompt.textContent,byId),prompt,report,signal);
+ }).catch(()=>{ /* Keep the answer controls usable on older offline copies. */ });
  const mcq=step.form==='mcq'&&Array.isArray(step.options)&&typeof step.options[0]==='object';
  $('examWritten').hidden=mcq;$('examOptions').hidden=!mcq;
  if(mcq){const box=$('examOptions');box.replaceChildren();
@@ -133,6 +180,7 @@ function renderQuestion(){
    if(step.grade){btn.disabled=true;if(o.right)btn.classList.add('correct');else if(i===step.choice)btn.classList.add('wrong')}
    btn.addEventListener('click',()=>answerOption(i));box.append(btn)});}
  $('examDraft').value=step.draft||'';$('examDraft').disabled=Boolean(step.grade||step.revealed||requestPending);
+ restoreField(a,mcq);
  $('examCheckAI').hidden=true;
  $('examCheckAI').disabled=requestPending||Boolean(step.revealed);
  $('examCheckAI').textContent=requestPending?'Γίνεται αξιολόγηση…':'Υποβολή αξιολόγησης';
@@ -140,7 +188,10 @@ function renderQuestion(){
  $('examReference').hidden=!step.revealed&&!step.grade;$('examReference').querySelector('strong').hidden=$('examReferenceText').hidden=mcq;
  $('examReferenceText').textContent=q.answer;
  $('examReference').querySelector('.exam-reason')?.remove();
- explainChoice($('examReference'),step);
+ if(!mcq&&(step.revealed||step.grade)){
+  void publishedTools().then(m=>m.solutionTools(q.id,$('examReferenceText'),signal)).catch(()=>{});
+ }
+ explainChoice($('examReference'),step,signal);
  $('examSourceLink').href=reviewLink(q);
  $('examManual').hidden=true;
  $('examGradeState').textContent=step.grade?'Καταχωρίστηκε: '+({correct:'Σωστή',partial:'Μερικώς σωστή',incorrect:'Για επανάληψη'}[step.grade]):step.revealed?'Η προσπάθεια ολοκληρώθηκε χωρίς βαθμολογία. Συνέχισε στην επόμενη ερώτηση.':'';
@@ -238,6 +289,26 @@ async function gradeAI(){
   }
  }
 }
+function focusQuestion(opening=false){
+ const prompt=$('examQuestion');
+ if(opening&&getComputedStyle(prompt).visibility==='hidden'){
+  // The shell temporarily hides the body until it has mounted the bars.
+  const ready=new MutationObserver(()=>{
+   if(getComputedStyle(prompt).visibility==='hidden')return;
+   ready.disconnect();
+   if(!$('examLive').hidden&&document.activeElement===document.body)focusQuestion(true);
+  });
+  ready.observe(document.head,{childList:true});
+  ready.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+  setTimeout(()=>ready.disconnect(),6500);
+  return;
+ }
+ prompt.focus({preventScroll:true});
+ const foot=document.querySelector('.b-tabbar')?.getBoundingClientRect().top||innerHeight;
+ if(!opening||prompt.getBoundingClientRect().bottom>foot-16){
+  prompt.scrollIntoView({block:'start',behavior:'instant'});
+ }
+}
 function next(direction){
  if(requestPending)return;
  const a=state.active;if(!a)return;
@@ -245,6 +316,7 @@ function next(direction){
  if(nextIndex<0||nextIndex>=a.total)return;
  if(nextIndex===a.steps.length&&!makeStep())return;
  a.index=nextIndex;save();renderQuestion();
+ focusQuestion();
 }
 // Written answers of the test are graded together when it ends (up to twelve per request).
 async function gradeWrittenAtEnd(){
@@ -298,12 +370,17 @@ async function drainQueue(){
 // After the test: every question with what you answered, the right answer and the explanation (AI feedback
 // for written answers); questions still waiting for AI say so.
 const VERDICT={correct:'Σωστή',partial:'Μερικώς σωστή',incorrect:'Λάθος'};
+let reviewController;
 function reviewList(a){
+ reviewController?.abort();reviewController=new AbortController();
+ const {signal}=reviewController;
  const host=$('examReview');if(!host)return;host.replaceChildren();
  a.steps.forEach((st,i)=>{const q=byId.get(st.id);if(!q)return;
   const d=document.createElement('details');d.className='exam-review-item'+(st.grade?' is-'+st.grade:'');
   const sum=document.createElement('summary');
-  const t=document.createElement('span');t.className='exam-review-q';t.textContent=(i+1)+'. '+q.question;
+  const t=document.createElement('span');t.className='exam-review-q';const prompt=document.createElement('span');
+  prompt.dataset.reviewPrompt='';prompt.textContent=q.question;
+  t.append((i+1)+'. ',prompt);
   const v=document.createElement('span');v.className='exam-review-v';
   v.textContent=st.feedback?.verdict==='uncertain'?'Χωρίς βαθμό':st.grade?VERDICT[st.grade]:(st.form!=='mcq'&&(st.draft||'').trim().length>=3&&!st.revealed)?'Σε αναμονή':st.revealed?'Αυτοαξιολόγηση':'Χωρίς απάντηση';
   sum.append(t,v);d.append(sum);
@@ -311,12 +388,18 @@ function reviewList(a){
   const line=(label,text)=>{if(!text)return;const p=document.createElement('p');const b=document.createElement('strong');b.textContent=label+': ';p.append(b,document.createTextNode(text));body.append(p)};
   if(st.form==='mcq'&&Array.isArray(st.options)){line('Η επιλογή σου',st.options[st.choice]?.text||'—');}
   else line('Η απάντησή σου',(st.draft||'').trim()||'—');
-  line('Σωστή απάντηση',q.answer);
-  explainChoice(body,st);
+  const ref=document.createElement('p'),label=document.createElement('strong'),solution=document.createElement('span');
+  label.textContent='Σωστή απάντηση: ';solution.dataset.reviewSolution='';solution.textContent=q.answer;
+  ref.append(label,solution);body.append(ref);
+  explainChoice(body,st,signal);
   if(st.grade&&st.grade!=='correct')line('Από πού προέρχεται',q.sourceSection);
   if(st.feedback&&window.EkabAIGrade?.render){const box=document.createElement('div');box.className='ai-grading-result';window.EkabAIGrade.render(box,st.feedback);body.append(box)}
   const link=document.createElement('a');link.href=st.grade?reviewLink(q):q.href;link.textContent=(st.grade&&st.grade!=='correct'?'Διάβασε το σημείο στο κεφάλαιο: ':'Άνοιγμα κεφαλαίου: ')+q.chapterTitle;body.append(link);
-  body.append(reportButton(q));d.append(body);host.append(d)});
+  const tools=document.createElement('div'),report=reportButton(q);
+  tools.className='review-tools';tools.append(report);body.prepend(tools);d.append(body);host.append(d);
+  publishedTools().then(m=>m.reviewNotes(q.id,d,report,signal)).catch(()=>{});
+ });
+
 }
 // Results graded from another page (the bell's background grading) are applied here.
 async function applyDone(){
@@ -346,6 +429,7 @@ async function finalize(){
   run.expected=a.steps.reduce((sum,s)=>sum+s.predicted,0)/a.total;
  }
  state.runs.push(run);state.runs=state.runs.slice(-30);
+ leaveField();positions?.clearPosition(KEY);
  state.active=null;save();window.dispatchEvent(new Event('ekab:progress-changed'));
  $('examResultsStats').replaceChildren();
  const figures=[['Ερωτήσεις',run.count],['Αξιολογήθηκαν',run.answered],['Σωστές',run.correct],['Μερικώς σωστές',run.partial],['Για επανάληψη',run.incorrect]];
@@ -377,9 +461,14 @@ function bind(){
  $('examType').addEventListener('change',updateSetup);
  $('examStart').addEventListener('click',start);
  $('examLast')?.addEventListener('click',()=>{if(!state.lastReview)return;reviewList(state.lastReview);$('examResultsStats').replaceChildren();const n=$('examResultsNote');if(n)n.textContent='';openView('examResults')});
- $('examResume').addEventListener('click',()=>{if(!validSession()){state.active=null;save();updateSetup();return}openView('examLive');renderQuestion()});
- $('examLeave').addEventListener('click',()=>{if(requestPending)return;save();updateSetup();openView('examSetup')});
- $('examDraft').addEventListener('input',e=>{const st=current();if(st&&!st.grade&&!st.revealed&&!requestPending){st.draft=e.target.value.slice(0,3500);save()}});
+ $('examResume').addEventListener('click',()=>{if(!validSession()){state.active=null;save();updateSetup();return}openView('examLive');renderQuestion();focusQuestion(true)});
+ $('examLeave').addEventListener('click',()=>{
+  if(requestPending)return;
+  save();updateSetup();openView('examSetup');
+  $('examCourse').focus({preventScroll:true});
+  $('examCourse').scrollIntoView({block:'center',behavior:'instant'});
+ });
+ $('examDraft').addEventListener('input',e=>{const st=current();if(st&&!st.grade&&!st.revealed&&!requestPending){st.draft=e.target.value.slice(0,3500);save();cursor?.remember()}});
  $('examReveal').addEventListener('click',manualReveal);
  $('examCheckAI').addEventListener('click',gradeAI);
  $('examMarkCorrect').addEventListener('click',()=>recordGrade('correct','self'));
@@ -389,6 +478,32 @@ function bind(){
  $('examNext').addEventListener('click',()=>next(1));
  $('examFinish').addEventListener('click',finalize);
  $('examAgain').addEventListener('click',()=>{updateSetup();openView('examSetup')});
+}
+function canAutoStart(){
+ // The bank can finish loading after a different tab has saved an attempt.
+ try{return initial===localStorage.getItem(KEY)}catch{return false}
+}
+function sameVisit(route,restored){
+ if(route.has('review'))return false;
+ const visit=history.state?.saekAttempt;
+ if(restored&&visit!==undefined)return Boolean(visit&&visit===state.active?.id);
+ return !route.has('course');
+}
+function openAttempt(route){
+ const nav=performance.getEntriesByType?.('navigation')?.[0]?.type;
+ const restored=nav==='reload'||nav==='back_forward';
+ if(!sameVisit(route,restored))return;
+ const resume=route.get('resume')==='1';
+ const quick=route.get('quick')==='1'&&!resume;
+ if(!quick&&!resume&&!restored)return;
+ if(quick||resume)$('examLeave').textContent='Αλλαγή θέματος';
+ if(state.active){
+  // Never replace an old or unreadable attempt by following a link.
+  const at=state.active.startedAt;
+  if(validSession()&&Number.isFinite(at)&&at<=Date.now()&&Date.now()-at<12*36e5){
+   openView('examLive');renderQuestion();focusQuestion(true);
+  }
+ }else if(quick&&!restored&&canAutoStart())start();
 }
 async function init(){
  bind();
@@ -402,21 +517,14 @@ async function init(){
    if(!/^saek-\d{2}-\d+$/.test(q.id)||idSet.has(q.id)||!q.question||!q.answer||!q.href||!['Α','Β','Γ','Δ'].includes(q.semester))throw Error('Ασυμφωνία ερωτήσεων');
    idSet.add(q.id);
   }
+  positions=await positionTools;
   bank=data.items;byId=new Map(bank.map(q=>[q.id,q]));
   coursesMenu();
   const requestedCourse=new URLSearchParams(location.search).get('course');
   const course=bank.find(q=>q.courseId===requestedCourse);
   if(course){$('examSemester').value=course.semester;coursesMenu();$('examCourse').value=course.courseId;}
-  if(state.active&&!validSession()){state.active=null;save()}
   updateSetup();
-  // R4-66: after a phone call or an app switch the page may be restored or reloaded — return to the question in progress.
-  const navType=performance.getEntriesByType?.('navigation')?.[0]?.type;
-  const route=new URLSearchParams(location.search);
-  const resume=route.get('resume')==='1'&&!requestedCourse&&!route.has('review');
-  const age=Date.now()-state.active?.startedAt;
-  if((resume||navType==='reload'||navType==='back_forward')&&validSession()&&age>=0&&age<12*36e5){
-   openView('examLive');renderQuestion();
-  }
+  openAttempt(new URLSearchParams(location.search));
   setTimeout(drainQueue,1500);addEventListener('online',drainQueue);
   await applyDone();
   if(new URLSearchParams(location.search).get('review')==='last'&&state.lastReview){reviewList(state.lastReview);$('examResultsStats').replaceChildren();openView('examResults')}

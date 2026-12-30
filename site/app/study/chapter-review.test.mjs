@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { readPageRoutes } from '../../tools/ci/page-layout.mjs';
 import assert from 'node:assert/strict';
-import { changes, latestGuidance, needsComparison, newsLabel, reviewStatus, reviews } from './chapter-review.mjs';
+import { changes, chapterReview, latestGuidance, needsComparison, newsLabel, reviewStatus, reviews } from './chapter-review.mjs';
 
 test('the 10/7 source record stays distinct from a clinical review', () => {
   const record = reviews['10:7'];
@@ -38,6 +38,39 @@ test('a change to an individual BLS point does not complete a chapter review', (
 
 const now = new Date('2026-03-01T10:00:00Z');
 const checked = { checkedAt: '2025-08-31' };
+test('only a full chapter review clears the first comparison with effective guidance', () => {
+  const day = '2025-03-04';
+  for (const [record, point, scope] of [
+    [undefined, undefined, 'Χωρίς έλεγχο'],
+    [undefined, checked, 'Μόνο σημείο'],
+    [{ ...checked, bibliographyOnly: true }, undefined, 'Μόνο βιβλιογραφία']
+  ]) {
+    const review = chapterReview(record, point, day, now);
+    assert.equal(review.scope, scope);
+    assert.equal(review.comparison, true);
+    assert.ok(!review.status?.newer);
+    for (const date of ['', '2026-02-29', '2026-03-02']) {
+      assert.equal(chapterReview(record, point, date, now).comparison, false);
+    }
+  }
+  const full = chapterReview(checked, undefined, day, now);
+  assert.equal(full.scope, 'Κεφάλαιο');
+  assert.equal(full.comparison, false);
+  assert.equal(full.status.due, false);
+});
+
+test('a later guideline triggers recheck without promoting a partial review', () => {
+  const update = '2026-02-20';
+  const partial = chapterReview(undefined, checked, update, now);
+  assert.equal(partial.status.newer, true);
+  assert.equal(partial.comparison, true);
+  assert.equal(partial.scope, 'Μόνο σημείο');
+  const full = chapterReview(checked, { checkedAt: '2026-02-24' }, update, now);
+  assert.equal(full.status.newer, true);
+  assert.equal(full.status.due, true);
+  assert.equal(full.comparison, false);
+});
+
 test('no review is inferred from missing, impossible or future dates', () => {
   for (const checkedAt of [undefined, '2026-02-29', '2027-01-01', '2025-01']) {
     assert.equal(reviewStatus({ checkedAt }, now), null);
@@ -124,7 +157,7 @@ for (const [course, semester, count] of [
 test('Semester B takeaways are unique and searchable in the corresponding chapter', () => {
   const root = new URL('../../', import.meta.url);
   const index = JSON.parse(readFileSync(new URL('content/search/saek-semester-b-index.json', root), 'utf8'));
-  const seen = new Set();
+  const seen = new Set(), openings = new Set();
   for (const [course,count] of [['08',11],['09',11],['10',17],['11',11],['12',12]]) {
     const page = readFileSync(new URL('pages/source/saek/saek-course-' + course + '.html', root), 'utf8');
     assert.doesNotMatch(page, /Η σωστή απάντηση απαιτεί να εξηγήσεις/);
@@ -135,9 +168,16 @@ test('Semester B takeaways are unique and searchable in the corresponding chapte
       const text = chapter.split('<h3>Εκπαιδευτικό συμπέρασμα</h3><p>')[1].split('</p>')[0].replaceAll(/<[^>]+>/g,'');
       const entry = index.items.find(item => item.courseId === course && item.chapter === i + 1);
       assert.ok(text && entry.searchText.includes(text), course + '/' + (i + 1));
+      const example = chapter.split('<p class="specific-study-case">')[1].split('</p>')[0];
+      const plain = example.replaceAll(/<[^>]+>/g,'');
+      assert.doesNotMatch(plain, /Σε υποθετικό περιστατικό που σχετίζεται/);
+      assert.ok(entry.searchText.includes(plain), course + '/' + (i + 1));
+      if (course === '11') assert.match(example, /<span lang="en">/);
+      openings.add(plain.slice(0, 40));
       seen.add(text);
     }
   }
+  assert.equal(openings.size,61);
   assert.equal(seen.size,61);
 });
 

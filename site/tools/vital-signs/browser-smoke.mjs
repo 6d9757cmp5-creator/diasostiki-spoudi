@@ -16,6 +16,18 @@ try{
    await page.locator('#vs-hr').waitFor();
    const noHorizontalOverflow=await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1);
    assert.equal(noHorizontalOverflow,true,'no horizontal overflow on vital-signs page');
+   const layout=await page.evaluate(()=>{
+    const rect=selector=>document.querySelector(selector).getBoundingClientRect();
+    const settings=rect('.vs-aside'),exercise=rect('#vs-workspace');
+    return innerWidth<1000 ? settings.bottom<=exercise.top : settings.left>=exercise.right;
+   });
+   assert(layout,'the topic row sits above practice on phones and beside it on desktop');
+   const readable=await page.locator('.vs-readout strong').evaluateAll(nodes=>nodes.every(node=>{
+    const range=document.createRange();
+    range.selectNodeContents(node);
+    return range.getClientRects().length===1 && node.scrollWidth<=node.clientWidth+1;
+   }));
+   assert(readable,'each monitor value fits on one line');
    assert.equal((await page.locator('#vs-hr').textContent()).trim(),'78','default pulse');
    assert.equal(await page.locator('#vs-observation-panel').isVisible(),true);
    assert.equal(await page.locator('#vs-quiz-panel').isVisible(),false);
@@ -42,7 +54,11 @@ try{
    const sources=page.locator('main > footer details.compact-sources');
    await sources.locator('summary').evaluate(e=>e.click());
    assert.equal(await sources.locator('#vs-source-list a').isVisible(),true);
-   await page.locator('#vs-topic-nav button').filter({hasText:'Παλμική οξυμετρία'}).click();
+   const oxygen=page.locator('#vs-topic-nav button').filter({hasText:'Παλμική οξυμετρία'});
+   await oxygen.focus();
+   await oxygen.press('Enter');
+   assert(await oxygen.evaluate(b=>b===document.activeElement&&b.getAttribute('aria-current')==='true'),'keyboard focus stays on selected vital');
+   assert.equal(await page.locator('.vs-layout > .vs-session').count(),width<1000?1:0,'reset follows practice on small screens');
    assert.equal(await sources.evaluate(e=>e.open),false,'sources close on switching vital');
    assert.equal(await sources.locator('#vs-source-list a').getAttribute('href'),'saek-course-02.html#lesson-2');
    assert.equal(new URL(page.url()).searchParams.get('topic'),'spo2');
@@ -81,7 +97,9 @@ try{
    await page.locator('[data-vs-step="quiz"]').click();
    assert.equal(await page.locator('#vs-quiz-panel').isVisible(),true,'quiz step visible');
    assert.equal(await page.locator('#vs-observation-panel').isVisible(),false,'monitor hidden in quiz step');
+   assert(await page.locator('#vs-choices button').evaluateAll(bs=>bs.every(b=>b.getBoundingClientRect().height>=52)),'large answer targets');
    await page.locator('#vs-choices button').nth(1).click();
+   assert(await page.locator('#vs-feedback').evaluate(t=>document.activeElement===t),'answer feedback receives focus');
    assert.match(await page.locator('#vs-feedback').textContent(),/απάντηση|επανάληψη/);
    await page.locator('[data-vs-step="handover"]').click();
    assert.equal(await page.locator('#vs-handover-panel').isVisible(),true,'handover step visible');
@@ -89,6 +107,24 @@ try{
    assert.equal(await page.locator('a[href="mentor-ecg.html"]').count()>0,true,'existing ECG link');
    assert.equal(await page.locator('a[href="mentor-oral.html?practice=handover"]').count()>0,true,'handover link');
    assert.equal(errors.length,0,'no uncaught JavaScript errors: '+errors.join('; '));
+   // Direct links choose the exact question, never an answer.
+   await page.goto(base+'/mentor-vitals.html?topic=bp#L-bp-position');
+   const question=page.locator('#vs-question');
+   await question.locator('.gs-more').waitFor();
+   assert.equal(await question.getAttribute('data-study-point'),'L-bp-position');
+   assert.equal(await page.locator('#vs-choices button:disabled').count(),0);
+   await page.locator('#vs-choices button').first().click();
+   const grade=await page.locator('#vs-score').textContent();
+   await page.reload();
+   await page.locator('#vs-feedback [data-study-point="L-x-bp-position"]').waitFor();
+   assert.equal(await page.locator('#vs-score').textContent(),grade);
+   await page.locator('#vs-next-question').click();
+   assert.equal(new URL(page.url()).hash,'');
+   assert.equal(await question.getAttribute('data-study-point'),'L-bp-cuff');
+   await page.goto(base+'/mentor-vitals.html?topic=spo2#L-vt-o11');
+   await page.locator('[data-study-point="L-vt-o11"] .gs-more').waitFor();
+   assert.equal(await page.locator('#vs-wave-warning').isVisible(),true);
+   assert.equal(await page.locator('label .gs-actions,.gs-passage input').count(),0);
    // Verify the existing canonical ECG monitor really moves and pause works.
    const ecgPage=await context.newPage();
    const ecgErrors=[];ecgPage.on('pageerror',e=>ecgErrors.push(e.message));

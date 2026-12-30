@@ -28,3 +28,11 @@ html[data-page-family] main.reader-main .reader-fold .study-dialogue button.stud
 .study-terms dt{font-weight:600}
 .study-terms dd{margin:0}
 .ls-text-only .study-terms{display:none}
+
+/* Each term and its translation share one pair of actions and one note. */
+.study-terms>div:has(>.study-term){grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.study-terms .study-term{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0}
+html body main.reader-main .study-terms .ls-tools{margin:0}
+@media(max-width:480px){
+ .study-terms>div:has(>.study-term){grid-template-columns:minmax(0,1fr);gap:0}
+}

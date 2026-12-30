@@ -1,11 +1,20 @@
 // Only structured exercise answers. Never persist narrative or free-text readback.
 const fields=root=>Array.from(root.querySelectorAll('select,input'));
 const numeric=/^-?\d{0,4}([:.,/]\d{1,4})?$/;
+// Only a single scale code is eligible in the designated AVPU fields.
+function structured(field,value){
+ if(typeof value!=='string')return null;
+ if(field.dataset?.draft==='avpu'){
+  const code=value.trim();
+  return /^[AVPU]?$/i.test(code)?code:null;
+ }
+ return numeric.test(value)?value:null;
+}
 export function values(root){
  return fields(root).map(n=>{
   if(n.options)return n.selectedIndex;
   if(['radio','checkbox'].includes(n.type))return n.checked;
-  return numeric.test(n.value)?n.value:null;
+  return structured(n,n.value);
  });
 }
 export function fill(root,data){
@@ -15,7 +24,10 @@ export function fill(root,data){
   if(n.options){
    if(Number.isInteger(v)&&v>=0&&v<n.options.length)n.selectedIndex=v;
   }else if(['radio','checkbox'].includes(n.type))n.checked=v===true;
-  else if(typeof v==='string'&&numeric.test(v))n.value=v;
+  else {
+   const value=structured(n,v);
+   if(value!==null)n.value=value;
+  }
  });
 }
 export function labDraft(name,snapshot,reset){
@@ -32,8 +44,8 @@ export function labDraft(name,snapshot,reset){
   try{sessionStorage.removeItem(key)}catch{/* Optional storage. */}
   reset();
  }
- function read(){
-  if(!['reload','back_forward'].includes(performance.getEntriesByType('navigation')[0]?.type))return;
+ function read(returning=false){
+  if(returning!==true&&!['reload','back_forward'].includes(performance.getEntriesByType('navigation')[0]?.type))return;
   try{
    const d=JSON.parse(sessionStorage.getItem(key)),age=Date.now()-d.at;
    if(age>=0&&age<43200000&&d.owner===owner&&d.query===scope())return d.data;

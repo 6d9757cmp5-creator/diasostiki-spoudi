@@ -1229,6 +1229,9 @@ html .b-sub-sheet a.b-sub-go,html[data-page-family] .b-sub-sheet a.b-sub-go{back
 :where(body:not(:has(#base-anatomy))) #reportSheet #reportCategory + p{
  margin:14px 20px 4px;line-height:1.55;font-size:15px;overflow-wrap:anywhere;color:var(--ink);
 }
+#reportSheet .b-report-form a[href^="mailto:"]{
+ display:inline-flex;align-items:center;vertical-align:middle;min-height:44px;min-width:44px;
+}
 #reportSheet .b-report-where,#reportSheet .b-report-msg{overflow-wrap:anywhere}
 #reportSheet .b-sub-actions{flex-wrap:wrap}
 .b-report-where,.b-report-msg{margin:8px 20px 0;font-size:14px;color:var(--muted)}
@@ -1565,4 +1568,10 @@ html body button.b-skip-content:not(:focus){clip-path:inset(50%);pointer-events:
 }
 @media (forced-colors:active){
  html body :focus-visible{outline:2px solid Highlight!important;outline-offset:2px}
+}
+
+/* Start with a still page until applyLite reads the device and the saved preference.
+   Cover the first paint, before the dynamically loaded lightweight styles arrive. */
+html[data-lite] *,html[data-lite] *::before,html[data-lite] *::after{
+  animation:none!important;transition:none!important;scroll-behavior:auto!important
 }

@@ -6,6 +6,51 @@ import assert from 'node:assert/strict';
 import {chromium,webkit} from 'playwright';
 import {readFileSync} from 'node:fs';
 const base=(process.argv[2]||'http://127.0.0.1:8799').replace(/\/$/,'');
+async function checkStep(sec) {
+ const result=await sec.evaluate(panel=>{
+  const selected=document.querySelectorAll('.b-labstep[aria-selected="true"]');
+  const current=selected[0];
+  return selected.length===1 && current.tabIndex===0 &&
+   document.querySelectorAll('.sl-ex:not([hidden])').length===1 &&
+   current.dataset.exercise===panel.dataset.exercise &&
+   current.getAttribute('aria-controls')===panel.id &&
+   panel.getAttribute('aria-labelledby')===current.id;
+ });
+ assert.ok(result,'one selected exercise with its associated tab');
+}
+
+async function checkLocationHold(section) {
+ const result=await section.evaluate(async panel=>{
+  const buttons=panel.querySelectorAll('.sl-locate-item');
+  const text=buttons[1].querySelector('.gs-passage');
+  const fire=type=>text.dispatchEvent(new PointerEvent(type,{
+   bubbles:true,pointerType:'touch',pointerId:22,isPrimary:true,button:0
+  }));
+  fire('pointerdown');
+  await new Promise(resolve=>setTimeout(resolve,510));
+  fire('pointerup');
+  text.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:1}));
+  const menu=document.querySelector('.ls-touch-actions:popover-open');
+  const unchanged=buttons[0].getAttribute('aria-pressed')==='true';
+  menu?.hidePopover();
+  return !!menu && unchanged;
+ });
+ assert.ok(result,'holding a location opens the notes menu without selecting the location');
+}
+
+async function checkGraphFocus(page){
+ // Replay a late graph status update after the learner has reached Next.
+ const stable=await page.evaluate(async()=>{
+  const status=document.querySelector('#sl-exercise .sl-ex:not([hidden]) .sl-sound-info');
+  const next=document.querySelector('#sl-exercise .b-labnav .b-btn');
+  if(!status||!next)return false;
+  next.focus({preventScroll:true});
+  status.replaceChildren(document.createTextNode(status.textContent));
+  await new Promise(resolve=>setTimeout(resolve,100));
+  return next.isConnected && document.activeElement===next;
+ });
+ assert.ok(stable,'updating the sound graph must keep focus on Next');
+}
 // The shell loads the news badge after the document is ready. Navigating away
 // mid-request can cause WebKit to reject the pending fetch on the old page.
 // Wait for the real local response and keep all page-error assertions intact.
@@ -33,7 +78,24 @@ async function answer(sec,e){
   case 'classify':for(const [i,it] of e.items.entries())await sec.locator(`select[data-item="${i}"]`).selectOption(it.answer);break;
   case 'truefalse':for(const [i,it] of e.items.entries())await (await centre(sec.locator(`input[name="${e.id}-${i}"][value="${it.answer}"]`))).check();break;
   case 'numbers':for(const f of e.fields)await sec.locator(`input[data-field="${f.id}"]`).fill(String(f.answer));break;
-  case 'locate':for(const [i,it] of e.items.entries()){await (await centre(sec.locator('.sl-locate-item').nth(i))).click();await (await centre(sec.locator(`.sl-point[data-point="${it.answer}"]`))).click();}break;
+  case 'locate':{
+   assert(await sec.locator('.sl-point').evaluateAll(keys=>keys.length>0&&keys.every(k=>{
+    const r=k.getBoundingClientRect();
+    const m=k.labels[0].getBoundingClientRect();
+    return r.width>=44&&r.height>=44&&keys.every(other=>{
+     if(k===other)return true;
+     const n=other.labels[0].getBoundingClientRect();
+     return m.right<=n.left||m.left>=n.right||m.bottom<=n.top||m.top>=n.bottom;
+    });
+   })),'separate numbered markers and full-sized buttons');
+   for(const [i,it] of e.items.entries()){
+    await (await centre(sec.locator('.sl-locate-item').nth(i))).click();
+    const key=sec.locator(`.sl-point[data-point="${it.answer}"]`);
+    const id=await key.getAttribute('id');
+    await (await centre(i%2?key:sec.locator(`label[for="${id}"]`))).click();
+   }
+   break;
+  }
   case 'order':
    for(const [i,s] of e.steps.entries()){
     for(;;){const ids=await sec.locator('.sl-order li').evaluateAll(l=>l.map(x=>x.dataset.id));const at=ids.indexOf(s.id);if(at<=i)break;
@@ -70,13 +132,30 @@ try{
      const sec=page.locator(`.sl-ex[data-exercise="${e.id}"]`);
      // the lab guide shows one exercise at a time: open this one through it (as a student would)
      await page.waitForFunction(()=>window.EkabLabGuide,null,{timeout:10000}).catch(()=>{});await page.evaluate(id=>window.EkabLabGuide?.show(id),e.id);assert.equal(await sec.isVisible(),true,`${id}/${e.id} shown by the guide`);
+     await checkStep(sec);
+     const items=Object.keys(e.items || e.steps || e.fields || e.answers).length;
+     assert.equal(await sec.locator('[data-study-point]').count(),1+items,e.id+' prompt and subquestions');
+     if(e.id==='heart-sites')await checkLocationHold(sec);
+     if(id==='auscultation' && t.id==='lung' && e===t.exercises[0])await checkGraphFocus(page);
      await answer(sec,e);
      const wide=await overflow(page);assert.equal(wide,'',`${width}px ${id}/${e.id}: no horizontal overflow before checking`);
      await press(sec.locator('.sl-check'));
+     const reasons=(e.items || []).filter(it=>it.why).length + Object.keys(e.notes || {}).length + Number(!!e.why);
+     assert.equal(await sec.locator('.sl-result [data-study-point]').count(),reasons,e.id+' explanations');
      assert.match(await verdict(sec),/^Σωστά (\d+) από \1\./,`${width}px ${id}/${e.id} full marks`);
     }
     assert.equal(await overflow(page),'',`${width}px ${id}/${t.id}: no horizontal overflow`);
     for(const img of await page.locator('.sl-figure img').all()){await page.evaluate(id=>window.EkabLabGuide?.show(id),await img.evaluate(i=>i.closest('.sl-ex')?.dataset.exercise||''));await img.scrollIntoViewIfNeeded();assert.ok(await img.evaluate(i=>i.complete&&i.naturalWidth>0),`${id}/${t.id} image loads`);}
+    const refs=page.locator('main > footer details.compact-sources');
+    const citations=t.exercises.flatMap(e=>[...new Set(Object.values(e.references||{}))]);
+    const shown=refs.locator('.sl-reference');
+    assert.equal(await shown.count(),citations.length);
+    assert.deepEqual(await shown.allTextContents().then(lines=>lines.map(line=>line.split(' — ')[1])),citations);
+    assert.equal(await refs.evaluate(el=>el.open),false);
+    await refs.locator('summary').press('Enter');
+    if(citations.length)assert.equal(await shown.first().isVisible(),true);
+    assert.equal(await overflow(page),'',id+'/'+t.id+': no overflow in references');
+    await refs.locator('summary').press('Enter');
     assert.ok((await page.locator('#sl-source-list a').count())>=2,`${id}/${t.id} sources listed`);
    }
    assert.equal(await page.locator('.sl-credit,#sl-credits').count(),0,id+': no credits inside the lab');
@@ -89,6 +168,15 @@ try{
    assert.equal(await licences.isVisible(),true,id+': credits still available');
    await page.locator('#sl-topic-nav button').first().evaluate(e=>e.click());
    assert.equal(await refs.evaluate(e=>e.open),false,id+': new topic starts closed');
+   if(id==='auscultation'){
+    // Switching back starts lazy WAV requests. Leaving mid-fetch can abort
+    // them in WebKit. Verify the actual graph on the new topic before leaving.
+    const sound=page.locator('.sl-sound:has(audio[data-file$="lung-wheeze-1.wav"])').first();
+    await sound.scrollIntoViewIfNeeded({timeout:10000});
+    const status=sound.locator('.sl-sound-info[data-clipped]');
+    await status.waitFor({state:'attached',timeout:20000});
+    assert.ok(Number.isFinite(Number(await status.getAttribute('data-clipped'))),'lung recording decoded on return');
+   }
   }
 
   // Licences live on their own page.
@@ -119,6 +207,18 @@ try{
   assert.ok(played>0.2,'audio plays');
   assert.ok(await first.locator('canvas').evaluate(c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let red=0;for(let i=0;i<d.length;i+=4)if(d[i]>200&&d[i+1]<60&&d[i+2]<110)red++;return red>c.height;}),'playback marker drawn');
 
+  const released=await first.evaluate(figure=>{
+   const player=figure.querySelector('audio');
+   const canvas=figure.querySelector('canvas');
+   const context=canvas.getContext('2d');
+   let paints=0;
+   const paint=context.fillRect.bind(context);
+   context.fillRect=(...args)=>{paints++;paint(...args)};
+   document.querySelector('#sl-topic-nav button').click();
+   window.dispatchEvent(new Event('resize'));
+   return !figure.isConnected && !player.hasAttribute('src') && player.paused && paints===0;
+  });
+  assert.ok(released,'leaving the topic releases the previous player and graph');
   assert.deepEqual(errors,[],width+': no page errors');
   await context.close();
   console.log('skills labs ok at',width+'px',engine.name());

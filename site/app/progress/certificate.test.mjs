@@ -1,12 +1,29 @@
 import { examItems as studyItems } from '../../services/study-plan/plan.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { displayRecord, seminarRecords, finishedLevels, simulationRecords, completionDate, passedKeys, certificateText } from './certificate.mjs';
+import { verifyIssue, displayRecord, seminarRecords, finishedLevels, simulationRecords, completionDate, passedKeys, certificateText } from './certificate.mjs';
 
 test('only levels whose exam was passed give a certificate', () => {
   const log = { 'done.exam-1': { ev: [[1, 0], [2, 1]] }, 'done.exam-2': { ev: [[3, 0]] }, 'done.exam-final': { ev: [[4, 1]] } };
   assert.deepEqual(passedKeys(log, ['1', '2', '3', 'final']), ['1', 'final']);
   assert.deepEqual(passedKeys({}, ['1']), []);
+});
+
+test('a late session check cannot print in a changed study context', async () => {
+  const events = new EventTarget();
+  for (const type of ['pagehide','ekab:study-context','storage']) {
+    for (const key of type === 'storage' ? [null,'ekab.certname.v1','ekab.gs.context.v1','ekab.sync.owner.v1','ekab.account.session-hint'] : [null]) {
+      const result = verifyIssue(()=>true,async()=>true,events);
+      events.dispatchEvent(Object.assign(new Event(type),{key}));
+      assert.equal(await result,'changed');
+    }
+  }
+  assert.equal(await verifyIssue(()=>false,async()=>true,events),'changed');
+  assert.equal(await verifyIssue(()=>true,async()=>false,events),'guest');
+  await assert.rejects(verifyIssue(()=>true,async()=>{throw Error('offline');},events),/offline/);
+  const retry = verifyIssue(()=>true,async()=>true,events);
+  events.dispatchEvent(Object.assign(new Event('storage'),{key:'unrelated'}));
+  assert.equal(await retry,'ready');
 });
 
 test('certificate text uses the typed name and the 70% base, no code', () => {

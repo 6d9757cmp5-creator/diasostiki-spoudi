@@ -46,4 +46,56 @@ const ids = new Set([
   'EXSP-01 EXSP-02 EXSP-03 EXSP-04 EXSP-05 EXSP-06 EXSP-07 EXSP-08 EXSP-09 EXSP-10 EXSP-11 EXSP-12 EXSP-13 EXSP-14 EXSP-15 EXSP-16 EXSP-17 EXSP-18 EXSP-19 EXSP-20',
 ].join(' ').split(' ').map(id => 'G-' + id));
 export const globalPoints = () => [...ids];
-export const isGlobalPoint = (id, page) => page === 'global-standard.html' && ids.has(id);
+// Counts per published lesson, independent of the order in which sections open.
+// U subtitle, T theory, B brief, P steps, M medicines, R warnings, E study link,
+// K skills, O station, S scenario, C critical criteria. Positions start at one.
+const counts = {
+  'L1-01': [1, 32, 1, 6, 0, 4, 1, 3, 1, 1, 3],
+  'L1-02': [1, 30, 1, 6, 0, 3, 1, 3, 1, 1, 3],
+  'L1-03': [1, 29, 1, 5, 3, 5, 1, 3, 1, 1, 3],
+  'L1-04': [1, 30, 1, 7, 4, 3, 1, 3, 1, 1, 3],
+  'L1-05': [1, 31, 0, 6, 4, 3, 1, 3, 1, 1, 3],
+  'L1-06': [1, 31, 1, 6, 0, 3, 1, 3, 1, 1, 3],
+  'L2-01': [1, 31, 1, 6, 0, 4, 1, 3, 1, 1, 4],
+  'L2-02': [1, 27, 1, 6, 0, 4, 1, 3, 1, 1, 4],
+  'L2-03': [1, 28, 1, 5, 0, 4, 1, 3, 1, 1, 4],
+  'L2-04': [1, 31, 1, 5, 0, 5, 1, 3, 1, 1, 4],
+  'L2-05': [1, 29, 1, 5, 0, 4, 1, 3, 1, 1, 4],
+  'L2-06': [1, 29, 1, 5, 0, 4, 1, 3, 1, 1, 4],
+  'L2-07': [1, 60, 1, 3, 0, 3, 0, 3, 1, 1, 3],
+  'L2-08': [1, 62, 1, 3, 0, 3, 0, 3, 1, 1, 3],
+  'L2-09': [1, 62, 1, 3, 0, 3, 0, 3, 1, 1, 3],
+  'L3-01': [1, 27, 1, 5, 4, 4, 1, 3, 1, 1, 4],
+  'L3-02': [1, 27, 1, 6, 6, 4, 1, 3, 1, 1, 4],
+  'L3-03': [1, 26, 1, 6, 6, 4, 1, 3, 1, 1, 4],
+  'L3-04': [1, 27, 1, 6, 4, 4, 1, 3, 1, 1, 4],
+  'L4-01': [1, 27, 1, 6, 2, 4, 1, 3, 1, 1, 4],
+  'L4-02': [1, 26, 1, 6, 0, 4, 1, 3, 1, 1, 4],
+  'L4-03': [1, 28, 1, 6, 3, 4, 1, 3, 1, 1, 4],
+  'L4-04': [1, 28, 1, 6, 4, 4, 1, 3, 1, 1, 4],
+  'L5-01': [1, 27, 1, 6, 2, 4, 1, 3, 1, 1, 5],
+  'L5-02': [1, 26, 1, 6, 3, 5, 1, 3, 1, 1, 4],
+  'L5-03': [1, 29, 1, 6, 3, 4, 1, 3, 1, 1, 4],
+  'L5-04': [1, 28, 1, 5, 3, 4, 1, 3, 1, 1, 4],
+  'L5-05': [1, 26, 1, 6, 2, 4, 1, 3, 1, 1, 4],
+  'L5-06': [1, 27, 1, 5, 3, 4, 1, 3, 1, 1, 4],
+  'L5-07': [1, 27, 1, 6, 3, 5, 1, 3, 1, 1, 4],
+  'L5-08': [1, 29, 1, 5, 3, 4, 1, 3, 1, 1, 4],
+  'L5-09': [1, 28, 1, 6, 3, 4, 1, 3, 1, 1, 4],
+  'SP-01': [1, 28, 1, 5, 4, 4, 1, 3, 1, 1, 4],
+  'SP-02': [1, 27, 1, 6, 3, 4, 1, 3, 1, 1, 4],
+  'SP-03': [1, 27, 1, 6, 0, 4, 1, 3, 1, 1, 4],
+  'SP-04': [1, 27, 1, 6, 3, 4, 1, 3, 1, 1, 4],
+  'SP-05': [1, 27, 1, 6, 3, 4, 1, 3, 1, 1, 4],
+};
+const groups = 'UTBPMREKOSC';
+const passages = new Set();
+for (const [lesson, sizes] of Object.entries(counts)) {
+  sizes.forEach((size, group) => {
+    for (let i = 1; i <= size; i++) passages.add(`G-${lesson}-${groups[group]}${i}`);
+  });
+}
+
+export const globalPassagePoints = () => [...passages];
+export const isGlobalPassage = id => passages.has(id);
+export const isGlobalPoint = (id, page) => page === 'global-standard.html' && (ids.has(id) || isGlobalPassage(id));

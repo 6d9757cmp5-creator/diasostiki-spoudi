@@ -1,4 +1,4 @@
-import {labButton} from '../../services/report/lab-button.mjs';
+import {beginTopic, reading, field, connectReading, requested} from './reading.mjs?v=1';
 /**
  * Εργαστήρια δεξιοτήτων: διεπαφή. Η σελίδα δηλώνει ποιο εργαστήριο φορτώνει με <body data-lab="...">.
  * Όλη η αξιολόγηση γίνεται στο core.mjs· η πρόοδος αποθηκεύεται τοπικά όταν επιτρέπεται.
@@ -17,7 +17,7 @@ const mark=ok=>ok?'✓ ':'✗ ';
 
 const custom=new WeakMap(),checks=new WeakMap();
 const draftKey='ekab.skills.draft.v1.'+document.body.dataset.lab;
-let replaying=false;
+let replaying=false,reviewOnly=false;
 function context(){try{return localStorage.getItem('ekab.gs.context.v1')}catch{return null}}
 let owner=context();
 function fields(sec){return Array.from(sec.querySelectorAll('select,input'));}
@@ -31,7 +31,7 @@ function snapshot(sec){
  return {id:sec.dataset.exercise,type:sec.dataset.type,values,extra:custom.get(sec)?.read(),checked:!!sec.querySelector('.sl-verdict')};
 }
 function saveDraft(){
- if(replaying||owner!==context())return;
+ if(reviewOnly||replaying||owner!==context())return;
  const sections=Array.from(document.querySelectorAll('#sl-exercise > .sl-ex'));
  const active=sections.find(sec=>!sec.hidden);
  if(!active)return;
@@ -58,6 +58,8 @@ function restoreField(input,value){
 }
 function resumeSkills(){
  const box=document.getElementById('sl-exercise'),draft=readDraft();
+ // An incoming review must not replace another unfinished attempt in this tab.
+ reviewOnly=!!requested()&&!draft;
  if(draft){
   replaying=true;
   try{
@@ -76,12 +78,14 @@ function resumeSkills(){
  function edited(event){
   const sec=event.composedPath().find(n=>n.matches?.('.sl-ex'));
   if(!sec)return;
+  reviewOnly=false;
   sec.querySelector('.sl-result')?.replaceChildren();
   sec.querySelectorAll('.sl-input-bad').forEach(n=>n.classList.remove('sl-input-bad'));
   saveDraft();
  }
  box.addEventListener('input',edited);
  box.addEventListener('click',event=>{
+  if(event.target.closest('.sl-check,.sl-locate-item'))reviewOnly=false;
   if(event.target.matches('.sl-move,.sl-point'))edited(event);
   else saveDraft();
  });
@@ -96,7 +100,7 @@ function resumeSkills(){
   render();
  }
  window.addEventListener('ekab:study-context',resetDraft);
- window.addEventListener('storage',e=>{if(e.key==='ekab.gs.context.v1'||e.key===null)resetDraft()});
+ window.addEventListener('storage',e=>{if(e.key==='ekab.gs.context.v1'||e.key==='ekab.sync.owner.v1'||e.key===null)resetDraft()});
 }
 
 function reportSession(result){
@@ -129,9 +133,19 @@ function showResult(box,e,r,labelOf){
  const ul=$('ul','sl-rows');
  r.rows.forEach((row,i)=>{
   const li=$('li',row.ok?'sl-ok':'sl-bad',mark(row.ok)+labelOf(row,i)+(row.ok?'':' → σωστό: '+row.expected));
-  if(row.why)li.append($('span','sl-why',' · '+row.why));ul.append(li);
+  if(row.why){
+   const why=reading(e,'why'+(i+1),row.why);
+   why.classList.add('sl-why');
+   li.append(why);
+  }
+  ul.append(li);
  });
- box.append(ul);if(e.why)box.append($('p','sl-explain',e.why));
+ box.append(ul);
+ if(e.why){
+  const summary=$('p','sl-explain');
+  summary.append(reading(e,'why0',e.why));
+  box.append(summary);
+ }
 }
 
 /** lazy=false for the large image an exercise starts with: it loads at once, so the page below it does not move later. */
@@ -141,8 +155,10 @@ function picture(file,alt,lazy=true){
 }
 
 /** Ήχος: κυματομορφή και φασματογράφημα από το ίδιο το αρχείο, δείκτης θέσης κατά την αναπαραγωγή, κλικ για μετάβαση. */
-const soundCache=new Map();
+let soundVisit;
 function soundView(file,label){
+ const {signal}=soundVisit.controller;
+ const soundCache=soundVisit.cache;
  const f=$('figure','sl-sound');
  // Σταθερή αναλογία από την αρχή: όταν φορτώσει το γράφημα η σελίδα δεν μετακινείται (Safari).
  const canvas=$('canvas');canvas.width=1000;canvas.height=320;canvas.setAttribute('role','img');canvas.setAttribute('aria-label',`Κυματομορφή (πάνω) και φασματογράφημα (κάτω) του αποσπάσματος «${label}»`);
@@ -152,23 +168,35 @@ function soundView(file,label){
  const info=$('p','sl-sound-info','Φόρτωση γραφήματος…');
  f.append(canvas,audio,info);
  let data=null,raf=0;
- const draw=()=>{if(!data)return;const w=Math.max(200,Math.round(canvas.clientWidth*(devicePixelRatio||1)));if(canvas.width!==w){canvas.width=w;canvas.height=Math.round(w*0.32);}drawSound(canvas,data.sound,data.spec,audio.paused&&!audio.currentTime?-1:audio.currentTime);};
- const tick=()=>{draw();if(!audio.paused)raf=requestAnimationFrame(tick);};
+ const draw=()=>{if(!data||signal.aborted)return;const w=Math.max(200,Math.round(canvas.clientWidth*(devicePixelRatio||1)));if(canvas.width!==w){canvas.width=w;canvas.height=Math.round(w*0.32);}drawSound(canvas,data.sound,data.spec,audio.paused&&!audio.currentTime?-1:audio.currentTime);};
+ const tick=()=>{draw();if(!signal.aborted&&!audio.paused)raf=requestAnimationFrame(tick);};
  audio.addEventListener('play',()=>{cancelAnimationFrame(raf);tick();});
  audio.addEventListener('pause',draw);audio.addEventListener('seeked',draw);
  canvas.addEventListener('click',ev=>{if(!data)return;const r=canvas.getBoundingClientRect();audio.currentTime=(ev.clientX-r.left)/r.width*data.sound.samples.length/data.sound.rate;draw();});
  const load=async()=>{
-  if(!soundCache.has(file))soundCache.set(file,fetch(mediaUrl(file)).then(r=>r.arrayBuffer()).then(b=>{const sound=parseWav(b);return {sound,spec:spectrogram(sound.samples,sound.rate,{maxHz:1500})};}));
+  if(signal.aborted)return;
+  if(!soundCache.has(file))soundCache.set(file,fetch(mediaUrl(file),{signal}).then(r=>r.arrayBuffer()).then(b=>{const sound=parseWav(b);return {sound,spec:spectrogram(sound.samples,sound.rate,{maxHz:1500})};}));
   data=await soundCache.get(file);
+  if(signal.aborted)return;
   if(!audio.src)audio.src=mediaUrl(file);
   const sec=data.sound.samples.length/data.sound.rate,clip=clippedFraction(data.sound.samples);
   // Πάνω από 0,1 % επίπεδων κορυφών η ηχογράφηση θεωρείται κορεσμένη (οι καθαρές έχουν σχεδόν μηδέν).
   info.textContent=`${Math.round(sec)} δευτ. · κορεσμός: ${clip>=SATURATED?'ΝΑΙ ('+(clip*100).toFixed(1).replace('.',',')+' % των δειγμάτων)':'όχι'}`;
   info.dataset.clipped=String(clip);draw();
  };
- const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){io.disconnect();load().catch(()=>{audio.src=mediaUrl(file);info.textContent='Το γράφημα δεν φορτώθηκε· ο ήχος παίζει κανονικά.';});}},{rootMargin:'200px'});
+ const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){io.disconnect();load().catch(()=>{if(signal.aborted)return;audio.src=mediaUrl(file);info.textContent='Το γράφημα δεν φορτώθηκε· ο ήχος παίζει κανονικά.';});}},{rootMargin:'200px'});
  io.observe(f);
- addEventListener('resize',draw);
+ addEventListener('resize',draw,{signal});
+ signal.addEventListener('abort',()=>{
+  io.disconnect();
+  cancelAnimationFrame(raf);
+  data=null;
+  if(audio.hasAttribute('src')){
+   audio.pause();
+   audio.removeAttribute('src');
+   audio.load();
+  }
+ },{once:true});
  return f;
 }
 function mediaBlock(file,alt,label){return file.endsWith('.wav')?soundView(file,label):picture(file,alt);}
@@ -179,12 +207,18 @@ function selectOf(options,placeholder,label){
 }
 
 /** Λίστα με κουμπιά ↑/↓ για ασκήσεις σειράς. */
-function orderList(steps,start,label){
+function orderList(exercise){
+ const {steps,start,prompt:label}=exercise;
  const ol=$('ol','sl-order');ol.setAttribute('aria-label',label);const order=start.map(i=>steps[i]);let moved=false;
+ const lines=new Map(steps.map(it=>{
+  const li=$('li');li.dataset.id=it.id;li.append(reading(exercise,it.id,it.text));
+  return [it.id,li];
+ }));
  const draw=()=>{
   ol.replaceChildren();
   order.forEach((it,i)=>{
-   const li=$('li');li.dataset.id=it.id;li.append($('span','',it.text));
+   const li=lines.get(it.id);
+   li.querySelectorAll('.sl-move').forEach(button=>button.remove());
    for(const [d,sym,txt] of [[-1,'↑','πάνω'],[1,'↓','κάτω']]){
     const b=$('button','sl-move',sym);b.type='button';b.disabled=i+d<0||i+d>=order.length;b.setAttribute('aria-label',`Μετακίνηση ${txt}: ${it.text}`);
     b.addEventListener('click',()=>{[order[i+d],order[i]]=[order[i],order[i+d]];moved=true;draw();ol.children[i+d]?.querySelectorAll('.sl-move')[d<0?0:1]?.focus();});
@@ -229,7 +263,7 @@ const RENDER={
   for(const m of e.markers||[]){const s=$('span','sl-marker',String(m.n));s.style.left=m.x*100+'%';s.style.top=m.y*100+'%';s.setAttribute('aria-hidden','true');wrap.append(s);}
   const list=$('div','sl-fields');const sels={};
   const shuffled=displayOrder(e.id,e.options.length).map(i=>e.options[i]);
-  for(const n of Object.keys(e.answers)){const l=$('label','',`Αριθμός ${n}`);const s=selectOf(shuffled,'— επίλεξε —');s.dataset.key=n;sels[n]=s;l.append(s);list.append(l);}
+  for(const n of Object.keys(e.answers)){const s=selectOf(shuffled,'— επίλεξε —');s.dataset.key=n;sels[n]=s;list.append(field(e,Number(n),`Αριθμός ${n}`,s));}
   const out=resultBox();
   box.append(fig,list,checkButton('Έλεγχος',()=>{
    const r=check(out,e,Object.fromEntries(Object.entries(sels).map(([k,s])=>[k,s.value])));if(!r)return;
@@ -240,7 +274,8 @@ const RENDER={
   const grid=$('div','sl-cards'+(e.items.every(it=>it.media&&!it.media.endsWith('.wav'))?' sl-pics':''));const sels=[];
   e.items.forEach((it,i)=>{
    const card=$('div','sl-card');const label=`Απόσπασμα ${i+1}`;
-   card.append($('p','sl-card-title',it.media?.endsWith('.wav')?label:`Εικόνα ${i+1}`));
+   const title=reading(e,i+1,it.media?.endsWith('.wav')?label:`Εικόνα ${i+1}`);
+   title.classList.add('sl-card-title');card.append(title);
    if(it.media)card.append(mediaBlock(it.media,it.alt,label));else card.append($('p','sl-card-text',it.text));
    const s=selectOf(e.options,'— επίλεξε —',`Απάντηση για ${it.media?.endsWith('.wav')?label:'εικόνα '+(i+1)}`);s.dataset.item=String(i);sels.push(s);card.append(s);grid.append(card);
   });
@@ -254,7 +289,13 @@ const RENDER={
  truefalse(e,box){
   const ol=$('ol','sl-statements');const groups=[];
   e.items.forEach((it,i)=>{
-   const li=$('li');const fs=$('fieldset','sl-tf');fs.append($('legend','',`${i+1}. ${it.text}`));
+   const li=$('li');const fs=$('fieldset','sl-tf');
+   const legend=$('legend');
+   const row=reading(e,i+1,`${i+1}. ${it.text}`);
+   const sentence=row.querySelector('[data-study-point]') || row;
+   sentence.id='sl-statement-'+e.id+'-'+i;
+   fs.setAttribute('aria-labelledby',sentence.id);
+   legend.append(row);fs.append(legend);
    for(const [v,t] of [['true','Σωστό'],['false','Λάθος']]){const l=$('label');const r=$('input');r.type='radio';r.name=`${e.id}-${i}`;r.value=v;l.append(r,' '+t);fs.append(l);}
    groups.push(fs);li.append(fs);ol.append(li);
   });
@@ -265,7 +306,7 @@ const RENDER={
   }),out);
  },
  order(e,box){
-  const list=orderList(e.steps,e.start,e.prompt);
+  const list=orderList(e);
   custom.set(box,{read:()=>list.moved()?list.ids():null,restore:list.restore});const out=resultBox();
   box.append(list.el,checkButton('Έλεγχος',()=>{
    if(!list.moved()){out.replaceChildren($('p','sl-empty','Βάλε πρώτα τα βήματα σε σειρά με τα ↑ και ↓ και πάτησε ξανά «Έλεγχος».'));return;}
@@ -275,7 +316,7 @@ const RENDER={
  },
  classify(e,box){
   const list=$('div','sl-fields sl-classify');const sels=[];const order=displayOrder(e.id,e.items.length);
-  order.map(i=>[e.items[i],i]).forEach(([it,i])=>{const l=$('label','',it.text);const s=$('select');s.append(new Option('— κατηγορία —',''));for(const c of e.categories)s.append(new Option(c.label,c.id));s.dataset.item=String(i);sels[i]=s;l.append(s);list.append(l);});
+  order.map(i=>[e.items[i],i]).forEach(([it,i])=>{const s=$('select');s.append(new Option('— κατηγορία —',''));for(const c of e.categories)s.append(new Option(c.label,c.id));s.dataset.item=String(i);sels[i]=s;list.append(field(e,i+1,it.text,s));});
   const out=resultBox();
   box.append(list,checkButton('Έλεγχος',()=>{
    const r=check(out,e,sels.map(s=>s.value));if(!r)return;sels.forEach((s,i)=>s.classList.toggle('sl-input-bad',!r.rows[i].ok));
@@ -285,7 +326,7 @@ const RENDER={
  numbers(e,box){
   if(e.media)box.append(soundView(e.media,'μέτρηση'));
   const list=$('div','sl-fields');const inputs={};
-  for(const f of e.fields){const l=$('label','',f.label);const i=$('input');i.inputMode='numeric';i.autocomplete='off';i.dataset.field=f.id;inputs[f.id]=i;l.append(i);list.append(l);}
+  for(const [index,f] of e.fields.entries()){const i=$('input');i.inputMode='numeric';i.autocomplete='off';i.dataset.field=f.id;inputs[f.id]=i;list.append(field(e,index+1,f.label,i));}
   const out=resultBox();
   box.append(list,checkButton('Έλεγχος',()=>{
    const r=check(out,e,Object.fromEntries(Object.entries(inputs).map(([k,i])=>[k,i.value])));if(!r)return;
@@ -296,12 +337,46 @@ const RENDER={
   // Αρίθμηση κατά θέση (πάνω→κάτω, αριστερά→δεξιά), ώστε η σειρά των ερωτήσεων να μη φανερώνει την απάντηση.
   const points=[...CHEST_POINTS[e.map]].sort((a,b)=>a.y-b.y||a.x-b.x);const answers=e.items.map(()=>null);let current=0;
   const map=$('div','sl-chest');map.append(chestSvg(e.map));
-  const btns=points.map((p,i)=>{const b=$('button','sl-point',String(i+1));b.type='button';b.dataset.point=p.id;b.style.left=p.x/300*100+'%';b.style.top=p.y/300*100+'%';b.setAttribute('aria-label',`Σημείο ${i+1}`);map.append(b);return b;});
+  const keys=$('div','sl-point-keys');
+  const markers=[];
+  const btns=points.map((p,i)=>{
+   const number=String(i+1);
+   const b=$('button','sl-point',number);
+   b.type='button';
+   b.dataset.point=p.id;
+   b.id='sl-point-'+e.id+'-'+number;
+   b.setAttribute('aria-label','Σημείο '+number);
+   const marker=$('label','sl-marker',number);
+   marker.htmlFor=b.id;
+   marker.style.left=p.x/300*100+'%';
+   marker.style.top=p.y/300*100+'%';
+   markers.push(marker);
+   map.append(marker);
+   keys.append(b);
+   return b;
+  });
   const ol=$('ol','sl-locate');
+  const locations=e.items.map((it,i)=>{
+   const li=$('li');
+   const line=reading(e,i+1,it.text,'button');
+   const button=line.querySelector(':scope > button');
+   button.className='sl-locate-item';button.type='button';
+   button.addEventListener('click',()=>{current=i;draw();});
+   const value=$('span');button.append(value);
+   li.append(line);ol.append(li);
+   return {button,value};
+  });
   const draw=()=>{
-   ol.replaceChildren();
-   e.items.forEach((it,i)=>{const li=$('li');const b=$('button','sl-locate-item',`${it.text}: ${answers[i]?'σημείο '+(points.findIndex(p=>p.id===answers[i])+1):'—'}`);b.type='button';b.setAttribute('aria-pressed',String(i===current));b.addEventListener('click',()=>{current=i;draw();});li.append(b);ol.append(li);});
-   btns.forEach(b=>b.classList.toggle('sl-point-used',answers.includes(b.dataset.point)));
+   locations.forEach(({button,value},i)=>{
+    value.textContent=answers[i]?': σημείο '+(points.findIndex(p=>p.id===answers[i])+1):': —';
+    button.setAttribute('aria-pressed',String(i===current));
+   });
+   btns.forEach((b,index)=>{
+    const used=answers.includes(b.dataset.point);
+    b.classList.toggle('sl-point-used',used);
+    markers[index].classList.toggle('sl-point-used',used);
+    b.setAttribute('aria-label','Σημείο '+b.textContent+(used?', χρησιμοποιήθηκε':''));
+   });
   };
   btns.forEach(b=>b.addEventListener('click',()=>{answers[current]=b.dataset.point;current=Math.min(e.items.length-1,current+1);draw();}));
   custom.set(box,{read:()=>({answers,current}),restore(saved){
@@ -313,29 +388,53 @@ const RENDER={
   }});
   draw();
   const out=resultBox();
-  box.append($('p','vs-hint','Διάλεξε μια γραμμή της λίστας (η ενεργή είναι τονισμένη) και πάτησε το σημείο στο σχήμα.'),map,ol,checkButton('Έλεγχος',()=>{
+  box.append($('p','vs-hint','Διάλεξε μια γραμμή της λίστας (η ενεργή είναι τονισμένη) και πάτησε τον αριθμό πάνω ή κάτω από το σχήμα.'),map,keys,ol,checkButton('Έλεγχος',()=>{
    const r=check(out,e,answers);if(!r)return;showResult(out,e,r,(row,i)=>e.items[i].text);
   }),out);
  }
 };
+
+// Reference keys match the original feedback rows even if the prompts are shuffled.
+function appendReferences(list,topic){
+ topic.exercises.forEach((exercise,i)=>{
+  const groups=new Map();
+  for(const [key,source] of Object.entries(exercise.references||{})){
+   if(!groups.has(source))groups.set(source,[]);
+   groups.get(source).push(key);
+  }
+  for(const [source,points] of groups){
+   const items=points.filter(k=>k!=='0');
+   const labels=points.includes('0')?['γενική επεξήγηση']:[];
+   if(items.length)labels.push((items.length===1?'σημείο ':'σημεία ')+items.join(', '));
+   const label='Άσκηση '+(i+1)+' · '+labels.join(', ')+' — ';
+   list.append($('li','sl-reference',label+source));
+  }
+ });
+}
 
 function render(){
  const topic=getTopic(state.topic),i=LAB.topics.indexOf(topic);
  document.getElementById('sl-title').textContent=topic.title;
  document.getElementById('sl-eyebrow').textContent=`Υποενότητα ${i+1}`;
  document.getElementById('sl-index').textContent=`${i+1} / ${LAB.topics.length}`;
- document.getElementById('sl-goal').textContent=topic.goal;
+ // A replaced topic must not keep drawing old graphs or playing its audio.
+ soundVisit?.controller.abort();
+ soundVisit={controller:new AbortController(),cache:new Map()};
+ beginTopic(topic);
+ document.getElementById('sl-goal').replaceChildren(reading(topic.exercises[0],'goal',topic.goal));
  const box=document.getElementById('sl-exercise');box.replaceChildren();
- topic.exercises.forEach((e,k)=>{
+ topic.exercises.forEach(e=>{
   const sec=$('section','sl-ex');sec.dataset.exercise=e.id;sec.dataset.type=e.type;
-  sec.append($('h3','',`${k+1}. ${e.prompt}`));RENDER[e.type](e,sec);box.append(sec);
-  labButton(sec.querySelector('h3'),e.id,topic.title+' · Άσκηση '+(k+1));
+  sec.append(reading(e,null,e.prompt,'h3'));
+  RENDER[e.type](e,sec);
+  box.append(sec);
  });
  const list=document.getElementById('sl-source-list');
  list.closest('details').open=false;
  list.replaceChildren();
  // Handbook pages (original.pdf) stay in the data as sources but are not shown to students.
  for(const s of topic.sources.filter(s=>!/^original\.pdf/.test(s.href||''))){const li=$('li');const a=$('a','',s.label);a.href=s.href;if(/^https?:/.test(s.href)){a.rel='noopener';a.target='_blank';}li.append(a);list.append(li);}
+ appendReferences(list,topic);
  list.hidden=!list.children.length;
  for(const b of document.querySelectorAll('#sl-topic-nav button'))b.setAttribute('aria-current',b.dataset.topic===topic.id?'true':'false');
  const url=new URL(location.href);url.searchParams.set('topic',topic.id);history.replaceState(null,'',url);
@@ -367,10 +466,11 @@ function boot(){
  shell();
  const nav=document.getElementById('sl-topic-nav');
  LAB.topics.forEach((t,i)=>{const b=$('button','',`${i+1}. ${t.title}`);b.type='button';b.dataset.topic=t.id;b.addEventListener('click',()=>{state.topic=t.id;render();document.getElementById('sl-title').focus();});nav.append(b);});
- document.getElementById('sl-reset').addEventListener('click',()=>{state.right=0;state.total=0;reportSession();document.getElementById('sl-score').textContent='Σωστά σημεία: 0 / 0';render();});
+ document.getElementById('sl-reset').addEventListener('click',()=>{reviewOnly=false;state.right=0;state.total=0;reportSession();document.getElementById('sl-score').textContent='Σωστά σημεία: 0 / 0';render();});
  document.getElementById('sl-title').tabIndex=-1;
  render();
  resumeSkills();
+ connectReading();
  document.body.dataset.ready='1';
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();

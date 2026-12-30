@@ -183,27 +183,41 @@ const MIN_EVIDENCE = 6; // answers before the odds are shown
 
 function ring(el, value) { const C = 2 * Math.PI * 52; el.style.strokeDasharray = C; el.style.strokeDashoffset = C * (1 - value); el.classList.toggle('lo', value < 0.5); el.classList.toggle('mid', value >= 0.5 && value < 0.75); }
 
+function resetOdds(key, message) {
+  $('pass' + key).textContent = '—';
+  ring($('ring' + key), 0);
+  $('exp' + key).textContent = message;
+  for (const k of ['level', 'cov', 'mast', 'mem']) $(k + key).textContent = '—';
+  for (const k of ['barCov', 'barMast']) $(k + key).style.width = '0%';
+  $('odds' + key).classList.add('empty');
+}
+
 function showOdds(key, items) {
   const ab = M.ability(items), f = M.forecast(items, ab, { n: 20, passRatio: passRatio() });
-  const answered = items.reduce((a, i) => a + (i.n > 0 ? 1 : 0), 0), attempts = items.reduce((a, i) => a + i.n, 0);
-  const card = $('odds' + key);
-  if (!f || attempts < MIN_EVIDENCE) {
-    $('pass' + key).textContent = '—'; { const C = 2 * Math.PI * 52, r = $('ring' + key); r.style.strokeDasharray = C; r.style.strokeDashoffset = C; }
-    $('exp' + key).textContent = `Απάντησε ${MIN_EVIDENCE - attempts > 0 ? MIN_EVIDENCE - attempts : MIN_EVIDENCE} ακόμη ερωτήσεις για εκτίμηση.`;
-    for (const k of ['theta', 'cov', 'mast', 'mem']) $(k + key).textContent = '—';
-    card.classList.add('empty'); return { ab, f: null };
+  const left = MIN_EVIDENCE - items.reduce((a, i) => a + i.n, 0);
+  if (!f || left > 0) {
+    const more = left === 1 ? 'μία ακόμη ερώτηση' : (left > 0 ? left : MIN_EVIDENCE) + ' ακόμη ερωτήσεις';
+    resetOdds(key, 'Απάντησε ' + more + ' για να δεις εκτίμηση.');
+    return { ab, f: null };
   }
-  card.classList.remove('empty');
+  $('odds' + key).classList.remove('empty');
   $('pass' + key).textContent = pctTxt(f.pPass);
   ring($('ring' + key), f.pPass);
-  $('exp' + key).textContent = `Αναμενόμενη βαθμολογία ${pctTxt(f.expected)} (${pctTxt(f.lo)}–${pctTxt(f.hi)}) · βάση ${f.threshold}/${f.n}`;
-  $('theta' + key).textContent = (ab.theta >= 0 ? '+' : '−') + Math.abs(ab.theta).toFixed(2) + ' ± ' + ab.se.toFixed(2);
-  $('cov' + key).textContent = pctTxt(f.seen / f.total) + ` · ${f.seen}/${f.total}`;
-  $('mast' + key).textContent = pctTxt(f.mastered / f.total) + ` · ${f.mastered}`;
-  $('mem' + key).textContent = f.seen ? pctTxt(f.memory) + (f.fading ? ` · ${f.fading} σβήνουν` : '') : '—';
+  const review = f.fading ? (f.fading === 1 ? ' Μία ερώτηση θέλει επανάληψη.' : ' Χρειάζονται επανάληψη ' + f.fading + ' ερωτήσεις.') : '';
+  $('exp' + key).textContent = `Για τη βάση χρειάζεσαι ${f.threshold} σωστές απαντήσεις στις ${f.n}. Η αναμενόμενη επίδοσή σου είναι ${pctTxt(f.expected)}.` + review;
+  $('level' + key).textContent = ['Βασικό', 'Μέσο', 'Προχωρημένο'][M.levelOf(ab.theta) - 1];
+  $('cov' + key).textContent = f.seen + ' από ' + f.total;
+  $('mast' + key).textContent = f.mastered + ' από ' + f.total;
+  $('mem' + key).textContent = f.seen ? pctTxt(f.memory) : '—';
   $('barCov' + key).style.width = (f.seen / f.total * 100) + '%';
   $('barMast' + key).style.width = (f.mastered / f.total * 100) + '%';
   return { ab, f };
+}
+
+function weekChange(diff) {
+  if (diff === 0) return 'Ίδια επίδοση με την προηγούμενη εβδομάδα.';
+  const amount = Math.abs(diff) === 1 ? 'Μία μονάδα' : Math.abs(diff) + ' μονάδες';
+  return amount + (diff > 0 ? ' πάνω' : ' κάτω') + ' από την προηγούμενη εβδομάδα.';
 }
 
 function dayKeyOf(t) { return dayKey(new Date(t)); }
@@ -226,7 +240,14 @@ function spark(svg, days) {
 async function renderModel() {
   if (!M || !canReadProgress()) return;
   for (const b of document.querySelectorAll('[data-pass]')) b.setAttribute('aria-checked', String(Number(b.dataset.pass) === passRatio()));
-  if (!saekBank) { try { saekBank = (await (await fetch(new URL('saek-exams-bank.json',PROGRESS_BASE).href)).json()).items || []; } catch { saekBank = []; } }
+  if (!saekBank?.length) {
+    try {
+      const response = await fetch(new URL('saek-exams-bank.json', PROGRESS_BASE).href);
+      const bank = response.ok ? (await response.json()).items : null;
+      saekBank = Array.isArray(bank) ? bank : [];
+    } catch { saekBank = []; }
+    if (!saekBank.length) resetOdds('Saek', 'Οι ερωτήσεις ΣΑΕΚ δεν φορτώθηκαν. Δοκίμασε ξανά με ανανέωση.');
+  }
   const saekStore = json('ekab.saek.exams.v1', {}) || {}, eopStore = json('ekab-eoppep-official-v15', {}) || {};
   const readSet = new Set(); try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i), m = /^ekab\.saek\.read\.v1\.(\d\d)\.(\d+)$/.exec(k || ''); if (m && localStorage.getItem(k) === '1') readSet.add(m[1] + '.' + m[2]); } } catch {}
   const sItems = M.saekItems(saekBank, saekStore.history || {}, readSet), eItems = M.eoppepItems(eopIds, eopStore);
@@ -239,7 +260,7 @@ async function renderModel() {
     $('youMemPct').textContent = pctTxt(avg);
     const buckets = [0, 0, 0, 0]; for (const x of seen) buckets[x.R < 0.5 ? 0 : x.R < 0.7 ? 1 : x.R < 0.9 ? 2 : 3]++;
     const max = Math.max(...buckets, 1);
-    $('youMemHist').innerHTML = buckets.map((b, i) => `<i class="h${i}" style="--h:${(b / max * 100).toFixed(0)}%" title="${['<50%', '50–70%', '70–90%', '≥90%'][i]}: ${b}"></i>`).join('');
+    $('youMemHist').innerHTML = buckets.map((b, i) => `<i class="h${i}" style="--h:${(b / max * 100).toFixed(0)}%" title="${['Κάτω από 50%', '50% έως 70%', '70% έως 90%', '90% και πάνω'][i]}: ${b}"></i>`).join('');
     const fading = buckets[0] + buckets[1];
     $('youMemLegend').textContent = fading ? `${fading} ${fading === 1 ? 'ερώτηση θέλει' : 'ερωτήσεις θέλουν'} επανάληψη σύντομα` : 'Όλα κρατιούνται καλά στη μνήμη';
   } else { $('youMemPct').textContent = '—'; $('youMemHist').innerHTML = ''; $('youMemLegend').textContent = 'Μετά τις πρώτες απαντήσεις'; }
@@ -249,7 +270,7 @@ async function renderModel() {
   if (t.last.n || t.prev.n) {
     $('youTrendPct').textContent = t.last.n ? pctTxt(t.last.s / t.last.n) : '—';
     const diff = t.last.n && t.prev.n ? Math.round((t.last.s / t.last.n - t.prev.s / t.prev.n) * 100) : null;
-    $('youTrendSub').textContent = diff === null ? `σωστές τις τελευταίες 7 ημέρες · ${t.last.n} απαντήσεις` : `${diff >= 0 ? '+' : '−'}${Math.abs(diff)} μονάδες από την προηγούμενη εβδομάδα`;
+    $('youTrendSub').textContent = diff === null ? `σωστές τις τελευταίες 7 ημέρες · ${t.last.n} απαντήσεις` : weekChange(diff);
     $('youTrend').classList.toggle('up', diff > 0); $('youTrend').classList.toggle('down', diff < 0);
   } else { $('youTrendPct').textContent = '—'; $('youTrendSub').textContent = 'Μετά από μερικές ημέρες εξάσκησης'; }
   spark($('youSpark'), t.days);
@@ -257,27 +278,33 @@ async function renderModel() {
   /* exam day: forecast on the exam date if you keep your pace vs. if you stop now, and the pace needed for 80% */
   const exams = parseExams(localStorage.getItem('ekab.study.exams.v1')), next = nextExam(exams, Object.keys(EXAM_TYPES));
   const total = sItems.length + eItems.length, seenNow = sItems.filter(i => i.n).length + eItems.filter(i => i.n).length;
-  const days = json('ekab.study.days.v1', []) || [], recent = days.filter(d => (Date.now() - Date.parse(d + 'T12:00:00')) / M.DAY <= 28).length;
+  const studyDays = json('ekab.study.days.v1', []);
+  const days = Array.isArray(studyDays) ? studyDays : [], recent = days.filter(d => (Date.now() - Date.parse(d + 'T12:00:00')) / M.DAY <= 28).length;
   const pool = next ? (next.type === 'saek' ? { items: sItems, ab: S.ab, name: 'ΣΑΕΚ' } : next.type === 'eoppep-theory' ? { items: eItems, ab: E.ab, name: 'ΕΟΠΠΕΠ' } : null) : null;
-  if (next && pool && pool.ab && pool.items.some(i => i.n)) {
+  const showProjection = pool?.ab && pool.items.reduce((sum,item) => sum + item.n, 0) >= MIN_EVIDENCE;
+  $('youProjLabel').textContent = showProjection ? 'Ημέρα εξέτασης' : saekBank.length ? 'Κάλυψη ύλης σήμερα' : 'Κάλυψη ΕΟΠΠΕΠ σήμερα';
+  if (showProjection) {
     const examAt = Date.parse(next.date + 'T09:00:00'), left = daysUntil(next.date), seenPool = pool.items.filter(i => i.n).length;
     const pace = days.length ? (seenPool / days.length) * (recent / 28) : 0; // new questions per calendar day, at your recent rhythm
     const fe = M.forecastExam(pool.items, pool.ab, { examAt, pace, passRatio: passRatio() });
     const rp = M.requiredPace(pool.items, pool.ab, { examAt, passRatio: passRatio(), target: 0.8 });
     $('youProjPct').textContent = pctTxt(fe.keep.pPass);
-    $('youProjSub').textContent = `εκτίμηση ${pool.name} σε ${left} ${left === 1 ? 'ημέρα' : 'ημέρες'} με τον ρυθμό σου (${pace.toFixed(1)} νέες/ημέρα) · ${pctTxt(fe.stop.pPass)} αν σταματήσεις τώρα`;
-    $('youProjNeed').textContent = rp.pace === 0 ? 'Με επαναλήψεις αρκεί για 80%.' : rp.reachable ? `Για 80%: ${rp.pace} νέες ερωτήσεις την ημέρα, με επανάληψη όσων σβήνουν.` : 'Το 80% δεν φτάνεται ως την εξέταση· δώσε προτεραιότητα στις αδύναμες ενότητες.';
+    $('youProjSub').textContent = `εκτίμηση ${pool.name} σε ${left} ${left === 1 ? 'ημέρα' : 'ημέρες'} με τον ρυθμό σου. Αν σταματήσεις τώρα, η εκτίμηση είναι ${pctTxt(fe.stop.pPass)}.`;
+    $('youProjNeed').textContent = rp.pace === 0 ? 'Με επαναλήψεις μπορείς να φτάσεις το 80%.' : rp.reachable ? `Για να φτάσεις το 80%, δοκίμασε ${rp.pace === 1 ? 'μία νέα ερώτηση' : rp.pace + ' νέες ερωτήσεις'} την ημέρα μαζί με επανάληψη.` : 'Ο στόχος του 80% φαίνεται δύσκολος μέχρι την εξέταση. Ξεκίνα από όσα σε δυσκολεύουν.';
     $('youProjBar').style.setProperty('--pct', (fe.keep.pPass * 100) + '%');
     const gr = M.gradeRange(fe.keep);
-    $('youProjRange').textContent = gr ? `Βαθμός: ${gr.lo} έως ${gr.hi} στα 20` : 'Βαθμός: δεν υπάρχουν ακόμη αρκετά δεδομένα';
+    $('youProjRange').textContent = gr ? `Εκτίμηση βαθμού από ${gr.lo} έως ${gr.hi} στα 20` : 'Για εκτίμηση βαθμού χρειάζονται απαντήσεις σε 20 διαφορετικές ερωτήσεις.';
     const rb = M.readyBy(pool.items, pool.ab, { pace, passRatio: passRatio(), target: 0.8 });
     $('youProjReady').textContent = rb === null ? 'Με τον σημερινό ρυθμό δεν φτάνεις στο 80% μέσα στον επόμενο χρόνο'
       : rb.days === 0 ? 'Είσαι ήδη στο 80%'
-      : `Έτοιμος για 80% γύρω στις ${new Date(Date.now() + rb.days * M.DAY).toLocaleDateString('el-GR', { day: 'numeric', month: 'long' })}`;
+      : `Με τον ρυθμό σου μπορείς να φτάσεις το 80% γύρω στις ${new Date(Date.now() + rb.days * M.DAY).toLocaleDateString('el-GR', { day: 'numeric', month: 'long' })}`;
     $('youProjection').classList.toggle('lo', fe.keep.pPass < 0.5);
   } else {
+    $('youProjection').classList.remove('lo');
     $('youProjPct').textContent = total ? pctTxt(seenNow / total) : '—';
-    $('youProjSub').textContent = next ? 'κάλυψη ύλης σήμερα · η πρόβλεψη ξεκινά μετά τις πρώτες απαντήσεις' : 'κάλυψη ύλης σήμερα · βάλε ημερομηνία στο Ημερολόγιο για πρόβλεψη';
+    $('youProjSub').textContent = !saekBank.length && next?.type === 'saek' ? 'Για εκτίμηση ΣΑΕΚ χρειάζεται να φορτώσουν οι ερωτήσεις. Δοκίμασε ανανέωση.' : !next ? 'Βάλε ημερομηνία στο Ημερολόγιο για εκτίμηση.' :
+      pool ? 'Η εκτίμηση για ' + pool.name + ' ξεκινά μετά τις πρώτες ' + MIN_EVIDENCE + ' απαντήσεις.' :
+      'Η εκτίμηση για την ημέρα εξέτασης αφορά τα γραπτά ΣΑΕΚ και ΕΟΠΠΕΠ.';
     $('youProjNeed').textContent = '';
     $('youProjRange').textContent = ''; $('youProjReady').textContent = '';
     $('youProjBar').style.setProperty('--pct', (total ? seenNow / total * 100 : 0) + '%');

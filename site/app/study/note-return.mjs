@@ -79,7 +79,11 @@ function alignNote(target) {
   if (!rect.height) return;
   const tall = rect.height > innerHeight - 190;
   target.scrollIntoView({behavior:'instant', block:tall ? 'start' : 'center', inline:'nearest'});
-  if (tall && target.getBoundingClientRect().top < 85) scrollBy({top:-100,behavior:'instant'});
+  // A sticky search can cover the first lines of a long passage on narrow screens.
+  const inset = parseFloat(getComputedStyle(target).getPropertyValue('--reading-inset'));
+  const top = target.getBoundingClientRect().top;
+  if (inset > 0 && top < inset) scrollBy({top:top - inset,behavior:'instant'});
+  else if (tall && top < 85) scrollBy({top:-100,behavior:'instant'});
 }
 
 // Yield to the first gesture. A late layout change may reparent the exercise,
@@ -92,18 +96,29 @@ export function revealNote(node) {
   for (const type of ['pointerdown','touchstart','wheel','keydown','hashchange','pagehide','ekab:study-context']) {
     window.addEventListener(type, stop, {capture:true, passive:true, signal});
   }
-  const check = node.closest('.knowledge-check');
-  if (check && !check.open && matchMedia('(max-width:720px)').matches) {
-    check.querySelector(':scope > summary')?.click();
+  // The reader can move recall or extra reading into a different disclosure
+  // after the initial reveal. Open that new parent only while still restoring.
+  let parent;
+  function openParent() {
+    const current = node.closest('details');
+    if (parent === current) return;
+    parent = current;
+    const check = node.closest('.knowledge-check');
+    if (check && !check.open && matchMedia('(max-width:720px)').matches) {
+      check.querySelector(':scope > summary')?.click();
+    }
+    for (let d = current; d; d = d.parentElement?.closest('details')) d.open = true;
   }
-  for (let d = node.closest('details'); d; d = d.parentElement?.closest('details')) d.open = true;
+  openParent();
   const focus = node.querySelector('mark.ls-phrase') || node;
   const lesson = node.closest('.reader-fold');
   const scope = noteScope();
   const align = () => {
     if (signal.aborted || !focus.isConnected || (lesson && !lesson.open) || scope !== noteScope()) return;
+    const moved = parent !== node.closest('details');
+    if (moved) openParent();
     alignNote(focus);
-    if (document.activeElement === document.body) focusNote(focus);
+    if (moved || document.activeElement === document.body) focusNote(focus);
   };
   alignNote(focus);
   focusNote(focus);

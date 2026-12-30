@@ -245,7 +245,7 @@ test('a direct #enimerosi link closes to Home without leaving the page', async (
 });
 
 test('R4-43: an unavailable source image leaves only the text of the card', async () => {
-  const { createNewsFigure } = await import('./enimerosi.mjs');
+  const { createNewsFigure } = await import('./enimerosi-media.mjs');
   const doc = { createElement(tag) {
     return { tag, children: [], events: {},
       setAttribute(key, value) { this[key] = value; },
@@ -319,7 +319,7 @@ test('priority view keeps active SOS, nearest deadlines and then newest, without
 });
 
 test('R4-43: unconfirmed photo pairs are never requested, a different image can render', async () => {
-  const {createNewsFigure} = await import('./enimerosi.mjs');
+  const {createNewsFigure} = await import('./enimerosi-media.mjs');
   const doc = {createElement: tag => ({tag, append(){}, addEventListener(){}})};
   for (const [id,url] of [
     ['ekab-era-oloklirosi-2026', 'https://www.ekab.gr/files/2026/11/1.jpg'],
@@ -355,7 +355,7 @@ test('R4-43: a bad image cannot take down the reader or bypass publication check
 });
 
 test('complete two truncated chart descriptions and respect later replacements', async () => {
-  const { diagramDescription } = await import('./enimerosi.mjs');
+  const { diagramDescription } = await import('./enimerosi-media.mjs');
   for (const [id, pattern] of [['who-score-2026', /54%.*74%.*2025/], ['ec-talzenna-prostatis-2026', /69%.*47%/]]) {
     const ending = id === 'who-score-2026' ? 'Καταγραφή 202' : 'Χωρίς εξέλιξη στα 4 έτη ';
     const item = { id, image: { url: 'content/enimerosi/images/' + id + '.png', alt: ending.padStart(160, '.') } };
@@ -411,4 +411,83 @@ test('R4-45: switching layouts reopens the same dialog and preserves the focused
   setReaderLayout(dialog, false, back);
   assert.deepEqual(log, [false, 'modal', 'back', 'close', true, 'side', 'source', 'close', false, 'modal', 'source']);
   assert.equal(dialog.scrollTop, 57);
+});
+
+test('R4-44: both SOS fields use the same expiry without promoting other editorial pins', async () => {
+  const { isActiveSos, priorityPosts } = await import('./enimerosi-core.mjs');
+  const flag = post({ id: 'flag', importance: 'sos', publishedAt: '2026-12-13' });
+  const closed = post({ ...flag, id: 'closed', expiresAt: '2026-12-13T23:59:00+02:00' });
+  const pin = post({ id: 'pin', pinReason: 'new-guideline', publishedAt: '2026-12-01' });
+  const recent = post({ id: 'new', publishedAt: '2026-12-14T09:00:00+02:00' });
+  assert.equal(isActiveSos(flag, NOW), true);
+  assert.equal(isActiveSos(closed, NOW), false);
+  assert.equal(isActiveSos(flag, new Date('2026-12-18T12:00:00Z')), false);
+  assert.deepEqual(priorityPosts([pin, recent, closed, flag], NOW).map(p => p.id), ['flag', 'new', 'closed', 'pin']);
+  assert.equal(flag.pinReason, undefined);
+});
+
+test('R4-43: a remote image must come from the article publisher', () => {
+  const withRemote = (source, url) => post({
+    source: {name:'Δελτίο', url:source},
+    image: {url, alt:'Εικόνα δημοσίευσης', caption:'Φωτογραφία φορέα'}
+  });
+  const ekab = 'https://www.ekab.gr/';
+  for (const [source, url] of [
+    [ekab, 'https://www.who.int/sample.jpg'],
+    ['https://moh.gov.gr/', 'https://eody.gov.gr/sample.jpg'],
+    ['index.html', 'https://www.ekab.gr/sample.jpg']
+  ]) {
+    const item = withRemote(source, url);
+    const data = {posts:[item]};
+    assert.equal(validateFeed(data).errors.length, 1);
+    const display = validateFeed(data, {forDisplay:true});
+    assert.equal(display.posts.length, 1);
+    assert.equal(display.posts[0].image, undefined);
+    assert.equal(display.posts[0].source.url, source);
+    assert.equal(item.image.url, url);
+  }
+  for (const item of [
+    withRemote(ekab, 'https://ekab.gr/sample.jpg'),
+    withRemote('https://www.who.int/news/', 'https://cdn.who.int/sample.jpg')
+  ]) {
+    const data = {posts:[item]};
+    assert.deepEqual(validateFeed(data).errors, []);
+    assert.equal(validateFeed(data, {forDisplay:true}).posts[0].image.url, item.image.url);
+  }
+});
+
+test('R4-43: only the reviewed article and asset can use the credited original', async () => {
+  const { cardPhoto } = await import('./enimerosi-media.mjs');
+  const item = feed.posts.find(p => p.id === 'ps-neos-archigos-2026');
+  const photo = cardPhoto(item);
+  assert.equal(photo.url, 'https://civilprotection.gov.gr/sites/default/files/2026-12/arxhgos_0.jpg');
+  assert.match(photo.caption, /Πολιτικής Προστασίας/);
+  assert.ok(photo.alt);
+  const variants = [
+    { id: 'new-id' }, { source: { ...item.source, url: 'https://civilprotection.gov.gr/' } },
+    { image: null }, { image: { ...item.image, caption: '' } },
+    { image: { ...item.image, url: 'content/enimerosi/images/new-file.jpg' } },
+    { image: { ...item.image, alt: ' ' } }
+  ];
+  for (const change of variants) assert.equal(cardPhoto({ ...item, ...change }), null);
+  const other = post({ image: { url: 'https://www.ekab.gr/img.jpg', alt: 'ΕΚΑΒ', caption: 'ΕΚΑΒ' } });
+  assert.equal(cardPhoto(other), null);
+  assert.notEqual(photo.url, item.image.url);
+});
+
+test('R4-43: an existing study chart belongs in the summary, never in the card', async () => {
+  const { cardPhoto, readerDiagram } = await import('./enimerosi-media.mjs');
+  const { reviewedSummary } = await import('./enimerosi-display.mjs');
+  for (const id of ['ecdc-ilara-oktovrios-2026', 'who-score-2026']) {
+    const item = feed.posts.find(p => p.id === id);
+    assert.equal(cardPhoto(item), null);
+    assert.equal(readerDiagram(item), item.image);
+    assert.equal(readerDiagram({ ...item, id: 'different' }), null);
+    assert.equal(readerDiagram({ ...item, image: { ...item.image, caption: 'Φωτογραφία' } }), null);
+  }
+  for (const id of ['aha-asa-ich-guideline-2026', 'ilcor-costr-2026', 'ng112-2026', 'who-nipah-india-2026']) {
+    const item = reviewedSummary(feed.posts.find(p => p.id === id));
+    assert.equal(readerDiagram(item), null);
+    assert.equal(cardPhoto(item), null);
+  }
 });

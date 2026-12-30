@@ -5,6 +5,7 @@ import { QUESTIONS } from '../../tools/vital-signs/core.mjs';
 import { TOPICS } from '../../tools/handover-lab/core.mjs';
 import { ITEMS } from '../../tools/ecg-lab/core/ecg-practice.mjs';
 import { labPoints, casePoint, casePoints } from './lab-points.mjs';
+import { skillLocation, skillPoint, skillPoints } from './skill-points.mjs';
 import { projectReport } from './report-fields.mjs';
 
 const read = path => readFileSync(new URL('../../tools/' + path, import.meta.url), 'utf8');
@@ -39,11 +40,18 @@ test('the public lab registry exactly covers the exercise banks and binds each c
   assert.deepEqual(seen, known);
 });
 
-test('the public case reports the decision point without the path or outcome', () => {
+test('case reports identify public reading points without the path or outcome', () => {
   const item = JSON.parse(read('../content/cases/cases.json')).cases[0];
   const known = new Set(casePoints());
-  assert.equal(known.size, 6);
-  assert.deepEqual(new Set(Object.keys(item.nodes).map(step => casePoint(item.id,step))), known);
+  const prompts = Object.keys(item.nodes).map(step => casePoint(item.id,step));
+  assert.deepEqual(prompts,['L-park-01','L-park-02','L-park-03','L-park-04','L-park-05','L-park-06']);
+  const explanations = Object.values(item.nodes).flatMap(node => node.choices)
+    .filter(option => option.feedback || option.why).map(option => option.explanationId);
+  const review = item.debrief.map((_,i) => 'L-park-'+String(i+8).padStart(2,'0'));
+  const published = [...prompts,'L-park-07',...review,...explanations];
+  assert.equal(known.size,25);
+  assert.equal(published.length,known.size);
+  assert.deepEqual(new Set(published),known);
   assert.equal(casePoint('other',item.start), undefined);
   assert.equal(casePoint(item.id,'safe'), undefined);
   for (const question of known) {
@@ -52,5 +60,47 @@ test('the public case reports the decision point without the path or outcome', (
     assert.equal(projectReport({...data,page:'practice.html'},known), null);
     assert.equal(projectReport({...data,path:[1]},known), null);
     assert.equal(projectReport({...data,outcome:'safe'},known), null);
+    assert.ok(projectReport(data,known).body.includes('cases.html#'+question));
+    for (const extra of [{lesson:1},{paragraph:3},{week:'2026-W28'},{choice:2},{note:'private'}]) {
+      assert.equal(projectReport({...data,...extra},known), null);
+    }
   }
+});
+
+test('each skills prompt and subquestion returns to the original topic without an answer or position', () => {
+  const known = new Set(skillPoints());
+  const seen = new Set();
+  for (const name of ['airway','auscultation','equipment']) {
+    const page = 'mentor-' + name + '.html';
+    const { topics } = JSON.parse(read('skills-lab/labs/' + name + '.json'));
+    for (const topic of topics) for (const exercise of topic.exercises) {
+      const {id,steps,items,fields,answers} = exercise;
+      const keys = steps ? steps.map(step=>step.id) : (items || fields || Object.keys(answers)).map((_,i)=>i+1);
+      if (topic.exercises[0] === exercise) keys.push('goal');
+      if (exercise.why) keys.push('why0');
+      for (const n of Object.keys(exercise.notes || {})) keys.push('why' + n);
+      items?.forEach((item,i)=>{ if (item.why) keys.push('why' + (i+1)); });
+      assert.equal(skillPoint(id).id,'L-' + id);
+      for (const key of [null,...keys.reverse()]) {
+        const point = skillPoint(id,key);
+        assert.equal(skillLocation(point.id),point);
+        assert.equal(point.href,page + '?topic=' + topic.id + '#' + point.id);
+        assert.equal(point.exercise,id);
+        assert.equal(point.key,key);
+        assert.ok(!seen.has(point.id) && point.id.length <= 18);
+        seen.add(point.id);
+        const data = {page,category:'answer',question:point.id};
+        assert.ok(projectReport(data,known)?.body.includes(point.href));
+        assert.equal(projectReport({...data,page:'mentor-vitals.html'},known),null);
+        assert.equal(projectReport({...data,answer:'private'},known),null);
+        assert.equal(projectReport(data,new Set()),null);
+      }
+      for (const bad of [0,-1,keys.length+1,1.5,'why99','1',{},[1]]) assert.equal(skillPoint(id,bad),undefined);
+    }
+  }
+  assert.equal(known.size,420);
+  assert.deepEqual(seen,known);
+  assert.equal(skillPoint('air-path','trachea').id,'L-sk-2-7');
+  assert.equal(skillPoint('anatomy-label',1).id,'L-sk-1-1');
+  for (const id of ['L-sk-2-8','L-sk-2-01','L-sk-0-1','L-sk-40-1','L-sk-2-1?x']) assert.equal(skillLocation(id),undefined);
 });

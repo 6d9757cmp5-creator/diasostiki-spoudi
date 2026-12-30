@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 
 const source = new URL('./service-worker.js', import.meta.url);
@@ -119,6 +120,23 @@ test('full download includes practical labs, their media, sources, assessment an
   }
 });
 
+test('full download covers every public entry page and legacy redirect except identity callbacks', async () => {
+  const root = new URL('../../', import.meta.url);
+  const routes = existsSync(new URL('pages/source', root))
+    ? (await import('../../tools/ci/page-layout.mjs')).readPageRoutes(fileURLToPath(root)).map(r => r.publicPath)
+    : readdirSync(root).filter(name => name.endsWith('.html') && name !== 'pr6-images-preview.html');
+  assert.ok(routes.includes('chapter.html') && routes.includes('index.html'));
+  const callbacks = new Set(['oauth-callback.html','telegram-callback.html','contact-verification.html']);
+  const f = fixture();
+  await f.install();
+  assert.ok(!f.calls.has(url('chapter.html')), 'legacy routes belong to the optional download');
+  assert.equal((await f.download()).type, 'done');
+  const pages = new Set([...f.calls.keys()].map(path => new URL(path).pathname));
+  const missing = routes.filter(name => !callbacks.has(name) && !pages.has('/course/' + name));
+  assert.deepEqual(missing, []);
+  for (const name of callbacks) assert.ok(!pages.has('/course/' + name), name);
+});
+
 test('return pages bypass runtime caches even on a cancellation or plain visit', () => {
   const f = fixture();
   for (const page of ['oauth-callback', 'telegram-callback', 'contact-verification']) {
@@ -145,6 +163,13 @@ test('upgrading a complete copy also refreshes the lesson atlas entry points', a
   for (const [, ref] of markup.matchAll(/(?:src|href)="([.]{2}\/[.]{2}\/tools\/anatomy-3d\/[^"]+)"/g)) {
     assert.ok(f.calls.has(new URL(ref, url('ui-tools/anatomy-3d/index.html')).href), ref);
   }
+  const loader = readFileSync(new URL('../../tools/anatomy-3d/whole-body.mjs',import.meta.url),'utf8');
+  const plate = loader.match(/import\('\.\/(fallback-2d\.mjs\?v=\d+)'/)[1];
+  assert.ok(f.calls.has(url('tools/anatomy-3d/'+plate)),plate);
+  const atlas = readFileSync(new URL('../../ui-tools/anatomy-3d/exploded/index.html',import.meta.url),'utf8');
+  const search = atlas.match(/from '\.\.\/\.\.\/\.\.\/(tools\/anatomy-3d\/atlas-search\.mjs\?v=\d+)'/)[1];
+  assert.ok(f.calls.has(url(search)),search);
+  assert.ok(atlas.includes("new URL('../../../"+search+"',location.href)"));
   for (const route of ['saek-course-10.html', 'tools/anatomy-3d/saek-jumps.js', 'ui-tools/anatomy-3d/index.html',
     'tools/anatomy-3d/whole-body.mjs', 'tools/anatomy-3d/anatomy-v6.css', 'tools/anatomy-3d/fallback-2d.mjs']) {
     assert.ok(routes.includes('/course/' + route), route);
@@ -164,4 +189,58 @@ test('an uncached classroom screen must never show the personal home page',async
     'app/study/classroom-state.mjs?v=1','styles/classroom-display.css?v=1','styles/classroom.css?v=1']){
     assert.ok(f.calls.has(url(name)),name);
   }
+});
+
+test('all study sign-in buttons load the same cached account UI and return helper', async () => {
+  const f = fixture();
+  await f.install();
+  await f.download();
+  const read = (path,publicPath=path) => {
+    const file = new URL('../../'+path,import.meta.url);
+    return readFileSync(existsSync(file) ? file : new URL('../../'+publicPath,import.meta.url),'utf8');
+  };
+  const account = read('app/ui/updates.js','updates.js').match(/account:'(account-ui\.js\?app=[^']+)'/)[1];
+  const helper = read('app/account/account-ui.js','account-ui.js').match(/from '\.\/(app\/account\/certificate-return\.mjs\?v=\d+)'/)[1];
+  const reminder = read('app/study/study-addons.mjs','study-addons.mjs').match(/import\('\.\/(app\/study\/keep-progress\.mjs\?v=\d+)'/)[1];
+  const destination = read('app/study/keep-progress.mjs').match(/from '\.\.\/account\/(certificate-return\.mjs\?v=\d+)'/)[1];
+  for (const asset of [account,helper,reminder,'app/account/'+destination]) assert.ok(f.calls.has(url(asset)),asset);
+  const cloud = read('app/account/account-ui.js','account-ui.js').match(/import\('\.\/(cloud-sync\.js\?app=[\d.]+)'/)[1];
+  assert.ok(f.calls.has(url(cloud)),cloud);
+  const helpers = [...read('services/sync/cloud-sync.js','cloud-sync.js').matchAll(/from '\.\/(services\/sync\/sync-(?:local\.js|session\.mjs)\?v=\d+)'/g)];
+  assert.equal(helpers.length,2);
+  for(const [,path] of helpers)assert.ok(f.calls.has(url(path)),path);
+  const cert = read('pages/source/account/certificate.html').match(/import\('\.\/(app\/progress\/certificate\.mjs\?v=\d+)'/)[1];
+  const access = read('app/progress/certificate.mjs').match(/from '\.\.\/account\/(study-access\.mjs\?v=\d+)'/)[1];
+  for (const path of [cert,'app/account/'+access]) assert.ok(f.calls.has(url(path)),path);
+  for (const module of ['app/account/study-access.mjs','app/study/keep-progress.mjs']) {
+    assert.ok(read(module).includes("'../../"+account+"'"),module);
+  }
+});
+
+test('the displayed storage estimate stays within 5% of the optional download', async () => {
+  const { OFFLINE_MB, freeSpaceMb, sizeText } = await import('../../app/ui/offline-choice.mjs');
+  const root = new URL('../../', import.meta.url);
+  const pages = new Map(), assets = new Map();
+  if (existsSync(new URL('pages/source', root))) {
+    const { readPageRoutes } = await import('../../tools/ci/page-layout.mjs');
+    const { readAssetRoutes } = await import('../../tools/ci/asset-layout.mjs');
+    for (const r of readPageRoutes(fileURLToPath(root))) pages.set(r.publicPath, Buffer.byteLength(r.bytes));
+    for (const r of readAssetRoutes()) assets.set(r.publicPath, r.source);
+  }
+  const f = fixture();
+  assert.equal((await f.download()).type, 'done');
+  let bytes = 0;
+  for (const path of f.calls.keys()) {
+    const name = decodeURIComponent(new URL(path).pathname.slice('/course/'.length));
+    bytes += pages.get(name) ?? statSync(new URL(assets.get(name) || name, root)).size;
+  }
+  assert.ok(Math.abs(OFFLINE_MB * 1e6 - bytes) <= bytes * 0.05, String(bytes));
+  const space = (quota, usage) => freeSpaceMb({ estimate: async () => ({quota, usage}) });
+  assert.equal(await space(150e6, 51e6), 99);
+  assert.equal(await space(10, 12), 0);
+  assert.equal(await space(150e6, undefined), null);
+  assert.equal(await space(0, 0), 0);
+  assert.match(sizeText(null), /δεν είναι διαθέσιμη/);
+  assert.match(sizeText(0), /λίγος/);
+  assert.doesNotMatch(sizeText(1000), /λίγος/);
 });

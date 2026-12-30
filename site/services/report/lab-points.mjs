@@ -1,6 +1,9 @@
+import { isFixedPoint } from './fixed-points.mjs?v=18';
 // Public exercise identifiers only. Never infer the exercise from a URL or student input.
-import { isAtlasPoint } from './atlas-points.mjs';
+import { isAtlasPoint } from './atlas-points.mjs?v=3';
 import { isGlobalPoint } from './global-points.mjs';
+import { lawLocation } from './law-points.mjs';
+import { isTopicPoint } from './urgent-points.mjs';
 const routes = new Map();
 function register(page, names) {
   for (const name of names.split(' ')) routes.set('L-' + name, page + '.html');
@@ -13,14 +16,21 @@ register('mentor-vitals', 'bp-cuff bp-position spo2-artefact spo2-data temp-meth
 register('mentor-ecg', 'strip-1 strip-2 strip-3 strip-4 strip-5');
 register('farmaka', 'ph-01 ph-02 ph-03 ph-04 ph-05 ph-06 ph-07 ph-08 ph-09 ph-10 ph-11 ph-12');
 
-// The public step is independent of attempts, choices and the outcome.
-const park = new Map([
-  ['scene','L-park-01'], ['response','L-park-02'], ['breathing','L-park-03'],
-  ['compressions','L-park-04'], ['aed','L-park-05'], ['shock','L-park-06']
-]);
-export const casePoint = (id, step) => id === 'adult-collapse-park' ? park.get(step) : undefined;
-const parkPoints = new Set(park.values());
-export const casePoints = () => [...parkPoints];
+export { casePoint, casePoints } from './case-points.mjs';
+
+// The filtered list of missed actions must refer to the original published step.
+const practice = new Set();
+export const practicalCounts = Object.freeze([6, 7, 6, 6, 6, 6]);
+export function practicalStep(n, index) {
+  if (!Number.isInteger(n) || n < 1 || n > practicalCounts.length) return;
+  if (!Number.isInteger(index) || index < 1 || index > practicalCounts[n - 1]) return;
+  return 'L-practice-' + n + '-' + index;
+}
+for (const [offset, count] of practicalCounts.entries()) {
+  for (let step = 1; step <= count; step++) practice.add(practicalStep(offset + 1, step));
+}
+export const practicalSteps = () => [...practice];
+export const practicalPage = page => page === 'practical_exam.html' || page === 'exam-sim.html';
 
 // The adaptive quiz reorders cases. Only the original case ID determines the report.
 const pharma = new Set();
@@ -34,7 +44,10 @@ const pairs = [
 ];
 for (const pair of pairs) for (let variant=1;variant<=4;variant++) pharma.add('P-combo-' + pair + '-' + variant);
 export const pharmaPoints = () => [...pharma];
-export const isPharmaPoint = id => pharma.has(id);
+// Explanations use a distinct receipt and note, even when two variants share text.
+const reasons = new Set([...pharma, ...[...routes.keys()].filter(id => id.startsWith('L-ph-'))].map(id => id + '-why'));
+export const pharmaReasons = () => [...reasons];
+export const isPharmaPoint = id => pharma.has(id) || reasons.has(id);
 export const labPoints = () => [...routes.keys()];
-export const isExercisePoint = (id, page) => (page === 'cases.html' && parkPoints.has(id)) || isAtlasPoint(id, page) || (page === 'farmaka.html' && isPharmaPoint(id)) || isGlobalPoint(id, page) || (routes.has(id) && routes.get(id) === page);
+export const isExercisePoint = (id, page) => isFixedPoint(id, page) || (page === 'profession-law.html' && !!lawLocation(id)) || (page === 'protocols.html' && isTopicPoint(id)) || (practicalPage(page) && practice.has(id)) || isAtlasPoint(id, page) || (page === 'farmaka.html' && isPharmaPoint(id)) || isGlobalPoint(id, page) || (routes.has(id) && routes.get(id) === page);
 export const isLabPoint = isExercisePoint;

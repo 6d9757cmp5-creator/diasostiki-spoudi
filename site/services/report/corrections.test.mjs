@@ -71,6 +71,8 @@ test('a later correction belongs only to the same practical scenario', t => {
 });
 
 for (const [page,question,other] of [
+  ['practical_exam.html','L-practice-2-7','L-practice-2-6'],
+  ['exam-sim.html','L-practice-1-1','L-practice-2-1'],
   ['cases.html','L-park-01','L-park-06'],
   ['ui-tools/anatomy-3d/index.html','A-m-01','A-f-04'],
   ['mentor-handover.html','L-breath-structure','L-fall-structure'],
@@ -148,4 +150,64 @@ test('reject inconsistent daily review coordinates', t => {
   assert.equal(data.size,0);
   rememberPoint(fields);
   assert.deepEqual(JSON.parse(data.get('ekab.report.points.v1')), [['01/2/101',0]]);
+});
+
+test('a single acknowledgement clears the same published fix from the lesson and the exam', t => {
+  const data = storage(t);
+  for (const n of [2,9]) {
+    const paragraph = {category:'content',page:'saek-course-17.html',lesson:n,paragraph:6};
+    const bank = {category:'answer',page:'exam-sim.html',question:'saek-17-'+n};
+    for (const order of [[paragraph,bank], [bank,paragraph]]) {
+      for (const item of order) rememberPoint(item,new Map());
+      assert.equal(JSON.parse(data.get('ekab.report.points.v1')).length,2);
+      dismissCorrection(nextCorrection());
+      assert.equal(nextCorrection(),undefined);
+      assert.equal(data.size,0);
+    }
+  }
+});
+
+test('keep a new report against the same fix and distinct corrections with matching text', t => {
+  const data = storage(t);
+  const fields = {category:'content',page:'saek-course-17.html',lesson:9};
+  const bank = {category:'answer',page:'exam-sim.html',question:'saek-17-9'};
+  const shared = {revision:2,text:'A'};
+  const fixes = new Map([['17/9/6',shared],['saek-17-9',shared],['17/9/105',{...shared}]]);
+  for (const item of [{...fields,paragraph:6},bank,{...fields,paragraph:105}]) rememberPoint(item,new Map());
+  const notice = nextCorrection(fixes);
+  rememberPoint(bank,fixes);
+  dismissCorrection(notice,fixes);
+  assert.equal(nextCorrection(fixes).point,'17/9/105');
+  dismissCorrection(nextCorrection(fixes),fixes);
+  assert.deepEqual(JSON.parse(data.get('ekab.report.points.v1')),[['saek-17-9',2]]);
+});
+
+test('a later generation fix matches only the reported public topic and quiz step', t => {
+  const data = storage(t);
+  const fixes = new Map();
+  const key = 'ekab.report.points.v1';
+  const page = 'protocols.html';
+  const category = 'generated';
+  const question = 'Q-consciousness-3';
+  for (const body of [
+    {page,category}, {page,category,question:'Q-pdf-3'}, {category,page:'pdf-library.html',question},
+    {page,category,question:'Q-unknown-1'}, {page,category:'answer',question}
+  ]) rememberPoint(body,fixes);
+  assert.equal(data.size,0);
+  rememberPoint({page,category,question},fixes);
+  assert.deepEqual(JSON.parse(data.get(key)),[[question,0]]);
+  for (const other of ['Q-pdf-3','Q-consciousness-2','Q-airway-3','L-t-consciousness']) {
+    fixes.set(other,{revision:1,text:'other'});
+  }
+  assert.equal(nextCorrection(fixes),undefined);
+  fixes.set(question,{revision:1,text:'step changed'});
+  const notice = nextCorrection(fixes);
+  assert.equal(notice.point,question);
+  dismissCorrection(notice,fixes);
+  assert.equal(data.size,0);
+  rememberPoint({page:'pdf-library.html',category,question:'Q-pdf-3'},fixes);
+  assert.deepEqual(JSON.parse(data.get(key)),[['Q-pdf-3',1]]);
+  assert.equal(nextCorrection(fixes),undefined);
+  fixes.set('Q-pdf-3',{revision:2,text:'next change'});
+  assert.equal(nextCorrection(fixes).point,'Q-pdf-3');
 });

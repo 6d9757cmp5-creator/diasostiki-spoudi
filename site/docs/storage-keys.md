@@ -25,7 +25,7 @@
 | `ekab.activity.v1.<device>.gs.study`, `.gs.exam` (μόνο στη συσκευή) | `app/progress/activity-time.js` | `app/progress/learning-record.mjs` | — | — |
 | `ekab.activity.v1.<device>.<subject>.case`, `.review` (τοπική ανάλυση, οι χρόνοι περιλαμβάνονται σε exam και study) | `app/progress/activity-time.js` | `app/progress/learning-record.mjs` | — | — |
 | `ekab.cases.v1` | `app/exams/case-engine.mjs` | `app/exams/case-engine.mjs` | — | `app/exams/case-engine.mjs` |
-| `ekab.cert.login.v1` (sessionStorage, πάροχος, κωδικός σελίδας και ώρα εκκίνησης, ισχύς 10 λεπτά) | app/account/certificate-return.mjs | app/account/certificate-return.mjs | app/account/certificate-return.mjs | app/account/certificate-return.mjs |
+| `ekab.cert.login.v1` (sessionStorage, πάροχος, κωδικός σελίδας ή αριθμοί μαθήματος και κεφαλαίου ΣΑΕΚ, ώρα εκκίνησης, έως 10 λεπτά. Καθαρίζεται και κατά την επιστροφή στην εφαρμογή μετά από ακύρωση) | app/account/certificate-return.mjs | app/account/certificate-return.mjs | app/account/certificate-return.mjs | app/account/certificate-return.mjs |
 | `ekab.certname.v1` | `app/progress/certificate.mjs` | `app/progress/certificate.mjs` | — | `app/progress/certificate.mjs` |
 | `ekab.enimerosi.device.v1` | `app/home/enimerosi.mjs` | `app/home/enimerosi.mjs` | — | `app/home/enimerosi.mjs` |
 | `ekab.enimerosi.liked.v1` | `app/home/enimerosi.mjs` | `app/home/enimerosi.mjs` | — | `app/home/enimerosi.mjs` |
@@ -38,6 +38,7 @@
 | `ekab.groups.v1` | `services/community/community.mjs` | — | — | `services/community/community.mjs` |
 | `ekab.gs.answers.v1` | — | `pages/source/study/global-standard.html` | — | `pages/source/study/global-standard.html` |
 | `ekab.gs.master` | `pages/source/study/global-standard.html` | `pages/source/study/global-standard.html` | `pages/source/study/global-standard.html` | `pages/source/study/global-standard.html` |
+| `ekab.study.reading.v1` (sessionStorage, έως 6 θέσεις στην ίδια καρτέλα για 2 ώρες, με αναγνωριστικό παραγράφου και κατάσταση υποενοτήτων) | `app/study/study-reading.mjs` | `app/study/study-reading.mjs` | — | `app/study/standard-attempt.mjs` |
 | `ekab.gs.attempt.v1.<set>` (sessionStorage, πρόχειρη απάντηση στην ίδια καρτέλα, επαναφορά έως 12 ώρες) | `app/study/standard-attempt.mjs` | `app/study/standard-attempt.mjs` | — | `app/study/standard-attempt.mjs` |
 | `ekab.gs.context.v1` (τυχαία τιμή που αλλάζει στη σύνδεση, αποσύνδεση και πλήρη μηδενισμό) | `app/study/standard-attempt.mjs` | `app/study/standard-attempt.mjs` | — | `app/account/account-ui.js` |
 | `ekab.gs.scores.v1` | `pages/source/study/global-standard.html` | `app/progress/overall-result.mjs` | — | `pages/source/study/global-standard.html` |
@@ -142,7 +143,7 @@
 
 Η σάρωση είναι στατική και δεν εκτελεί όλες τις οθόνες. Οι λειτουργικές ροές και η απουσία απώλειας προόδου επαληθεύονται στα επόμενα βήματα με τον δοκιμαστικό χρήστη.
 
-Στο `ekab.pentalepto.v1` το αναγνωριστικό `saek-10-7-check-1` αντιστοιχεί στην πρώτη ερώτηση αυτοελέγχου του 10/7. Η εγγραφή κεφαλαίου `saek-10-7` παραμένει χωριστή. Οι εγγραφές δεν περιέχουν κείμενο ερωτήσεων ή απαντήσεων.
+Στο `ekab.pentalepto.v1` το αναγνωριστικό `saek-10-7-check-1` αντιστοιχεί στην πρώτη ερώτηση αυτοελέγχου του 10/7. Η εγγραφή κεφαλαίου `saek-10-7` παραμένει χωριστή. Στο `ekab.pentalepto.live.v1` το `promptEdition` διατηρεί τη διατύπωση του γύρου. Τιμή 0 σημαίνει αρχική ερώτηση, 1 σημαίνει νέες εκφωνήσεις μόνο για το 10/7 και 2 περιλαμβάνει επιπλέον τα 11 κεφάλαια του 08. Σε παλιότερη εγγραφή χωρίς αυτό το πεδίο, το `newPrompts` διακρίνει την έκδοση 1 από την 0. Οι εγγραφές δεν περιέχουν κείμενο ερωτήσεων ή απαντήσεων.
 
 ### Φαρμακολογία · θέση στον κατάλογο
 Το `ekab.pharma.reader.v1` στο sessionStorage κρατά ανά καρτέλα την τελευταία αναζήτηση με αποτελέσματα, τα φίλτρα, κωδικούς ανοιχτών καρτών, δείκτες ενοτήτων και θέση ανάγνωσης. Χρησιμοποιείται σε επαναφόρτωση ή επιστροφή στην ίδια εγγραφή ιστορικού για έως 12 ώρες. Καθαρίζεται όταν αλλάζει ο χρήστης. Δεν αποστέλλεται στον διακομιστή.

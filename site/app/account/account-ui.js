@@ -1,3 +1,4 @@
+import { forgetStudyLogin } from './app/account/certificate-return.mjs?v=3';
 import {changeStudyContext} from './app/study/standard-attempt.mjs';
 import { client, cloudFeatures } from './appwrite-client.js?app=27.1.68';
 import { Account } from './vendor/appwrite-29.1.0/account.js';
@@ -50,6 +51,9 @@ export function loginWithTelegram() {
 export function initAccountUI() {
   if (initialized) return;
   initialized = true;
+  // The provider callbacks consume the marker themselves. A fresh visit to
+  // the app after cancellation must not inherit a previous destination.
+  if (window === window.top && !/\/(oauth|telegram)-callback\.html$/.test(location.pathname)) forgetStudyLogin();
   let triggers = [...document.querySelectorAll('[data-account-open]')];
   if (!triggers.length) {
     const host = document.querySelector('.header-row .utility, .top .utility');
@@ -69,14 +73,19 @@ export function initAccountUI() {
     trigger.disabled = false;
   }
   const dialog = document.createElement('dialog');
-  let syncManager = null;
+  let syncLifetime = null;
+  function detachSync() {
+    syncLifetime?.abort();
+    syncLifetime = null;
+    dialog.querySelector('[data-cloud-controls]').hidden = true;
+  }
   dialog.id = 'accountDialog';
   dialog.setAttribute('aria-labelledby', 'accountTitle');
   dialog.innerHTML = `<div class="dialog-inner account-dialog">
     <div class="account-dialog-heading"><h2 id="accountTitle">Ο λογαριασμός σου</h2><button class="dialog-close" type="button" aria-label="Κλείσιμο λογαριασμού">×</button></div>
     <p data-account-message></p>
     <section class="cloud-controls" data-contact-controls hidden><h3>Επαλήθευση λογαριασμού</h3>
-      <p class="small muted">Για την ολοκλήρωση της εγγραφής απαιτείται επιβεβαιωμένο email και κινητό. Το κινητό επιβεβαιώνεται με Telegram, χωρίς SMS. Τα στοιχεία διατηρούνται στο ιδιωτικό Appwrite, όχι στο GitHub. <a href="legal.html">Πολιτική απορρήτου</a></p>
+      <p class="small muted">Για την ολοκλήρωση της εγγραφής απαιτείται επιβεβαιωμένο email και κινητό. Το κινητό επιβεβαιώνεται με Telegram, χωρίς SMS. Τα στοιχεία του λογαριασμού σου αποθηκεύονται ιδιωτικά. <a href="legal.html">Πολιτική απορρήτου</a></p>
       <p data-contact-status role="status" aria-live="polite">Έλεγχος στοιχείων…</p>
       <label data-contact-email-label hidden>Email <input data-contact-email type="email" autocomplete="email" maxlength="254"></label>
       <div class="actions"><button class="btn compact" data-contact-send-email type="button" hidden>Αποστολή email επιβεβαίωσης</button><button class="btn compact" data-contact-phone type="button" hidden>Επιβεβαίωση κινητού με Telegram</button><button class="btn compact secondary" data-contact-refresh type="button">Επανέλεγχος</button></div>
@@ -99,7 +108,7 @@ export function initAccountUI() {
 <section class="backup-card"><h3>Κράτησε ένα αντίγραφο</h3><p>Κατέβασε την πρόοδο ΕΟΠΠΕΠ και ΣΑΕΚ για να τη μεταφέρεις ή να την επαναφέρεις.</p><button class="btn compact" data-export-all type="button">Λήψη αντιγράφου προόδου</button><p class="small muted backup-hint">Τα προσωπικά PDF εξάγονται ξεχωριστά από τη βιβλιοθήκη «Τα PDF μου».</p></section>
 <section class="backup-card"><h3>Επαναφορά από αντίγραφο</h3><p>Επίλεξε το αρχείο αντιγράφου που είχες αποθηκεύσει. Θα ζητηθεί επιβεβαίωση πριν αντικατασταθεί η πρόοδος.</p><div class="file-select"><input id="importEverything" data-restore-all type="file" accept=".json,application/json" aria-label="Επιλογή αρχείου αντιγράφου προόδου"><label class="btn compact secondary" for="importEverything">Επιλογή αρχείου</label><span data-file-label>Δεν έχει επιλεγεί αρχείο</span></div></section>
 </div>
-<div class="app-version-row"><div><strong>Έκδοση <span id="currentAppVersion">v27.1.73</span></strong><p id="updateCheckStatus" role="status" aria-live="polite">Έλεγχος διαθέσιμης έκδοσης…</p></div><button class="btn compact secondary" id="checkAppUpdates" type="button">Έλεγχος ενημέρωσης</button></div>
+<div class="app-version-row"><div><strong>Ενημερώσεις εφαρμογής</strong><p id="updateCheckStatus" role="status" aria-live="polite">Έλεγχος για ενημερώσεις…</p></div><button class="btn compact secondary" id="checkAppUpdates" type="button">Έλεγχος ενημέρωσης</button><button class="btn compact" id="applyAccountUpdate" type="button" hidden>Ενημέρωση τώρα</button></div>
 <details class="storage-advanced"><summary>Προχωρημένες επιλογές</summary><div class="advanced-content"><h3>Παλαιό αντίγραφο ΕΟΠΠΕΠ</h3><p class="small muted">Μόνο για παλιό αντίγραφο από την ενότητα ΕΟΠΠΕΠ. Για να κρατήσεις και τη σημερινή πρόοδο, πάτησε πρώτα «Λήψη αντιγράφου προόδου».</p><div class="file-select"><input id="restore" type="file" accept=".json,application/json" aria-label="Επιλογή παλαιού αντιγράφου ΕΟΠΠΕΠ"><label class="btn compact secondary" for="restore">Επιλογή παλαιού αντιγράφου</label><span data-file-label>Δεν έχει επιλεγεί αρχείο</span></div><p class="small muted" id="restoreNotice" role="status" aria-live="polite"></p><div class="reset-progress"><h3>Επαναφορά προόδου ανά ενότητα</h3><p>Διάλεξε τι θέλεις να μηδενίσεις. Τα προσωπικά PDF, ο λογαριασμός και οι ρυθμίσεις σύνδεσης δεν διαγράφονται.</p>
 <div class="actions"><button class="btn compact danger-button" data-reset-scope="all" type="button">Μηδενισμός όλων</button><button class="btn compact danger-button" data-reset-scope="eoppep" type="button">Μηδενισμός ΕΟΠΠΕΠ</button><button class="btn compact danger-button" data-reset-scope="saek" type="button">Μηδενισμός ΣΑΕΚ</button><button class="btn compact danger-button" data-reset-scope="seminar:bls" type="button">Μηδενισμός BLS/AED</button><button class="btn compact danger-button" data-reset-scope="seminar:pbls" type="button">Μηδενισμός PBLS</button><button class="btn compact danger-button" data-reset-scope="seminar:ils" type="button">Μηδενισμός ILS</button><button class="btn compact danger-button" data-reset-scope="seminar:phtls" type="button">Μηδενισμός PHTLS</button><button class="btn compact danger-button" data-reset-scope="seminar:als" type="button">Μηδενισμός ALS</button></div><p class="small muted" data-reset-notice role="status" aria-live="polite"></p></div></div></details>
 </div></details>
@@ -188,14 +197,14 @@ export function initAccountUI() {
       if(!user||user.$id!==id)return;
       contactState=data;paintContact();
       if(data.complete)void attachSync();
-      else if(syncManager){syncManager.stop();syncManager=null;dialog.querySelector('[data-cloud-controls]').hidden=true;}
+      else detachSync();
     }catch(error){
       if(!user||user.$id!==id)return;
       // Explicit server-side disablement permits a safe rollout and rollback; other failures remain closed.
       if(error?.message==='registration_disabled'&&!registrationPilot){
         registrationEnabled=false;contactState=null;paintContact();void attachSync();return;
       }
-      contactState=null;paintContact();
+      contactState=null;paintContact();detachSync();
       contactStatus.textContent='Δεν ήταν δυνατός ο έλεγχος επαλήθευσης. Η τοπική μελέτη παραμένει διαθέσιμη.';
     }finally{contactRefresh.disabled=false;}
   }
@@ -216,12 +225,21 @@ export function initAccountUI() {
     finally{contactSend.disabled=false;}
   });
   async function attachSync() {
-    if(!user||(registrationEnabled&&!contactState?.complete)||!cloudFeatures.sync||syncManager)return;
-    const panel=dialog.querySelector('[data-cloud-controls]');panel.hidden=false;
+    if(!user||logout.disabled||remove.disabled||(registrationEnabled&&!contactState?.complete)||!cloudFeatures.sync||syncLifetime)return;
+    const profile=user;
+    const lifetime=new AbortController();
+    syncLifetime=lifetime;
+    const panel=dialog.querySelector('[data-cloud-controls]');
     try {
-      const { initCloudSync }=await import('./cloud-sync.js?app=27.1.106');
-      syncManager=await initCloudSync({user,status:panel.querySelector('[data-cloud-status]'),enableButton:panel.querySelector('[data-sync-enable]'),nowButton:panel.querySelector('[data-sync-now]'),pauseButton:panel.querySelector('[data-sync-pause]'),recoverButton:panel.querySelector('[data-sync-recover]')});
-    }catch { panel.querySelector('[data-cloud-status]').textContent='Ο συγχρονισμός δεν είναι διαθέσιμος. Η τοπική αποθήκευση συνεχίζεται.'; }
+      const { initCloudSync }=await import('./cloud-sync.js?app=27.1.111');
+      if(lifetime.signal.aborted)return;
+      await initCloudSync({user:profile,signal:lifetime.signal,status:panel.querySelector('[data-cloud-status]'),enableButton:panel.querySelector('[data-sync-enable]'),nowButton:panel.querySelector('[data-sync-now]'),pauseButton:panel.querySelector('[data-sync-pause]'),recoverButton:panel.querySelector('[data-sync-recover]')});
+      if(!lifetime.signal.aborted)panel.hidden=false;
+    }catch {
+      if(lifetime.signal.aborted)return;
+      detachSync();
+      dialog.querySelector('[data-sync-summary]').textContent='Ο συγχρονισμός δεν είναι διαθέσιμος. Η τοπική αποθήκευση συνεχίζεται.';
+    }
   }
   function paint() {
     login.hidden = Boolean(user);
@@ -242,8 +260,6 @@ export function initAccountUI() {
   const openAccount = () => {
     paint();
     paintRecallSettings();
-    const version=window.EkabUpdates?.version;
-    if(version)dialog.querySelector('#currentAppVersion').textContent='v'+version;
     dialog.showModal();
     window.EkabProgress?.checkpoint().catch(()=>{});
     window.EkabUpdates?.check?.();
@@ -258,20 +274,46 @@ export function initAccountUI() {
   });
   dialog.querySelector('.dialog-close').addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+  // Back from a provider can restore the page with its sign-in button disabled.
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted || user) return;
+    if (window === window.top) forgetStudyLogin();
+    if (login.disabled && cloudFeatures.googleLogin || telegramLogin.disabled && cloudFeatures.telegramLogin) paint();
+  });
   login.addEventListener('click', async () => {
     login.disabled = true;
     try { await loginWithGoogle(); }
-    catch { message.textContent = 'Η σύνδεση δεν ολοκληρώθηκε. Δοκίμασε ξανά αργότερα.'; login.disabled = !cloudFeatures.googleLogin; }
+    catch {
+      forgetStudyLogin();
+      message.textContent = 'Η σύνδεση δεν ολοκληρώθηκε. Δοκίμασε ξανά αργότερα.';
+      login.disabled = !cloudFeatures.googleLogin;
+    }
   });
   telegramLogin.addEventListener('click', () => {
     telegramLogin.disabled = true;
     message.textContent = 'Άνοιγμα του Telegram…';
     try { loginWithTelegram(); }
     catch {
+      forgetStudyLogin();
       message.textContent = 'Η σύνδεση με Telegram δεν ολοκληρώθηκε. Δοκίμασε ξανά αργότερα.';
       telegramLogin.disabled = !cloudFeatures.telegramLogin;
     }
   });
+  // The dialog may still display an earlier account after a login in another tab.
+  async function requireProfile(profile) {
+    const current=await account.get();
+    if(!profile?.$id || user!==profile || current.$id!==profile.$id || current.status===false)
+      throw new Error('account-changed');
+  }
+  async function requireTokenProfile(jwt,profile) {
+    if(!jwt)throw new Error('account-changed');
+    // Check this exact token without the cookie of another tab.
+    const response=await fetch(client.config.endpoint+'/account',{
+      credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(9000),
+      headers:{'X-Appwrite-Project':client.config.project,'X-Appwrite-JWT':jwt}
+    });
+    if(!response.ok || (await response.json()).$id!==profile.$id)throw new Error('account-changed');
+  }
   async function endSession() {
     try { await account.deleteSession({ sessionId: 'current' }); }
     catch (error) {
@@ -283,37 +325,56 @@ export function initAccountUI() {
     }
   }
   logout.addEventListener('click', async () => {
-    logout.disabled = true;
+    if(!user||logout.disabled||remove.disabled)return;
+    const profile=user;
+    logout.disabled = remove.disabled = true;
+    detachSync();
     try {
-      await endSession();
-      syncManager?.stop(); syncManager=null; sessionHint('none'); user = null;
-      dialog.querySelector('[data-cloud-controls]').hidden=true; paint();
+      try { await requireProfile(profile); await endSession(); }
+      catch(error){ if(error?.code!==401)throw error; }
+      sessionHint('none'); user = null;
+      paint();
     }
-    catch { message.textContent = 'Η αποσύνδεση δεν ολοκληρώθηκε. Έλεγξε τη σύνδεσή σου.'; }
-    finally { logout.disabled = false; }
+    catch { message.textContent = 'Η αποσύνδεση δεν ολοκληρώθηκε. Ανανέωσε τη σελίδα και έλεγξε τον ενεργό λογαριασμό.'; }
+    finally { logout.disabled = remove.disabled = false; }
   });
 
   // Account deletion: the synced copies go first, then the account itself. The worker deletes the user when it
   // holds an Appwrite server key; without one the account is blocked, so it can no longer sign in.
   remove.addEventListener('click', async () => {
-    if (!user || !confirm('Να διαγραφεί ο λογαριασμός σου; Σβήνονται τα αντίγραφα συγχρονισμού και ο λογαριασμός. Δεν αναιρείται. Η πρόοδος σε αυτή τη συσκευή μένει.')) return;
-    remove.disabled = true; message.textContent = 'Διαγραφή…';
+    if (!user || remove.disabled || logout.disabled || !confirm('Να διαγραφεί ο λογαριασμός σου; Σβήνονται τα αντίγραφα συγχρονισμού και ο λογαριασμός. Δεν αναιρείται. Η πρόοδος σε αυτή τη συσκευή μένει.')) return;
+    const profile=user;
+    logout.disabled = remove.disabled = true;
+    message.textContent = 'Έλεγχος λογαριασμού…';
+    detachSync();
     try {
-      syncManager?.stop(); syncManager = null;
-      const { deleteCloudData } = await import('./cloud-sync.js?app=27.1.106');
-      await deleteCloudData(user.$id);
+      const { deleteCloudData } = await import('./cloud-sync.js?app=27.1.111');
+      await requireProfile(profile);
+      const endpoint = String(window.EkabAIConfig?.workerUrl || '').replace(/\/+$/,'');
+      let jwt;
+      if(endpoint){
+        ({jwt}=await account.createJWT());
+        await requireTokenProfile(jwt,profile);
+      }
+      await requireProfile(profile);
+      message.textContent = 'Διαγραφή…';
+      await deleteCloudData(profile.$id);
+      await requireProfile(profile);
       let deleted = false;
-      try {
-        const { jwt } = await account.createJWT();
-        const endpoint = (url => { while (url.endsWith('/')) url = url.slice(0, -1); return url; })(String(window.EkabAIConfig?.workerUrl || ''));
-        if (endpoint) { const r = await fetch(endpoint + '/account/delete', { method: 'POST', headers: { 'X-Appwrite-JWT': jwt } }); deleted = r.ok; }
-      } catch {}
-      if (!deleted) await account.updateStatus();
-      try { await account.deleteSession({ sessionId: 'current' }); } catch {}
-      sessionHint('none'); user = null; dialog.querySelector('[data-cloud-controls]').hidden = true; paint();
-      message.textContent = 'Ο λογαριασμός διαγράφηκε.';
-    } catch { message.textContent = 'Η διαγραφή δεν ολοκληρώθηκε. Δοκίμασε ξανά με σύνδεση.'; }
-    finally { remove.disabled = false; }
+      if(endpoint){
+        const r = await fetch(endpoint + '/account/delete', {method:'POST',redirect:'error',headers:{'X-Appwrite-JWT':jwt}});
+        const result=await r.json();
+        deleted = r.ok && result?.ok===true;
+        if(!deleted && !(r.status===503 && result?.error==='unavailable'))throw new Error('unconfirmed');
+      }
+      if (!deleted) {
+        await requireProfile(profile);
+        await account.updateStatus();
+      }
+      sessionHint('none'); user = null; paint();
+      message.textContent = deleted ? 'Ο λογαριασμός διαγράφηκε.' : 'Ο λογαριασμός απενεργοποιήθηκε. Η οριστική διαγραφή δεν επιβεβαιώθηκε.';
+    } catch { message.textContent = 'Η διαγραφή δεν επιβεβαιώθηκε. Ανανέωσε τη σελίδα και έλεγξε τον ενεργό λογαριασμό.'; }
+    finally { logout.disabled = remove.disabled = false; }
   });
 
   const legacyInput=dialog.querySelector('#restore');

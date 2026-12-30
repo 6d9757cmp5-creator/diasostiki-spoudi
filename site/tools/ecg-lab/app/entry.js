@@ -1,2 +1,2 @@
 /** Stable public ECG entrypoint — canonical owner tools/ecg-lab. */
-import './ecg.js';
+import './ecg.js?v=2';

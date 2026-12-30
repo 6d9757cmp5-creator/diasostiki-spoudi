@@ -3,7 +3,7 @@ layout: null
 permalink: /progress-v6.html
 ---
 <!doctype html>
-<html lang="el">
+<html lang="el" data-lite>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -12,9 +12,21 @@ permalink: /progress-v6.html
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="styles/shell.css?v=78"><link rel="stylesheet" href="styles/overall-result.css?v=2">
+<link rel="stylesheet" href="styles/shell.css?v=80"><link rel="stylesheet" href="styles/overall-result.css?v=2">
 <link rel="stylesheet" href="styles/learning-record.css?v=4">
 <link rel="stylesheet" href="styles/news-settings.css?v=1">
+<style>
+/* Keep the pinned labels readable over the links that scroll beneath them. */
+html body #main .b-you .b-you-tabs {
+  background:var(--bg,#f5f5f7)!important;
+  border:1px solid var(--line,#d2d2d7);
+}
+#main .b-you :is(.b-pass,.b-fseg,.b-you-tabs) button, #main .b-you #remHour {min-height:44px!important}
+@media(max-width:720px){
+  #main .b-you .b-frow:has(.b-finfo) :is(#remHour,.b-fseg) {margin-block-start:8px!important}
+}
+#main .b-you :is(a,button,select,summary) {scroll-margin-block-start:calc(var(--top,56px) + 72px)}
+</style>
 </head>
 <body>
 <main class="b-main" id="main">
@@ -38,18 +50,17 @@ permalink: /progress-v6.html
   <div class="b-odds-head"><h2 class="b-lgroup-h b-you-h">Εκτίμηση <button type="button" class="b-info" popovertarget="oddsInfo" aria-label="Πώς υπολογίζεται"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button></h2>
    <div class="b-pass" role="radiogroup" aria-label="Βάση επιτυχίας"><span>Βάση</span><button type="button" role="radio" aria-checked="false" data-pass="0.5">50%</button><button type="button" role="radio" aria-checked="false" data-pass="0.6">60%</button><button type="button" role="radio" aria-checked="false" data-pass="0.7">70%</button></div></div>
   <div class="b-tip" id="oddsInfo" popover><ul>
-   <li><b>Πώς βγαίνει η εκτίμηση</b>: από τις απαντήσεις σου. Κάθε σωστή ή λάθος απάντηση μετράει, και οι πρόσφατες μετράνε περισσότερο.</li>
-   <li><b>Τι θυμάσαι τώρα</b>: όσο περνά ο καιρός χωρίς επανάληψη, η μνήμη μειώνεται. Κάθε σωστή επανάληψη τη δυναμώνει και ένα λάθος την ξαναρχίζει από πιο χαμηλά.</li>
-   <li><b>Ύλη που δεν έχεις απαντήσει</b>: υπολογίζεται από το επίπεδό σου, λίγο πιο χαμηλά αν δεν την έχεις διαβάσει.</li>
-   <li><b>Κατακτημένη ερώτηση</b>: την απαντάς σωστά και τη θυμάσαι καλά.</li>
-   <li><b>Ημέρα εξέτασης</b>: η εκτίμηση δείχνει πώς θα είσαι εκείνη την ημέρα, με τον ρυθμό που κρατάς ή αν σταματήσεις τώρα.</li>
-   <li>Εκπαιδευτική εκτίμηση από τις απαντήσεις σου σε αυτή τη συσκευή. Δεν είναι επίσημη βαθμολογία ούτε εγγύηση αποτελέσματος. Τη βάση της εξέτασής σου τη διαλέγεις πάνω δεξιά.</li></ul></div>
+   <li>Το μεγάλο ποσοστό δείχνει πόσο πιθανό είναι να πιάσεις τη βάση που επέλεξες σε ένα τεστ 20 ερωτήσεων.</li>
+   <li>Η <b>επίδοση</b> δείχνει πόσες απαντήσεις υπολογίζουμε ότι θα είναι σωστές. Οι πρόσφατες προσπάθειες μετρούν περισσότερο.</li>
+   <li>Η <b>κάλυψη</b> μετρά τις διαφορετικές ερωτήσεις που έχεις απαντήσει. Για τις υπόλοιπες χρησιμοποιούμε την επίδοσή σου σε παρόμοια θέματα.</li>
+   <li>Η <b>μνήμη</b> δείχνει πόσα από όσα έμαθες εκτιμούμε ότι θυμάσαι σήμερα. Κατακτημένες είναι οι ερωτήσεις που απαντάς σωστά και θυμάσαι καλά.</li>
+   <li>Τα ποσοστά στρογγυλοποιούνται. Η εκτίμηση δεν είναι επίσημος βαθμός και δεν εγγυάται το αποτέλεσμα.</li></ul></div>
   <div class="b-odds-grid"><article class="b-stat b-odds" id="oddsSaek"><div class="b-odds-top"><span class="b-stat-l">Εξετάσεις ΣΑΕΚ</span></div>
      <div class="b-odds-main"><svg class="b-ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="b-ring-bg" cx="60" cy="60" r="52"/><circle class="b-ring-fg" id="ringSaek" cx="60" cy="60" r="52"/></svg>
-      <div class="b-odds-num"><strong id="passSaek">—</strong><span>εκτίμηση</span></div></div>
+      <div class="b-odds-num"><strong id="passSaek">—</strong><span>εκτίμηση επιτυχίας</span></div></div>
      <p class="b-odds-line" id="expSaek">Χρειάζονται λίγες απαντήσεις για εκτίμηση.</p>
      <dl class="b-odds-kv">
-      <div><dt>Επίπεδο</dt><dd id="thetaSaek">—</dd></div>
+      <div><dt>Επίπεδο</dt><dd id="levelSaek">—</dd></div>
       <div><dt>Κάλυψη ύλης</dt><dd id="covSaek">—</dd></div>
       <div><dt>Κατακτημένες</dt><dd id="mastSaek">—</dd></div>
       <div><dt>Μνήμη τώρα</dt><dd id="memSaek">—</dd></div>
@@ -57,10 +68,10 @@ permalink: /progress-v6.html
      <span class="b-odds-bars"><i id="barCovSaek" title="Κάλυψη"></i><i id="barMastSaek" title="Κατακτημένες"></i></span>
     </article><article class="b-stat b-odds" id="oddsEop"><div class="b-odds-top"><span class="b-stat-l">Πιστοποίηση ΕΟΠΠΕΠ · θεωρία</span></div>
      <div class="b-odds-main"><svg class="b-ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="b-ring-bg" cx="60" cy="60" r="52"/><circle class="b-ring-fg" id="ringEop" cx="60" cy="60" r="52"/></svg>
-      <div class="b-odds-num"><strong id="passEop">—</strong><span>εκτίμηση</span></div></div>
+      <div class="b-odds-num"><strong id="passEop">—</strong><span>εκτίμηση επιτυχίας</span></div></div>
      <p class="b-odds-line" id="expEop">Χρειάζονται λίγες απαντήσεις για εκτίμηση.</p>
      <dl class="b-odds-kv">
-      <div><dt>Επίπεδο</dt><dd id="thetaEop">—</dd></div>
+      <div><dt>Επίπεδο</dt><dd id="levelEop">—</dd></div>
       <div><dt>Κάλυψη ύλης</dt><dd id="covEop">—</dd></div>
       <div><dt>Κατακτημένες</dt><dd id="mastEop">—</dd></div>
       <div><dt>Μνήμη τώρα</dt><dd id="memEop">—</dd></div>
@@ -80,7 +91,7 @@ permalink: /progress-v6.html
    <article class="b-stat"><span class="b-stat-l">Εξάσκηση ΕΟΠΠΕΠ</span><strong id="eopAttempted">—</strong><span class="b-stat-s">ερωτήσεις που αυτοαξιολόγησες</span><span class="b-stat-bar"><i id="eopAttemptedBar" style="--pct:0%"></i></span></article>
   </div>
    <div class="b-details">
-   <article class="b-stat" id="youProjection"><span class="b-stat-l">Ημέρα εξέτασης</span><strong id="youProjPct">—</strong><span class="b-stat-s" id="youProjSub">Βάλε ημερομηνία στο Ημερολόγιο</span><span class="b-stat-bar"><i id="youProjBar" style="--pct:0%"></i></span><span class="b-stat-s b-need" id="youProjNeed"></span><span class="b-stat-s" id="youProjRange"></span><span class="b-stat-s" id="youProjReady"></span></article>
+   <article class="b-stat" id="youProjection"><span class="b-stat-l" id="youProjLabel">Ημέρα εξέτασης</span><strong id="youProjPct">—</strong><span class="b-stat-s" id="youProjSub">Βάλε ημερομηνία στο Ημερολόγιο</span><span class="b-stat-bar"><i id="youProjBar" style="--pct:0%"></i></span><span class="b-stat-s b-need" id="youProjNeed"></span><span class="b-stat-s" id="youProjRange"></span><span class="b-stat-s" id="youProjReady"></span></article>
    <article class="b-stat" id="youTrend"><span class="b-stat-l">Τάση 14 ημερών</span><strong id="youTrendPct">—</strong><span class="b-stat-s" id="youTrendSub">σωστές απαντήσεις</span><svg class="b-spark" id="youSpark" viewBox="0 0 140 40" preserveAspectRatio="none" aria-hidden="true"></svg></article>
    <article class="b-stat b-month-card"><span class="b-stat-l">Τελευταίες 4 εβδομάδες</span><span class="b-month" id="youMonth" aria-hidden="true"></span><span class="b-stat-s" id="youMonthSub"></span></article>
    </div>
@@ -141,7 +152,7 @@ permalink: /progress-v6.html
 <script src="services/learning-model/model.js?v=4"></script>
 <script type="module">
 import {openRecord} from './app/progress/learning-record.mjs?v=11';
-import {shell,store,applyText,COURSES} from './shell.js?v=20261227-7';
+import {shell,store,applyText,COURSES} from './shell.js?v=20261228-16';
 shell();
 document.getElementById('open-learning-record').addEventListener('click',()=>openRecord(COURSES));
 // Εμφάνιση: text size and dyslexia-friendly text, kept on this device.
@@ -191,7 +202,7 @@ document.querySelector('#newsSettings').addEventListener('toggle',function openS
  tabs.addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(b)show(b.id.slice(5))});
  tabs.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const i=PARTS.indexOf(document.activeElement.id.slice(5));if(i<0)return;const n=PARTS[(i+(e.key==='ArrowRight'?1:-1)+PARTS.length)%PARTS.length];show(n);document.getElementById('ytab-'+n).focus()})}
 </script>
-<script type="module" src="app/progress/progress-v6.mjs?v=20261227-1"></script>
-<script type="module" src="app/progress/my-notes.mjs?v=4"></script>
+<script type="module" src="app/progress/progress-v6.mjs?v=20261227-2"></script>
+<script type="module" src="app/progress/my-notes.mjs?v=30"></script>
 </body>
 </html>

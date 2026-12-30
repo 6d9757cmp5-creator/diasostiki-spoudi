@@ -5,7 +5,7 @@
  * Applies to every chapter of every SAEK course page, after the first page (course 02, chapter 7) was checked against the sample.
  */
 import {watchReadingLine} from './reading-anchor.mjs?v=1';
-import {watchQuiz} from './lesson-quiz.mjs?v=6';
+import {watchQuiz} from './lesson-quiz.mjs?v=7';
 import {SAEK_ECG} from '../../atla/practice/ecg-links.mjs?v=2';
 const WIDE=matchMedia('(min-width:1200px)');
 const PHONE=matchMedia('(max-width:720px)');
@@ -63,6 +63,39 @@ function showAside(body,which){
  if(!shown){const first=Object.entries(items).find(([,n])=>n);if(first){first[1].classList.add('ls-aside-on');shown=first[0]}}
  body.querySelectorAll('.ls-aside-tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.which===shown)));
 }
+function makeFocusable(pane){
+ if(!pane||pane.hasAttribute('tabindex'))return;
+ pane.tabIndex=0;
+ pane.dataset.lsFocus='1';
+}
+function addTabs(body,tabs,items,state){
+ // Insert only missing controls. A media download must not detach the active quiz or its keyboard focus.
+ let next=null;
+ for(const [key,label] of [['exercise','Άσκηση'],['images','Εικόνες'],['video','Βίντεο']]){
+  if(!items[key])continue;
+  let button=tabs.querySelector('[data-which="'+key+'"]');
+  if(!button){
+   button=el('button','',label);
+   button.type='button';
+   button.dataset.which=key;
+   button.addEventListener('click',()=>{state.selected=key;showAside(body,key)});
+   tabs.insertBefore(button,next);
+  }
+  next=button;
+ }
+}
+function refreshMedia(body,state){
+ const items=asideItems(body);
+ const tabs=body.querySelector(':scope>.ls-aside-tabs');
+ const active=tabs.querySelector('[aria-pressed="true"]')?.dataset.which;
+ const playing=active==='video'&&items.video?.querySelector('video')?.paused===false;
+ const keep=state.selected||state.near||playing||items[active]?.contains(document.activeElement);
+ makeFocusable(items.video);
+ makeFocusable(items.images);
+ addTabs(body,tabs,items,state);
+ const preferred=items.images?'images':'video';
+ showAside(body,keep&&active?active:preferred);
+}
 function flag(lesson,on){
  lesson.classList.toggle('ls-open',on);
  const any=!!document.querySelector('details.ls-open');
@@ -78,7 +111,7 @@ function build(lesson){
  const exercise=body.querySelector(':scope>.b-group>.knowledge-check,:scope>.b-group>.atlas-chapter-practice');
  if(!secs.length||!(items.video||items.images||exercise))return;
  body.classList.add('ls-grid');
- for(const pane of Object.values(items))if(pane&&!pane.hasAttribute('tabindex')){pane.tabIndex=0;pane.dataset.lsFocus='1'}
+ for(const pane of Object.values(items))makeFocusable(pane);
  flag(lesson,true);
  const state={};
  if(exercise){
@@ -106,7 +139,7 @@ function build(lesson){
  }
  outline.append(ul);
  const tabs=el('div','ls-aside-tabs');
- for(const [k,label] of [['video','Βίντεο'],['images','Εικόνες'],['exercise','Άσκηση']]){if(!items[k])continue;const b=el('button','',label);b.type='button';b.dataset.which=k;b.addEventListener('click',()=>{state.selected=k;showAside(body,k)});tabs.append(b)}
+ addTabs(body,tabs,items,state);
  body.prepend(bar,outline,tabs);
  const mark=id=>{
   if(state.current===id)return;
@@ -138,7 +171,7 @@ function build(lesson){
    state.near=true;
   }else if(state.near&&r.top>innerHeight*.65){
    state.near=false;
-   if(state.selected!=='exercise'&&state.aside.classList.contains('ls-aside-on'))showAside(body,items.images?'images':'video');
+   if(state.selected!=='exercise'&&state.aside.classList.contains('ls-aside-on'))showAside(body,state.selected||'images');
   }};
   state.update=update;
  }
@@ -177,15 +210,19 @@ function teardown(lesson){
 function spaceLessonText(){
  if(typeof Intl.Segmenter!=='function')return;
  const sentences=new Intl.Segmenter('el',{granularity:'sentence'});
- for(const p of document.querySelectorAll('details.reader-fold p.reader-paragraph')){
+ const targets='details.reader-fold :is(p.reader-paragraph,.ls-acs-core>p,.expanded-theory-2026>p,.lesson-more>p)';
+ for(const p of document.querySelectorAll(targets)){
+  const intro=p.classList.contains('reader-paragraph');
+  if(!intro&&(p.className||p.hasAttribute('data-example-part')))continue;
   if(p.childNodes.length!==1||p.firstChild.nodeType!==Node.TEXT_NODE)continue;
   const text=p.textContent;
-  if(text.length<240)continue;
+  if(text.length<(intro?240:320))continue;
   const parts=[];
   let start=0;
   for(const {index,segment} of sentences.segment(text)){
    const end=index+segment.length;
    if(end-start<128||text.length-end<75||!/[.!;…]\s+$/u.test(segment))continue;
+   if(!intro&&/(?:π\.χ|κ\.λπ|κ\.ά|δηλ|αρ|σελ|κ\.ο\.κ)\.\s+$/iu.test(segment))continue;
    parts.push(text.slice(start,end));
    start=end;
   }
@@ -211,10 +248,14 @@ function sync(){
  for(const lesson of document.querySelectorAll('details.reader-fold[id^="lesson-"]')){
   const body=lesson.querySelector(':scope>.body');
   if(lesson.open&&WIDE.matches){
-   // runtime scripts add the video and figures late: rebuild once if a part has appeared since
+   // The video and the gallery can arrive in either order.
    const have=body?.querySelectorAll('.ls-aside-tabs button').length||0;
    const now=(body?.querySelector('figure.b-lesson-video')?1:0)+(body?.querySelector('aside.saek-study-images')?1:0)+(body?.querySelector(':scope>.b-group>.knowledge-check,:scope>.ls-exercise-aside>.knowledge-check')?1:0);
-   if(body?.classList.contains('ls-grid')&&now>have)rebuildLesson(lesson,body);
+   if(body?.classList.contains('ls-grid')&&now>have){
+    const state=wideState.get(body);
+    if(state?.exercise)refreshMedia(body,state);
+    else rebuildLesson(lesson,body);
+   }
    else build(lesson);
   }else teardown(lesson);
  }
@@ -343,11 +384,12 @@ function resumeChecks(lesson,saved,reopen){
 function openReviewPoint(){
  const url=new URL(location.href);
  const review=url.searchParams.get('review');
- if(!/^(answer|example(?:-[12])?|check-[1-6])$/.test(review)||!/^#lesson-\d+$/.test(url.hash))return;
+ if(!/^(answer|intro|example(?:-[12])?|check-[1-6])$/.test(review)||!/^#lesson-\d+$/.test(url.hash))return;
  const lesson=document.getElementById(url.hash.slice(1));
  const fromSearch=review!=='answer';
  const example=review.startsWith('example');
- const reference=example?lesson?.querySelector('.lesson-more [data-study-example]'):fromSearch
+ const intro=review==='intro';
+ const reference=intro?lesson?.querySelector('.reader-paragraph'):example?lesson?.querySelector('.lesson-more [data-study-example]'):fromSearch
   ?lesson?.querySelectorAll('.knowledge-check .ls-acs-quiz .ls-check > summary')[Number(review.slice(-1))-1]
   :lesson?.querySelector('.knowledge-check .check-answer');
  if(!reference)return;
@@ -356,6 +398,8 @@ function openReviewPoint(){
  if(!body)return;
  url.searchParams.delete('review');
  history.replaceState(history.state,'',url);
+ // Keep this tab's quiz until the student actually answers a question.
+ lesson.dataset.reasonReview='1';
  lesson.open=true;
  sync();
  if(exercise)exercise.open=true;
@@ -365,11 +409,10 @@ function openReviewPoint(){
   state.selected='exercise';
   showAside(body,'exercise');
  }
- const question=exercise?.querySelector('.check-question');
  const paragraph=example&&review!=='example'
   ?lesson.querySelector('[data-example-part="'+review.slice(-1)+'"]'):null;
- const target=paragraph?.matches('p')?paragraph:fromSearch?reference:question||reference;
- if(example||!fromSearch)target.tabIndex=-1;
+ const target=paragraph?.matches('p')?paragraph:reference;
+ if(intro||example||!fromSearch)target.tabIndex=-1;
  target.focus({preventScroll:true});
  const controller=new AbortController();
  // Consent can be dismissed while the lesson images are still loading.
@@ -383,16 +426,48 @@ function openReviewPoint(){
  }
  const align=()=>{
   if(controller.signal.aborted||!lesson.open||!target.isConnected)return;
+  // A late layout change can move the same exercise and drop focus.
+  const current=wideState.get(body);
+  if(exercise&&current?.exercise===exercise&&!current.aside.classList.contains('ls-aside-on')){
+   current.selected='exercise';
+   showAside(body,'exercise');
+  }
+  if(document.activeElement===document.body)target.focus({preventScroll:true});
   const anchor=example?target:reference;
+  // A sticky exercise column can clip the passage even inside the viewport.
+  // Align the column first, then scroll its contents without moving the page.
+  const panel=current?.aside;
+  if(panel?.contains(anchor)&&panel.scrollHeight>panel.clientHeight){
+   const bounds=panel.getBoundingClientRect();
+   if(bounds.top<80||bounds.bottom>innerHeight-12){
+    panel.scrollIntoView({block:'center',behavior:'instant'});
+   }
+   const frame=panel.getBoundingClientRect();
+   const text=anchor.getBoundingClientRect();
+   const top=Math.max(frame.top+12,85);
+   const bottom=Math.min(frame.bottom-12,innerHeight-16);
+   if(text.top<top||text.bottom>bottom){
+    const space=Math.max(0,bottom-top-text.height);
+    panel.scrollBy({top:text.top-top-space/2,behavior:'instant'});
+   }
+   return;
+  }
   const rect=anchor.getBoundingClientRect();
-  if(rect.top<85||rect.bottom>innerHeight-100){
-   if(example&&rect.height>innerHeight-200)scrollBy({top:rect.top-100,behavior:'instant'});
-   else anchor.scrollIntoView({block:'center',behavior:'instant'});
+  const header=document.querySelector('.b-top')?.getBoundingClientRect();
+  const tabs=document.querySelector('.b-tabbar')?.getBoundingClientRect();
+  const top=Math.max(0,header?.bottom||0)+6;
+  const bottom=Math.min(innerHeight,tabs?.top||innerHeight)-6;
+  // Headers or late controls can cover an answer inside the viewport.
+  const covered=reference.matches('.check-answer')&&
+   !reference.contains(document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2));
+  if(rect.top<top||rect.bottom>bottom||covered){
+   const space=Math.max(0,bottom-top-rect.height);
+   scrollBy({top:rect.top-top-space/2,behavior:'instant'});
   }
  };
  align();
  // Layout changes while the reading grid and original images load.
- for(const ms of [80,300,900,1800,3000])setTimeout(()=>{align();if(ms===3000)stop()},ms);
+ for(const ms of [80,300,900,1400,1800,3000])setTimeout(()=>{align();if(ms===3000)stop()},ms);
 }
 function openDiagram(svg,caption,button){
  const dialog=el('dialog','ls-diagram-view');
@@ -420,16 +495,23 @@ function openDiagram(svg,caption,button){
  holder.style.aspectRatio=view.width+'/'+view.height;
  svg.replaceWith(holder);
  pane.append(svg);
- dialog.append(controls,pane,el('p','ls-diagram-caption',caption.textContent));
+ dialog.append(controls,pane,el('p','ls-diagram-caption',(caption.querySelector('.ls-figure-text')||caption).textContent));
  document.body.append(dialog);
- let zoom=100;
+ let zoom=100,width=0,height=0,x=.5,y=.5;
+ // Rotation may clamp the scroll position before ResizeObserver runs.
+ // Only sample the centre while the pane still has its previous dimensions.
+ const remember=()=>{
+  if(width!==pane.clientWidth||height!==pane.clientHeight)return;
+  x=(pane.scrollLeft+width/2)/Math.max(1,pane.scrollWidth);
+  y=(pane.scrollTop+height/2)/Math.max(1,pane.scrollHeight);
+ };
+ pane.addEventListener('scroll',remember);
  const size=()=>{
-  const x=(pane.scrollLeft+pane.clientWidth/2)/Math.max(1,pane.scrollWidth);
-  const y=(pane.scrollTop+pane.clientHeight/2)/Math.max(1,pane.scrollHeight);
-  const fit=Math.min(pane.clientWidth,pane.clientHeight*view.width/view.height);
+  remember();
+  width=pane.clientWidth;height=pane.clientHeight;
+  const fit=Math.min(width,height*view.width/view.height);
   pane.style.setProperty('--diagram-size',Math.floor(fit*zoom/100)+'px');
-  pane.scrollLeft=x*pane.scrollWidth-pane.clientWidth/2;
-  pane.scrollTop=y*pane.scrollHeight-pane.clientHeight/2;
+  pane.scrollTo({left:x*pane.scrollWidth-width/2,top:y*pane.scrollHeight-height/2,behavior:'instant'});
   number.textContent=zoom+'%';
   minus.disabled=zoom<=100;plus.disabled=zoom>=300;
  };
@@ -466,13 +548,14 @@ function installDiagramZoom(){
  }
 }
 if(isCourse){
- const css=el('link');css.rel='stylesheet';css.href=new URL('../../styles/lesson-sync.css?v=32',import.meta.url).href;document.head.append(css);
+ const css=el('link');css.rel='stylesheet';css.href=new URL('../../styles/lesson-sync.css?v=35',import.meta.url).href;document.head.append(css);
  const run=()=>{spaceLessonText();sync();const reopen=installMobileExercise();installDiagramZoom();watchReadingLine();
-  void import('./classroom.mjs?v=1').then(m=>m.mountClassroom()).catch(()=>{});
+  void import('./classroom.mjs?v=2').then(m=>m.mountClassroom()).catch(()=>{});
   watchQuiz(file,(lesson,saved)=>resumeChecks(lesson,saved,reopen));
   if(document.readyState==='complete')requestAnimationFrame(openReviewPoint);
   else addEventListener('load',()=>requestAnimationFrame(openReviewPoint),{once:true});
   document.addEventListener('toggle',e=>{if(e.target.matches?.('details.reader-fold'))setTimeout(sync,60)},true);
+  document.addEventListener('saek:images-ready',e=>{if(e.target.open&&WIDE.matches)sync()});
   WIDE.addEventListener('change',sync);
   // runtime scripts add the figures and video after load: look again as they arrive
   let n=0;const t=setInterval(()=>{sync();if(++n>20)clearInterval(t)},500);

@@ -13,8 +13,15 @@ function closeQuizIssue(dialog) {
   issue.querySelector('summary')?.focus({ preventScroll: true });
   return true;
 }
+const popovers = '.ls-touch-actions, .b-tip[popover]';
+function closePopover(panel) {
+  panel.hidePopover();
+  if (!panel.id || !panel.classList.contains('b-tip')) return;
+  const launcher = document.querySelector('[popovertarget="' + CSS.escape(panel.id) + '"]');
+  launcher?.focus({ preventScroll: true });
+}
 const LAYERS = [
-  { open: () => 'showPopover' in HTMLElement.prototype && document.querySelector('.ls-touch-actions:popover-open'), close: (p) => p.hidePopover() },
+  { open: () => 'showPopover' in HTMLElement.prototype && document.querySelector(':is(' + popovers + '):popover-open'), close: closePopover },
   // The lesson exercise already pushes its own entry. Only track the layers above it.
   { open: () => [...document.querySelectorAll('dialog[open]:not(.ls-exercise-dialog)')].pop(), close: (d) => { if (!closeQuizIssue(d)) d.close(); } },
   { open: () => document.querySelector('.ekab-term-pop:not([hidden])'), close: p => p.dispatchEvent(new Event('ekab:dismiss')) },
@@ -43,10 +50,27 @@ function closeTop() {
   } else keepLauncherFocus();
 }
 function pushLayer() {
-  const state = { ekabLayer: 1 };
+  // Preserve the visit when the tab reloads with a menu or dialog open.
+  const state = { ...history.state, ekabLayer: 1 };
+  if (state.saekAttempt) {
+    if (document.querySelector('#b-finder[open]')) state.examPanel = 'search';
+    else if (document.querySelector('.b-aa[aria-expanded="true"]')) state.examPanel = 'appearance';
+    else if (document.documentElement.classList.contains('b-open')) state.examPanel = 'menu';
+  }
   if (document.querySelector('dialog.enimerosi-reader[open]')) state.newsReader = true;
   history.pushState(state, '');
   pushed = true;
+}
+let focusReturn;
+function leaveLayer() {
+  pushed = false;
+  if (!history.state?.ekabLayer) return;
+  // Some engines clear focus before the chapter's popstate event.
+  const button = document.activeElement;
+  focusReturn = button?.matches('.ls-zoom, #radioLaunch')
+    ? {button, top:window.scrollY} : null;
+  ignore++;
+  history.back();
 }
 function sync() {
   queued = false;
@@ -55,7 +79,7 @@ function sync() {
   if (ignore) return;
   const open = anyOpen();
   if (open && !pushed) { pushLayer(); }
-  else if (!open && pushed) { pushed = false; if (history.state?.ekabLayer) { ignore++; history.back(); } }
+  else if (!open && pushed) leaveLayer();
 }
 const schedule = () => { if (!queued) { queued = true; requestAnimationFrame(sync); } };
 
@@ -63,6 +87,9 @@ const schedule = () => { if (!queued) { queued = true; requestAnimationFrame(syn
 // the toolbar. Restore it after traversal unless the user has moved on.
 function keepLauncherFocus(button = document.getElementById('radioLaunch'), top = window.scrollY) {
   if (!button || document.activeElement !== button) return;
+  restoreLauncher(button, top);
+}
+function restoreLauncher(button, top) {
   requestAnimationFrame(() => {
     if (!button.isConnected || button.getAttribute('aria-expanded') === 'true' ||
         document.querySelector('#b-finder[open]')) return;
@@ -74,6 +101,39 @@ function keepLauncherFocus(button = document.getElementById('radioLaunch'), top 
     }
   });
 }
+function finishLayerBack() {
+  if (focusReturn && !pendingHref) restoreLauncher(focusReturn.button, focusReturn.top);
+  focusReturn = null;
+  ignore--;
+  if (ignore) return;
+  if (!pendingHref) { schedule(); return; }
+  const href = pendingHref;
+  pendingHref = '';
+  location.assign(href);
+}
+function reopenExamPanel(panel) {
+  if (anyOpen()) return false;
+  let selector;
+  if (panel === 'search') selector = '.b-search-btn';
+  if (panel === 'appearance') selector = '.b-aa';
+  if (panel === 'menu' && matchMedia('(max-width:720px)').matches) selector = '.b-menu';
+  if (!selector) return false;
+  document.querySelector(selector)?.click();
+  return anyOpen();
+}
+function restoreVisit() {
+  if (!history.state?.ekabLayer) return;
+  // Reuse the panel's entry. Back closes it without adding a second stop.
+  if (history.state.saekAttempt && reopenExamPanel(history.state.examPanel)) {
+    pushed = true;
+    return;
+  }
+  const visit = { ...history.state };
+  delete visit.examPanel;
+  delete visit.ekabLayer;
+  delete visit.newsReader;
+  history.replaceState(Object.keys(visit).length ? visit : null, '');
+}
 let started = false;
 export function watchLayers() {
   if (started) return;
@@ -81,10 +141,10 @@ export function watchLayers() {
   document.addEventListener('cancel', (event) => {
     if (event.cancelable && closeQuizIssue(event.target)) event.preventDefault();
   }, true);
-  if (history.state?.ekabLayer) history.replaceState(null, '');
-  addEventListener('pageshow', (e) => { if (e.persisted && history.state?.ekabLayer) history.replaceState(null, ''); });
+  restoreVisit();
+  addEventListener('pageshow', (e) => { if (e.persisted) restoreVisit(); });
   addEventListener('popstate', () => {
-    if (ignore) { keepLauncherFocus(); ignore--; if (pendingHref && !ignore) { const h = pendingHref; pendingHref = ''; location.assign(h); } else if (!ignore) schedule(); return; }
+    if (ignore) { finishLayerBack(); return; }
     // Forward can revisit a closed summary at exactly the same hash.
     // Reuse that history entry so a single Back closes the reader again.
     if (!pushed && history.state?.newsReader && location.hash === '#enimerosi') {
@@ -108,14 +168,16 @@ export function watchLayers() {
     const u = new URL(a.href, location.href);
     if (u.origin !== location.origin || a.hasAttribute('data-lex')) return;
     // Search shortcuts can lead to another section of this very page.
-    if (u.pathname === location.pathname && u.search === location.search && !a.closest('#b-finder')) return;
+    if (u.pathname === location.pathname && u.search === location.search && !a.closest('#b-finder, .b-tip[popover]')) return;
     if (!history.state?.ekabLayer) return;
     e.preventDefault();
+    const tip = a.closest('.b-tip[popover]');
+    tip?.hidePopover?.();
     pushed = false; pendingHref = u.href; ignore++;
     history.back();
   }, true);
   document.addEventListener('toggle', e => {
-    if (e.target.matches?.('.ls-touch-actions')) schedule();
+    if (e.target.matches?.(popovers)) schedule();
   }, true);
   // The tour mounts directly on body, including pages without a highlighted tab.
   new MutationObserver(schedule).observe(document.body, { childList: true });

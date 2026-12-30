@@ -1,5 +1,7 @@
-import {labDraft,values,fill} from '../lab-draft.mjs?v=1';
-import {labButton} from '../../services/report/lab-button.mjs';
+import {labDraft,values,fill} from '../lab-draft.mjs?v=3';
+import {handoverPoint} from '../../services/report/training-points.mjs';
+import {trainingReader,requestedTraining,visitTraining,forgetTraining,fromNote} from '../training-reading.mjs?v=1';
+const reader=trainingReader();
 /**
  * Εργαστήριο Επικοινωνίας & Παράδοσης: διεπαφή. Όλη η αξιολόγηση γίνεται στο core.mjs.
  * Η «Νέα εξάσκηση» μηδενίζει το τρέχον σύνολο. Στο μάθημα επιστρέφει μόνο η σχετική εξάσκηση.
@@ -16,6 +18,68 @@ const state={topic:getTopic(params.get('topic'))?.id||'capture',case:getCase(par
 const START_ORDER={loop:[2,0,1],transfer:[3,0,4,1,2]};
 
 const orders=new WeakMap(),checks=new WeakMap();
+function point(key){return handoverPoint(state.case,state.topic,key)}
+function caption(label){return getCase(state.case).title+' · '+getTopic(state.topic).title+' · '+label}
+function attach(row,key,label){reader.attach(row,point(key),caption(label))}
+
+// These are the published explanations. Do not copy a learner's verdict,
+// input value or read-back into a note or reconstruct an attempt on return.
+function reasonText(c,key){
+ if(key==='model')return modelHandover(c.id);
+ if(key==='hint')return c.dispatch.hint;
+ if(key.startsWith('why-'))return c.statements.find(s=>s.id===key.slice(4)).why;
+ if(state.topic==='capture')return c.capture.find(f=>f.why).why;
+ if(state.topic==='record')return c.trend.why;
+ return TRANSFER_FLAW.why;
+}
+function appendReason(host,key){
+ const text=reasonText(getCase(state.case),key).replace(/ [(]ΣΑΕΚ (?:18|19)(?:, κεφ[.] 12)?[)]([.])$/u,'$1');
+ const row=$(key==='model'?'pre':'span','hl-reason',text);
+ host.append(row);
+ attach(row,key,key==='model'?'Πρότυπη παράδοση':'Επεξήγηση');
+}
+function openPoint(){
+ const target=requestedTraining();
+ document.querySelector('.hl-review')?.remove();
+ if(!target||target.topic!==state.topic||target.incident!==state.case)return;
+ const node=document.querySelector('[data-study-point="'+target.id+'"]');
+ if(!node&&target.explanation){
+  const card=$('aside','hl-review');
+  card.append($('strong','',target.key==='model'?'Πρότυπη παράδοση ATMIST':'Επεξήγηση'));
+  appendReason(card,target.key);
+  document.getElementById('hl-exercise').append(card);
+ }
+ if(target.key==='message'&&node?.hidden){
+  node.hidden=false;
+  node.nextElementSibling.textContent='Κρύψε το μήνυμα';
+ }
+ visitTraining(target);
+}
+function connectTopic(c,box){
+ attach(document.getElementById('hl-title'),'title','Άσκηση');
+ attach(box.querySelector(':scope > .vs-hint'),'prompt','Οδηγίες');
+ box.querySelectorAll('.hl-narrative li').forEach((li,i)=>{
+  const time=c.narrative[i].t;
+  attach(li,'n'+time.replace(':',''),'Αφήγηση '+time);
+ });
+ if(state.topic==='dispatch')attach(box.querySelector('.hl-message'),'message','Μήνυμα Κέντρου');
+ if(state.topic==='record')attach(box.querySelector('.hl-choices legend'),'trend','Μεταβολή');
+ if(state.topic==='transfer'){
+  attach(box.querySelector('h3'),'question','Κρίσιμο κενό');
+  box.querySelectorAll('.hl-transcript li').forEach((li,i)=>attach(li,'line'+(i+1),'Φράση '+(i+1)));
+ }
+ box.querySelectorAll('.hl-fields label,.hl-checklist label').forEach((label,i)=>{
+  const item=state.topic==='capture'?c.capture[i]:c.statements[i];
+  reader.field(label,point(item.id),caption('Στοιχείο '+(i+1)));
+ });
+ box.querySelectorAll('.hl-reading').forEach((group,row)=>{
+  group.querySelectorAll('label').forEach((label,i)=>{
+   const field=RECORD_FIELDS[i];
+   reader.field(label,point((row+1)+field.id),caption((row+1)+'η μέτρηση · '+field.label));
+  });
+ });
+}
+
 let replaying=false;
 function score(result){
  if(replaying)return;
@@ -41,17 +105,22 @@ function checkButton(label,onClick){const b=$('button','vs-primary hl-check',lab
   const empty=(fields.length||radios.length)&&fields.every(f=>!String(f.value||'').trim())&&!radios.some(r=>r.checked);
   let note=box.querySelector(':scope>.hl-empty');
   if(empty){if(!note){note=$('p','hl-empty','Συμπλήρωσε πρώτα τουλάχιστον ένα στοιχείο και πάτησε ξανά «'+label+'».');note.setAttribute('role','status');b.after(note)}return}
-  note?.remove();onClick();});return b;}
+  note?.remove();document.querySelector('.hl-review')?.remove();forgetTraining();onClick();});return b;}
 function resultBox(){const d=$('div','hl-result');d.setAttribute('aria-live','polite');return d;}
 
 /** Λίστα με κουμπιά ↑/↓ για ασκήσεις σειράς. Επιστρέφει συνάρτηση που δίνει την τρέχουσα σειρά. */
 function orderList(items,start,label){
  const ol=$('ol','hl-order');ol.setAttribute('aria-label',label);
  const order=start.map(i=>items[i]);
+ const labels=new Map(items.map(item=>{
+  const labelNode=$('span','',item.text);
+  attach(labelNode,item.id,'Βήμα · '+item.text);
+  return [item.id,labelNode];
+ }));
  const draw=()=>{
   ol.replaceChildren();
   order.forEach((it,i)=>{
-   const li=$('li');li.dataset.id=it.id;li.append($('span','',it.text));
+   const li=$('li');li.dataset.id=it.id;li.append(labels.get(it.id));
    const up=$('button','hl-move','↑');up.type='button';up.disabled=i===0;up.setAttribute('aria-label','Μετακίνηση πάνω: '+it.text);
    const down=$('button','hl-move','↓');down.type='button';down.disabled=i===order.length-1;down.setAttribute('aria-label','Μετακίνηση κάτω: '+it.text);
    up.addEventListener('click',()=>{[order[i-1],order[i]]=[order[i],order[i-1]];draw();ol.querySelectorAll('li')[i-1]?.querySelector('.hl-move')?.focus();});
@@ -87,7 +156,11 @@ const RENDER={
   box.append(form,checkButton('Έλεγχος',()=>{
    const r=gradeCapture(c.id,Object.fromEntries(Object.entries(inputs).map(([k,i])=>[k,i.value])));
    out.replaceChildren();verdict(out,r);score(r);
-   const ul=$('ul','hl-rows');for(const row of r.rows)ul.append($('li',row.ok?'hl-ok':'hl-bad',mark(row.ok)+row.label+(row.ok?'':' → σωστό: '+row.expected)+(row.why?' · '+row.why:'')));
+   const ul=$('ul','hl-rows');for(const row of r.rows){
+    const li=$('li',row.ok?'hl-ok':'hl-bad',mark(row.ok)+row.label+(row.ok?'':' → σωστό: '+row.expected));
+    if(row.why)appendReason(li,'why');
+    ul.append(li);
+   }
    out.append(ul);
   }),out);
  },
@@ -100,7 +173,10 @@ const RENDER={
   const out=resultBox();
   box.append(msg,toggle,l,checkButton('Έλεγχος επανάληψης',()=>{
    const r=gradeReadback(c.id,ta.value);out.replaceChildren();verdict(out,r,r.complete?'Το Κέντρο μπορεί να επιβεβαιώσει.':'Το Κέντρο θα σε διόρθωνε.');score(r);
-   if(r.missing.length)out.append($('p','hl-bad','Λείπουν ή είναι λάθος: '+r.missing.join(', ')+'.'),$('p','vs-hint',c.dispatch.hint));
+   if(r.missing.length){
+    out.append($('p','hl-bad','Λείπουν ή είναι λάθος: '+r.missing.join(', ')+'.'));
+    appendReason(out,'hint');
+   }
   }),out);
   box.append($('h3','','Σειρά κλειστού κύκλου'));
   const loop=orderList(CLOSED_LOOP,START_ORDER.loop,'Βήματα κλειστού κύκλου σε σειρά');const out2=resultBox();
@@ -115,7 +191,11 @@ const RENDER={
   const out=resultBox();
   box.append(fs,checkButton('Έλεγχος προαναγγελίας',()=>{
    const r=gradePrealert(c.id,[...fs.querySelectorAll('input:checked')].map(i=>i.value));out.replaceChildren();verdict(out,r);score(r);
-   const ul=$('ul','hl-rows');for(const row of r.rows.filter(x=>!x.ok))ul.append($('li','hl-bad',mark(false)+row.text+' — '+(row.should?'ανήκει στην προαναγγελία.':'δεν ανήκει'+(row.why?': '+row.why:'.'))));
+   const ul=$('ul','hl-rows');for(const row of r.rows.filter(x=>!x.ok)){
+    const li=$('li','hl-bad',mark(false)+row.text+' — '+(row.should?'ανήκει στην προαναγγελία.':'δεν ανήκει.'));
+    if(!row.should&&row.why)appendReason(li,'why-'+row.id);
+    ul.append(li);
+   }
    out.append(ul);
   }),out);
  },
@@ -130,22 +210,38 @@ const RENDER={
   box.append(table,checkButton('Έλεγχος δομής',()=>{
    const r=gradeStructure(c.id,Object.fromEntries(Object.entries(selects).map(([k,s])=>[k,s.value])));out.replaceChildren();verdict(out,r);score(r);
    const label=id=>ATMIST.find(a=>a.id===id)?.label||'—';
-   const ul=$('ul','hl-rows');for(const row of r.rows.filter(x=>!x.ok))ul.append($('li','hl-bad',mark(false)+row.text+' → '+label(row.expected)+(row.why?' · '+row.why:'')));
+   const ul=$('ul','hl-rows');for(const row of r.rows.filter(x=>!x.ok)){
+    const li=$('li','hl-bad',mark(false)+row.text+' → '+label(row.expected));
+    if(row.why)appendReason(li,'why-'+row.id);
+    ul.append(li);
+   }
    out.append(ul);
-   const d=$('details','hl-model');d.append($('summary','','Πρότυπη παράδοση ATMIST για σύγκριση'),$('pre','',modelHandover(c.id)));out.append(d);
+   const d=$('details','hl-model');d.append($('summary','','Πρότυπη παράδοση ATMIST για σύγκριση'));appendReason(d,'model');out.append(d);
   }),out);
  },
  record(c,box){
   box.append($('p','vs-hint','Μετάφερε τις δύο μετρήσεις της αφήγησης στο φύλλο καταγραφής και περιέγραψε αντικειμενικά τη μεταβολή.'),narrativeList(c));
-  const wrap=$('div','hl-table-wrap');const table=$('table','hl-table');const head=$('tr');head.append($('th','','Μέτρηση'));
-  for(const f of RECORD_FIELDS)head.append($('th','',f.label));
-  const thead=$('thead');thead.append(head);const tbody=$('tbody');const cells=[];
-  c.vitals.forEach((v,i)=>{
-   const tr=$('tr');tr.append($('th','',(i+1)+'η'));const row={};
-   for(const f of RECORD_FIELDS){const td=$('td');const inp=$('input');inp.autocomplete='off';inp.setAttribute('aria-label',`${i+1}η μέτρηση · ${f.label}`);inp.size=6;row[f.id]=inp;td.append(inp);tr.append(td);}
-   cells.push(row);tbody.append(tr);
+  // The saved exercise depends on the order of the two sets of inputs.
+  const wrap=$('div','hl-records');
+  const cells=c.vitals.map((_,i)=>{
+   const group=$('fieldset','hl-reading');
+   const name=(i+1)+'η μέτρηση';
+   group.append($('legend','',name));
+   const row={};
+   for(const f of RECORD_FIELDS){
+    const label=$('label','',f.label);
+    const input=$('input');
+    input.autocomplete='off';
+    input.setAttribute('aria-label',name+' · '+f.label);
+    input.size=6;
+    if(f.id==='avpu')input.dataset.draft='avpu';
+    row[f.id]=input;
+    label.append(input);
+    group.append(label);
+   }
+   wrap.append(group);
+   return row;
   });
-  table.append(thead,tbody);wrap.append(table);
   const trend=choiceGroup('hl-trend-'+c.id,c.trend.options,c.trend.question);const out=resultBox();
   box.append(wrap,trend.el,checkButton('Έλεγχος',()=>{
    const r=gradeRecord(c.id,cells.map(row=>Object.fromEntries(Object.entries(row).map(([k,i])=>[k,i.value]))),trend.value());
@@ -154,7 +250,8 @@ const RENDER={
    cells.forEach((row,i)=>{for(const f of RECORD_FIELDS){const cell=r.cells.find(x=>x.row===i&&x.field===f.id);row[f.id].classList.toggle('hl-input-bad',!cell.ok);row[f.id].title=cell.ok?'':'Σωστό: '+cell.expected;}});
    const wrong=r.cells.filter(x=>!x.ok);
    if(wrong.length)out.append($('p','hl-bad','Διόρθωσε: '+wrong.map(x=>`${x.row+1}η ${RECORD_FIELDS.find(f=>f.id===x.field).label} = ${x.expected}`).join(' · ')));
-   out.append($('p',r.trendOk?'hl-ok':'hl-bad',mark(r.trendOk)+r.trendWhy));
+   const result=$('p',r.trendOk?'hl-ok':'hl-bad',mark(r.trendOk));
+   appendReason(result,'why');out.append(result);
   }),out);
  },
  transfer(c,box){
@@ -169,19 +266,23 @@ const RENDER={
   const flaw=choiceGroup('hl-flaw',TRANSFER_FLAW.options,'Επίλεξε το κρίσιμο κενό');const out2=resultBox();
   box.append(ul,flaw.el,checkButton('Έλεγχος',()=>{
    const r=gradeTransferFlaw(flaw.value());out2.replaceChildren();const s={correct:r.ok?1:0,total:1};verdict(out2,s);score(s);
-   out2.append($('p',r.ok?'hl-ok':'hl-bad',mark(r.ok)+r.why));
+   const result=$('p',r.ok?'hl-ok':'hl-bad',mark(r.ok));
+   appendReason(result,'why');out2.append(result);
   }),out2);
  }
 };
 
 function render(){
+ reader.reset();
+ const target=requestedTraining();
+ if(target&&(target.incident!==state.case||target.topic!==state.topic))forgetTraining();
  const topic=getTopic(state.topic),c=getCase(state.case),i=TOPICS.indexOf(topic);
  document.getElementById('hl-title').textContent=topic.title;
  document.getElementById('hl-eyebrow').textContent=`Υποενότητα ${i+1} · ${c.title}`;
  document.getElementById('hl-index').textContent=`${i+1} / ${TOPICS.length}`;
  document.getElementById('hl-goal').textContent=topic.goal;
  const box=document.getElementById('hl-exercise');box.replaceChildren();RENDER[topic.id](c,box);
- labButton(document.getElementById('hl-goal'),c.id+'-'+topic.id,topic.title+' · '+c.title);
+ connectTopic(c,box);
  const list=document.getElementById('hl-source-list');list.replaceChildren();
  // Handbook pages (original.pdf) stay in the data as sources but are not shown to students.
  for(const s of topicSources(topic.id).filter(s=>!/^original\.pdf/.test(s.href||''))){const li=$('li');const a=$('a','',s.label);a.href=s.href;li.append(a);list.append(li);}
@@ -204,10 +305,10 @@ function resumeHandover(){
   return {inputs,reviewed,orders:lists().map(ol=>orders.get(ol).read()),right:state.right,total:state.total};
  }
  const session=labDraft('handover',snapshot,()=>{
-  state.right=state.total=0;render();
+  forgetTraining();state.right=state.total=0;render();
   document.getElementById('hl-score').textContent='Σωστά σημεία: 0 / 0';
  });
- const d=session.read();
+ const d=session.read(fromNote());
  if(d&&Number.isSafeInteger(d.right)&&Number.isSafeInteger(d.total)&&d.right>=0&&d.right<=d.total){
   fill(box,d.inputs);
   lists().forEach((ol,i)=>orders.get(ol).restore(d.orders?.[i]));
@@ -230,9 +331,15 @@ function resumeHandover(){
 function boot(){
  const nav=document.getElementById('hl-topic-nav');
  TOPICS.forEach((t,i)=>{const b=$('button','',`${i+1}. ${t.title}`);b.type='button';b.dataset.topic=t.id;b.addEventListener('click',()=>{state.topic=t.id;render();document.getElementById('hl-title').focus?.();});nav.append(b);});
- const sel=document.getElementById('hl-case');for(const c of CASES)sel.append(new Option(c.title,c.id));sel.value=state.case;
+ const sel=document.getElementById('hl-case');
+ for(const c of CASES){
+  const option=new Option(c.title.replace('Περιστατικό ','').replace(' (συνθετικό)',''),c.id);
+  option.title=c.title;
+  sel.append(option);
+ }
+ sel.value=state.case;
  sel.addEventListener('change',()=>{state.case=sel.value;render();});
- document.getElementById('hl-reset').addEventListener('click',()=>{state.right=0;state.total=0;window.dispatchEvent(new CustomEvent('ekab:lab-progress',{detail:{tool:'mentor-handover.html',reset:true,correct:0,total:0}}));document.getElementById('hl-score').textContent='Σωστά σημεία: 0 / 0';render();});
+ document.getElementById('hl-reset').addEventListener('click',()=>{forgetTraining();state.right=0;state.total=0;window.dispatchEvent(new CustomEvent('ekab:lab-progress',{detail:{tool:'mentor-handover.html',reset:true,correct:0,total:0}}));document.getElementById('hl-score').textContent='Σωστά σημεία: 0 / 0';render();});
  document.getElementById('hl-title').tabIndex=-1;
   const qrStatus=document.getElementById('hl-qr-status');
   const qrButton=document.getElementById('hl-live-qr');
@@ -245,11 +352,12 @@ function boot(){
     showQrStatus(`Άνοιξε το συνθετικό περιστατικό «${nextCase.title}» · ${nextTopic.title}.`);
   },{once:false});
   qrButton?.addEventListener('click',async()=>{
-    if(!window.EkabMobileExperience?.scanQr){showQrStatus('Η σάρωση QR δεν είναι διαθέσιμη σε αυτή τη συσκευή ή σε αυτόν τον browser.');return;}
+    if(!window.EkabMobileExperience?.scanQr){showQrStatus('Η σάρωση κωδικού QR δεν είναι διαθέσιμη εδώ.');return;}
     showQrStatus('Στόχευσε το QR του εκπαιδευτικού περιστατικού. Δεν χρησιμοποιούνται πραγματικά δεδομένα ασθενών.');
     const opened=await window.EkabMobileExperience.scanQr();
     if(!opened)showQrStatus('Δεν άνοιξε η κάμερα. Έλεγξε την άδεια κάμερας και ξαναδοκίμασε.');
   });
- render();resumeHandover();
+ render();resumeHandover();openPoint();
+ window.addEventListener('hashchange',openPoint);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();

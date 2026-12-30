@@ -53,3 +53,15 @@ test('quick SAEK start checks the exact question and preserves setup as fallback
     assert.equal(start(bad).label,'Ξεκίνα');
   }
 });
+
+test('quick links start with a question only when there is no attempt',()=>{
+  assert.equal(next('saek',{}).href,'saek-exams.html?quick=1');
+  assert.equal(next('saek',{'ekab.saek.exams.v1':{history:{},active:null}}).href,'saek-exams.html?quick=1');
+  const theory='theory.html?mode=exam&section=practice';
+  const saved={ids:['EOP-A-001'],i:0,at:now};
+  const link=change=>next('eoppep',{'ekab.eoppep.session.v1':{...saved,...change}}).href;
+  assert.equal(next('eoppep',{}).href,theory+'&quick=1');
+  assert.equal(link({}),theory+'&resume=1');
+  assert.equal(link({at:now-13*36e5}),theory);
+  assert.equal(link({ids:[]}),theory);
+});

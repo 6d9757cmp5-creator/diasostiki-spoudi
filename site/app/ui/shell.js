@@ -116,7 +116,7 @@ export function legacy(current){
   photoViewer(cards.map(card=>{
    const img=card.querySelector('img'),chapter=card.querySelector('.saek-gallery-card-body a');
    return {
-    src:img.currentSrc||img.src,title:card.querySelector('h2')?.textContent.trim()||'',
+    card,src:img.currentSrc||img.src,title:card.querySelector('h2')?.textContent.trim()||'',
     caption:[card.querySelector('p')?.textContent.trim(),(img.alt||'').split('. ').slice(1).join('. ')].filter(Boolean).join(' · '),
     alt:img.alt||'',link:chapter?{href:chapter.href,text:chapter.textContent.trim()}:null
    };
@@ -149,15 +149,17 @@ function skipNavigation(){
 }
 export function shell(current,opts={}){
  applyBranding();
- import('./app/ui/back-layers.mjs?v=10').then(m=>m.watchLayers()).catch(()=>{});
+ import('./app/ui/back-layers.mjs?v=14').then(m=>m.watchLayers()).catch(()=>{});
  const returningToParagraph=watchReturn();
  {const l=document.createElement('link');l.rel='stylesheet';l.href=at('styles/lite-mode.css?v=2');document.head.append(l);watchLite();}
  {const l=document.createElement('link');l.rel='stylesheet';l.href=at('styles/offline-choice.css?v=2');document.head.append(l);import('./app/ui/offline-choice.mjs').then(m=>m.watchOffline()).catch(()=>{});}
  import('./app/ui/resume-place.mjs?v=14').then(m=>m.watchPlace(returningToParagraph)).catch(()=>{});
- if(/^(study|practice)\.html$/.test(location.pathname.split('/').pop()||''))import('./app/ui/section-start.mjs?v=5').then(m=>m.sectionStart(location.pathname.split('/').pop(),COURSES)).catch(()=>{});
+ if(/^(study|practice)\.html$/.test(location.pathname.split('/').pop()||''))import('./app/ui/section-start.mjs?v=6').then(m=>m.sectionStart(location.pathname.split('/').pop(),COURSES)).catch(()=>{});
  {const l=document.createElement('link');l.rel='stylesheet';l.href=at('styles/news-dot.css?v=3');document.head.append(l);import('./app/ui/news-dot.mjs?v=4').then(m=>m.watchNewsDot(at(''))).catch(()=>{});}
  applyTheme(store.get('ekab.theme.v1'));
  const here=relPath();
+ // Settle the lesson header before a direct link scrolls to the required test.
+ if(here==='global-standard.html')cleanPage();
  const top=document.createElement('header');top.className='b-top';
  top.innerHTML=`<button class="b-icon b-menu" type="button" aria-label="Άνοιγμα μενού" aria-expanded="false" aria-controls="b-side">${svg('menu')}</button>
  <a class="b-brand" href="${at('index.html')}" aria-label="${BRAND.name}, αρχική"><img src="${at('media/icon.svg')}" alt=""><span data-brand-name>${BRAND.name}</span></a>
@@ -196,9 +198,8 @@ export function shell(current,opts={}){
  const isCur=href=>href===sec;
  const item=([href,ic,label])=>`<a href="${at(href)}"${isCur(href)?' aria-current="page"':''}>${svg(ic)}${label}</a>`;
  side.innerHTML=NAV.map(item).join('')+
-  `<div class="b-side-sub"><a href="${at('global-standard.html')}"${here==='global-standard.html'?' aria-current="page"':''}>${svg('globe')}Διεθνές πρότυπο</a><a href="${at('study-plan.html')}"${here==='study-plan.html'?' aria-current="page"':''}>${svg('cal')}Ημερολόγιο εξετάσεων</a><button type="button" class="b-side-btn" data-account-open>${svg('user')}Λογαριασμός</button><a class="b-side-tg" href="${COMMUNITY_URL}" target="_blank" rel="noopener noreferrer">${svg('chat')}Κανάλι στο Telegram</a><small class="b-menu-version" hidden></small></div>`+
+  `<div class="b-side-sub"><a href="${at('global-standard.html')}"${here==='global-standard.html'?' aria-current="page"':''}>${svg('globe')}Διεθνές πρότυπο</a><a href="${at('study-plan.html')}"${here==='study-plan.html'?' aria-current="page"':''}>${svg('cal')}Ημερολόγιο εξετάσεων</a><button type="button" class="b-side-btn" data-account-open>${svg('user')}Λογαριασμός</button><a class="b-side-tg" href="${COMMUNITY_URL}" target="_blank" rel="noopener noreferrer">${svg('chat')}Κανάλι στο Telegram</a></div>`+
   '';
- fetch(at('version.json'),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{const v=d&&/^\d+\.\d+\.\d+$/.test(d.version||'')?d.version:'';const el=side.querySelector('.b-menu-version');if(v&&el){el.textContent='Έκδοση '+v;el.hidden=false}}).catch(()=>{});
  // Phone: the five sections as a tab bar at the bottom, within reach of the thumb.
  const tabs=document.createElement('nav');tabs.className='b-tabbar';tabs.setAttribute('aria-label','Ενότητες');
  tabs.innerHTML=NAV.filter(([,,label])=>label!=='Ενημέρωση').map(([href,ic,label])=>`<a href="${at(href)}"${isCur(href)?' aria-current="page"':''}>${svg(ic)}<span>${label}</span></a>`).join('');
@@ -267,7 +268,7 @@ export function shell(current,opts={}){
  features(opts.legacy);
  // Some standalone practice pages use theme-apply without the shared updates loader.
  if(/\/mentor-(ecg|vitals|airway|equipment|auscultation|handover)\.html$/.test(location.pathname)&&!window.EkabActivityTimer){
-  import('./app/progress/activity-time.js?v=20261224-3').catch(()=>{});
+  import('./app/progress/activity-time.js?v=20261227-3').catch(()=>{});
  }
 
  // Phone drawer
@@ -399,6 +400,10 @@ export function shell(current,opts={}){
   finder.style.setProperty('--finder-height',viewport.height+'px');
   finder.style.setProperty('--finder-top',viewport.offsetTop+'px');
  }
+ function scheduleSearch(){
+  reset();
+  if(shortcuts.hidden)timer=setTimeout(run,120);
+ }
  function openSearch(){
   if(!finder.open){
    if(document.querySelector('dialog:modal'))return;
@@ -407,7 +412,7 @@ export function shell(current,opts={}){
    finder.showModal();
    viewport?.addEventListener('resize',resizeFinder);
    viewport?.addEventListener('scroll',resizeFinder);
-   reset();if(shortcuts.hidden)void run();
+   scheduleSearch();
   }
   q.focus({preventScroll:true});q.select();
  }
@@ -441,7 +446,7 @@ export function shell(current,opts={}){
    e.preventDefault();openSearch();
   }
  });
- q.addEventListener('input',()=>{reset();if(shortcuts.hidden)timer=setTimeout(run,120)});
+ q.addEventListener('input',scheduleSearch);
  q.addEventListener('keydown',e=>{
   if(e.isComposing)return;
   if(e.key==='Escape'){e.preventDefault();finder.close();return}
@@ -464,13 +469,13 @@ function features(legacy){
  const css=href=>{if(document.querySelector(`link[href^="${href.split('?')[0]}"]`))return;const l=document.createElement('link');l.rel='stylesheet';l.href=href;document.head.append(l)};
  // Standalone labs use theme-apply without the usual search loader.
  if(!document.querySelector('link[href*="styles/global-tools.css"]'))css(at('styles/global-tools.css?v=27.1.130'));
- if(!window.EkabGlobalSearch&&!document.querySelector('script[src*="global-tools.js"]'))add(at('global-tools.js?v=20261227-2'));
+ if(!window.EkabGlobalSearch&&!document.querySelector('script[src*="global-tools.js"]'))add(at('global-tools.js?v=20261228-16'));
  if(legacy)return;
  add('services/learning-model/model.js?v=4');      // memory model that sets the review dates
  add('app/study/study-scheduler.js');              // dated retrieval practice used by reminders and the plan
  add('app/study/study-resume.js?v=27.1.552');      // "continue where you left off" history
  add('services/recall/popup.mjs',true);  // review reminders from chapters already read
- add('updates.js?v=20261227-2');           // offline updates; loads the account and device sync
+ add('updates.js?v=20261228-16');           // offline updates; loads the account and device sync
 }
 
 /* SAEK lesson pages: one chapter at a time with its own video (EKAB_LESSON_VIDEOS) above the text.
@@ -584,7 +589,11 @@ export function photoViewer(items,start=0){
   }else{vid.removeAttribute('src');img.src=it.src;img.alt=it.alt||it.title}
   d.querySelector('.bv-title b').textContent=it.title;
   d.querySelector('.bv-title span').textContent=items.length>1?`${i+1} από ${items.length}`:'';
-  const cap=d.querySelector('.bv-caption');cap.textContent=it.caption;if(it.link){const a=document.createElement('a');a.href=it.link.href;a.textContent=it.link.text;cap.append(cap.textContent?' · ':'',a)}
+  const cap=d.querySelector('.bv-caption');
+  // Replacing a focused caption control otherwise leaves the next arrow key on the page.
+  if(cap.contains(document.activeElement))d.querySelector('.bv-close').focus({preventScroll:true});
+  cap.textContent=it.caption;if(it.link){const a=document.createElement('a');a.href=it.link.href;a.textContent=it.link.text;cap.append(cap.textContent?' · ':'',a)}
+  it.card?.dispatchEvent(new CustomEvent('saek:caption',{bubbles:true,detail:cap}));
   d.querySelector('.bv-prev').hidden=d.querySelector('.bv-next').hidden=items.length<2;
  };
  const close=()=>d.close();
@@ -883,7 +892,10 @@ function noticeRow(x){
  row.dataset.id=String(x.id);
  li.classList.toggle('is-new',unread);
  const title=document.createElement('b'),body=document.createElement('span'),time=document.createElement('small');
- title.textContent=x.title;body.textContent=x.body||'';
+ title.textContent=x.title;
+ const release=x.kind==='update'&&/^update:\d+\.\d+\.\d+$/.test(x.id);
+ body.textContent=release?'Μπορείς να την εγκαταστήσεις από τον λογαριασμό σου.':x.body||'';
+ if(release&&x.resolved)body.textContent='';
  const d=new Date(x.at);
  const date=Number.isFinite(d.getTime())?d.toLocaleDateString('el-GR',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit'}):'';
  time.textContent=[date,x.resolved?'Ολοκληρώθηκε':unread?'Νέα':'Διαβάστηκε'].filter(Boolean).join(' · ');
@@ -929,6 +941,7 @@ function mountBell(){
  b.setAttribute('popovertarget',sheet.id);
  tools.insertBefore(b,tools.querySelector('[data-theme-toggle]'));paintBell();dispatchEvent(new Event('ekab:bell-ready'));
 }
+addEventListener('ekab:notices-changed',paintBell);
 addEventListener('storage',e=>{if(e.key===NOTICES||e.key===null)paintBell()});
 /* In-app reminders, at most one of each kind: the exam countdown 7, 3 and 1 days before and on the day
    (from the exam calendar), and in the evening a reminder to keep a study streak that would otherwise break. */

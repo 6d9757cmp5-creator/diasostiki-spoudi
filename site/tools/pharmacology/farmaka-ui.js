@@ -25,10 +25,11 @@
   byId('groupTotal').textContent = groups.length;
   groups.forEach(function (g) { var o = el('option', '', g); o.value = g; byId('categoryFilter').append(o); });
 
-  function addPoint(container, title, value, warn) {
+  function addPoint(container, title, record, field, warn) {
     var p = el('p', warn ? 'ph-warning' : '');
+    p.dataset.medicineField = field;
     p.append(el('strong', '', title));
-    p.append(document.createTextNode(value));
+    p.append(document.createTextNode(record[field]));
     container.append(p);
   }
   function createCard(m) {
@@ -44,11 +45,11 @@
     summary.append(heading);
     card.append(summary);
     var body = el('div', 'ph-card-body');
-    addPoint(body, 'Πώς δρα', m.mechanism);
-    addPoint(body, 'Πότε συναντάται / ένδειξη', m.indication);
-    addPoint(body, 'Κίνδυνοι, αντενδείξεις και σφάλματα', m.caution, true);
-    addPoint(body, 'Τι παρακολουθούμε', m.monitor);
-    addPoint(body, 'Εκπαιδευτική σημείωση', m.notes);
+    addPoint(body, 'Πώς δρα', m, 'mechanism');
+    addPoint(body, 'Πότε συναντάται / ένδειξη', m, 'indication');
+    addPoint(body, 'Κίνδυνοι, αντενδείξεις και σφάλματα', m, 'caution', true);
+    addPoint(body, 'Τι παρακολουθούμε', m, 'monitor');
+    addPoint(body, 'Εκπαιδευτική σημείωση', m, 'notes');
     /* Expanded clinical fields are separate from the introductory study summary.
        No record is marked clinically approved until an authorized reviewer signs off. */
     if (m.clinical) {
@@ -57,18 +58,18 @@
       var title=el('summary','','Κλινική επέκταση · Οδοί, δόσεις και ασφάλεια');
       extended.append(title);
       var detailBody=el('div','ph-extended-body');
-      addPoint(detailBody,'Δοσολογική πληροφορία ενηλίκου — μόνο για μελέτη',info.adultDose);
-      addPoint(detailBody,'Παιδιατρική αναφορά / ειδικός έλεγχος',info.paediatricDose);
-      addPoint(detailBody,'Οδός χορήγησης / περιορισμοί',info.route);
-      addPoint(detailBody,'Κρίσιμες αντενδείξεις και σφάλματα',info.contraindications,true);
-      addPoint(detailBody,'Αλληλεπιδράσεις και συγχορηγήσεις',info.interactions);
-      addPoint(detailBody,'Κύηση και γαλουχία',info.pregnancy);
-      addPoint(detailBody,'Νεφρική / ηπατική λειτουργία',info.renalLiver);
-      addPoint(detailBody,'Φύλαξη, συγκέντρωση και αραίωση',info.storage);
-      addPoint(detailBody,'Ελληνικό πλαίσιο επαγγελματικής πράξης',info.governance,true);
-      addPoint(detailBody,'Όρια της πληροφορίας',info.evidenceLevel);
-      addPoint(detailBody,'Απαραίτητη κλινική επικύρωση',info.clinicalApproval,true);
-      if(info.extraNote) addPoint(detailBody,'Σημείωση επαλήθευσης',info.extraNote);
+      addPoint(detailBody,'Δοσολογική πληροφορία ενηλίκου — μόνο για μελέτη',info, 'adultDose');
+      addPoint(detailBody,'Παιδιατρική αναφορά / ειδικός έλεγχος',info, 'paediatricDose');
+      addPoint(detailBody,'Οδός χορήγησης / περιορισμοί',info, 'route');
+      addPoint(detailBody,'Κρίσιμες αντενδείξεις και σφάλματα',info, 'contraindications',true);
+      addPoint(detailBody,'Αλληλεπιδράσεις και συγχορηγήσεις',info, 'interactions');
+      addPoint(detailBody,'Κύηση και γαλουχία',info, 'pregnancy');
+      addPoint(detailBody,'Νεφρική / ηπατική λειτουργία',info, 'renalLiver');
+      addPoint(detailBody,'Φύλαξη, συγκέντρωση και αραίωση',info, 'storage');
+      addPoint(detailBody,'Ελληνικό πλαίσιο επαγγελματικής πράξης',info, 'governance',true);
+      addPoint(detailBody,'Όρια της πληροφορίας',info, 'evidenceLevel');
+      addPoint(detailBody,'Απαραίτητη κλινική επικύρωση',info, 'clinicalApproval',true);
+      if(info.extraNote) addPoint(detailBody,'Σημείωση επαλήθευσης',info, 'extraNote');
       extended.append(detailBody);
       body.append(extended);
     }
@@ -155,6 +156,7 @@
         root.append(wrapper, grid);
       });
     }
+    root.dispatchEvent(new Event('pharma:render'));
     byId('resultCount').textContent = 'Εμφανίζονται ' + selected.length + ' από ' + list.length + ' καρτέλες.';
   }
   byId('clearDrugFilters').addEventListener('click', function () {
@@ -280,11 +282,20 @@
     render();
   });
   // A link from the app-wide search (farmaka.html#drug-N) opens that card.
+  function findCard(id) {
+    var card = byId('drug-' + id);
+    if (card) return card;
+    byId('drugSearch').value = '';
+    byId('categoryFilter').value = 'all';
+    byId('scopeFilter').value = 'all';
+    render();
+    return byId('drug-' + id);
+  }
+  import('./medicine-actions.mjs?v=2').then(m=>m.medicineActions(catalog,findCard)).catch(()=>{});
   function openFromHash() {
     var m = /^#drug-(\d+)$/.exec(location.hash);
     if (!m) return;
-    var card = document.getElementById('drug-' + m[1]);
-    if (!card) { byId('drugSearch').value = ''; byId('categoryFilter').value = 'all'; byId('scopeFilter').value = 'all'; render(); card = document.getElementById('drug-' + m[1]); }
+    var card = findCard(m[1]);
     if (card) { card.open = true; card.scrollIntoView({ block: 'start' }); setTimeout(function () { card.scrollIntoView({ block: 'start' }); }, 500); }
   }
   openFromHash();
@@ -319,9 +330,7 @@
   if (startAt > 0) quiz.unshift(quiz.splice(startAt, 1)[0]);
   var pos = 0, score = 0, answered = false;
   var rounds = window.EkabPharmaRound;
-  var savedQuiz = rounds?.restore('quiz',quiz);
-  var choices = savedQuiz?.answers || [];
-  if (savedQuiz) { pos = savedQuiz.index; score = savedQuiz.score; }
+  var choices = [];
   function saveQuiz() { rounds?.save('quiz',quiz,pos,choices); }
   function restartQuiz() {
     pos = 0; score = 0; choices = [];
@@ -329,9 +338,14 @@
     window.dispatchEvent(new CustomEvent('ekab:lab-progress',{detail:{tool:'farmaka.html',reset:true,correct:0,total:0}}));
     showQuestion(true);
   }
+  let questionVisit;
   function showQuestion(move) {
+    questionVisit?.abort();
+    questionVisit = new AbortController();
+    const signal = questionVisit.signal;
     answered = false;
     byId('quizFeedback').hidden = true;
+    byId('quizFeedback').replaceChildren();
     byId('quizNext').hidden = true;
     byId('quizRestart').hidden = true;
     var item = quiz[pos];
@@ -344,9 +358,12 @@
       heading.scrollIntoView({block:'start',behavior:'instant'});
     }
     if (heading.nextElementSibling?.classList.contains('lab-report')) heading.nextElementSibling.remove();
-    import('../../services/report/lab-button.mjs').then(function (module) {
-      if (quiz[pos] === item) module.labButton(heading, item.id, 'Φαρμακολογία · Ερώτηση ' + (pos + 1));
-    }).catch(function () { /* Keep the quiz usable offline on older versions. */ });
+    import('./pharma-review.mjs?v=3').then(({practiceActions}) => {
+      practiceActions(heading, 'L-' + item.id, 'Αυτοέλεγχος', signal);
+    }).catch(async () => {
+      const module = await import('../../services/report/lab-button.mjs');
+      if (!signal.aborted) module.labButton(heading, item.id, 'Αυτοέλεγχος');
+    }).catch(() => { /* Keep the quiz usable on an older offline copy. */ });
     byId('quizOptions').replaceChildren();
     function explain(i) {
       answered = true;
@@ -355,12 +372,15 @@
         if (j === item.correct) b.classList.add('correct');
         else if (j === i) b.classList.add('wrong');
       });
-      byId('quizFeedback').textContent = (i === item.correct ? 'Σωστά! ' : 'Χρειάζεται επανάληψη. ') + item.why;
+      const reason = el('p', '', item.why);
+      byId('quizFeedback').replaceChildren(i === item.correct ? 'Σωστά!' : 'Χρειάζεται επανάληψη.', reason);
+      import('./pharma-review.mjs?v=3').then(m => m.reasonActions(reason,'L-' + item.id,signal))
+        .catch(() => { /* Keep the explanation readable offline. */ });
       byId('quizFeedback').hidden = false;
       byId('quizProgress').textContent = 'Ερώτηση ' + (pos + 1) + ' / ' + quiz.length + ' · Σωστές ' + score;
       if (pos === quiz.length - 1) {
         byId('quizRestart').hidden = false;
-        byId('quizFeedback').textContent += ' Τελικό σκορ: ' + score + ' / ' + quiz.length + '.';
+        byId('quizFeedback').append(' Τελικό σκορ: ' + score + ' / ' + quiz.length + '.');
       } else byId('quizNext').hidden = false;
     }
     item.a.forEach(function (answer, i) {
@@ -380,7 +400,7 @@
   }
   byId('quizNext').addEventListener('click', function () { if (answered && pos < quiz.length - 1) { pos++; saveQuiz(); showQuestion(true); } });
   byId('quizRestart').addEventListener('click',restartQuiz);
-  window.addEventListener('ekab:pharma-reset',function(){pos=0;score=0;choices=[];showQuestion(false);});
+  window.addEventListener('ekab:pharma-reset',function(){pos=0;score=0;choices=[];if (!byId('phReview') || byId('phReview').hidden) showQuestion(false);});
   var quick = document.querySelector('.ph-quick-search');
   if (quick && window.ResizeObserver) {
     var measure = function () {
@@ -390,5 +410,65 @@
     new ResizeObserver(measure).observe(quick);
     measure();
   }
-  showQuestion(startAt >= 0);
+  function enableQuiz() {
+    var saved = rounds?.restore('quiz',quiz);
+    if (saved) {
+      quiz = saved.order;
+      pos = saved.index;
+      score = saved.score;
+      choices = saved.answers;
+    }
+    showQuestion(startAt >= 0);
+  }
+
+  // A correction is a separate reading view. Boot both scored exercises only
+  // if the learner explicitly leaves it, after the deferred banks have loaded.
+  const params = new URLSearchParams(location.search);
+  if (!params.has('review')) {
+    enableQuiz();
+    return;
+  }
+  const panel = byId('phReview');
+  const button = byId('phResume');
+  const point = params.get('review');
+  const exercises = [byId('quiz'), byId('clinicalThinking')];
+  for (const section of exercises) section.hidden = true;
+  panel.hidden = false;
+  button.disabled = true;
+  async function review() {
+    let found = false;
+    try {
+      const {showReview} = await import('./pharma-review.mjs?v=3');
+      found = showReview(panel,point,quiz,window.EKAB_PHARMA_ADAPTIVE_BANK?.all);
+    } catch { /* The ordinary exercises are still available on an older offline copy. */ }
+    if (!found) {
+      const missing = el('p','ph-tip','Δεν βρέθηκε η συγκεκριμένη ερώτηση.');
+      missing.setAttribute('role','status');
+      panel.prepend(missing);
+    }
+    button.disabled = false;
+    shortcut?.addEventListener('click',openQuiz);
+  }
+  const shortcut = document.querySelector('.ph-quiz-link');
+  function openQuiz(event) {
+    event.preventDefault();
+    resume(false);
+  }
+  function resume(cases) {
+    shortcut?.removeEventListener('click',openQuiz);
+    history.replaceState({...history.state,pharmaResume:true},'',location.pathname + (cases ? '#clinicalThinking' : '#quiz'));
+    panel.dispatchEvent(new Event('pharma:close'));
+    panel.remove();
+    for (const section of exercises) section.hidden = false;
+    enableQuiz();
+    window.dispatchEvent(new Event('ekab:pharma-practice'));
+    if (cases) byId('clinicalThinking').open = true;
+    const target = cases ? byId('clinicalThinking').querySelector('summary') : byId('quizQuestion');
+    if (!cases) target.tabIndex = -1;
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'center',behavior:'instant'});
+  }
+  button.addEventListener('click',() => resume(point.startsWith('P-')),{once:true});
+  if (document.readyState === 'complete') void review();
+  else document.addEventListener('DOMContentLoaded',review,{once:true});
 })();

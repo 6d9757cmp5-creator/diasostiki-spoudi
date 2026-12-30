@@ -21,7 +21,8 @@
 .ekab-notice-entry-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
 .ekab-notice-action{background:#307442;color:#fff;border:0;border-radius:7px;cursor:pointer;font-size:.77rem;padding:8px 11px;font-weight:700}
 .ekab-notice-trigger:focus-visible,.ekab-notice-panel button:focus-visible{outline:2px solid #5fbe78;outline-offset:2px}
-.ekab-notice-center-ready #checkAppUpdates{display:none!important}
+#accountDialog .app-version-row .btn{min-height:44px}
+#accountDialog #applyAccountUpdate[hidden]{display:none!important}
 .ekab-notice-center-ready #updateBanner:not([data-ekab-critical="true"]){display:none!important}
 html[data-theme="dark"] .ekab-notice-panel{background:#142a19;color:#f0f9f2;border-color:#44674d}
 html[data-theme="dark"] .ekab-notice-entry{background:#1e3b25;border-color:#395a42}

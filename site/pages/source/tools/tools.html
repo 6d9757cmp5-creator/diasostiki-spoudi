@@ -3,7 +3,7 @@ layout: null
 permalink: /tools.html
 ---
 <!doctype html>
-<html lang="el">
+<html lang="el" data-lite>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -13,7 +13,7 @@ permalink: /tools.html
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="styles/shell.css?v=78">
+<link rel="stylesheet" href="styles/shell.css?v=80">
 <link rel="stylesheet" href="styles/section-start.css?v=2">
 </head>
 <body>
@@ -36,13 +36,13 @@ permalink: /tools.html
 <a href="#radio" data-radio role="button"><span class="b-li-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7V2"/><rect x="6" y="7" width="12" height="15" rx="2.5"/><path d="M9.5 11h5M9.5 14h5M9.5 17h5"/></svg></span><span class="b-li-t"><b>Ασύρματος</b><span>Κανάλια φωνής για σπουδαστές</span></span><svg class="b-li-go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
    </div></section>
    <section class="b-lgroup" aria-labelledby="tg3"><h2 class="b-tool-group" id="tg3">Εξασκούμαι</h2><div class="b-glist">
-<a href="case-roleplay.html"><span class="b-li-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="11" height="14" rx="2" transform="rotate(-8 8.5 14)"/><rect x="10" y="5" width="11" height="14" rx="2" transform="rotate(8 15.5 12)"/></svg></span><span class="b-li-t"><b>Τράπουλα Περιστατικού</b><span>LIVE με QR από κινητό ή άσκηση στην αίθουσα</span></span><svg class="b-li-go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+<a href="case-roleplay.html"><span class="b-li-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="11" height="14" rx="2" transform="rotate(-8 8.5 14)"/><rect x="10" y="5" width="11" height="14" rx="2" transform="rotate(8 15.5 12)"/></svg></span><span class="b-li-t"><b>Τράπουλα Περιστατικού</b><span>LIVE με QR και προσωπικές κάρτες ρόλων</span></span><svg class="b-li-go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
    </div></section>
   </div>
  </div>
 </main>
 <script type="module">
-import {shell} from './shell.js?v=20261227-7';
+import {shell} from './shell.js?v=20261228-16';
 shell();
 import('./app/ui/tool-stars.mjs?v=3').then(m=>m.starTools()).catch(()=>{});
 // Open the channel list only. A search result never starts transmission.
@@ -51,6 +51,6 @@ document.querySelector('[data-radio]').addEventListener('click',e=>{e.preventDef
 if(location.hash==='#radio')openRadio();
 </script>
 <script src="./app/radio/radio-config.js?v=20261122-1" defer></script>
-<script src="./radio-widget-loader.js?v=20261223-13" defer></script>
+<script src="./radio-widget-loader.js?v=20261228-2" defer></script>
 </body>
 </html>

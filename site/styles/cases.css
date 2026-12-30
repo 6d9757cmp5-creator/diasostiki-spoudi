@@ -20,3 +20,28 @@ html[data-theme=dark] .cs-end.critical{color:#ff8a80}
 .cs-src a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink,#1d1d1f);text-decoration:underline}
 .cs-again{display:block;width:100%;margin:12px 0;background:#0066cc;border-color:#0066cc;color:#fff;text-align:center;font-weight:600}
 .cs-back{display:inline-flex;align-items:center;min-height:44px;color:var(--ink,#1d1d1f);text-decoration:underline}
+.cs-root p[data-study-point]{display:flow-root;overflow-wrap:anywhere;line-height:1.55}
+.cs-root .gs-passage{display:block;min-height:44px}
+.cs-debrief li p{margin:0 0 8px}
+.cs-group{border-bottom:1px solid var(--line,#d2d2d7)}
+.cs-group summary{min-height:44px;box-sizing:border-box;padding:12px 0;font-weight:600;cursor:pointer}
+.cs-option{padding:10px 0;border-top:1px solid var(--line,#d2d2d7);line-height:1.5}
+.cs-option strong{font-size:.92rem}
+.cs-option>div{color:var(--muted,#4a4a4f);margin:2px 0 6px;overflow-wrap:anywhere}
+.cs-group p{margin:0 0 14px}
+.cs-group[open]{padding-bottom:10px}
+.cs-timeline{display:none}
+@media(min-width:1101px){
+ .cs-root:has(.cs-round){max-width:100%}
+ .cs-round{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,29%);gap:clamp(28px,4vw,56px);align-items:start}
+ .cs-decision{min-width:0;overflow-wrap:anywhere}
+ .cs-timeline{display:block;color:var(--ink);font-size:15px;line-height:1.55;overflow-wrap:anywhere}
+ .cs-timeline h3{margin:0 0 18px;font-size:17px}
+ .cs-timeline ol{margin:0;padding:0;list-style:none}
+ .cs-timeline li{position:relative;padding-inline-start:24px}
+ .cs-timeline li:not(:last-child){padding-bottom:20px}
+ .cs-timeline li:not(:last-child)::after{content:"";position:absolute;inset-inline-start:6px;top:.8em;height:100%;border-inline-start:1px solid var(--muted)}
+ .cs-timeline li::before{content:"";position:absolute;inset-inline-start:3px;top:calc(.78em - 3px);width:7px;height:7px;background:var(--muted);border-radius:50%}
+ .cs-timeline li:last-child::before{background:var(--link);box-shadow:0 0 0 4px var(--accent-soft)}
+ .cs-timeline strong{display:block;color:var(--link)}
+}

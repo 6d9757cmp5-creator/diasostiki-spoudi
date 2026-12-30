@@ -76,7 +76,7 @@ function showRegistryFailure(error){
  }
  console.warn('Εικόνες εκπαιδευτικών πηγών: δεν ήταν διαθέσιμο το μητρώο.',error);
 }
-function render(asset,lessonId,items,position){
+function render(asset,lessonId,items,position,point){
  const fig=el('figure','saek-source-figure');
  const label=el('div','saek-source-title',asset.title);
  const image=el('img','saek-source-image');
@@ -95,7 +95,10 @@ function render(asset,lessonId,items,position){
   if(parent)parent.open=true;
  });
  figureActions.append(bigger,chapter);
- const caption=el('figcaption','saek-source-caption',asset.caption);
+ const caption=el('figcaption');
+ const text=el('div','saek-source-caption',asset.caption);
+ if(point)text.dataset.imagePoint=String(point);
+ caption.append(text);
  // A failed lazy/offline image must be recoverable without losing lesson state.
  const problem=el('div','saek-source-fallback');
  problem.hidden=true;
@@ -116,7 +119,7 @@ function render(asset,lessonId,items,position){
  });
  // Attach handlers before setting src, including for locally cached images.
  image.src=sourceUrl(asset);
- fig.append(label,image,figureActions,caption,problem);
+ fig.append(label,image,figureActions,problem,caption);
  return fig;
 }
 function addCredits(lesson,id,assets){
@@ -150,9 +153,10 @@ async function start(){
    if(!body)continue;
    // In Anatomy, do not display the 29 three-icon concept cartoons as
    // anatomical plates. Retain their audit entries unchanged for replacement.
-   const assets=chapter.images
+   const keys=chapter.images
      .filter(key=>match[1]!=='01'||!/^sem_a_1_/.test(key))
-     .map(key=>registry.assets[key]).filter(Boolean);
+     .filter(key=>registry.assets[key]);
+   const assets=keys.map(key=>registry.assets[key]);
    if(!assets.length){
     if(match[1]==='01'&&!details.querySelector('.saek-anatomy-image-pending')){
      const pending=el('p','small muted saek-anatomy-image-pending','Ανατομική εικόνα με επαρκή λεπτομέρεια: εκκρεμεί επιλογή και επιστημονικός έλεγχος. Δεν προβάλλονται τα παλαιά εικονίδια ως ανατομικές πλάκες.');
@@ -165,10 +169,17 @@ async function start(){
    const wrap=el('details','saek-source-section');
    const summary=el('summary','saek-source-summary','Εικόνες κεφαλαίου ('+assets.length+')');
    wrap.append(summary);
-   const note=el('p','saek-source-note','Η επιλογή εικόνας δεν σημαίνει πλήρη κάλυψη του κεφαλαίου ή ανεξάρτητη επιστημονική έγκριση. Οι εικόνες δεν υποκαθιστούν επίσημες οδηγίες. Στην Ανατομία τα πρόχειρα εικονίδια δεν εμφανίζονται ως ανατομικές πλάκες.');
+   const note=el('p','saek-source-note','Οι εικόνες είναι σε επιστημονικό έλεγχο και δεν υποκαθιστούν τις επίσημες οδηγίες.');
    wrap.append(note);
    const gallery=assets.map(asset=>({url:sourceUrl(asset),alt:asset.title+'. '+asset.caption}));
-   assets.forEach((asset,i)=>wrap.append(render(asset,id.replace('lesson-',''),gallery,i)));
+   // Published positions belong to registry keys, not to the current gallery order.
+   const number=id.slice(7);
+   const published=registry.placements?.[match[1]+'-'+number.padStart(2,'0')]||[];
+   assets.forEach((asset,i)=>{
+    const slot=published.indexOf(keys[i]);
+    const point=slot>=0&&slot<10 ? 181+slot : null;
+    wrap.append(render(asset,number,gallery,i,point));
+   });
    const paragraph=body.querySelector('p.reader-paragraph');
    if(paragraph)paragraph.insertAdjacentElement('afterend',wrap);
    else body.insertBefore(wrap,body.firstChild);
@@ -185,10 +196,14 @@ async function start(){
    const mobile=window.matchMedia('(max-width:760px)');
    const mobileAnchor=reading.querySelector('p.reader-paragraph');
    function positionVisuals(){
-    if(mobile.matches&&mobileAnchor){mobileAnchor.insertAdjacentElement('afterend',visuals);}
+    if(mobile.matches&&mobileAnchor){
+     const next=mobileAnchor.nextElementSibling;
+     (next?.matches('.ls-tools') ? next : mobileAnchor).after(visuals);
+    }
     else if(visuals.parentElement!==layout){layout.append(visuals);}
    }
    positionVisuals();
+   details.dispatchEvent(new Event('saek:images-ready',{bubbles:true}));
    if(mobile.addEventListener)mobile.addEventListener('change',positionVisuals);
    else if(mobile.addListener)mobile.addListener(positionVisuals);
   }

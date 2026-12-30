@@ -66,7 +66,7 @@ function intro() {
     const target = (page === 'anatomy-3d' && document.querySelector('#anatomy-fallback input')) || (cfg.start && document.querySelector(cfg.start)) || document.querySelector('.b-labnow') || document.querySelector('#sl-exercise,#hl-exercise,#vs-workspace,.vs-content');
     target?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     if (!target) { toggle.focus(); return; }
-    const controls = target.querySelectorAll('select,input,button:not(.b-labstep):not(.lab-report),textarea,a[href]');
+    const controls = target.querySelectorAll('select,input,button:not(.b-labstep):not(.lab-report):not(.gs-more):not(.ls-note),textarea,a[href]');
     const first = Array.from(controls).find(e => !e.disabled && e.getClientRects().length && getComputedStyle(e).visibility === 'visible');
     if (!first && target.tabIndex < 0 && !target.hasAttribute('tabindex')) target.tabIndex = -1;
     (first || target).focus({ preventScroll: true });
@@ -84,6 +84,18 @@ function show(i) {
   renderBar();
 }
 function labRecords() { try { return JSON.parse(localStorage.getItem('ekab.labs.v1') || '{}') || {}; } catch { return {}; } }
+function selectStep(index) {
+  show(index);
+  const bar = document.querySelector('#sl-exercise > .b-labnow');
+  bar?.querySelector('[role="tab"][aria-selected="true"]')?.focus({ preventScroll: true });
+  bar?.scrollIntoView({ block: 'start', behavior: 'instant' });
+}
+function stepKey(event, index, length) {
+  const keys = { ArrowRight: (index + 1) % length, ArrowLeft: (index + length - 1) % length, Home: 0, End: length - 1 };
+  if (event.altKey || event.ctrlKey || event.metaKey || !Object.hasOwn(keys, event.key)) return;
+  event.preventDefault();
+  selectStep(keys[event.key]);
+}
 function renderBar() {
   const box = document.getElementById('sl-exercise'), list = exercises(); if (!box || !list.length) return;
   let top = box.querySelector(':scope > .b-labnow'), bottom = box.querySelector(':scope > .b-labnav');
@@ -95,13 +107,37 @@ function renderBar() {
   const line = el('p', 'b-labnow-line');
   line.append(el('span', 'b-labnow-k', 'Άσκηση ' + (current + 1) + ' από ' + list.length), el('span', '', ti >= 0 ? ' · Υποενότητα ' + (ti + 1) + ' από ' + topics.length : ''));
   const dots = el('div', 'b-labsteps'); dots.setAttribute('role', 'tablist'); dots.setAttribute('aria-label', 'Ασκήσεις');
-  const rec = labRecords(); list.forEach((s, k) => { const r = rec[page + '#' + s.dataset.exercise]; const b = el('button', 'b-labstep' + (k === current ? ' on' : '') + (s.querySelector('.sl-verdict') || (r && r.last === 1) ? ' done' : r ? ' weak' : ''), String(k + 1)); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(k === current)); b.setAttribute('aria-label', 'Άσκηση ' + (k + 1)); b.dataset.exercise = s.dataset.exercise || ''; b.addEventListener('click', () => show(k)); dots.append(b); });
+  const rec = labRecords();
+  list.forEach((section, k) => {
+    const record = rec[page + '#' + section.dataset.exercise];
+    const completed = section.querySelector('.sl-verdict') || record?.last === 1;
+    const tab = el('button', 'b-labstep', String(k + 1));
+    tab.type = 'button';
+    tab.classList.toggle('on', k === current);
+    tab.classList.toggle('done', !!completed);
+    tab.classList.toggle('weak', !completed && !!record);
+    tab.tabIndex = k === current ? 0 : -1;
+    tab.id = 'lab-step-' + k;
+    section.id ||= 'lab-panel-' + k;
+    section.setAttribute('role', 'tabpanel');
+    section.setAttribute('aria-labelledby', tab.id);
+    tab.setAttribute('role', 'tab');
+    tab.setAttribute('aria-controls', section.id);
+    tab.setAttribute('aria-selected', String(k === current));
+    tab.setAttribute('aria-label', 'Άσκηση ' + (k + 1));
+    tab.dataset.exercise = section.dataset.exercise || '';
+    tab.addEventListener('click', () => selectStep(k));
+    tab.addEventListener('keydown', event => stepKey(event, k, list.length));
+    dots.append(tab);
+  });
   const now = el('p', 'b-labnow-do'); now.append(el('b', '', 'Τώρα: '), document.createTextNode(done ? 'δες την εξήγηση και πάτα «Επόμενη».' : (h ? h.textContent.replace(/^\d+\.\s*/, '') : 'λύσε την άσκηση') + ' Μετά πάτα «Έλεγχος».'));
-  top.append(line, dots, now);
+  top.append(line, dots);
+  // The skills reader keeps a selectable prompt with each exercise.
+  if (done || !h?.closest('.sl-reading')) top.append(now);
   bottom.replaceChildren();
-  const prev = el('button', 'b-labnav-prev', '‹ Προηγούμενη'); prev.type = 'button'; prev.disabled = current === 0; prev.addEventListener('click', () => { show(current - 1); top.scrollIntoView({ block: 'nearest' }); });
+  const prev = el('button', 'b-labnav-prev', '‹ Προηγούμενη'); prev.type = 'button'; prev.disabled = current === 0; prev.addEventListener('click', () => selectStep(current - 1));
   let next;
-  if (current < list.length - 1) { next = el('button', 'b-btn' + (done ? '' : ' ghost'), 'Επόμενη άσκηση ›'); next.addEventListener('click', () => { show(current + 1); top.scrollIntoView({ block: 'start', behavior: 'smooth' }); }); }
+  if (current < list.length - 1) { next = el('button', 'b-btn' + (done ? '' : ' ghost'), 'Επόμενη άσκηση ›'); next.addEventListener('click', () => selectStep(current + 1)); }
   else if (ti >= 0 && ti < topics.length - 1) { next = el('button', 'b-btn' + (done ? '' : ' ghost'), 'Επόμενη υποενότητα ›'); next.addEventListener('click', () => { topics[ti + 1].click(); }); }
   else { next = el('span', 'b-labnav-end', done ? 'Ολοκλήρωσες το εργαστήριο.' : ''); }
   if (next.tagName === 'BUTTON') next.type = 'button';
@@ -111,6 +147,7 @@ function watchSkills(tries = 0) {
   const box = document.getElementById('sl-exercise');
   if (!box) { if (tries < 60 && document.querySelector('#sl-app,#sl-topic-nav,[id^="sl-"]')) setTimeout(() => watchSkills(tries + 1), 100); else if (tries < 60) setTimeout(() => watchSkills(tries + 1), 100); return; }
   if (box.dataset.guided) return; box.dataset.guided = '1';
+  compactTopics(document.getElementById('sl-topic-nav'));
   let last = null;
   const sync = () => {
     const list = exercises(); const sig = list[0];
@@ -121,7 +158,13 @@ function watchSkills(tries = 0) {
       current = 0; show(k); }
     else if (list.length) renderBar();
   };
-  new MutationObserver(ms => { if (ms.every(m => m.target.closest?.('.b-labnow,.b-labnav') || [...m.addedNodes, ...m.removedNodes].every(n => n.classList?.contains('b-labnow') || n.classList?.contains('b-labnav')))) return; clearTimeout(sync.t); sync.t = setTimeout(sync, 30); }).observe(box, { childList: true, subtree: true });
+  // Loading a sound graph also changes text inside an exercise. Replacing
+  // the buttons for that update would discard focus or an in-progress tap.
+  const affectsSteps = mutation => [...mutation.addedNodes, ...mutation.removedNodes].some(node =>
+    node.matches?.('section.sl-ex, .sl-verdict') || node.querySelector?.('.sl-verdict'));
+  new MutationObserver(changes => {
+    if (changes.some(affectsSteps)) sync();
+  }).observe(box, { childList: true, subtree: true });
   sync();
 }
 
@@ -140,7 +183,7 @@ function stepBar({ host, before, label, now, next, nextLabel, done }) {
   if (next) { const b = el('button', 'b-btn', nextLabel); b.type = 'button'; b.addEventListener('click', () => { next(); host.scrollIntoView({ block: 'start', behavior: 'smooth' }); }); nav.append(b); }
   else nav.append(el('span', 'b-labnav-end', done || ''));
 }
-const VS_NOW = { practice: 'λύσε την άσκηση (π.χ. μέτρησε στη λωρίδα) και πάτα τον μπλε έλεγχο· το monitor δείχνει τα δεδομένα.', quiz: 'απάντησε στις ερωτήσεις και πάτα «Έλεγχος επιλογών».', handover: 'συμπλήρωσε την καταγραφή και την παράδοση και πάτα τον έλεγχο.' };
+const VS_NOW = { practice: 'λύσε την άσκηση και έλεγξε την απάντηση.', quiz: 'απάντησε στις ερωτήσεις και πάτα «Έλεγχος επιλογών».', handover: 'συμπλήρωσε την καταγραφή και την παράδοση και πάτα τον έλεγχο.' };
 function watchVitals() {
   const ws = document.getElementById('vs-workspace'); if (!ws || ws.dataset.guided) return; ws.dataset.guided = '1';
   const sync = () => {
@@ -169,6 +212,41 @@ function watchHandover() {
 function watchOthers(tries = 0) { if (document.getElementById('vs-workspace')) watchVitals(); if (document.getElementById('hl-exercise')) watchHandover(); else if (tries < 40) setTimeout(() => watchOthers(tries + 1), 100); }
 let want = '';
 window.EkabLabGuide = Object.freeze({ show(id) { want = id; const k = exercises().findIndex(s => s.dataset.exercise === id); if (k >= 0) show(k); } });
-const start = () => { intro(); watchSkills(); watchOthers(); };
+function compactTopics(nav) {
+  const panel = nav.closest('.vs-aside');
+  const layout = panel.closest('.vs-layout');
+  const progress = panel.querySelector('.vs-session');
+  if (!progress || !layout) return;
+  const narrow = matchMedia('(max-width: 999px)');
+  function alignTopic() {
+    if (!narrow.matches || !nav.offsetWidth) return;
+    const active = nav.querySelector('[aria-current="true"]');
+    if (!active) return;
+    const item = active.getBoundingClientRect();
+    const row = nav.getBoundingClientRect();
+    // Move only the topic row, never the reader's vertical position.
+    if (item.left < row.left || item.right > row.right) {
+      const scale = row.width / nav.offsetWidth;
+      nav.scrollLeft += (item.left + item.right - row.left - row.right) / (2 * scale);
+    }
+  }
+  function placeProgress() {
+    const focused = document.activeElement;
+    const restore = progress.contains(focused);
+    (narrow.matches ? layout : panel).append(progress);
+    if (restore) focused.focus({ preventScroll: true });
+    alignTopic();
+  }
+  narrow.addEventListener('change', placeProgress);
+  placeProgress();
+  if ('ResizeObserver' in window) new ResizeObserver(alignTopic).observe(nav);
+  new MutationObserver(alignTopic).observe(nav, { subtree: true, childList: true, attributeFilter: ['aria-current'] });
+}
+
+const start = () => {
+  intro(); watchSkills(); watchOthers();
+  const nav = document.querySelector('#vs-topic-nav,#hl-topic-nav');
+  if (nav) compactTopics(nav);
+};
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 setTimeout(intro, 900); // after the shell marks the page title

@@ -31,7 +31,7 @@ function visiblePassage() {
 
 // A question may be inside a scrolling side column or a phone dialog.
 // Remember its control before a breakpoint moves it and drops keyboard focus.
-function questionPoint(target) {
+function questionPoint(target, focused = false) {
   const question = target?.closest?.('.ls-check');
   if (!question) return null;
   const lesson = question.closest('.reader-fold[open]');
@@ -41,15 +41,35 @@ function questionPoint(target) {
   const node = control.closest('label') || control;
   const rect = node.getBoundingClientRect();
   const panel = node.closest('.ls-exercise-dialog,.ls-exercise-aside')?.getBoundingClientRect();
-  if (!rect.height || rect.top >= Math.min(innerHeight - 55, panel?.bottom ?? Infinity) ||
-      rect.bottom <= Math.max(60, panel?.top ?? 0)) return null;
+  if (!rect.height || (!focused && (rect.top >= Math.min(innerHeight - 55, panel?.bottom ?? Infinity) ||
+      rect.bottom <= Math.max(60, panel?.top ?? 0)))) return null;
   return {lesson, question, node, control, dialog:node.closest('dialog')};
 }
 
 export function watchReadingLine(revealQuestion) {
-  let question = null;
+  let question = null, watching = false;
+  // A gallery can arrive in stages, long after the question got focus.
+  // Watch just this lesson and stop as soon as the reader moves on.
+  const media = typeof ResizeObserver !== 'function' ? null : new ResizeObserver(() => {
+    const point = question;
+    if (!point || active || panelPoint || width !== innerWidth ||
+        !point.question.open || point.control !== document.activeElement) return;
+    const rect = point.node.getBoundingClientRect();
+    if (rect.height && (rect.top < 60 || rect.bottom > innerHeight - 55)) {
+      point.node.scrollIntoView({block:'center',behavior:'instant'});
+    }
+  });
+  const stopMedia = () => {
+    media?.disconnect();
+    watching = false;
+  };
   const rememberControl = event => {
-    question = questionPoint(event.target);
+    stopMedia();
+    question = questionPoint(event.target, event.target === document.activeElement);
+    if (media && question && !question.dialog) {
+      watching = true;
+      media.observe(question.lesson);
+    }
   };
   for (const type of ['focusin','click','change']) document.addEventListener(type,rememberControl,true);
   let width = innerWidth, last = null, panelPoint = null, active = null;
@@ -58,7 +78,13 @@ export function watchReadingLine(revealQuestion) {
     frame = 0;
     if (!active && !panelPoint && width === innerWidth) {
       last = visiblePassage();
-      if (question) question = questionPoint(question.control);
+      // A scroll sample can run before ResizeObserver in the same frame.
+      // Keep the focused control until a gesture explicitly breaks the link.
+      if (question && !(watching && question.control === document.activeElement) &&
+          !questionPoint(question.control)) {
+        stopMedia();
+        question = null;
+      }
     }
   };
   const afterScroll = () => {
@@ -124,6 +150,7 @@ export function watchReadingLine(revealQuestion) {
   const interrupt = event => {
     if (event.target?.closest?.('.b-aa,.b-aa-panel') || event.key === 'Escape') return;
     stop();
+    stopMedia();
     if (event.type === 'wheel' || event.type === 'touchmove' || event.type === 'keydown' || event.target?.closest?.('a,button,summary,input,select,textarea')) {
       panelPoint = null;
     }
@@ -137,6 +164,7 @@ export function watchReadingLine(revealQuestion) {
       clearTimeout(timer);
       cancelAnimationFrame(frame);
       frame = 0;
+      stopMedia();
       question = last = panelPoint = null;
     });
   }

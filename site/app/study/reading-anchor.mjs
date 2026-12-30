@@ -47,7 +47,7 @@ function questionPoint(target, focused = false) {
 }
 
 export function watchReadingLine(revealQuestion) {
-  let question = null;
+  let question = null, watching = false;
   // A gallery can arrive in stages, long after the question got focus.
   // Watch just this lesson and stop as soon as the reader moves on.
   const media = typeof ResizeObserver !== 'function' ? null : new ResizeObserver(() => {
@@ -59,10 +59,17 @@ export function watchReadingLine(revealQuestion) {
       point.node.scrollIntoView({block:'center',behavior:'instant'});
     }
   });
-  const rememberControl = event => {
+  const stopMedia = () => {
     media?.disconnect();
+    watching = false;
+  };
+  const rememberControl = event => {
+    stopMedia();
     question = questionPoint(event.target, event.target === document.activeElement);
-    if (media && question && !question.dialog) media.observe(question.lesson);
+    if (media && question && !question.dialog) {
+      watching = true;
+      media.observe(question.lesson);
+    }
   };
   for (const type of ['focusin','click','change']) document.addEventListener(type,rememberControl,true);
   let width = innerWidth, last = null, panelPoint = null, active = null;
@@ -71,8 +78,11 @@ export function watchReadingLine(revealQuestion) {
     frame = 0;
     if (!active && !panelPoint && width === innerWidth) {
       last = visiblePassage();
-      if (question && !questionPoint(question.control)) {
-        media?.disconnect();
+      // A scroll sample can run before ResizeObserver in the same frame.
+      // Keep the focused control until a gesture explicitly breaks the link.
+      if (question && !(watching && question.control === document.activeElement) &&
+          !questionPoint(question.control)) {
+        stopMedia();
         question = null;
       }
     }
@@ -140,7 +150,7 @@ export function watchReadingLine(revealQuestion) {
   const interrupt = event => {
     if (event.target?.closest?.('.b-aa,.b-aa-panel') || event.key === 'Escape') return;
     stop();
-    media?.disconnect();
+    stopMedia();
     if (event.type === 'wheel' || event.type === 'touchmove' || event.type === 'keydown' || event.target?.closest?.('a,button,summary,input,select,textarea')) {
       panelPoint = null;
     }
@@ -154,7 +164,7 @@ export function watchReadingLine(revealQuestion) {
       clearTimeout(timer);
       cancelAnimationFrame(frame);
       frame = 0;
-      media?.disconnect();
+      stopMedia();
       question = last = panelPoint = null;
     });
   }

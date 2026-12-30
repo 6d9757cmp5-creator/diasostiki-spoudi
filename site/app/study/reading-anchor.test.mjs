@@ -13,7 +13,7 @@ test('rotation keeps the original top if visible and otherwise returns to the re
 
 function reader() {
   const events=new EventTarget(), frames=[], timers=[];
-  let observer, y=900, absolute=1035;
+  let observer, onSize, y=900, absolute=1035;
   const panel={hidden:true};
   const text={isConnected:true,closest:()=>null,getBoundingClientRect:()=>({top:absolute-y,bottom:absolute-y+90,height:90})};
   const lesson={open:true,querySelectorAll:()=>[text]};
@@ -24,6 +24,11 @@ function reader() {
   const ctx={
     document,window:events,AbortController,innerWidth:390,innerHeight:844,
     get scrollY(){return y;},
+    ResizeObserver:class {
+      constructor(fn){this.fn=fn;}
+      observe(){onSize=this.fn;}
+      disconnect(){onSize=null;}
+    },
     MutationObserver:class {constructor(cb){observer=cb;} observe(){} disconnect(){}},
     requestAnimationFrame:fn=>frames.push(fn),cancelAnimationFrame(){},
     setTimeout:fn=>timers.push(fn),clearTimeout(){}
@@ -31,13 +36,25 @@ function reader() {
   events.scrollBy=({top})=>{y+=top;};
   const source=readFileSync(new URL('./reading-anchor.mjs',import.meta.url),'utf8').replaceAll('export function','function');
   runInNewContext(source+'\nwatchReadingLine();',ctx);
-  const event=(type,sel='')=>{
+  const event=(type,sel='',target)=>{
     const e=new Event(type);
-    Object.defineProperty(e,'target',{value:{closest:q=>sel&&q.includes(sel)}});
+    Object.defineProperty(e,'target',{value:target||{closest:q=>sel&&q.includes(sel)}});
     events.dispatchEvent(e);
   };
   return {
     event,lesson,text,
+    focusQuestion(){
+      const question={open:true,closest:q=>q==='.reader-fold[open]'?lesson:q==='.knowledge-check[open]'};
+      const control={
+        ...text,
+        closest:q=>q==='.ls-check'?question:q.includes('summary')?control:null,
+        scrollIntoView:()=>{y=absolute-350;}
+      };
+      document.activeElement=control;
+      event('focusin','',control);
+    },
+    loadGallery(){absolute+=1000;event('scroll');},
+    deliverSize(){onSize?.();},
     resize(){absolute=610;ctx.innerWidth=1366;event('resize');},
     appearance(){event('click','.b-aa');panel.hidden=false;observer();absolute=1400;panel.hidden=true;observer();y=128;},
     settle(){frames.splice(0).forEach(f=>f());timers.splice(0).forEach(f=>f());},
@@ -61,5 +78,18 @@ test('a gesture, navigation, account change or a closed chapter overrides pendin
     else r.event(kind);
     r.settle();
     assert.equal(r.top(),before,kind);
+  }
+});
+
+test('late images keep the chosen answer in view even if a scroll sample runs first',()=>{
+  for (const gesture of [null,'wheel','touchmove','keydown','pointerdown']) {
+    const r=reader();
+    r.focusQuestion();
+    if(gesture)r.event(gesture);
+    r.loadGallery();
+    r.settle();
+    r.settle();
+    r.deliverSize();
+    assert.equal(r.top(),gesture?1135:350,gesture??'no gesture');
   }
 });

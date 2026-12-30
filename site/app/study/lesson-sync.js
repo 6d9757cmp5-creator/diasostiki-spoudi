@@ -420,7 +420,10 @@ function openReviewPoint(){
   const tabs=document.querySelector('.b-tabbar')?.getBoundingClientRect();
   const top=Math.max(0,header?.bottom||0)+6;
   const bottom=Math.min(innerHeight,tabs?.top||innerHeight)-6;
-  if(rect.top<top||rect.bottom>bottom){
+  // Headers or late controls can cover an answer inside the viewport.
+  const covered=reference.matches('.check-answer')&&
+   !reference.contains(document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2));
+  if(rect.top<top||rect.bottom>bottom||covered){
    const space=Math.max(0,bottom-top-rect.height);
    scrollBy({top:rect.top-top-space/2,behavior:'instant'});
   }

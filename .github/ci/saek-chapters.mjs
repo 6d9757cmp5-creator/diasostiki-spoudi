@@ -124,11 +124,13 @@ async function read(p, root, job) {
 }
 
 async function outline(p, root, job) {
-  // The gallery rebuilds the menu when it loads. Exercise the final controls.
-  await root.locator('.ls-aside-tabs button[data-which="images"]').waitFor({state:'attached'});
+  // Both media loaders can rebuild the menu. Use the finished keyboard controls.
+  for (const kind of ['images','video','exercise']) {
+    await root.locator(`.ls-aside-tabs button[data-which="${kind}"]`).waitFor({state:'attached'});
+  }
   await p.evaluate(()=>document.fonts.ready.then(()=>true));
   const layout = root.locator('.ls-layout');
-  await layout.selectOption('wide');
+  await layout.press('Home');
   assert.equal(await layout.inputValue(),'wide');
   const nav = root.locator('.ls-outline');
   await nav.waitFor();

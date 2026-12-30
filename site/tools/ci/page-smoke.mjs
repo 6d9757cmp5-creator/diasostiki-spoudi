@@ -112,7 +112,9 @@ async function checkIntroLink(tab, url) {
 // R3-02. A shared link to a later lesson must explain the next missing test.
 async function checkPrerequisite(tab,url){
  const target='gs-assessment-L3-01';
- await tab.goto(url+'#'+target,{waitUntil:'load',timeout:45000});
+ const viewport=tab.viewportSize();
+ await tab.setViewportSize({width:568,height:320});
+ await tab.goto(url+'?view=learn#'+target,{waitUntil:'load',timeout:45000});
  await tab.locator('#learn .gs-lock-note').first().waitFor({timeout:10000});
  const link=tab.locator('#learn .gs-prerequisite a');
  if(await link.count()!==1)throw Error('Missing test link for locked lesson');
@@ -120,6 +122,17 @@ async function checkPrerequisite(tab,url){
  if(new URL(tab.url()).hash!=='#'+target||exam.searchParams.get('set')!=='1'||
     exam.searchParams.get('returnLesson')!==target||await tab.locator('#learn .gs-reader').count())
   throw Error('Locked lesson did not retain its target and first prerequisite');
+ await tab.locator('#gsTitle .b-info').waitFor({timeout:5000});
+ const clear=await link.evaluate(async a=>{
+  await document.fonts.ready;
+  const r=a.getBoundingClientRect(),x=r.left+r.width/2;
+  const notice=document.getElementById(a.getAttribute('aria-describedby'));
+  const top=document.querySelector('.b-top').getBoundingClientRect().bottom;
+  return notice?.getBoundingClientRect().top>=top&&r.height>=44&&
+   [r.top+4,r.bottom-4].every(y=>a.contains(document.elementFromPoint(x,y)));
+ });
+ if(!clear)throw Error('Prerequisite or test button under navigation in landscape');
+ await tab.setViewportSize(viewport);
  await link.press('Enter');
  await tab.locator('#exam[data-set="1"] .gs-q').first().waitFor({timeout:10000});
  await tab.locator('#tab-learn').press('Enter');

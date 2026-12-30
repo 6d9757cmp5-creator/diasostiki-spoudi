@@ -136,7 +136,7 @@ test('branching exercise accepts only public prompts and paragraphs, without lea
    assert.ok(writes.at(-1).body.includes('cases.html#'+question));
   }
  }
- for(let unit=1;unit<=15;unit++) {
+ for(let unit=1;unit<=23;unit++) {
   for(let n=1;n<=12;n++) {
    const question='L-in-'+String(unit).padStart(2,'0')+'-'+String(n).padStart(2,'0');
    const item={category:'content',page:'cases.html',question};
@@ -145,8 +145,8 @@ test('branching exercise accepts only public prompts and paragraphs, without lea
    assert.ok(writes.at(-1).body.includes('cases.html#'+question));
   }
  }
- for(const question of ['L-in-16-01','L-in-06-13','L-lv-07-01','L-lv-06-25','L-cs-10-13','L-cs-21-01','L-cs-08-00']){
+ for(const question of ['L-in-24-01','L-in-06-13','L-lv-07-01','L-lv-06-25','L-cs-10-13','L-cs-21-01','L-cs-08-00']){
   assert.equal((await report({category:'content',page:'cases.html',question})).status,400);
  }
- assert.equal(writes.length,589);
+ assert.equal(writes.length,685);
 });

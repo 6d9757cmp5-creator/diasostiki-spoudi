@@ -5,7 +5,7 @@
  * contain no patient data and are not an official protocol. The current tab retains an unfinished decision path. Only counts of tries and safe endings persist on
  * this device (key ekab.cases.v1).
  */
-import { caseLocation, casePoint } from '../../services/report/case-points.mjs?v=6';
+import { caseLocation, casePoint } from '../../services/report/case-points.mjs?v=7';
 import { attachStudyPoint, snapshot } from '../study/standard-actions.mjs?v=20';
 import { forgetCase, readCaseSession, saveCaseSession } from './case-session.mjs?v=2';
 import { noteScope, revealNote, takeReturn, watchNoteScope } from '../study/note-return.mjs?v=2';
@@ -157,7 +157,7 @@ function library(entries, current) {
   const search = el('input', {type:'search', className:'cs-find', placeholder:'Μάθημα ή περιστατικό', autocomplete:'off'});
   search.setAttribute('aria-label','Αναζήτηση μαθήματος ή περιστατικού');
   const status = el('p', {className:'cs-found', role:'status'});
-  const plain = s => s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replaceAll('ς','σ');
+  const plain = s => s.normalize('NFKD').replace(/[‐‑–—−]/gu,'-').replace(/\p{M}/gu,'').toLowerCase().replaceAll('ς','σ');
   const terms = cases.map((k,index) => {
     const course = k.subject === 'international' ? k.nodes[k.start].lesson.title : '';
     const resume = items.children[index].dataset.resumable ? 'Συνέχεια' : '';

@@ -132,12 +132,15 @@
 
 ## 08 · Τεχνολογίες επικοινωνίας και καταγραφής
 
-Σύγκριση της βασικής εξήγησης με 66 ερωτήσεις. Προσθήκες σε οκτώ κεφάλαια, χωρίς αλλαγή της βαθμολόγησης. Οι αριθμοί σε παρένθεση είναι οι σχετικές ερωτήσεις. Τα παραδείγματα εξηγούν έννοιες και δεν περιγράφουν συγκεκριμένη εγκατάσταση του ΕΚΑΒ.
+Σύγκριση της βασικής εξήγησης με 66 ερωτήσεις. Συμπληρωματικές εξηγήσεις και στα 11 κεφάλαια, χωρίς αλλαγή της βαθμολόγησης. Οι αριθμοί σε παρένθεση είναι οι σχετικές ερωτήσεις. Τα παραδείγματα εξηγούν έννοιες και δεν περιγράφουν συγκεκριμένη εγκατάσταση του ΕΚΑΒ.
 
 - 08/1 (2, 4, 6) · Σύνδεση του δελτίου με το συμβάν και νόημα μονάδας μέτρησης. [NEMSIS eResponse.03](https://git.nemsis.org/projects/NEP/repos/nemsis_public/raw/DataDictionary/PDFHTML/EMSDEMSTATE/sections/elements/eResponse.03.xml.pdf?at=b24728ebb553d4cff6f03004b41b09479c6b1bb6#page=1) και [NIST SP 330](https://www.nist.gov/pml/special-publication-330/sp-330-section-2).
 - 08/2 (1) και 08/5 (3, 4) · Διακριτικό, κοινή ορολογία και επιβεβαίωση. [FEMA NIMS](https://training.fema.gov/programs/independent-study/_course-files/is-700.b/handouts/national_incident_management%20system_third%20edition_october_2017.pdf#page=67) και [AHRQ Check-Back](https://www.ahrq.gov/teamstepps-program/curriculum/communication/tools/checkback.html).
 - 08/3 (2), 08/7 (4, 6) και 08/9 (6) · Εμπιστευτικότητα, έλεγχος πρόσβασης και ελαχιστοποίηση στοιχείων. [ΓΚΠΔ, άρθρα 5 και 32](https://eur-lex.europa.eu/legal-content/EL/TXT/?uri=CELEX:32016R0679) και [παράδειγμα πολιτικής του NHS](https://northeastnorthcumbria.nhs.uk/media/lkqffuog/icbp008-confidentiality-and-data-protection-policy-3.pdf#page=27).
+- 08/4 (1–3, 5, 6) · Ο πομπός και ο δέκτης αλλάζουν ρόλο στην απάντηση. Το κανάλι μεταφέρει την πληροφορία. [Συλλογή, μεταφορά και έλεγχος δεδομένων, σχήμα 1.3.8](https://ebooks.edu.gr/ebooks/d/8547/4402/24-0320-02_Syllogi-Metafora-kai-Elegchos-Dedomenon-Theoria_B-G-EPAL_Vivlio-Mathiti.pdf#page=23).
 - 08/6 (4) · Η θέση έχει δική της χρονική σήμανση. [W3C Geolocation](https://www.w3.org/TR/geolocation/#timestamp-attribute).
+- 08/8 (2–4, 6) · Ο σκοπός της επικοινωνίας διακρίνει την εξ αποστάσεως κλινική φροντίδα από τον συντονισμό οχημάτων. [WHO Europe, Scaling up telemedicine, Overview, πρώτη παράγραφος](https://www.who.int/europe/publications/i/item/WHO-EURO-2025-12185-51957-79682).
+- 08/10 (2–6) · Εφεδρεία και κοινό σημείο αστοχίας. [CISA, Developing the PACE Plan, σελ. 2](https://www.cisa.gov/sites/default/files/2024-10/2024_NCSWICPTE_Leveraging_PACE_Plan_Emergency_Comms_Ecosystems.pdf#page=2).
 - 08/11 (3) · Η διορθωμένη εγγραφή παραμένει ανιχνεύσιμη. [NHS England, Amending records](https://transform.england.nhs.uk/information-governance/guidance/amending-patient-and-service-user-records/).
 
 ## Διακομιδή μεταξύ μονάδων · επιμέρους εμβάθυνση

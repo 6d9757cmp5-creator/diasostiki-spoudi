@@ -5,6 +5,7 @@
 const get = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const json = (k) => { try { return JSON.parse(get(k) || 'null'); } catch { return null; } };
 
+import {readCaseSession, forgetCase} from '../exams/case-session.mjs?v=1';
 import {runningAttempt} from '../../tools/exam-sim/resume.mjs?v=1';
 import {studyDestination} from '../../services/study-navigation/home-focus.mjs?v=4';
 
@@ -52,8 +53,8 @@ const freshStart = (saved, separator) => saved ? '' : separator+'quick=1';
 
 export function practiceStart(route) {
   if (route === 'skills') {
-    const path = tabData('ekab.cases.session.v1')?.path;
-    return startLink('Περιστατικά · Αποφάσεις βήμα βήμα', 'cases.html', Array.isArray(path) && path.length > 0);
+    const saved = readCaseSession();
+    return startLink('Περιστατικά · Αποφάσεις βήμα βήμα', 'cases.html', !!saved);
   }
   if (route === 'seminars') return seminarStart();
   if (route === 'eoppep') {
@@ -81,7 +82,8 @@ export function sectionStart(page, courses = []) {
   const text = document.createElement('span');
   const small = document.createElement('small');
   const big = document.createElement('b');
-  function refresh() {
+  function refresh(event) {
+    if (practice && event?.type === 'storage' && (event.key === 'ekab.sync.owner.v1' || event.key === null)) forgetCase();
     const route = anchor.querySelector('[aria-selected="true"]')?.getAttribute('aria-controls');
     const start = practice ? practiceStart(route) : studyStart(courses);
     a.href = start.href;

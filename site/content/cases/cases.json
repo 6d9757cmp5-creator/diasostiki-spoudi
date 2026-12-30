@@ -149,6 +149,787 @@
     "Συμπιέσεις στο κάτω μισό του στέρνου, βάθος 5–6 εκατοστά, 100–120 το λεπτό, με ελάχιστες διακοπές.",
     "Ο ΑΕΑ χρησιμοποιείται μόλις φτάσει, χωρίς να σταματούν οι συμπιέσεις όσο κολλούν τα ηλεκτρόδια. Στην εκφόρτιση κανείς δεν αγγίζει τον ασθενή."
    ]
+  },
+  {
+   "id": "S-10",
+   "revision": 1,
+   "subject": "saek",
+   "guided": true,
+   "title": "Πίεση στο στήθος",
+   "topic": "Πόνος θώρακα · Σύγκριση ΗΚΓ",
+   "start": "decision-1",
+   "nodes": {
+    "decision-1": {
+     "title": "Πρώτη επαφή",
+     "observation": "Ένας ενήλικος αναφέρει πίεση στο στήθος.",
+     "text": "Η ομάδα επείγουσας βοήθειας έχει φτάσει. Ο άνθρωπος είναι ξύπνιος και μιλά. Πώς ξεκινά η ομάδα;",
+     "source": "src1",
+     "readings": [],
+     "choices": [
+      {
+       "label": "Ελέγχει την ασφάλεια και αρχίζει δομημένη εκτίμηση ABCDE.",
+       "explanationId": "L-cs-10-05",
+       "next": "decision-2",
+       "why": "Η ομιλία δίνει μια πρώτη πληροφορία. Η ομάδα εξετάζει συστηματικά αεραγωγό, αναπνοή, κυκλοφορία, νευρολογική κατάσταση και έκθεση, αντιμετωπίζοντας άμεσα τις απειλές που εντοπίζει."
+      },
+      {
+       "label": "Αναβάλλει την αρχική εκτίμηση μέχρι να συλλέξει όλο το ιστορικό.",
+       "explanationId": "L-cs-10-06",
+       "feedback": "Το πλήρες ιστορικό μπορεί να καθυστερήσει την αναγνώριση άμεσης απειλής."
+      }
+     ],
+     "lesson": {
+      "course": 10,
+      "chapter": 7,
+      "title": "Πόνος θώρακα και οξύ στεφανιαίο σύνδρομο"
+     }
+    },
+    "decision-2": {
+     "title": "Πρώτο ΗΚΓ",
+     "observation": "Η πίεση επιμένει. Το αρχικό ΗΚΓ αναφέρεται ως φυσιολογικό.",
+     "text": "Η ομάδα υποπτεύεται οξύ στεφανιαίο σύνδρομο. Έχει ξεκινήσει η επείγουσα διακομιδή. Τι σημαίνει η πρώτη καταγραφή;",
+     "source": "src2",
+     "readings": [],
+     "choices": [
+      {
+       "label": "Το φυσιολογικό ΗΚΓ αρκεί για να αποκλείσουμε στεφανιαίο επεισόδιο.",
+       "explanationId": "L-cs-10-07",
+       "feedback": "Ο κίνδυνος είναι να θεωρήσουμε μια μόνο καταγραφή οριστική απάντηση, ενώ τα συμπτώματα επιμένουν."
+      },
+      {
+       "label": "Η υποψία παραμένει. Η επείγουσα διακομιδή συνεχίζεται χωρίς καθυστέρηση.",
+       "explanationId": "L-cs-10-08",
+       "next": "decision-3",
+       "why": "Ένα φυσιολογικό ΗΚΓ μόνο του δεν αποκλείει οξύ στεφανιαίο σύνδρομο. Οι καταγραφές και η αποστολή τους δεν πρέπει να καθυστερούν τη διακομιδή."
+      }
+     ],
+     "lesson": {
+      "course": 10,
+      "chapter": 7,
+      "title": "Πόνος θώρακα και οξύ στεφανιαίο σύνδρομο"
+     }
+    },
+    "decision-3": {
+     "title": "Νέα πληροφορία",
+     "observation": "Η ομάδα ετοιμάζεται να ενημερώσει το νοσοκομείο.",
+     "text": "Έχεις μπροστά σου τις δύο περιγραφές του κλινικού. Τι θα παραδώσεις στην ομάδα υποδοχής;",
+     "source": "serial",
+     "readings": [
+      [
+       "1ο ΗΚΓ",
+       "Φυσιολογικό."
+      ],
+      [
+       "2ο ΗΚΓ",
+       "Νέα μεταβολή."
+      ]
+     ],
+     "choices": [
+      {
+       "label": "Και οι δύο καταγραφές, με τη σειρά τους και την πορεία των συμπτωμάτων.",
+       "explanationId": "L-cs-10-09",
+       "next": "decision-4",
+       "why": "Η σύγκριση δείχνει τι άλλαξε. Η ομάδα μεταφέρει τις ώρες και τα ευρήματα χωρίς να επινοεί διάγνωση."
+      },
+      {
+       "label": "Μόνο η δεύτερη καταγραφή, αφού είναι η πιο πρόσφατη.",
+       "explanationId": "L-cs-10-10",
+       "feedback": "Χωρίς την προηγούμενη καταγραφή χάνεται η δυνατότητα άμεσης σύγκρισης."
+      }
+     ],
+     "lesson": {
+      "course": 10,
+      "chapter": 7,
+      "title": "Πόνος θώρακα και οξύ στεφανιαίο σύνδρομο"
+     }
+    },
+    "decision-4": {
+     "title": "Παράδοση",
+     "observation": "Ο παραλήπτης αναφέρει μόνο το πρώτο ΗΚΓ.",
+     "text": "Ακούς «Άρα είχαμε φυσιολογικό ΗΚΓ». Η δεύτερη καταγραφή δεν αναφέρθηκε. Πώς επιβεβαιώνεις ότι ακούστηκε η αλλαγή;",
+     "source": "check",
+     "readings": [
+      [
+       "1ο ΗΚΓ",
+       "Φυσιολογικό."
+      ],
+      [
+       "2ο ΗΚΓ",
+       "Νέα μεταβολή."
+      ]
+     ],
+     "choices": [
+      {
+       "label": "Θεωρώ ότι η ομάδα θα διαβάσει αργότερα το δεύτερο ΗΚΓ.",
+       "explanationId": "L-cs-10-11",
+       "feedback": "Η αποστολή ενός αρχείου δεν επιβεβαιώνει ότι ακούστηκε και κατανοήθηκε το νέο εύρημα."
+      },
+      {
+       "label": "Διευκρινίζω ποιο ΗΚΓ άλλαξε, ζητώ επανάληψη και επιβεβαιώνω τη σωστή απόδοση.",
+       "explanationId": "L-cs-10-12",
+       "end": "safe",
+       "why": "Ο παραλήπτης επαναλαμβάνει το κρίσιμο σημείο και ο αποστολέας ελέγχει ότι αποδόθηκε σωστά."
+      }
+     ],
+     "lesson": {
+      "course": 10,
+      "chapter": 7,
+      "title": "Πόνος θώρακα και οξύ στεφανιαίο σύνδρομο"
+     }
+    }
+   },
+   "references": {
+    "src1": {
+     "url": "https://www.resus.org.uk/library/abcde-approach",
+     "label": "Resuscitation Council UK · ABCDE",
+     "section": "First steps 1, Underlying principles 1–3"
+    },
+    "src2": {
+     "url": "https://www.nice.org.uk/guidance/cg95/chapter/recommendations",
+     "label": "NICE CG95",
+     "section": "§1.2.1.7, §1.2.2.1, §1.2.2.5"
+    },
+    "serial": {
+     "url": "https://www.nice.org.uk/guidance/cg95/chapter/recommendations",
+     "label": "NICE CG95",
+     "section": "§1.2.2.1 και §1.2.2.6 · σύγκριση διαδοχικών καταγραφών"
+    },
+    "check": {
+     "url": "https://www.ahrq.gov/teamstepps-program/curriculum/communication/tools/checkback.html",
+     "label": "AHRQ · TeamSTEPPS",
+     "section": "Check-Back (or Repeat-Back) · επιβεβαίωση μηνύματος"
+    }
+   }
+  },
+  {
+   "id": "S-06",
+   "revision": 1,
+   "subject": "saek",
+   "guided": true,
+   "title": "Η διεύθυνση στα αγγλικά",
+   "topic": "Αγγλικά · Θέση και πρόσβαση",
+   "start": "decision-1",
+   "nodes": {
+    "decision-1": {
+     "title": "Η οδός",
+     "observation": "«I'm on Green Street.»",
+     "text": "Η φωνή διακόπτεται πριν ακουστεί αριθμός. Τι ρωτάς;",
+     "source": "112",
+     "readings": [],
+     "choices": [
+      {
+       "label": "What is the street number?",
+       "explanationId": "L-cs-06-05",
+       "next": "decision-2",
+       "why": "Η ερώτηση ζητά τον αριθμό στη συγκεκριμένη οδό."
+      },
+      {
+       "label": "What is your phone number?",
+       "explanationId": "L-cs-06-06",
+       "feedback": "Έτσι θα μάθεις το τηλέφωνο. Λείπει ο αριθμός του κτιρίου."
+      }
+     ],
+     "lesson": {
+      "course": 6,
+      "chapter": 2,
+      "title": "Συμπτώματα και ερωτήσεις"
+     }
+    },
+    "decision-2": {
+     "title": "Ο αριθμός",
+     "observation": "Ακούς κάτι σαν «fifteen» ή «fifty».",
+     "text": "Πώς ελέγχεις τα δύο ψηφία χωρίς να προτείνεις αριθμό;",
+     "source": "check",
+     "readings": [],
+     "choices": [
+      {
+       "label": "It’s fifty, right?",
+       "explanationId": "L-cs-06-07",
+       "feedback": "Προτείνεις μία από τις δύο εκδοχές πριν ακούσεις καθαρά τον αριθμό."
+      },
+      {
+       "label": "Could you say the number one digit at a time?",
+       "explanationId": "L-cs-06-08",
+       "next": "decision-3",
+       "why": "Ο καλών μπορεί να πει κάθε ψηφίο χωριστά και να λυθεί η ασάφεια."
+      }
+     ],
+     "lesson": {
+      "course": 6,
+      "chapter": 2,
+      "title": "Συμπτώματα και ερωτήσεις"
+     }
+    },
+    "decision-3": {
+     "title": "Η είσοδος",
+     "observation": "«One, five. The entrance is opposite the bakery.»",
+     "text": "Ποια θέση μεταφέρεις στην ομάδα;",
+     "source": "location",
+     "readings": [],
+     "choices": [
+      {
+       "label": "Green Street 15, δίπλα στον φούρνο.",
+       "explanationId": "L-cs-06-09",
+       "feedback": "Το «δίπλα» θα ήταν «next to». Το πλήρωμα μπορεί να ψάξει στη λάθος πλευρά."
+      },
+      {
+       "label": "Green Street 15, απέναντι από τον φούρνο.",
+       "explanationId": "L-cs-06-10",
+       "next": "decision-4",
+       "why": "Το «opposite» τοποθετεί την είσοδο απέναντι από τον φούρνο."
+      }
+     ],
+     "lesson": {
+      "course": 6,
+      "chapter": 3,
+      "title": "Ασφάλεια και μεταφορά"
+     }
+    },
+    "decision-4": {
+     "title": "Επιβεβαίωση",
+     "observation": "Η ομάδα επαναλαμβάνει «Green Street, fifty».",
+     "text": "Τι λες για να διορθωθεί το μήνυμα;",
+     "source": "check",
+     "readings": [],
+     "choices": [
+      {
+       "label": "Correction. Fifteen, one five. Please repeat the address.",
+       "explanationId": "L-cs-06-11",
+       "end": "safe",
+       "why": "Διορθώνεις το σημείο που άλλαξε και ζητάς να ακούσεις ξανά όλη τη διεύθυνση."
+      },
+      {
+       "label": "Yes, Green Street. Thank you.",
+       "explanationId": "L-cs-06-12",
+       "feedback": "Έτσι επιβεβαιώνεις το όνομα του δρόμου αφήνοντας λανθασμένο τον αριθμό."
+      }
+     ],
+     "lesson": {
+      "course": 6,
+      "chapter": 10,
+      "title": "Μεταφορά και παράδοση – handover"
+     }
+    }
+   },
+   "references": {
+    "112": {
+     "url": "https://civilprotection.gov.gr/112/pote-pos-kalo",
+     "label": "Πολιτική Προστασία · 112",
+     "section": "Τι αναφέρω όταν καλώ · θέση του συμβάντος"
+    },
+    "check": {
+     "url": "https://www.ahrq.gov/teamstepps-program/curriculum/communication/tools/checkback.html",
+     "label": "AHRQ · TeamSTEPPS",
+     "section": "Check-Back (or Repeat-Back) · επιβεβαίωση μηνύματος"
+    },
+    "location": {
+     "url": "https://6d9757cmp5-creator.github.io/diasostiki-spoudi/saek-course-07.html#lesson-1",
+     "label": "ΣΑΕΚ 07/1",
+     "section": "Τι πρέπει να αποσαφηνιστεί"
+    }
+   }
+  },
+  {
+   "id": "S-07",
+   "revision": 1,
+   "subject": "saek",
+   "guided": true,
+   "title": "Δύο αριθμοί στην ίδια κλήση",
+   "topic": "Επείγουσα κλήση · Επιβεβαίωση",
+   "start": "decision-1",
+   "nodes": {
+    "decision-1": {
+     "title": "Δύο θέσεις",
+     "observation": "«Είμαι στο 12, ο άνθρωπος είναι στο 21.»",
+     "text": "Ο καλών βλέπει απέναντι από το μπαλκόνι του. Ποιο στοιχείο ξεκαθαρίζεις;",
+     "source": "112",
+     "readings": [],
+     "choices": [
+      {
+       "label": "«Να κρατήσω το 12, αφού από εκεί τηλεφωνείτε;»",
+       "explanationId": "L-cs-07-05",
+       "feedback": "Το 12 περιγράφει πού βρίσκεται το τηλέφωνο. Δεν έχει επιβεβαιωθεί ως τόπος του συμβάντος."
+      },
+      {
+       "label": "«Σε ποια οδό και σε ποιον αριθμό βρίσκεται ο άνθρωπος που χρειάζεται βοήθεια;»",
+       "explanationId": "L-cs-07-06",
+       "next": "decision-2",
+       "why": "Η ομάδα χρειάζεται τη θέση του περιστατικού. Ο καλών μπορεί να βρίσκεται αλλού."
+      }
+     ],
+     "lesson": {
+      "course": 7,
+      "chapter": 1,
+      "title": "Τι πρέπει να αποσαφηνιστεί"
+     }
+    },
+    "decision-2": {
+     "title": "Η γραμμή κόβεται",
+     "observation": "«Στην οδό Πεύκων, στο είκοσι…»",
+     "text": "Χάνεις το τέλος του αριθμού. Πώς συνεχίζεις;",
+     "source": "listen",
+     "readings": [],
+     "choices": [
+      {
+       "label": "«Πείτε μου ξανά ολόκληρο τον αριθμό που βλέπετε.»",
+       "explanationId": "L-cs-07-07",
+       "next": "decision-3",
+       "why": "Αφήνεις τον καλούντα να δώσει ξανά το στοιχείο με δικά του λόγια."
+      },
+      {
+       "label": "«Είπατε είκοσι, έτσι;»",
+       "explanationId": "L-cs-07-08",
+       "feedback": "Το τελευταίο ψηφίο μπορεί να χάθηκε. Υποβάλλεις έναν αριθμό που δεν άκουσες ολόκληρο."
+      }
+     ],
+     "lesson": {
+      "course": 7,
+      "chapter": 2,
+      "title": "Ενεργητική ακρόαση και κλιμάκωση"
+     }
+    },
+    "decision-3": {
+     "title": "Ο έλεγχος",
+     "observation": "Ο καλών απαντά «Πεύκων 21, δίπλα στο περίπτερο».",
+     "text": "Πώς του δίνεις ευκαιρία να διορθώσει ό,τι άκουσες;",
+     "source": "check",
+     "readings": [],
+     "choices": [
+      {
+       "label": "«Ωραία, κατάλαβα.»",
+       "explanationId": "L-cs-07-09",
+       "feedback": "Ο καλών δεν ακούει ποια διεύθυνση κατάλαβες."
+      },
+      {
+       "label": "«Πεύκων 21, δίπλα στο περίπτερο. Το άκουσα σωστά;»",
+       "explanationId": "L-cs-07-10",
+       "next": "decision-4",
+       "why": "Ο άλλος μπορεί να συγκρίνει ακριβώς τον αριθμό και το σημείο αναφοράς."
+      }
+     ],
+     "lesson": {
+      "course": 7,
+      "chapter": 9,
+      "title": "Κλειστός κύκλος επικοινωνίας"
+     }
+    },
+    "decision-4": {
+     "title": "Προς το πλήρωμα",
+     "observation": "Ο καλών επιβεβαιώνει το 21. Το πλήρωμα έχει ακούσει το 12.",
+     "text": "Ποιο μήνυμα λύνει την αντίφαση;",
+     "source": "check",
+     "readings": [],
+     "choices": [
+      {
+       "label": "«Διόρθωση θέσης συμβάντος. Πεύκων 21, δίπλα στο περίπτερο. Επαναλάβετε.»",
+       "explanationId": "L-cs-07-11",
+       "end": "safe",
+       "why": "Ο αποδέκτης ακούει τη διόρθωση και επαναλαμβάνει το συγκεκριμένο σημείο για έλεγχο."
+      },
+      {
+       "label": "«Ισχύει ο άλλος αριθμός που ακούστηκε στην κλήση.»",
+       "explanationId": "L-cs-07-12",
+       "feedback": "Ο αποδέκτης μπορεί να έχει ακούσει μόνο τον πρώτο αριθμό."
+      }
+     ],
+     "lesson": {
+      "course": 7,
+      "chapter": 3,
+      "title": "Πληροφορίες προς το πλήρωμα"
+     }
+    }
+   },
+   "references": {
+    "112": {
+     "url": "https://civilprotection.gov.gr/112/pote-pos-kalo",
+     "label": "Πολιτική Προστασία · 112",
+     "section": "Τι αναφέρω όταν καλώ · θέση του συμβάντος"
+    },
+    "listen": {
+     "url": "https://6d9757cmp5-creator.github.io/diasostiki-spoudi/saek-course-07.html#lesson-2",
+     "label": "ΣΑΕΚ 07/2",
+     "section": "Ενεργητική ακρόαση και κλιμάκωση"
+    },
+    "check": {
+     "url": "https://www.ahrq.gov/teamstepps-program/curriculum/communication/tools/checkback.html",
+     "label": "AHRQ · TeamSTEPPS",
+     "section": "Check-Back (or Repeat-Back) · επιβεβαίωση μηνύματος"
+    }
+   }
+  },
+  {
+   "id": "S-08",
+   "revision": 1,
+   "subject": "saek",
+   "guided": true,
+   "title": "Το δελτίο έμεινε στη συσκευή",
+   "topic": "Ψηφιακή επικοινωνία · Βλάβη δικτύου",
+   "start": "decision-1",
+   "nodes": {
+    "decision-1": {
+     "title": "Δύο ενδείξεις",
+     "observation": "Στη συσκευή φαίνεται «Αποθηκεύτηκε τοπικά».",
+     "text": "Στην ουρά διαβάζεις «Αναμονή αποστολής». Τι έχει επιβεβαιωθεί;",
+     "source": "backup",
+     "readings": [],
+     "choices": [
+      {
+       "label": "Το δελτίο βρίσκεται στη συσκευή. Η παράδοση εκκρεμεί.",
+       "explanationId": "L-cs-08-05",
+       "next": "decision-2",
+       "why": "Στην άσκηση η πρώτη ένδειξη αφορά το αντίγραφο της συσκευής. Η ουρά δείχνει ότι η αποστολή εκκρεμεί."
+      },
+      {
+       "label": "Ο παραλήπτης έχει ήδη το δελτίο.",
+       "explanationId": "L-cs-08-06",
+       "feedback": "Η τοπική αποθήκευση δεν αποδεικνύει ότι έφτασε μήνυμα στην άλλη πλευρά."
+      }
+     ],
+     "lesson": {
+      "course": 8,
+      "chapter": 1,
+      "title": "Ψηφιακή καταγραφή περιστατικού"
+     }
+    },
+    "decision-2": {
+     "title": "Το δίκτυο",
+     "observation": "Η σύνδεση δεδομένων χάθηκε. Η ενημέρωση επείγει.",
+     "text": "Το σχέδιο της άσκησης προβλέπει λειτουργικό υπηρεσιακό ασύρματο ως εφεδρεία. Πώς συνεχίζεις;",
+     "source": "backup",
+     "readings": [],
+     "choices": [
+      {
+       "label": "Ανοίγω άλλη εφαρμογή που χρειάζεται την ίδια σύνδεση δεδομένων.",
+       "explanationId": "L-cs-08-07",
+       "feedback": "Η δεύτερη εφαρμογή εξαρτάται από την ίδια σύνδεση που λείπει."
+      },
+      {
+       "label": "Χρησιμοποιώ το προβλεπόμενο εφεδρικό μέσο της υπηρεσίας.",
+       "explanationId": "L-cs-08-08",
+       "next": "decision-3",
+       "why": "Ο ασύρματος της άσκησης λειτουργεί ανεξάρτητα από το δίκτυο που έπεσε."
+      }
+     ],
+     "lesson": {
+      "course": 8,
+      "chapter": 10,
+      "title": "Εφεδρική επικοινωνία σε βλάβη"
+     }
+    },
+    "decision-3": {
+     "title": "Το μήνυμα",
+     "observation": "Η ομάδα ακούει τη φωνή σου στον ασύρματο.",
+     "text": "Η πληροφορία αφορά αλλαγή εισόδου από Α σε Β. Πώς ελέγχεις τι άκουσαν;",
+     "source": "check",
+     "readings": [],
+     "choices": [
+      {
+       "label": "Ζητώ να επαναλάβουν την είσοδο και συγκρίνω την απάντηση με τη Β.",
+       "explanationId": "L-cs-08-09",
+       "next": "decision-4",
+       "why": "Έτσι επαληθεύεις το περιεχόμενο που έλαβαν."
+      },
+      {
+       "label": "Αρκούμαι στο ότι ακούγεται η φωνή μου.",
+       "explanationId": "L-cs-08-10",
+       "feedback": "Μια ανοιχτή σύνδεση μπορεί να μεταφέρει μόνο μέρος του μηνύματος."
+      }
+     ],
+     "lesson": {
+      "course": 8,
+      "chapter": 2,
+      "title": "Ασύρματη και τηλεφωνική επικοινωνία"
+     }
+    },
+    "decision-4": {
+     "title": "Η σύνδεση επανήλθε",
+     "observation": "Ο παραλήπτης επιβεβαίωσε την είσοδο Β με ασύρματο.",
+     "text": "Η οθόνη ακόμη γράφει «Αναμονή αποστολής». Τι σημειώνεις στην άσκηση;",
+     "source": "backup",
+     "readings": [],
+     "choices": [
+      {
+       "label": "Επιβεβαιώθηκε το μήνυμα στον ασύρματο. Η αποστολή του δελτίου εκκρεμεί.",
+       "explanationId": "L-cs-08-11",
+       "end": "safe",
+       "why": "Διαχωρίζεις την επικοινωνία που έγινε από την κατάσταση του αρχείου."
+      },
+      {
+       "label": "Το ψηφιακό δελτίο παραδόθηκε μόλις επέστρεψε το δίκτυο.",
+       "explanationId": "L-cs-08-12",
+       "feedback": "Η επανασύνδεση δεν αλλάζει από μόνη της την ένδειξη της ουράς."
+      }
+     ],
+     "lesson": {
+      "course": 8,
+      "chapter": 11,
+      "title": "Καλή πρακτική τεκμηρίωσης"
+     }
+    }
+   },
+   "references": {
+    "backup": {
+     "url": "https://6d9757cmp5-creator.github.io/diasostiki-spoudi/saek-course-08.html#lesson-10",
+     "label": "ΣΑΕΚ 08/10",
+     "section": "Δύο εφαρμογές, μία σύνδεση"
+    },
+    "check": {
+     "url": "https://www.ahrq.gov/teamstepps-program/curriculum/communication/tools/checkback.html",
+     "label": "AHRQ · TeamSTEPPS",
+     "section": "Check-Back (or Repeat-Back) · επιβεβαίωση μηνύματος"
+    }
+   }
+  },
+  {
+   "id": "S-11",
+   "revision": 1,
+   "subject": "saek",
+   "guided": true,
+   "title": "Παράδοση σε αγγλόφωνη ομάδα",
+   "topic": "Αγγλικά · Χρόνος και αβεβαιότητα",
+   "start": "decision-1",
+   "nodes": {
+    "decision-1": {
+     "title": "Η μαρτυρία",
+     "observation": "Ένας περαστικός βρήκε μια γυναίκα στο έδαφος.",
+     "text": "Ο περαστικός υποθέτει ότι έπεσε, αλλά δεν το είδε. Πώς διατηρείς την αβεβαιότητα;",
+     "source": "words",
+     "readings": [],
+     "choices": [
+      {
+       "label": "She fell.",
+       "explanationId": "L-cs-11-05",
+       "feedback": "Η πρόταση παρουσιάζει την πτώση ως δεδομένη."
+      },
+      {
+       "label": "She may have fallen.",
+       "explanationId": "L-cs-11-06",
+       "next": "decision-2",
+       "why": "Το «may have fallen» δηλώνει πιθανό γεγονός στο παρελθόν."
+      }
+     ],
+     "lesson": {
+      "course": 11,
+      "chapter": 8,
+      "title": "Παράδοση ασθενούς στα Αγγλικά"
+     }
+    },
+    "decision-2": {
+     "title": "Η ώρα",
+     "observation": "Ο μάρτυρας λέει ότι τη βρήκε περίπου στις τρεις το απόγευμα.",
+     "text": "Ποια πρόταση διατηρεί και το γεγονός και την ακρίβεια της ώρας;",
+     "source": "words",
+     "readings": [],
+     "choices": [
+      {
+       "label": "She fell at exactly 3 pm.",
+       "explanationId": "L-cs-11-07",
+       "feedback": "Αποδίδεις ακριβή ώρα σε μια πτώση που κανείς δεν είδε."
+      },
+      {
+       "label": "A witness found her at about 3 pm.",
+       "explanationId": "L-cs-11-08",
+       "next": "decision-3",
+       "why": "Αναφέρεις πότε τη βρήκε ο μάρτυρας και διατηρείς το «περίπου»."
+      }
+     ],
+     "lesson": {
+      "course": 11,
+      "chapter": 8,
+      "title": "Παράδοση ασθενούς στα Αγγλικά"
+     }
+    },
+    "decision-3": {
+     "title": "Η σειρά",
+     "observation": "Η ομάδα έφτασε στις 15:12.",
+     "text": "Πώς ξεχωρίζεις την άφιξη της ομάδας από την ώρα που ανέφερε ο μάρτυρας;",
+     "source": "words",
+     "readings": [],
+     "choices": [
+      {
+       "label": "She was found at about 3 pm. We arrived at 3:12 pm.",
+       "explanationId": "L-cs-11-09",
+       "next": "decision-4",
+       "why": "Κάθε ώρα συνδέεται με το δικό της γεγονός και διατηρείται η σειρά."
+      },
+      {
+       "label": "We arrived at about 3 pm. She was found at 3:12 pm.",
+       "explanationId": "L-cs-11-10",
+       "feedback": "Αντιστρέφεις την ώρα που τη βρήκαν και την ώρα που έφτασε η ομάδα."
+      }
+     ],
+     "lesson": {
+      "course": 11,
+      "chapter": 3,
+      "title": "Διακομιδή και παράδοση"
+     }
+    },
+    "decision-4": {
+     "title": "Η διόρθωση",
+     "observation": "Ο παραλήπτης λέει «So someone saw her fall at three».",
+     "text": "Πώς ελέγχεις ότι έγινε κατανοητή η διόρθωση;",
+     "source": "check",
+     "readings": [],
+     "choices": [
+      {
+       "label": "Yes, the witness said three.",
+       "explanationId": "L-cs-11-11",
+       "feedback": "Επιβεβαιώνεις την ώρα χωρίς να διορθώνεις τον ισχυρισμό ότι κάποιος είδε την πτώση."
+      },
+      {
+       "label": "The witness found her at about three and did not see her fall. Could you repeat that back?",
+       "explanationId": "L-cs-11-12",
+       "end": "safe",
+       "why": "Ξεχωρίζεις τη μαρτυρία από την υπόθεση και ζητάς επανάληψη."
+      }
+     ],
+     "lesson": {
+      "course": 11,
+      "chapter": 8,
+      "title": "Παράδοση ασθενούς στα Αγγλικά"
+     }
+    }
+   },
+   "references": {
+    "words": {
+     "url": "https://6d9757cmp5-creator.github.io/diasostiki-spoudi/saek-course-11.html#lesson-8",
+     "label": "ΣΑΕΚ 11/8",
+     "section": "Πώς μεταφέρεις την αβεβαιότητα;"
+    },
+    "check": {
+     "url": "https://www.ahrq.gov/teamstepps-program/curriculum/communication/tools/checkback.html",
+     "label": "AHRQ · TeamSTEPPS",
+     "section": "Check-Back (or Repeat-Back) · επιβεβαίωση μηνύματος"
+    }
+   }
+  },
+  {
+   "id": "S-13",
+   "revision": 1,
+   "subject": "saek",
+   "guided": true,
+   "title": "Δύο κλήσεις για ένα συμβάν;",
+   "topic": "Λήψη κλήσης · Διασταύρωση",
+   "start": "decision-1",
+   "nodes": {
+    "decision-1": {
+     "title": "Ο ίδιος δρόμος",
+     "observation": "Δύο κλήσεις αναφέρουν τη λεωφόρο Ακτής.",
+     "text": "Η πρώτη μιλά για στάση, η δεύτερη για γήπεδο. Τι ελέγχεις πριν συνδέσεις τις αναφορές;",
+     "source": "compare",
+     "readings": [],
+     "choices": [
+      {
+       "label": "Το ακριβές σημείο, την πρόσβαση και τι βλέπει ο καθένας.",
+       "explanationId": "L-cs-13-05",
+       "next": "decision-2",
+       "why": "Η ίδια λεωφόρος μπορεί να έχει περισσότερα από ένα σημεία ενδιαφέροντος."
+      },
+      {
+       "label": "Τη διάρκεια των κλήσεων. Αν είναι παρόμοια, πρόκειται για το ίδιο συμβάν.",
+       "explanationId": "L-cs-13-06",
+       "feedback": "Η διάρκεια δεν τοποθετεί τα συμβάντα στον χώρο."
+      }
+     ],
+     "lesson": {
+      "course": 13,
+      "chapter": 3,
+      "title": "Πολλαπλές κλήσεις για το ίδιο περιστατικό"
+     }
+    },
+    "decision-2": {
+     "title": "Ποιος είδε τι;",
+     "observation": "Η στάση είναι έξω από το γήπεδο.",
+     "text": "Και οι δύο μεταφέρουν όσα είπε ο ίδιος φύλακας. Πόσες ανεξάρτητες αρχικές μαρτυρίες περιγράφουν;",
+     "source": "compare",
+     "readings": [],
+     "choices": [
+      {
+       "label": "Δύο, αφού υπάρχουν δύο γραμμές στο ιστορικό.",
+       "explanationId": "L-cs-13-07",
+       "feedback": "Ο αριθμός των κλήσεων δεν μετρά τις ανεξάρτητες παρατηρήσεις."
+      },
+      {
+       "label": "Μία. Ο φύλακας είναι η κοινή αρχική πηγή.",
+       "explanationId": "L-cs-13-08",
+       "next": "decision-3",
+       "why": "Δύο τηλεφωνήματα μπορεί να επαναλαμβάνουν την ίδια μαρτυρία."
+      }
+     ],
+     "lesson": {
+      "course": 13,
+      "chapter": 3,
+      "title": "Πολλαπλές κλήσεις για το ίδιο περιστατικό"
+     }
+    },
+    "decision-3": {
+     "title": "Νεότερη αναφορά",
+     "observation": "Η πρώτη αναφορά έλεγε ότι η πύλη Α ήταν ανοιχτή.",
+     "text": "Στις 17:20 ο δεύτερος καλών αναφέρει ότι έκλεισε. Πώς καταγράφεις τη μεταβολή;",
+     "source": "card",
+     "readings": [],
+     "choices": [
+      {
+       "label": "Αντικαθιστώ την πρώτη πληροφορία σαν να ήταν πάντα κλειστή η πύλη.",
+       "explanationId": "L-cs-13-09",
+       "feedback": "Έτσι χάνεται η σειρά με την οποία άλλαξε η εικόνα."
+      },
+      {
+       "label": "Προσθέτω την ώρα και την πηγή της νεότερης αναφοράς για διασταύρωση.",
+       "explanationId": "L-cs-13-10",
+       "next": "decision-4",
+       "why": "Η ομάδα μπορεί να ξεχωρίσει τι είχε ειπωθεί αρχικά και τι αναφέρθηκε αργότερα."
+      }
+     ],
+     "lesson": {
+      "course": 13,
+      "chapter": 5,
+      "title": "Κάρτα συμβάντος: βασικά στοιχεία"
+     }
+    },
+    "decision-4": {
+     "title": "Η ενημέρωση",
+     "observation": "Ο συντονιστής επιβεβαιώνει ότι πρόκειται για το ίδιο συμβάν και δίνει πύλη Β.",
+     "text": "Η μονάδα επαναλαμβάνει «πύλη Α». Πώς κλείνεις τον κύκλο;",
+     "source": "check",
+     "readings": [],
+     "choices": [
+      {
+       "label": "Διορθώνω σε πύλη Β, ζητώ νέα επανάληψη και επιβεβαιώνω τη σωστή απόδοση.",
+       "explanationId": "L-cs-13-11",
+       "end": "safe",
+       "why": "Η μονάδα χρειάζεται να ακούσει ότι άλλαξε η πρόσβαση και να επιβεβαιώσει τη νέα πύλη."
+      },
+      {
+       "label": "Λέω «ελήφθη» και θεωρώ ότι είδαν την ενημέρωση στην κάρτα.",
+       "explanationId": "L-cs-13-12",
+       "feedback": "Η τελευταία επανάληψη παραμένει λανθασμένη."
+      }
+     ],
+     "lesson": {
+      "course": 13,
+      "chapter": 2,
+      "title": "Ανάθεση μέσων και ενημέρωση"
+     }
+    }
+   },
+   "references": {
+    "compare": {
+     "url": "https://6d9757cmp5-creator.github.io/diasostiki-spoudi/saek-course-13.html#lesson-3",
+     "label": "ΣΑΕΚ 13/3",
+     "section": "Πολλαπλές κλήσεις για το ίδιο περιστατικό"
+    },
+    "card": {
+     "url": "https://6d9757cmp5-creator.github.io/diasostiki-spoudi/saek-course-13.html#lesson-5",
+     "label": "ΣΑΕΚ 13/5",
+     "section": "Κάρτα συμβάντος"
+    },
+    "check": {
+     "url": "https://www.ahrq.gov/teamstepps-program/curriculum/communication/tools/checkback.html",
+     "label": "AHRQ · TeamSTEPPS",
+     "section": "Check-Back (or Repeat-Back) · επιβεβαίωση μηνύματος"
+    }
+   }
   }
  ]
 }

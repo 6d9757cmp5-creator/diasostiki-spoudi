@@ -1,5 +1,25 @@
 /** One fail-closed bridge from learning surfaces to the shared 3D library. No progress or scores touched. */
-import {loadLibrary,selectLibraryModels,viewerHref} from './nih3d-library.mjs';
+// Propagate the retry identity if this dependency was the failed request.
+const moduleUrl=new URL(import.meta.url);
+const retry=moduleUrl.searchParams.get('retry');
+const suffix=retry&&/^[0-9]+$/.test(retry)?'?retry='+retry:'';
+const [{loadLibrary,selectLibraryModels:rankModels,viewerHref},{sharedRegistryAssets},{studentAtlasAssets}]=await Promise.all([
+ import('./nih3d-library.mjs'+suffix),
+ import('./model-preview-catalog.mjs'+suffix),
+ import('./anatomy-curation.mjs'+suffix)
+]);
+// Filter before ranking so a hidden model cannot displace an eligible match.
+const inventories=new WeakMap();
+export function selectLibraryModels(data,options){
+ if(!Array.isArray(data?.models))return [];
+ if(options.surface==='cockpit')return rankModels(data,options);
+ if(!inventories.has(data)){
+  const assets=sharedRegistryAssets(data,{tool:'anatomy',dataset:'all'});
+  const ids=new Set(studentAtlasAssets(data,assets).map(item=>item.id));
+  inventories.set(data,{...data,models:data.models.filter(model=>ids.has(String(model.id)))});
+ }
+ return rankModels(inventories.get(data),options);
+}
 const el=id=>document.getElementById(id);
 const root=new URL('../../',import.meta.url);
 const library=()=>loadLibrary(root).catch(()=>null);
@@ -27,22 +47,22 @@ function lessonHost(chapter){
  if(first)first.after(aside);else host.prepend(aside);
  return buttons;
 }
-function lesson(){
+export function mountLessonReferences(){
  const match=location.pathname.match(/saek-course-(\d{2})\.html$/);
  if(!match)return false;
  const course=match[1];
- library().then(data=>{
+ return library().then(data=>{
   for(const chapter of document.querySelectorAll('details[id^="lesson-"]')){
    if(chapter.querySelector('.nih3d-research-reference'))continue;
    const models=selectLibraryModels(data,{surface:'lesson',courseId:course,chapterId:chapter.id.slice(7)});
    if(!models.length)continue;
    const target=lessonHost(chapter);
    if(!target)continue;
+   chapter.querySelector('.saek-model-status')?.remove();
    const from=location.pathname+location.search+'#'+chapter.id;
    for(const model of models)target.append(createLink(model,{from}));
   }
  });
- return true;
 }
 function exam(){
  const box=el('examReference');if(!box)return false;
@@ -102,13 +122,13 @@ function cockpit(){
 }
 export function mountNih3dResearchReferences(){
  if(typeof document==='undefined')return 'no-dom';
- if(lesson())return 'lesson';
+ if(mountLessonReferences())return 'lesson';
  if(exam())return 'exam';
  if(anatomy())return 'anatomy';
  if(cockpit())return 'cockpit';
  return 'no-match';
 }
-if(typeof document!=='undefined'){
+if(typeof document!=='undefined'&&!moduleUrl.searchParams.has('lesson')){
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mountNih3dResearchReferences,{once:true});
  else mountNih3dResearchReferences();
 }

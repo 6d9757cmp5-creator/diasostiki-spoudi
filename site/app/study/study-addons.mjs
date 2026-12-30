@@ -43,4 +43,4 @@ if (saekCourse) {
 if (saekCourse || page === 'theory.html') void import('./atla/practice/ecg-links.mjs?v=2').catch(() => {});
 if (saekCourse) void import('./atla/practice/lab-links.mjs?v=12').catch(() => {});
 if (saekCourse) void import('./app/study/lesson-news.mjs?v=6').catch(() => {});
-if (saekCourse || page === 'saek.html') void import('./app/study/keep-progress.mjs?v=4').catch(() => {});
+if (saekCourse || page === 'saek.html') void import('./app/study/keep-progress.mjs?v=5').catch(() => {});

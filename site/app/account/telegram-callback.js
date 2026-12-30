@@ -1,4 +1,4 @@
-import { afterLogin } from './app/account/certificate-return.mjs?v=2';
+import { afterLogin, forgetStudyLogin } from './app/account/certificate-return.mjs?v=4';
 import { client } from './appwrite-client.js?app=27.1.68';
 import { Account } from './vendor/appwrite-29.1.0/account.js';
 import { finishTelegramReturn } from './app/account/telegram-return.mjs';
@@ -22,6 +22,7 @@ finishTelegramReturn({
 }).then(() => {
   location.replace(new URL(afterLogin('telegram'), import.meta.url).href);
 }).catch(() => {
+  forgetStudyLogin();
   document.getElementById('authStatus').textContent =
     'Η σύνδεση με Telegram δεν ολοκληρώθηκε. Επέστρεψε στην εφαρμογή και δοκίμασε ξανά. Η τοπική πρόοδός σου δεν επηρεάστηκε.';
 });

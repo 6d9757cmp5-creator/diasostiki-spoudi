@@ -20,9 +20,20 @@ const browser=await chromium.launch();
 const results=new Array(jobs.length);
 let next=0,done=0;
 // R3-03. Check the rendered reader, including the contents of collapsed lessons.
-async function checkChapterReferences(tab){
+function countImageRegistryLoads(tab){
+ let loads=0;
+ tab.on('request',request=>{
+  if(new URL(request.url()).pathname.endsWith('/content/saek/image-review-2026.json'))loads++;
+ });
+ return ()=>loads;
+}
+async function checkChapterReferences(tab,registryLoads){
+ await tab.waitForFunction(()=>document.querySelector('#saek-course-images-shortcut,#saek-image-registry-error'),null,{timeout:15000});
+ if(registryLoads()!==1)throw Error('expected one image registry request, got '+registryLoads());
  await tab.waitForFunction(()=>document.querySelector('.course-sources .ls-review'),null,{timeout:15000});
  const problem=await tab.evaluate(()=>{
+  if(document.querySelector('#saek-image-registry-error')||!document.querySelector('.saek-source-figure'))
+   return 'course images unavailable';
   const panels=document.querySelectorAll('.course-sources details.compact-sources');
   const summary=panels[0]?.querySelector(':scope > summary');
   if(panels.length!==1||!summary||panels[0].open)return 'expected one closed source disclosure';
@@ -151,6 +162,7 @@ async function worker(){
   const index=next++;const {page,viewport}=jobs[index];
   const context=await browser.newContext({viewport,serviceWorkers:'block'});
   const tab=await context.newPage();const errors=[];
+  const registryLoads=/^saek-course-\d{2}\.html$/.test(page)?countImageRegistryLoads(tab):null;
   tab.on('pageerror',e=>errors.push(e.message.split('\n')[0]));
   try{
     if(returnPages.has(page)) await checkCancelledReturn(tab,base+'/'+page);
@@ -158,7 +170,7 @@ async function worker(){
       await tab.goto(base+'/'+page,{waitUntil:'load',timeout:45000});
       await tab.waitForTimeout(1500);
       if(page==='study-plan.html'||page==='mentor-ecg.html')await checkStudyLink(tab,page);
-      if(/^saek-course-\d{2}\.html$/.test(page))await checkChapterReferences(tab);
+      if(registryLoads)await checkChapterReferences(tab,registryLoads);
       if(page==='global-standard.html')await checkCriterion(tab,base+'/'+page);
       if(page==='saek-course-17.html')await checkIntroLink(tab,base+'/'+page);
     }

@@ -1,7 +1,7 @@
 import {atlasNote} from '../../tools/anatomy-3d/atlas-notes.mjs?v=1';
 import { trainingLocation } from '../../services/report/training-points.mjs';
 import { skillLocation } from '../../services/report/skill-points.mjs';
-import { caseNoteLocation } from '../../services/report/case-points.mjs?v=3';
+import { caseNoteLocation } from '../../services/report/case-points.mjs?v=4';
 import { fixedLocation } from '../../services/report/fixed-points.mjs?v=17';
 import { lawLocation } from '../../services/report/law-points.mjs';
 import { topicHref } from '../../services/report/urgent-points.mjs';

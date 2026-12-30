@@ -29,12 +29,24 @@ for (const course of Array.from({length:20},(_,i)=>String(i+1).padStart(2,'0')))
     points.set(id, Object.freeze({id, page, label, href:page + '#' + id, exercise, caseId}));
   }
 }
+// Levels reserve 01–08 for decisions and 09–24 for their explanations.
+for (const [index,key] of ['1','2','3','4','5','specialist'].entries()) {
+  const caseId = 'LV-' + key;
+  const level = key === 'specialist' ? 'Εξειδίκευση' : 'Επίπεδο ' + key;
+  for (let n = 1; n <= 24; n++) {
+    const id = 'L-lv-0' + (index+1) + '-' + String(n).padStart(2, '0');
+    const exercise = n <= 8 ? 'decision-' + n : undefined;
+    if (exercise) steps.set(caseId + '/' + exercise, id);
+    const label = level + (exercise ? ' · Βήμα ' + n : ' · Εξήγηση ' + (n-8));
+    points.set(id, Object.freeze({id, page, label, href:page + '#' + id, exercise, caseId}));
+  }
+}
 export const casePoint = (id, step) => id === 'adult-collapse-park' ? steps.get(step)
   : typeof id === 'string' && typeof step === 'string' ? steps.get(id + '/' + step) : undefined;
 export const caseLocation = id => points.get(id);
 // The stored note title contains a public code, never a trusted URL.
 export function caseNoteLocation(title) {
-  const code = typeof title === 'string' && /Περιστατικά · (L-(?:park|cs)-[0-9-]+) · /.exec(title)?.[1];
+  const code = typeof title === 'string' && /Περιστατικά · (L-(?:park|cs|lv)-[0-9-]+) · /.exec(title)?.[1];
   return caseLocation(code);
 }
 export const casePoints = () => [...points.keys()];

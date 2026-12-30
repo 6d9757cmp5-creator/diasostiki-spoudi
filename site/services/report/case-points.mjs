@@ -41,12 +41,23 @@ for (const [index,key] of ['1','2','3','4','5','specialist'].entries()) {
     points.set(id, Object.freeze({id, page, label, href:page + '#' + id, exercise, caseId}));
   }
 }
+// International course numbers are permanent, independent of display order.
+const international = ['L1-01','L1-02','L1-03','L1-04','L1-05','L1-06'];
+for (const [index,caseId] of international.entries()) {
+  for (let n = 1; n <= 12; n++) {
+    const id = 'L-in-' + String(index+1).padStart(2, '0') + '-' + String(n).padStart(2, '0');
+    const exercise = n <= 4 ? 'decision-' + n : undefined;
+    if (exercise) steps.set(caseId + '/' + exercise, id);
+    const label = caseId + (exercise ? ' · Βήμα ' + n : ' · Εξήγηση ' + (n-4));
+    points.set(id, Object.freeze({id, page, label, href:page + '#' + id, exercise, caseId}));
+  }
+}
 export const casePoint = (id, step) => id === 'adult-collapse-park' ? steps.get(step)
   : typeof id === 'string' && typeof step === 'string' ? steps.get(id + '/' + step) : undefined;
 export const caseLocation = id => points.get(id);
 // The stored note title contains a public code, never a trusted URL.
 export function caseNoteLocation(title) {
-  const code = typeof title === 'string' && /Περιστατικά · (L-(?:park|cs|lv)-[0-9-]+) · /.exec(title)?.[1];
+  const code = typeof title === 'string' && /Περιστατικά · (L-(?:park|cs|lv|in)-[0-9-]+) · /.exec(title)?.[1];
   return caseLocation(code);
 }
 export const casePoints = () => [...points.keys()];

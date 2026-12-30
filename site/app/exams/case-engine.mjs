@@ -5,7 +5,7 @@
  * contain no patient data and are not an official protocol. The current tab retains an unfinished decision path. Only counts of tries and safe endings persist on
  * this device (key ekab.cases.v1).
  */
-import { caseLocation, casePoint } from '../../services/report/case-points.mjs?v=4';
+import { caseLocation, casePoint } from '../../services/report/case-points.mjs?v=5';
 import { attachStudyPoint, snapshot } from '../study/standard-actions.mjs?v=20';
 import { forgetCase, readCaseSession, saveCaseSession } from './case-session.mjs?v=2';
 import { noteScope, revealNote, takeReturn, watchNoteScope } from '../study/note-return.mjs?v=2';
@@ -139,7 +139,7 @@ function caseHref(kase) {
 }
 
 function library(entries, current) {
-  const group = k => k.subject === 'level' ? 2 : Number(!!k.guided);
+  const group = k => k.subject === 'international' ? 3 : k.subject === 'level' ? 2 : Number(!!k.guided);
   const cases = [...entries].sort((a,b) => group(a)-group(b) || a.id.localeCompare(b.id));
   const menu = el('details', {className:'cs-library'},
     el('summary', {}, 'Όλα τα περιστατικά (' + cases.length + ')'));
@@ -157,7 +157,10 @@ function library(entries, current) {
   search.setAttribute('aria-label','Αναζήτηση μαθήματος ή περιστατικού');
   const status = el('p', {className:'cs-found', role:'status'});
   const plain = s => s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replaceAll('ς','σ');
-  const terms = cases.map(k => plain([k.id, k.title, k.topic, k.guided ? caseLabel(k) : 'BLS Βασική υποστήριξη ζωής'].join(' ')));
+  const terms = cases.map(k => {
+    const course = k.subject === 'international' ? k.nodes[k.start].lesson.title : '';
+    return plain([k.id, k.title, k.topic, course, k.guided ? caseLabel(k) : 'BLS Βασική υποστήριξη ζωής'].join(' '));
+  });
   search.addEventListener('input', () => {
     const words = plain(search.value.trim()).split(/\s+/);
     let count = 0;
@@ -193,6 +196,7 @@ function stepText(kase, node) {
 }
 
 function caseLabel(kase) {
+  if (kase.subject === 'international') return 'Διεθνές πρότυπο · ' + kase.id;
   if (kase.subject === 'level') {
     const name = kase.id === 'LV-specialist' ? 'Εξειδίκευση' : 'Επίπεδο ' + kase.id.slice(3);
     return 'Διεθνές πρότυπο · ' + name;

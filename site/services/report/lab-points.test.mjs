@@ -55,7 +55,7 @@ test('case reports identify public reading points without the path or outcome', 
       published.push(casePoint(entry.id,step),...node.choices.map(c=>c.explanationId));
     }
   }
-  assert.equal(known.size,685);
+  assert.equal(known.size,997);
   assert.equal(published.length,known.size);
   assert.deepEqual(new Set(published),known);
   assert.equal(casePoint('other',item.start), undefined);
@@ -117,7 +117,7 @@ test('saved case notes reopen only registered decisions and explanations, includ
     const title = 'Περιστατικά · ' + id + ' · Άσκηση';
     assert.equal(caseNoteLocation(title)?.href, 'cases.html#' + id);
   }
-  for (const title of [null, '', 'Περιστατικά · L-in-01-13 · Άσκηση', 'Περιστατικά · L-in-24-01 · Άσκηση', 'Περιστατικά · L-lv-06-25 · Άσκηση', 'Περιστατικά · L-lv-00-01 · Άσκηση', 'Περιστατικά · L-cs-01-00 · Άσκηση', 'Περιστατικά · L-cs-21-02 · Άσκηση',
+  for (const title of [null, '', 'Περιστατικά · L-in-01-13 · Άσκηση', 'Περιστατικά · L-sm-13-01 · Άσκηση', 'Περιστατικά · L-in-38-01 · Άσκηση', 'Περιστατικά · L-lv-06-25 · Άσκηση', 'Περιστατικά · L-lv-00-01 · Άσκηση', 'Περιστατικά · L-cs-01-00 · Άσκηση', 'Περιστατικά · L-cs-21-02 · Άσκηση',
     'Περιστατικά · L-park-26 · Άσκηση', 'Άλλο · L-cs-10-02 · Άσκηση', 'Περιστατικά · L-cs-10-02?x · Άσκηση']) {
     assert.equal(caseNoteLocation(title), undefined);
   }

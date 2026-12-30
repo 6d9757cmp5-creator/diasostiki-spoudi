@@ -46,23 +46,28 @@ const international = [
   'L1-01','L1-02','L1-03','L1-04','L1-05','L1-06',
   'L2-01','L2-02','L2-03','L2-04','L2-05','L2-06','L2-07','L2-08','L2-09',
   'L3-01','L3-02','L3-03','L3-04',
-  'L4-01','L4-02','L4-03','L4-04'
+  'L4-01','L4-02','L4-03','L4-04',
+  'L5-01','L5-02','L5-03','L5-04','L5-05','L5-06','L5-07','L5-08','L5-09',
+  'SP-01','SP-02','SP-03','SP-04','SP-05'
 ];
-for (const [index,caseId] of international.entries()) {
+const seminars = Array.from({length:12}, (_,i) => 'bls-' + String(i+1).padStart(2,'0'));
+function registerCourse(caseId,index,prefix) {
   for (let n = 1; n <= 12; n++) {
-    const id = 'L-in-' + String(index+1).padStart(2, '0') + '-' + String(n).padStart(2, '0');
+    const id = prefix + String(index+1).padStart(2, '0') + '-' + String(n).padStart(2, '0');
     const exercise = n <= 4 ? 'decision-' + n : undefined;
     if (exercise) steps.set(caseId + '/' + exercise, id);
     const label = caseId + (exercise ? ' · Βήμα ' + n : ' · Εξήγηση ' + (n-4));
     points.set(id, Object.freeze({id, page, label, href:page + '#' + id, exercise, caseId}));
   }
 }
+international.forEach((id,i)=>registerCourse(id,i,'L-in-'));
+seminars.forEach((id,i)=>registerCourse(id,i,'L-sm-'));
 export const casePoint = (id, step) => id === 'adult-collapse-park' ? steps.get(step)
   : typeof id === 'string' && typeof step === 'string' ? steps.get(id + '/' + step) : undefined;
 export const caseLocation = id => points.get(id);
 // The stored note title contains a public code, never a trusted URL.
 export function caseNoteLocation(title) {
-  const code = typeof title === 'string' && /Περιστατικά · (L-(?:park|cs|lv|in)-[0-9-]+) · /.exec(title)?.[1];
+  const code = typeof title === 'string' && /Περιστατικά · (L-(?:park|cs|lv|in|sm)-[0-9-]+) · /.exec(title)?.[1];
   return caseLocation(code);
 }
 export const casePoints = () => [...points.keys()];

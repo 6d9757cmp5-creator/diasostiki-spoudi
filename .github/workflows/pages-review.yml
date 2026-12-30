@@ -14,6 +14,8 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
+      - name: Bring in the 3D anatomy (its own repository, at the pinned commit)
+        run: node site/tools/ci/fetch-anatomy.mjs
       - name: Materialize pages at their original public paths
         run: node site/tools/ci/prepare-site.mjs "$RUNNER_TEMP/preview"
       - name: Apply production exclusions without publishing

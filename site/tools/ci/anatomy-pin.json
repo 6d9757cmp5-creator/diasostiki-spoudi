@@ -1,0 +1,9 @@
+{
+  "repository": "6d9757cmp5-creator/diasostiki-spoudi-anatomia",
+  "commit": "618a30610242f9fede1a363da6c4a6a82b06e3e0",
+  "dataSite": "https://6d9757cmp5-creator.github.io/diasostiki-spoudi-anatomia/",
+  "data": {
+    "folders": ["tools/anatomy-3d/resources/", "tools/anatomy-library/resources/", "ui-tools/anatomy-3d/exploded/"],
+    "types": [".glb", ".bin", ".bin.gz"]
+  }
+}

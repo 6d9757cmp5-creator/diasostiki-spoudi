@@ -13,7 +13,7 @@ const known = new Set(atlasPoints());
 const report = question => projectReport({category:'answer',page:atlasPage,question},known);
 
 test('edition 1 pins the displayed meshes, organs, lobes and Greek fallback names', () => {
-  assert.equal(stamp,'d5144b61c82326229ea100876aba524ed379d529c98299bc5c04be24bbffb043');
+  assert.equal(stamp,'5d2339c68205462438e78c3fed72df2f3a92c4da3d446ff76d3aff22f6e74208');
   assert.deepEqual(labels,JSON.parse(readFileSync(output,'utf8')));
   const {points} = JSON.parse(html.split('id="atlas">')[1].split('</script>')[0]);
   for (const [index,id] of Object.entries(points)) assert.equal(atlasCode(Number(index)),id);

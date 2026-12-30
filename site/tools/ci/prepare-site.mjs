@@ -9,6 +9,7 @@ import { PAGE_SOURCE, readPageRoutes } from './page-layout.mjs';
 import { readAssetRoutes } from './asset-layout.mjs';
 import { withShareCard } from '../share-card/share-card.mjs';
 import { isBrandingEligible, rewriteActiveBranding } from './brand-static.mjs';
+import { placedAnatomy } from './fetch-anatomy.mjs';
 
 const root = realpathSync(fileURLToPath(new URL('../../', import.meta.url)));
 const arg = process.argv[2];
@@ -34,6 +35,8 @@ if (!routes.length) throw Error('No grouped source pages found');
 mkdirSync(output, { recursive: true });
 if (insideRepo(realpathSync(output)) || readdirSync(output).length) throw Error('Output must be an empty directory outside the checkout');
 const files = new Set(execFileSync(trustedExecutable('git'), ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: root, encoding: 'utf8' }).split('\0').filter(Boolean));
+// The 3D anatomy comes from its own repository; git ignores it here, so add the files fetch-anatomy placed.
+for (const path of placedAnatomy()) files.add(path);
 const assetRoutes = readAssetRoutes();
 const relocatedSources = new Set(assetRoutes.filter(route => !route.keepSourcePath).map(route => route.source));
 const publicPaths = new Set(routes.map(route => route.publicPath));

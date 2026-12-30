@@ -30,6 +30,8 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
+      - name: Bring in the 3D anatomy (its own repository, at the pinned commit)
+        run: node site/tools/ci/fetch-anatomy.mjs
       - name: No commit makes a personal email public
         if: github.event_name == 'pull_request'
         env:
@@ -87,6 +89,8 @@ jobs:
         run: node site/tools/ci/prepare-site.mjs "$RUNNER_TEMP/ekab-preview/ekab-spoudi"
       - name: Check production exclusions and the Pages size limit before merge
         run: python3 site/tools/ci/pages-artifact.py "$RUNNER_TEMP/ekab-preview/ekab-spoudi" "$RUNNER_TEMP/checked-pages"
+      - name: The anatomy site serves the pinned files
+        run: node site/tools/ci/anatomy-live-check.mjs
       - name: The services registry matches the repository
         working-directory: ${{ runner.temp }}/ekab-preview/ekab-spoudi
         run: node tools/ci/registry-check.mjs
@@ -109,6 +113,8 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
+      - name: Bring in the 3D anatomy (its own repository, at the pinned commit)
+        run: node site/tools/ci/fetch-anatomy.mjs
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
@@ -135,6 +141,8 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
+      - name: Bring in the 3D anatomy (its own repository, at the pinned commit)
+        run: node site/tools/ci/fetch-anatomy.mjs
       - name: Materialize public URL layout
         run: node site/tools/ci/prepare-site.mjs "$RUNNER_TEMP/ekab-preview/ekab-spoudi"
       - name: Install Chromium
@@ -161,6 +169,8 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
+      - name: Bring in the 3D anatomy (its own repository, at the pinned commit)
+        run: node site/tools/ci/fetch-anatomy.mjs
       - name: Materialize public URL layout
         run: node site/tools/ci/prepare-site.mjs "$RUNNER_TEMP/ekab-preview/ekab-spoudi"
       - name: Install Chromium
@@ -190,6 +200,7 @@ jobs:
       - name: Materialize public URL layout
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          node site/tools/ci/fetch-anatomy.mjs
           node site/tools/ci/prepare-site.mjs "$RUNNER_TEMP/ekab-preview/ekab-spoudi"
       - name: Answer every exercise on phone and desktop width
         working-directory: ${{ runner.temp }}/ekab-preview/ekab-spoudi

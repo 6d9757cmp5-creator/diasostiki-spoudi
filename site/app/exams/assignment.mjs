@@ -149,7 +149,22 @@ function reviewGap(d, checklist) {
   return [5, 'input:not(:checked)', 'Συνέχισε τον έλεγχο από το σημείο ' + (missing + 1)];
 }
 
-function prepareEmail(stage,d) {
+export function prepareEmail(stage, d, current, verify = checkSession) {
+  const view = new AbortController();
+  const options = {signal:view.signal};
+  let generation = 0;
+  let link;
+  function reset() {
+    generation++;
+    const focused = link && document.activeElement === link;
+    link?.replaceWith(request);
+    link = null;
+    request.disabled = false;
+    login.remove();
+    status.textContent = current() ? 'Πάτησε ξανά «Προετοιμασία email» για έλεγχο σύνδεσης.'
+      : 'Το πρόχειρο άλλαξε αλλού. Κράτησε αντίγραφο σε PDF πριν ανανεώσεις τη σελίδα.';
+    if (focused) request.focus();
+  }
   const request = el('button','b-btn','Προετοιμασία email');
   request.type = 'button';
   const status = el('p','as-state','Για την υποβολή χρειάζεται σύνδεση. Το πρόχειρό σου μένει στη συσκευή.');
@@ -157,28 +172,38 @@ function prepareEmail(stage,d) {
   const login = el('button','b-btn','Σύνδεση για υποβολή');
   login.type = 'button';
   accountButton(login,status);
+  window.addEventListener('ekab:study-context',reset,options);
+  window.addEventListener('pagehide',reset,options);
+  window.addEventListener('storage',event => {
+    if ([null, KEY, 'ekab.gs.context.v1', 'ekab.sync.owner.v1', 'ekab.account.session-hint'].includes(event.key)) reset();
+  },options);
   request.addEventListener('click',async()=>{
+    if (!current()) return reset();
+    const attempt = ++generation;
     login.remove();
     request.disabled = true;
     status.textContent = 'Έλεγχος σύνδεσης…';
     try {
-      const signedIn = await checkSession();
-      if (!request.isConnected) return;
+      const signedIn = await verify();
+      if (attempt !== generation || !request.isConnected) return;
+      if (!current()) return reset();
       if (!signedIn) {
         status.textContent = 'Συνδέσου και πάτησε ξανά «Προετοιμασία email».';
         status.after(login);
         return;
       }
-      const link = el('a','b-btn','Άνοιγμα email');
+      link = el('a','b-btn','Άνοιγμα email');
       link.href = mailtoLink(d);
       request.replaceWith(link);
       status.textContent = 'Το email είναι έτοιμο. Επισύναψε το αρχείο πριν από την αποστολή.';
       link.focus();
     } catch {
+      if (attempt !== generation) return;
       status.textContent = 'Δεν επιβεβαιώθηκε η σύνδεση. Έλεγξε το διαδίκτυο και δοκίμασε ξανά.';
-    } finally { request.disabled = false; }
+    } finally { if (attempt === generation) request.disabled = false; }
   });
   stage.append(request,status);
+  return () => { generation++; view.abort(); };
 }
 
 const PLACE_KEY = KEY + '.positions';
@@ -432,7 +457,12 @@ export async function mountAssignment(root, dataUrl) {
     message.setAttribute('role', 'status');
     root.append(message);
   }
-  let undoDraft;
+  let undoDraft, disposeEmail;
+  function currentDraft() {
+    // Preserve the PDF and email fallback when device storage is unavailable.
+    try { return previous === undefined || localStorage.getItem(KEY) === previous; }
+    catch { return true; }
+  }
   const changed = (identity = false) => {
     undoDraft = null;
     if (identity) d.code = '';
@@ -562,7 +592,7 @@ export async function mountAssignment(root, dataUrl) {
       if (!d.code) { d.code = makeCode(); save(); }
       stage.append(el('p', 'as-help', 'Αποθήκευσε την εργασία σου ως PDF ή χρησιμοποίησε το δικό σου αρχείο Word ή PDF. Επισύναψε το αρχείο στο email και στείλε το από την εφαρμογή αλληλογραφίας σου.'), el('p', 'as-subject', subject(d)));
       if (d.text.trim()) stage.append(pdfButton());
-      prepareEmail(stage,d);
+      disposeEmail = prepareEmail(stage, d, currentDraft);
       const copy = el('button', 'b-btn ghost', 'Αντιγραφή θέματος');
       copy.type = 'button';
       const feedback = el('span', 'as-state');
@@ -605,6 +635,8 @@ export async function mountAssignment(root, dataUrl) {
     }
   }
   function render() {
+    disposeEmail?.();
+    disposeEmail = undefined;
     if (d.step !== 0) undoDraft = null;
     nav.replaceChildren(...STEPS.map((s, i) => { const li = el('li', i === d.step ? 'is-on' : i < d.step ? 'is-done' : '', s); if (i === d.step) li.setAttribute('aria-current', 'step'); return li; }));
     stage.replaceChildren();

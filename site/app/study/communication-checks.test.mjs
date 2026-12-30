@@ -29,6 +29,7 @@ for (const [course, count] of [['01', 14], ['02', 13], ['03', 10], ['04', 10], [
         assert.ok(!figureIds.has(id), id);
         figureIds.add(id);
         assert.ok(label.trim());
+        assert.doesNotMatch(label, /[.;!?]\./, 'Read each sentence ending once');
       }
       assert.match(chapter, /class="reader-paragraph\b/);
       assert.match(chapter, /<details class="lesson-more"(?: id="deep-\d+")?>/);
@@ -130,7 +131,7 @@ test('Dispatch concepts precede the exercises and match the right search entry',
   const source = readFileSync(new URL('pages/source/saek/saek-course-08.html', root), 'utf8');
   const index = JSON.parse(readFileSync(new URL('content/search/saek-semester-b-index.json', root), 'utf8'));
   const chapters = source.split(/id="lesson-\d+"/).slice(1);
-  for (const n of [1,2,3,5,6,7,9,11]) {
+  for (let n=1; n<=chapters.length; n++) {
     // The new paragraph must follow the numbered case and its answer to preserve saved notes.
     const caseBlock = chapters[n-1].split('class="ls-acs-case">')[1].split('</div>')[0];
     const text = caseBlock.split('</details><p class="study-communication">')[1].split('</p>')[0];

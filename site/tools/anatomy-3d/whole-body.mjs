@@ -98,7 +98,7 @@ async function pictures(lite) {
     return;
   }
   try {
-    (await import('./fallback-2d.mjs?v=4')).showFallback(base, lite);
+    (await import('./fallback-2d.mjs?v=5')).showFallback(base, lite);
   } catch {
     const note = document.createElement('p');
     note.setAttribute('role', 'alert');

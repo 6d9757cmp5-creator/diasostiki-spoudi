@@ -420,7 +420,10 @@ function openReviewPoint(){
   const tabs=document.querySelector('.b-tabbar')?.getBoundingClientRect();
   const top=Math.max(0,header?.bottom||0)+6;
   const bottom=Math.min(innerHeight,tabs?.top||innerHeight)-6;
-  if(rect.top<top||rect.bottom>bottom){
+  // Headers or late controls can cover an answer inside the viewport.
+  const covered=reference.matches('.check-answer')&&
+   !reference.contains(document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2));
+  if(rect.top<top||rect.bottom>bottom||covered){
    const space=Math.max(0,bottom-top-rect.height);
    scrollBy({top:rect.top-top-space/2,behavior:'instant'});
   }
@@ -457,14 +460,21 @@ function openDiagram(svg,caption,button){
  pane.append(svg);
  dialog.append(controls,pane,el('p','ls-diagram-caption',(caption.querySelector('.ls-figure-text')||caption).textContent));
  document.body.append(dialog);
- let zoom=100;
+ let zoom=100,width=0,height=0,x=.5,y=.5;
+ // Rotation may clamp the scroll position before ResizeObserver runs.
+ // Only sample the centre while the pane still has its previous dimensions.
+ const remember=()=>{
+  if(width!==pane.clientWidth||height!==pane.clientHeight)return;
+  x=(pane.scrollLeft+width/2)/Math.max(1,pane.scrollWidth);
+  y=(pane.scrollTop+height/2)/Math.max(1,pane.scrollHeight);
+ };
+ pane.addEventListener('scroll',remember);
  const size=()=>{
-  const x=(pane.scrollLeft+pane.clientWidth/2)/Math.max(1,pane.scrollWidth);
-  const y=(pane.scrollTop+pane.clientHeight/2)/Math.max(1,pane.scrollHeight);
-  const fit=Math.min(pane.clientWidth,pane.clientHeight*view.width/view.height);
+  remember();
+  width=pane.clientWidth;height=pane.clientHeight;
+  const fit=Math.min(width,height*view.width/view.height);
   pane.style.setProperty('--diagram-size',Math.floor(fit*zoom/100)+'px');
-  pane.scrollLeft=x*pane.scrollWidth-pane.clientWidth/2;
-  pane.scrollTop=y*pane.scrollHeight-pane.clientHeight/2;
+  pane.scrollTo({left:x*pane.scrollWidth-width/2,top:y*pane.scrollHeight-height/2,behavior:'instant'});
   number.textContent=zoom+'%';
   minus.disabled=zoom<=100;plus.disabled=zoom>=300;
  };

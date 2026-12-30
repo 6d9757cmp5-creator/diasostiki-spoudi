@@ -61,6 +61,17 @@ function pushLayer() {
   history.pushState(state, '');
   pushed = true;
 }
+let focusReturn;
+function leaveLayer() {
+  pushed = false;
+  if (!history.state?.ekabLayer) return;
+  // Some engines clear focus before the chapter's popstate event.
+  const button = document.activeElement;
+  focusReturn = button?.matches('.ls-zoom, #radioLaunch')
+    ? {button, top:window.scrollY} : null;
+  ignore++;
+  history.back();
+}
 function sync() {
   queued = false;
   // A note or report may finish loading before the previous menu's back()
@@ -68,7 +79,7 @@ function sync() {
   if (ignore) return;
   const open = anyOpen();
   if (open && !pushed) { pushLayer(); }
-  else if (!open && pushed) { pushed = false; if (history.state?.ekabLayer) { ignore++; history.back(); } }
+  else if (!open && pushed) leaveLayer();
 }
 const schedule = () => { if (!queued) { queued = true; requestAnimationFrame(sync); } };
 
@@ -76,6 +87,9 @@ const schedule = () => { if (!queued) { queued = true; requestAnimationFrame(syn
 // the toolbar. Restore it after traversal unless the user has moved on.
 function keepLauncherFocus(button = document.getElementById('radioLaunch'), top = window.scrollY) {
   if (!button || document.activeElement !== button) return;
+  restoreLauncher(button, top);
+}
+function restoreLauncher(button, top) {
   requestAnimationFrame(() => {
     if (!button.isConnected || button.getAttribute('aria-expanded') === 'true' ||
         document.querySelector('#b-finder[open]')) return;
@@ -86,6 +100,16 @@ function keepLauncherFocus(button = document.getElementById('radioLaunch'), top 
       window.scrollTo({ top, behavior: 'instant' });
     }
   });
+}
+function finishLayerBack() {
+  if (focusReturn && !pendingHref) restoreLauncher(focusReturn.button, focusReturn.top);
+  focusReturn = null;
+  ignore--;
+  if (ignore) return;
+  if (!pendingHref) { schedule(); return; }
+  const href = pendingHref;
+  pendingHref = '';
+  location.assign(href);
 }
 function reopenExamPanel(panel) {
   if (anyOpen()) return false;
@@ -120,7 +144,7 @@ export function watchLayers() {
   restoreVisit();
   addEventListener('pageshow', (e) => { if (e.persisted) restoreVisit(); });
   addEventListener('popstate', () => {
-    if (ignore) { keepLauncherFocus(); ignore--; if (pendingHref && !ignore) { const h = pendingHref; pendingHref = ''; location.assign(h); } else if (!ignore) schedule(); return; }
+    if (ignore) { finishLayerBack(); return; }
     // Forward can revisit a closed summary at exactly the same hash.
     // Reuse that history entry so a single Back closes the reader again.
     if (!pushed && history.state?.newsReader && location.hash === '#enimerosi') {

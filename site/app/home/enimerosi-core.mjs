@@ -202,16 +202,6 @@ export function rankPosts(posts, likesById = {}, now = new Date(), { prioritizeP
   return [...pinned, ...posts.filter(post => !pinnedIds.has(post.id)).sort(byNewest)];
 }
 
-/**
- * R4-41: the home preview shows only news that concern paramedics or their studies. Topics about hiring, pay,
- * pensions, hospitals and the like stay on the full «Ενημέρωση» page. The full page is never filtered.
- */
-export const HOME_HIDDEN_TOPICS = new Set([
-  'Προσλήψεις / ΑΣΕΠ', 'Μισθοδοσία / επιδόματα', 'ΒΑΕ / συνταξιοδότηση', 'ΕΣΥ / νοσοκομεία', 'ΦΕΚ υγείας',
-  'Δικαιώματα ασθενή', 'Αθλητικοί τραυματισμοί', 'Δημόσια υγεία', 'Συνέδρια / ημερίδες'
-]);
-export const forHome = (posts) => posts.filter(post => !HOME_HIDDEN_TOPICS.has(post.topic));
-
 /** «Λήγει σε 3 ημέρες» for a post with a deadline still ahead, else ''. */
 export function deadlineLabel(post, now = new Date()) {
   if (!post.deadline || (post.expiresAt && parseDate(post.expiresAt) < now)) return '';
@@ -239,37 +229,9 @@ export function priorityPosts(posts, now = new Date()) {
   return [...urgent, ...deadlines, ...rest];
 }
 
-// Keep alerts first. Give each desk its newest recent story before repeating publishers.
-export function frontPage(posts, now = new Date()) {
-  const ordered = priorityPosts(posts, now);
-  const picked = new Set();
-  const recent = [];
-  for (const post of ordered) {
-    if (isActiveSos(post, now) || (deadlineLabel(post, now) && parseDate(post.deadline) - now <= 2 * DAY)) picked.add(post);
-    else if ((!post.expiresAt || parseDate(post.expiresAt) >= now) && (!post.deadline || deadlineLabel(post, now)) && ageDays(post, now) <= 30 && ageDays(post, now) >= 0) recent.push(post);
-  }
-  recent.sort((a, b) => parseDate(b.publishedAt) - parseDate(a.publishedAt));
-  if (recent.length) picked.add(recent[0]);
-  for (const desk of [
-    /ΕΟΠΠΕΠ|ΣΑΕΚ|Πιστοποίηση/,
-    /ΕΚΑΒ|Paramedics|NAEMT|Απινίδωση|προνοσοκομειακή/,
-    /Δημόσια υγεία|ΕΟΔΥ|ECDC|ΠΟΥ|Υπουργείο Υγείας/,
-    /Οδηγίες|Πρωτόκολλα|ILCOR|ERC|AHA|Resuscitation Council/,
-    /ΑΣΕΠ|Προσλήψεις|προσωπικό/
-  ]) {
-    const matches = post => desk.test(post.topic + ' ' + post.source.name);
-    if ([...picked].some(matches)) continue;
-    const story = recent.find(matches);
-    if (story) picked.add(story);
-  }
-  const sources = new Set([...picked].map(p => p.source.name));
-  for (const post of recent) {
-    if (picked.size >= 10) break;
-    if (sources.has(post.source.name)) continue;
-    picked.add(post);
-    sources.add(post.source.name);
-  }
-  return [...picked, ...ordered.filter(post => !picked.has(post))];
+// The homepage and full newspaper share one timeline, including equal-date stories.
+export function frontPage(posts) {
+  return [...posts].sort((a,b) => parseDate(b.publishedAt) - parseDate(a.publishedAt));
 }
 
 export function relativeTime(value, now = new Date()) {

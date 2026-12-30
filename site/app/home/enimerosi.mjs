@@ -1,6 +1,6 @@
 import { cardPhoto, createNewsFigure, newsSource } from './enimerosi-media.mjs?v=1';
 import { reviewedSummary } from './enimerosi-display.mjs?v=1';
-import { frontPage, isActiveSos, deadlineLabel, forHome, iconForPost, relativeTime, validateFeed } from './enimerosi-core.mjs?v=12';
+import { frontPage, isActiveSos, deadlineLabel, iconForPost, relativeTime, validateFeed } from './enimerosi-core.mjs?v=13';
 
 /* News cards keep original source links, available visuals, and anonymous reactions. */
 const ICONS = {
@@ -253,13 +253,13 @@ export function bindFeedRoute(root, { document = globalThis.document, window = g
   syncRoute();
 }
 
-// R4-41: the home page shows only the three most important titles (one on a phone, by CSS) and a button to the full page.
+// R4-41: the home page shows only the three latest titles (one on a phone, by CSS) and a button to the full page.
 function paintPeek(visible, doc = globalThis.document) {
   const box = doc?.querySelector?.('[data-enimerosi-peek]');
   if (!box) return;
   const ul = box.querySelector('.b-peek-list');
   const open = () => { if (globalThis.location.hash !== '#enimerosi') globalThis.location.hash = 'enimerosi'; };
-  ul.replaceChildren(...forHome(visible).slice(0, 3).map((post) => {
+  ul.replaceChildren(...visible.slice(0, 3).map((post) => {
     const li = doc.createElement('li');
     const button = doc.createElement('button');
     button.type = 'button';
@@ -289,7 +289,7 @@ export async function bootEnimerosi() {
   const note = root.querySelector('[data-enimerosi-note]');
   if (!list) return;
   const liked = likedSet();
-  let requested = location.hash === '#enimerosi' ? new URLSearchParams(location.search).get('post') : null;
+  const requested = location.hash === '#enimerosi' ? new URLSearchParams(location.search).get('post') : null;
   let posts = [];
   let shown = 10; // R4-42: ten at a time, nothing is deleted
   const markAll = document.createElement('button');
@@ -297,7 +297,7 @@ export async function bootEnimerosi() {
   markAll.textContent = 'Όλα διαβασμένα';
   markAll.setAttribute('aria-label', 'Σήμανση όλων των αναρτήσεων ως διαβασμένων');
   markAll.className = 'press-read';
-  root.append(markAll);
+  root.querySelector('.enimerosi-head').insertBefore(markAll, root.querySelector('[data-enimerosi-close]'));
   root.addEventListener('ekab:unread-change', () => { markAll.hidden = !root.unreadIds.length; });
   markAll.addEventListener('click', () => {
     root.dispatchEvent(new Event('ekab:read-all'));
@@ -306,8 +306,7 @@ export async function bootEnimerosi() {
   const render = () => {
     const focusedId = document.activeElement?.closest?.('[data-post]')?.dataset.post;
     const scrollTop = list.scrollTop;
-    const ranked = frontPage(posts);
-    const visible = [...ranked];
+    const visible = frontPage(posts);
     if (!visible.length) {
       const empty = document.createElement('p');
       empty.className = 'enimerosi-state';
@@ -318,7 +317,7 @@ export async function bootEnimerosi() {
     }
     // A direct link from a chapter or search can refer to an older item.
     const target = requested ? visible.findIndex(p => p.id === requested) : -1;
-    if (target > 0) visible.unshift(...visible.splice(target, 1));
+    if (target >= shown) shown = 10 * Math.ceil((target + 1) / 10);
     const cards = visible.slice(0, shown).map((post) => card(post, { liked: liked.has(post.id) }));
     if (visible.length > shown) {
       const more = document.createElement('button');
@@ -327,7 +326,7 @@ export async function bootEnimerosi() {
       cards.push(more);
     }
     list.replaceChildren(...cards);
-    paintPeek(ranked);
+    paintPeek(visible);
     list.scrollTop = scrollTop;
     root.dispatchEvent(new Event('ekab:feed-ready'));
     if (focusedId) list.querySelector(`[data-post="${CSS.escape(focusedId)}"] [data-like]`)?.focus({ preventScroll: true });

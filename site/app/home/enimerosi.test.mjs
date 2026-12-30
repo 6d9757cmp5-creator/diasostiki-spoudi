@@ -3,7 +3,7 @@ import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import {
   TOPICS, validateFeed, isPinned, rankPosts, deadlineLabel, relativeTime,
-  telegramCandidates, telegramText, athensDateKey, forHome
+  telegramCandidates, telegramText, athensDateKey, frontPage
 } from './enimerosi-core.mjs';
 
 const feed = JSON.parse(readFileSync(
@@ -274,12 +274,6 @@ test('R4-45: only a short editorial note can describe the effect on rescuers', a
   assert.equal(impactFor(post()), '');
 });
 
-test('R4-41: the home preview hides hiring and pay news but the feed itself keeps them', () => {
-  const posts = [{ id: 'a', topic: 'Προσλήψεις / ΑΣΕΠ' }, { id: 'b', topic: 'ΚΑΡΠΑ/ΑΕΑ' }, { id: 'c', topic: 'Φάρμακα' }];
-  assert.deepEqual(forHome(posts).map(p => p.id), ['b', 'c']);
-  assert.equal(posts.length, 3);
-});
-
 test('R4-47: a new ID is unread even on the same day. Reordering is harmless', async () => {
   const { hasUnread } = await import('../ui/news-dot.mjs');
   const stored = JSON.stringify(['a', 'b']);
@@ -492,16 +486,14 @@ test('R4-43: an existing study chart belongs in the summary, never in the card',
   }
 });
 
-test('front page keeps urgent stories, mixes recent desks and preserves the archive', async () => {
-  const { frontPage } = await import('./enimerosi-core.mjs');
-  const now = new Date('2026-12-30T10:00:00Z');
-  const rows = Array.from({length:12}, (_, i) => post({id:'local-'+i,publishedAt:'2026-12-29'}));
-  rows.push(post({id:'soon',deadline:'2026-12-31',publishedAt:'2026-12-20'}));
-  rows.push(post({id:'exam',topic:'Πιστοποίηση / αποτελέσματα',publishedAt:'2026-12-23'}));
-  rows.push(post({id:'health',topic:'Δημόσια υγεία',publishedAt:'2026-12-20'}));
-  const result = frontPage(rows, now);
-  assert.equal(result[0].id,'soon');
-  for (const id of ['exam','health']) assert.ok(result.slice(0,10).some(p => p.id === id));
-  assert.deepEqual(new Set(result),new Set(rows));
-  assert.equal(result.length, rows.length);
+test('the newspaper keeps every topic in date order, including SOS, ties and deadlines', () => {
+  const rows = [
+    post({id:'due', deadline:'2026-12-31', publishedAt:'2026-12-20'}),
+    post({id:'sos', importance:'sos', publishedAt:'2026-12-28'}),
+    post({id:'z-health', topic:'Δημόσια υγεία', publishedAt:'2026-12-29'}),
+    post({id:'a-jobs', topic:'Προσλήψεις / ΑΣΕΠ', publishedAt:'2026-12-29'}),
+    post({id:'latest', publishedAt:'2026-12-30'})
+  ];
+  assert.deepEqual(frontPage(rows).map(p=>p.id), ['latest','z-health','a-jobs','sos','due']);
+  assert.equal(rows[0].id,'due');
 });

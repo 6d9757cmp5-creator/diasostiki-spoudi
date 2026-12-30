@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updatedAt": "2026-12-22T07:45:00+02:00",
+ "updatedAt": "2026-12-31T00:01:38+02:00",
  "description": "Ειδησεογραφική στήλη: μόνο ειδήσεις από επίσημες πηγές Ελλάδας και διεθνείς οργανισμούς. Όχι καθημερινή ύλη.",
  "topics": [
   "ΚΑΡΠΑ/ΑΕΑ",
@@ -95,6 +95,62 @@
  ],
  "posts": [
   {
+   "id": "ukhsa-england-flu-w52-2026",
+   "topic": "Δημόσια υγεία",
+   "kind": "news",
+   "title": "Αγγλία: Λιγότερες εισαγωγές για γρίπη στο δελτίο της 24ης Δεκεμβρίου",
+   "text": "Σύμφωνα με τη βρετανική υπηρεσία ασφάλειας υγείας, οι εβδομαδιαίες εισαγωγές για γρίπη στην Αγγλία μειώθηκαν από 14,37 σε 12,60 ανά 100.000 κατοίκους. Μειώθηκαν επίσης οι επισκέψεις στα επείγοντα με συμπτώματα γρίπης.",
+   "impact": "Η έκθεση αφορά την Αγγλία. Για την εικόνα στην Ελλάδα χρειάζονται τα αντίστοιχα εβδομαδιαία δελτία του ΕΟΔΥ.",
+   "publishedAt": "2026-12-24",
+   "source": {
+    "name": "UK Health Security Agency",
+    "url": "https://www.gov.uk/government/statistics/national-flu-and-covid-19-surveillance-reports-2026-to-2027-season/national-flu-and-covid-19-surveillance-report-24-december-2026-week-52"
+   },
+   "action": {
+    "label": "Πάμε",
+    "url": "https://www.gov.uk/government/statistics/national-flu-and-covid-19-surveillance-reports-2026-to-2027-season/national-flu-and-covid-19-surveillance-report-24-december-2026-week-52"
+   },
+   "importance": "normal",
+   "telegram": false
+  },
+  {
+   "id": "eoppep-saek-epideixi-2026",
+   "topic": "Πιστοποίηση / αποτελέσματα",
+   "kind": "news",
+   "title": "ΣΑΕΚ: Πώς θα δείτε το γραπτό σας στις εξετάσεις πιστοποίησης",
+   "text": "Οι υποψήφιοι του 2026 μπορούν να ζητήσουν προσωπική επίδειξη του γραπτού της θεωρίας μέσω του Ηλεκτρονικού Πρωτοκόλλου του ΕΟΠΠΕΠ έως τις 21 Ιανουαρίου 2027. Η διαδικασία δεν προβλέπει αναβαθμολόγηση.",
+   "publishedAt": "2026-12-23",
+   "source": {
+    "name": "ΕΟΠΠΕΠ",
+    "url": "https://www.eoppep.gr/anakoinosi-pros-tous-ypopsifious-ton-exetaseon-pistopoiisis-saek-exetastiki-periodos-2026/"
+   },
+   "action": {
+    "label": "Πάμε",
+    "url": "https://www.eoppep.gr/anakoinosi-pros-tous-ypopsifious-ton-exetaseon-pistopoiisis-saek-exetastiki-periodos-2026/"
+   },
+   "importance": "normal",
+   "telegram": false,
+   "deadline": "2027-01-21"
+  },
+  {
+   "id": "gb-paramedics-group-authority-2026",
+   "topic": "Διεθνή πρότυπα διασώστη",
+   "kind": "news",
+   "title": "Μεγάλη Βρετανία: Αλλάζει το πλαίσιο για τους paramedics",
+   "text": "Το Royal College of Paramedics ανακοίνωσε νέα ρύθμιση για την κατοχή και χορήγηση φαιντανύλης από εγγεγραμμένους paramedics στην Αγγλία, την Ουαλία και τη Σκωτία. Η ρύθμιση αφορά τη Μεγάλη Βρετανία και δεν αλλάζει τις αρμοδιότητες των διασωστών στην Ελλάδα.",
+   "publishedAt": "2026-12-22",
+   "source": {
+    "name": "Royal College of Paramedics",
+    "url": "https://collegeofparamedics.co.uk/COP/News/2026/Paramedics_in_Great_Britain_to_legally_possess_and_administer_Fentanyl.aspx"
+   },
+   "action": {
+    "label": "Πάμε",
+    "url": "https://collegeofparamedics.co.uk/COP/News/2026/Paramedics_in_Great_Britain_to_legally_possess_and_administer_Fentanyl.aspx"
+   },
+   "importance": "normal",
+   "telegram": false
+  },
+  {
    "id": "thessaly-apinidotes-41-2026",
    "topic": "Απινίδωση",
    "kind": "news",
@@ -155,6 +211,7 @@
    "kind": "news",
    "title": "ΕΟΦ: άνοιξε η ηλεκτρονική υποβολή για την ανατιμολόγηση φαρμάκων 2026",
    "text": "Οι κάτοχοι άδειας κυκλοφορίας υποβάλλουν ηλεκτρονικά τα φύλλα έρευνας για την ανατιμολόγηση 2026 από 21 Δεκεμβρίου 2026 έως 8 Ιανουαρίου 2027, ανακοίνωσε ο {source}. Η υποβολή γίνεται μόνο μέσω της διαδικτυακής εφαρμογής του ΕΟΦ, με τιμές Ευρωζώνης της 1ης Οκτωβρίου 2026· έντυπα φύλλα δεν γίνονται δεκτά.",
+   "deadline": "2027-01-08",
    "publishedAt": "2026-12-21",
    "source": {
     "name": "ΕΟΦ",
@@ -387,7 +444,8 @@
    "importance": "high",
    "telegram": true,
    "pinReason": "deadline",
-   "deadline": "2026-12-31",
+   "deadline": "2026-12-31T14:00:00+02:00",
+   "expiresAt": "2026-12-31T14:00:00+02:00",
    "image": {
     "url": "content/enimerosi/images/asep-8k2024-epilachontes-de-2026.png",
     "alt": "Διάγραμμα: ΑΣΕΠ 8Κ/2024 αποτελέσματα επιλαχόντων ΔΕ. 879 θέσεις; ενστάσεις 22–31 Δεκεμβρίου; e-παράβολο 50 ευρώ κωδικός 1236",
@@ -827,7 +885,7 @@
    "importance": "high",
    "telegram": true,
    "pinReason": "deadline",
-   "deadline": "2027-01-08",
+   "deadline": "2027-01-08T15:00:00+02:00",
    "image": {
     "url": "content/enimerosi/images/ype7-kritis-prosklisi-iatron-2026.png",
     "alt": "Διάγραμμα: 7η ΥΠΕ Κρήτης: θέσεις προσωπικών ιατρών. 49 κενές θέσεις; 21/12–8/1 αιτήσεις έως 15:00",
@@ -856,7 +914,7 @@
    "importance": "high",
    "telegram": true,
    "pinReason": "deadline",
-   "deadline": "2026-12-30",
+   "deadline": "2026-12-30T15:00:00+02:00",
    "image": {
     "url": "content/enimerosi/images/pyrosvestiki-sxoli-archipyrosveston-2026.png",
     "alt": "Διάγραμμα: Σχολή Αρχιπυροσβεστών: εισακτέοι. 700 θέσεις εισακτέων; 21–30/12 αιτήσεις έως 15:00; 10 έτη απαιτούμενη υπηρεσία",
@@ -1767,7 +1825,7 @@
     "label": "Πάμε",
     "url": "https://info.asep.gr/node/80663"
    },
-   "deadline": "2027-01-20",
+   "deadline": "2027-01-20T14:00:00+02:00",
    "detail": {
     "label": "Προθεσμία",
     "value": "Αιτήσεις 30 Δεκεμβρίου 2026, 08:00 – 20 Ιανουαρίου 2027, 14:00 · ηλεκτρονικά στο ΑΣΕΠ"
@@ -2785,7 +2843,7 @@
    "importance": "high",
    "telegram": true,
    "pinReason": "deadline",
-   "deadline": "2026-12-23",
+   "deadline": "2026-12-23T14:00:00+02:00",
    "image": {
     "url": "content/enimerosi/images/asep-5k2023-dikaiologitika-2026.png",
     "alt": "Διάγραμμα: ΑΣΕΠ 5Κ/2023: δικαιολογητικά ΔΕ. 23/12 14:00 προθεσμία υποβολής; ΕΚΑΒ θέσεις ΔΕ Πληρωμάτων",

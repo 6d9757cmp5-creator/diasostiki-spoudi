@@ -38,7 +38,7 @@ export const PIN_REASONS = Object.freeze([
 export const OFFICIAL_DOMAINS = Object.freeze([
   'ekab.gr', 'eoppep.gr', 'moh.gov.gr', 'eody.gov.gr', 'eof.gr', 'asep.gr', 'gov.gr',
   'minedu.gov.gr', 'erc.edu', 'heart.org', 'ilcor.org', 'who.int', 'eusem.org',
-  'naemt.org', 'itls.org', 'resus.org.uk', 'ifrc.org', 'ecdc.europa.eu', 'ema.europa.eu',
+  'www.gov.uk', 'collegeofparamedics.co.uk', 'naemt.org', 'itls.org', 'resus.org.uk', 'ifrc.org', 'ecdc.europa.eu', 'ema.europa.eu',
   'ec.europa.eu', 'et.gr', 'europa.rs', 'civilprotection.gr','civilprotection.gov.gr', '112.gov.gr', 'fireservice.gr', 'aade.gr', 'grnet.gr', 'redcross.gr', 'ungeneva.org', 'fsa.gr', 'pamehellas.gr'
 ]);
 
@@ -202,23 +202,40 @@ export function rankPosts(posts, likesById = {}, now = new Date(), { prioritizeP
   return [...pinned, ...posts.filter(post => !pinnedIds.has(post.id)).sort(byNewest)];
 }
 
-/**
- * R4-41: the home preview shows only news that concern paramedics or their studies. Topics about hiring, pay,
- * pensions, hospitals and the like stay on the full «Ενημέρωση» page. The full page is never filtered.
- */
-export const HOME_HIDDEN_TOPICS = new Set([
-  'Προσλήψεις / ΑΣΕΠ', 'Μισθοδοσία / επιδόματα', 'ΒΑΕ / συνταξιοδότηση', 'ΕΣΥ / νοσοκομεία', 'ΦΕΚ υγείας',
-  'Δικαιώματα ασθενή', 'Αθλητικοί τραυματισμοί', 'Δημόσια υγεία', 'Συνέδρια / ημερίδες'
-]);
-export const forHome = (posts) => posts.filter(post => !HOME_HIDDEN_TOPICS.has(post.topic));
-
 /** «Λήγει σε 3 ημέρες» for a post with a deadline still ahead, else ''. */
 export function deadlineLabel(post, now = new Date()) {
-  if (!post.deadline) return '';
+  if (!post.deadline || (post.expiresAt && parseDate(post.expiresAt) < now)) return '';
   const day = value => Date.parse(athensDateKey(value) + 'T00:00:00Z');
   const left = Math.round((day(parseDate(post.deadline)) - day(now)) / DAY);
   if (!Number.isFinite(left) || left < 0) return '';
   return left === 0 ? 'Λήγει σήμερα' : left === 1 ? 'Λήγει αύριο' : `Λήγει σε ${left} ημέρες`;
+}
+
+const localDate = new Intl.DateTimeFormat('el-GR', {
+  timeZone: 'Europe/Athens', day: 'numeric', month: 'long', year: 'numeric'
+});
+const localHour = new Intl.DateTimeFormat('el-GR', {
+  timeZone: 'Europe/Athens', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+});
+
+export function newsDate(value) {
+  const date = parseDate(value);
+  return localDate.format(date) + (value.length > 10 ? ', ' + localHour.format(date) : '');
+}
+
+export function scheduleLabel(post, now = new Date()) {
+  if (post.deadline) {
+    const precise = post.deadline.length > 10;
+    const passed = precise ? now >= parseDate(post.deadline) : athensDateKey(now) > post.deadline;
+    const label = passed ? 'Η προθεσμία έληξε' : deadlineLabel(post, now) || 'Προθεσμία';
+    return label + ' · ' + newsDate(post.deadline);
+  }
+  const { eventStart, eventEnd } = post;
+  if (!eventStart && !eventEnd) return '';
+  const end = eventEnd || eventStart;
+  const past = eventEnd && end.length > 10 ? now >= parseDate(end) : athensDateKey(now) > athensDateKey(parseDate(end));
+  const period = eventStart && eventStart !== end ? newsDate(eventStart) + ' – ' + newsDate(end) : newsDate(end);
+  return (past ? 'Ολοκληρώθηκε' : eventStart ? 'Ημερομηνίες' : 'Έως') + ' · ' + period;
 }
 
 // Public feed only. Editorial pins and notification routing remain independent.
@@ -237,6 +254,11 @@ export function priorityPosts(posts, now = new Date()) {
   }
   deadlines.sort((a,b) => parseDate(a.deadline) - parseDate(b.deadline));
   return [...urgent, ...deadlines, ...rest];
+}
+
+// The homepage and full newspaper share one timeline, including equal-date stories.
+export function frontPage(posts) {
+  return [...posts].sort((a,b) => parseDate(b.publishedAt) - parseDate(a.publishedAt));
 }
 
 export function relativeTime(value, now = new Date()) {

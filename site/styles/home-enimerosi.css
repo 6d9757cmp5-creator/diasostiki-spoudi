@@ -253,13 +253,6 @@ body.enimerosi-lock{overflow:hidden}
 .b-mytools h2{margin:0 0 8px;font-size:20px;font-weight:600}
 .b-mytools-list{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
 .b-mytools-list .b-btn{min-height:44px}
-/* R4-44: six group chips, only in the full feed */
-.enimerosi:not([data-open]) .enimerosi-chips{display:none}
-.enimerosi-chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}
-.enimerosi-chips button{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--line,#d2d2d7);border-radius:999px;background:var(--raise,#fff);color:var(--ink,#1d1d1f);font:inherit;font-size:14px;cursor:pointer}
-.enimerosi-chips button[aria-pressed=true]{background:#0066cc;border-color:#0066cc;color:#fff}
-.enimerosi-chips button:focus-visible{outline:3px solid var(--focus,#0a84ff);outline-offset:2px}
-
 /* R4-43: full news feed uses two cards per row on a wide screen. */
 @media (min-width:900px){
   .enimerosi[data-open="true"] .enimerosi-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(1080px,100%)}
@@ -281,3 +274,40 @@ html main .w-head .w-edit[href$="study-plan.html"]{color:var(--ink)!important;te
 .b-home .b-weekly :is(button,a,h2):focus-visible{outline:2px solid var(--link);outline-offset:2px}
 .b-home .b-weekly h2{scroll-margin-block:80px}
 @media (max-width:360px){.b-home .b-weekly-card{padding:16px 12px}}
+
+/* Newspaper masthead and equal columns. */
+.enimerosi:not([data-open]) .press-read{display:none}
+.enimerosi[data-open="true"]{--press:var(--link,#165394);--paper-rule:color-mix(in srgb,currentColor 30%,transparent)}
+.enimerosi[data-open="true"] .enimerosi-head{
+  width:min(1080px,100%);border-block:4px solid currentColor;border-bottom:3px double;
+  padding:12px 0;margin-bottom:0;flex-wrap:wrap
+}
+html main .enimerosi[data-open="true"] .enimerosi-head h2{
+  font:700 clamp(1.75rem,5vw,3.8rem)/1.1 Georgia,serif!important;letter-spacing:-.04em
+}
+.enimerosi[data-open="true"] .enimerosi-list{width:min(1080px,100%);gap:0 40px}
+.enimerosi[data-open="true"] .enimerosi-list>.enimerosi-card{
+  min-width:0;background:none;border:0;border-bottom:1px solid var(--paper-rule);
+  padding:22px 0 14px;margin:0;box-shadow:none;border-radius:0
+}
+.enimerosi[data-open="true"] .enimerosi-card-top{flex-wrap:wrap;gap:4px 12px;margin:0}
+.enimerosi[data-open="true"] .enimerosi-icon{display:none}
+.enimerosi[data-open="true"] .enimerosi-topic{color:var(--press);font-weight:750;font-size:.9rem}
+.enimerosi[data-open="true"] .enimerosi-time{white-space:normal;font-size:.84rem}
+.enimerosi[data-open="true"] .enimerosi-card h3{font:700 clamp(1.4rem,2.1vw,1.9rem)/1.14 Georgia,serif;text-wrap:pretty}
+.enimerosi[data-open] .news-schedule{margin:4px 0 10px;font-size:.95rem;line-height:1.45;font-weight:700;color:var(--press)}
+.enimerosi[data-open] .news-impact{margin:0 0 10px;font-size:.95rem;line-height:1.5}
+.enimerosi[data-open] .news-chart summary{min-height:44px;line-height:44px;cursor:pointer;color:var(--press)}
+.enimerosi[data-open] .enimerosi-card:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.enimerosi[data-open="true"] .enimerosi-text{color:var(--ink);font-size:1rem;line-height:1.55;max-width:70ch;margin:4px 0 10px}
+.enimerosi[data-open="true"] .enimerosi-actions{margin-top:auto;border:0;gap:4px}
+.enimerosi[data-open="true"] .enimerosi-go,.enimerosi .press-read{
+  background:none;border:0;color:var(--press);padding:0 7px;font:600 .94rem/1.3 system-ui;
+  text-decoration:underline;text-underline-offset:3px;min-height:44px;cursor:pointer
+}
+.enimerosi .press-read:not([hidden]){display:block;margin:0}
+@media(max-width:600px){
+  .enimerosi[data-open="true"] .enimerosi-head{gap:4px 10px;padding-block:8px}
+  .enimerosi .press-read{order:1;flex-basis:100%;text-align:left;padding-left:0}
+}
+.enimerosi[data-open] :is(button,a):focus-visible{outline:3px solid currentColor;outline-offset:2px}

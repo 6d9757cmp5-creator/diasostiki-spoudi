@@ -5,7 +5,7 @@
  * contain no patient data and are not an official protocol. The current tab retains an unfinished decision path. Only counts of tries and safe endings persist on
  * this device (key ekab.cases.v1).
  */
-import { caseLocation, casePoint } from '../../services/report/case-points.mjs?v=8';
+import { caseLocation, casePoint, caseSeminars } from '../../services/report/case-points.mjs?v=10';
 import { attachStudyPoint, snapshot } from '../study/standard-actions.mjs?v=20';
 import { forgetCase, readCaseSession, saveCaseSession } from './case-session.mjs?v=2';
 import { noteScope, revealNote, takeReturn, watchNoteScope } from '../study/note-return.mjs?v=2';
@@ -89,7 +89,7 @@ export function checkCase(kase) {
 export function lessonHref(lesson) {
   if (lesson?.seminar !== undefined) {
     const {seminar,unit} = lesson;
-    return seminar === 'bls' && Number.isSafeInteger(unit) && unit >= 1 && unit <= 12
+    return caseSeminars.includes(seminar) && Number.isSafeInteger(unit) && unit >= 1 && unit <= 12
       ? 'seminar-prep.html?section=study&unit=' + unit + '#' + seminar : '';
   }
   if (lesson?.international !== undefined) {
@@ -143,6 +143,16 @@ function caseHref(kase) {
   return 'cases.html?case=' + encodeURIComponent(kase.id);
 }
 
+export function matchesCaseWord(terms,word,resumable = false) {
+  // A topic may mention continuity even when the learner has not started it.
+  if (word === 'συνεχεια') return resumable;
+  // BLS and ALS are distinct from PBLS and EPALS, including in course titles.
+  if (/^(?:bls|als|ils|pbls|phtls)(?:-|$)/.test(word)) {
+    return terms.split(/[^\p{L}\p{N}-]+/u).some(token => token.startsWith(word));
+  }
+  return terms.includes(word);
+}
+
 function library(entries, current) {
   const group = k => k.subject === 'seminar' ? 4 : k.subject === 'international' ? 3 : k.subject === 'level' ? 2 : Number(!!k.guided);
   const cases = [...entries].sort((a,b) => group(a)-group(b) || a.id.localeCompare(b.id));
@@ -163,16 +173,15 @@ function library(entries, current) {
   search.setAttribute('aria-label','Αναζήτηση μαθήματος ή περιστατικού');
   const status = el('p', {className:'cs-found', role:'status'});
   const plain = s => s.normalize('NFKD').replace(/[‐‑–—−]/gu,'-').replace(/\p{M}/gu,'').toLowerCase().replaceAll('ς','σ');
-  const terms = cases.map((k,index) => {
+  const terms = cases.map(k => {
     const course = (k.subject === 'international' || k.subject === 'seminar') ? k.nodes[k.start].lesson.title : '';
-    const resume = items.children[index].dataset.resumable ? 'Συνέχεια' : '';
-    return plain([k.id, k.title, k.topic, course, resume, k.guided ? caseLabel(k) : 'BLS Βασική υποστήριξη ζωής'].join(' '));
+    return plain([k.id, k.title, k.topic, course, k.guided ? caseLabel(k) : 'BLS Βασική υποστήριξη ζωής'].join(' '));
   });
   search.addEventListener('input', () => {
     const words = plain(search.value.trim()).split(/\s+/);
     let count = 0;
     for (const [index, link] of Array.from(items.children).entries()) {
-      link.hidden = !words.every(word => terms[index].includes(word));
+      link.hidden = !words.every(word => matchesCaseWord(terms[index],word,link.dataset.resumable === 'true'));
       if (!link.hidden) count++;
     }
     status.textContent = !search.value.trim() ? '' : count === 0 ? 'Δεν βρέθηκε περιστατικό.' :
@@ -210,7 +219,11 @@ function stepText(kase, node) {
 }
 
 function caseLabel(kase) {
-  if (kase.subject === 'seminar') return 'Σεμινάρια · BLS/AED · Ενότητα ' + kase.nodes[kase.start].lesson.unit;
+  if (kase.subject === 'seminar') {
+    const {seminar,unit} = kase.nodes[kase.start].lesson;
+    const name = seminar === 'bls' ? 'BLS/AED' : seminar.toUpperCase();
+    return 'Σεμινάρια · ' + name + ' · Ενότητα ' + unit;
+  }
   if (kase.subject === 'international') return 'Διεθνές πρότυπο · Μάθημα ' + kase.id;
   if (kase.subject === 'level') {
     const name = kase.id === 'LV-specialist' ? 'Εξειδίκευση' : 'Επίπεδο ' + kase.id.slice(3);

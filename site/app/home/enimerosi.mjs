@@ -1,6 +1,7 @@
-import { cardPhoto, createNewsFigure, newsSource } from './enimerosi-media.mjs?v=1';
+import { impactFor } from './enimerosi-reader.mjs?v=7';
+import { cardPhoto, createNewsFigure, newsSource, readerDiagram } from './enimerosi-media.mjs?v=1';
 import { reviewedSummary } from './enimerosi-display.mjs?v=1';
-import { frontPage, isActiveSos, deadlineLabel, iconForPost, relativeTime, validateFeed } from './enimerosi-core.mjs?v=13';
+import { frontPage, isActiveSos, scheduleLabel, iconForPost, newsDate, validateFeed } from './enimerosi-core.mjs?v=14';
 
 /* News cards keep original source links, available visuals, and anonymous reactions. */
 const ICONS = {
@@ -103,12 +104,32 @@ function card(post, { liked }) {
   top.append(iconBox, topic);
 
   const title = document.createElement('h3');
-  const headline = document.createElement('button');
-  headline.type = 'button';
-  headline.textContent = post.title;
-  headline.addEventListener('click', () => summary.click());
-  title.append(headline);
-  article.append(top, title, textWithSource(post));
+  title.textContent = post.title;
+  article.tabIndex = -1;
+  article.append(top, title);
+  const schedule = scheduleLabel(post);
+  if (schedule) {
+    const dates = document.createElement('p');
+    dates.className = 'news-schedule';
+    dates.textContent = schedule;
+    article.append(dates);
+  }
+  article.append(textWithSource(post));
+  const impact = impactFor(post);
+  if (impact) {
+    const note = document.createElement('p');
+    note.className = 'news-impact';
+    note.textContent = impact;
+    article.append(note);
+  }
+  if (readerDiagram(post)) {
+    const chart = document.createElement('details');
+    chart.className = 'news-chart';
+    const label = document.createElement('summary');
+    label.textContent = 'Διάγραμμα';
+    chart.append(label, createNewsFigure(post));
+    article.append(chart);
+  }
 
   const photo = cardPhoto(post);
   if (photo) article.append(createNewsFigure({ id: post.id, image: photo }));
@@ -135,12 +156,18 @@ function card(post, { liked }) {
   heart.innerHTML = icon(HEART);
   actions.append(heart);
 
-  if (post.action) {
-    const go = document.createElement('a');
-    go.className = 'enimerosi-go';
-    go.href = post.action.url;
-    go.textContent = post.action.label || 'Πάμε';
-    actions.append(go);
+  const go = document.createElement('a');
+  go.className = 'enimerosi-go';
+  go.href = post.source.url;
+  go.textContent = 'Πάμε';
+  go.setAttribute('aria-label', 'Πάμε στο άρθρο: ' + post.title);
+  actions.append(go);
+  if (post.action.url === 'protocols.html' || post.action.url === 'eoppep.html') {
+    const related = document.createElement('a');
+    related.className = 'enimerosi-go';
+    related.href = post.action.url;
+    related.textContent = post.action.url === 'protocols.html' ? 'Πρωτόκολλα' : 'ΕΟΠΠΕΠ';
+    actions.append(related);
   }
   const chapter = chapterLinks.get(post.id);
   if (chapter) {
@@ -151,22 +178,6 @@ function card(post, { liked }) {
     study.setAttribute('aria-label', `Δες το κεφάλαιο: ${chapter.chapter}`);
     actions.append(study);
   }
-
-  const summary = document.createElement('button');
-  summary.type = 'button';
-  summary.className = 'enimerosi-go enimerosi-summary';
-  summary.textContent = 'Σύνοψη';
-  summary.setAttribute('aria-label', `Σύνοψη: ${post.title}`);
-  summary.addEventListener('click', () => {
-    article.querySelector('.news-source').open = false;
-    import('./enimerosi-reader.mjs?v=7').then((m) => {
-      if (location.hash !== '#enimerosi') return;
-      m.openReader(post, { focus: () => document.querySelector(
-        `[data-post="${CSS.escape(post.id)}"] .enimerosi-summary`
-      )?.focus() }, actions.querySelector('.enimerosi-chapter'));
-    }).catch(() => {});
-  });
-  actions.append(summary);
 
   const share = document.createElement('button');
   share.type = 'button';
@@ -179,9 +190,8 @@ function card(post, { liked }) {
   const time = document.createElement('time');
   time.className = 'enimerosi-time';
   time.dateTime = post.publishedAt;
-  const due = deadlineLabel(post);
   const sos = isActiveSos(post);
-  time.textContent = (sos ? 'SOS · ' : '') + relativeTime(post.publishedAt) + (due ? ' · ' + due : '');
+  time.textContent = (sos ? 'SOS · ' : '') + newsDate(post.publishedAt);
   top.append(time);
   actions.append(newsSource(post));
   article.append(actions);
@@ -253,6 +263,12 @@ export function bindFeedRoute(root, { document = globalThis.document, window = g
   syncRoute();
 }
 
+function showArticle(container, id) {
+  const article = container.querySelector(`[data-post="${CSS.escape(id)}"]`);
+  article?.focus({ preventScroll: true });
+  article?.scrollIntoView({ block: 'start' });
+}
+
 // R4-41: the home page shows only the three latest titles (one on a phone, by CSS) and a button to the full page.
 function paintPeek(visible, doc = globalThis.document) {
   const box = doc?.querySelector?.('[data-enimerosi-peek]');
@@ -272,7 +288,7 @@ function paintPeek(visible, doc = globalThis.document) {
     button.addEventListener('click', () => {
       open();
       window.addEventListener('hashchange', () => {
-        if (location.hash === '#enimerosi') doc.querySelector(`[data-post="${CSS.escape(post.id)}"] .enimerosi-summary`)?.click();
+        if (location.hash === '#enimerosi') showArticle(doc, post.id);
       }, { once: true });
     });
     li.append(button);
@@ -377,10 +393,23 @@ export async function bootEnimerosi() {
       const linked = await (await fetch('content/enimerosi/chapter-links.json', { headers: { accept: 'application/json' } })).json();
       for (const item of linked.links || []) chapterLinks.set(item.post, item);
     } catch { /* optional */ }
+    const byId = new Map(posts.map(post => [post.id, post]));
+    const refreshDates = () => {
+      if (!root.dataset.open || document.hidden) return;
+      for (const dates of list.querySelectorAll('.news-schedule')) {
+        const post = byId.get(dates.closest('[data-post]').dataset.post);
+        const label = scheduleLabel(post);
+        if (dates.textContent !== label) dates.textContent = label;
+      }
+    };
+    document.addEventListener('visibilitychange', refreshDates);
+    window.addEventListener('hashchange', refreshDates);
+    window.addEventListener('pageshow', refreshDates);
+    window.setInterval(refreshDates, 60000);
     root.newsIds = posts.map(post => post.id);
     render();
     if (requested && posts.some(post => post.id === requested) && location.hash === '#enimerosi') {
-      list.querySelector(`[data-post="${CSS.escape(requested)}"] .enimerosi-summary`)?.click();
+      showArticle(list, requested);
     }
   } catch {
     const state = document.createElement('p');

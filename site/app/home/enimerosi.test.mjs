@@ -3,7 +3,7 @@ import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import {
   TOPICS, validateFeed, isPinned, rankPosts, deadlineLabel, relativeTime,
-  telegramCandidates, telegramText, athensDateKey, frontPage
+  telegramCandidates, telegramText, athensDateKey, frontPage, scheduleLabel
 } from './enimerosi-core.mjs';
 
 const feed = JSON.parse(readFileSync(
@@ -496,4 +496,21 @@ test('the newspaper keeps every topic in date order, including SOS, ties and dea
   ];
   assert.deepEqual(frontPage(rows).map(p=>p.id), ['latest','z-health','a-jobs','sos','due']);
   assert.equal(rows[0].id,'due');
+});
+
+test('Athens deadlines change at the stated minute or at the end of a date-only day', () => {
+  const timed = {deadline:'2026-12-31T14:00:00+02:00'};
+  assert.match(scheduleLabel(timed,new Date('2026-12-31T11:59:59Z')), /^Λήγει σήμερα .*14:00$/);
+  assert.match(scheduleLabel(timed,new Date('2026-12-31T12:00:00Z')), /έληξε .*14:00$/);
+  const day = {deadline:'2027-01-21'};
+  assert.equal(scheduleLabel(day,new Date('2027-01-21T21:59:59Z')), 'Λήγει σήμερα · 21 Ιανουαρίου 2027');
+  assert.match(scheduleLabel(day,new Date('2027-01-21T22:00:00Z')), /έληξε/);
+  assert.equal(scheduleLabel({expiresAt:'2026-12-30'}),'');
+  assert.match(scheduleLabel({eventStart:'2026-12-21',eventEnd:'2026-12-22'},new Date('2026-12-23')), /Ολοκληρώθηκε .*21 .*22 /);
+});
+
+test('each timed application deadline agrees with its own published notice', () => {
+  const timed = feed.posts.filter(p => p.deadline?.includes('T'));
+  for (const p of timed) assert.ok(p.text.includes(p.deadline.slice(11,16)),p.id);
+  assert.equal(feed.posts.find(p=>p.id==='asep-8k2026-amea-2026').deadline,'2027-01-20T14:00:00+02:00');
 });

@@ -170,7 +170,13 @@ test('upgrading a complete copy also refreshes the lesson atlas entry points', a
   const search = atlas.match(/from '\.\.\/\.\.\/\.\.\/(tools\/anatomy-3d\/atlas-search\.mjs\?v=\d+)'/)[1];
   assert.ok(f.calls.has(url(search)),search);
   assert.ok(atlas.includes("new URL('../../../"+search+"',location.href)"));
-  for (const route of ['saek-course-10.html', 'tools/anatomy-3d/saek-jumps.js', 'ui-tools/anatomy-3d/index.html',
+  const credits = readFileSync(new URL('../../pages/source/project/sources.html', import.meta.url), 'utf8');
+  for (const html of [markup, atlas, credits]) {
+    const source = html.split('</p>').find(p => p.includes('OpenEar'));
+    assert.ok(source?.includes('10.1038/sdata.2018.297') && source.includes('licenses/by/4.0/'),
+      'Keep the OpenEar credit accessible from both the app and the standalone viewer');
+  }
+  for (const route of ['sources.html', 'saek-course-10.html', 'tools/anatomy-3d/saek-jumps.js', 'ui-tools/anatomy-3d/index.html',
     'tools/anatomy-3d/whole-body.mjs', 'tools/anatomy-3d/anatomy-v6.css', 'tools/anatomy-3d/fallback-2d.mjs']) {
     assert.ok(routes.includes('/course/' + route), route);
   }

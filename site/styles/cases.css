@@ -54,6 +54,11 @@ html[data-theme=dark] .cs-end.critical{color:#ff8a80}
 .cs-library summary{padding:10px 12px;border-radius:12px;background:var(--accent-soft);width:fit-content}
 .cs-library nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:8px;margin-top:12px}
 .cs-library a{display:block;color:var(--ink);padding:12px;border:1px solid var(--line);border-radius:12px;text-decoration:none}
+.cs-library .cs-find{box-sizing:border-box;width:100%;max-width:28rem;min-height:44px;margin-top:12px;padding:8px 12px;color:var(--ink);background:var(--raise);border:1px solid currentColor;border-radius:10px;font:inherit}
+.cs-find:focus-visible{outline:3px solid var(--focus,#0a84ff);outline-offset:3px}
+.cs-library a[hidden]{display:none}
+.cs-found:empty{margin:0}
+.cs-found:not(:empty){font-size:.9rem;margin:10px 0 0}
 .cs-library a[aria-current]{background:var(--accent-soft);border-color:var(--link)}
 .cs-library a small,.cs-topic{display:block;color:var(--link);font-size:.875rem;font-weight:600;margin:0 0 4px}
 .cs-pause,.cs-reconsider{background:none;border:0;padding:8px}

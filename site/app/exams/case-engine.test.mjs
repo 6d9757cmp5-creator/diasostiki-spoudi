@@ -147,7 +147,7 @@ test('a session keeps only the current path and random study context, with a gue
 
 test('all four decisions of every guided case resume exactly, including corrections and continuation', () => {
   const cases = data.cases.filter(item => item.guided);
-  assert.deepEqual(cases.map(item => item.id).sort(), ['S-06','S-07','S-08','S-10','S-11','S-13']);
+  assert.deepEqual(cases.map(item => item.id).sort(), Array.from({length:20},(_,i)=>String(i+1).padStart(2,'0')).map(code=>'S-'+code));
   for (const item of cases) {
     const ids = Object.keys(item.nodes);
     assert.equal(ids.length,4);

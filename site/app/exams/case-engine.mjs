@@ -5,7 +5,7 @@
  * contain no patient data and are not an official protocol. The current tab retains an unfinished decision path. Only counts of tries and safe endings persist on
  * this device (key ekab.cases.v1).
  */
-import { caseLocation, casePoint } from '../../services/report/case-points.mjs?v=2';
+import { caseLocation, casePoint } from '../../services/report/case-points.mjs?v=3';
 import { attachStudyPoint, snapshot } from '../study/standard-actions.mjs?v=20';
 import { forgetCase, readCaseSession, saveCaseSession } from './case-session.mjs?v=2';
 import { noteScope, revealNote, takeReturn, watchNoteScope } from '../study/note-return.mjs?v=2';
@@ -130,7 +130,8 @@ function caseHref(kase) {
   return 'cases.html?case=' + encodeURIComponent(kase.id);
 }
 
-function library(cases, current) {
+function library(entries, current) {
+  const cases = [...entries].sort((a,b) => Number(a.guided || 0)-Number(b.guided || 0) || a.id.localeCompare(b.id));
   const menu = el('details', {className:'cs-library'},
     el('summary', {}, 'Όλα τα περιστατικά (' + cases.length + ')'));
   const items = el('nav', {}, ...cases.map(kase => {
@@ -143,7 +144,30 @@ function library(cases, current) {
     return link;
   }));
   items.setAttribute('aria-label','Επιλογή περιστατικού');
-  menu.append(items);
+  const search = el('input', {type:'search', className:'cs-find', placeholder:'Μάθημα ή περιστατικό', autocomplete:'off'});
+  search.setAttribute('aria-label','Αναζήτηση μαθήματος ή περιστατικού');
+  const status = el('p', {className:'cs-found', role:'status'});
+  const plain = s => s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replaceAll('ς','σ');
+  const terms = cases.map(k => plain([k.id, k.title, k.topic, k.guided ? 'ΣΑΕΚ ' + k.id.slice(2) : 'BLS Βασική υποστήριξη ζωής'].join(' ')));
+  search.addEventListener('input', () => {
+    const words = plain(search.value.trim()).split(/\s+/);
+    let count = 0;
+    for (const [index, link] of Array.from(items.children).entries()) {
+      link.hidden = !words.every(word => terms[index].includes(word));
+      if (!link.hidden) count++;
+    }
+    status.textContent = !search.value.trim() ? '' : count === 0 ? 'Δεν βρέθηκε περιστατικό.' :
+      count === 1 ? '1 περιστατικό' : count + ' περιστατικά';
+  });
+  search.addEventListener('keydown', event => {
+    if (event.key !== 'ArrowDown' || event.isComposing) return;
+    const first = items.querySelector('a:not([hidden])');
+    if (first) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+  menu.append(search, status, items);
   return menu;
 }
 

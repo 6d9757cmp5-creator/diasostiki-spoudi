@@ -1,9 +1,9 @@
 {
   "schemaVersion": 4,
-  "checkedAt": "2026-12-30T08:14:05.742Z",
+  "checkedAt": "2026-12-30T08:20:47.553Z",
   "routeCounts": {
-    "ok": 105,
-    "error": 0,
+    "ok": 104,
+    "error": 1,
     "unverified": 0
   },
   "inventoryVerified": true,
@@ -43,7 +43,7 @@
   "gates": {
     "siteChecks": {
       "conclusion": "success",
-      "at": "2026-12-30T07:47:11.000Z"
+      "at": "2026-12-30T08:19:44.000Z"
     },
     "hygiene": {
       "conclusion": "success",

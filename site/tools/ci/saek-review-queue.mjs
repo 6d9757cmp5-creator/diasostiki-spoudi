@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { reviews, changes, latestGuidance, needsComparison, reviewStatus } from '../../app/study/chapter-review.mjs';
+import { reviews, changes, latestGuidance, chapterReview } from '../../app/study/chapter-review.mjs';
 
 function read(path) {
   return JSON.parse(readFileSync(new URL('../../content/' + path, import.meta.url), 'utf8'));
@@ -29,15 +29,11 @@ const rows = chapters.map(chapter => {
   const key = keyOf(chapter);
   const related = links.filter(link => link.course + ':' + link.lesson === key);
   const latest = latestGuidance(related, now);
-  const record = reviews[key] || changes[key];
-  const status = reviewStatus(record, now, latest);
-  const scope = !status ? 'Χωρίς έλεγχο' : !reviews[key] ? 'Μόνο σημείο' :
-    record.bibliographyOnly ? 'Μόνο βιβλιογραφία' : 'Κεφάλαιο';
-  const uncheckedGuidance = needsComparison(status, latest, now);
-  const action = uncheckedGuidance ? 'Αντιπαραβολή οδηγίας με κεφάλαιο' : status?.newer ? 'Νεότερη οδηγία' : status?.due ? 'Επανέλεγχος' :
-    !reviews[key] || !status ? 'Έλεγχος κεφαλαίου' : record.bibliographyOnly ? 'Κλινική επιμέλεια' : 'Προγραμματισμένο';
-  return { key, title: chapter.chapterTitle, scope, action, checked: status ? record.checkedAt : null,
-    next: status?.next.toISOString().slice(0, 10), urgent: uncheckedGuidance || Boolean(status?.due), latestGuidance: latest || null, related };
+  const { status, scope, comparison } = chapterReview(reviews[key], changes[key], latest, now);
+  const action = status?.newer ? 'Νεότερη οδηγία' : comparison ? 'Αντιπαραβολή οδηγίας με κεφάλαιο' : status?.due ? 'Επανέλεγχος' :
+    scope === 'Κεφάλαιο' ? 'Προγραμματισμένο' : scope === 'Μόνο βιβλιογραφία' ? 'Κλινική επιμέλεια' : 'Έλεγχος κεφαλαίου';
+  return { key, title: chapter.chapterTitle, scope, action, checked: status?.checked.toISOString().slice(0, 10) ?? null,
+    next: status?.next.toISOString().slice(0, 10), urgent: comparison || Boolean(status?.due), latestGuidance: latest || null, related };
 });
 const linked = new Set(links.map(link => link.post));
 const unlinked = posts.filter(post => !linked.has(post.id)).map(({ id, title, kind, publishedAt }) =>

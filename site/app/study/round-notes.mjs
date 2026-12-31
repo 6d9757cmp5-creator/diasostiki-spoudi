@@ -1,7 +1,7 @@
 // Bind notes to published text only. Never read a choice, response or score.
 import {noteButton} from './lesson-report.js?v=32';
 import {catalogPoint, catalogLocation} from '../../services/report/catalog-points.mjs';
-import {examLocation,reasonLocation,alternateWording,wordingLocation} from '../../services/report/reason-points.mjs?v=9';
+import {examLocation,reasonLocation,alternateWording,wordingLocation} from '../../services/report/reason-points.mjs?v=10';
 import {noteId, notedParagraphs} from './lesson-notes.mjs?v=12';
 import {noteScope, revealNote} from './note-return.mjs?v=1';
 
@@ -220,7 +220,7 @@ async function publishedText(lesson, id, slot) {
     const item = lesson.querySelectorAll('.ls-acs-quiz .ls-check')[Number(check[1]) - 1];
     const original = item?.querySelector('summary')?.textContent.trim().replace(/^\d+\.\s*/, '');
     if (!original || !slot.endsWith('retry')) return original;
-    const {retryPrompt} = await import('../../services/study-plan/self-check-retries.mjs?v=5');
+    const {retryPrompt} = await import('../../services/study-plan/self-check-retries.mjs?v=6');
     const revised = retryPrompt(id + '-check-' + check[1], original);
     return revised !== original ? revised : undefined;
   }

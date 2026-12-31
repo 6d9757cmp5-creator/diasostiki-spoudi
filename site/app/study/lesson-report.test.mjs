@@ -103,7 +103,7 @@ test('report links use the stable public position, including shifted paragraphs 
 
 test('worked explanations use two dedicated points outside the original paragraph range', () => {
   const dir = new URL('../../pages/source/saek/', import.meta.url);
-  const citedCourses = new Set(['03', '09', '14', '15', '16', '17', '18', '19', '20']);
+  const citedCourses = new Set(['01', '03', '09', '14', '15', '16', '17', '18', '19', '20']);
   let count = 0;
   for (const file of readdirSync(dir).filter(p => /^saek-course-\d\d\.html$/.test(p))) {
     const source = readFileSync(new URL(file, dir), 'utf8');
@@ -125,5 +125,5 @@ test('worked explanations use two dedicated points outside the original paragrap
       }
     }
   }
-  assert.equal(count, 124);
+  assert.equal(count, 138);
 });

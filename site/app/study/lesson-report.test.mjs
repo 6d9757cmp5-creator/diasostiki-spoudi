@@ -100,3 +100,23 @@ test('report links use the stable public position, including shifted paragraphs 
     assert.ok(!issue?.body.includes('?review='));
   }
 });
+
+test('worked explanations use two dedicated points outside the original paragraph range', () => {
+  const dir = new URL('../../pages/source/saek/', import.meta.url);
+  let count = 0;
+  for (const file of readdirSync(dir).filter(p => /^saek-course-\d\d\.html$/.test(p))) {
+    const source = readFileSync(new URL(file, dir), 'utf8');
+    for (const chapter of source.split(/<details[^>]+id="lesson-\d+"/).slice(1)) {
+      // Even counting unrelated paragraphs, original positions must stay below 69.
+      assert.ok((chapter.match(/<p[ >]/g) || []).length < 69, file);
+      const parts = [...chapter.matchAll(/<p data-core-part="(\d+)">([^<]+)<\/p>/g)];
+      if (file === 'saek-course-08.html') count++;
+      else if (!parts.length) continue;
+      assert.deepEqual(parts.map(m => m[1]), ['1','2'], file);
+      const core = chapter.match(/<div class="ls-acs-core">([\s\S]*?)<\/div>/)?.[1];
+      assert.ok(core?.includes(parts[0][0] + parts[1][0]), file);
+      assert.notEqual(parts[0][2], parts[1][2]);
+    }
+  }
+  assert.equal(count, 11);
+});

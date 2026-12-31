@@ -57,6 +57,13 @@ function passageOffset(saved, more, selector = passages) {
       nodes.splice(start, 3);
     }
   }
+  if (selector === mainText && nodes.length === saved.passageCount + 2) {
+    const start = [...nodes].findIndex(node => node.matches?.('p[data-core-part="1"]'));
+    if (start >= 0 && nodes[start + 1]?.matches?.('p[data-core-part="2"]')) {
+      nodes = [...nodes];
+      nodes.splice(start, 2);
+    }
+  }
   const node = nodes[saved.passage];
   if (nodes.length !== saved.passageCount || !node?.offsetHeight) return null;
   const rect = node.getBoundingClientRect();

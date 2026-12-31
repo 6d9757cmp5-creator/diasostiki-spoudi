@@ -4,7 +4,7 @@
  */
 import { liteOn } from '../ui/lite-mode.mjs';
 import { reasonLocation, materialHref } from '../../services/report/reason-points.mjs?v=4';
-import { noteScope, watchNoteScope, takeReturn, revealNote } from './note-return.mjs?v=4';
+import { noteScope, watchNoteScope, takeReturn, revealNote } from './note-return.mjs?v=5';
 const KEY = 'lsReportDone';
 const clean = (t) => String(t || '').replace(/\s+/g, ' ').trim();
 // Read the selection before opening the dialog, including selections crossing inline elements.

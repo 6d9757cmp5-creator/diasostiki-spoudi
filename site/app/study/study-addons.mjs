@@ -37,7 +37,7 @@ if (saekCourse) {
   void Promise.all([
     import('./atla/practice/saek-practice.mjs').catch(() => null),
     import('./app/study/lesson-sync.js?v=52').catch(() => null),
-    import('./app/study/lesson-report.js?v=40')
+    import('./app/study/lesson-report.js?v=42')
   ]).then(([,, reports]) => reports.initLessonReports()).catch(() => {});
 }
 if (saekCourse || page === 'theory.html') void import('./atla/practice/ecg-links.mjs?v=2').catch(() => {});

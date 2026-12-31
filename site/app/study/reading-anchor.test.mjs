@@ -146,7 +146,7 @@ test('a worked example stays visible after a late fragment jump until the first 
   const text=readFileSync(new URL('./note-return.mjs',import.meta.url),'utf8');
   for(const action of ['none','wheel','touchstart','pointerdown','keydown','hashchange','pagehide','ekab:study-context','expired','other focus','closed']){
     let top=836,scrolls=0;
-    const events=new EventTarget(),timers=new Map(),frames=[];
+    const events=new EventTarget(),timers=new Map(),frames=[],microtasks=[];
     const document={body:{},readyState:'complete'};
     const lesson={open:true};
     const target={
@@ -158,15 +158,22 @@ test('a worked example stays visible after a late fragment jump until the first 
     };
     const env={window:events,document,AbortController,innerHeight:844,target,
       getComputedStyle:()=>({getPropertyValue:()=>''}),
-      requestAnimationFrame:cb=>frames.push(cb),
+      requestAnimationFrame:cb=>frames.push(cb),queueMicrotask:cb=>microtasks.push(cb),
       setTimeout:(cb,t)=>timers.set(t,cb)};
     runInNewContext(text.replace(/^export /gm,'')+'\nrevealNote(target);',env);
     assert.equal(top,350);
     assert.equal(document.activeElement,target);
-    for(const [ms,cb] of timers)if(ms<=2900)cb();
+    if(action!=='other focus')for(const [ms,cb] of timers)if(ms<=2900)cb();
     if(action==='expired')for(const [ms,cb] of timers)if(ms>2900)cb();
     const before=scrolls;
+    if(action==='none'){
+      document.activeElement=document.body;
+      events.dispatchEvent(new Event('scroll'));
+      for(const cb of microtasks.splice(0))cb();
+      assert.equal(document.activeElement,target,'restore lost focus without moving visible text');
+    }
     events.dispatchEvent(new Event('scroll'));
+    for(const cb of microtasks.splice(0))cb();
     for(const cb of frames.splice(0))cb();
     assert.equal(scrolls,before,'already visible');
     top=836;
@@ -174,8 +181,14 @@ test('a worked example stays visible after a late fragment jump until the first 
     events.dispatchEvent(new Event('scroll'));
     if(action==='closed')lesson.open=false;
     else if(!['none','other focus','expired'].includes(action))events.dispatchEvent(new Event(action));
+    for(const cb of microtasks.splice(0))cb();
+    assert.equal(top,action==='none'?350:836,'before the next frame: '+action);
     for(const cb of frames.splice(0))cb();
     assert.equal(top,action==='none'?350:836,action);
     if(action==='none')assert.equal(document.activeElement,target);
+    if(action==='other focus'){
+      for(const [ms,cb] of timers)if(ms<=2900)cb();
+      assert.equal(top,836,'a later timer must respect a different focused control');
+    }
   }
 });

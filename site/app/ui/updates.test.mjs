@@ -88,7 +88,7 @@ test('published entry loads the same assets under the Pages subdirectory', () =>
     base + 'app/ui/install-controls.js?v=2',
     base + 'app/ui/mobile-experience.js?v=2',
     base + 'app/home/ekab-first-run.js',
-    base + 'navigation.js?v=20261228-2',
+    base + 'navigation.js?v=20261229-21',
     base + 'app/media/classroom-images.js?v=3'
   ]);
 });

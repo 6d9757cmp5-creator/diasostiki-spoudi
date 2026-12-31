@@ -34,7 +34,7 @@ function reportButton(q, signal) {
   const report = makeButton('Λάθος εδώ;');
   report.id = 'additionalReport';
   report.title = 'Αναφορά λάθους';
-  report.setAttribute('aria-label', 'Αναφορά λάθους για την ερώτηση ' + q.id);
+  report.setAttribute('aria-label', 'Λάθος εδώ; Αναφορά για την εκφώνηση');
   report.addEventListener('click', async () => {
     try {
       const {openReport} = await import('../../services/report/report.mjs?v=12');

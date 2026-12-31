@@ -13,7 +13,7 @@ permalink: /tools.html
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="styles/shell.css?v=80">
+<link rel="stylesheet" href="styles/shell.css?v=81">
 <link rel="stylesheet" href="styles/section-start.css?v=2">
 </head>
 <body>
@@ -42,7 +42,7 @@ permalink: /tools.html
  </div>
 </main>
 <script type="module">
-import {shell} from './shell.js?v=20261228-16';
+import {shell} from './shell.js?v=20261229-21';
 shell();
 import('./app/ui/tool-stars.mjs?v=3').then(m=>m.starTools()).catch(()=>{});
 // Open the channel list only. A search result never starts transmission.
@@ -51,6 +51,6 @@ document.querySelector('[data-radio]').addEventListener('click',e=>{e.preventDef
 if(location.hash==='#radio')openRadio();
 </script>
 <script src="./app/radio/radio-config.js?v=20261122-1" defer></script>
-<script src="./radio-widget-loader.js?v=20261228-2" defer></script>
+<script src="./radio-widget-loader.js?v=20261229-21" defer></script>
 </body>
 </html>

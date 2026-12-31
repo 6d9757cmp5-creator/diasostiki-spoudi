@@ -240,7 +240,7 @@ function exerciseNotes(lesson, course, lessonNo, title) {
   function attach(item, prompt, point, label, where) {
     if (!prompt) return;
     const {tools, b, unavailable} = reportTools(lesson, where, point);
-    b.setAttribute('aria-label', point === 90 ? 'Αναφορά λάθους στην άσκηση ανάκλησης'
+    b.setAttribute('aria-label', point === 90 ? 'Λάθος εδώ; Αναφορά λάθους στην άσκηση ανάκλησης'
       : 'Λάθος εδώ; Αναφορά λάθους στην ερώτηση ' + (point - 100));
     const para = 'exercise-' + point;
     const info = {course, lesson:lessonNo, para, chapter:title + ' · ' + label, exercise:true};

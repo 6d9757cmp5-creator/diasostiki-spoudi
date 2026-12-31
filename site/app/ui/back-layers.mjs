@@ -80,7 +80,7 @@ function leaveLayer() {
   if (!history.state?.ekabLayer) return;
   // Some engines clear focus before the chapter's popstate event.
   const button = document.activeElement;
-  focusReturn = button?.matches(returnTargets)
+  focusReturn = button?.matches('.b-menu, .b-aa, .b-search-btn') || button?.matches(returnTargets)
     ? {button, top:window.scrollY} : null;
   ignore++;
   history.back();

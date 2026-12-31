@@ -149,7 +149,7 @@ function skipNavigation(){
 }
 export function shell(current,opts={}){
  applyBranding();
- import('./app/ui/back-layers.mjs?v=17').then(m=>m.watchLayers()).catch(()=>{});
+ import('./app/ui/back-layers.mjs?v=18').then(m=>m.watchLayers()).catch(()=>{});
  const returningToParagraph=watchReturn();
  {const l=document.createElement('link');l.rel='stylesheet';l.href=at('styles/lite-mode.css?v=2');document.head.append(l);watchLite();}
  {const l=document.createElement('link');l.rel='stylesheet';l.href=at('styles/offline-choice.css?v=2');document.head.append(l);import('./app/ui/offline-choice.mjs').then(m=>m.watchOffline()).catch(()=>{});}
@@ -260,7 +260,14 @@ export function shell(current,opts={}){
   top.querySelector('.b-search-btn').after(radio);
   radio.setAttribute('aria-label','Ασύρματος');
   radio.setAttribute('aria-controls','channelHub');
-  radio.setAttribute('aria-describedby','radioBadge');
+  let hint=document.getElementById('radioLaunchHint');
+  if(!hint){
+   hint=document.createElement('span');
+   hint.id='radioLaunchHint';hint.hidden=true;
+   hint.textContent='Πάτησε για τα κανάλια. Όταν συνδεθείς, κράτησε πατημένο το κουμπί ή το πλήκτρο διαστήματος για ομιλία.';
+   document.body.append(hint);
+  }
+  radio.setAttribute('aria-describedby','radioBadge radioLaunchHint');
   document.getElementById('radioResetPosition')?.remove();
  };
  mountRadio();
@@ -475,7 +482,7 @@ function features(legacy){
  add('app/study/study-scheduler.js');              // dated retrieval practice used by reminders and the plan
  add('app/study/study-resume.js?v=27.1.552');      // "continue where you left off" history
  add('services/recall/popup.mjs',true);  // review reminders from chapters already read
- add('updates.js?v=20261228-16');           // offline updates; loads the account and device sync
+ add('updates.js?v=20261229-21');           // offline updates; loads the account and device sync
 }
 
 /* SAEK lesson pages: one chapter at a time with its own video (EKAB_LESSON_VIDEOS) above the text.

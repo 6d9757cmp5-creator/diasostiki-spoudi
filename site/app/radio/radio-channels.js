@@ -160,10 +160,14 @@
     }
     $("channelHardware").disabled = !joined || direction === "rx" || micUnavailable;
     $("channelHardware").setAttribute("aria-pressed", String(direction === "tx"));
-    $("channelHardware").setAttribute("aria-label", micUnavailable ? "Το μικρόφωνο δεν είναι διαθέσιμο" : direction === "tx" ? "Μιλάς τώρα — άφησε το κουμπί για να σταματήσεις" : direction === "rx" ? "Άλλος σπουδαστής μιλάει" : joined ? "Κράτα πατημένο για ομιλία" : "Αναμονή σύνδεσης ασυρμάτου");
     $("channelTalkLabel").textContent = micUnavailable ? "ΕΛΕΓΞΕ ΤΟ ΜΙΚΡΟΦΩΝΟ" :
       direction === "tx" ? "ΜΙΛΑΣ ΤΩΡΑ" :
       direction === "rx" ? "ΚΑΠΟΙΟΣ ΜΙΛΑΕΙ" : "ΚΡΑΤΑ ΓΙΑ ΟΜΙΛΙΑ";
+    const hint = micUnavailable ? "Το μικρόφωνο δεν είναι διαθέσιμο" :
+      direction === "tx" ? "Άφησε το κουμπί για να σταματήσεις" :
+      direction === "rx" ? "Άλλος σπουδαστής μιλάει" :
+      joined ? "" : "Αναμονή σύνδεσης ασυρμάτου";
+    $("channelHardware").setAttribute("aria-label", $("channelTalkLabel").textContent + (hint ? " — " + hint : ""));
     window.EKAB_RADIO_TONES?.syncVoxal?.({
       connected: Boolean(joined), direction, speaker: name, peers: actualPeers, channel: joined
     });

@@ -24,7 +24,7 @@
     report.title = 'Αναφορά λάθους';
     report.className = 'pill-button';
     report.style.minHeight = '44px';
-    report.setAttribute('aria-label', 'Αναφορά λάθους για την ερώτηση ' + question.id);
+    report.setAttribute('aria-label', 'Λάθος εδώ; Αναφορά για την εκφώνηση');
     report.addEventListener('click', async () => {
       try {
         const { openReport } = await import('../../services/report/report.mjs?v=8');

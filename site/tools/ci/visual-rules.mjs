@@ -154,6 +154,20 @@ async function checkPracticeNotes(page) {
   await page.locator('#end').evaluate(button => button.click());
 }
 
+async function checkChapterMenu(page) {
+  const menu = page.locator('.b-menu');
+  await menu.press('Enter', {timeout:4000});
+  await page.waitForFunction(() => history.state?.ekabLayer &&
+    document.querySelector('#b-side').contains(document.activeElement), null, {timeout:4000});
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !history.state?.ekabLayer, null, {timeout:4000});
+  // A chapter fragment can clear the focus after popstate.
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  if (!await menu.evaluate(b => b === document.activeElement && b.getAttribute('aria-expanded') === 'false')) {
+    throw Error('Η εστίαση δεν επέστρεψε στο κουμπί του μενού');
+  }
+}
+
 async function checkRoleCard(page, phone) {
   const create = page.getByRole('button', {name:'Δημιουργία άσκησης', exact:true});
   const join = page.getByRole('button', {name:'Συμμετοχή σε άσκηση', exact:true});
@@ -539,7 +553,25 @@ function audit([scheme, phone]) {
     if (cur) { const c = rgb(getComputedStyle(cur).backgroundColor); if (!(c[2] > c[0] + 40 && alpha(getComputedStyle(cur).backgroundColor) < 0.3)) bad('B3', 'τρέχουσα ' + getComputedStyle(cur).backgroundColor); }
   }
   // G1 tab bar (phone)
-  if (phone) { const t = document.querySelector('.b-tabbar'); if (t && vis(t)) { const s = getComputedStyle(t); if (!/blur/.test(s.backdropFilter || '')) bad('G1', 'χωρίς θόλωμα'); if (t.querySelectorAll('a').length !== 5 || s.gridTemplateColumns.split(' ').filter(Boolean).length !== 5) bad('G2', 'οι καρτέλες δεν γεμίζουν πέντε ίσες στήλες'); } }
+  const bar = document.querySelector('.b-tabbar');
+  if (phone && bar && vis(bar)) {
+    const s = getComputedStyle(bar);
+    if (!/blur/.test(s.backdropFilter || '')) bad('G1', 'χωρίς θόλωμα');
+    if (bar.querySelectorAll('a').length !== 5 || s.gridTemplateColumns.split(' ').filter(Boolean).length !== 5)
+      bad('G2', 'οι καρτέλες δεν γεμίζουν πέντε ίσες στήλες');
+    // White paper in dark mode and a black photo in light mode give the worst backing colours.
+    const luminance = channels => {
+      const [r,g,b] = channels.map(v => v/255).map(v => v <= 0.04045 ? v/12.92 : ((v+0.055)/1.055)**2.4);
+      return 0.2126*r + 0.7152*g + 0.0722*b;
+    };
+    const opacity = alpha(s.backgroundColor);
+    const bg = luminance(rgb(s.backgroundColor).map(c => opacity*c + (1-opacity)*(dark ? 255 : 0)));
+    for (const label of bar.querySelectorAll('a span')) {
+      const fg = luminance(rgb(getComputedStyle(label).color));
+      if ((Math.max(fg,bg)+0.05)/(Math.min(fg,bg)+0.05) < 4.5)
+        bad('G1','χαμηλή αντίθεση στην καρτέλα ' + label.textContent.trim());
+    }
+  }
   if (side && phone) {
     const named = (selector, label) => side.querySelector(selector)?.textContent.includes(label);
     if (!named('.b-side-theme', 'Θέμα') || !named('.b-side-tg', 'Telegram')) bad('G2', 'λείπει το θέμα ή το Telegram από το μενού');
@@ -852,6 +884,10 @@ const runs = await Promise.all(combos.map(async ({ scheme, vp, phone }) => {
     if (phone && ['manual.html','legal.html'].includes(p) && !findings.ERR) {
       try { await checkGuide(page); }
       catch (e) { (findings.D4 ||= []).push(String(e).slice(0,120)); }
+    }
+    if (phone && p === 'saek-course-10.html#lesson-7' && !findings.ERR) {
+      try { await checkChapterMenu(page); }
+      catch (e) { (findings.F4 ||= []).push(String(e).slice(0,120)); }
     }
     if (p === 'case-roleplay.html' && !findings.ERR) {
       try { await checkRoleCard(page, phone); }

@@ -30,7 +30,7 @@ const EKAB_UPDATE_ASSETS=Object.freeze({
  courseConfig:'app/exams/saek-videos.js',
  coursePlayer:'app/exams/saek-course-series.js?v=27.1.624',
  navigationStyle:'styles/navigation.css?v=4',
- navigation:'navigation.js?v=20261228-2',
+ navigation:'navigation.js?v=20261229-21',
  classroomImages:'app/media/classroom-images.js?v=3'
  ,installControls:'app/ui/install-controls.js?v=2'
  ,mobileExperience:'app/ui/mobile-experience.js?v=2'

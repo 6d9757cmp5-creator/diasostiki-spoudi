@@ -113,8 +113,11 @@ export function revealNote(node) {
   const focus = node.querySelector('mark.ls-phrase') || node;
   const lesson = node.closest('.reader-fold');
   const scope = noteScope();
+  const example = lesson && node.closest('.ls-acs-core');
+  const otherFocus = () => document.activeElement !== focus && document.activeElement !== document.body;
   const align = () => {
     if (signal.aborted || !focus.isConnected || (lesson && !lesson.open) || scope !== noteScope()) return;
+    if (example && otherFocus()) return;
     const moved = parent !== node.closest('details');
     if (moved) openParent();
     alignNote(focus);
@@ -124,19 +127,23 @@ export function revealNote(node) {
   focusNote(focus);
   // A fragment jump can follow the last timed alignment on phones.
   // Correct short worked examples only if they actually leave the reading area.
-  const example = lesson && node.closest('.ls-acs-core');
   if (example) {
     let pending = false, remaining = 4;
     window.addEventListener('scroll', () => {
       if (pending || !remaining) return;
       pending = true;
-      requestAnimationFrame(() => {
+      // A late native fragment scroll can also blur the paragraph in WebKit.
+      // Settle it before the next frame, still yielding to navigation and gestures.
+      queueMicrotask(() => {
         pending = false;
         if (signal.aborted || !lesson.open || !focus.isConnected) return;
-        if (document.activeElement !== focus && document.activeElement !== document.body) return;
+        if (otherFocus() || scope !== noteScope()) return;
         const rect = focus.getBoundingClientRect();
         if (!rect.height || rect.height > innerHeight - 190) return;
-        if (rect.top >= 60 && rect.bottom <= innerHeight - 80) return;
+        if (rect.top >= 60 && rect.bottom <= innerHeight - 80) {
+          if (document.activeElement !== focus) focusNote(focus);
+          return;
+        }
         remaining--;
         align();
       });

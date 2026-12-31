@@ -51,7 +51,7 @@ export function* reasonPoints() {
 }
 
 // Each listed chapter has a reviewed alternative for all six self-checks.
-const hasCheckVariants = course => ['01','02','03','04','05','06','07','08','09','10','11','13'].includes(course);
+const hasCheckVariants = course => Number(course) <= 14;
 
 // Distinguish published wording, never a student's choice or attempt.
 // The original bank prompt keeps its existing question ID and receipt.

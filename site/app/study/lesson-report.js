@@ -520,7 +520,7 @@ function decorate(lesson) {
   const title = clean(`Κεφάλαιο ${index} ${name}`).slice(0, 80);
   const paragraphs = [...lesson.querySelectorAll('.reader-paragraph, .lesson-more>p:not(.review-source), .check-question')];
   // Append new note targets, keeping the original paragraph numbers stable.
-  paragraphs.push(...lesson.querySelectorAll('.ls-acs-core > p, .ls-acs-case > p, .ls-acs-case > details > p'));
+  paragraphs.push(...lesson.querySelectorAll('.ls-acs-core > p:not([data-core-part]), .ls-acs-case > p, .ls-acs-case > details > p'));
   const m = /saek-course-(\d\d)\.html/.exec(location.pathname), lessonNo = /lesson-(\d+)/.exec(lesson.id);
   if (!m || !lessonNo) return;
   const scope = noteScope();
@@ -528,6 +528,11 @@ function decorate(lesson) {
   const exercises = exerciseNotes(lesson, m[1], lessonNo[1], title);
   const ready = !!lesson.querySelector('.saek-source-section');
   exercises.push(...termNotes(lesson, context));
+  // These additions precede the case visually but never shift its saved note or receipt.
+  for (const part of [1, 2]) {
+    const p = lesson.querySelector(`.ls-acs-core > p[data-core-part="${part}"]`);
+    if (p) exercises.push(studyTarget(lesson, context, p, 68 + part, 'Εξήγηση · μέρος ' + part, 'εξήγησης'));
+  }
   if (ready) exercises.push(...imageNotes(lesson, context));
   const noticesReady = lesson.dataset.noticesReady;
   if (noticesReady) exercises.push(...noticeNotes(lesson, context));

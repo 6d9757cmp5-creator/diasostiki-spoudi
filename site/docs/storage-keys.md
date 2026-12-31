@@ -4,6 +4,8 @@
 
 **Υπεύθυνος** είναι το ένα αρχείο που διατηρεί το συμβόλαιο δεδομένων του κλειδιού και ελέγχει τις μελλοντικές αλλαγές του. Οι άλλες διαδρομές εγγραφής, όπως εισαγωγή αντιγράφου και εφαρμογή συγχρονισμού, παραμένουν καταγεγραμμένες. Αλλαγή σχήματος περνά από τον υπεύθυνο και από τον συνθετικό χρήστη του βήματος 0.2.
 
+Στο ΣΑΕΚ 08 οι δύο επιπλέον παράγραφοι της βασικής εξήγησης χρησιμοποιούν τα αναγνωριστικά `material-69` και `material-70` μέσα στο ίδιο κεφάλαιο. Τα παλαιότερα σημεία σημειώσεων και αναφορών κρατούν την αρίθμησή τους. Το `ekab.place.v1` αναγνωρίζει την προσθήκη του ζεύγους από τη θέση και το πλήθος των παραγράφων, χωρίς αποθήκευση του κειμένου.
+
 | Κλειδί / οικογένεια | Γράφουν | Διαβάζουν | Σβήνουν | Υπεύθυνος |
 |---|---|---|---|---|
 | `ekab-eoppep-official-v15` | `app/account/account-ui.js`, `services/notes/notes-panel.js`, `services/sync/sync-local.js`, `app/exams/app.js`, `services/notes/notes-delete.js` | `app/progress/progress-v6.mjs`, `app/progress/progress.js`, `atla/student/profile.mjs`, `mentor/core/legacy-readonly.mjs`, `ui-components/notification-center.js`, `app/exams/eoppep-hub.js`, `app/progress/overall-result.mjs`, `services/sync/sync-local.js` | `app/home/home-progress-panel.js` | `app/exams/app.js` |

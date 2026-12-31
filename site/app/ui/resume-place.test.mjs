@@ -123,3 +123,18 @@ test('return from ECG keeps the selected link instead of replaying the old scrol
   assert.equal(positions.at(-1), returning ? undefined : 120);
  }
 });
+
+test('a pair of core explanations keeps the previous reading position inside the case',()=>{
+ const api=runInNewContext(source+'\n({passageOffset,mainText})',{location:{pathname:page},scrollY:80,innerHeight:844});
+ const node=(selector,top)=>({matches:s=>s===selector,offsetHeight:160,getBoundingClientRect:()=>({top,height:160})});
+ const nodes=[node('p',120),node('p[data-core-part="1"]',200),node('p[data-core-part="2"]',400),node('p',600)];
+ const lesson={open:true,querySelectorAll:()=>nodes};
+ const saved={passage:1,passageTop:100,passageCount:2};
+ const offset=place=>api.passageOffset(place,lesson,api.mainText);
+ assert.equal(offset(saved),580);
+ assert.equal(offset({...saved,passage:0}),100);
+ assert.equal(offset({...saved,passageCount:4}),180);
+ assert.equal(api.passageOffset(saved,lesson),null);
+ nodes[2]=node('p',400);
+ assert.equal(offset(saved),null);
+});

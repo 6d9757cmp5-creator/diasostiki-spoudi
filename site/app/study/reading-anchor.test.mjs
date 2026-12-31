@@ -12,6 +12,7 @@ test('rotation keeps the original top if visible and otherwise returns to the re
 });
 
 function reader() {
+  let diagramOpen=false;
   const events=new EventTarget(), frames=[], timers=[];
   let observer, onSize, y=900, absolute=1035;
   const panel={hidden:true};
@@ -19,7 +20,7 @@ function reader() {
   const lesson={open:true,querySelectorAll:()=>[text]};
   const document={
     addEventListener:events.addEventListener.bind(events),
-    querySelector:sel=>sel.includes('reader-fold')?lesson:sel==='.b-aa-panel'?panel:null
+    querySelector:sel=>sel==='dialog.ls-diagram-view[open]'?diagramOpen:sel.includes('reader-fold')?lesson:sel==='.b-aa-panel'?panel:null
   };
   const ctx={
     document,window:events,AbortController,innerWidth:390,innerHeight:844,
@@ -43,6 +44,7 @@ function reader() {
   };
   return {
     event,lesson,text,
+    diagram(open){diagramOpen=open;},
     focusQuestion(){
       const question={open:true,closest:q=>q==='.reader-fold[open]'?lesson:q==='.knowledge-check[open]'};
       const control={
@@ -92,4 +94,14 @@ test('late images keep the chosen answer in view even if a scroll sample runs fi
     r.deliverSize();
     assert.equal(r.top(),gesture?1135:350,gesture??'no gesture');
   }
+});
+
+test('closing a diagram immediately after rotation does not realign the old paragraph',()=>{
+  const r=reader();
+  r.diagram(true);
+  r.resize();
+  r.diagram(false);
+  const position=r.top();
+  r.settle();
+  assert.equal(r.top(),position);
 });

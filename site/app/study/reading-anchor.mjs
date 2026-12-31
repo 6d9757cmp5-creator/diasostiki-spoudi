@@ -178,6 +178,12 @@ export function watchReadingLine(revealQuestion) {
   window.addEventListener('resize',()=>{
     if (width === innerWidth) return;
     width = innerWidth;
+    // The diagram owns the viewport. A delayed paragraph alignment would
+    // undo the return to its launcher if the reader closes it mid-rotation.
+    if (document.querySelector('dialog.ls-diagram-view[open]')) {
+      stop();
+      return;
+    }
     const check = question?.question.open && question.lesson.open && revealQuestion ? question : null;
     hold(panelPoint || check || last);
   });

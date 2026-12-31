@@ -370,6 +370,34 @@ async function zoom(p, root, job) {
   if (rotation) {
     await p.waitForFunction(()=>!history.state?.ekabLayer);
     await p.waitForFunction(()=>document.activeElement?.matches('#lesson-7 .ls-zoom'));
+    // Back without a rotation must preserve the exact reading position.
+    await open.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+    await p.waitForTimeout(200);
+    const before = await p.evaluate(()=>scrollY);
+    await open.press('Enter');
+    await p.waitForFunction(()=>history.state?.ekabLayer);
+    await p.goBack({waitUntil:'commit'});
+    await figure.locator('svg').waitFor();
+    await p.waitForFunction(()=>document.activeElement?.matches('#lesson-7 .ls-zoom'));
+    await p.waitForTimeout(180);
+    assert(Math.abs(await p.evaluate(()=>scrollY)-before)<=2);
+    // Rotate while zoomed, then close without first turning the phone upright.
+    await open.press('Enter');
+    await p.waitForFunction(()=>history.state?.ekabLayer);
+    await p.keyboard.press('+');
+    await p.setViewportSize({width:844,height:390});
+    // Wait for the reader's last rotation alignment at 560 ms.
+    await p.waitForTimeout(650);
+    await p.keyboard.press('Escape');
+    await p.waitForFunction(()=>!history.state?.ekabLayer);
+    await figure.locator('svg').waitFor();
+    await p.waitForTimeout(180);
+    await p.waitForFunction(()=>{
+      const button=document.activeElement;
+      if (!button?.matches('#lesson-7 .ls-zoom')) return false;
+      const r=button.getBoundingClientRect();
+      return button.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+    });
   }
 }
 

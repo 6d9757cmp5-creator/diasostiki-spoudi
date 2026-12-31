@@ -41,18 +41,28 @@ let pushed = false, ignore = 0, queued = false, pendingHref = '';
 // The sign-in reminder restores the completed chapter button before the
 // account dialog opens. Returning to the fragment can still reset that focus.
 const returnTargets = '.ls-zoom, #radioLaunch, details.reader-fold .read-button[data-lesson]';
+const diagramPositions = new WeakMap();
 function closeTop() {
   const l = LAYERS.find((x) => x.open());
   if (!l) return;
   const top = window.scrollY;
-  l.close(l.open());
+  const layer = l.open();
+  l.close(layer);
   if (l.launcher) {
     const button = document.querySelector(l.launcher);
     button?.focus({ preventScroll: true });
     keepLauncherFocus(button, top);
-  } else if (document.activeElement?.matches(returnTargets)) keepLauncherFocus(document.activeElement);
+  } else if (document.activeElement?.matches(returnTargets)) {
+    // Some browsers have already jumped to the chapter heading at popstate.
+    // Reuse the opening position only when the page geometry still matches.
+    const point = diagramPositions.get(layer);
+    const unchanged = point && point.width === innerWidth && point.height === innerHeight;
+    keepLauncherFocus(document.activeElement, unchanged ? point.top : window.scrollY);
+  }
 }
 function pushLayer() {
+  const diagram = document.querySelector('dialog.ls-diagram-view[open]');
+  if (diagram) diagramPositions.set(diagram, {top:window.scrollY, width:innerWidth, height:innerHeight});
   // Preserve the visit when the tab reloads with a menu or dialog open.
   const state = { ...history.state, ekabLayer: 1 };
   if (state.saekAttempt) {
@@ -102,9 +112,9 @@ function restoreLauncher(button, top) {
     if (document.activeElement === button && window.scrollY !== top) {
       window.scrollTo({ top, behavior: 'instant' });
     }
-    // The reminder can be opened by keyboard while its original button
-    // has moved behind the fixed navigation or out of the viewport.
-    if (document.activeElement === button && button.matches('.read-button')) {
+    // A reminder or diagram can close after a rotation. Preserve the old
+    // position unless the launcher is now off screen or under a fixed bar.
+    if (document.activeElement === button && button.matches('.read-button, .ls-zoom')) {
       const r = button.getBoundingClientRect();
       if (!button.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))) {
         button.scrollIntoView({ block: 'center', behavior: 'instant' });

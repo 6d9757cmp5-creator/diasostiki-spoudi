@@ -800,6 +800,22 @@ const runs = await Promise.all(combos.map(async ({ scheme, vp, phone }) => {
           await aside.waitFor({ state: 'attached', timeout: 6000 });
           const initial = await aside.evaluate(e => ({ moved: !!e.querySelector(':scope>.knowledge-check'), imageFirst: !!e.parentElement.querySelector('.saek-study-images.ls-aside-on') }));
           if (!initial.moved || !initial.imageFirst) (findings.L1 ||= []).push('η άσκηση δεν βρίσκεται δεξιά ή η εικόνα δεν εμφανίστηκε πρώτη');
+          // Check actual positions. A visible grid cell can still scroll above the viewport.
+          await chapter.locator('.ls-acs-core').first().evaluate(el => el.scrollIntoView({block:'start', behavior:'instant'}));
+          await page.waitForTimeout(200);
+          const alongside = await chapter.evaluate(el => {
+            const tabs = el.querySelector('.ls-aside-tabs');
+            const images = el.querySelector('.saek-study-images.ls-aside-on');
+            if (!tabs || !images) return false;
+            const controls = tabs.getBoundingClientRect();
+            const panel = images.getBoundingClientRect();
+            return controls.top >= 54 && controls.bottom <= panel.top && panel.bottom <= innerHeight &&
+              panel.width > 0 && panel.height > 0 && [...tabs.querySelectorAll('button')].every(button => {
+                const b = button.getBoundingClientRect();
+                return button.contains(document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2));
+              });
+          });
+          if (!alongside) (findings.L1 ||= []).push('στην κύλιση η δεξιά στήλη ή οι επιλογές της χάνονται από την οθόνη');
           await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
           await page.waitForTimeout(200);
           if (!(await aside.evaluate(e => e.classList.contains('ls-aside-on') && getComputedStyle(e).display !== 'none')))

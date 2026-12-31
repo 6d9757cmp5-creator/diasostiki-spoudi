@@ -138,3 +138,28 @@ test('a pair of core explanations keeps the previous reading position inside the
  nodes[2]=node('p',400);
  assert.equal(offset(saved),null);
 });
+
+// The chapter hash may settle after a direct link has already opened a passage.
+test('a late chapter reset yields to an active review and to the reader',()=>{
+ const shell=readFileSync(new URL('./shell.js',import.meta.url),'utf8');
+ const block=shell.match(/const firstView=new AbortController\(\);[\s\S]*?addEventListener\('load',finish,\{once:true\}\);/)?.[0];
+ assert.ok(block);
+ function loadChapter({review,gesture=false,alreadyOpen=false}){
+  const events=new EventTarget(),calls=[],timers=[],start={open:true,dataset:{}};
+  if(alreadyOpen)start.dataset.reasonReview='1';
+  const context={start,document:{readyState:'loading'},AbortController,
+   addEventListener:events.addEventListener.bind(events),requestAnimationFrame:f=>f(),
+   setTimeout:f=>timers.push(f),scrollTo:(x,y)=>calls.push(y)};
+  runInNewContext(block,context);
+  assert.deepEqual(calls,alreadyOpen?[]:[0]);
+  events.dispatchEvent(new Event('load'));
+  if(review)start.dataset.reasonReview='1';
+  if(gesture)events.dispatchEvent(new Event('wheel'));
+  for(const fire of timers)fire();
+  return calls;
+ }
+ assert.deepEqual(loadChapter({review:false}),[0,0]);
+ assert.deepEqual(loadChapter({review:true}),[0]);
+ assert.deepEqual(loadChapter({review:true,alreadyOpen:true}),[]);
+ assert.deepEqual(loadChapter({review:false,gesture:true}),[0]);
+});

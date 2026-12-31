@@ -549,7 +549,8 @@ function lessonReader(){
  const firstView=new AbortController();
  const cancel=()=>firstView.abort();
  for(const event of ['pointerdown','wheel','touchstart','keydown'])addEventListener(event,cancel,{capture:true,passive:true,signal:firstView.signal});
- const top=()=>{if(!firstView.signal.aborted)scrollTo(0,0)};
+ // The chapter and the review link can finish loading in either order.
+ const top=()=>{if(!firstView.signal.aborted&&!start.dataset.reasonReview)scrollTo(0,0)};
  requestAnimationFrame(top);
  const finish=()=>setTimeout(()=>{top();cancel()},0);
  if(document.readyState==='complete')finish();

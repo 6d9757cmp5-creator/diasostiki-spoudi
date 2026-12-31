@@ -443,7 +443,7 @@ async function restoreLesson(mod, lesson, scope, course, number, passages, exerc
   exercises.forEach((entry, i) => show(entry, practice.get(i + 1)));
   if (requested && !found) {
     if (requested.startsWith('material-')) return requested;
-    const {returnRound} = await import('./round-notes.mjs?v=13');
+    const {returnRound} = await import('./round-notes.mjs?v=14');
     await returnRound(requested, lesson, course, number, scope);
     return requested;
   }

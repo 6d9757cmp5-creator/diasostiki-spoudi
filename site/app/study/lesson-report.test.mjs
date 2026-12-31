@@ -110,13 +110,17 @@ test('worked explanations use two dedicated points outside the original paragrap
       // Even counting unrelated paragraphs, original positions must stay below 69.
       assert.ok((chapter.match(/<p[ >]/g) || []).length < 69, file);
       const parts = [...chapter.matchAll(/<p data-core-part="(\d+)">([^<]+)<\/p>/g)];
-      if (file === 'saek-course-08.html') count++;
+      if (['saek-course-08.html','saek-course-09.html'].includes(file)) count++;
       else if (!parts.length) continue;
       assert.deepEqual(parts.map(m => m[1]), ['1','2'], file);
       const core = chapter.match(/<div class="ls-acs-core">([\s\S]*?)<\/div>/)?.[1];
       assert.ok(core?.includes(parts[0][0] + parts[1][0]), file);
       assert.notEqual(parts[0][2], parts[1][2]);
+      if (file === 'saek-course-09.html') {
+        const notes = chapter.match(/<details class="lesson-info" hidden>([\s\S]*?)<\/details>/)?.[1];
+        assert.match(notes, /<li data-core-parts="1 2"><a href="https:\/\/[^"]+"[^>]*>[^<]+ · [^<]+<\/a><\/li>/, file);
+      }
     }
   }
-  assert.equal(count, 11);
+  assert.equal(count, 22);
 });

@@ -122,10 +122,31 @@ export function revealNote(node) {
   };
   alignNote(focus);
   focusNote(focus);
+  // A fragment jump can follow the last timed alignment on phones.
+  // Correct short worked examples only if they actually leave the reading area.
+  const example = lesson && node.closest('.ls-acs-core');
+  if (example) {
+    let pending = false, remaining = 4;
+    window.addEventListener('scroll', () => {
+      if (pending || !remaining) return;
+      pending = true;
+      requestAnimationFrame(() => {
+        pending = false;
+        if (signal.aborted || !lesson.open || !focus.isConnected) return;
+        if (document.activeElement !== focus && document.activeElement !== document.body) return;
+        const rect = focus.getBoundingClientRect();
+        if (!rect.height || rect.height > innerHeight - 190) return;
+        if (rect.top >= 60 && rect.bottom <= innerHeight - 80) return;
+        remaining--;
+        align();
+      });
+    }, {signal, passive:true});
+  }
   const settle = () => {
     if (signal.aborted) return;
+    if (example) setTimeout(stop, 4200);
     for (const ms of [80,350,900,1700,2900]) {
-      setTimeout(() => { align(); if (ms === 2900) stop(); },ms);
+      setTimeout(() => { align(); if (ms === 2900 && !example) stop(); },ms);
     }
   };
   if (document.readyState === 'complete') settle();

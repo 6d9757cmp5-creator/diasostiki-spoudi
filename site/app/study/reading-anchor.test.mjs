@@ -105,3 +105,37 @@ test('closing a diagram immediately after rotation does not realign the old para
   r.settle();
   assert.equal(r.top(),position);
 });
+
+test('an introduction keeps reading space below the last line after late layout changes',()=>{
+  const source=readFileSync(new URL('./lesson-sync.js',import.meta.url),'utf8');
+  const body=source.slice(source.indexOf('function openReviewPoint()'),source.indexOf('function openDiagram('));
+  const timers=[],events=new EventTarget();
+  let y=495.5,height=277.1875,bar=0;
+  const lesson={id:'lesson-9',open:true,dataset:{},querySelector:s=>s==='.reader-paragraph'?paragraph:{}};
+  const paragraph={
+    closest:s=>s==='details'?lesson:null,isConnected:true,matches:()=>false,
+    getBoundingClientRect:()=>({top:y,bottom:y+height,height}),
+    focus:()=>{document.activeElement=paragraph}
+  };
+  const document={getElementById:()=>lesson,querySelector:s=>({getBoundingClientRect:()=>s==='.b-top'?{bottom:55}:{top:bar}})};
+  const context={URL,document,location:{href:'https://example.test/saek-course-17.html?review=intro#lesson-9'},
+    history:{replaceState(){}},sync(){},wideState:new Map(),AbortController,innerHeight:800,
+    addEventListener:events.addEventListener.bind(events),setTimeout:fn=>timers.push(fn),scrollBy:opts=>{y-=opts.top}};
+  runInNewContext(body+'\nopenReviewPoint();',context);
+  function visible(bottom){
+    assert.equal(document.activeElement,paragraph);
+    assert.ok(y>=61&&y+height<=bottom,'intro spans '+y+' to '+(y+height)+' with bottom '+bottom);
+  }
+  visible(750);
+  y=504;
+  timers.shift()();
+  visible(750);
+  bar=714;
+  y=460;
+  timers.shift()();
+  visible(708);
+  events.dispatchEvent(new Event('wheel'));
+  y=500;
+  for(const fire of timers)fire();
+  assert.equal(y,500);
+});

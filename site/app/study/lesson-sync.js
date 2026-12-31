@@ -480,8 +480,11 @@ function openReviewPoint(){
   const rect=anchor.getBoundingClientRect();
   const header=document.querySelector('.b-top')?.getBoundingClientRect();
   const tabs=document.querySelector('.b-tabbar')?.getBoundingClientRect();
-  const top=Math.max(0,header?.bottom||0)+6;
-  const bottom=Math.min(innerHeight,tabs?.top||innerHeight)-6;
+  // The desktop tab bar has no box. Keep the introduction clear of both
+  // viewport edges even when images or notices shift it after first paint.
+  const inset=intro?50:0;
+  const top=Math.max(inset,(header?.bottom||0)+6);
+  const bottom=Math.min(innerHeight-inset,(tabs?.top||innerHeight)-6);
   // Headers or late controls can cover an answer inside the viewport.
   const covered=reference.matches('.check-answer')&&
    !reference.contains(document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2));

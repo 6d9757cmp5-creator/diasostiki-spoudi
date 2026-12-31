@@ -1,6 +1,6 @@
 import { internationalLocation } from './international-parts.mjs';
 import { caseLocation } from './case-points.mjs';
-import { examLocation, reasonLocation, wordingLocation } from './reason-points.mjs?v=10';
+import { examLocation, reasonLocation, wordingLocation } from './reason-points.mjs?v=11';
 import { explanationLocation } from './explanation-points.mjs';
 import { catalogLocation } from './catalog-points.mjs';
 import { methodLocation } from './method-points.mjs';

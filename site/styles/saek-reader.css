@@ -28,3 +28,12 @@ html[data-page-family] body main.reader-main .reader-fold[open]>.body .lesson-in
 html[data-page-family] body main.reader-main .ls-review{margin:0 0 4px}
 html[data-page-family] body main.reader-main .chapter-time{margin:0 0 6px}
 @media (max-width:1199px){html[data-page-family] body main.reader-main .reader-fold[open]>.body>.ls-review{margin:0 0 2px}}
+@media screen and (min-width:1200px) and (min-height:440px){
+ /* In side-by-side reading, keep the selected aid and its controls together. */
+ html[data-page-family] main.reader-main .reader-fold[open]>.ls-grid:not(.ls-collapsed,.ls-text-only)>.ls-aside-tabs{
+  position:sticky;top:68px;z-index:2;background:var(--surface)
+ }
+ html[data-page-family] main.reader-main .reader-fold[open]>.ls-grid:not(.ls-collapsed,.ls-text-only) :is(figure.b-lesson-video,aside.saek-study-images,aside.ls-exercise-aside){
+  position:sticky!important;top:132px;max-height:calc(100dvh - 156px)
+ }
+}

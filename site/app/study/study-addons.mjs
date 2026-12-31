@@ -36,7 +36,7 @@ if (saekCourse) {
   // Both modules can load first. The reader can move the prompt into an existing self-check.
   void Promise.all([
     import('./atla/practice/saek-practice.mjs').catch(() => null),
-    import('./app/study/lesson-sync.js?v=51').catch(() => null),
+    import('./app/study/lesson-sync.js?v=52').catch(() => null),
     import('./app/study/lesson-report.js?v=39')
   ]).then(([,, reports]) => reports.initLessonReports()).catch(() => {});
 }

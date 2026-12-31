@@ -103,24 +103,27 @@ test('report links use the stable public position, including shifted paragraphs 
 
 test('worked explanations use two dedicated points outside the original paragraph range', () => {
   const dir = new URL('../../pages/source/saek/', import.meta.url);
+  const citedCourses = new Set(['03', '09', '14', '15', '16', '17', '18', '19', '20']);
   let count = 0;
   for (const file of readdirSync(dir).filter(p => /^saek-course-\d\d\.html$/.test(p))) {
     const source = readFileSync(new URL(file, dir), 'utf8');
+    const course = file.slice('saek-course-'.length, -'.html'.length);
+    const cited = citedCourses.has(course);
     for (const chapter of source.split(/<details[^>]+id="lesson-\d+"/).slice(1)) {
       // Even counting unrelated paragraphs, original positions must stay below 69.
       assert.ok((chapter.match(/<p[ >]/g) || []).length < 69, file);
       const parts = [...chapter.matchAll(/<p data-core-part="(\d+)">([^<]+)<\/p>/g)];
-      if (['saek-course-08.html','saek-course-09.html','saek-course-14.html','saek-course-15.html','saek-course-16.html','saek-course-17.html','saek-course-18.html','saek-course-19.html','saek-course-20.html'].includes(file)) count++;
+      if (cited || course === '08') count++;
       else if (!parts.length) continue;
       assert.deepEqual(parts.map(m => m[1]), ['1','2'], file);
       const core = chapter.match(/<div class="ls-acs-core">([\s\S]*?)<\/div>/)?.[1];
       assert.ok(core?.includes(parts[0][0] + parts[1][0]), file);
       assert.notEqual(parts[0][2], parts[1][2]);
-      if (['saek-course-09.html','saek-course-14.html','saek-course-15.html','saek-course-16.html','saek-course-17.html','saek-course-18.html','saek-course-19.html','saek-course-20.html'].includes(file)) {
+      if (cited) {
         const notes = chapter.match(/<details class="lesson-info" hidden>([\s\S]*?)<\/details>/)?.[1];
         assert.match(notes, /<li data-core-parts="1 2"><a href="https:\/\/[^"]+"[^>]*>[^<]+ · [^<]+<\/a><\/li>/, file);
       }
     }
   }
-  assert.equal(count, 114);
+  assert.equal(count, 124);
 });

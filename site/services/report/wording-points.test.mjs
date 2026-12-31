@@ -34,10 +34,10 @@ test('each public variant opens the corresponding wording without an attempt',()
     const data = {category:'answer',page:'pentalepto.html',question:q.id};
     assert.ok(projectReport(data,new Set([q.id])).body.includes(q.href.replace('#','?review=word-a#')));
   }
-  const firstVersion = {'01':7,'02':8,'03':5,'04':7,'05':8,'06':3,'07':4,'08':2,'09':6,'10':9,'11':3,'12':10,'13':5,'14':10};
+  const firstVersion = {'01':7,'02':8,'03':5,'04':7,'05':8,'06':3,'07':4,'08':2,'09':6,'10':9,'11':3,'12':10,'13':5,'14':10,'15':11,'16':11,'17':11,'18':11,'19':11,'20':11};
   const prompts = new Set();
   const chapters = total => Array.from({length:total},(_,i)=>i+1);
-  for (const [course, numbers] of [['01',chapters(14)],['02',chapters(13)],['03',chapters(10)],['04',chapters(10)],['05',chapters(14)],['06',chapters(10)],['07',chapters(11)],['08',chapters(11)],['09',chapters(11)],['10',chapters(17)],['11',chapters(11)],['12',chapters(12)],['13',chapters(11)],['14',chapters(14)]]) {
+  for (const [course, numbers] of [['01',chapters(14)],['02',chapters(13)],['03',chapters(10)],['04',chapters(10)],['05',chapters(14)],['06',chapters(10)],['07',chapters(11)],['08',chapters(11)],['09',chapters(11)],['10',chapters(17)],['11',chapters(11)],['12',chapters(12)],['13',chapters(11)],['14',chapters(14)],['15',chapters(13)],['16',chapters(13)],['17',chapters(13)],['18',chapters(13)],['19',chapters(13)],['20',chapters(13)]]) {
     const page = 'saek-course-' + course + '.html';
     const html = read('pages/source/saek/'+page);
     for (const n of numbers) {
@@ -46,13 +46,13 @@ test('each public variant opens the corresponding wording without an attempt',()
       assert.equal(checks.length,6);
       for (const [i,check] of checks.entries()) {
         const id = 'saek-'+course+'-'+n+'-check-'+(i+1);
-        const original = check[1].replace(/<\/?span\b[^>]*>/g,'').replace(/^\d+\.\s*/,'');
+        const original = check[1].replaceAll('&#x27;',"'").replace(/<\/?span\b[^>]*>/g,'').replace(/^\d+\.\s*/,'');
         const next = retryPrompt(id,original);
         assert.notEqual(next,original,id);
         assert.equal(retryPrompt(id,'changed'),'changed');
         assert.equal(retryPrompt(id,original,0),original);
         const introduced = course === '10' && n === 7 ? 1 : firstVersion[course];
-        for (let edition = 1; edition <= 10; edition++) {
+        for (let edition = 1; edition <= 11; edition++) {
           const expected = edition >= introduced ? next : original;
           assert.equal(retryPrompt(id,original,edition),expected,id+' in edition '+edition);
         }
@@ -64,15 +64,15 @@ test('each public variant opens the corresponding wording without an attempt',()
       }
     }
   }
-  assert.equal(prompts.size,1014);
-  const remaining = 247 * 6 - prompts.size;
+  assert.equal(prompts.size,1482);
+  assert.equal(prompts.size,247 * 6);
   const row = read('docs/upgrade-steps.md').split('\n').find(line => line.startsWith('| R4-14 |'));
   assert.ok(row.includes('Σε ' + prompts.size / 6 + ' κεφάλαια'));
   assert.ok(row.includes('Οι ' + prompts.size.toLocaleString('el-GR') + ' εκφωνήσεις'));
-  assert.ok(row.includes('Στα υπόλοιπα ' + remaining / 6 + ' κεφάλαια οι ' + remaining.toLocaleString('el-GR') + ' αυτοέλεγχοι'));
+  assert.ok(!row.includes('Στα υπόλοιπα '));
   assert.equal(seen.size,247+prompts.size);
   assert.deepEqual(seen,keys);
-  for(const id of ['L-word-09-12-c1','L-word-13-12-c1','L-word-03-11-c1','L-word-06-11-c1','L-word-11-12-c1','L-word-07-12-c1','L-word-08-12-c1','L-word-08-01-c1','L-word-08-1-c0','L-word-10-7-a','L-word-10-07-b','L-word-01-15-b','L-word-10-18-c1','L-word-01-15-c1','L-word-04-11-c1','L-word-02-14-c1','L-word-05-15-c1','L-word-12-13-c1','L-word-14-15-c1','L-word-15-1-c1','L-word-10-7-c7',null,42]) {
+  for(const id of ['L-word-09-12-c1','L-word-13-12-c1','L-word-03-11-c1','L-word-06-11-c1','L-word-11-12-c1','L-word-07-12-c1','L-word-08-12-c1','L-word-08-01-c1','L-word-08-1-c0','L-word-10-7-a','L-word-10-07-b','L-word-01-15-b','L-word-10-18-c1','L-word-01-15-c1','L-word-04-11-c1','L-word-02-14-c1','L-word-05-15-c1','L-word-12-13-c1','L-word-14-15-c1','L-word-15-14-c1','L-word-16-14-c1','L-word-17-14-c1','L-word-18-14-c1','L-word-19-14-c1','L-word-20-14-c1','L-word-21-1-c1','L-word-10-7-c7',null,42]) {
     assert.equal(wordingLocation(id),undefined);
   }
 });
@@ -113,7 +113,8 @@ test('saved rounds keep the wording that was live when they started',()=>{
   assert.equal(promptEdition({newPrompts:true,promptEdition:8}),8);
   assert.equal(promptEdition({newPrompts:true,promptEdition:9}),9);
   assert.equal(promptEdition({newPrompts:true,promptEdition:10}),10);
-  assert.equal(promptEdition({newPrompts:true,promptEdition:11}),1);
+  assert.equal(promptEdition({newPrompts:true,promptEdition:11}),11);
+  assert.equal(promptEdition({newPrompts:true,promptEdition:12}),1);
   assert.equal(promptEdition({newPrompts:true,promptEdition:2.5}),1);
   assert.equal(promptEdition({newPrompts:false,promptEdition:3}),0);
 });
